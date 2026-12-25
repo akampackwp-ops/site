@@ -605,7 +605,7 @@ try {
         cms_multilingual_build_homepage_map($pdo);
         cms_multilingual_build_sitemap($pdo);
         $switchedHomepageMap = json_decode((string) file_get_contents($homepageMapPath), true);
-        $switchedHomepageSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
+        $switchedHomepageSitemapXml = (string) file_get_contents($sitemapFile);
         $nextEnglishHomepageUrl = 'http://migration-test.example.test/en/home-next-english/';
         $assert(($switchedHomepageMap['locales']['fa-IR'] ?? null) === 'home-next'
             && ($switchedHomepageMap['locales']['en'] ?? null) === 'home-next-english',
@@ -613,11 +613,12 @@ try {
         $assert(($switchedHomepageMap['blog_is_homepage'] ?? true) === false
             && ($switchedHomepageMap['blog_locales']['en'] ?? null) === 'home-english',
             'a separately selected blog landing page keeps its own translated route map');
-        $assert(($switchedHomepageSitemap['http://migration-test.example.test/']['en'] ?? null) === $nextEnglishHomepageUrl
-            && ($switchedHomepageSitemap['http://migration-test.example.test/en/']['fa-IR'] ?? null) === 'http://migration-test.example.test/',
+        $assert(str_contains($switchedHomepageSitemapXml, '<loc>http://migration-test.example.test/</loc>')
+            && str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="en" href="' . $nextEnglishHomepageUrl . '"/>')
+            && str_contains($switchedHomepageSitemapXml, '<loc>http://migration-test.example.test/en/</loc>')
+            && str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="fa-IR" href="http://migration-test.example.test/"/>'),
             'switching the selected homepage updates reciprocal locale-root sitemap alternates to the new translated page');
-        $assert(!isset($switchedHomepageSitemap['http://migration-test.example.test/en/home-english/'])
-            || ($switchedHomepageSitemap['http://migration-test.example.test/en/home-english/']['fa-IR'] ?? null) !== 'http://migration-test.example.test/',
+        $assert(!str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="en" href="http://migration-test.example.test/en/home-english/"/>'),
             'the previous homepage translation is no longer advertised as the locale root alternate');
 
         // Restore the original homepage and select a distinct blog landing page;
