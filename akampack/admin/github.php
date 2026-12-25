@@ -597,7 +597,7 @@ array_push($promptLines,
 );
 $chatgptPrompt = implode("\n", $promptLines);
 ?>
-<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی دستورکار برای ادامه گفت‌وگوی ChatGPT" title="کپی دستورکار برای ادامه گفت‌وگوی فعلی ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
+<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی متن سفارش‌ها و دستورکار این ماژول" title="کپی دستورکار و سفارش‌های موجود این ماژول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -679,26 +679,26 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     button.disabled = true;
     try {
       let copied = false;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      const helper = document.createElement('textarea');
+      helper.value = prompt;
+      helper.setAttribute('readonly', '');
+      helper.setAttribute('aria-hidden', 'true');
+      helper.style.position = 'fixed';
+      helper.style.insetInlineStart = '-10000px';
+      helper.style.top = '0';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.focus();
+      helper.select();
+      try { copied = document.execCommand('copy'); } catch (_) {}
+      helper.remove();
+      if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         try {
           await navigator.clipboard.writeText(prompt);
           copied = true;
         } catch (_) {}
       }
-      if (!copied) {
-        const helper = document.createElement('textarea');
-        helper.value = prompt;
-        helper.setAttribute('readonly', '');
-        helper.style.position = 'fixed';
-        helper.style.left = '-10000px';
-        helper.style.top = '0';
-        document.body.appendChild(helper);
-        helper.focus();
-        helper.select();
-        copied = document.execCommand('copy');
-        helper.remove();
-      }
-      if (!copied) throw new Error('کپی خودکار انجام نشد؛ دسترسی Clipboard مرورگر را بررسی کن.');
+      if (!copied) throw new Error('کپی انجام نشد؛ صفحه را با Ctrl+F5 تازه‌سازی کن و مجوز Clipboard مرورگر را بررسی کن.');
       button.classList.add('is-done');
       const message = 'دستورکار کپی شد؛ به همین گفت‌وگوی ChatGPT برگرد و Ctrl+V بزن.';
       setStatus(message);
