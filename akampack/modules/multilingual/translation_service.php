@@ -52,6 +52,23 @@ function cms_multilingual_assert_source_category_references(PDO $pdo): void
     }
 }
 
+/** Create the private index for generated Persian source-page outputs on install and upgrade. */
+function cms_multilingual_ensure_source_outputs_table(PDO $pdo): void
+{
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS mod_multilingual_source_outputs (
+            output_key VARCHAR(190) NOT NULL,
+            source_content_id CHAR(26) NULL,
+            source_hash CHAR(64) NOT NULL,
+            html_path VARCHAR(255) NOT NULL,
+            html_hash CHAR(64) NOT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (output_key),
+            KEY mod_multilingual_source_outputs_content_index (source_content_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+}
+
 /** Return the installation URL prefix calculated by the central bootstrap. */
 function cms_multilingual_base_path(): string
 {
