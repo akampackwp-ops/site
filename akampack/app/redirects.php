@@ -222,7 +222,53 @@ function cms_redirect_record_category_slug_change(PDO $pdo, int $categoryId, str
     }
 }
 
-/** Return a redirect response for the current request path, or null when unmatched. */
+/** Read active historical locale-prefix aliases from the public route map. */
+function cms_redirect_locale_prefix_aliases(?string $publicRoot = null): array
+{
+    $publicRoot ??= dirname(__DIR__);
+    $published = rtrim($publicRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'published';
+    $marker = $published . DIRECTORY_SEPARATOR . '.multilingual-active';
+    $path = $published . DIRECTORY_SEPARATOR . 'locale-redirects.html';
+    if (is_link($publicRoot) || is_link($published) || is_link($marker) || is_link($path)
+        || !is_file($marker) || !is_readable($marker)
+        || trim((string) @file_get_contents($marker)) !== 'active'
+        || !is_file($path) || !is_readable($path) || filesize($path) > 1_048_576) {
+        return [];
+    }
+    $raw = file_get_contents($path);
+    $decoded = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($decoded) || array_is_list($decoded)) return [];
+    $aliases = [];
+    foreach ($decoded as $oldPrefix => $currentPrefix) {
+        if (!is_string($oldPrefix) || !is_string($currentPrefix)
+            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $oldPrefix) !== 1
+            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $currentPrefix) !== 1
+            || $oldPrefix === $currentPrefix) {
+            continue;
+        }
+        $aliases[$oldPrefix] = $currentPrefix;
+    }
+    return $aliases;
+}
+
+/** Rebase a redirect destination when both ends belong to a historical locale prefix. */
+function cms_redirect_apply_locale_prefix_alias(string $source, string $target, array $aliases): string
+{
+    $sourceParts = explode('/', trim($source, '/'));
+    $targetParts = explode('/', trim($target, '/'));
+    $oldPrefix = $sourceParts[0] ?? '';
+    if ($oldPrefix === '' || ($targetParts[0] ?? '') !== $oldPrefix
+        || !is_string($aliases[$oldPrefix] ?? null)) {
+        return $target;
+    }
+    $currentPrefix = $aliases[$oldPrefix];
+    if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $currentPrefix) !== 1) return $target;
+    $targetParts[0] = $currentPrefix;
+    return '/' . implode('/', $targetParts);
+}
+
+function cms_redirect_dispatch_request(?string $publicRoot = null): ?array
+{
 function cms_redirect_dispatch_request(): ?array
 {
     $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
@@ -244,7 +290,12 @@ function cms_redirect_dispatch_request(): ?array
     foreach ($rules as $rule) {
         if (!$rule['enabled'] || $rule['source'] !== $source) continue;
         if ($rule['target'] === $source) return null;
-        $targetPath = $rule['target'] === '/' ? '/' : $rule['target'] . '/';
+        $rebasedTarget = cms_redirect_apply_locale_prefix_alias(
+            $source,
+            $rule['target'],
+            cms_redirect_locale_prefix_aliases($publicRoot)
+        );
+        $targetPath = $rebasedTarget === '/' ? '/' : $rebasedTarget . '/';
         $encodedTarget = implode('/', array_map('rawurlencode', explode('/', $targetPath)));
         $target = $base . $encodedTarget;
         $query = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);

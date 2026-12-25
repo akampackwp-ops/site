@@ -28,6 +28,37 @@ try {
         'renamed category archives and their published pagination redirect to the new slug');
     cms_redirect_rules_write([]);
 
+    // A translated category redirect must jump straight from its historical
+    // locale prefix and old slug to the current prefix and latest slug.
+    $localePublicRoot = $private . DIRECTORY_SEPARATOR . 'public';
+    $localePublished = $localePublicRoot . DIRECTORY_SEPARATOR . 'published';
+    if (!mkdir($localePublished, 0700, true)) throw new RuntimeException('Could not create locale redirect fixture.');
+    file_put_contents($localePublished . DIRECTORY_SEPARATOR . '.multilingual-active', 'active');
+    file_put_contents(
+        $localePublished . DIRECTORY_SEPARATOR . 'locale-redirects.html',
+        json_encode(['en' => 'english', 'legacy-en' => 'english'], JSON_THROW_ON_ERROR)
+    );
+    cms_redirect_rule_save('/en/articles/category/old-category', '/en/articles/category/new-category', 301, true);
+    $_SERVER['REQUEST_URI'] = '/akampack/en/articles/category/old-category/?campaign=prefix-change';
+    $rebasedCategoryDispatch = cms_redirect_dispatch_request($localePublicRoot);
+    $assert(is_array($rebasedCategoryDispatch)
+        && $rebasedCategoryDispatch['location'] === '/akampack/english/articles/category/new-category/?campaign=prefix-change'
+        && $rebasedCategoryDispatch['status'] === 301,
+        'historical locale-prefix and translated category-slug changes resolve in one permanent redirect with query preserved');
+    cms_redirect_rule_save('/legacy-en/articles/category/old-category/page/2',
+        '/legacy-en/articles/category/new-category/page/2', 302, true);
+    $_SERVER['REQUEST_URI'] = '/akampack/legacy-en/articles/category/old-category/page/2?source=archive';
+    $rebasedPaginationDispatch = cms_redirect_dispatch_request($localePublicRoot);
+    $assert(is_array($rebasedPaginationDispatch)
+        && $rebasedPaginationDispatch['location'] === '/akampack/english/articles/category/new-category/page/2?source=archive'
+        && $rebasedPaginationDispatch['status'] === 302,
+        'historical locale aliases also rebase translated category pagination without losing redirect status');
+    $assert(cms_redirect_apply_locale_prefix_alias(
+        '/en/article/old-item', '/ar/article/current-item', ['en' => 'english']
+    ) === '/ar/article/current-item',
+        'prefix rebasing never changes a redirect whose destination belongs to another locale');
+    cms_redirect_rules_write([]);
+
 $assert(cms_redirect_normalize_path('/فیلم-شرینک/') === '/فیلم-شرینک', 'Persian paths normalize consistently');
     cms_redirect_rule_save('/old-film/', '/middle-film/', 301, false);
     cms_redirect_rule_save('/middle-film/', '/new-film/', 301, false);
@@ -147,5 +178,13 @@ $assert(cms_redirect_normalize_path('/فیلم-شرینک/') === '/فیلم-شر
     if (is_file($file)) unlink($file);
     $directory = dirname($file);
     if (is_dir($directory)) rmdir($directory);
+    $localePublished = $private . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'published';
+    foreach (['.multilingual-active', 'locale-redirects.html'] as $name) {
+        $path = $localePublished . DIRECTORY_SEPARATOR . $name;
+        if (is_file($path) && !is_link($path)) unlink($path);
+    }
+    if (is_dir($localePublished)) rmdir($localePublished);
+    $localePublicRoot = dirname($localePublished);
+    if (is_dir($localePublicRoot)) rmdir($localePublicRoot);
     if (is_dir($private)) rmdir($private);
 }
