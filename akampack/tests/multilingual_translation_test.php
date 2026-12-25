@@ -482,8 +482,18 @@ if (!str_contains($staticSource, '$nestedFooterPattern')
 }
 
 $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
+$unicodeCategoryRewriteRules = [
+    'RewriteRule ^blog/category/([^/]+)/page/',
+    'RewriteRule ^blog/category/([^/]+)/',
+    '/articles/category/([^/]+)/page/',
+    '/articles/category/([^/]+)/',
+];
 if (!str_contains($staticSource, "preg_match('/\\\\A[\\\\p{L}\\\\p{N}]+(?:-[\\\\p{L}\\\\p{N}]+)*\\\\z/uD', \$categorySlug)")
-    || !str_contains($rewriteSource, 'RewriteRule ^blog/category/([^/]+)/?
+    || count(array_filter($unicodeCategoryRewriteRules, static fn (string $rule): bool => str_contains($rewriteSource, $rule))) !== 4
+    || substr_count($rewriteSource, 'category_slug=$') < 6
+    || substr_count($rewriteSource, '[B,QSA,END]') < 6) {
+    throw new RuntimeException('Persian, English and Arabic category archive routes must accept Unicode slugs and safely pass them through mod_rewrite.');
+}
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
