@@ -1458,3 +1458,17 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
  .gr-report-section-title>.gr-back-archive{align-self:flex-start}
  .gr-report-heading-copy h2{font-size:14px}
 }
+
+
+/* Settings: the single remaining schedule card uses the full available width. */
+.google-reports .gr-schedule-card{grid-column:1/-1;width:100%;min-width:0}
+.google-reports .gr-schedule-card>.gr-schedule-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px}
+.google-reports .gr-schedule-card .gr-schedule-state,
+.google-reports .gr-schedule-card .gr-schedule-help{grid-column:1/-1}
+.google-reports .gr-schedule-card .gr-schedule-form>label{min-width:0}
+@media(max-width:760px){
+ .google-reports .gr-schedule-card{grid-column:1/-1}
+ .google-reports .gr-schedule-card>.gr-schedule-form{grid-template-columns:1fr}
+ .google-reports .gr-schedule-card .gr-schedule-state,
+ .google-reports .gr-schedule-card .gr-schedule-help{grid-column:auto}
+}
