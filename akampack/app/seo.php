@@ -549,10 +549,14 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             foreach ($localePrefixes as $locale => $prefix) {
                 if ($locale === 'fa-IR' || $prefix === '') continue;
                 $localeHomeUrl = $base . '/' . rawurlencode($prefix) . '/';
-                $homeRootUrls[$locale] = $localeHomeUrl;
                 $hasVerifiedHomepage = $homepageId <= 0
                     || (is_string($homePublicId) && isset($translationGroups[$homePublicId]['page'][$locale]));
-                if ($hasVerifiedHomepage) $homeVersions[$locale] = $localeHomeUrl;
+                // A selected homepage with no verified locale translation resolves to 404 at /{prefix}/.
+                // Do not publish that non-existent URL in the sitemap.
+                if ($hasVerifiedHomepage) {
+                    $homeRootUrls[$locale] = $localeHomeUrl;
+                    $homeVersions[$locale] = $localeHomeUrl;
+                }
             }
         }
         $homeAlternates = $makeAlternates($homeVersions);
