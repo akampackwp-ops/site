@@ -118,6 +118,55 @@ try {
     if (is_dir($redirectTestRoot)) @rmdir($redirectTestRoot);
 }
 
+// Locale lifecycle contract: disabled/deleted prefixes are terminal, while a restored
+// locale may reclaim only its own historical prefix through a direct redirect.
+$activeLocalePrefixes = ['english' => 'en', 'ar' => 'ar'];
+$deletedPrefixRows = [
+    ['prefix' => 'en'],
+    ['prefix' => 'english'],
+    ['prefix' => 'admin'],
+    ['prefix' => '../en'],
+    ['prefix' => 'ar'],
+];
+$deletedUnavailable = cms_multilingual_unavailable_prefix_payload([], $deletedPrefixRows);
+if ($deletedUnavailable !== ['en' => true, 'english' => true]) {
+    throw new RuntimeException('Deleted locale prefixes must become terminal unavailable routes without exposing reserved, malformed or active prefixes.');
+}
+$disabledUnavailable = cms_multilingual_unavailable_prefix_payload(
+    $activeLocalePrefixes,
+    [['prefix' => 'en'], ['prefix' => 'old-en'], ['prefix' => 'english'], ['prefix' => 'ar']]
+);
+if ($disabledUnavailable !== ['en' => true, 'old-en' => true]) {
+    throw new RuntimeException('Disabling a locale must hide its current and historical prefixes while preserving other active locale routes.');
+}
+$restoredRedirects = cms_multilingual_prefix_redirect_payload(
+    $activeLocalePrefixes,
+    [
+        ['old_prefix' => 'en', 'current_prefix' => 'english', 'locale' => 'en'],
+        ['old_prefix' => 'old-en', 'current_prefix' => 'english', 'locale' => 'en'],
+        ['old_prefix' => 'ar', 'current_prefix' => 'english', 'locale' => 'en'],
+        ['old_prefix' => 'admin', 'current_prefix' => 'english', 'locale' => 'en'],
+        ['old_prefix' => 'old-en', 'current_prefix' => 'ar', 'locale' => 'en'],
+    ]
+);
+if ($restoredRedirects !== ['en' => 'english', 'old-en' => 'english']) {
+    throw new RuntimeException('Re-enabling a deleted locale must restore direct redirects from its own historical prefixes only.');
+}
+$reclaimedPrefixUnavailable = cms_multilingual_unavailable_prefix_payload(
+    ['en' => 'en', 'english' => 'en'],
+    [['prefix' => 'en'], ['prefix' => 'old-en'], ['prefix' => 'english']]
+);
+if ($reclaimedPrefixUnavailable !== ['old-en' => true]) {
+    throw new RuntimeException('A prefix reclaimed by its original active locale must not remain a 410 route.');
+}
+$collisionRedirects = cms_multilingual_prefix_redirect_payload(
+    ['en' => 'en', 'english' => 'en'],
+    [['old_prefix' => 'en', 'current_prefix' => 'english', 'locale' => 'en']]
+);
+if ($collisionRedirects !== []) {
+    throw new RuntimeException('A historical prefix that is currently active must never override a live locale route.');
+}
+
 $metadataHash = cms_multilingual_source_metadata_hash($metadataSource);
 if (preg_match('/\\A[a-f0-9]{64}\\z/D', $metadataHash) !== 1) {
     throw new RuntimeException('Source metadata fingerprint must be a SHA-256 digest.');
