@@ -83,6 +83,36 @@ $assert(str_contains($librarySource,'seo_keyword_analysis')
     &&str_contains($librarySource,'همه keywords را بررسی کن')
     &&str_contains($librarySource,'reports[0] و snapshot_id آن جدیدترین گزارش'),
     'article orders receive the latest fully processed Google keyword brief and explicitly prioritize the newest report');
+$assert(str_contains($librarySource,'function content_studio_order_internal_link_opportunities(array $contentItems,array $seoAnalysis,bool $inventoryTruncated=false):array')
+    &&str_contains($librarySource,"'internal_link_opportunities'=>content_studio_order_internal_link_opportunities(")
+    &&str_contains($librarySource,'URL آن‌ها با محتوای منتشرشده CMS همان سایت تطبیق دقیق داشته')
+    &&in_array('internal_link_opportunities',$orderSchema['required']??[],true),
+    'article orders include exact-URL-matched internal link opportunities derived from current published CMS content and Search Console page-query evidence');
+$linkInventory=[
+    ['content_type'=>'article','title'=>'راهنمای فیلم استرچ','slug'=>'stretch-film-guide','status'=>'published','url'=>'https://example.test/article/stretch-film-guide/'],
+    ['content_type'=>'article','title'=>'پیش‌نویس فیلم شرینک','slug'=>'shrink-film-draft','status'=>'draft','url'=>'https://example.test/article/shrink-film-draft/'],
+];
+$linkEvidence=[
+    'available'=>true,'snapshot_id'=>'snap-test',
+    'page_query_rows_analyzed'=>3,'page_query_rows_truncated'=>false,
+    'page_query_rows'=>[
+        ['page_url'=>'https://example.test/article/stretch-film-guide?utm_source=google','query'=>'industrial stretch film','clicks'=>5,'impressions'=>125,'ctr_percent'=>4.0,'average_position'=>8.5],
+        ['page_url'=>'https://example.test/article/stretch-film-guide/','query'=>'stretch film guide','clicks'=>2,'impressions'=>40,'ctr_percent'=>5.0,'average_position'=>7.0],
+        ['page_url'=>'https://external.test/article/other/','query'=>'industrial stretch film','clicks'=>9,'impressions'=>300,'ctr_percent'=>3.0,'average_position'=>10.0],
+    ],
+];
+$linkOpportunities=content_studio_order_internal_link_opportunities($linkInventory,$linkEvidence);
+$assert(($linkOpportunities['available']??false)===true
+    &&($linkOpportunities['complete']??false)===true
+    &&($linkOpportunities['snapshot_id']??'')==='snap-test'
+    &&($linkOpportunities['count']??0)===1
+    &&($linkOpportunities['items'][0]['url']??'')==='https://example.test/article/stretch-film-guide/'
+    &&count($linkOpportunities['items'][0]['supporting_queries']??[])===2,
+    'internal link matching strips tracking parameters, requires exact published-site host/path matches, excludes drafts and external URLs, and preserves supporting query evidence');
+$truncatedLinks=content_studio_order_internal_link_opportunities($linkInventory,$linkEvidence,true);
+$assert(($truncatedLinks['available']??false)===true&&($truncatedLinks['complete']??true)===false
+    &&count($truncatedLinks['items']??[])===1,
+    'verified internal link candidates remain usable but are explicitly marked incomplete when the published inventory is truncated');
 $assert(str_contains($librarySource,'$local[\'remote_order_filename\']??null)!==$filename')&&str_contains($deliveryImporterSource,'cms_order_chatgpt_remote_order_path(\'content_studio\',\'orders\',$orderId,$localOrder)')&&str_contains($deliveryImporterSource,'cms_order_chatgpt_remote_order_path(\'content_studio\',\'deliveries\',$orderId,$localOrder)')&&!str_contains($deliveryImporterSource,'$orderPath=cms_order_chatgpt_remote_directory(\'content_studio\',\'orders\').\'/\'.$orderId.\'.json\'')&&!str_contains($deliveryImporterSource,'$deliveryPath=cms_order_chatgpt_remote_directory(\'content_studio\',\'deliveries\').\'/\'.$orderId.\'.json\'')&&str_contains($librarySource,'cms_order_chatgpt_update_local_order(\'content_studio\',$orderId')&&str_contains($orderSource,'$expectedOrder=cms_order_chatgpt_remote_directory($module,\'orders\').\'/\'.$remoteFilename'),'existing local order records are reconciled to readable GitHub paths without changing legacy internal order IDs');
  $assert(str_contains($librarySource,'$batchState=content_studio_batch_state_read();')&&strpos($librarySource,'$batchState=content_studio_batch_state_read();')<strpos($librarySource,"$".'sync=cms_order_chatgpt_sync_module(\'content_studio\');'),'Content Studio reconciles active slot filenames before syncing remote status and delivery files');
  $assert(str_contains($librarySource,"$".'failures[]=[\'order_id\'=>$id,\'type\'=>get_class($importError),\'message\'=>$note]')&&str_contains($librarySource,"'failures'=>"."$"."failures"),'Content Studio sync library retains per-order delivery validation failures');
