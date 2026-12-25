@@ -276,8 +276,14 @@ return [
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD COLUMN robots VARCHAR(30) NOT NULL DEFAULT 'index,follow' AFTER direction");
             }
             $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = LOWER(REPLACE(locale, '_', '-')) WHERE is_source = 0 AND url_prefix = ''");
-            $languageIndexes = $pdo->query('SHOW INDEX FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN, 2);
-            if (!in_array('mod_multilingual_languages_prefix_unique', $languageIndexes, true)) {
+            $hasLanguagePrefixUnique = cms_multilingual_index_matches(
+                $pdo,
+                'mod_multilingual_languages',
+                'mod_multilingual_languages_prefix_unique',
+                ['url_prefix'],
+                true
+            );
+            if (!$hasLanguagePrefixUnique) {
                 cms_multilingual_assert_unique_url_prefixes($pdo);
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD UNIQUE KEY mod_multilingual_languages_prefix_unique (url_prefix)");
             }
@@ -286,14 +292,13 @@ return [
             if (!in_array('source_category_id', $categoryColumns, true)) {
                 $pdo->exec('ALTER TABLE mod_multilingual_categories ADD COLUMN source_category_id BIGINT UNSIGNED NULL AFTER locale');
             }
-            $categoryIndexes = $pdo->query('SHOW INDEX FROM mod_multilingual_categories')->fetchAll(PDO::FETCH_ASSOC);
-            $hasSourceCategoryUnique = false;
-            foreach ($categoryIndexes as $indexRow) {
-                if (($indexRow['Key_name'] ?? '') === 'mod_multilingual_categories_source_locale_unique') {
-                    $hasSourceCategoryUnique = true;
-                    break;
-                }
-            }
+            $hasSourceCategoryUnique = cms_multilingual_index_matches(
+                $pdo,
+                'mod_multilingual_categories',
+                'mod_multilingual_categories_source_locale_unique',
+                ['locale', 'source_category_id'],
+                true
+            );
             if (!$hasSourceCategoryUnique) {
                 cms_multilingual_assert_unique_source_categories($pdo);
                 $pdo->exec('ALTER TABLE mod_multilingual_categories ADD UNIQUE KEY mod_multilingual_categories_source_locale_unique (locale, source_category_id)');
