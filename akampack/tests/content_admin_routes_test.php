@@ -455,7 +455,7 @@ $assert(str_contains($builderCss, '.editor-header{position:sticky;top:0') && str
 $assert(str_contains($builderCss, '.editor-sticky-actions .primary{margin-inline-start:auto') && str_contains($builderCss, 'flex:0 0 120px;width:120px') && str_contains($builderCss, '.editor-sticky-actions .secondary{background:#edf2f4;color:#345364;flex:0 0 120px;width:120px}'), 'save and view actions have equal fixed widths and are grouped on the left');
 $assert(!str_contains($builderCss, 'به وقت تهران'), 'editor no longer appends a Tehran timezone label to publication date fields');
 
-$assert(str_contains($edit, 'name="robots"') && str_contains($edit, "'robots' => \$values['robots'] === '' ? null : \$values['robots']") && str_contains($repository, "'robots' => \$robots"), 'content editor submits a validated per-page robots override to the repository');
-$assert(str_contains($edit, "'robots' => (string) (\$item['robots'] ?? '')") && str_contains($edit, "'robots', 'source_json'"), 'existing page-specific robots settings are loaded and accepted by the editor');
+$assert(!str_contains($edit, 'name="robots"') && !str_contains($edit, 'دستور Robots این محتوا') && str_contains($repository, "'robots' => \$robots"), 'content editor no longer exposes a per-page robots override while repository compatibility remains');
+$assert(!str_contains($edit, "'robots' => (string) (\$item['robots'] ?? '')") && !str_contains($edit, "'robots', 'source_json'"), 'the content editor no longer loads or accepts page-specific robots settings');
 
 echo "Content admin route contract tests passed (431 assertions).\n";
