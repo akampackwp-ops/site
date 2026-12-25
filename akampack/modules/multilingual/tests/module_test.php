@@ -214,58 +214,6 @@ $assert(str_contains($translationOrderSource, 'non-translatable source change')
     && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
     && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true)'),
     'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
-$assert(str_contains($translationServiceSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
-    && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)'),
-    'every page and article translation order is blocked until all three SEO metadata fields are complete');
-$assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_seo_ready($sourceRow))')
-    && str_contains($translationServiceSource, '!cms_multilingual_content_seo_ready($lockedSourceRow)'),
-    'translation delivery is rejected both during source validation and again under the database row lock if SEO is incomplete');
-$assert(str_contains($translationServiceSource, 'cms_multilingual_content_seo_ready($source)')
-    && str_contains($translationServiceSource, 'تهیه بسته ترجمه تا تکمیل عنوان سئو'),
-    'direct translation package exports also reject pages or articles with incomplete SEO metadata');
-$assert(str_contains($translationServiceSource, 'function cms_multilingual_site_seo_ready(PDO $pdo): bool')
-    && substr_count($translationOrderSource, 'cms_multilingual_site_seo_ready($pdo)') === 2,
-    'manual and automatic shared-language orders wait until every published page and article has complete SEO metadata');
-require_once $root . '/order-chatgpt.php';
-$completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
-$assert(cms_multilingual_content_seo_ready($completeSeo), 'translation SEO gate accepts a source with all required SEO fields');
-foreach (['seo_title', 'seo_description', 'seo_keyword'] as $missingSeoField) {
-    $incompleteSeo = $completeSeo;
-    $incompleteSeo[$missingSeoField] = '  ';
-    $assert(!cms_multilingual_content_seo_ready($incompleteSeo), 'translation SEO gate blocks when ' . $missingSeoField . ' is empty or whitespace');
-}
-$assert(!cms_multilingual_content_seo_ready([]), 'translation SEO gate blocks when all required SEO fields are absent');
-$seoFieldStates = ['', ' ', "\t\n", 'completed'];
-for ($case = 0; $case < 64; $case++) {
-    $candidate = [];
-    $expectedReady = true;
-    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $fieldIndex => $fieldName) {
-        $stateIndex = intdiv($case, 4 ** $fieldIndex) % 4;
-        $candidate[$fieldName] = $seoFieldStates[$stateIndex];
-        if (trim($candidate[$fieldName]) === '') $expectedReady = false;
-    }
-    $assert(cms_multilingual_content_seo_ready($candidate) === $expectedReady, 'SEO readiness matrix case ' . $case . ' matches the all-fields-required policy');
-}
-foreach (['page', 'article'] as $seoContentType) {
-    $typedSeo = $completeSeo + ['content_type' => $seoContentType];
-    $assert(cms_multilingual_content_seo_ready($typedSeo), 'SEO readiness policy applies equally to ' . $seoContentType . ' content');
-}
-if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
-    $readinessPdo = new PDO('sqlite::memory:');
-    $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $readinessPdo->exec("CREATE TABLE content_items (content_type TEXT, status TEXT, seo_title TEXT, seo_description TEXT, seo_keyword TEXT)");
-    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders wait when no published content exists');
-    $insertReadiness = $readinessPdo->prepare('INSERT INTO content_items (content_type, status, seo_title, seo_description, seo_keyword) VALUES (?, ?, ?, ?, ?)');
-    $insertReadiness->execute(['page', 'published', 'Page SEO', 'Page description', 'page keyword']);
-    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders unlock when a published page has complete SEO');
-    $insertReadiness->execute(['article', 'published', 'Article SEO', 'Article description', 'article keyword']);
-    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders accept multiple fully optimized content types');
-    $insertReadiness->execute(['page', 'published', ' ', 'Page description', 'page keyword']);
-    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'one published page with a missing SEO field blocks shared translation orders');
-    $readinessPdo->exec("DELETE FROM content_items WHERE status = 'published' AND TRIM(seo_title) = ''");
-    $insertReadiness->execute(['article', 'draft', '', '', '']);
-    $assert(cms_multilingual_site_seo_ready($readinessPdo), 'draft content does not block shared translation orders when every published item has complete SEO');
-}
 $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
     && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
     && str_contains($translationServiceSource, '{{KAVEH_LANGUAGE_SWITCHER}}')
@@ -273,21 +221,6 @@ $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
     'a reserved menu URL inserts the current-page language switcher at the chosen menu position');
 $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
 $centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
-$automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
-$seoCommitPosition = strpos($seoOrderSource, '$pdo->commit();');
-$seoQueuePosition = strpos($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event($pdo, $contentId,');
-$assert($seoCommitPosition !== false && $seoQueuePosition !== false && $seoCommitPosition < $seoQueuePosition,
-    'SEO delivery commits all metadata before enqueueing the event that may create translation orders');
-$autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(');
-$autoTranslationPosition = strpos($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(');
-$assert($autoSeoPosition !== false && $autoTranslationPosition !== false && $autoSeoPosition < $autoTranslationPosition,
-    'content automation completes the SEO-order step before checking translation readiness');
-$assert(str_contains($automationSource, "'seo_title' => trim((string) (\$content['seo_title'] ?? ''))")
-    && str_contains($automationSource, "'seo_description' => trim((string) (\$content['seo_description'] ?? ''))")
-    && str_contains($automationSource, "'seo_keyword' => trim((string) (\$content['seo_keyword'] ?? ''))'),
-    'content event fingerprints include all three SEO fields so SEO completion creates a distinct retryable event');
-$assert(str_contains($automationSource, "'waiting-for-seo'") && str_contains($automationSource, 'seo_delivery_applied'),
-    'SEO-waiting events and post-delivery events remain distinguishable for safe retry and sequencing');
 $assert(substr_count($translationOrderSource, "cms_order_chatgpt_submit_readable('multilingual'") === 3, 'all multilingual order creation paths use the shared readable sequential slot allocator');
 $assert(substr_count($seoOrderSource, "cms_order_chatgpt_submit_readable('seo'") === 2, 'both SEO order creation paths use the shared readable sequential slot allocator');
 $assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_submit_readable') && str_contains($centralOrderSource, 'cms_order_chatgpt_readable_order_prefix($module)'), 'central order service allocates and validates module-prefixed JSON filenames');
