@@ -109,6 +109,7 @@ function cms_multilingual_base_path(): string
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
 require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
 require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
+require_once dirname(__DIR__, 2) . '/app/redirects.php';
 require_once __DIR__ . '/provider_adapter.php';
 if (!defined('CMS_MULTILINGUAL_SHARED_JOB_ID')) define('CMS_MULTILINGUAL_SHARED_JOB_ID', '00000000000000000000000000');
 
@@ -514,6 +515,27 @@ function cms_multilingual_language_prefix(PDO $pdo, string $locale): string
         throw new RuntimeException('پیشوند URL زبان مقصد تنظیم نشده یا معتبر نیست.');
     }
     return $cache[$cacheKey] = $prefix;
+}
+
+/** Keep old translated category archive URLs alive after a translated category slug changes. */
+function cms_multilingual_record_category_slug_change(PDO $pdo, string $locale, int $categoryId, string $oldSlug, string $newSlug): void
+{
+    if ($categoryId < 1 || $oldSlug === $newSlug
+        || !cms_multilingual_slug_is_valid($oldSlug) || !cms_multilingual_slug_is_valid($newSlug)) return;
+    $prefix = cms_multilingual_language_prefix($pdo, $locale);
+    if ($prefix === '') throw new InvalidArgumentException('پیشوند زبان مقصد برای دسته ترجمه‌شده معتبر نیست.');
+    $oldBase = '/' . $prefix . '/articles/category/' . $oldSlug;
+    $newBase = '/' . $prefix . '/articles/category/' . $newSlug;
+    $count = $pdo->prepare(
+        "SELECT COUNT(*) FROM mod_multilingual_entries
+         WHERE locale = :locale AND content_type = 'article' AND status = 'published' AND category_id = :category_id"
+    );
+    $count->execute(['locale' => $locale, 'category_id' => $categoryId]);
+    $pages = max(1, (int) ceil((int) $count->fetchColumn() / 12));
+    cms_redirect_rule_save($oldBase, $newBase, 301, true);
+    for ($page = 2; $page <= $pages; $page++) {
+        cms_redirect_rule_save($oldBase . '/page/' . $page, $newBase . '/page/' . $page, 301, true);
+    }
 }
 
 /** Validate a public content slug, including Unicode letters used by Persian and Arabic. */
@@ -1258,6 +1280,12 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             ]);
         }
         $pdo->commit();
+        if (is_int($changedCategoryId) && is_string($previousCategorySlug)
+            && $previousCategorySlug !== $categorySlug) {
+            cms_multilingual_record_category_slug_change(
+                $pdo, $result['locale'], $changedCategoryId, $previousCategorySlug, (string) $categorySlug
+            );
+        }
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
@@ -1530,6 +1558,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     }
 
     $categorySlug = null;
+    $previousCategorySlug = null;
+    $changedCategoryId = null;
     if ($result['metadata']['category'] !== '') {
         $categorySlug = $package['target']['category_slug'] ?? '';
         if (!is_string($categorySlug)
@@ -1588,13 +1618,17 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             ]);
             $mappedCategoryId = $mappedCategory->fetchColumn();
             if ($mappedCategoryId !== false) {
+                $changedCategoryId = (int) $mappedCategoryId;
+                $oldCategorySlug = $pdo->prepare('SELECT slug FROM mod_multilingual_categories WHERE id = :id LIMIT 1');
+                $oldCategorySlug->execute(['id' => $changedCategoryId]);
+                $previousCategorySlug = $oldCategorySlug->fetchColumn();
                 $categoryUpdate = $pdo->prepare(
                     'UPDATE mod_multilingual_categories SET name = :name, slug = :slug WHERE id = :id'
                 );
                 $categoryUpdate->execute([
                     'name' => $result['metadata']['category'],
                     'slug' => $categorySlug,
-                    'id' => (int) $mappedCategoryId,
+                    'id' => $changedCategoryId,
                 ]);
             } else {
                 $slugCategory = $pdo->prepare(
