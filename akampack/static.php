@@ -330,8 +330,8 @@ if ($type === 'home' && $moduleActive) {
         http_response_code(503);
         exit('نقشه مسیرهای چندزبانه معتبر نیست.');
     }
-    if ($homeMap['blog_selected']) {
-        $landingSlug = $homeMap['blog_locales'][$locale] ?? null;
+    if (($homeMap['blog_selected'] ?? false) === true) {
+        $landingSlug = ($homeMap['blog_locales'] ?? [])[$locale] ?? null;
         if (is_string($landingSlug)
             && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1
             && strlen($landingSlug) <= 190) {
@@ -346,7 +346,7 @@ if ($type === 'home' && $moduleActive) {
                 }
                 $prefix = $mappedPrefix;
             }
-            $sameAsSiteHomepage = $homeMap['blog_is_homepage'];
+            $sameAsSiteHomepage = ($homeMap['blog_is_homepage'] ?? false) === true;
             $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '')
                 . ($sameAsSiteHomepage ? '' : rawurlencode($landingSlug) . '/');
             $target = $appendRequestQuery($target);
