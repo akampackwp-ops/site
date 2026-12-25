@@ -277,7 +277,7 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             'Import updates SEO metadata only; page and article content is never overwritten.',
         ];
     }
-    $googleReportsContext = cms_seo_report_get();
+    $googleReportsContext = cms_seo_report_get_safe();
     $package['google_reports_context']=$googleReportsContext;
     $package['instructions'][]='از google_reports_context برای اولویت‌بندی سئو استفاده کن. اگر available=true است، reports[0] جدیدترین گزارش و مبنای اصلی تصمیم‌گیری است؛ چهار گزارش بعدی فقط برای مقایسه روندها هستند. ضعف صفحات، فرصت عبارت‌های دارای نمایش و کلیک کم، صفحات قوی، ضعف تعامل، مسیرهای کاربر و لینک‌سازی داخلی را فقط با شواهد واقعی گزارش و محتوای سایت بررسی کن. برای هر پیشنهاد snapshot_id، بازه گزارش و داده مرتبط را ذکر کن. اگر داده لازم وجود ندارد، آن را نامشخص اعلام کن؛ علت یا نتیجه حدس نزن. اگر available=false است، صریحاً اعلام کن که گزارش معتبری در دسترس نیست.';
     $encodedPackage = json_encode($package, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
