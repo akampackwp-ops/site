@@ -20,8 +20,6 @@
     toggle.style.setProperty('top', '0', 'important');
     toggle.style.setProperty('right', '4px', 'important');
     toggle.style.setProperty('left', 'auto', 'important');
-    toggle.style.setProperty('inset-inline-start', 'auto', 'important');
-    toggle.style.setProperty('inset-inline-end', 'auto', 'important');
     toggle.style.setProperty('z-index', '5', 'important');
     toggle.style.setProperty('display', 'grid', 'important');
     toggle.style.setProperty('place-items', 'center', 'important');
