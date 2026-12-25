@@ -1524,3 +1524,23 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-translation-import-button:focus-within{outline:2px solid #9db5c7;outline-offset:2px}
 .gr-translation-status{min-height:20px;margin:10px 0 0;color:#536777;font-size:12px;line-height:1.8}
 @media(max-width:640px){.gr-translation-import{align-items:stretch;flex-direction:column;gap:12px;padding:14px}.gr-translation-import-button{width:100%}}
+
+
+/* Google Reports analysis layout: overview and actionable recommendations. */
+.gr-analysis-content{display:grid;gap:18px}
+.gr-analysis-overview-card,.gr-analysis-content .gr-analysis-actions{margin:0;padding:24px 26px;border:1px solid #e7e8eb;border-radius:16px;background:#fff}
+.gr-analysis-content .gr-analysis-card-title,.gr-analysis-content .gr-analysis-actions>h3{margin:0 0 18px;padding:0 0 16px;border-bottom:1px solid #eceef0;color:#6045a5;font-size:15px;font-weight:700;line-height:1.8}
+.gr-analysis-content .seo-ai-result{padding:0;border:0;border-radius:0;background:transparent;color:#62616a;font-size:13px;line-height:2.2;white-space:normal}
+.gr-analysis-content .seo-ai-result h3{margin:22px 0 8px;color:#6045a5;font-size:14px;font-weight:700;line-height:1.9}
+.gr-analysis-content .seo-ai-result h3:first-child{margin-top:0}
+.gr-analysis-content .seo-ai-result p{margin:0 0 13px;color:#66656d;font-size:13px;line-height:2.15}
+.gr-analysis-content .seo-ai-result p:last-child{margin-bottom:0}
+.gr-analysis-content .gr-analysis-actions>h3{margin-bottom:8px}
+.gr-analysis-content .gr-analysis-actions ul{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+.gr-analysis-content .gr-analysis-actions li{display:flex;flex-direction:row;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid #eceef0}
+.gr-analysis-content .gr-analysis-actions li:last-child{border-bottom:0;padding-bottom:0}
+.gr-analysis-content .gr-analysis-actions .seo-action-icon{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#f1edfa;color:#6045a5;font-weight:700}
+.gr-analysis-content .gr-analysis-actions .seo-action-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gr-analysis-content .gr-analysis-actions .seo-action-copy strong{color:#6045a5;font-size:13px;line-height:1.9}
+.gr-analysis-content .gr-analysis-actions .seo-action-copy small{color:#66656d;font-size:12px;line-height:2}
+@media(max-width:700px){.gr-analysis-overview-card,.gr-analysis-content .gr-analysis-actions{padding:18px 16px;border-radius:13px}}
