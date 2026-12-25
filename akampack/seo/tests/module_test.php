@@ -115,6 +115,12 @@ $assert(str_contains($runtimeSeoSource, "'discourage_search_engines' => false") 
 $assert(str_contains($adminSource, 'از موتورهای جست‌وجو درخواست می‌کنم فعلاً محتوای سایت را ایندکس نکنند') && str_contains($adminSource, 'discourage_search_engines'), 'SEO management exposes the global search-engine visibility checkbox');
 $assert(!str_contains($contentEditorSource, 'name="robots"') && !str_contains($contentEditorSource, 'دستور Robots این محتوا'), 'content editor does not expose a per-content robots override');
 $assert(str_contains($editorScriptSource, 'checks.filter(item=>!item.ok).forEach') && str_contains($editorScriptSource, "'این برگه '+digits(bag.images.filter(img=>!img.featured).length)+' تصویر دارد.'") && !str_contains($editorScriptSource, 'تصاویر برگه:'), 'resolved SEO checks disappear and page image count uses a natural standalone sentence without duplicating featured-image status');
+$pageSeoPopoverPosition = strpos($contentEditorSource, '<div class="page-tool-popover page-seo-popover">');
+$pageSeoScorePosition = $pageSeoPopoverPosition !== false ? strpos($contentEditorSource, '<div class="seo-score-grid">', $pageSeoPopoverPosition) : false;
+$pageSeoScrollPosition = $pageSeoPopoverPosition !== false ? strpos($contentEditorSource, '<div class="page-seo-analysis-scroll"', $pageSeoPopoverPosition) : false;
+$assert($pageSeoScorePosition !== false && $pageSeoScrollPosition !== false && $pageSeoScorePosition < $pageSeoScrollPosition, 'page SEO score cards stay fixed above the independently scrolling audit findings');
+$pageEditorStyleSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/assets/page-editor.css');
+$assert(str_contains($pageEditorStyleSource, 'body.page-editor .page-seo-popover>.seo-score-grid{') && str_contains($pageEditorStyleSource, 'body.page-editor .page-seo-popover>.field textarea{min-height:46px}'), 'page SEO score cards remain compact and SEO metadata fields use reduced spacing and height');
 $assert(str_contains($runtimeSeoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"') && str_contains($runtimeSeoSource, 'equivalence_verified = 1') && str_contains($runtimeSeoSource, "'alternates' =>"), 'multilingual sitemaps include only verified published translations with hreflang alternates');
 $assert(str_contains($runtimeSeoSource, '$archiveRootUrls')
     && str_contains($runtimeSeoSource, '$archiveRootCount')
