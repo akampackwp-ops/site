@@ -110,7 +110,7 @@ foreach (['seo_title', 'seo_description', 'seo_keyword'] as $missingSeoField) {
     $assert(!cms_multilingual_content_seo_ready($incompleteSeo), 'translation SEO gate blocks when ' . $missingSeoField . ' is empty or whitespace');
 }
 $assert(!cms_multilingual_content_seo_ready([]), 'translation SEO gate blocks when all required SEO fields are absent');
-$seoFieldStates = ['', ' ', "\\t\\n", 'completed'];
+$seoFieldStates = ['', ' ', "\t\n", 'completed'];
 for ($case = 0; $case < 64; $case++) {
     $candidate = [];
     $expectedReady = true;
