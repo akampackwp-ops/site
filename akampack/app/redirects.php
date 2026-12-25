@@ -269,8 +269,6 @@ function cms_redirect_apply_locale_prefix_alias(string $source, string $target, 
 
 function cms_redirect_dispatch_request(?string $publicRoot = null): ?array
 {
-function cms_redirect_dispatch_request(): ?array
-{
     $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
     if (!is_string($requestPath)) return null;
     $base = defined('CMS_BASE_PATH') ? rtrim((string) CMS_BASE_PATH, '/') : '';
