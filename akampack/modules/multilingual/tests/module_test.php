@@ -74,6 +74,16 @@ foreach (['translation.export_package', 'translation.import_package', 'translati
 }
 $assert(in_array('mod_multilingual_translation_jobs', $manifest['tables'] ?? [], true), 'manifest registers translation job storage');
 $assert(in_array('mod_multilingual_source_outputs', $manifest['tables'] ?? [], true), 'manifest registers generated source output storage');
+$assert(in_array('mod_multilingual_segment_memory', $manifest['tables'] ?? [], true), 'manifest registers per-segment translation memory');
+$moduleSource = (string) file_get_contents($root . '/module.php');
+$translationServiceSource = (string) file_get_contents($root . '/translation_service.php');
+$assert(str_contains($translationServiceSource, 'function cms_multilingual_ensure_segment_memory_table')
+    && substr_count($moduleSource, 'cms_multilingual_ensure_segment_memory_table($pdo)') === 2,
+    'module install and upgrade create durable segment memory');
+$assert(str_contains($translationServiceSource, 'delta_segments_only')
+    && str_contains($translationServiceSource, 'cms_multilingual_segment_delta')
+    && str_contains($translationServiceSource, 'cms_multilingual_apply_segment_memory'),
+    'translation service exports only changed segments and merges approved memory');
 $translationOrderSource = (string) file_get_contents($root . '/order-chatgpt.php');
 $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
 $centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
