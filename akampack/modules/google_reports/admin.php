@@ -263,7 +263,6 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             google_reports_translations_save($encoded);
             $notice='همه تنظیمات و واژه‌نامه با موفقیت ذخیره شدند.';
         }elseif($action==='disconnect_google'){
-            if(($_POST['confirm_disconnect']??'')!=='1')throw new InvalidArgumentException('برای قطع اتصال گوگل، تأیید صریح را فعال کنید.');
             google_reports_disconnect();
             $notice='توکن‌های ذخیره‌شده این ماژول حذف شدند؛ مجوز برنامه در حساب گوگل جداگانه مدیریت می‌شود.';
         }elseif($action==='collect_ga4_report'){
