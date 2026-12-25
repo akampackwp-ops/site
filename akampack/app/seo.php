@@ -633,7 +633,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             }
         }
         $archiveLastmod = $archiveRootUrls !== []
-            ? $pdo->query("SELECT MAX(COALESCE(updated_at, published_at)) FROM content_items WHERE content_type = 'article' AND status = 'published'")->fetchColumn()
+            ? $publishedContentLastmod('article')
             : null;
         $rows = [];
         if ($page === 1) {
