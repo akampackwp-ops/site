@@ -533,8 +533,43 @@ try {
                 (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
              VALUES (:source_id, 'article', 'en', 'guide-english', 'English guide', 'published', 1, :source_hash, 1)"
         )->execute(['source_id' => $articlePublicId, 'source_hash' => str_repeat('c', 64)]);
-        $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
+             VALUES (:source_id, 'article', 'ar', 'dalil-arabi', 'دليل عربي', 'published', 1, :source_hash, 1)"
+        )->execute(['source_id' => $articlePublicId, 'source_hash' => str_repeat('c', 64)]);
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale IN ('en', 'ar')");
         cms_multilingual_build_locale_map($pdo);
+
+        // Render actual public documents for Persian, English and Arabic against
+        // MariaDB rows; verify canonical, hreflang and in-page language switcher output.
+        $sourceDocument = cms_multilingual_build_document(
+            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            '/article/source-guide/', 'article', $articlePublicId
+        );
+        $englishDocument = cms_multilingual_build_document(
+            $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
+            '/en/article/guide-english/', 'article', $articlePublicId
+        );
+        $arabicDocument = cms_multilingual_build_document(
+            $pdo, 'ar', 'rtl', 'دليل عربي', '', '<p>نص عربي</p>',
+            '/ar/article/dalil-arabi/', 'article', $articlePublicId
+        );
+        $assert(str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/article/source-guide/">')
+            && str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
+            && str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
+            && str_contains($sourceDocument, 'public-language-switcher'),
+            'rendered Persian article has its own canonical plus verified English and Arabic alternates and switcher');
+        $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/guide-english/">')
+            && str_contains($englishDocument, 'hreflang="fa-IR" href="http://migration-test.example.test/article/source-guide/"')
+            && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
+            && str_contains($englishDocument, 'public-language-switcher'),
+            'rendered English article has reciprocal Persian and Arabic hreflang and direct same-article switcher links');
+        $assert(str_contains($arabicDocument, '<link rel="canonical" href="http://migration-test.example.test/ar/article/dalil-arabi/">')
+            && str_contains($arabicDocument, 'hreflang="fa-IR" href="http://migration-test.example.test/article/source-guide/"')
+            && str_contains($arabicDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
+            && str_contains($arabicDocument, 'public-language-switcher'),
+            'rendered Arabic article has reciprocal Persian and English hreflang and direct same-article switcher links');
         $homepageMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-home-map.html';
         $localeMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-map.html';
         $homepageMap = json_decode((string) file_get_contents($homepageMapPath), true);
