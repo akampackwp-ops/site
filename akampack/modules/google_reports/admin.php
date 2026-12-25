@@ -363,24 +363,25 @@ $formatReportDate=static function(mixed $value):string{
 };
 $formatReportText=static fn(string $value):string=>google_reports_round_display_decimals($value);
 $formatReportHtml=static function(string $value):string{
-    $value=google_reports_round_display_decimals(str_replace(["\\r\\n","\\r"],"\\n",$value));
-    $lines=explode("\\n",$value);$html=[];$paragraph=[];
+    $value=google_reports_round_display_decimals(str_replace(["\r\n","\r"],"\n",$value));
+    $lines=explode("\n",$value);$html=[];$paragraph=[];
     $flushParagraph=static function()use(&$paragraph,&$html):void{
         if(!$paragraph)return;
         $text=implode(' ',array_map('trim',$paragraph));
-        $text=preg_replace('/\\*\\*(.+?)\\*\\*/u','<strong>$1</strong>',cms_escape($text))??cms_escape($text);
+        $escaped=cms_escape($text);
+        $text=preg_replace('/\*\*(.+?)\*\*/u','<strong>$1</strong>',$escaped)??$escaped;
         $html[]='<p>'.$text.'</p>';$paragraph=[];
     };
     foreach($lines as $line){
         $line=trim($line);
         if($line===''){$flushParagraph();continue;}
-        if(preg_match('/^#{1,6}[ \\t]+(.+?)\\s*#*[ \\t]*$/u',$line,$match)===1){
+        if(preg_match('/^#{1,6}[ \t]+(.+?)\s*#*[ \t]*$/u',$line,$match)===1){
             $flushParagraph();$html[]='<h3>'.cms_escape(trim($match[1])).'</h3>';continue;
         }
         $paragraph[]=$line;
     }
     $flushParagraph();
-    return implode("\\n",$html);
+    return implode("\n",$html);
 };
 $ga4Rows=static function(string $key)use($ga4Report):array{
     $report=is_array($ga4Report[$key]??null)?$ga4Report[$key]:[];
