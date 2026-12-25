@@ -23,24 +23,24 @@ if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
 $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $pdo->exec("CREATE TABLE content_items (
     id INTEGER PRIMARY KEY, public_id TEXT NOT NULL, content_type TEXT NOT NULL,
-    status TEXT NOT NULL, slug TEXT NOT NULL, updated_at TEXT, published_at TEXT
+    status TEXT NOT NULL, slug TEXT NOT NULL, updated_at TEXT, published_at TEXT, robots TEXT NULL DEFAULT NULL
 )");
 $pdo->exec("CREATE TABLE mod_multilingual_languages (
-    locale TEXT NOT NULL, url_prefix TEXT NOT NULL, is_enabled INTEGER NOT NULL, robots TEXT NOT NULL
+    locale TEXT NOT NULL, url_prefix TEXT NOT NULL, is_enabled INTEGER NOT NULL, robots TEXT NOT NULL, is_source INTEGER NOT NULL DEFAULT 0
 )");
 $pdo->exec("CREATE TABLE mod_multilingual_entries (
     source_content_id TEXT NOT NULL, locale TEXT NOT NULL, content_type TEXT NOT NULL,
     slug TEXT NOT NULL, status TEXT NOT NULL, equivalence_verified INTEGER NOT NULL,
-    updated_at TEXT, published_at TEXT
+    updated_at TEXT, published_at TEXT, robots TEXT NULL DEFAULT NULL
 )");
-$pdo->exec("INSERT INTO mod_multilingual_languages VALUES
-    ('fa-IR', '', 1, 'index,follow'),
-    ('en', 'en', 1, 'index,follow'),
-    ('ar', 'ar', 1, 'index,follow')");
-$pdo->exec("INSERT INTO content_items VALUES
+$pdo->exec("INSERT INTO mod_multilingual_languages (locale, url_prefix, is_enabled, robots, is_source) VALUES
+    ('fa-IR', '', 1, 'index,follow', 1),
+    ('en', 'en', 1, 'index,follow', 0),
+    ('ar', 'ar', 1, 'index,follow', 0)");
+$pdo->exec("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at) VALUES
     (1, 'source-home', 'page', 'published', 'home-persian', '2026-12-25 10:00:00', '2026-12-01 10:00:00'),
     (2, 'source-other', 'page', 'published', 'other-persian', '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
-$pdo->exec("INSERT INTO mod_multilingual_entries VALUES
+$pdo->exec("INSERT INTO mod_multilingual_entries (source_content_id, locale, content_type, slug, status, equivalence_verified, updated_at, published_at) VALUES
     ('source-home', 'en', 'page', 'home-english', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00'),
     ('source-home', 'ar', 'page', 'home-arabic', 'published', 0, '2026-12-25 11:00:00', '2026-12-02 10:00:00'),
     ('source-other', 'en', 'page', 'other-english', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00')");
