@@ -48,14 +48,14 @@ $pdo->exec("INSERT INTO mod_multilingual_entries VALUES
 $xml = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
 $assert(str_contains($xml, '<loc>https://example.test/</loc>'), 'selected Persian homepage is listed at the domain root');
 $assert(str_contains($xml, '<loc>https://example.test/en/</loc>'), 'verified English homepage is listed at the English locale root');
-$assert(str_contains($xml, '<loc>https://example.test/ar/</loc>'), 'untranslated Arabic locale root remains independently discoverable');
+$assert(!str_contains($xml, '<loc>https://example.test/ar/</loc>'), 'untranslated Arabic locale root is excluded because its selected homepage route returns 404');
 $assert(!str_contains($xml, 'https://example.test/home-persian/'), 'selected homepage is not duplicated at its ordinary Persian page slug');
 $assert(!str_contains($xml, 'https://example.test/en/home-english/'), 'translated homepage is not duplicated at its independent translated slug');
 $assert(!str_contains($xml, 'https://example.test/ar/home-arabic/'), 'unverified homepage translation is never published in the sitemap');
 $assert(str_contains($xml, 'hreflang="fa-IR" href="https://example.test/"')
     && str_contains($xml, 'hreflang="en" href="https://example.test/en/"'), 'verified homepage roots have reciprocal locale alternates');
-$assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/</loc>(.*?)</url>~s', $xml, $arabicRoot) === 1
-    && !str_contains($arabicRoot[1], 'hreflang='), 'an untranslated locale root does not claim homepage equivalence');
+$assert(!preg_match('~<loc>https://example\\.test/ar/</loc>~', $xml),
+    'an untranslated locale root is not emitted as a non-existent sitemap URL');
 $assert(str_contains($xml, '<loc>https://example.test/other-persian/</loc>')
     && str_contains($xml, '<loc>https://example.test/en/other-english/</loc>'), 'ordinary page and independently named translation are both included');
 
