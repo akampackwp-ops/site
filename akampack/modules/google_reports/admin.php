@@ -216,6 +216,14 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $_SESSION['google_reports_notice']='واژه‌نامه ترجمه ذخیره شد و از این پس در همه گزارش‌های گوگل اعمال می‌شود.';
             header('Location: '.CMS_BASE_PATH.'/admin/module.php?module=google_reports&tab=settings',true,303);
             exit;
+        }elseif($action==='save_settings_all'){
+            $scheduleInput=['enabled'=>$_POST['enabled']??'0','interval_days'=>$_POST['interval_days']??'30','report_days'=>$_POST['report_days']??'60','start_date'=>$_POST['start_date']??''];
+            if(($scheduleInput['enabled']??'0')==='1'){$cfg=google_reports_config();if(empty($cfg['refresh_token']['value'])||empty($cfg['selected_ga4_property'])||empty($cfg['selected_gsc_site']))throw new RuntimeException('برای فعال‌کردن گزارش اتوماتیک، اتصال گوگل و دسترسی هر دو منبع آماری را کامل کنید.');}
+            google_reports_schedule_save($scheduleInput);
+            $encoded=$_POST['translation_pairs']??'';
+            if(!is_string($encoded))throw new InvalidArgumentException('اطلاعات واژه‌نامه معتبر نیست.');
+            google_reports_translations_save($encoded);
+            $notice='همه تنظیمات و واژه‌نامه با موفقیت ذخیره شدند.';
         }elseif($action==='disconnect_google'){
             if(($_POST['confirm_disconnect']??'')!=='1')throw new InvalidArgumentException('برای قطع اتصال گوگل، تأیید صریح را فعال کنید.');
             google_reports_disconnect();
@@ -317,7 +325,7 @@ if($selectedSnapshotId!==''){
         if(($archivedSnapshot['snapshot_id']??'')===$selectedSnapshotId){$latestSnapshot=$archivedSnapshot;break;}
     }
 }
-$activeTab=in_array($postedAction,$transientActions,true)?'archive':(in_array($postedAction,['save_schedule','save_translations'],true)?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'archive':$requestedTab)));
+$activeTab=in_array($postedAction,$transientActions,true)?'archive':(in_array($postedAction,['save_schedule','save_translations','save_settings_all'],true)?'settings':(in_array($postedAction,['save_settings','connect_google','disconnect_google','refresh_gsc_site','refresh_ga4_properties','save_ga4_property'],true)?'settings':((($_SERVER['REQUEST_METHOD']??'')==='POST')?'archive':$requestedTab)));
 $showTransientReport=$flashReportId!==''&&$latestSnapshot!==null;
 
 $connected=!empty($c['refresh_token']['value']);if(!$connected&&empty($notice)&&!empty($c['oauth_client_id']))$notice='اتصال Google برای این سایت کامل نیست؛ Client ID و Client Secret را بررسی کنید و اتصال گوگل را دوباره برقرار کنید.';$githubReady=!empty(cms_github_repository_settings()['repository'])&&!empty(cms_github_connection_status()['connected']);$sourceReady=!empty($c['selected_ga4_property'])&&!empty($c['selected_gsc_site']);
@@ -551,14 +559,14 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <section class="gr-panel" id="gr-settings-panel" role="tabpanel" aria-labelledby="gr-tab-settings" <?= $activeTab==='settings' ? '' : 'hidden' ?>>
 <section class="gr-grid">
 <article class="gr-card gr-wide gr-schedule-card"><div class="gr-card-title"><div><span class="gr-step">01</span><h2>زمان‌بندی تحلیل</h2></div></div>
-<form method="post" class="gr-form gr-schedule-form"><input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>"><input type="hidden" name="action" value="save_schedule"><div class="gr-schedule-state"><span>گزارش اتوماتیک</span><button type="submit" name="enabled" value="<?=!empty($schedule['enabled'])?'0':'1'?>" class="gr-schedule-toggle <?=!empty($schedule['enabled'])?'is-on':'is-off'?>" role="switch" aria-checked="<?=!empty($schedule['enabled'])?'true':'false'?>" aria-label="<?=!empty($schedule['enabled'])?'خاموش کردن گزارش اتوماتیک':'روشن کردن گزارش اتوماتیک'?>"><span class="gr-schedule-toggle-track"><i></i></span><b><?=!empty($schedule['enabled'])?'روشن':'خاموش'?></b></button></div><label>فاصله اجرای خودکار (روز)<input type="number" name="interval_days" min="1" max="90" value="<?=cms_escape((string)$schedule['interval_days'])?>"></label><label>بازه گزارش آماری (روز)<input type="number" name="report_days" min="1" max="90" value="<?=cms_escape((string)($schedule['report_days']??60))?>"></label><label>تاریخ شروع (شمسی)<input type="text" name="start_date" value="<?=cms_escape(google_reports_jalali_date_from_gregorian((string)$schedule['start_date']))?>" placeholder="۱۴۰۵/۰۹/۲۶" inputmode="numeric" dir="ltr" required></label><p class="gr-schedule-help"><?=!empty($schedule['enabled'])?'گزارش‌ها طبق زمان‌بندی ساخته و سفارش تحلیل در صف محلی ثبت می‌شود؛ ارسال به GitHub از صفحه گیت‌هاب انجام می‌شود.':'گزارش‌های دستی از تب «آرشیو گزارش‌ها» دریافت و در همان‌جا نمایش داده می‌شوند.'?></p></form></article>
+<div class="gr-form gr-schedule-form"><div class="gr-schedule-state"><span>گزارش اتوماتیک</span><button type="button" data-schedule-toggle class="gr-schedule-toggle <?=!empty($schedule['enabled'])?'is-on':'is-off'?>" role="switch" aria-checked="<?=!empty($schedule['enabled'])?'true':'false'?>" aria-label="<?=!empty($schedule['enabled'])?'خاموش کردن گزارش اتوماتیک':'روشن کردن گزارش اتوماتیک'?>"><span class="gr-schedule-toggle-track"><i></i></span><b><?=!empty($schedule['enabled'])?'روشن':'خاموش'?></b></button><input type="hidden" name="enabled" value="<?=!empty($schedule['enabled'])?'1':'0'?>" form="gr-translation-form" id="gr-schedule-enabled"></div><label>فاصله اجرای خودکار (روز)<input type="number" name="interval_days" min="1" max="90" value="<?=cms_escape((string)$schedule['interval_days'])?>" form="gr-translation-form"></label><label>بازه گزارش آماری (روز)<input type="number" name="report_days" min="1" max="90" value="<?=cms_escape((string)($schedule['report_days']??60))?>" form="gr-translation-form"></label><label>تاریخ شروع (شمسی)<input type="text" name="start_date" value="<?=cms_escape(google_reports_jalali_date_from_gregorian((string)$schedule['start_date']))?>" placeholder="۱۴۰۵/۰۹/۲۶" inputmode="numeric" dir="ltr" required form="gr-translation-form"></label><p class="gr-schedule-help"><?=!empty($schedule['enabled'])?'گزارش‌ها طبق زمان‌بندی ساخته و سفارش تحلیل در صف محلی ثبت می‌شود؛ ارسال به GitHub از صفحه گیت‌هاب انجام می‌شود.':'گزارش‌های دستی از تب «آرشیو گزارش‌ها» دریافت و در همان‌جا نمایش داده می‌شوند.'?></p></div></article>
 <?php $translationPairs=$manualTranslations; ?>
 <article class="gr-card gr-wide gr-translation-editor-card" id="gr-translation-editor">
 <div class="gr-card-title"><div><span class="gr-step">04</span><h2>واژه‌نامه ترجمه گزارش‌ها</h2></div><span class="gr-translation-count"><?=count($translationPairs)?> ترجمه ذخیره‌شده</span></div>
 <p class="gr-translation-intro">عبارت لاتین را در ستون سمت راست و معادل فارسی را در ستون سمت چپ بنویسید. با زدن Enter در هر ستون، ردیف بعدی ساخته می‌شود. این واژه‌نامه برای گزارش‌های بعدی هم ذخیره می‌ماند و می‌توانید ترجمه‌های فعلی را نیز بازنویسی کنید.</p>
 <form method="post" class="gr-translation-form" id="gr-translation-form">
 <input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>">
-<input type="hidden" name="action" value="save_translations">
+<input type="hidden" name="action" value="save_settings_all">
 <textarea name="translation_pairs" id="gr-translation-pairs" hidden></textarea>
 <div class="gr-translation-import"><div class="gr-translation-import-copy"><span class="gr-translation-import-icon" aria-hidden="true">⇧</span><div><strong>افزودن واژه‌ها از فایل</strong><p id="gr-translation-import-help">فایل CSV دو ستونه با عنوان‌های source و target انتخاب کنید. واژه‌های موجود یا تکراری وارد نمی‌شوند و فقط واژه‌های جدید اضافه خواهند شد.</p></div></div><label class="gr-translation-import-button" for="gr-translation-import-file"><span aria-hidden="true">＋</span> انتخاب فایل CSV<input type="file" id="gr-translation-import-file" accept=".csv,text/csv" aria-describedby="gr-translation-import-help"></label></div>
 <div class="gr-translation-columns" aria-hidden="true"><span>عبارت لاتین · سمت راست</span><span>معادل فارسی · سمت چپ</span><span></span></div>
@@ -578,7 +586,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <?php endif;?>
 </div>
 <p class="gr-translation-status" id="gr-translation-status" role="status" aria-live="polite"></p>
-<div class="gr-actions"><button type="submit" class="primary">ذخیره واژه‌نامه</button></div>
+<div class="gr-actions"><button type="submit" class="primary">ذخیره تنظیمات</button></div>
 </form>
 </article>
 
