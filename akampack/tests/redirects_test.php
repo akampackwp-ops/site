@@ -15,8 +15,9 @@ try {
     $categoryPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $categoryPdo->exec('CREATE TABLE content_items (id INTEGER PRIMARY KEY, content_type TEXT NOT NULL, status TEXT NOT NULL)');
     $categoryPdo->exec('CREATE TABLE content_item_categories (content_item_id INTEGER NOT NULL, category_id INTEGER NOT NULL)');
-    $categoryPdo->exec("INSERT INTO content_items (id, content_type, status) VALUES (1, 'article', 'published'), (2, 'article', 'published'), (3, 'article', 'draft')");
-    $categoryPdo->exec('INSERT INTO content_item_categories (content_item_id, category_id) VALUES (1, 9), (2, 9), (3, 9)');
+    $categoryPdo->exec("WITH RECURSIVE seq(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM seq WHERE x < 13) INSERT INTO content_items (id, content_type, status) SELECT x, 'article', 'published' FROM seq");
+    $categoryPdo->exec("INSERT INTO content_items (id, content_type, status) VALUES (14, 'article', 'draft')");
+    $categoryPdo->exec('INSERT INTO content_item_categories (content_item_id, category_id) SELECT id, 9 FROM content_items');
     cms_redirect_record_category_slug_change($categoryPdo, 9, 'old-category', 'new-category');
     $categoryRedirects = cms_redirect_rules_read();
     $categoryRedirectMap = [];
