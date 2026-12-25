@@ -684,9 +684,10 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     status.classList.toggle('error', failed);
     status.hidden = !message;
   };
-  // Bind directly to each module button so unrelated page handlers cannot swallow the click.
-  document.querySelectorAll('button.github-chatgpt-prompt').forEach((button) => {
-    button.addEventListener('click', async (event) => {
+  // Delegate clicks from the document because the summary card is replaced after AJAX refreshes.
+  document.addEventListener('click', async (event) => {
+      const button = event.target instanceof Element ? event.target.closest('button.github-chatgpt-prompt') : null;
+      if (!button) return;
       event.preventDefault();
       event.stopPropagation();
       const prompt = button.getAttribute('data-chatgpt-prompt') || '';
@@ -746,7 +747,6 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
         setStatus(message, true);
         window.alert(message);
       }
-    });
   });
   const refreshCard = async () => {
     const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
