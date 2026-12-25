@@ -206,16 +206,6 @@ return [
                 }
             } while (count($rows) === 200);
         },
-        'update' => static function (array $context): void {
-            $pdo = ($context['database'])();
-            cms_multilingual_build_locale_map($pdo);
-            cms_multilingual_build_homepage_map($pdo);
-            try {
-                cms_multilingual_build_sitemap($pdo);
-            } catch (Throwable $exception) {
-                error_log('Multilingual sitemap refresh during module update failed: ' . $exception->getMessage());
-            }
-        },
         'activate' => static function (array $context): void {
             $root = realpath(dirname(__DIR__, 2));
             if ($root === false) throw new RuntimeException('ریشه نصب ماژول چندزبانه معتبر نیست.');
@@ -433,7 +423,6 @@ return [
                         OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
             );
             cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-upgrade');
-            cms_multilingual_build_locale_map($pdo);
             $activeLocales = $pdo->query(
                 'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
             )->fetchAll(PDO::FETCH_COLUMN);
@@ -474,6 +463,13 @@ return [
                     cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id'], $upgradeRevision);
                 }
             } while (count($rows) === 200);
+            cms_multilingual_build_locale_map($pdo);
+            cms_multilingual_build_homepage_map($pdo);
+            try {
+                cms_multilingual_build_sitemap($pdo);
+            } catch (Throwable $exception) {
+                error_log('Multilingual sitemap refresh during module update failed: ' . $exception->getMessage());
+            }
         },
     ],
     'routes' => [],
