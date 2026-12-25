@@ -59,6 +59,15 @@ $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"),
 $assert(str_contains($staticSource, "e.equivalence_verified = 1")
     && str_contains($staticSource, "AND e.locale = :locale")
     && str_contains($staticSource, '$resolvedSelectedHomepage = true;'), 'locale root resolves only a published and verified translation of the selected homepage');
+$archiveRouteStart = strpos($staticSource, "} elseif ($type === 'archive' && $archivePage === 1");
+$archiveRouteEnd = strpos($staticSource, "\n$segments = ['published', $locale];", $archiveRouteStart === false ? 0 : $archiveRouteStart);
+$archiveRouteCode = $archiveRouteStart !== false && $archiveRouteEnd !== false
+    ? substr($staticSource, $archiveRouteStart, $archiveRouteEnd - $archiveRouteStart)
+    : '';
+$assert($archiveRouteCode !== '' && !str_contains($archiveRouteCode, 'cms_db(')
+    && !str_contains($archiveRouteCode, 'cms_settings_repository_get(')
+    && str_contains($archiveRouteCode, "['blog_locales'][$locale]"),
+    'blog archive routing uses the generated locale map and never opens a database connection');
 $assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
     && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
 $assert(str_contains($seoSource, 'if ($hasVerifiedHomepage) {') && str_contains($seoSource, '$homeRootUrls[$locale] = $localeHomeUrl;'),
@@ -100,6 +109,30 @@ $cleanupCode = $cleanupStart !== false && $cleanupEnd !== false
     ? substr($serviceSource, $cleanupStart, $cleanupEnd - $cleanupStart)
     : '';
 $assert(str_contains($cleanupCode, 'cms_multilingual_slug_is_valid($slug)'), 'deleting translated content accepts validated Persian and Arabic slugs');
+$homeMapFixture = cms_multilingual_homepage_map_payload(
+    ['public_id' => 'home-source', 'slug' => 'home'],
+    [['locale' => 'en-US', 'slug' => 'home-en']],
+    ['public_id' => 'blog-source', 'slug' => 'blog'],
+    [['locale' => 'en-US', 'slug' => 'blog-en'], ['locale' => 'ar', 'slug' => 'مدونة']],
+    false
+);
+$assert($homeMapFixture['selected'] && $homeMapFixture['locales']['en-US'] === 'home-en',
+    'homepage map preserves verified locale-specific homepage slugs');
+$assert($homeMapFixture['blog_selected'] && $homeMapFixture['blog_locales']['fa-IR'] === 'blog'
+    && $homeMapFixture['blog_locales']['en-US'] === 'blog-en'
+    && $homeMapFixture['blog_locales']['ar'] === 'مدونة',
+    'blog map includes the source and verified translated landing slugs');
+$assert(!$homeMapFixture['blog_is_homepage'], 'independent blog landing pages do not redirect to locale roots');
+$sharedLandingMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => 'same-source', 'slug' => 'home'],
+    [],
+    ['public_id' => 'same-source', 'slug' => 'home'],
+    [],
+    true
+);
+$assert($sharedLandingMap['blog_is_homepage'], 'blog landing page can be explicitly mapped to the selected homepage');
+$assert(cms_multilingual_homepage_map_payload(null, [], null, [])['blog_selected'] === false,
+    'missing homepage and blog selections remain unselected without fallback');
 $metadataHash = cms_multilingual_source_metadata_hash($metadata);
 $assert(preg_match('/\A[a-f0-9]{64}\z/D', $metadataHash) === 1, 'metadata fingerprint is a SHA-256 digest');
 $assert(cms_multilingual_source_metadata_hash($metadata) === $metadataHash, 'metadata fingerprint is deterministic');
