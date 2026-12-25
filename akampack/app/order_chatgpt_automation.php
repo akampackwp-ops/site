@@ -54,6 +54,33 @@ function cms_order_chatgpt_content_event_fingerprint(
  * Content saves never call GitHub. The central CLI worker publishes these
  * events later, so editor requests remain fast and failures are retryable.
  */
+/**
+ * Serialize enqueue and processing for one immutable content revision.
+ * Lock files are persistent: unlinking a lock file can split waiters across inodes.
+ */
+function cms_order_chatgpt_with_content_event_lock(string $contentId, string $fingerprint, callable $callback)
+{
+    if (!cms_content_json_id_is_valid($contentId)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $fingerprint) !== 1) {
+        throw new InvalidArgumentException('شناسه یا اثرانگشت قفل رویداد معتبر نیست.');
+    }
+    $lockDirectory = cms_order_chatgpt_private_root() . '/locks';
+    if (is_link($lockDirectory) || !is_dir($lockDirectory)) {
+        throw new RuntimeException('پوشه قفل رویدادها معتبر نیست.');
+    }
+    $lockPath = $lockDirectory . DIRECTORY_SEPARATOR . 'content-event-' . hash('sha256', $contentId . ':' . $fingerprint) . '.lock';
+    $handle = cms_order_chatgpt_open_submit_lock($lockPath);
+    try {
+        if (!flock($handle, LOCK_EX)) {
+            throw new RuntimeException('دریافت قفل رویداد محتوا ممکن نشد.');
+        }
+        return $callback();
+    } finally {
+        @flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+}
+
 function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?string $revisionKey = null): array
 {
     if (!cms_content_json_id_is_valid($contentId)) {
@@ -81,38 +108,41 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
         throw new RuntimeException('ساخت صف رویدادهای محتوا ممکن نشد.');
     }
-    $path = $directory . DIRECTORY_SEPARATOR . $contentId . '-' . $fingerprint . '.json';
-    if (is_file($path) && !is_link($path)) {
-        $existingEvent = cms_order_chatgpt_json_read($path);
-        $retryableProcessedResults = ['waiting-for-seo', 'no-enabled-target-languages', 'multilingual-module-not-ready'];
-        if (($existingEvent['status'] ?? '') === 'failed'
-            || (($existingEvent['status'] ?? '') === 'processed'
-                && in_array(($existingEvent['result'] ?? ''), $retryableProcessedResults, true))) {
-            $existingEvent['status'] = 'pending';
-            $existingEvent['attempts'] = 0;
-            unset($existingEvent['last_error']);
-            $existingEvent['updated_at'] = gmdate(DATE_ATOM);
-            cms_order_chatgpt_json_write($path, $existingEvent);
-            return ['queued' => true, 'duplicate' => false, 'retried' => true, 'fingerprint' => $fingerprint];
+    return cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint, static function () use (
+        $path, $contentId, $fingerprint, $fingerprintInput, $revisionKey, $content
+    ): array {
+        if (is_file($path) && !is_link($path)) {
+            $existingEvent = cms_order_chatgpt_json_read($path);
+            $retryableProcessedResults = ['waiting-for-seo', 'no-enabled-target-languages', 'multilingual-module-not-ready'];
+            if (($existingEvent['status'] ?? '') === 'failed'
+                || (($existingEvent['status'] ?? '') === 'processed'
+                    && in_array(($existingEvent['result'] ?? ''), $retryableProcessedResults, true))) {
+                $existingEvent['status'] = 'pending';
+                $existingEvent['attempts'] = 0;
+                unset($existingEvent['last_error']);
+                $existingEvent['updated_at'] = gmdate(DATE_ATOM);
+                cms_order_chatgpt_json_write($path, $existingEvent);
+                return ['queued' => true, 'duplicate' => false, 'retried' => true, 'fingerprint' => $fingerprint];
+            }
+            return ['queued' => true, 'duplicate' => true, 'fingerprint' => $fingerprint];
         }
-        return ['queued' => true, 'duplicate' => true, 'fingerprint' => $fingerprint];
-    }
-    cms_order_chatgpt_json_write($path, [
-        'schema_version' => 1,
-        'event_type' => is_string($revisionKey) && str_starts_with($revisionKey, 'publication:')
-            ? 'published_content'
-            : (is_string($revisionKey) && str_starts_with($revisionKey, 'seo-delivery-')
-                ? 'seo_delivery_applied'
-                : 'saved_content_changed'),
-        'content_id' => $contentId,
-        'fingerprint' => $fingerprint,
-        'content' => $fingerprintInput,
-        'actor_id' => max(1, (int) ($content['author_id'] ?? 1)),
-        'status' => 'pending',
-        'created_at' => gmdate(DATE_ATOM),
-        'updated_at' => gmdate(DATE_ATOM),
-    ]);
-    return ['queued' => true, 'duplicate' => false, 'fingerprint' => $fingerprint];
+        cms_order_chatgpt_json_write($path, [
+            'schema_version' => 1,
+            'event_type' => is_string($revisionKey) && str_starts_with($revisionKey, 'publication:')
+                ? 'published_content'
+                : (is_string($revisionKey) && str_starts_with($revisionKey, 'seo-delivery-')
+                    ? 'seo_delivery_applied'
+                    : 'saved_content_changed'),
+            'content_id' => $contentId,
+            'fingerprint' => $fingerprint,
+            'content' => $fingerprintInput,
+            'actor_id' => max(1, (int) ($content['author_id'] ?? 1)),
+            'status' => 'pending',
+            'created_at' => gmdate(DATE_ATOM),
+            'updated_at' => gmdate(DATE_ATOM),
+        ]);
+        return ['queued' => true, 'duplicate' => false, 'fingerprint' => $fingerprint];
+    });
 }
 
 /** Process a bounded batch of durable events from the CLI worker only. */
@@ -169,8 +199,17 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
     }
     foreach (array_slice($pendingFiles, 0, $limit) as $path) {
         if (is_link($path) || !is_file($path)) continue;
+        $eventLockContentId = '';
+        $eventLockFingerprint = '';
         try {
-            $event = cms_order_chatgpt_json_read($path);
+            $lockPreview = cms_order_chatgpt_json_read($path);
+            $eventLockContentId = is_string($lockPreview['content_id'] ?? null) ? $lockPreview['content_id'] : '';
+            $eventLockFingerprint = is_string($lockPreview['fingerprint'] ?? null) ? $lockPreview['fingerprint'] : '';
+            if (!cms_content_json_id_is_valid($eventLockContentId)
+                || preg_match('/\\A[a-f0-9]{64}\\z/D', $eventLockFingerprint) !== 1) continue;
+            cms_order_chatgpt_with_content_event_lock($eventLockContentId, $eventLockFingerprint, static function () use ($pdo, $path, &$processed, &$waiting, &$failed): void {
+                try {
+                    $event = cms_order_chatgpt_json_read($path);
             if (($event['schema_version'] ?? null) !== 1
                 || !in_array(($event['event_type'] ?? ''), ['saved_content_changed', 'published_content', 'seo_delivery_applied'], true)
                 || in_array(($event['status'] ?? ''), ['processed', 'failed'], true)
@@ -300,7 +339,12 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
             } catch (Throwable $writeError) {
                 error_log('Could not persist ChatGPT automation event failure: ' . get_class($writeError));
             }
-            error_log('ChatGPT content automation event failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+                    error_log('ChatGPT content automation event failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+                }
+            });
+        } catch (Throwable $lockException) {
+            $failed++;
+            error_log('ChatGPT content automation event lock failed: ' . get_class($lockException));
         }
     }
     return ['processed' => $processed, 'waiting' => $waiting, 'failed' => $failed];
