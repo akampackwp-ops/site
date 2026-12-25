@@ -38,7 +38,8 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetIds
     if ($editorFindings !== []) {
         foreach ($package['items'] as &$packageItem) {
             $contentId = (string) ($packageItem['content_id'] ?? '');
-            if (isset($editorFindings[$contentId]) && is_array($editorFindings[$contentId])) {
+            if (($packageItem['content_type'] ?? '') === 'article'
+                && isset($editorFindings[$contentId]) && is_array($editorFindings[$contentId])) {
                 $packageItem['editor_audit_findings'] = array_slice($editorFindings[$contentId], 0, 100);
             }
         }
