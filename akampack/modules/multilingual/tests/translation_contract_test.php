@@ -113,6 +113,14 @@ $assert(str_contains($serviceSource, "['locale' => 'zh-CN', 'url_prefix' => 'zh'
     && str_contains($serviceSource, "['locale' => 'ru-RU', 'url_prefix' => 'ru', 'native_name' => 'Русский'")
     && str_contains($serviceSource, "['locale' => 'tr-TR', 'url_prefix' => 'tr', 'native_name' => 'Türkçe'"),
     'the supported locale presets include Chinese, Arabic, French, English, Russian and Turkish');
+$assert(str_contains($serviceSource, 'function cms_multilingual_assert_unique_url_prefixes(PDO $pdo)')
+    && str_contains($serviceSource, 'function cms_multilingual_assert_unique_source_categories(PDO $pdo)')
+    && str_contains($serviceSource, 'function cms_multilingual_assert_source_category_references(PDO $pdo)'),
+    'multilingual schema upgrade exposes explicit preflight checks for legacy unique-index and foreign-key conflicts');
+$assert(str_contains($moduleSource, 'cms_multilingual_assert_unique_url_prefixes($pdo);')
+    && str_contains($moduleSource, 'cms_multilingual_assert_unique_source_categories($pdo);')
+    && str_contains($moduleSource, 'cms_multilingual_assert_source_category_references($pdo);'),
+    'module upgrade validates existing locale and category data before adding database constraints');
 $assert(str_contains($moduleSource, "'multilingual-upgrade-' . hash('sha256'")
     && str_contains($moduleSource, "\$context['from_version']")
     && str_contains($moduleSource, "\$context['manifest']['version']"),
