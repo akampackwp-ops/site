@@ -114,7 +114,11 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <?php if ($type === 'page'): ?>
 <form id="pages-filter-form" class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
 <div class="pages-filter-topline">
-<p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
+<div class="content-summary" role="status" aria-live="polite">
+<span class="content-summary-item content-summary-total"><span class="content-summary-label">مجموع برگه‌ها</span><strong><?= (int) $totalItems ?></strong></span>
+<?php if ($totalItems > 0): ?><span class="content-summary-divider" aria-hidden="true"></span>
+<span class="content-summary-item content-summary-pagination"><span class="content-summary-label">صفحه جاری</span><strong><?= (int) $page ?><span class="content-summary-of">از</span><?= (int) $totalPages ?></strong></span><?php endif; ?>
+</div>
 <a class="primary content-filter-create" href="<?= cms_escape(CMS_BASE_PATH . '/admin/page-edit.php') ?>"><?= cms_ui_icon('plus') ?>ایجاد برگه جدید</a>
 </div>
 </form>
