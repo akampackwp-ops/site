@@ -34,7 +34,9 @@ if (count($registeredMigrations) !== 20
     || !str_contains($registeredMigrations[18]['sql'], 'ADD COLUMN overlay_enabled')
     || !str_contains($registeredMigrations[18]['sql'], 'ADD COLUMN footer_menu_slug')
     || ($registeredMigrations[19]['version'] ?? null) !== '020_media_original_filenames'
-    || !str_contains($registeredMigrations[19]['sql'], 'MODIFY stored_name VARCHAR(255) NOT NULL')) {
+    || !str_contains($registeredMigrations[19]['sql'], 'MODIFY stored_name VARCHAR(255) NOT NULL')
+    || ($registeredMigrations[20]['version'] ?? null) !== '021_add_content_robots'
+    || !str_contains($registeredMigrations[20]['sql'], 'ADD COLUMN robots VARCHAR(30) NULL DEFAULT NULL')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 

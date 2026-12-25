@@ -111,14 +111,15 @@ try {
         throw new RuntimeException('Registered migration 019 SQL is unavailable.');
     }
     $mediaOriginalFilenameMigration = '020_media_original_filenames';
+    $contentRobotsMigration = '021_add_content_robots';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 020; a pending migration beyond the reviewed 020 path requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 021; a pending migration beyond the reviewed 021 path requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -211,6 +212,11 @@ try {
     }
 
     $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
+    $contentRobotsState = cms_migration_content_robots_state($pdo);
+    $contentRobotsIsRecorded = in_array($contentRobotsMigration, $plan['applied'], true);
+    if ($contentRobotsState === 'inconsistent' || ($contentRobotsIsRecorded && $contentRobotsState !== 'present')) {
+        throw new RuntimeException('The content_items.robots column does not match migration 021.');
+    }
     $mediaOriginalFilenameIsRecorded = in_array($mediaOriginalFilenameMigration, $plan['applied'], true);
     if ($mediaOriginalFilenameState === 'inconsistent'
         || ($mediaOriginalFilenameIsRecorded && $mediaOriginalFilenameState !== 'present')) {
@@ -275,6 +281,7 @@ try {
     fwrite(STDOUT, "Migration 010 menu schema state: " . $menusSchemaState . "\n");
     fwrite(STDOUT, "Migration 011 settings schema state: " . $settingsSchemaState . "\n");
     fwrite(STDOUT, "Migration 020 stored_name schema state: " . $mediaOriginalFilenameState . "\n");
+    fwrite(STDOUT, "Migration 021 content robots schema state: " . $contentRobotsState . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
@@ -426,6 +433,12 @@ try {
                 $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
                 if ($mediaOriginalFilenameState !== 'present') {
                     throw new RuntimeException('Migration 020 ran but its exact stored_name schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $contentRobotsMigration) {
+                if ($contentRobotsState === 'missing') $pdo->exec($migration['sql']);
+                $contentRobotsState = cms_migration_content_robots_state($pdo);
+                if ($contentRobotsState !== 'present') {
+                    throw new RuntimeException('Migration 021 ran but its exact content robots column postcondition could not be verified; history was not recorded.');
                 }
             } elseif ($migration['version'] === $homepagePagesMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));

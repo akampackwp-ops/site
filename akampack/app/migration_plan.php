@@ -32,6 +32,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '018_create_content_categories',
         '019_navigation_appearance',
         '020_media_original_filenames',
+        '021_add_content_robots',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -893,6 +894,7 @@ function cms_migration_content_column_state(
         'seo_keyword' => ['varchar(255)', 'YES', null, ''],
         'seo_title' => ['varchar(360)', 'YES', null, ''],
         'seo_description' => ['varchar(500)', 'YES', null, ''],
+        'robots' => ['varchar(30)', 'YES', null, ''],
         'author_id' => ['bigint unsigned', 'NO', null, ''],
         'created_at' => ['timestamp', 'NO', 'current_timestamp()', ''],
         'updated_at' => ['timestamp', 'NO', 'current_timestamp()', 'on update current_timestamp()'],
@@ -900,18 +902,16 @@ function cms_migration_content_column_state(
     ];
 
     $hasSeoKeyword = false;
+    $hasRobots = false;
     foreach ($columns as $column) {
-        if (($column['COLUMN_NAME'] ?? null) === 'seo_keyword') {
-            $hasSeoKeyword = true;
-            break;
-        }
+        if (($column['COLUMN_NAME'] ?? null) === 'seo_keyword') $hasSeoKeyword = true;
+        if (($column['COLUMN_NAME'] ?? null) === 'robots') $hasRobots = true;
     }
-    if (count($columns) !== count($expected) - ($hasSeoKeyword ? 0 : 1)) {
+    if (count($columns) !== count($expected) - ($hasSeoKeyword ? 0 : 1) - ($hasRobots ? 0 : 1)) {
         return 'inconsistent';
     }
-    if (!$hasSeoKeyword) {
-        unset($expected['seo_keyword']);
-    }
+    if (!$hasSeoKeyword) unset($expected['seo_keyword']);
+    if (!$hasRobots) unset($expected['robots']);
 
     foreach ($columns as $column) {
         if (!is_array($column) || !isset($expected[$column['COLUMN_NAME'] ?? ''])) {
@@ -986,6 +986,25 @@ function cms_migration_content_schema_state(PDO $pdo): string
 
     return is_array($columns)
         ? cms_migration_content_column_state($tableInfo, $columns, $primary, $uniqueId)
+        : 'inconsistent';
+}
+
+/** Inspect the per-content robots override introduced by migration 021. */
+function cms_migration_content_robots_state(PDO $pdo): string
+{
+    $statement = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items'
+           AND COLUMN_NAME = 'robots'"
+    );
+    $column = $statement->fetch(PDO::FETCH_ASSOC);
+    if ($column === false) return 'missing';
+    return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === 'varchar(30)'
+        && ($column['IS_NULLABLE'] ?? null) === 'YES'
+        && cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
+        && strtolower((string) ($column['EXTRA'] ?? '')) === ''
+        ? 'present'
         : 'inconsistent';
 }
 
