@@ -28,7 +28,7 @@ $multilineSource = [
 ];
 $htmlBodySegments = cms_multilingual_collect_segments([
     'sections' => [
-        ['body' => "<p>پاراگراف اول</p>\\n<p>پاراگراف دوم</p>"],
+        ['body' => "<p>پاراگراف اول</p>\n<p>پاراگراف دوم</p>"],
     ],
 ]);
 $assert(count($htmlBodySegments) === 1 && $htmlBodySegments[0]['path'] === '/sections/0/body',
