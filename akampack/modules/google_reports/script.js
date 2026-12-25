@@ -156,6 +156,76 @@ document.addEventListener('DOMContentLoaded',()=>{
   const translationRows=document.getElementById('gr-translation-rows');
   const translationPayload=document.getElementById('gr-translation-pairs');
   const translationStatus=document.getElementById('gr-translation-status');
+  const translationImportFile=document.getElementById('gr-translation-import-file');
+  if(translationImportFile&&translationRows){
+    const parseCsv=text=>{
+      const rows=[];let row=[],field='',quoted=false;
+      for(let i=0;i<text.length;i++){
+        const char=text[i];
+        if(quoted){
+          if(char==='"'&&text[i+1]==='"'){field+='"';i++;}
+          else if(char==='"')quoted=false;
+          else field+=char;
+        }else if(char==='"'&&field==='')quoted=true;
+        else if(char===','){row.push(field);field='';}
+        else if(char==='\\n'||char==='\\r'){
+          if(char==='\\r'&&text[i+1]==='\\n')i++;
+          row.push(field);field='';
+          if(row.some(value=>value.trim()!==''))rows.push(row);
+          row=[];
+        }else field+=char;
+      }
+      if(quoted)throw new Error('ساختار نقل‌قول در فایل CSV ناقص است.');
+      row.push(field);
+      if(row.some(value=>value.trim()!==''))rows.push(row);
+      return rows;
+    };
+    translationImportFile.addEventListener('change',async()=>{
+      const file=translationImportFile.files?.[0];
+      if(!file)return;
+      try{
+        if(file.size>2*1024*1024)throw new Error('حجم فایل باید کمتر از ۲ مگابایت باشد.');
+        const content=(await file.text()).replace(/^\\uFEFF/,'');
+        const records=parseCsv(content);
+        if(!records.length)throw new Error('فایل خالی است.');
+        const header=records[0].map(value=>value.trim().toLowerCase());
+        const hasHeader=header[0]==='source'&&header[1]==='target';
+        const data=hasHeader?records.slice(1):records;
+        if(!data.length)throw new Error('هیچ ردیف ترجمه‌ای در فایل وجود ندارد.');
+        const existing=new Map();
+        translationRows.querySelectorAll('.gr-translation-row').forEach(row=>{
+          const source=row.querySelector('[data-translation-side="source"]')?.textContent.trim()||'';
+          if(source)existing.set(source.toLocaleLowerCase(),row);
+        });
+        let imported=0;
+        data.forEach((columns,index)=>{
+          const source=(columns[0]||'').trim();
+          const target=(columns[1]||'').trim();
+          if(!source&&!target)return;
+          if(!source||!target)throw new Error('ستون اول یا دوم در ردیف '+(index+(hasHeader?2:1))+' خالی است.');
+          if(columns.length>2&&columns.slice(2).some(value=>value.trim()!==''))throw new Error('فایل باید دقیقاً دو ستون داشته باشد؛ ردیف '+(index+(hasHeader?2:1))+' را بررسی کنید.');
+          const key=source.replace(/\\s+/g,' ').toLocaleLowerCase();
+          const match=existing.get(key);
+          if(match){
+            match.querySelector('[data-translation-side="target"]').textContent=target;
+            match.querySelector('[data-translation-side="source"]').textContent=source;
+          }else{
+            const row=createTranslationRow(source,target);
+            const first=translationRows.querySelector('.gr-translation-row');
+            if(first&&first.querySelector('[data-translation-side="source"]')?.textContent.trim()===''&&first.querySelector('[data-translation-side="target"]')?.textContent.trim()===''){
+              first.replaceWith(row);
+            }else translationRows.append(row);
+            existing.set(key,row);
+          }
+          imported++;
+        });
+        if(!imported)throw new Error('ردیف قابل‌درون‌ریزی پیدا نشد.');
+        if(translationStatus)translationStatus.textContent=imported+' ردیف از فایل وارد شد. برای ثبت دائمی، روی «ذخیره واژه‌نامه» بزنید.';
+      }catch(error){
+        if(translationStatus)translationStatus.textContent=error instanceof Error?error.message:'خواندن فایل ناموفق بود.';
+      }finally{translationImportFile.value='';}
+    });
+  }
   if(translationForm&&translationRows&&translationPayload){
     const createTranslationRow=(source='',target='')=>{
       const row=document.createElement('div');
