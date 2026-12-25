@@ -217,7 +217,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 || !cms_content_json_id_is_valid($event['content_id'])
                 || !is_string($event['fingerprint'] ?? null)
                 || preg_match('/\A[a-f0-9]{64}\z/D', $event['fingerprint']) !== 1) {
-                continue;
+                return;
             }
             $stableWait = ($event['status'] ?? '') === 'waiting'
                 && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'multilingual-module-update-required-or-inactive'], true);
@@ -225,7 +225,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 $lastWait = strtotime((string) ($event['updated_at'] ?? ''));
                 if ($lastWait !== false && time() < $lastWait + 600) {
                     $waiting++;
-                    continue;
+                    return;
                 }
             }
             $attempts = max(0, (int) ($event['attempts'] ?? 0));
@@ -234,7 +234,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 $delay = min(1800, 60 * (2 ** min(5, $attempts - 1)));
                 if ($lastAttempt !== false && time() < $lastAttempt + $delay) {
                     $waiting++;
-                    continue;
+                    return;
                 }
             }
             $lookup = $pdo->prepare(
@@ -263,7 +263,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                     $event['updated_at'] = gmdate(DATE_ATOM);
                     cms_order_chatgpt_json_write($path, $event);
                     $processed++;
-                    continue;
+                    return;
                 }
                 if (($current['status'] ?? '') !== 'published') {
                     $event['status'] = 'waiting';
@@ -271,7 +271,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                     $event['updated_at'] = gmdate(DATE_ATOM);
                     cms_order_chatgpt_json_write($path, $event);
                     $waiting++;
-                    continue;
+                    return;
                 }
 
                 // SEO is required for every published page and article, even when
@@ -307,7 +307,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                     $event['updated_at'] = gmdate(DATE_ATOM);
                     cms_order_chatgpt_json_write($path, $event);
                     $waiting++;
-                    continue;
+                    return;
                 }
                 if (!function_exists('cms_multilingual_create_auto_chatgpt_orders_for_content')) {
                     throw new RuntimeException('سرویس خودکار سفارش ترجمه در دسترس نیست.');
