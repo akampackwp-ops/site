@@ -541,7 +541,7 @@ if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'p
 }
 if ($isAjax && in_array($action ?? '', ['save', 'toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'save_languages', 'save_translation_robots', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
     $extra = [];
-    if (in_array($action ?? '', ['save_cloudflare', 'test_cloudflare'], true) && isset($cloudflareStatus) && is_array($cloudflareStatus)) {
+    if (in_array($action ?? '', ['toggle_cloudflare_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare'], true) && isset($cloudflareStatus) && is_array($cloudflareStatus)) {
         $extra['cloudflare_status'] = [
             'connected' => ($cloudflareStatus['connected'] ?? false) === true,
             'reachable' => ($cloudflareStatus['reachable'] ?? false) === true,
