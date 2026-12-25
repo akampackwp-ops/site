@@ -24,8 +24,8 @@ $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
     'static output preserves valid page and locale robots directives instead of overwriting them');
-$assert(str_contains($static, "$siteRobotsDirective !== 'noindex,nofollow'")
-    && str_contains($static, "header('X-Robots-Tag: ' . $robotsDirective, true)"),
+$assert(str_contains($static, "\$siteRobotsDirective !== 'noindex,nofollow'")
+    && str_contains($static, "header('X-Robots-Tag: ' . \$robotsDirective, true)"),
     'non-production host noindex remains a hard override and page robots policy is also sent as an HTTP header');
 $bootstrapPosition = strpos($index, "require_once __DIR__ . '/app/bootstrap.php'");
 $assetHelperPosition = strpos($index, "require_once __DIR__ . '/app/assets.php'");
