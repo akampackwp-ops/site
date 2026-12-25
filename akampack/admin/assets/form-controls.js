@@ -4,6 +4,33 @@
   const eye = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
   const eyeOff = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.7-.4 3.8-1"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>';
 
+  function positionPasswordEye(input, wrapper, toggle) {
+    wrapper.style.setProperty('position', 'relative', 'important');
+    wrapper.style.setProperty('display', 'block', 'important');
+    wrapper.style.setProperty('width', '100%', 'important');
+    wrapper.style.setProperty('min-width', '0', 'important');
+    wrapper.style.setProperty('direction', 'ltr', 'important');
+    input.style.setProperty('box-sizing', 'border-box', 'important');
+    input.style.setProperty('display', 'block', 'important');
+    input.style.setProperty('width', '100%', 'important');
+    input.style.setProperty('min-width', '0', 'important');
+    input.style.setProperty('padding-right', '48px', 'important');
+    input.style.setProperty('padding-left', '12px', 'important');
+    toggle.style.setProperty('position', 'absolute', 'important');
+    toggle.style.setProperty('top', '0', 'important');
+    toggle.style.setProperty('right', '4px', 'important');
+    toggle.style.setProperty('left', 'auto', 'important');
+    toggle.style.setProperty('inset-inline-start', 'auto', 'important');
+    toggle.style.setProperty('inset-inline-end', 'auto', 'important');
+    toggle.style.setProperty('z-index', '5', 'important');
+    toggle.style.setProperty('display', 'grid', 'important');
+    toggle.style.setProperty('place-items', 'center', 'important');
+    toggle.style.setProperty('width', '36px', 'important');
+    toggle.style.setProperty('min-width', '36px', 'important');
+    toggle.style.setProperty('height', '100%', 'important');
+    toggle.style.setProperty('margin', '0', 'important');
+  }
+
   function enhancePasswordFields(root) {
     (root || document).querySelectorAll('input[type="password"]:not([data-no-visibility-toggle])').forEach((input) => {
       if (input.dataset.visibilityReady === '1') return;
@@ -11,6 +38,8 @@
       if (existingToggle) { input.dataset.visibilityReady = '1'; return; }
       const parent = input.parentElement;
       if (parent && parent.classList.contains('password-control')) {
+        const existingToggle = parent.querySelector('button.password-visibility');
+        if (existingToggle) positionPasswordEye(input, parent, existingToggle);
         input.dataset.visibilityReady = '1';
         return;
       }
@@ -33,6 +62,7 @@
         input.focus({ preventScroll: true });
       });
       wrapper.appendChild(toggle);
+      positionPasswordEye(input, wrapper, toggle);
       input.dataset.visibilityReady = '1';
     });
   }
