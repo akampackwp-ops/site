@@ -120,6 +120,10 @@ try {
     try { cms_redirect_rules_read(); } catch (RuntimeException) { $duplicateRulesRejected = true; }
     $assert($duplicateRulesRejected, 'duplicate stored redirect sources are rejected rather than overwritten in memory');
 
+    $_SERVER['REQUEST_URI'] = '/akampack/duplicate-source/';
+    $corruptDispatch = cms_redirect_dispatch_request();
+    $assert($corruptDispatch === null, 'corrupt redirect storage cannot make public request dispatch fail');
+
     echo "Redirect tests passed.\n";
 } finally {
     $file = $private . DIRECTORY_SEPARATOR . 'seo' . DIRECTORY_SEPARATOR . 'redirects.json';
