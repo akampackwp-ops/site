@@ -57,9 +57,17 @@ document.addEventListener('DOMContentLoaded',()=>{
       const deadline=Date.now()+15*60*1000;
       let delay=1400;
       while(Date.now()<deadline){
-        const response=await fetch(runUrl,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',Accept:'application/json'},body:new URLSearchParams({operation:'run_manual_job',job_id:jobId,csrf})});
-        if(!response.ok)throw new Error('job runner unavailable');
-        const status=await response.json();
+        let status;
+        try{
+          const response=await fetch(runUrl,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',Accept:'application/json'},body:new URLSearchParams({operation:'run_manual_job',job_id:jobId,csrf})});
+          if(!response.ok)throw new Error('job runner unavailable');
+          status=await response.json();
+        }catch(runError){
+          const statusUrl=runUrl+(runUrl.includes('?')?'&':'?')+'job_status='+encodeURIComponent(jobId);
+          const response=await fetch(statusUrl,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+          if(!response.ok)throw runError;
+          status=await response.json();
+        }
         if(status.status==='completed')return status;
         if(status.status==='failed')throw new Error('job failed');
         await pause(delay);

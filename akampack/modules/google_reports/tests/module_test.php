@@ -124,6 +124,7 @@ try {
 
     $scriptSource=file_get_contents(dirname(__DIR__).'/script.js');
     $assert(is_string($scriptSource)&&str_contains($scriptSource,'gr-run-report')&&str_contains($scriptSource,'collect_and_send')&&str_contains($scriptSource,'refreshArchive')&&str_contains($scriptSource,"status.status==='completed'")&&!str_contains($scriptSource,'seo-report-progress-steps'),'archive collection runs asynchronously, refreshes the archive in place, and omits the old progress steps');
+    $assert(str_contains((string)$scriptSource,'job_status=')&&str_contains((string)$scriptSource,'encodeURIComponent(jobId)'),'archive collection recovers job state by polling its owner-scoped status endpoint after a runner request interruption');
     $archiveAdminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $assert(is_string($archiveAdminSource)&&str_contains($archiveAdminSource,'id="gr-run-report"')&&str_contains($archiveAdminSource,'id="gr-archive-panel"')&&!str_contains($archiveAdminSource,'id="gr-reports-panel"')&&!str_contains($archiveAdminSource,'id="gr-tab-reports"')&&!str_contains($archiveAdminSource,'class="gr-count"'),'Google Reports collection is launched from the archive and the separate collection tab/count badge are removed');
     $assert(str_contains((string)$archiveAdminSource,'HTTP_ACCEPT')&&str_contains((string)$archiveAdminSource,"'job_id'=>\$createdJobId"),'archive report collection exposes a JSON job-creation response for Ajax');
