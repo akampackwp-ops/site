@@ -477,7 +477,7 @@ $multilingualManifest = json_decode((string) file_get_contents($root . '/modules
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
 $assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
 $assert(str_contains($translationService, 'metadata_sha256'), 'Translation packages carry a source metadata fingerprint');
-$assert(str_contains($translationService, "'schema' => 2") && str_contains($translationService, "!in_array((\$package['schema'] ?? null), [1, 2], true)"), 'Translation imports accept compatible package schemas only with metadata hash validation');
+$assert(str_contains($translationService, "'schema' => 3") && str_contains($translationService, "!in_array((\$package['schema'] ?? null), [1, 2, 3], true)"), 'Translation imports accept compatible package schemas only with metadata hash validation');
 $assert(str_contains($translationService, "!in_array((\$bundle['schema'] ?? null), [1, 2], true)"), 'Translation bundle imports accept only compatible schema versions');
 $assert(str_contains($translationOrders, '$sourceMetaHash'), 'Automatic translation order identity includes the complete source metadata fingerprint');
 $assert(str_contains($translationOrders, 'metadata_sha256') && str_contains($translationOrders, 'Translate the SEO title'), 'Automatic translation instructions include SEO metadata and preserve its source fingerprint');
