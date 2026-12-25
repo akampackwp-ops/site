@@ -321,9 +321,10 @@ try {
     $assert($updated['revision'] === 2, 'draft update creates next JSON revision');
     $assert($updated['title'] === 'صفحه نخست ویرایش‌شده', 'draft update returns changed metadata');
     $assert($updated['source_hash'] !== $created['source_hash'], 'draft update changes source hash');
+    $assert(($updated['robots'] ?? null) === 'noindex,nofollow', 'draft update persists and returns its page-specific robots override');
     $draftPublishedAt = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($draftPublishedAt === null, 'saving a draft does not assign a publication timestamp');
-    $tests += 4;
+    $tests += 5;
 
     $throws(static fn () => cms_content_repository_update($pdo, 7, $created['public_id'], $created['source_hash'], [
         'title' => 'قدیمی', 'slug' => 'old',
