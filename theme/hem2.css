@@ -133,24 +133,30 @@
 .hem2-socials {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-inline-start:auto}
+    gap: 15px;
+    margin-inline-start: auto
+}
 
 .hem2-social {
     display: grid;
     place-items: center;
-    /* width:38px; */
-    /* height:38px; */
-    /* border:1px solid rgba(255,255,255,.2); */
-    /* border-radius:7px; */
-    /* background:rgba(255,255,255,.07); */
+    width: 30px;
+    height: 30px;
+    color: #fff;
+    opacity: .88;
+    transition: opacity .2s ease, transform .2s ease
 }
 
 .hem2-social img {
-    width: 26px;
-    height: 26px;
-    object-fit: contain;
-    border-radius: 1px;
+    display: block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain
+}
+
+.hem2-social:hover {
+    opacity: 1;
+    transform: translateY(-2px)
 }
 
 @media (min-width: 1001px) {
