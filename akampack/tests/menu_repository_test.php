@@ -41,6 +41,11 @@ $assert($throws(static fn () => cms_menu_url_validate('/bad path')), 'spaces in 
 $assert($throws(static fn () => cms_menu_url_validate('/bad\\path')), 'backslashes in menu links are rejected');
 $assert($throws(static fn () => cms_menu_url_validate("/bad\0path")), 'control characters in menu links are rejected');
 $assert(str_contains(file_get_contents(dirname(__DIR__) . '/app/menu_repository.php'), "status = 'published'"), 'public menu lookup only selects published menus');
+$menuRepositorySource = file_get_contents(dirname(__DIR__) . '/app/menu_repository.php');
+$assert(is_string($menuRepositorySource)
+    && str_contains($menuRepositorySource, "CONCAT('/', p.slug, '/')")
+    && !str_contains($menuRepositorySource, "CONCAT('/page/', p.slug, '/')"),
+    'dynamic menu items point directly to canonical root-level page URLs instead of the legacy redirect route');
 
 
 $root = dirname(__DIR__);
