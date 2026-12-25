@@ -451,6 +451,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.',
             'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
+            'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters; never translate or transliterate them.',
             'Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged.',
         ],
     ];
