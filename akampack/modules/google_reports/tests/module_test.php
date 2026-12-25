@@ -986,6 +986,12 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $assert(is_string($contentStudioSchema)&&str_contains($contentStudioSchema,'"google_reports_context"')&&str_contains($orderSource,"modules/content_studio/order.schema.json"),'Content Studio order schema and ChatGPT reference list explicitly allow the shared Google Reports context');
 
 $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($archivedOrder)'),'Google Reports remote completion and archive paths require exact site ownership');
+    $seoAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/seo.php');
+    $assert(str_contains($seoAdminSource,'google_reports_recent_context(5)')
+        &&str_contains($seoAdminSource,'seo_keyword_analysis')
+        &&str_contains($seoAdminSource,'seo-google-table')
+        &&str_contains($seoAdminSource,'googleReportsLibrary'),
+        'SEO dashboard renders the latest Google report keyword analysis and refreshes it from the newest retained report');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
 } finally {
     $remove($root);
