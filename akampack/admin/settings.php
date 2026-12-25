@@ -839,19 +839,15 @@ catch (Throwable $exception) { error_log('Central GitHub connection status unava
 $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 ?>
 <section class="panel connection-panel settings-social-card">
-    <div class="connection-card-title"><h2>اتصال GitHub</h2><span class="connection-indicator <?= !empty($githubConnectionStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= !empty($githubConnectionStatus['connected']) ? 'متصل' : 'قطع' ?>"></span></div>
-    <?php if (!empty($githubConnectionStatus['updated_at'])): ?><?php endif; ?>
+    <?php $githubConnected = !empty($githubConnectionStatus['connected']); ?>
+    <div class="connection-card-title"><h2>اتصال GitHub</h2><span class="connection-indicator <?= $githubConnected ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= $githubConnected ? 'متصل' : 'قطع' ?>"></span></div>
     <form method="post" action="<?= cms_escape($githubConnectionAction) ?>" class="settings-form" autocomplete="off">
-        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_github"><input type="hidden" name="return_to_settings" value="1">
-        <label>توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" required placeholder="<?= !empty($githubConnectionStatus['connected']) ? 'توکن جدید را فقط برای جایگزینی وارد کنید' : 'توکن با دسترسی Contents مخزن مقصد' ?>"></label>
-        <footer><span class="hint">توکن ذخیره‌شده رمزنگاری می‌شود و در صفحه نمایش داده نخواهد شد.</span><button type="submit">ذخیره / اتصال GitHub</button></footer>
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+        <input type="hidden" name="action" value="toggle_github_connection">
+        <input type="hidden" name="return_to_settings" value="1">
+        <label>توکن دسترسی GitHub<input type="password" name="github_token" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" value="" placeholder="<?= $githubConnected ? '••••••••••••••••' : 'توکن با دسترسی Contents مخزن مقصد' ?>" aria-label="توکن GitHub؛ برای حفظ توکن ذخیره‌شده خالی بگذار"></label>
+        <button type="submit" class="<?= $githubConnected ? 'danger-button' : '' ?>" data-save-indicator><?= $githubConnected ? 'قطع اتصال' : 'ذخیره اتصال' ?></button>
     </form>
-    <div class="actions">
-        <?php if (!empty($githubConnectionStatus['connected'])): ?>
-        <form method="post" action="<?= cms_escape($githubConnectionAction) ?>"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="test_github"><input type="hidden" name="return_to_settings" value="1"><button type="submit" class="secondary-button">تست اتصال GitHub</button></form>
-        <form method="post" action="<?= cms_escape($githubConnectionAction) ?>"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="disconnect_github"><input type="hidden" name="return_to_settings" value="1"><label><input type="checkbox" name="confirm_disconnect" value="yes" required> قطع اتصال را تأیید می‌کنم</label><button type="submit" class="danger-button">قطع اتصال GitHub</button></form>
-        <?php endif; ?>
-    </div>
 </section>
 <?php if ($googleReportsAvailable): ?>
 <?php
