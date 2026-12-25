@@ -353,8 +353,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <div class="seo-score-grid"><div class="seo-score-card"><span>امتیاز سئو</span><strong data-seo-score>۰</strong><small>از ۱۰۰</small></div><div class="seo-score-card readability"><span>خوانایی محتوا</span><strong data-readability-score>۰</strong><small>از ۱۰۰</small></div></div>
 <div class="page-seo-analysis-scroll" aria-label="نکته‌ها و ارزیابی سئو">
-<div class="seo-progress"><span data-seo-progress></span></div>
-<p class="seo-hint" data-seo-hint>برای دریافت ارزیابی، عنوان و توضیحات سئو را تکمیل کنید.</p>
 <div class="seo-findings" data-seo-findings aria-live="polite"></div>
 </div>
 </div>
