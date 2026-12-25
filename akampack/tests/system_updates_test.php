@@ -115,6 +115,11 @@ try {
     $assert(file_get_contents($target . '/app/site-data.json') === '{"site":"target-data"}', 'site JSON survives second update');
     $assert(file_get_contents($target . '/media/site-photo.jpg') === 'target-photo', 'media survives second update');
     $assert(cms_update_current_version($privateTarget)['name'] === 'نسخه آزمایشی دوم', 'version label is updated after import');
+    $assert($throws(static fn () => cms_update_package_import($package2, $target, $privateTarget)),
+        'replaying an incremental package against a newer installed version is rejected by base-version compatibility');
+    $assert(file_get_contents($target . '/app/core.php') === 'new-core'
+        && cms_update_current_version($privateTarget)['version'] === $second['version_id'],
+        'base-version mismatch leaves destination code and version unchanged');
     $targetBaseline = json_decode((string) file_get_contents($privateTarget . '/updates/last-release.json'), true);
     $assert(isset($targetBaseline['files']['app/new-core.php']), 'imported package becomes the next release baseline');
     cms_update_remove_managed_file($target, 'app/not-present.php');
