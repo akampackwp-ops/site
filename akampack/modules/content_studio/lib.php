@@ -1470,7 +1470,7 @@ function content_studio_sync_unlocked():array {
     }
     usort($orders,static fn(array$a,array$b):int=>strcmp((string)($b['created_at']??''),(string)($a['created_at']??'')));
     $sync=cms_order_chatgpt_sync_module('content_studio');
-    $imported=[];$ignored=$sync['ignored']??[];$failures=[];
+    $imported=[];$ignored=$sync['ignored']??[];$failures=[];$deferred=[];
     foreach(cms_order_chatgpt_local_orders('content_studio')as$localOrder){
         $id=(string)($localOrder['order_id']??'');
         $delivery=null;
@@ -1529,11 +1529,11 @@ function content_studio_sync_unlocked():array {
                     error_log('Content Studio duplicate order status sync failed: '.get_class($statusError));
                 }
             }
-            $ignored[]=$id;
+            if($duplicateRejected)$ignored[]=$id;else$deferred[]=$id;
         }
     }
     $localOrdersAfterSync=cms_order_chatgpt_local_orders('content_studio');$localStatusCounts=[];foreach($localOrdersAfterSync as$localOrderAfterSync){$localStatus=(string)($localOrderAfterSync['status']??'unknown');$localStatusCounts[$localStatus]=($localStatusCounts[$localStatus]??0)+1;}
-    return['orders'=>$orders,'imported'=>$imported,'downloaded_deliveries'=>$sync['deliveries']??[],'statuses'=>$sync['statuses']??[],'ignored'=>$ignored,'failures'=>$failures,'sync_errors'=>$sync['errors']??[],'local_order_count'=>count($localOrdersAfterSync),'local_order_statuses'=>$localStatusCounts,'remote_order_count'=>count($orders),'batch_status'=>(string)($batchState['status']??'idle')];
+    return['orders'=>$orders,'imported'=>$imported,'downloaded_deliveries'=>$sync['deliveries']??[],'statuses'=>$sync['statuses']??[],'ignored'=>$ignored,'deferred'=>$deferred,'failures'=>$failures,'sync_errors'=>$sync['errors']??[],'local_order_count'=>count($localOrdersAfterSync),'local_order_statuses'=>$localStatusCounts,'remote_order_count'=>count($orders),'batch_status'=>(string)($batchState['status']??'idle')];
 }
 function content_studio_sync():array {
     $lockPath=content_studio_storage_root().'/delivery-sync.lock';
