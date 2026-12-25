@@ -43,6 +43,9 @@ const extract=()=>{
  if(activeCodeEditor&&codeEditor.value.trim())parseHtml(codeEditor.value,bag);
  let data={};
  try{data=JSON.parse(source.value||'{}');}catch(_){}
+ if(pageMode&&data&&typeof data==='object'&&data.featured_image&&typeof data.featured_image==='object'&&typeof data.featured_image.url==='string'&&data.featured_image.url.trim()){
+  bag.images.push({src:data.featured_image.url,alt:String(data.featured_image.alt_text||''),decorative:false,featured:true});
+ }
  const visit=(value,key='')=>{
   if(typeof value==='string'){
    if(/<\s*(?:h[1-6]|p|img|a|div|section|figure|li|ul|ol)\b/i.test(value)){parseHtml(value,bag);return;}
@@ -94,6 +97,12 @@ const evaluate=()=>{
  add(!!metaDesc,'high','meta_description_missing','توضیح متا نوشته نشده است.','توضیحی روشن و ترغیب‌کننده درباره محتوای همین صفحه بنویسید.');
  add(metaDesc.length>=120&&metaDesc.length<=160,'medium','meta_description_length','طول توضیح متا مناسب نیست.','توضیح متا را معمولاً در محدوده ۱۲۰ تا ۱۶۰ نویسه نگه دارید.');
  add(!!title&&!!metaTitle&&normalize(metaTitle).includes(normalize(title).slice(0,Math.min(18,normalize(title).length))),'low','title_alignment','عنوان سئو با عنوان محتوا هم‌راستا نیست.','موضوع و عبارت اصلی عنوان محتوا را در عنوان سئو حفظ کنید.');
+ if(pageMode){
+  const featuredImage=bag.images.some(img=>img.featured);
+  add(featuredImage,'medium','featured_image_missing','تصویر شاخص برای برگه انتخاب نشده است.','در صورت نیاز، یک تصویر شاخص مناسب برای معرفی برگه انتخاب کنید.');
+  const missingAlt=bag.images.filter(img=>!img.alt.trim()&&!img.decorative).length;
+  add(missingAlt===0,'medium','image_alt_missing','برای '+missingAlt+' تصویر معنادار متن جایگزین ثبت نشده است.','برای تصاویر معنادار، متن جایگزین توصیفی بنویسید؛ تصویر تزئینی می‌تواند Alt خالی داشته باشد.');
+ }else{
  add(bodyWords.length>=(contentType==='article'?300:150),'low','content_length','متن اصلی کوتاه است.','محتوا را فقط در صورت نیاز کاربر و با اطلاعات مفید و اختصاصی کامل‌تر کنید.');
  add(bag.headings.filter(h=>h.level===1).length===1,'medium','h1_count','ساختار H1 باید دقیقاً یک عنوان اصلی داشته باشد.','یک H1 روشن و مرتبط با موضوع صفحه در نظر بگیرید.');
  add(bag.headings.some(h=>h.level===2),'low','h2_missing','عنوان میانی H2 پیدا نشد.','برای بخش‌های اصلی از تیترهای H2 استفاده کنید.');
@@ -137,7 +146,9 @@ const evaluate=()=>{
  const transitionWords=['همچنین','بنابراین','در نتیجه','با این حال','از سوی دیگر','برای مثال','برای نمونه','در نهایت','به همین دلیل','علاوه بر این','از این رو'];
  const transitionRate=sentenceTexts.length?sentenceTexts.filter(sentence=>transitionWords.some(word=>normalize(sentence).includes(normalize(word)))).length/sentenceTexts.length:0;
  add(sentences.length<5||transitionRate>=0.1,'low','transition_words','ارتباط بین جمله‌ها می‌تواند روان‌تر باشد.','در صورت نیاز از واژه‌های پیونددهنده طبیعی مانند «همچنین»، «بنابراین» و «با این حال» استفاده کنید.');
- const readability=Math.max(0,Math.min(100,bodyWords.length?(30+(bodyWords.length>=100?20:bodyWords.length>=40?12:5)+(avg>=8&&avg<=20?30:avg<=25?18:8)+(long<=Math.max(1,sentences.length*.2)?20:8)):0));
+ }
+ const readability=pageMode?100:Math.max(0,Math.min(100,bodyWords.length?(30+(bodyWords.length>=100?20:bodyWords.length>=40?12:5)+(avg>=8&&avg<=20?30:avg<=25?18:8)+(long<=Math.max(1,sentences.length*.2)?20:8)):0));
+ if(pageMode){const readabilityCard=panel.querySelector('.seo-score-card.readability');if(readabilityCard)readabilityCard.hidden=true;}
  const failed=checks.filter(c=>!c.ok);
  const score=Math.max(0,Math.round(checks.reduce((sum,c)=>sum+(c.ok?1:0),0)/checks.length*100));
  if(scoreNode)scoreNode.textContent=digits(score);
@@ -147,7 +158,7 @@ const evaluate=()=>{
  if(status){status.textContent=level;status.className='seo-status '+(score<35?'is-weak':score<55?'is-bad':score<75?'is-medium':score<90?'is-good':'is-excellent');}
  if(hint)hint.textContent=failed.length?failed.length+' مورد نیازمند بررسی است؛ امتیاز بر اساس معیارهای قابل‌اندازه‌گیری همین محتوا محاسبه شده است.':'معیارهای قابل‌اندازه‌گیری بررسی شدند؛ کیفیت نهایی محتوا همچنان به نیت جست‌وجو و دقت اطلاعات وابسته است.';
  findingsHost.replaceChildren();
- const summary=document.createElement('p');summary.className='seo-findings-summary';summary.textContent='متن: '+digits(bodyWords.length)+' واژه · تصویر: '+digits(bag.images.length)+' · لینک: '+digits(bag.links.length)+' · لینک داخلی: '+digits(internal.length)+' · تکرار عبارت کلیدی: '+digits(keywordCount)+' ('+density.toFixed(2)+'٪)';findingsHost.append(summary);
+ const summary=document.createElement('p');summary.className='seo-findings-summary';summary.textContent=pageMode?'تصاویر برگه: '+digits(bag.images.length)+' · تصویر شاخص: '+(bag.images.some(img=>img.featured)?'دارد':'ندارد'):'متن: '+digits(bodyWords.length)+' واژه · تصویر: '+digits(bag.images.length)+' · لینک: '+digits(internal.length)+' · لینک داخلی: '+digits(internal.length)+' · تکرار عبارت کلیدی: '+digits(keywordCount)+' ('+density.toFixed(2)+'٪)';findingsHost.append(summary);
  const list=document.createElement('ul');list.className='seo-findings-list';
  checks.forEach(item=>{
   const row=document.createElement('li');
@@ -161,7 +172,7 @@ const evaluate=()=>{
  });
  findingsHost.append(list);
  findingsHost.append(saveButton,saveStatus);
- return {score,readability,keyword:kw,word_count:bodyWords.length,keyword_count:keywordCount,keyword_density:Number(density.toFixed(3)),image_count:bag.images.length,link_count:bag.links.length,findings:failed.map(({ok,...item})=>item)};
+ return {score,readability,keyword:kw,word_count:pageMode?null:bodyWords.length,keyword_count:pageMode?null:keywordCount,keyword_density:pageMode?null:Number(density.toFixed(3)),image_count:bag.images.length,featured_image:pageMode&&bag.images.some(img=>img.featured),link_count:pageMode?null:bag.links.length,findings:failed.map(({ok,...item})=>item)};
 };
 let lastFingerprint='';
 const saveButton=document.createElement('button');
