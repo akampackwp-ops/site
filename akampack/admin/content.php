@@ -114,8 +114,8 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
 <?php if ($type === 'page'): ?>
 <div class="pages-filter-topline">
+<p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
 <a class="primary content-filter-create" href="<?= cms_escape(CMS_BASE_PATH . '/admin/page-edit.php') ?>"><?= cms_ui_icon('plus') ?>ایجاد برگه جدید</a>
-
 </div>
 <?php endif; ?>
 <div class="pages-filter-controls">
@@ -145,7 +145,6 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </select>
 </label>
 <button class="secondary content-bulk-submit" type="submit">اجرا</button>
-<p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
 </div>
 <div class="table-wrap">
 <table>
