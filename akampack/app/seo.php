@@ -943,6 +943,14 @@ function cms_seo_report_store(array $report): array
     if (!is_resource($lock)) throw new RuntimeException('قفل ذخیره گزارش سئو در دسترس نیست.');
     try {
         if (!flock($lock, LOCK_EX)) throw new RuntimeException('قفل ذخیره گزارش سئو دریافت نشد.');
+        if (is_file($path)) {
+            $currentReport = cms_seo_report_get();
+            $currentDate = (string) ($currentReport['primary_report_created_at'] ?? '');
+            $incomingDate = (string) ($report['primary_report_created_at'] ?? '');
+            if (!empty($currentReport['available']) && $currentDate !== '' && $incomingDate !== '' && strcmp($currentDate, $incomingDate) > 0) {
+                throw new RuntimeException('گزارش قدیمی‌تر اجازه جایگزینی گزارش جدیدتر سئو را ندارد.');
+            }
+        }
         $json = json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
         $temporary = $path . '.tmp-' . bin2hex(random_bytes(6));
         $written = @file_put_contents($temporary, $json, LOCK_EX);
