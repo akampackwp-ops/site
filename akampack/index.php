@@ -67,9 +67,16 @@ try {
     $primaryMenu = $primaryMenuSlug !== ''
         ? cms_menu_repository_find_published_by_slug($pdo, $primaryMenuSlug)
         : null;
-    $customMenuHtml = is_array($primaryMenu) && is_string($primaryMenu['custom_html'] ?? null)
-        && trim($primaryMenu['custom_html']) !== ''
-        ? cms_content_render_sanitize_html($primaryMenu['custom_html'], true) : '';
+    $customMenuRawHtml = is_array($primaryMenu) && is_string($primaryMenu['custom_html'] ?? null)
+        ? $primaryMenu['custom_html'] : '';
+    $customMenuHasSwitcherToken = str_contains($customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}');
+    $customMenuHtml = trim($customMenuRawHtml) !== ''
+        ? cms_content_render_sanitize_html($customMenuRawHtml, true) : '';
+    if ($customMenuHasSwitcherToken) {
+        $customMenuHtml = str_contains($customMenuHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')
+            ? str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $customMenuHtml)
+            : $customMenuHtml . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+    }
     $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
         ? cms_content_render_sanitize_html($settings['footer_html'], true) : '';
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
@@ -119,6 +126,66 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         }
     }
 
+    if ($customMenuHasSwitcherToken) {
+        $languageSwitcherHtml = '';
+        if (function_exists('cms_multilingual_content_url_path') && is_array($item)
+            && ($item['status'] ?? '') === 'published' && !empty($item['public_id'])) {
+            try {
+                $sourceLanguage = $pdo->query(
+                    "SELECT locale, native_name FROM mod_multilingual_languages
+                     WHERE is_source = 1 AND is_enabled = 1 LIMIT 1"
+                )->fetch(PDO::FETCH_ASSOC);
+                $alternates = $pdo->prepare(
+                    "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix
+                     FROM mod_multilingual_entries e
+                     INNER JOIN mod_multilingual_languages l
+                       ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
+                     WHERE e.source_content_id = :source_id
+                       AND e.content_type = :content_type
+                       AND e.status = 'published' AND e.equivalence_verified = 1
+                     ORDER BY l.native_name"
+                );
+                $alternates->execute([
+                    'source_id' => (string) $item['public_id'],
+                    'content_type' => (string) $item['content_type'],
+                ]);
+                $links = [];
+                $isSelectedHomepage = !empty($settings['homepage_page_id'])
+                    && (int) $settings['homepage_page_id'] === (int) ($item['id'] ?? 0);
+                if (is_array($sourceLanguage)) {
+                    $sourcePath = $isSelectedHomepage
+                        ? rtrim($basePath, '/') . '/'
+                        : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
+                            '',
+                            (string) $item['content_type'],
+                            (string) $item['slug']
+                        );
+                    $links[] = '<li><a href="' . $escape($sourcePath) . '" hreflang="'
+                        . $escape((string) $sourceLanguage['locale']) . '" aria-current="page">'
+                        . $escape((string) $sourceLanguage['native_name']) . '</a></li>';
+                }
+                foreach ($alternates->fetchAll(PDO::FETCH_ASSOC) as $alternate) {
+                    $targetPath = $isSelectedHomepage
+                        ? rtrim($basePath, '/') . '/' . trim((string) $alternate['url_prefix'], '/') . '/'
+                        : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
+                            (string) $alternate['url_prefix'],
+                            (string) $alternate['content_type'],
+                            (string) $alternate['slug']
+                        );
+                    $links[] = '<li><a href="' . $escape($targetPath) . '" hreflang="'
+                        . $escape((string) $alternate['locale']) . '">'
+                        . $escape((string) $alternate['native_name']) . '</a></li>';
+                }
+                if (count($links) > 1) {
+                    $languageSwitcherHtml = '<ul class="public-language-switcher" aria-label="انتخاب زبان">'
+                        . implode('', $links) . '</ul>';
+                }
+            } catch (Throwable $languageSwitcherException) {
+                error_log('Public language switcher render failed: ' . $languageSwitcherException->getMessage());
+            }
+        }
+        $customMenuHtml = str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $languageSwitcherHtml, $customMenuHtml);
+    }
     $isPageContent = is_array($item) && ($item['content_type'] ?? '') === 'page';
     $hasStructuredSections = false;
     $sourceDocument = is_array($item['source_document'] ?? null) ? $item['source_document'] : [];
