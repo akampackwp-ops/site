@@ -36,7 +36,7 @@ try {
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $assert(is_string($adminSource)
         &&str_contains($adminSource,"google_reports_display_city_name(\$text)")
-        &&str_contains($adminSource,"google_reports_display_source_label(\$text)")
+        &&str_contains($adminSource,"google_reports_display_source_label(\$text,\$manualTranslations)")
         &&str_contains($adminSource,"google_reports_display_search_query(\$key)"),
         'GA4 cities and sources plus Search Console queries all use the shared Persian display formatters');
 
