@@ -2210,13 +2210,19 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             $grouped[$parent][] = $item;
         }
         $menuSlug = (string) $menu['slug'];
-        $renderItems = static function (array $items) use (&$renderItems, $grouped, $pdo, $locale, $basePath, $urlPrefix, $menuSlug): string {
+        $switcherMenuItemAdded = false;
+        $renderItems = static function (array $items) use (&$renderItems, &$switcherMenuItemAdded, $grouped, $pdo, $locale, $basePath, $urlPrefix, $menuSlug): string {
             $html = '<ul>';
             foreach ($items as $item) {
                 $key = 'menu:' . $menuSlug . ':item:' . (int) $item['id'] . ':title';
                 $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
                 // URLs are identifiers/destinations, not translatable text; preserve the source value exactly.
                 $url = (string) $item['url'];
+                if (in_array($url, ['#kaveh-language-switcher', 'kaveh:language-switcher'], true)) {
+                    $html .= '<li class="kaveh-language-switcher-menu-item"><!--KAVEH_LANGUAGE_SWITCHER_SLOT--></li>';
+                    $switcherMenuItemAdded = true;
+                    continue;
+                }
                 if (($item['link_type'] ?? 'static') === 'dynamic' && str_starts_with($url, '/')) {
                     $url = rtrim($basePath, '/') . '/' . ($urlPrefix !== '' ? $urlPrefix . '/' : '') . ltrim($url, '/');
                 }
@@ -2230,10 +2236,13 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             return $html . '</ul>';
         };
         $toggle = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
+        $navigationHtml = $customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? []);
+        if (!$switcherMenuItemAdded && !str_contains($navigationHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
+            $navigationHtml .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+        }
         $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
             . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">'
-            . ($customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? []))
-            . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT--></nav>';
+            . $navigationHtml . '</nav>';
     } else {
         // Keep the page-specific language switcher inside the header even without a primary menu.
         $header .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
