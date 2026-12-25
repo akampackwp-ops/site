@@ -158,10 +158,6 @@
 .gr-progress-card{margin-bottom:14px}
 .gr-progress-card .seo-report-progress-head{margin-bottom:13px}
 .gr-progress-note{margin:13px 0 0;color:#776d8a;font-size:12px;line-height:1.9}
-.gr-report-period{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px 15px;border:1px solid #e8e2f5;border-radius:11px;background:#faf9fd;color:#554477}
-.gr-report-period>span{font-size:11px;color:#8a819b}
-.gr-report-period>strong{font-size:13px;color:#473568}
-.gr-report-period>small{margin-inline-start:auto;font-size:11px;color:#8a819b}
 .gr-report-section{margin:0 0 15px}
 .gr-report-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .gr-report-section-title>div{display:flex;align-items:center;gap:11px}
@@ -230,8 +226,6 @@ tbody tr:nth-child(even) td {
  .gr-report-actions button{width:100%}
  .gr-report-data-grid,.gr-gsc-grid,.gr-findings-grid{grid-template-columns:1fr}
  .gr-ga4-grid>.gr-data-block:first-child,.gr-ga4-grid>.gr-os-block,.gr-paired-tables{grid-column:auto}
- .gr-report-period{align-items:flex-start;flex-direction:column;gap:5px}
- .gr-report-period>small{margin:0}
 }
 @media(max-width:520px){
  .gr-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1352,7 +1346,6 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-archive-detail-head>span{color:#788890;font-size:11px}
 .gr-back-archive{display:inline-flex;align-items:center;gap:7px;color:#286b68;font-size:12px;font-weight:700;text-decoration:none}
 .gr-back-archive:hover{text-decoration:underline}
-.gr-archive-detail-head+.gr-card,.gr-archive-detail-head+.gr-report-period{margin-top:0}
 .gr-archive-detail-head~.gr-report-section{margin-top:14px}
 
 /* Automatic collection switch */
