@@ -381,8 +381,13 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
         if (!is_array($findings) || !array_is_list($findings)) {
             throw new InvalidArgumentException('گزارش یافته‌های سئو معتبر نیست.');
         }
-        if (($current['content_type'] ?? '') === 'page' && ($operations !== [] || $findings !== [])) {
-            throw new InvalidArgumentException('برای برگه‌ها فقط متادیتای سئو قابل ورود است؛ محتوای صفحه‌ساز و یافته‌های محتوایی قابل تغییر نیستند.');
+        // The server is the final policy boundary: AI output can never send
+        // page-builder pages into article findings or content-edit pipelines.
+        // Ignore page-level body findings/operations instead of rejecting an
+        // otherwise valid metadata delivery.
+        if (($current['content_type'] ?? '') === 'page') {
+            $operations = [];
+            $findings = [];
         }
         $validated[] = [
             'id' => $id,
