@@ -372,12 +372,10 @@ $ga4Rows=static function(string $key)use($ga4Report):array{
     }
     return $rows;
 };
-$cityNames=google_reports_city_name_map();
 $osNames=google_reports_device_label_map();
 $browserNames=google_reports_device_label_map();
 $channelNames=google_reports_channel_label_map();
-$sourceNames=['google / organic'=>'گوگل','(direct) / (none)'=>'ورود مستقیم','bing / organic'=>'بینگ','(not set)'=>'منبع نامشخص','ig / social'=>'اینستاگرام','alikave.ir / referral'=>'سایت alikave.ir','chatgpt.com / ai-assistant'=>'چت‌جی‌پی‌تی','t.co / referral'=>'ایکس','twitter / social'=>'ایکس','twitter.com / referral'=>'ایکس','x / social'=>'ایکس','x.com / referral'=>'ایکس'];
-$localizeGa4Value=static function(string $key,mixed $value)use($cityNames,$osNames,$browserNames,$channelNames,$sourceNames):string{
+$localizeGa4Value=static function(string $key,mixed $value)use($osNames,$browserNames,$channelNames):string{
     $text=(string)$value;
     if($key==='city')return google_reports_display_city_name($text);
     if($key==='operatingSystem')return google_reports_display_lookup($text,$osNames);

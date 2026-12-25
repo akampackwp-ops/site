@@ -31,6 +31,15 @@ try {
     $assert(google_reports_display_lookup('Unknown City',['Berlin'=>'برلین'])==='Unknown City','display dictionary lookup preserves unknown source values instead of guessing');
     $assert(google_reports_display_lookup('',['Berlin'=>'برلین'])==='نامشخص','display dictionary lookup handles empty values safely');
     $assert(google_reports_display_lookup(null,['Berlin'=>'برلین'])==='نامشخص','display dictionary lookup handles non-scalar values safely');
+    $assert(google_reports_display_lookup('12345',['123'=>'عدد'])==='12345','numeric source values remain unchanged by text localization');
+    $assert(google_reports_display_source_label(' E-ESTEKHDAM.COM   /   REFERRAL ')==='سایت ای‌استخدام','source labels normalize case and spacing and never expose the referral suffix');
+    $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
+    $assert(is_string($adminSource)
+        &&str_contains($adminSource,"google_reports_display_city_name(\$text)")
+        &&str_contains($adminSource,"google_reports_display_source_label(\$text)")
+        &&str_contains($adminSource,"google_reports_display_search_query(\$key)"),
+        'GA4 cities and sources plus Search Console queries all use the shared Persian display formatters');
+
     $assert(google_reports_display_city_name('Beijing')==='پکن','city dictionary translates Beijing to its established Persian name');
     $assert(google_reports_display_city_name('Frankfurt am Main')==='فرانکفورت آم ماین','city dictionary distinguishes Frankfurt am Main');
     $assert(google_reports_display_city_name('Kashgar Prefecture')==='ناحیه کاشغر','city dictionary translates a geographic administrative region');
