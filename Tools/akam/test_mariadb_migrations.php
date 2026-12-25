@@ -178,6 +178,7 @@ try {
     $assert(strtolower((string) $storedName) === 'varchar(255)', 'migration 020 expands media stored_name to 255 characters');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+    require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'seo.php';
     $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_index_fixture');
     $pdo->exec(
         'CREATE TABLE mod_multilingual_index_fixture (
@@ -584,6 +585,20 @@ try {
             && ($parsedSitemap[$sourceArticleUrl]['x-default'] ?? null) === $sourceArticleUrl,
             'source and translated article sitemap entries contain reciprocal canonical hreflang and x-default links');
 
+        $seoPageXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'http://migration-test.example.test'], 'page');
+        $seoPageEntries = $urlBlocks($seoPageXml);
+        $seoHomeUrl = 'http://migration-test.example.test/';
+        $seoEnglishHomeUrl = 'http://migration-test.example.test/en/';
+        $assert(($seoPageEntries[$seoHomeUrl]['en'] ?? null) === $seoEnglishHomeUrl
+            && ($seoPageEntries[$seoEnglishHomeUrl]['fa-IR'] ?? null) === $seoHomeUrl
+            && ($seoPageEntries[$seoHomeUrl]['x-default'] ?? null) === $seoHomeUrl,
+            'core SEO page sitemap emits reciprocal canonical hreflang for the selected translated homepage');
+        $seoPostXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'http://migration-test.example.test'], 'post');
+        $seoPostEntries = $urlBlocks($seoPostXml);
+        $assert(($seoPostEntries[$sourceArticleUrl]['en'] ?? null) === $translatedArticleUrl
+            && ($seoPostEntries[$translatedArticleUrl]['fa-IR'] ?? null) === $sourceArticleUrl,
+            'core SEO article sitemap emits reciprocal canonical hreflang for verified translated articles');
+
         // Draft or unverified translations and noindex locales must never leak into
         // public sitemap URLs or hreflang alternates.
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
@@ -623,6 +638,13 @@ try {
         $assert(!isset($missingHomepageParsed['http://migration-test.example.test/en/'])
             && isset($missingHomepageParsed['http://migration-test.example.test/en/articles/']),
             'a locale without a published verified selected-homepage translation omits its locale root but retains its valid translated article archive; sitemap locations: ' . implode(' | ', array_keys($missingHomepageParsed)));
+        $seoMissingHomepageEntries = $urlBlocks(cms_seo_sitemap_xml(
+            $pdo,
+            ['site_url' => 'http://migration-test.example.test'],
+            'page'
+        ));
+        $assert(!isset($seoMissingHomepageEntries['http://migration-test.example.test/en/']),
+            'core SEO sitemap also omits a locale root when the selected homepage translation is not published and verified');
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'published' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
     }
 
