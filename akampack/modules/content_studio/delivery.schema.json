@@ -47,7 +47,8 @@
           "title",
           "slug",
           "sections",
-          "social"
+          "social",
+          "social_title"
         ],
         "properties": {
           "title": {
@@ -145,8 +146,28 @@
             "maxItems": 30
           },
           "social": {
-            "description": "One shared social payload for all requested connected platforms. Legacy per-platform payloads remain accepted for backward compatibility.",
+            "description": "New deliveries provide exactly four shared hashtags only. The CMS composes the journalistic headline, canonical article link and platform-specific final text. Legacy caption payloads remain accepted for older deliveries.",
             "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "hashtags"
+                ],
+                "properties": {
+                  "hashtags": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
               {
                 "type": "object",
                 "required": [
