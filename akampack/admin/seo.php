@@ -7,8 +7,6 @@ require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/redirects.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
-$googleReportsLibrary = dirname(__DIR__) . '/modules/google_reports/lib.php';
-if (is_file($googleReportsLibrary)) require_once $googleReportsLibrary;
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 require_once dirname(__DIR__) . '/seo/review_service.php';
 require_once dirname(__DIR__) . '/seo/editor_audit.php';
@@ -22,18 +20,10 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 
 $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
-$googleSeoKeywordAnalysis = ['available' => false, 'keywords' => [], 'keywords_analyzed' => 0, 'limitations' => ['گزارش معتبر گوگل در دسترس نیست.']];
-if (function_exists('google_reports_recent_context')) {
-    try {
-        $googleReportsContext = google_reports_recent_context(5);
-        if (is_array($googleReportsContext['seo_keyword_analysis'] ?? null)) {
-            $googleSeoKeywordAnalysis = $googleReportsContext['seo_keyword_analysis'];
-        }
-    } catch (Throwable $exception) {
-        error_log('SEO Google keyword analysis unavailable: ' . get_class($exception));
-        $googleSeoKeywordAnalysis['limitations'] = ['پردازش گزارش گوگل با خطا روبه‌رو شد؛ داده‌ای به‌صورت حدسی نمایش داده نمی‌شود.'];
-    }
-}
+$googleReportsContext = cms_seo_report_get();
+$googleSeoKeywordAnalysis = is_array($googleReportsContext['seo_keyword_analysis'] ?? null)
+    ? $googleReportsContext['seo_keyword_analysis']
+    : cms_seo_report_default()['seo_keyword_analysis'];
 
 $notice = '';
 $error = '';
