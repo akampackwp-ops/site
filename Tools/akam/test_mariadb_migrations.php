@@ -178,6 +178,7 @@ try {
     $assert(strtolower((string) $storedName) === 'varchar(255)', 'migration 020 expands media stored_name to 255 characters');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+    require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'content_repository.php';
     require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'seo.php';
     $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_index_fixture');
     $pdo->exec(
@@ -706,12 +707,7 @@ try {
         $translatedCategoryUrl = 'http://migration-test.example.test/en/articles/category/legacy-category-en/';
         $assert(($seoCategoryEntries[$sourceCategoryUrl]['en'] ?? null) === $translatedCategoryUrl
             && ($seoCategoryEntries[$translatedCategoryUrl]['fa-IR'] ?? null) === $sourceCategoryUrl,
-            'core SEO category sitemap emits reciprocal hreflang for a published translated category using each locale slug; source category='
-                . $sourceCategoryId . '; translated category=' . $translatedCategoryId
-                . '; source article=' . $articlePublicId
-                . '; source-category article links=' . (string) $pdo->query('SELECT COUNT(*) FROM content_item_categories WHERE category_id = ' . $sourceCategoryId)->fetchColumn()
-                . '; translated category entries=' . (string) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_entries WHERE category_id = ' . $translatedCategoryId . " AND content_type = 'article' AND status = 'published' AND equivalence_verified = 1")->fetchColumn()
-                . '; category sitemap=' . $seoCategoryXml);
+            'core SEO category sitemap emits reciprocal hreflang for a published translated category using each locale slug');
 
         $translationUpdatedAtStatement = $pdo->prepare(
             "SELECT updated_at FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'en' AND content_type = 'article' LIMIT 1"
