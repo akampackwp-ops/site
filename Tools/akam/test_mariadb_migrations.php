@@ -715,13 +715,13 @@ try {
         $translationUpdatedAtStatement->execute(['source_id' => $articlePublicId]);
         $previousTranslationUpdatedAt = $translationUpdatedAtStatement->fetchColumn();
         $pdo->prepare(
-            "UPDATE mod_multilingual_entries SET updated_at = '2099-01-02 03:04:05'
+            "UPDATE mod_multilingual_entries SET updated_at = '2037-01-02 03:04:05'
              WHERE source_content_id = :source_id AND locale = 'en' AND content_type = 'article'"
         )->execute(['source_id' => $articlePublicId]);
         $seoIndexLastmodXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'http://migration-test.example.test'], 'index');
-        $assert(preg_match('~<loc>http://migration-test\\.example\\.test/post-sitemap\\.xml</loc>\\s*<lastmod>2099-01-02T03:04:05\\+00:00</lastmod>~', $seoIndexLastmodXml) === 1,
+        $assert(preg_match('~<loc>http://migration-test\\.example\\.test/post-sitemap\\.xml</loc>\\s*<lastmod>2037-01-02T03:04:05\\+00:00</lastmod>~', $seoIndexLastmodXml) === 1,
             'core sitemap index lastmod includes the newest published translation update');
-        $assert(preg_match('~<loc>http://migration-test\\.example\\.test/category-sitemap\\.xml</loc>\\s*<lastmod>2099-01-02T03:04:05\\+00:00</lastmod>~', $seoIndexLastmodXml) === 1,
+        $assert(preg_match('~<loc>http://migration-test\\.example\\.test/category-sitemap\\.xml</loc>\\s*<lastmod>2037-01-02T03:04:05\\+00:00</lastmod>~', $seoIndexLastmodXml) === 1,
             'core category sitemap index lastmod includes the newest published translated category content update');
         $restoreTranslationUpdatedAt = $pdo->prepare(
             'UPDATE mod_multilingual_entries SET updated_at = :updated_at WHERE source_content_id = :source_id AND locale = :locale AND content_type = :content_type'
