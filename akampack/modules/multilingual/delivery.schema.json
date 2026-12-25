@@ -84,6 +84,29 @@
               "delta_segments_only": {
                 "type": "boolean"
               },
+              "allOf": [
+                {
+                  "if": {"properties": {"schema": {"const": 3}}, "required": ["schema"]},
+                  "then": {
+                    "required": ["delta_segments_only", "metadata_segments"],
+                    "properties": {"delta_segments_only": {"const": true}}
+                  }
+                }
+              ],
+              "metadata_segments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "field", "source", "source_hash"],
+                  "properties": {
+                    "id": {"type": "string", "pattern": "^meta_[a-z_]+$"},
+                    "field": {"enum": ["title", "slug", "excerpt", "seo_title", "seo_description", "seo_keyword"]},
+                    "source": {"type": "string"},
+                    "source_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+                  },
+                  "additionalProperties": false
+                }
+              },
               "source": {
                 "type": "object",
                 "required": [
