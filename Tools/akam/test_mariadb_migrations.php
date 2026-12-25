@@ -1008,10 +1008,11 @@ try {
         // A later source revision must revive completed or failed queue rows.
         $pdo->beginTransaction();
         $pdo->prepare(
-            "UPDATE mod_multilingual_build_queue
-             SET status = 'done', attempts = 4
-             WHERE target_type = 'entry' AND target_key = :source_id
-               AND locale IN ('fa-IR', 'en')"
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status, attempts)
+             VALUES ('entry', :source_id, 'fa-IR', 'previous-source-revision', 'done', 4),
+                    ('entry', :source_id, 'en', 'previous-source-revision', 'done', 4)
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'done',
+                 attempts = 4, updated_at = CURRENT_TIMESTAMP"
         )->execute(['source_id' => $articlePublicId]);
         cms_multilingual_queue_source_changes($pdo, [$articlePublicId], 'queue-retry-regression');
         $revivedQueue = $pdo->prepare(
