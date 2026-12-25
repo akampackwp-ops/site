@@ -113,7 +113,7 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <div class="content-summary" role="status" aria-live="polite">
 <span class="content-summary-item content-summary-total"><span class="content-summary-label">مجموع <?= $type === 'page' ? 'برگه‌ها' : 'مقالات' ?></span><strong><?= (int) $totalItems ?></strong></span>
 <span class="content-summary-divider" aria-hidden="true"></span>
-<span class="content-summary-item content-summary-pagination"><span class="content-summary-label">صفحه جاری</span><strong><?= (int) $page ?><span class="content-summary-of">از</span><?= (int) $totalPages ?></strong></span>
+<?php if ($totalItems > 0): ?><span class="content-summary-item content-summary-pagination"><span class="content-summary-label">صفحه جاری</span><strong><?= (int) $page ?><span class="content-summary-of">از</span><?= (int) $totalPages ?></strong></span><?php endif; ?>
 </div>
 <div class="pages-filter-actions">
 <a class="primary content-filter-create" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php')) ?>"><?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
