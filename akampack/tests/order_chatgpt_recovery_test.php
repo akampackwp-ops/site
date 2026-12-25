@@ -226,6 +226,51 @@ try {
     $assert($sequence === "first-attempt\nfirst-enter\nsecond-attempt\nfirst-exit\nsecond-enter\nsecond-exit\n",
         'independent processes execute the same revision critical section sequentially without overlap');
 
+    // A hard process stop must release the OS lock without deleting/replacing its lock file.
+    $crashSequencePath = $root . DIRECTORY_SEPARATOR . 'event-lock-crash-sequence.log';
+    $crashReleasePath = $root . DIRECTORY_SEPARATOR . 'event-lock-crash-release';
+    $crashArgs = [PHP_BINARY, $workerScript, $fingerprintFixture['public_id'], $fingerprintOne['fingerprint'], 'crash', $crashSequencePath, $crashReleasePath, $root];
+    $crashProcess = proc_open($crashArgs, $descriptors, $crashPipes);
+    $assert(is_resource($crashProcess), 'crash-simulation event-lock worker starts');
+    fclose($crashPipes[0]);
+    $crashEntered = false;
+    $deadline = microtime(true) + 5.0;
+    while (microtime(true) < $deadline) {
+        $crashSequence = is_file($crashSequencePath) ? (string) file_get_contents($crashSequencePath) : '';
+        if (str_contains($crashSequence, "crash-enter\\n")) {
+            $crashEntered = true;
+            break;
+        }
+        usleep(10000);
+    }
+    if (!$crashEntered) {
+        @proc_terminate($crashProcess, 9);
+        fclose($crashPipes[1]);
+        fclose($crashPipes[2]);
+        proc_close($crashProcess);
+        throw new RuntimeException('Crash-simulation worker did not acquire the event lock.');
+    }
+    $assert(proc_terminate($crashProcess, 9), 'test forcibly terminates a process while it owns the event lock');
+    fclose($crashPipes[1]);
+    fclose($crashPipes[2]);
+    $crashExit = proc_close($crashProcess);
+    $assert($crashExit !== 0, 'forcibly terminated lock owner does not exit normally');
+
+    $recoveryArgs = [PHP_BINARY, $workerScript, $fingerprintFixture['public_id'], $fingerprintOne['fingerprint'], 'second', $crashSequencePath, $crashReleasePath, $root];
+    $recoveryProcess = proc_open($recoveryArgs, $descriptors, $recoveryPipes);
+    $assert(is_resource($recoveryProcess), 'recovery worker starts after the previous lock owner was killed');
+    fclose($recoveryPipes[0]);
+    $recoveryStdout = stream_get_contents($recoveryPipes[1]);
+    $recoveryStderr = stream_get_contents($recoveryPipes[2]);
+    fclose($recoveryPipes[1]);
+    fclose($recoveryPipes[2]);
+    $recoveryExit = proc_close($recoveryProcess);
+    $crashSequence = is_file($crashSequencePath) ? (string) file_get_contents($crashSequencePath) : '';
+    $assert($recoveryExit === 0,
+        'a new process acquires the persistent event lock after owner termination: ' . trim((string) $recoveryStderr));
+    $assert($crashSequence === "crash-attempt\\ncrash-enter\\nsecond-attempt\\nsecond-enter\\nsecond-exit\\n",
+        'hard termination releases the OS lock and the next worker can enter the same revision critical section');
+
     $orderId = 'recovery-order-20261222';
     $package = [
         'module' => 'google_reports',
