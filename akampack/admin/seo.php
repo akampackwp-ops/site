@@ -288,14 +288,20 @@ foreach ($contentRows as $contentRow) {
         trim((string) ($contentRow['seo_keyword'] ?? '')),
     ];
     $filledMetadata = count(array_filter($metadataValues, static fn(string $value): bool => $value !== ''));
-    $audit = ($contentRow['content_type'] ?? '') === 'article'
-        ? ($latestAudits[(string) $contentRow['public_id']] ?? null)
-        : null;
-    // Page-builder pages are categorized only by their three SEO metadata fields.
-    // Article readability/content audits must never lower a page's displayed SEO status.
+    $audit = $latestAudits[(string) $contentRow['public_id']] ?? null;
     $auditIsCurrent = is_array($audit)
         && hash_equals((string) ($audit['source_sha256'] ?? ''), (string) ($contentRow['source_hash'] ?? ''));
-    if ($filledMetadata === 0) {
+    if (($contentRow['content_type'] ?? '') === 'page') {
+        // Pages use SEO metadata and image accessibility only; page-builder text is never scored.
+        $seoCategory = $filledMetadata === 0
+            ? 'not_done'
+            : ($filledMetadata < 3 ? 'weak' : ((!$auditIsCurrent || !empty($audit['findings']) || (int) ($audit['score'] ?? 0) < 80) ? 'correction' : 'good'));
+        $pageMetrics = is_array($audit['metrics'] ?? null) ? $audit['metrics'] : [];
+        $contentRow['seo_image_audit_checked'] = $auditIsCurrent;
+        $contentRow['seo_featured_image'] = $auditIsCurrent && !empty($pageMetrics['featured_image']);
+        $contentRow['seo_image_count'] = $auditIsCurrent ? (int) ($pageMetrics['image_count'] ?? 0) : 0;
+        $contentRow['seo_missing_alt_count'] = $auditIsCurrent ? (int) ($pageMetrics['missing_alt_count'] ?? 0) : 0;
+    } elseif ($filledMetadata === 0) {
         $seoCategory = 'not_done';
     } elseif ($filledMetadata < 3) {
         $seoCategory = 'weak';
@@ -403,9 +409,9 @@ $redirectRules = cms_redirect_rules_read();
 <p class="seo-hint">جدول فقط محتواهای نیازمند تکمیل یا اصلاح را نشان می‌دهد؛ موارد دارای سئوی خوب در جدول نمایش داده نمی‌شوند.</p>
 <div class="seo-table-wrap">
 <table class="seo-table">
-<thead><tr><th>عنوان محتوا</th><th>نوع</th><th>وضعیت انتشار</th><th>عنوان سئو</th><th>توضیحات سئو</th><th>کلیدواژه</th><th>عملیات</th></tr></thead>
+<thead><tr><th>عنوان محتوا</th><th>نوع</th><th>وضعیت انتشار</th><th>عنوان سئو</th><th>توضیحات سئو</th><th>کلیدواژه</th><th>وضعیت تصاویر</th><th>عملیات</th></tr></thead>
 <tbody>
-<?php if ($items === []): ?><tr><td colspan="7">محتوای دارای ایراد سئویی وجود ندارد.</td></tr><?php endif; ?>
+<?php if ($items === []): ?><tr><td colspan="8">محتوای دارای ایراد سئویی وجود ندارد.</td></tr><?php endif; ?>
 <?php foreach ($items as $item): ?>
 <?php $editUrl = CMS_BASE_PATH . '/admin/' . ($item['content_type'] === 'article' ? 'article-edit.php' : 'page-edit.php') . '?id=' . rawurlencode((string) $item['public_id']); ?>
 <tr>
@@ -415,6 +421,7 @@ $redirectRules = cms_redirect_rules_read();
 <td><span class="seo-state<?= trim((string) ($item['seo_title'] ?? '')) === '' ? ' missing' : '' ?>"><?= trim((string) ($item['seo_title'] ?? '')) === '' ? 'نیازمند تکمیل' : 'ثبت شده' ?></span></td>
 <td><span class="seo-state<?= trim((string) ($item['seo_description'] ?? '')) === '' ? ' missing' : '' ?>"><?= trim((string) ($item['seo_description'] ?? '')) === '' ? 'نیازمند تکمیل' : 'ثبت شده' ?></span></td>
 <td><span class="seo-state<?= trim((string) ($item['seo_keyword'] ?? '')) === '' ? ' missing' : '' ?>"><?= trim((string) ($item['seo_keyword'] ?? '')) === '' ? 'ثبت نشده' : 'ثبت شده' ?></span></td>
+<td><?php if ($item['content_type'] === 'page'): ?><?php if (empty($item['seo_image_audit_checked'])): ?><span class="seo-state missing">بررسی نشده</span><?php else: ?><span class="seo-state<?= empty($item['seo_featured_image']) || (int) ($item['seo_missing_alt_count'] ?? 0) > 0 ? ' missing' : '' ?>">شاخص: <?= !empty($item['seo_featured_image']) ? 'دارد' : 'ندارد' ?> · Alt ناقص: <?= number_format((int) ($item['seo_missing_alt_count'] ?? 0)) ?></span><?php endif; ?><?php else: ?><span class="seo-state">بررسی مقاله</span><?php endif; ?></td>
 <td class="seo-actions"><a href="<?= cms_escape($editUrl) ?>">ویرایش محتوا</a></td>
 </tr>
 <?php endforeach; ?>
@@ -423,7 +430,7 @@ $redirectRules = cms_redirect_rules_read();
 </div>
 <div class="seo-order-action">
 <div>
-<p>مقاله‌ها با ارزیابی کامل محتوایی و برگه‌ها فقط با تکمیل سه فیلد متادیتای سئو بررسی می‌شوند. تعداد مقاله‌های دارای ایراد آماده سفارش: <?= number_format($seoPendingOrderCount) ?></p>
+<p>مقاله‌ها با ارزیابی کامل محتوا بررسی می‌شوند؛ برگه‌ها فقط از نظر متادیتای سئو، تصویر شاخص و Alt تصاویر ارزیابی می‌شوند و محتوای صفحه‌ساز در امتیاز آن‌ها دخالت ندارد. تعداد مقاله‌های دارای ایراد آماده سفارش: <?= number_format($seoPendingOrderCount) ?></p>
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="enqueue_editor_audits">
