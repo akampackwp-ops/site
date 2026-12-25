@@ -679,3 +679,30 @@ body:is(.page-editor,.article-editor){background:#fff}
 }
 .pages-list .pages-filter-topline .category-manage-link>.icon{width:15px;height:15px}
 .pages-list .pages-filter-topline .content-filter-create{order:2;margin:0 0 0 auto}
+
+
+/* Article list top actions: keep the summary separate and group actions on the right. */
+.pages-list .pages-filter-topline{justify-content:space-between}
+.pages-list .pages-filter-topline .pages-filter-actions{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;
+ flex:0 0 auto;margin-inline-start:auto;direction:rtl;
+}
+.pages-list .pages-filter-topline .pages-filter-actions .content-filter-create{
+ flex:0 0 auto;margin:0;align-self:center;
+}
+.pages-list .pages-filter-topline .pages-filter-actions .category-manage-link{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ flex:0 0 auto;min-height:38px;height:38px;margin:0;padding:8px 14px;
+ border:1px solid #d8e0e6!important;border-radius:7px!important;
+ background:#f7f9fa!important;color:#344553!important;
+ font-size:12px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;
+}
+.pages-list .pages-filter-topline .pages-filter-actions .category-manage-link:hover{
+ border-color:#c5cfd7!important;background:#eef2f5!important;color:#24313c!important;
+}
+.pages-list .pages-filter-topline .pages-filter-actions .category-manage-link>.icon{width:15px;height:15px}
+@media(max-width:760px){
+ .pages-list .pages-filter-topline{align-items:flex-start;flex-wrap:wrap}
+ .pages-list .pages-filter-topline .pages-filter-actions{order:1;margin-inline-start:0}
+ .pages-list .pages-filter-topline .content-summary{order:2}
+}
