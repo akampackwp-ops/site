@@ -287,6 +287,7 @@ function cms_order_chatgpt_import_seo(): array
                 $deferred[] = $orderId;
                 error_log('SEO delivery import deferred: ' . get_class($exception) . ' / ' . $note);
             }
+        }
     }
     return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
