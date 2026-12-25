@@ -112,7 +112,7 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetIds
  * Create one automatic SEO order for a published content revision.
  * The order is idempotent for the same source and metadata fingerprint.
  */
-function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $actorId): array
+function cms_seo_create_auto_chatgpt_order_unlocked(PDO $pdo, string $contentId, int $actorId): array
 {
     if ($actorId < 1 || !cms_content_json_id_is_valid($contentId)) {
         throw new InvalidArgumentException('شناسه محتوا یا مدیر سفارش سئو معتبر نیست.');
@@ -248,6 +248,41 @@ function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $act
         'item_count' => 1,
     ]);
     return ['status' => 'seo-order-created', 'order_id' => $orderId];
+}
+
+
+/**
+ * Serialize SEO automation-key lookup and order creation.
+ * Without this lock, two publication/content events could both pass the
+ * duplicate check and enqueue separate orders for the same source revision.
+ */
+function cms_seo_with_automation_order_lock(callable $callback): array
+{
+    cms_order_chatgpt_storage_bootstrap();
+    $lockPath = cms_order_chatgpt_private_root() . DIRECTORY_SEPARATOR . 'seo-automation.lock';
+    if (is_link($lockPath)) throw new RuntimeException('قفل سفارش خودکار سئو معتبر نیست.');
+    $handle = @fopen($lockPath, 'c+b');
+    if (!is_resource($handle)) throw new RuntimeException('قفل سفارش خودکار سئو ساخته نشد.');
+    if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
+    if (!flock($handle, LOCK_EX)) {
+        fclose($handle);
+        throw new RuntimeException('قفل سفارش خودکار سئو در دسترس نیست.');
+    }
+    try {
+        $result = $callback();
+        if (!is_array($result)) throw new RuntimeException('نتیجه صف سفارش خودکار سئو معتبر نیست.');
+        return $result;
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+}
+
+function cms_seo_create_auto_chatgpt_order(PDO $pdo, string $contentId, int $actorId): array
+{
+    return cms_seo_with_automation_order_lock(
+        static fn(): array => cms_seo_create_auto_chatgpt_order_unlocked($pdo, $contentId, $actorId)
+    );
 }
 
 function cms_order_chatgpt_import_seo(): array
