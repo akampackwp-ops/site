@@ -463,7 +463,7 @@ $renderGa4Table=static function(string $key,string $title,int $initialLimit=35)u
     if(count($rows)>$initialLimit)$html.='<button type="button" class="seo-expand-rows gr-expand-rows" aria-expanded="false" title="نمایش ردیف‌های بیشتر">+</button>';
     return $html.'</div></section>';
 };
-$renderGscTable=static function(array $rows,string $title,bool $isPages=false)use($formatReportNumber):string{
+$renderGscTable=static function(array $rows,string $title,bool $isPages=false)use($formatReportNumber,$manualTranslations):string{
     $heading=$isPages?'صفحات برتر دیده شده در گوگل':$title;
     if(!$rows)return '<section class="gr-data-block"><p class="gr-empty">داده‌ای وجود ندارد.</p></section>';
     $rows=array_slice($rows,0,35);
