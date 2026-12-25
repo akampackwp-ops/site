@@ -108,18 +108,18 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 
 </header>
 <?php if ($notice === 'created'): ?><div class="notice ok" role="status">پیش‌نویس با موفقیت ایجاد شد.</div><?php elseif ($notice === 'updated'): ?><div class="notice ok" role="status">تغییرات با موفقیت ذخیره شد.</div><?php elseif ($notice === 'archived'): ?><div class="notice ok" role="status">محتوا بایگانی شد.</div><?php elseif ($notice === 'restored'): ?><div class="notice ok" role="status">محتوا به پیش‌نویس بازگردانده شد.</div><?php elseif ($notice === 'published'): ?><div class="notice ok" role="status">محتوا منتشر شد.</div><?php elseif ($notice === 'deleted'): ?><div class="notice ok" role="status">محتوا حذف شد.</div><?php elseif ($notice === 'bulk_completed'): ?><div class="notice ok" role="status">عملیات گروهی انجام شد.</div><?php elseif ($notice === 'bulk_partial'): ?><div class="notice" role="status">بعضی موارد انجام نشدند؛ وضعیت یا نسخه آن‌ها تغییر کرده بود.</div><?php endif; ?>
-<div class="content-toolbar">
-<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php')) ?>"> <?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a><?php if ($type === 'article'): ?><a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>"><?= cms_ui_icon('list') ?><span>مدیریت دسته‌بندی‌ها</span><span class="category-manage-arrow" aria-hidden="true">←</span></a><?php endif; ?>
-</div>
+<?php if ($type === 'article'): ?><div class="content-toolbar">
+<a class="primary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/article-edit.php') ?>"> <?= cms_ui_icon('plus') ?>ایجاد مقاله جدید</a><a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>"><?= cms_ui_icon('list') ?><span>مدیریت دسته‌بندی‌ها</span><span class="category-manage-arrow" aria-hidden="true">←</span></a>
+</div><?php endif; ?>
 <form class="content-filters" method="get" action="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">
 <label>جست‌وجو در <?= $type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی برگه' ?><input type="search" name="q" maxlength="120" value="<?= cms_escape($search) ?>" placeholder="<?= $type === 'article' ? 'عنوان مقاله' : 'عنوان یا نشانی برگه' ?>"></label>
 <?php if ($type === 'article'): ?><label>دسته‌بندی<select name="category"><option value="0">همه دسته‌ها</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"<?= $categoryId === (int) $category['id'] ? ' selected' : '' ?>><?= cms_escape((string) $category['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
 <label>وضعیت<select name="status"><option value="all"<?= $status === 'all' ? ' selected' : '' ?>>همه وضعیت‌ها</option><option value="draft"<?= $status === 'draft' ? ' selected' : '' ?>>پیش‌نویس</option><option value="published"<?= $status === 'published' ? ' selected' : '' ?>>منتشرشده</option><option value="archived"<?= $status === 'archived' ? ' selected' : '' ?>>بایگانی</option></select></label>
 <button class="secondary" type="submit">اعمال فیلتر</button>
 <a class="clear-filter" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . $listPath) ?>">پاک‌کردن</a>
+<?php if ($type === 'page'): ?><a class="primary content-filter-create" href="<?= cms_escape(CMS_BASE_PATH . '/admin/page-edit.php') ?>"><?= cms_ui_icon('plus') ?>ایجاد برگه جدید</a><?php endif; ?>
 </form>
 <section class="panel">
-<p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
 <form class="content-bulk-form" method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/content-actions.php') ?>" data-content-list-form>
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape($type) ?>">
@@ -138,11 +138,11 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 </select>
 </label>
 <button class="secondary content-bulk-submit" type="submit">اجرا</button>
-<span class="content-bulk-help">برای عملیات، مربع کنار هر <?= $type === 'page' ? 'برگه' : 'مقاله' ?> را انتخاب کن.</span>
+<p class="content-summary" role="status" aria-live="polite">تعداد <?= (int) $totalItems ?> مورد<?= $totalItems > 0 ? ' · صفحه ' . (int) $page . ' از ' . (int) $totalPages : '' ?></p>
 </div>
 <div class="table-wrap">
 <table>
-<thead><tr><th scope="col" class="content-select-cell"><input type="checkbox" data-select-all aria-label="انتخاب همه موارد این صفحه"></th><th scope="col">عنوان</th><th scope="col">وضعیت</th><th scope="col">تاریخ و ساعت</th><th scope="col" class="content-delete-heading">حذف</th></tr></thead>
+<thead><tr><th scope="col" class="content-select-cell"><input type="checkbox" data-select-all aria-label="انتخاب همه موارد این صفحه"></th><th scope="col">عنوان</th><th scope="col">وضعیت</th><th scope="col">تاریخ و ساعت</th><th scope="col" class="content-delete-heading"><span class="visually-hidden">حذف</span></th></tr></thead>
 <tbody>
 <?php foreach ($items as $item): ?>
 <?php
@@ -166,7 +166,7 @@ $displayDate = $item['status'] === 'published'
 <a class="content-title-view" target="_blank" rel="noopener" href="<?= cms_escape($viewUrl) ?>">نمایش</a>
 </th>
 <td><?= $item['status'] === 'draft' ? 'پیش‌نویس' : ($item['status'] === 'published' ? 'منتشرشده' : 'بایگانی') ?>
-<?php if ($item['status'] === 'draft'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="publish" class="content-status-action" data-save-indicator>انتشار</button><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="archive" class="content-status-action" data-save-indicator><?= cms_ui_icon('archive') ?>بایگانی</button><?php elseif ($item['status'] === 'published'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="unpublish" class="content-status-action" data-save-indicator>لغو انتشار</button><?php elseif ($item['status'] === 'archived'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="restore" class="content-status-action" data-save-indicator><?= cms_ui_icon('rotate-ccw') ?>بازیابی</button><?php endif; ?>
+<?php if ($item['status'] === 'draft'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="publish" class="content-status-action" data-save-indicator>انتشار</button><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="archive" class="content-status-action" data-save-indicator><?= cms_ui_icon('archive') ?>بایگانی</button><?php elseif ($item['status'] === 'published' && $type !== 'page'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="unpublish" class="content-status-action" data-save-indicator>لغو انتشار</button><?php elseif ($item['status'] === 'archived'): ?><button type="submit" form="<?= cms_escape($statusFormId) ?>" name="action" value="restore" class="content-status-action" data-save-indicator><?= cms_ui_icon('rotate-ccw') ?>بازیابی</button><?php endif; ?>
 </td>
 <td class="content-date" dir="rtl"><?= cms_escape(cms_content_admin_tehran_datetime($displayDate)) ?></td>
 <td class="content-delete-cell"><button type="submit" class="content-delete-button" name="delete_one" value="<?= cms_escape((string) $item['public_id']) ?>" aria-label="حذف <?= cms_escape((string) $item['title']) ?>" title="حذف"><?= cms_ui_icon('trash') ?></button></td>
