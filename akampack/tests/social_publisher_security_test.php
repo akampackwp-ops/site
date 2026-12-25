@@ -36,14 +36,16 @@ foreach (['http://api.example.com/path','https://localhost/path','https://127.0.
     $throws(static fn()=>cms_social_resolve_url($url), 'unsafe URL rejected: ' . str_replace("\n",'[newline]',$url));
 }
 
-$assert(cms_social_caption(['instagram'=>'  متن اصلی  '],'instagram') === 'متن اصلی', 'string caption is trimmed');
-$assert(cms_social_caption(['telegram'=>['caption'=>'متن','cta'=>'اقدام','hashtags'=>['#الف','#الف',' #ب ']]],'telegram') === "متن\n\nاقدام\n\n#الف #ب", 'caption composition deduplicates hashtags and appends CTA');
-$assert(cms_social_caption(['default'=>'متن پیش‌فرض'],'unknown') === 'متن پیش‌فرض', 'caption uses default fallback');
-$throws(static fn()=>cms_social_caption(['instagram'=>''],'instagram'), 'empty caption rejected');
-$throws(static fn()=>cms_social_caption(['instagram'=>str_repeat('ا',2201)],'instagram'), 'Instagram length limit enforced');
-$throws(static fn()=>cms_social_caption(['telegram'=>str_repeat('ا',1025)],'telegram'), 'other platform length limit enforced');
-$throws(static fn()=>cms_social_caption(['telegram'=>['caption'=>"\xFF"]],'telegram'), 'invalid UTF-8 caption rejected');
-
+$socialTestUrl='https://example.com/article/'.rawurlencode('فیلم-استرچ');
+$socialTestTitle='🚚 انتخاب فیلم استرچ چه اثری بر پایداری بار دارد؟';
+$socialTestPayload=['hashtags'=>['فیلم_استرچ','بسته_بندی_پالت','حمل_ونقل','بسته_بندی_صنعتی']];
+$socialExpected=$socialTestTitle."\n\nمشاهده در سایت:\n".rawurldecode($socialTestUrl);
+$assert(cms_social_caption($socialTestPayload,'instagram',$socialTestUrl,$socialTestTitle)===$socialExpected."\n\n#فیلم_استرچ #بسته_بندی_پالت #حمل_ونقل #بسته_بندی_صنعتی",'Instagram social text contains the journalistic headline, readable Persian article link and exactly four hashtags');
+$assert(cms_social_caption($socialTestPayload,'telegram',$socialTestUrl,$socialTestTitle)===$socialExpected,'Telegram social text contains only the journalistic headline and readable article link');
+$throws(static fn()=>cms_social_caption(['hashtags'=>['الف','ب','ج']],'instagram',$socialTestUrl,$socialTestTitle),'Instagram requires exactly four unique hashtags');
+$throws(static fn()=>cms_social_caption($socialTestPayload,'instagram','','عنوان'),'missing article URL rejected');
+$throws(static fn()=>cms_social_caption($socialTestPayload,'instagram',$socialTestUrl,''),'missing journalistic headline rejected');
+$throws(static fn()=>cms_social_caption(['hashtags'=>["\xFF",'ب','ج','د']],'instagram',$socialTestUrl,$socialTestTitle),'invalid UTF-8 hashtag payload rejected');
 $assert(cms_social_api_ok(['ok'=>true],'telegram'), 'standard provider success accepted');
 cms_social_validate_idempotency_key('order-123:instagram');
 $assert(true, 'valid idempotency key accepted');
