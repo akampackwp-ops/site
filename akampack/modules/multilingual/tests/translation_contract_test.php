@@ -426,6 +426,31 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSour
  $changedSegmentPath['content_packages'][0]['segments'][0]['path'] = '/different/path';
  $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSegmentPath), 'delivery cannot redirect a translation to another content path');
 
+ $deltaPackage = [
+     'format' => 'kaveh-translation-package',
+     'schema' => 3,
+     'delta_segments_only' => true,
+     'source' => ['content_id' => 'page-1', 'revision' => 5, 'sha256' => str_repeat('c', 64), 'metadata_sha256' => str_repeat('d', 64), 'title' => 'Source title'],
+     'target' => ['locale' => 'en-US', 'title' => 'Old translated title', 'slug' => 'existing-slug', 'excerpt' => 'Existing excerpt', 'seo_title' => 'Existing SEO title', 'seo_description' => 'Existing description', 'seo_keyword' => 'Existing keyword'],
+     'segments' => [['id' => 's_delta', 'path' => '/sections/0/body', 'source' => 'Changed source line', 'translation' => '']],
+     'metadata_segments' => [['id' => 'meta_title', 'field' => 'title', 'source' => 'Source title', 'source_hash' => hash('sha256', 'Source title')]],
+ ];
+ $deltaRequested = ['format' => 'kaveh-translation-bundle', 'schema' => 2, 'source_locale' => 'fa-IR', 'content_packages' => [$deltaPackage], 'shared_packages' => []];
+ $deltaDelivered = $deltaRequested;
+ $deltaDelivered['content_packages'][0]['target']['title'] = 'New translated title';
+ $deltaDelivered['content_packages'][0]['segments'][0]['translation'] = 'Translated changed line';
+ $assert(cms_multilingual_delivery_matches_order_bundle($deltaRequested, $deltaDelivered), 'delta delivery may update only metadata and body segments requested');
+ $unexpectedMetadata = $deltaDelivered;
+ $unexpectedMetadata['content_packages'][0]['target']['slug'] = 'rewritten-existing-slug';
+ $assert(!cms_multilingual_delivery_matches_order_bundle($deltaRequested, $unexpectedMetadata), 'delta delivery cannot rewrite unchanged slug metadata');
+ $missingMetadataDelta = $deltaDelivered;
+ $missingMetadataDelta['content_packages'][0]['metadata_segments'] = [];
+ $assert(!cms_multilingual_delivery_matches_order_bundle($deltaRequested, $missingMetadataDelta), 'delta delivery cannot omit the requested metadata field identity');
+ $alteredMetadataSource = $deltaDelivered;
+ $alteredMetadataSource['content_packages'][0]['metadata_segments'][0]['source'] = 'Different source title';
+ $assert(!cms_multilingual_delivery_matches_order_bundle($deltaRequested, $alteredMetadataSource), 'delta delivery cannot alter the requested metadata source');
+
+
 $missingPackage = $delivered;
 $missingPackage['content_packages'] = [];
 $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $missingPackage), 'delivery cannot omit a requested content package');
