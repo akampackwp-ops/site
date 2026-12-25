@@ -35,9 +35,9 @@ $pageSeoAdmin = (string) file_get_contents($root . '/admin/seo.php');
 $assert(str_contains($pageSeoPackage, "'review_mode' => 'page_metadata_only'")
     && str_contains($pageSeoPackage, 'Do not evaluate or score body length')
     && str_contains($pageSeoPackage, 'Do not propose or perform text edits')
-    && str_contains($pageSeoPackage, "($operations !== [] || $findings !== [])"),
+    && str_contains($pageSeoPackage, '$operations !== [] || $findings !== []'),
     'Page SEO reviews exclude page-builder content criteria and reject all content operations/findings on import');
-$assert(str_contains($pageSeoOrders, "in_array($contentType, ['page', 'article'], true)")
+$assert(str_contains($pageSeoOrders, "in_array(\$contentType, ['page', 'article'], true)")
     && str_contains($pageSeoOrders, "'page_metadata_only'")
     && !str_contains($pageSeoOrders, "return ['status' => 'ignored-page']"),
     'Automatic SEO order creation supports both pages and articles with a page-only metadata mode');
