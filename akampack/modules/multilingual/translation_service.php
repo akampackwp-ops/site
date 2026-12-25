@@ -1114,6 +1114,34 @@ function cms_multilingual_save_source_robots(PDO $pdo, string $robots): void
     cms_multilingual_queue_source_chrome($pdo);
 }
 
+/** Save a page-specific robots override for one translated entry and refresh its public shell. */
+function cms_multilingual_save_entry_robots(PDO $pdo, string $sourceId, string $locale, ?string $robots): array
+{
+    if (!cms_content_json_id_is_valid($sourceId)
+        || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+        || ($robots !== null && !in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true))) {
+        throw new InvalidArgumentException('تنظیم robots ترجمه معتبر نیست.');
+    }
+    $update = $pdo->prepare(
+        'UPDATE mod_multilingual_entries SET robots = :robots
+         WHERE source_content_id = :source_id AND locale = :locale'
+    );
+    $update->execute(['robots' => $robots, 'source_id' => $sourceId, 'locale' => $locale]);
+    $query = $pdo->prepare(
+        'SELECT * FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+    );
+    $query->execute(['source_id' => $sourceId, 'locale' => $locale]);
+    $entry = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($entry)) throw new RuntimeException('ترجمه موردنظر پیدا نشد.');
+    if ($entry['status'] === 'published') {
+        if (!cms_multilingual_rebuild_published_entry($pdo, $entry)) {
+            throw new RuntimeException('بازسازی خروجی ترجمه پس از تغییر robots انجام نشد.');
+        }
+    }
+    cms_multilingual_build_sitemap($pdo);
+    return ['source_content_id' => $sourceId, 'locale' => $locale, 'robots' => $robots];
+}
+
 /** Read and validate the shared-component registry declared by this module. */
 function cms_multilingual_shared_registry(): array
 {
@@ -2098,7 +2126,7 @@ function cms_multilingual_build_document(
     $sourceLocaleIndexable = is_array($sourceLanguage)
         && str_starts_with((string) ($sourceLanguage['robots'] ?? ''), 'index,');
     if ($sourceId !== '') {
-        $sourceQuery = $pdo->prepare('SELECT content_type, slug, status FROM content_items WHERE public_id = :id LIMIT 1');
+        $sourceQuery = $pdo->prepare('SELECT content_type, slug, status, robots FROM content_items WHERE public_id = :id LIMIT 1');
         $sourceQuery->execute(['id' => $sourceId]);
         $sourceRow = $sourceQuery->fetch(PDO::FETCH_ASSOC);
     }
@@ -2108,9 +2136,11 @@ function cms_multilingual_build_document(
             : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
                 . cms_multilingual_content_url_path('', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
         $sourceName = is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی';
+        $sourceRobots = is_string($sourceRow['robots'] ?? null) ? (string) $sourceRow['robots'] : (string) ($sourceLanguage['robots'] ?? 'index,follow');
+        $sourceLocaleIndexable = str_starts_with($sourceRobots, 'index,');
         $currentLocaleIndexable = str_starts_with($robots, 'index,');
         $alternates = $pdo->prepare(
-            "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix, l.robots
+            "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix, COALESCE(e.robots, l.robots) AS robots
              FROM mod_multilingual_entries e
              INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
              WHERE e.source_content_id = :source_id AND e.content_type = :content_type
@@ -2705,7 +2735,8 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
         $bodyHtml,
         $canonicalPath,
         $entry['content_type'],
-        $sourceId
+        $sourceId,
+        is_string($entry['robots'] ?? null) ? (string) $entry['robots'] : null
     );
     $appRoot = dirname(__DIR__, 2);
     $publicRoot = realpath($appRoot);
@@ -3493,7 +3524,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
 {
     if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای فارسی معتبر نیست.');
     $query = $pdo->prepare(
-        'SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description, source_hash
+        'SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description, robots, source_hash
          FROM content_items WHERE public_id = :id LIMIT 1'
     );
     $query->execute(['id' => $sourceId]);
@@ -3565,7 +3596,8 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         $body,
         cms_multilingual_content_url_path('', (string) $item['content_type'], (string) $item['slug']),
         (string) $item['content_type'],
-        $sourceId
+        $sourceId,
+        is_string($item['robots'] ?? null) ? (string) $item['robots'] : null
     );
     cms_multilingual_write_html($directory, 'index.html', $document);
     cms_multilingual_store_source_output(
@@ -3644,6 +3676,9 @@ function cms_multilingual_queue_all_switcher_rebuilds(PDO $pdo, string $reason =
 /** Rebuild a published entry's outer HTML shell while retaining its translated HTML fragment. */
 function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
 {
+    $robotsQuery = $pdo->prepare('SELECT robots FROM mod_multilingual_entries WHERE id = :id LIMIT 1');
+    $robotsQuery->execute(['id' => (int) $entry['id']]);
+    $entry['robots'] = $robotsQuery->fetchColumn() ?: null;
     $source = $pdo->prepare('SELECT source_hash, status FROM content_items WHERE public_id = :id');
     $source->execute(['id' => $entry['source_content_id']]);
     $sourceRow = $source->fetch(PDO::FETCH_ASSOC);
@@ -3704,7 +3739,9 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
         $canonicalPath,
         (string) $entry['content_type'],
         (string) $entry['source_content_id'],
-        (int) ($entry['equivalence_verified'] ?? 0) === 1 ? null : 'noindex,follow'
+        (int) ($entry['equivalence_verified'] ?? 0) === 1
+            ? (is_string($entry['robots'] ?? null) ? (string) $entry['robots'] : null)
+            : 'noindex,follow'
     );
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
