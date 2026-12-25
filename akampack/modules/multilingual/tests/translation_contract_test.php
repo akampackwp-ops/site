@@ -415,6 +415,17 @@ $assert(cms_multilingual_delivery_matches_order_bundle($requested, $delivered), 
 $changedSource = $delivered;
 $changedSource['content_packages'][0]['source']['revision']++;
 $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSource), 'delivery with a changed source revision is rejected');
+
+ $missingSegment = $delivered;
+ $missingSegment['content_packages'][0]['segments'] = [];
+ $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $missingSegment), 'delivery cannot omit a requested delta segment');
+ $changedSegmentSource = $delivered;
+ $changedSegmentSource['content_packages'][0]['segments'][0]['source'] = 'متن دستکاری‌شده';
+ $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSegmentSource), 'delivery cannot alter the requested source segment');
+ $changedSegmentPath = $delivered;
+ $changedSegmentPath['content_packages'][0]['segments'][0]['path'] = '/different/path';
+ $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSegmentPath), 'delivery cannot redirect a translation to another content path');
+
 $missingPackage = $delivered;
 $missingPackage['content_packages'] = [];
 $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $missingPackage), 'delivery cannot omit a requested content package');
