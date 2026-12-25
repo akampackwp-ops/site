@@ -51,6 +51,11 @@
           "minLength": 1,
           "maxLength": 12000
         },
+        "overview_title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
         "findings": {
           "type": "array",
           "maxItems": 100,
