@@ -115,8 +115,10 @@ $notice = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
 <span class="content-summary-divider" aria-hidden="true"></span>
 <span class="content-summary-item content-summary-pagination"><span class="content-summary-label">صفحه جاری</span><strong><?= (int) $page ?><span class="content-summary-of">از</span><?= (int) $totalPages ?></strong></span>
 </div>
-<?php if ($type === 'article'): ?><a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>"><?= cms_ui_icon('files') ?><span>مدیریت دسته‌بندی‌ها</span></a><?php endif; ?>
+<div class="pages-filter-actions">
 <a class="primary content-filter-create" href="<?= cms_escape(CMS_BASE_PATH . '/admin/' . ($type === 'page' ? 'page-edit.php' : 'article-edit.php')) ?>"><?= cms_ui_icon('plus') ?>ایجاد <?= $type === 'page' ? 'برگه' : 'مقاله' ?> جدید</a>
+<?php if ($type === 'article'): ?><a class="category-manage-link" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>"><?= cms_ui_icon('files') ?><span>مدیریت دسته‌بندی‌ها</span></a><?php endif; ?>
+</div>
 </div>
 </form>
 <section class="panel">
