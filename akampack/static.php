@@ -209,6 +209,26 @@ if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET[
     if ($currentPrefix !== '') {
         $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
         $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
+        $redirectStatus = 301;
+        if ($type === 'page' || $type === 'article') {
+            $slugRedirectFile = $published . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
+            if (!is_link($slugRedirectFile) && is_file($slugRedirectFile)
+                && filesize($slugRedirectFile) <= 1_048_576 && is_readable($slugRedirectFile)) {
+                $slugRedirectRaw = file_get_contents($slugRedirectFile);
+                $slugRedirects = is_string($slugRedirectRaw) ? json_decode($slugRedirectRaw, true) : null;
+                $slugRedirect = is_array($slugRedirects) ? ($slugRedirects[$type . ':' . $slug] ?? null) : null;
+                if (is_array($slugRedirect) && ($slugRedirect['status'] ?? null) === 410) {
+                    http_response_code(410);
+                    exit('این محتوا دیگر منتشر نمی‌شود.');
+                }
+                if (is_array($slugRedirect) && in_array($slugRedirect['status'] ?? null, [301, 302], true)
+                    && is_string($slugRedirect['slug'] ?? null)
+                    && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slugRedirect['slug']) === 1) {
+                    $slug = $slugRedirect['slug'];
+                    $redirectStatus = (int) $slugRedirect['status'];
+                }
+            }
+        }
         if ($type === 'home') {
             $target = $basePath . '/' . $currentPrefix . '/';
         } elseif ($type === 'archive') {
@@ -218,7 +238,7 @@ if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET[
                 . ($type === 'article' ? 'article/' : '') . rawurlencode($slug) . '/';
         }
         $target = $appendRequestQuery($target);
-        header('Location: ' . $target, true, 301);
+        header('Location: ' . $target, true, $redirectStatus);
         exit;
     }
 }
