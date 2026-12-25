@@ -750,6 +750,66 @@ try {
         $clearedFixture = json_decode((string) file_get_contents($redirectFixturePath), true);
         $assert(!isset($clearedFixture['article:gamma-guide']),
             'republishing a withdrawn slug clears its obsolete terminal redirect');
+
+        // A real translated slug edit must update rendered canonical/switcher and sitemap output.
+        $slugRedirectRoot = $private . DIRECTORY_SEPARATOR . 'multilingual-slug-edit';
+        if (!mkdir($slugRedirectRoot, 0700, true)) {
+            throw new RuntimeException('Could not create isolated multilingual slug edit fixture.');
+        }
+        cms_multilingual_record_slug_redirect($slugRedirectRoot, 'en', 'article', 'guide-english', 'guide-english-updated', 301);
+        $pdo->prepare(
+            "UPDATE mod_multilingual_entries SET slug = 'guide-english-updated'
+             WHERE source_content_id = :source_id AND locale = 'en' AND content_type = 'article'"
+        )->execute(['source_id' => $articlePublicId]);
+        cms_multilingual_build_sitemap($pdo);
+        $slugEditedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
+        $updatedArticleUrl = 'http://migration-test.example.test/en/article/guide-english-updated/';
+        $updatedSourceDocument = cms_multilingual_build_document(
+            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            '/article/source-guide/', 'article', $articlePublicId
+        );
+        $updatedEnglishDocument = cms_multilingual_build_document(
+            $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
+            '/en/article/guide-english-updated/', 'article', $articlePublicId
+        );
+        $assert(isset($slugEditedSitemap[$updatedArticleUrl])
+            && !isset($slugEditedSitemap[$translatedArticleUrl])
+            && ($slugEditedSitemap[$sourceArticleUrl]['en'] ?? null) === $updatedArticleUrl,
+            'translated slug edits replace the old sitemap URL and update the source hreflang destination');
+        $assert(str_contains($updatedEnglishDocument, '<link rel="canonical" href="' . $updatedArticleUrl . '">')
+            && str_contains($updatedSourceDocument, 'hreflang="en" href="' . $updatedArticleUrl . '"'),
+            'translated slug edits immediately update the actual canonical and language-switcher target');
+        $slugRedirects = json_decode((string) file_get_contents(
+            $slugRedirectRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . '_redirects.html'
+        ), true);
+        $assert(($slugRedirects['article:guide-english']['slug'] ?? null) === 'guide-english-updated',
+            'translated slug edit records the old public URL as a permanent redirect to the new slug');
+
+        // Withdrawing a translation removes it from actual source HTML and all sitemap alternates.
+        $pdo->exec(
+            "UPDATE mod_multilingual_entries SET status = 'draft'
+             WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en' AND content_type = 'article'"
+        );
+        cms_multilingual_build_sitemap($pdo);
+        $withdrawnSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
+        $withdrawnSourceDocument = cms_multilingual_build_document(
+            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            '/article/source-guide/', 'article', $articlePublicId
+        );
+        $assert(!isset($withdrawnSitemap[$updatedArticleUrl])
+            && !isset($withdrawnSitemap[$sourceArticleUrl]['en'])
+            && !str_contains($withdrawnSourceDocument, 'hreflang="en"')
+            && !str_contains($withdrawnSourceDocument, $updatedArticleUrl),
+            'withdrawing a translation removes its URL, hreflang and language-switcher link from public outputs');
+        $pdo->exec(
+            "UPDATE mod_multilingual_entries SET status = 'published'
+             WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en' AND content_type = 'article'"
+        );
+        $pdo->exec(
+            "UPDATE mod_multilingual_entries SET slug = 'guide-english'
+             WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en' AND content_type = 'article'"
+        );
+        cms_multilingual_build_sitemap($pdo);
     }
 
 
