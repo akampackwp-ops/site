@@ -2027,7 +2027,8 @@ function cms_multilingual_build_document(
         // Keep verified destinations in the user switcher, but advertise only indexable
         // equivalents to search engines. A noindex current page emits no hreflang set.
         if ($currentLocaleFound) {
-            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
+            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR"'
+                . ($locale === 'fa-IR' ? ' aria-current="page"' : '') . '>'
                 . cms_content_render_escape($sourceName) . '</a>';
             if ($currentLocaleIndexable && $sourceLocaleIndexable) {
                 $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
@@ -2047,7 +2048,8 @@ function cms_multilingual_build_document(
                         . '" href="' . cms_content_render_escape($path) . '">';
                 }
                 $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
-                    . cms_content_render_escape($alternate['locale']) . '">' . cms_content_render_escape($alternate['native_name']) . '</a>';
+                    . cms_content_render_escape($alternate['locale']) . '"'
+                    . ($isCurrentLocale ? ' aria-current="page"' : '') . '>' . cms_content_render_escape($alternate['native_name']) . '</a>';
             }
         }
     } elseif ($sourceId === '') {
@@ -2088,7 +2090,8 @@ function cms_multilingual_build_document(
                 $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
                     . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
             }
-            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR">'
+            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR"'
+                . ($locale === 'fa-IR' ? ' aria-current="page"' : '') . '>'
                 . cms_content_render_escape(is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی') . '</a>';
             $alternates = $pdo->query(
                 "SELECT locale, native_name, url_prefix, robots FROM mod_multilingual_languages
@@ -2141,7 +2144,8 @@ function cms_multilingual_build_document(
                         . '" href="' . cms_content_render_escape($targetPath) . '">';
                 }
                 $languageLinks[] = '<a href="' . cms_content_render_escape($targetPath) . '" hreflang="'
-                    . cms_content_render_escape((string) $alternate['locale']) . '">'
+                    . cms_content_render_escape((string) $alternate['locale']) . '"'
+                    . ((string) $alternate['locale'] === $locale ? ' aria-current="page"' : '') . '>'
                     . cms_content_render_escape((string) $alternate['native_name']) . '</a>';
             }
         }
