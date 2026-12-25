@@ -724,6 +724,30 @@ body.page-editor .page-seo-analysis-scroll{
   padding-inline-end:3px;
   border-top:1px solid #e8edef;
 }
+body.page-editor .page-seo-popover>.seo-score-grid{
+  flex:0 0 auto;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin:0 0 9px;
+}
+body.page-editor .page-seo-popover>.seo-score-grid .seo-score-card{
+  gap:3px 7px;
+  padding:8px 10px;
+  border-radius:9px;
+}
+body.page-editor .page-seo-popover>.seo-score-grid .seo-score-card strong{font-size:22px}
+body.page-editor .page-seo-popover>.field{
+  margin-bottom:7px!important;
+  font-size:11px;
+  line-height:1.6;
+}
+body.page-editor .page-seo-popover>.field input,
+body.page-editor .page-seo-popover>.field textarea{
+  min-height:32px;
+  padding:6px 9px;
+  font-size:11px;
+}
+body.page-editor .page-seo-popover>.field textarea{min-height:46px}
 body.page-editor .page-seo-analysis-scroll .seo-score-grid{margin-top:12px}
 @media(max-height:620px){
   body.page-editor .page-seo-popover{max-height:calc(100dvh - 68px)}
