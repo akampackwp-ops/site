@@ -754,3 +754,27 @@ body:is(.page-editor,.article-editor){background:#fff}
   justify-self:start!important;
  }
 }
+
+
+/* Pages only: keep the create-page action at the far right of the topline. */
+body.pages-list:not(.articles-list) .pages-filter-topline{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ direction:ltr!important;
+ width:100%!important;
+}
+body.pages-list:not(.articles-list) .pages-filter-topline>.pages-filter-actions{
+ display:flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+ margin-left:auto!important;
+ margin-right:0!important;
+ direction:rtl!important;
+}
+body.pages-list:not(.articles-list) .pages-filter-topline>.pages-filter-actions>.content-filter-create{
+ margin:0!important;
+ align-self:center!important;
+}
