@@ -1005,6 +1005,29 @@ try {
         $assert(isset($reenabledSitemap[$renamedArticleUrl]),
             're-enabling a locale restores its translated URLs to the sitemap');
 
+        // A later source revision must revive completed or failed queue rows.
+        $pdo->beginTransaction();
+        $pdo->prepare(
+            "UPDATE mod_multilingual_build_queue
+             SET status = 'done', attempts = 4
+             WHERE target_type = 'entry' AND target_key = :source_id
+               AND locale IN ('fa-IR', 'en')"
+        )->execute(['source_id' => $articlePublicId]);
+        cms_multilingual_queue_source_changes($pdo, [$articlePublicId], 'queue-retry-regression');
+        $revivedQueue = $pdo->prepare(
+            "SELECT locale, status, attempts FROM mod_multilingual_build_queue
+             WHERE target_type = 'entry' AND target_key = :source_id
+               AND locale IN ('fa-IR', 'en') ORDER BY locale"
+        );
+        $revivedQueue->execute(['source_id' => $articlePublicId]);
+        $revivedRows = $revivedQueue->fetchAll(PDO::FETCH_ASSOC);
+        $assert(count($revivedRows) === 2
+            && count(array_filter($revivedRows, static fn (array $row): bool =>
+                $row['status'] === 'pending' && (int) $row['attempts'] === 0
+            )) === 2,
+            'a new source revision resets completed locale rebuild jobs to pending with a fresh retry budget');
+        $pdo->rollBack();
+
         $redirectFixtureRoot = $private . DIRECTORY_SEPARATOR . 'multilingual-redirect-fixture';
         if (!mkdir($redirectFixtureRoot, 0700, true)) {
             throw new RuntimeException('Could not create isolated multilingual redirect fixture.');

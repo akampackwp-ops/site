@@ -1108,7 +1108,7 @@ function cms_multilingual_save_source_robots(PDO $pdo, string $robots): void
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'entry', public_id, 'fa-IR', 'robots-changed', 'pending'
          FROM content_items WHERE status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $sourceQueue->execute();
     cms_multilingual_queue_source_chrome($pdo);
@@ -1367,7 +1367,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     $insert = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES (:target_type, :target_key, :locale, :reason, 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $count = 0;
     $root = realpath(dirname(__DIR__, 2));
@@ -2989,7 +2989,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
             $queue = $pdo->prepare(
                 "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
                  VALUES ('site', 'shared-chrome', :locale, 'archive-after-publish', 'pending')
-                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
             );
             $queue->execute(['locale' => $locale]);
         }
@@ -3610,7 +3610,7 @@ function cms_multilingual_queue_source_equivalent_rebuilds(PDO $pdo, string $sou
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
          WHERE e.source_content_id = :source_id AND e.status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $statement->execute(['reason' => $reason, 'source_id' => $sourceId]);
     return $statement->rowCount();
@@ -3626,7 +3626,7 @@ function cms_multilingual_queue_all_switcher_rebuilds(PDO $pdo, string $reason =
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'entry', public_id, 'fa-IR', :reason, 'pending'
          FROM content_items WHERE status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $source->execute(['reason' => $reason]);
     $targets = $pdo->prepare(
@@ -3635,7 +3635,7 @@ function cms_multilingual_queue_all_switcher_rebuilds(PDO $pdo, string $reason =
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
          WHERE e.status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $targets->execute(['reason' => $reason]);
     return $source->rowCount() + $targets->rowCount();
@@ -4021,7 +4021,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
             $queue = $pdo->prepare(
                 "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
                  VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')
-                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
             );
             $queue->execute();
             $failed++;
@@ -4046,7 +4046,7 @@ function cms_multilingual_queue_source_chrome(PDO $pdo): void
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'source-chrome', 'fa-IR', 'language-list-changed', 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $statement->execute();
 }
@@ -4104,7 +4104,7 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'shared-source-changed', 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $statement->execute(['locale' => $locale]);
     $translations = $pdo->prepare(
@@ -4131,7 +4131,7 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
          SELECT 'entry', source_content_id, locale, 'locale-reactivated', 'pending'
          FROM mod_multilingual_entries
          WHERE locale = :locale AND status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $restorePublished->execute(['locale' => $locale]);
     cms_multilingual_queue_shared_job($pdo, $locale);
@@ -4150,7 +4150,7 @@ function cms_multilingual_queue_locale_url_rebuild(PDO $pdo, string $locale): in
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
          WHERE e.locale = :locale AND e.status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $queue->execute(['locale' => $locale]);
     $count = $queue->rowCount();
@@ -4158,7 +4158,7 @@ function cms_multilingual_queue_locale_url_rebuild(PDO $pdo, string $locale): in
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'entry', public_id, 'fa-IR', 'locale-prefix-changed', 'pending'
          FROM content_items WHERE status = 'published'
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $sourceQueue->execute();
     $count += $sourceQueue->rowCount();
@@ -4166,7 +4166,7 @@ function cms_multilingual_queue_locale_url_rebuild(PDO $pdo, string $locale): in
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'locale-prefix-changed', 'pending'),
                 ('site', 'source-chrome', 'fa-IR', 'locale-prefix-changed', 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $siteQueue->execute(['locale' => $locale]);
     return $count + $siteQueue->rowCount();
@@ -4177,7 +4177,7 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
     $sourceArchive = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'source-chrome', 'fa-IR', 'shared-source-changed', 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $sourceArchive->execute();
     $locales = $pdo->query(
@@ -4186,7 +4186,7 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
     $chromeQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'shared-source-changed', 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     foreach ($locales as $locale) {
         $locale = (string) $locale;
@@ -4204,14 +4204,14 @@ function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'cat
     $source = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'source-chrome', 'fa-IR', :reason, 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $source->execute(['reason' => $reason]);
     $target = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'site', 'shared-chrome', locale, :reason, 'pending'
          FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $target->execute(['reason' => $reason]);
     return $source->rowCount() + $target->rowCount();
@@ -4234,7 +4234,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
     $archiveQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'source-chrome', 'fa-IR', :reason, 'pending')
-         ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $archiveQueue->execute(['reason' => $reason]);
     $affected = $archiveQueue->rowCount();
@@ -4253,7 +4253,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
              SELECT 'entry', c.public_id, 'fa-IR', :reason, 'pending'
              FROM content_items c WHERE c.public_id IN ($in)
-             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
         );
         $sourceQueue->execute(['reason' => $reason] + $params);
         $affected += $sourceQueue->rowCount();
@@ -4264,7 +4264,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
              FROM mod_multilingual_entries e
              INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
              WHERE e.source_content_id IN ($in) AND e.status = 'published'
-             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
         );
         $equivalentQueue->execute($params);
         $affected += $equivalentQueue->rowCount();
@@ -4501,7 +4501,7 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
             $pdo->prepare(
                 "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
                  VALUES ('site', 'shared-chrome', :locale, 'translation-archive-retry', 'pending')
-                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
             )->execute(['locale' => $locale]);
         }
     }
@@ -4788,7 +4788,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
             $pdo->prepare(
                 "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
                  VALUES ('site', 'archive-after-publish', :locale, 'archive-after-publish', 'pending')
-                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
             )->execute(['locale' => $locale]);
         }
     }
@@ -4810,7 +4810,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         $pdo->prepare(
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
              VALUES ('site', 'sitemap-refresh', 'fa-IR', 'sitemap-refresh', 'pending')
-             ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
         )->execute();
     }
 
