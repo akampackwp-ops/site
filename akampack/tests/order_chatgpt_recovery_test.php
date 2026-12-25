@@ -124,7 +124,7 @@ try {
         && str_contains($automationSource, 'cms_order_chatgpt_open_submit_lock($lockPath)')
         && substr_count($automationSource, 'cms_order_chatgpt_with_content_event_lock(') >= 3,
         'enqueue and worker processing share a persistent per-revision lock, preventing read-modify-write races');
-    $eventDirectoryAssignment = strpos($automationSource, "$directory = cms_order_chatgpt_private_root() . '/events/content';");
+    $eventDirectoryAssignment = strpos($automationSource, '$directory = cms_order_chatgpt_private_root() . \'/events/content\';');
     $eventDirectoryReady = strpos($automationSource, 'if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory))');
     $enqueuePathAssignment = strpos($automationSource, '$path = $directory . DIRECTORY_SEPARATOR . $contentId . \'-\' . $fingerprint . \'.json\';');
     $enqueueLockCall = strpos($automationSource, 'return cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint');
