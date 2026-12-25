@@ -54,6 +54,39 @@ $staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
 $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
 $settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
+$saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
+$saveLanguageEnd = $saveLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $saveLanguageStart + 10);
+$saveLanguageCode = $saveLanguageStart !== false && $saveLanguageEnd !== false
+    ? substr($serviceSource, $saveLanguageStart, $saveLanguageEnd - $saveLanguageStart)
+    : '';
+$assert($saveLanguageCode !== ''
+    && str_contains($saveLanguageCode, 'mod_multilingual_prefix_redirects')
+    && str_contains($saveLanguageCode, '$oldPrefix !== $urlPrefix')
+    && str_contains($saveLanguageCode, 'cms_multilingual_build_locale_map($pdo);'),
+    'changing a locale prefix records its old URL and rebuilds public locale routing');
+$assert(str_contains($saveLanguageCode, 'prefixAliasOwner')
+    && str_contains($saveLanguageCode, 'redirectTargetOwner')
+    && str_contains($saveLanguageCode, 'تاریخچه تغییر مسیر زبان دیگری'),
+    'a prefix cannot be reassigned while another locale owns it in redirect history');
+$localeMapStart = strpos($serviceSource, 'function cms_multilingual_build_locale_map(');
+$localeMapEnd = $localeMapStart === false ? false : strpos($serviceSource, "\nfunction ", $localeMapStart + 10);
+$localeMapCode = $localeMapStart !== false && $localeMapEnd !== false
+    ? substr($serviceSource, $localeMapStart, $localeMapEnd - $localeMapStart)
+    : '';
+$assert($localeMapCode !== ''
+    && str_contains($localeMapCode, 'l.is_enabled = 1 AND l.is_source = 0')
+    && str_contains($localeMapCode, 'r.locale AND l.is_enabled = 1 AND l.is_source = 0')
+    && str_contains($localeMapCode, 'isset($map[$oldPrefix])'),
+    'only enabled locales receive prefix aliases and an alias never overrides an active prefix');
+$deleteLanguageStart = strpos($serviceSource, 'function cms_multilingual_delete_language(');
+$deleteLanguageEnd = $deleteLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $deleteLanguageStart + 10);
+$deleteLanguageCode = $deleteLanguageStart !== false && $deleteLanguageEnd !== false
+    ? substr($serviceSource, $deleteLanguageStart, $deleteLanguageEnd - $deleteLanguageStart)
+    : '';
+$assert($deleteLanguageCode !== ''
+    && str_contains($deleteLanguageCode, 'DELETE FROM mod_multilingual_prefix_redirects WHERE locale = :locale')
+    && str_contains($deleteLanguageCode, 'cms_multilingual_build_locale_map($pdo);'),
+    'deleting a locale removes its historical prefix aliases before publishing the refreshed route map');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,END]'), 'translated page URLs route from /{prefix}/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=article&slug=$2 [B,QSA,END]'), 'translated articles retain /{prefix}/article/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
