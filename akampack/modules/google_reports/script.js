@@ -152,6 +152,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   });
 
+  const scheduleToggle=document.querySelector('[data-schedule-toggle]');
+  const scheduleEnabled=document.getElementById('gr-schedule-enabled');
+  if(scheduleToggle&&scheduleEnabled){
+    scheduleToggle.addEventListener('click',()=>{
+      const enabled=scheduleEnabled.value!=='1';
+      scheduleEnabled.value=enabled?'1':'0';
+      scheduleToggle.classList.toggle('is-on',enabled);
+      scheduleToggle.classList.toggle('is-off',!enabled);
+      scheduleToggle.setAttribute('aria-checked',enabled?'true':'false');
+      scheduleToggle.setAttribute('aria-label',enabled?'خاموش کردن گزارش اتوماتیک':'روشن کردن گزارش اتوماتیک');
+      const label=scheduleToggle.querySelector('b');
+      if(label)label.textContent=enabled?'روشن':'خاموش';
+    });
+  }
+
   const translationForm=document.getElementById('gr-translation-form');
   const translationRows=document.getElementById('gr-translation-rows');
   const translationPayload=document.getElementById('gr-translation-pairs');
