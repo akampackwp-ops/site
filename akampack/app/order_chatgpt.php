@@ -634,6 +634,7 @@ function cms_order_chatgpt_attach_brand_reference(array &$package, array &$task)
     $task['brand_reference'] = $reference;
     $siteId = is_string($package['site_id'] ?? null) ? $package['site_id'] : cms_order_chatgpt_site_id();
     $task['instructions'] = rtrim((string) ($task['instructions'] ?? ''))
+        . "\n\nQUALITY AND CARE REQUIREMENT — NO RUSH: There is no deadline or need to finish quickly. Do not optimize for speed or short completion time. Allocate sufficient time for careful analysis, research, implementation, verification and multiple review passes. Read the full request, constraints and relevant reference documents before acting. Check factual claims against available evidence, validate the output against the required schema and workflow, look for omissions, inconsistencies and edge cases, and correct issues before delivery. Do not skip important work or reduce quality to finish sooner. If essential information is ambiguous or unavailable, investigate it or clearly report the limitation instead of guessing. Mark the order complete only when the result is accurate, complete and carefully checked. Quality, accuracy and completeness take priority over speed."
         . "\n\nOwnership is mandatory: this order belongs to site_id " . $siteId . ". Copy this exact site_id into every delivery and status record; never substitute another installation identity."
         . "\n\nBrand context is mandatory: read "
         . $reference['entrypoint']
