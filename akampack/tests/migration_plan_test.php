@@ -377,7 +377,8 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
 
 $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
 if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
-    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '020_media_original_filenames') {
+    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '021_add_content_robots'
+    || ($mediaManifest[count($mediaManifest) - 2]['version'] ?? null) !== '020_media_original_filenames') {
     throw new RuntimeException('Media migration 008 or primary menu migration 012 is missing from the explicit registry.');
 }
 
