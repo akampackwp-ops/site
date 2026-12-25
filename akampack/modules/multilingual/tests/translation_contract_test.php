@@ -113,6 +113,10 @@ $assert(str_contains($serviceSource, "['locale' => 'zh-CN', 'url_prefix' => 'zh'
     && str_contains($serviceSource, "['locale' => 'ru-RU', 'url_prefix' => 'ru', 'native_name' => 'Русский'")
     && str_contains($serviceSource, "['locale' => 'tr-TR', 'url_prefix' => 'tr', 'native_name' => 'Türkçe'"),
     'the supported locale presets include Chinese, Arabic, French, English, Russian and Turkish');
+$assert(str_contains($moduleSource, "'multilingual-upgrade-' . hash('sha256'")
+    && str_contains($moduleSource, "\$context['from_version']")
+    && str_contains($moduleSource, "\$context['manifest']['version']"),
+    'module upgrade backfill uses a deterministic source-to-target version key so retries do not duplicate content events');
 $assert(str_contains($serviceSource, 'INSERT IGNORE INTO mod_multilingual_languages')
     && str_contains($serviceSource, 'VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, 0, 0)')
     && str_contains($moduleSource, 'cms_multilingual_seed_supported_languages($pdo);'),
