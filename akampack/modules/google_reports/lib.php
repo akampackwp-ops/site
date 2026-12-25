@@ -1270,12 +1270,24 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
         $ctrRaw=$readMetric('ctr');
         $ctrPercent=$ctrRaw<=1.0?$ctrRaw*100:$ctrRaw;
         $position=$readMetric('position');
-        $expectedCtr=$position<=3?10.0:($position<=10?3.0:($position<=20?1.0:0.5));
-        $opportunity='پایش عملکرد';$priority='low';
-        if($impressions>=10&&$clicks<=0){$opportunity='نمایش در نتایج بدون کلیک';$priority='high';}
-        elseif($impressions>=20&&$ctrPercent<$expectedCtr){$opportunity='نرخ کلیک پایین‌تر از معیار موقعیت';$priority=$impressions>=100?'high':'medium';}
-        elseif($impressions>=20&&$position>=4&&$position<=20){$opportunity='فرصت بهبود جایگاه';$priority='medium';}
-        $keywords[]=['query'=>trim($query),'clicks'=>(int)round($clicks),'impressions'=>(int)round($impressions),'ctr_percent'=>round($ctrPercent,2),'average_position'=>round($position,2),'opportunity'=>$opportunity,'priority'=>$priority];
+        $opportunity='داده محدود؛ نیازمند پایش';$priority='low';$status='monitor';$statusLabel='پایش';
+        if($impressions>=100&&$clicks<=0){
+            $opportunity='نمایش قابل‌توجه بدون کلیک؛ بررسی صفحه و هدف جست‌وجو';
+            $priority='high';$status='opportunity';$statusLabel='فرصت مهم';
+        }elseif($impressions>=20&&$clicks<=0){
+            $opportunity=$position>20?'نیازمند بهبود جایگاه و ارتباط محتوا':'نیازمند بهبود جذب کلیک';
+            $priority='medium';$status='improve';$statusLabel='نیازمند بهبود';
+        }elseif($clicks>0&&$position>20&&$impressions>=20){
+            $opportunity='دریافت کلیک با وجود جایگاه ضعیف؛ ظرفیت بهبود رتبه';
+            $priority='medium';$status='improve';$statusLabel='نیازمند بهبود';
+        }elseif($clicks>0&&$position>10&&$impressions>=20){
+            $opportunity='عملکرد دارای کلیک؛ پایش فرصت بهبود جایگاه';
+            $priority='low';$status='monitor';$statusLabel='پایش';
+        }elseif($clicks>0&&$position>0&&$position<=10){
+            $opportunity='دریافت کلیک در جایگاه مناسب';
+            $priority='low';$status='good';$statusLabel='عملکرد خوب';
+        }
+        $keywords[]=['query'=>trim($query),'clicks'=>(int)round($clicks),'impressions'=>(int)round($impressions),'ctr_percent'=>round($ctrPercent,2),'average_position'=>round($position,2),'opportunity'=>$opportunity,'priority'=>$priority,'status'=>$status,'status_label'=>$statusLabel];
     }
     usort($keywords,static function(array $a,array $b):int{
         $priority=['high'=>3,'medium'=>2,'low'=>1];
@@ -1283,8 +1295,10 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
             ?:($b['impressions']<=>$a['impressions'])
             ?:($b['clicks']<=>$a['clicks']);
     });
-    $high=count(array_filter($keywords,static fn(array $item):bool=>$item['priority']==='high'));
-    $medium=count(array_filter($keywords,static fn(array $item):bool=>$item['priority']==='medium'));
+    $high=count(array_filter($keywords,static fn(array $item):bool=>$item['status']==='opportunity'));
+    $medium=count(array_filter($keywords,static fn(array $item):bool=>$item['status']==='improve'));
+    $good=count(array_filter($keywords,static fn(array $item):bool=>$item['status']==='good'));
+    $monitor=count(array_filter($keywords,static fn(array $item):bool=>$item['status']==='monitor'));
     $pagesReport=is_array($reports['pages']??null)?$reports['pages']:[];
     $pageCount=is_array($pagesReport['rows']??null)?count($pagesReport['rows']):0;
     $pageQueryReport=is_array($reports['page_queries']??null)?$reports['page_queries']:[];
@@ -1337,7 +1351,7 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
         'schema_version'=>1,'source'=>'google_search_console','available'=>$keywords!==[]&&$queryError===null,
         'snapshot_id'=>$snapshotId,'report_created_at'=>(string)($snapshot['created_at']??''),'period'=>$period,
         'query_rows_received'=>count($rows),'keywords_analyzed'=>count($keywords),'query_rows_truncated'=>$queryRowsTruncated,
-        'high_priority_count'=>$high,'medium_priority_count'=>$medium,'page_rows_available'=>$pageCount,
+        'high_priority_count'=>$high,'medium_priority_count'=>$medium,'good_performance_count'=>$good,'monitor_count'=>$monitor,'page_rows_available'=>$pageCount,
         'page_query_rows_received'=>count($pageQuerySourceRows),
         'page_query_rows_analyzed'=>count($pageQueryRows),
         'page_query_rows_truncated'=>$pageQueryRowsTruncated,
