@@ -37,6 +37,16 @@ $assert(str_contains($installer, 'Start-ScheduledTask -TaskName $worker.Name')
 $assert(str_contains($installer, 'Kaveh-CMS-Google-Reports')
     && str_contains($installer, 'ExecutionTimeLimit (New-TimeSpan -Minutes 60)'),
     'Google Reports background task retains its dedicated 60-minute execution limit');
+$adminLayout = (string) file_get_contents($root . '/admin/layout-start.php');
+$assert(str_contains($adminLayout, "if (\$slug === 'multilingual')") && str_contains($adminLayout, "continue;"),
+    'multilingual module is omitted from the sidebar because language settings live under Settings');
+$assert(str_contains($adminLayout, "'google_reports' => 'تحلیل گوگل'"),
+    'Google Reports uses the requested Google Analysis sidebar label');
+$assert(str_contains($adminLayout, "'chatbot' => 'چت هوشمند'")
+    && strpos($adminLayout, '// Keep the chatbot as the final sidebar destination') !== false
+    && strpos($adminLayout, 'foreach ($chatbotNavigation as $chatbotItem)') > strpos($adminLayout, '// Keep the chatbot as the final sidebar destination'),
+    'Chatbot is labeled and appended as the final sidebar destination');
+
 $moduleWorkflow = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/php-module-check.yml');
 $assert(str_contains($moduleWorkflow, 'akampack/app/order_chatgpt.php')
     && str_contains($moduleWorkflow, 'akampack/app/github.php')
