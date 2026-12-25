@@ -58,6 +58,24 @@ $assert(!preg_match('~<loc>https://example\\.test/ar/</loc>~', $xml),
     'an untranslated locale root is not emitted as a non-existent sitemap URL');
 $assert(str_contains($xml, '<loc>https://example.test/other-persian/</loc>')
     && str_contains($xml, '<loc>https://example.test/en/other-english/</loc>'), 'ordinary page and independently named translation are both included');
+$pdo->exec("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at, robots) VALUES
+    (3, 'source-hidden', 'page', 'published', 'hidden-source', '2026-12-25 10:00:00', '2026-12-01 10:00:00', 'noindex,follow'),
+    (4, 'source-indexable', 'page', 'published', 'indexable-source', '2026-12-25 10:00:00', '2026-12-01 10:00:00', NULL)");
+$pdo->exec("INSERT INTO mod_multilingual_entries (source_content_id, locale, content_type, slug, status, equivalence_verified, updated_at, published_at, robots) VALUES
+    ('source-hidden', 'en', 'page', 'hidden-english', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00', 'index,follow'),
+    ('source-hidden', 'ar', 'page', 'hidden-arabic', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00', 'noindex,follow'),
+    ('source-indexable', 'en', 'page', 'indexable-english', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00', 'noindex,follow')");
+$robotsSitemap = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
+$assert(!str_contains($robotsSitemap, 'https://example.test/hidden-source/')
+    && str_contains($robotsSitemap, 'https://example.test/en/hidden-english/')
+    && !str_contains($robotsSitemap, 'https://example.test/ar/hidden-arabic/'),
+    'a source noindex override excludes only the source URL while an independently indexable translation remains listed');
+$assert(str_contains($robotsSitemap, 'https://example.test/indexable-source/')
+    && !str_contains($robotsSitemap, 'https://example.test/en/indexable-english/'),
+    'a translated noindex override excludes its URL while preserving the indexable source page');
+$assert(!str_contains($robotsSitemap, 'hreflang="en" href="https://example.test/en/indexable-english/"')
+    && !str_contains($robotsSitemap, 'hreflang="ar" href="https://example.test/ar/hidden-arabic/"'),
+    'noindex variants are omitted from reciprocal hreflang sets');
 
 $GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 2];
 $blogSelectedXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
