@@ -23,7 +23,7 @@ $throws = static function (callable $callback, string $message) use ($assert): v
 
 $multilineSource = [
     'sections' => [
-        ['body' => "پاراگراف اول\\r\\nپاراگراف دوم\\n\\nپاراگراف چهارم."],
+        ['body' => "پاراگراف اول\r\nپاراگراف دوم\n\nپاراگراف چهارم."],
     ],
 ];
 $multilineSegments = cms_multilingual_collect_segments($multilineSource);
@@ -42,7 +42,7 @@ $lineMemory = array_map(static fn (array $segment): array => [
 ], $multilineSegments);
 $editedMultilineSource = [
     'sections' => [
-        ['body' => "پاراگراف اول\\r\\nپاراگراف ویرایش‌شده\\n\\nپاراگراف چهارم."],
+        ['body' => "پاراگراف اول\r\nپاراگراف ویرایش‌شده\n\nپاراگراف چهارم."],
     ],
 ];
 $editedMultilineSegments = cms_multilingual_collect_segments($editedMultilineSource);
@@ -55,21 +55,21 @@ $mergedMultiline = cms_multilingual_apply_segment_memory(
     $editedMultilineSegments,
     $lineMemory
 );
-$assert($mergedMultiline['sections'][0]['body'] === "ترجمه پاراگراف اول\\r\\nپاراگراف ویرایش‌شده\\n\\nترجمه پاراگراف چهارم.",
+$assert($mergedMultiline['sections'][0]['body'] === "ترجمه پاراگراف اول\r\nپاراگراف ویرایش‌شده\n\nترجمه پاراگراف چهارم.",
     'approved line translations are merged into the current source while a changed line remains untouched until its new translation arrives');
 cms_multilingual_pointer_set($mergedMultiline, '/sections/0/body/@line/1', 'ترجمه پاراگراف ویرایش‌شده');
-$assert($mergedMultiline['sections'][0]['body'] === "ترجمه پاراگراف اول\\r\\nترجمه پاراگراف ویرایش‌شده\\n\\nترجمه پاراگراف چهارم.",
+$assert($mergedMultiline['sections'][0]['body'] === "ترجمه پاراگراف اول\r\nترجمه پاراگراف ویرایش‌شده\n\nترجمه پاراگراف چهارم.",
     'importing one translated line preserves every neighboring line and original CRLF/LF separators');
 $reorderedMultilineSource = [
     'sections' => [
-        ['body' => "پاراگراف چهارم.\\nپاراگراف اول\\nپاراگراف دوم"],
+        ['body' => "پاراگراف چهارم.\nپاراگراف اول\nپاراگراف دوم"],
     ],
 ];
 $reorderedSegments = cms_multilingual_collect_segments($reorderedMultilineSource);
 $reorderedDelta = cms_multilingual_segment_delta($reorderedSegments, $lineMemory);
 $reorderedMerged = cms_multilingual_apply_segment_memory($reorderedMultilineSource, $reorderedSegments, $lineMemory);
 $assert($reorderedDelta === []
-    && $reorderedMerged['sections'][0]['body'] === "ترجمه پاراگراف چهارم.\\nترجمه پاراگراف اول\\nترجمه پاراگراف دوم",
+    && $reorderedMerged['sections'][0]['body'] === "ترجمه پاراگراف چهارم.\nترجمه پاراگراف اول\nترجمه پاراگراف دوم",
     'unique approved paragraph translations follow their text when body lines are reordered');
 $assert(cms_multilingual_segment_field_name('/sections/0/body/@line/12') === 'body',
     'line-level segment fingerprints retain the semantic body field name');
