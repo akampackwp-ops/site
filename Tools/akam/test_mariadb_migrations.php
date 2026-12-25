@@ -706,6 +706,50 @@ try {
             && ($seoCategoryEntries[$translatedCategoryUrl]['fa-IR'] ?? null) === $sourceCategoryUrl,
             'core SEO category sitemap emits reciprocal hreflang for a published translated category using each locale slug');
 
+        // Exercise real translated archive pagination with more than one page.
+        // Both the general archive and translated category archive must emit
+        // stable page-specific canonicals and reciprocal pagination links.
+        for ($archiveIndex = 1; $archiveIndex <= 13; $archiveIndex++) {
+            $archivePublicId = sprintf('01JGFJJ%016d', 100 + $archiveIndex);
+            $pdo->prepare(
+                "INSERT INTO content_items
+                    (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id, published_at)
+                 VALUES (:public_id, 'article', :slug, :title, '', 'published', :source_path, :source_hash, :author_id, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL :sort_order SECOND))"
+            )->execute([
+                'public_id' => $archivePublicId,
+                'slug' => 'archive-source-' . $archiveIndex,
+                'title' => 'Archive source ' . $archiveIndex,
+                'source_path' => 'fixture/archive-' . $archiveIndex . '.json',
+                'source_hash' => hash('sha256', 'archive-source-' . $archiveIndex),
+                'author_id' => $authorId,
+                'sort_order' => $archiveIndex,
+            ]);
+            $pdo->prepare(
+                "INSERT INTO mod_multilingual_entries
+                    (source_content_id, content_type, locale, slug, title, excerpt, status, source_revision, source_hash, equivalence_verified, category_id, published_at)
+                 VALUES (:source_id, 'article', 'en', :slug, :title, '', 'published', 1, :source_hash, 1, :category_id, CURRENT_TIMESTAMP)"
+            )->execute([
+                'source_id' => $archivePublicId,
+                'slug' => 'archive-english-' . $archiveIndex,
+                'title' => 'Archive English ' . $archiveIndex,
+                'source_hash' => hash('sha256', 'archive-english-' . $archiveIndex),
+                'category_id' => $translatedCategoryId,
+            ]);
+        }
+        cms_multilingual_build_archive($pdo, 'en');
+        $archiveRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'akampack' . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'articles';
+        $archivePageOne = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'index.html');
+        $archivePageTwo = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html');
+        $assert(str_contains($archivePageOne, 'rel="next" href="/en/articles/page/2/"')
+            && str_contains($archivePageTwo, 'rel="prev" href="/en/articles/"')
+            && str_contains($archivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/articles/page/2/"'),
+            'translated article archive pagination renders page-two canonical and reciprocal previous/next links');
+        $categoryArchiveRoot = $archiveRoot . DIRECTORY_SEPARATOR . 'category' . DIRECTORY_SEPARATOR . 'legacy-category-en';
+        $categoryArchivePageTwo = (string) file_get_contents($categoryArchiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html');
+        $assert(str_contains($categoryArchivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/articles/category/legacy-category-en/page/2/"')
+            && str_contains($categoryArchivePageTwo, 'rel="prev" href="/en/articles/category/legacy-category-en/"'),
+            'translated category archive pagination renders locale-specific page-two canonical and previous link');
+
         // Draft or unverified translations and noindex locales must never leak into
         // public sitemap URLs or hreflang alternates.
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
