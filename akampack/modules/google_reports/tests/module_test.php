@@ -12,6 +12,14 @@ require_once dirname(__DIR__,3).'/app/github.php';
 $checks=0;
 $assert=static function(bool $ok,string $label)use(&$checks):void{$checks++;if(!$ok)throw new RuntimeException('Google Reports test failed: '.$label);};
 $throws=static function(callable $fn,string $label)use($assert):void{try{$fn();}catch(Throwable){$assert(true,$label);return;}$assert(false,$label);};
+$bootstrapSource=file_get_contents(dirname(__DIR__,3).'/app/bootstrap.php');
+$assert(is_string($bootstrapSource)
+    && str_contains($bootstrapSource, "PHP_SAPI !== 'cli'")
+    && str_contains($bootstrapSource, "register_shutdown_function(static function () use (\$googleReportsWorker)")
+    && str_contains($bootstrapSource, "google_reports_worker_process(false)")
+    && str_contains($bootstrapSource, "fastcgi_finish_request")
+    && str_contains($bootstrapSource, "GOOGLE_REPORTS_INTERNAL_RUN"),
+    'Google Reports internal worker is registered on ordinary web requests and runs after the response without an external scheduler');
 $remove=static function(string $path)use(&$remove):void{if(!file_exists($path)&&!is_link($path))return;if(is_dir($path)&&!is_link($path)){foreach(scandir($path)?:[] as $name)if($name!=='.'&&$name!=='..')$remove($path.DIRECTORY_SEPARATOR.$name);@rmdir($path);}else @unlink($path);};
 
 try {

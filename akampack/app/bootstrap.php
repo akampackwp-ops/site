@@ -205,4 +205,49 @@ function cms_db(array $config): PDO
 if (!defined('CMS_SKIP_MODULE_BOOT') || CMS_SKIP_MODULE_BOOT !== true) {
     require_once __DIR__ . '/module_manager.php';
     cms_modules_boot();
+
+    // Google Reports uses normal site traffic as its internal scheduler trigger.
+    // No browser tab, Windows Task Scheduler, cron or separate worker service is required.
+    if (PHP_SAPI !== 'cli'
+        && !isset($GLOBALS['cms_module_boot_errors']['google_reports'])
+        && is_array(cms_module_state_read()['google_reports'] ?? null)
+        && (cms_module_state_read()['google_reports']['status'] ?? '') === 'active') {
+        $googleReportsDirectory = cms_module_root() . DIRECTORY_SEPARATOR . 'google_reports';
+        $googleReportsWorker = $googleReportsDirectory . DIRECTORY_SEPARATOR . 'worker.php';
+        if (!is_link($googleReportsDirectory)
+            && !is_link($googleReportsWorker)
+            && is_file($googleReportsWorker)
+            && realpath(dirname($googleReportsWorker)) === realpath($googleReportsDirectory)) {
+            register_shutdown_function(static function () use ($googleReportsWorker): void {
+                ignore_user_abort(true);
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    @session_write_close();
+                }
+
+                // Send the page response before running Google API requests whenever
+                // the web server supports finishing the FastCGI response explicitly.
+                if (function_exists('fastcgi_finish_request')) {
+                    @fastcgi_finish_request();
+                } else {
+                    while (ob_get_level() > 0) {
+                        if (!@ob_end_flush()) break;
+                    }
+                    @flush();
+                }
+
+                @set_time_limit(0);
+                if (!defined('GOOGLE_REPORTS_INTERNAL_RUN')) {
+                    define('GOOGLE_REPORTS_INTERNAL_RUN', true);
+                }
+                try {
+                    require_once $googleReportsWorker;
+                    if (function_exists('google_reports_worker_process')) {
+                        google_reports_worker_process(false);
+                    }
+                } catch (Throwable $error) {
+                    error_log('Google Reports internal request processor failed: ' . get_class($error) . ' / ' . $error->getMessage());
+                }
+            });
+        }
+    }
 }
