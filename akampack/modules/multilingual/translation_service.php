@@ -3484,8 +3484,10 @@ function cms_multilingual_queue_all_switcher_rebuilds(PDO $pdo, string $reason =
     $source->execute(['reason' => $reason]);
     $targets = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', source_content_id, locale, :reason, 'pending'
-         FROM mod_multilingual_entries WHERE status = 'published'
+         SELECT 'entry', e.source_content_id, e.locale, :reason, 'pending'
+         FROM mod_multilingual_entries e
+         INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
+         WHERE e.status = 'published'
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $targets->execute(['reason' => $reason]);
