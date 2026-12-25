@@ -458,4 +458,4 @@ $assert(!str_contains($builderCss, 'به وقت تهران'), 'editor no longer 
 $assert(str_contains($edit, 'name="robots"') && str_contains($edit, "'robots' => \$values['robots'] === '' ? null : \$values['robots']") && str_contains($repository, "'robots' => \$robots"), 'content editor submits a validated per-page robots override to the repository');
 $assert(str_contains($edit, "'robots' => (string) (\$item['robots'] ?? '')") && str_contains($edit, "'robots', 'source_json'"), 'existing page-specific robots settings are loaded and accepted by the editor');
 
-echo "Content admin route contract tests passed (431 assertions).\\n";
+echo "Content admin route contract tests passed (431 assertions).\n";
