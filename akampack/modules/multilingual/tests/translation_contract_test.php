@@ -212,7 +212,7 @@ $assert(str_contains($publicCssSource, '.public-nav>.public-language-switcher')
     'language switcher has styled desktop navigation and no-menu mobile header layouts');
 $assert(str_contains($serviceSource, '<ul class="public-language-switcher" aria-label="Language">'), 'language switcher is rendered as a primary navigation list');
 $assert(str_contains($serviceSource, 'use (&$renderItems, $grouped, $pdo, $locale, $basePath, $urlPrefix, $menuSlug)')
-    && str_contains($serviceSource, "($urlPrefix !== '' ? $urlPrefix . '/' : '')"),
+    && str_contains($serviceSource, "(\$urlPrefix !== '' ? \$urlPrefix . '/' : '')"),
     'primary menu dynamic destinations retain the active locale prefix inside the recursive renderer');
 $assert(str_contains($serviceSource, "elseif (\$sourceId === '')"), 'only home and archive documents may use language-home fallbacks; orphaned content gets no homepage links');
 $assert(str_contains($serviceSource, "\$isArticleArchive = str_starts_with(\$canonicalPath, '/blog')") && str_contains($serviceSource, "str_contains(\$canonicalPath, '/articles/')"), 'Persian and translated article category archives are detected separately from homepage documents');
