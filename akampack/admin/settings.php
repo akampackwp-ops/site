@@ -896,19 +896,25 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
     </form>
     <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="actions">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-        <input type="hidden" name="operation" value="connect_google">
+        <input type="hidden" name="operation" value="<?= $googleConnected ? 'disconnect_google' : 'connect_google' ?>">
         <input type="hidden" name="return_to_settings" value="1">
-        <button type="submit" <?= empty($googleReportsConfig['oauth_client_id']) || !$googleSecretConfigured || $googleRedirectDefault === '' ? 'disabled' : '' ?>><?= $googleConnected ? 'اتصال مجدد به گوگل' : 'اتصال به حساب گوگل' ?></button>
+        <?php if ($googleConnected): ?>
+        <label><input type="checkbox" name="confirm_disconnect" value="1" required> قطع دسترسی ذخیره‌شده گوگل را تأیید می‌کنم.</label>
+        <button type="submit" class="danger-button">قطع اتصال گوگل</button>
+        <?php else: ?>
+        <button type="submit" <?= empty($googleReportsConfig['oauth_client_id']) || !$googleSecretConfigured || $googleRedirectDefault === '' ? 'disabled' : '' ?>>اتصال به حساب گوگل</button>
+        <?php endif; ?>
     </form>
     <?php if ($googleConnected): ?>
-    <div class="fields">
-        <form method="post" action="<?= cms_escape($googleFormAction) ?>"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_gsc_site"><input type="hidden" name="return_to_settings" value="1"><button type="submit">دریافت Property سرچ کنسول</button></form>
-        <form method="post" action="<?= cms_escape($googleFormAction) ?>"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="refresh_ga4_properties"><input type="hidden" name="return_to_settings" value="1"><button type="submit">به‌روزرسانی Propertyهای آنالیتیکس</button></form>
-    </div>
+    <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="actions">
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+        <input type="hidden" name="action" value="refresh_google_properties">
+        <input type="hidden" name="return_to_settings" value="1">
+        <button type="submit">به‌روزرسانی دسترسی‌های گوگل</button>
+    </form>
     <?php if ($googleProperties !== []): ?>
     <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="settings-form"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_ga4_property"><input type="hidden" name="return_to_settings" value="1"><label>Property آنالیتیکس<select name="property_id" required><option value="">انتخاب Property</option><?php foreach ($googleProperties as $property): if (!is_array($property)) continue; ?><option value="<?= cms_escape((string)($property['id'] ?? '')) ?>" <?= (string)($googleReportsConfig['selected_ga4_property'] ?? '') === (string)($property['id'] ?? '') ? 'selected' : '' ?>><?= cms_escape((string)($property['display_name'] ?? 'GA4')) ?> — <?= cms_escape((string)($property['account'] ?? '')) ?> (<?= cms_escape((string)($property['id'] ?? '')) ?>)</option><?php endforeach; ?></select><footer><span class="hint">Property انتخاب‌شده برای گزارش‌گیری استفاده می‌شود.</span><button type="submit">ذخیره Property</button></footer></label></form>
     <?php endif; ?>
-    <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="actions"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="disconnect_google"><input type="hidden" name="return_to_settings" value="1"><label><input type="checkbox" name="confirm_disconnect" value="1" required> حذف توکن‌های ذخیره‌شده این ماژول را تأیید می‌کنم.</label><button type="submit" class="danger-button">قطع اتصال گوگل</button></form>
     <?php endif; ?>
 </section>
 <?php endif; ?>
