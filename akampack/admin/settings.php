@@ -488,8 +488,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             $settings = cms_settings_repository_update($pdo, $_POST, (int) $actor['id']);
             $pdo->commit();
+            if ($multilingualEnabled) {
+                try {
+                    require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+                    cms_multilingual_build_locale_map($pdo);
+                    cms_multilingual_build_sitemap($pdo);
+                } catch (Throwable $mapException) {
+                    // Settings are already committed. The map builder invalidates stale
+                    // homepage output on failure; log the refresh issue without claiming
+                    // the settings transaction was rolled back.
+                    error_log('Multilingual route map refresh after site settings update failed: ' . $mapException->getMessage());
+                    $notice = 'تنظیمات ذخیره شد؛ بازسازی مسیرهای چندزبانه با خطا روبه‌رو شد و نیازمند بررسی است.';
+                }
+            }
             cms_security_audit_log('site_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            $notice = 'تنظیمات سایت ذخیره شد.';
+            if ($notice === '') $notice = 'تنظیمات سایت ذخیره شد.';
         } catch (InvalidArgumentException $exception) {
             if ($pdo->inTransaction()) { $pdo->rollBack(); }
             $error = $exception->getMessage();
