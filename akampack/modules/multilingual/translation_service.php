@@ -358,11 +358,42 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
 }
 
 /** Return enabled locale definitions without loading any translated HTML. */
+/** Seed the supported target-language choices without changing existing site settings. */
+function cms_multilingual_seed_supported_languages(PDO $pdo): int
+{
+    $languages = [
+        ['locale' => 'zh-CN', 'url_prefix' => 'zh', 'native_name' => '中文', 'english_name' => 'Chinese', 'direction' => 'ltr'],
+        ['locale' => 'ar', 'url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+        ['locale' => 'fr-FR', 'url_prefix' => 'fr', 'native_name' => 'Français', 'english_name' => 'French', 'direction' => 'ltr'],
+        ['locale' => 'en', 'url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
+        ['locale' => 'ru-RU', 'url_prefix' => 'ru', 'native_name' => 'Русский', 'english_name' => 'Russian', 'direction' => 'ltr'],
+        ['locale' => 'tr-TR', 'url_prefix' => 'tr', 'native_name' => 'Türkçe', 'english_name' => 'Turkish', 'direction' => 'ltr'],
+    ];
+    $insert = $pdo->prepare(
+        'INSERT IGNORE INTO mod_multilingual_languages
+            (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
+         VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, 0, 0)'
+    );
+    $inserted = 0;
+    foreach ($languages as $language) {
+        $insert->execute($language);
+        $inserted += $insert->rowCount();
+    }
+    return $inserted;
+}
+
 function cms_multilingual_languages(PDO $pdo): array
 {
     $statement = $pdo->query(
-        'SELECT locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled
-         FROM mod_multilingual_languages ORDER BY is_source DESC, native_name ASC'
+        "SELECT locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled
+         FROM mod_multilingual_languages
+         ORDER BY is_source DESC,
+           CASE locale
+             WHEN 'zh-CN' THEN 1 WHEN 'ar' THEN 2 WHEN 'fr-FR' THEN 3
+             WHEN 'en' THEN 4 WHEN 'ru-RU' THEN 5 WHEN 'tr-TR' THEN 6
+             ELSE 7
+           END,
+           native_name ASC"
     );
     return $statement->fetchAll(PDO::FETCH_ASSOC);
 }
