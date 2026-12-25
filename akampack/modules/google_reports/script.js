@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(!cell)return;
       event.preventDefault();
       const plain=event.clipboardData?.getData('text/plain')||'';
-      document.execCommand('insertText',false,plain.replace(/[\\r\\n]+/g,' '));
+      document.execCommand('insertText',false,plain.replace(/[\r\n]+/g,' '));
     });
     translationRows.addEventListener('click',event=>{
       const remove=event.target.closest('.gr-translation-remove');
