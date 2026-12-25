@@ -87,7 +87,7 @@ if ($isNew) {
     $item = [
         'id' => 0, 'public_id' => '', 'content_type' => $expectedType, 'status' => 'draft',
         'title' => '', 'slug' => '', 'excerpt' => '', 'seo_keyword' => '',
-        'seo_title' => '', 'seo_description' => '', 'robots' => null, 'source_hash' => '',
+        'seo_title' => '', 'seo_description' => '', 'source_hash' => '',
         'published_at' => null, 'source_document' => ['content' => $emptyDocument],
     ];
 }
@@ -103,7 +103,6 @@ $values = [
     'seo_keyword' => (string) ($item['seo_keyword'] ?? ''),
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
-    'robots' => (string) ($item['robots'] ?? ''),
 ];
 $publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
 $publishedAtUtc = '';
@@ -128,7 +127,7 @@ $viewUrl = $isNew ? null : ($item['status'] === 'published'
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $allowedPostFields = [
         'csrf', 'public_id', 'content_type', 'expected_hash', 'target_status',
-        'title', 'slug', 'seo_keyword', 'seo_title', 'seo_description', 'robots', 'source_json', 'category_ids',
+        'title', 'slug', 'seo_keyword', 'seo_title', 'seo_description', 'source_json', 'category_ids',
     ];
     $allowedPostFields[] = 'published_at';
     if (array_diff(array_keys($_POST), $allowedPostFields) !== []
@@ -214,7 +213,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seo_keyword' => $values['seo_keyword'],
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
-                'robots' => $values['robots'] === '' ? null : $values['robots'],
                 'category_ids' => $selectedCategoryIds,
             ];
             if ($isNew) {
@@ -352,13 +350,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label class="field">کلمه کلیدی<input name="seo_keyword" maxlength="255" value="<?= cms_escape($values['seo_keyword']) ?>"></label>
 <label class="field">عنوان سئو<input name="seo_title" maxlength="360" value="<?= cms_escape($values['seo_title']) ?>"></label>
 <label class="field">توضیح سئو<textarea name="seo_description" maxlength="500"><?= cms_escape($values['seo_description']) ?></textarea></label>
-<label class="field">دستور Robots این محتوا<select name="robots">
-<option value="" <?= $values['robots'] === '' ? 'selected' : '' ?>>استفاده از پیش‌فرض زبان</option>
-<option value="index,follow" <?= $values['robots'] === 'index,follow' ? 'selected' : '' ?>>index, follow</option>
-<option value="index,nofollow" <?= $values['robots'] === 'index,nofollow' ? 'selected' : '' ?>>index, nofollow</option>
-<option value="noindex,follow" <?= $values['robots'] === 'noindex,follow' ? 'selected' : '' ?>>noindex, follow</option>
-<option value="noindex,nofollow" <?= $values['robots'] === 'noindex,nofollow' ? 'selected' : '' ?>>noindex, nofollow</option>
-</select><small>در حالت پیش‌فرض، سیاست عمومی زبان اعمال می‌شود. انتخاب این قسمت فقط روی همین محتوا اثر دارد.</small></label>
+
 <div class="page-seo-analysis-scroll" aria-label="نکته‌ها و ارزیابی سئو">
 <div class="seo-score-grid"><div class="seo-score-card"><span>امتیاز سئو</span><strong data-seo-score>۰</strong><small>از ۱۰۰</small></div><div class="seo-score-card readability"><span>خوانایی محتوا</span><strong data-readability-score>۰</strong><small>از ۱۰۰</small></div></div>
 <div class="seo-progress"><span data-seo-progress></span></div>
