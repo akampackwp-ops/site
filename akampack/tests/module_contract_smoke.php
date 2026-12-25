@@ -458,6 +458,9 @@ foreach ([$seoImport, $seoExport, $seoOrder] as $legacySeoEndpoint) {
 }
 $contentRepository = (string) file_get_contents($root . '/app/content_repository.php');
 $automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.php');
+$assert(str_contains($automation, "['waiting-for-seo', 'no-enabled-target-languages', 'multilingual-module-not-ready']")
+    && str_contains($automation, "=== 'processed'"),
+    'Previously processed content events blocked by missing prerequisites can be retried on republish');
 $seoOrders = (string) file_get_contents($root . '/seo/order-chatgpt.php');
 $githubOrders = (string) file_get_contents($root . '/admin/github.php');
 $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId, $publicationEvent)')
