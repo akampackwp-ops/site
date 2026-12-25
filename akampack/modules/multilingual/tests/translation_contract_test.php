@@ -123,6 +123,13 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_ensure_source_ou
     && str_contains($moduleSource, 'cms_multilingual_ensure_source_outputs_table($pdo);')
     && substr_count($moduleSource, 'cms_multilingual_ensure_source_outputs_table($pdo);') === 2,
     'fresh installs and in-place upgrades both create the shared source-output table through the same idempotent schema helper');
+$assert(str_contains($serviceSource, 'function cms_multilingual_index_matches(PDO $pdo')
+    && str_contains($moduleSource, "'mod_multilingual_languages_prefix_unique'")
+    && str_contains($moduleSource, "'mod_multilingual_categories_source_locale_unique'"),
+    'module upgrade verifies exact named-index columns and uniqueness instead of trusting an index name alone');
+$assert(str_contains($mariaDbIntegrationSource, 'a pre-existing index with the expected name but wrong columns or uniqueness is rejected')
+    && str_contains($mariaDbIntegrationSource, 'an exact existing unique index is recognized and safely skipped'),
+    'MariaDB integration covers both malformed same-name indexes and valid existing unique indexes');
 $assert(str_contains($serviceSource, 'function cms_multilingual_assert_unique_url_prefixes(PDO $pdo)')
     && str_contains($serviceSource, 'function cms_multilingual_assert_unique_source_categories(PDO $pdo)')
     && str_contains($serviceSource, 'function cms_multilingual_assert_source_category_references(PDO $pdo)'),
