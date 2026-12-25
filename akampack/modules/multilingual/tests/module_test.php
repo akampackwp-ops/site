@@ -57,7 +57,8 @@ foreach ([$order, $delivery] as $index => $schema) {
     foreach (['seo_title', 'seo_description', 'seo_keyword'] as $seoField) {
         $assert(in_array($seoField, $sourceSchema['required'] ?? [], true)
             && ($sourceSchema['properties'][$seoField]['type'] ?? null) === 'string'
-            && ($sourceSchema['properties'][$seoField]['minLength'] ?? 0) === 1,
+            && ($sourceSchema['properties'][$seoField]['minLength'] ?? 0) === 1
+            && ($sourceSchema['properties'][$seoField]['pattern'] ?? null) === '\\S',
             ($index === 0 ? 'order' : 'delivery') . ' schema requires non-empty source ' . $seoField);
     }
 }
