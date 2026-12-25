@@ -363,9 +363,24 @@ $formatReportDate=static function(mixed $value):string{
 };
 $formatReportText=static fn(string $value):string=>google_reports_round_display_decimals($value);
 $formatReportHtml=static function(string $value):string{
-    $escaped=cms_escape(google_reports_round_display_decimals($value));
-    $escaped=preg_replace_callback('/^#{1,6}[ \\t]+(.+?)\\s*#*[ \\t]*$/mu',static fn(array $match):string=>'<h3>'.trim($match[1]).'</h3>',$escaped)??$escaped;
-    return nl2br($escaped);
+    $value=google_reports_round_display_decimals(str_replace(["\\r\\n","\\r"],"\\n",$value));
+    $lines=explode("\\n",$value);$html=[];$paragraph=[];
+    $flushParagraph=static function()use(&$paragraph,&$html):void{
+        if(!$paragraph)return;
+        $text=implode(' ',array_map('trim',$paragraph));
+        $text=preg_replace('/\\*\\*(.+?)\\*\\*/u','<strong>$1</strong>',cms_escape($text))??cms_escape($text);
+        $html[]='<p>'.$text.'</p>';$paragraph=[];
+    };
+    foreach($lines as $line){
+        $line=trim($line);
+        if($line===''){$flushParagraph();continue;}
+        if(preg_match('/^#{1,6}[ \\t]+(.+?)\\s*#*[ \\t]*$/u',$line,$match)===1){
+            $flushParagraph();$html[]='<h3>'.cms_escape(trim($match[1])).'</h3>';continue;
+        }
+        $paragraph[]=$line;
+    }
+    $flushParagraph();
+    return implode("\\n",$html);
 };
 $ga4Rows=static function(string $key)use($ga4Report):array{
     $report=is_array($ga4Report[$key]??null)?$ga4Report[$key]:[];
@@ -638,16 +653,11 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <section class="gr-card gr-analysis-section" id="gr-ai-analysis">
 <div class="gr-report-section-title"><div><span class="gr-section-index">03</span><div><h2>تحلیل و راهکار</h2><p>جمع‌بندی آمار بازدید و جست‌وجوی گوگل</p></div></div></div>
 <div class="gr-analysis-content">
+<section class="gr-analysis-overview-card">
+<h3 class="gr-analysis-card-title">نگاه کلی</h3>
 <div class="seo-ai-result"><?=$formatReportHtml((string)($latestAnalysis['analysis']['overview']??''))?></div>
-<?php $analysisArtifacts=is_array($latestAnalysis['artifacts']??null)?$latestAnalysis['artifacts']:[];if($analysisArtifacts):?>
-<div class="gr-chart-artifacts"><h3>نمودارهای این گزارش</h3><div class="gr-chart-artifact-grid">
-<?php foreach($analysisArtifacts as $artifact):if(!is_array($artifact)||!is_string($artifact['name']??null))continue;$artifactUrl=CMS_BASE_PATH.'/admin/order-artifact.php?module=google_reports&order_id='.rawurlencode((string)($latestAnalysis['internal_order_id']??$latestRequest['internal_order_id']??'')).'&name='.rawurlencode($artifact['name']);?>
-<figure class="gr-chart-artifact"><img src="<?=cms_escape($artifactUrl)?>" alt="<?=cms_escape((string)($artifact['name']??'نمودار گزارش'))?>" loading="lazy"><figcaption><?=cms_escape((string)$artifact['name'])?></figcaption></figure>
-<?php endforeach;?>
-</div></div>
-<?php endif;?>
-<?php $analysisFindings=is_array($latestAnalysis['analysis']['findings']??null)?$latestAnalysis['analysis']['findings']:[];if($analysisFindings):?><section class="gr-analysis-findings"><h3>مهم‌ترین نکته‌های گزارش</h3><ul class="gr-findings-list"><?php foreach(array_slice($analysisFindings,0,6) as $finding):if(!is_array($finding))continue;?><li><strong><?=cms_escape($formatReportText((string)($finding['title']??'یافته')))?></strong><p><?=cms_escape($formatReportText((string)($finding['interpretation']??'')))?></p></li><?php endforeach;?></ul></section><?php endif;?>
-<?php $analysisActions=is_array($latestAnalysis['actions']??null)?$latestAnalysis['actions']:(is_array($latestAnalysis['analysis']['actions']??null)?$latestAnalysis['analysis']['actions']:[]);if($analysisActions):?><section class="gr-analysis-actions"><h3>پیشنهادهای اجرایی</h3><p class="gr-analysis-subtitle">اقدام‌های اولویت‌دار برای بهبود عملکرد سایت</p><ul><?php foreach(array_slice($analysisActions,0,4) as $actionIndex=>$action):if(!is_array($action))continue;?><li><span class="seo-action-icon"><?=$progressFa($actionIndex+1)?></span><span class="seo-action-copy"><strong><?=cms_escape($formatReportText((string)($action['title']??'اقدام پیشنهادی')))?></strong><small><?=cms_escape($formatReportText((string)($action['reason']??'')))?></small></span></li><?php endforeach;?></ul></section><?php endif;?>
+</section>
+<?php $analysisActions=is_array($latestAnalysis['actions']??null)?$latestAnalysis['actions']:(is_array($latestAnalysis['analysis']['actions']??null)?$latestAnalysis['analysis']['actions']:[]);if($analysisActions):?><section class="gr-analysis-actions"><h3>پیشنهادهای اجرایی</h3><ul><?php foreach(array_slice($analysisActions,0,4) as $actionIndex=>$action):if(!is_array($action))continue;?><li><span class="seo-action-icon"><?=$progressFa($actionIndex+1)?></span><span class="seo-action-copy"><strong><?=cms_escape($formatReportText((string)($action['title']??'اقدام پیشنهادی')))?></strong><small><?=cms_escape($formatReportText((string)($action['reason']??'')))?></small></span></li><?php endforeach;?></ul></section><?php endif;?>
 </div>
 </section>
 <?php endif;?>
