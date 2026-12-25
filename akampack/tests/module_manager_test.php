@@ -155,10 +155,19 @@ try {
         || !isset($GLOBALS['cms_module_boot_errors'][$fixtureSlug])) {
         throw new RuntimeException('A failed module update lifecycle must not advance the installed version ledger.');
     }
+    cms_modules_boot();
+    if (isset($GLOBALS['cms_module_routes'][$fixtureSlug . '.items.index'])
+        || !isset($GLOBALS['cms_module_boot_errors'][$fixtureSlug])) {
+        throw new RuntimeException('A module with a failed version migration must not register or boot its new code.');
+    }
     unlink($updateFailurePath);
     cms_modules_sync();
     if ((cms_module_state_read()[$fixtureSlug]['version'] ?? null) !== '1.1.0') {
         throw new RuntimeException('A failed module update lifecycle must be retryable on the next synchronization.');
+    }
+    cms_modules_boot();
+    if (!is_callable($GLOBALS['cms_module_routes'][$fixtureSlug . '.items.index'] ?? null)) {
+        throw new RuntimeException('A module must resume booting after its version migration succeeds.');
     }
     $updateEvents = array_filter(
         preg_split('/\\r\\n|\\n|\\r/', (string) file_get_contents($eventsPath)) ?: [],
