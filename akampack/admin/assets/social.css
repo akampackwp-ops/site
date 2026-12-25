@@ -41,3 +41,29 @@
 .social-schedule-form footer .hint{margin:0;color:#71808a;font-size:11px}
 .social-schedule-form footer button{min-height:40px;padding:8px 15px;border:1px solid #244b60;border-radius:8px;background:#244b60;color:#fff;font:inherit;font-size:12px;cursor:pointer}
 @media(max-width:650px){.social-schedule-form{padding:16px}.social-schedule-fields{grid-template-columns:1fr}.social-schedule-times{grid-column:auto}.social-schedule-form footer{align-items:flex-start;flex-direction:column}}
+
+/* Social list: reuse the compact Pages/Articles administration rhythm. */
+.social-page{max-width:1240px;margin:0 auto;padding:30px 28px}
+.social-head{align-items:center;margin-bottom:18px}
+.social-head h2{font-size:20px}
+.social-head p:not(.eyebrow){margin-top:5px}
+.social-filter-form{margin:0 0 14px}
+.social-filter-form .pages-filter-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;direction:ltr}
+.social-filter-form .content-summary{direction:rtl}
+.social-queue-counts{display:flex;align-items:center;gap:14px;direction:rtl;color:#667783;font-size:11px}
+.social-queue-counts strong{color:#344553;font-variant-numeric:tabular-nums}
+.social-filter-toolbar{margin-top:12px}
+.social-list-panel{overflow:hidden}
+.social-list-panel table{width:100%;border-collapse:collapse}
+.social-list-panel th,.social-list-panel td{padding:12px 14px;border-bottom:1px solid #edf0f2;text-align:right;font-size:12px}
+.social-list-panel th{color:#687985;font-weight:600;background:#fafbfc}
+.social-list-panel td{color:#344653}
+.social-list-panel tr:last-child td{border-bottom:0}
+.social-list-panel td strong{font-weight:600}
+.social-row-error{max-width:420px;margin-top:5px;color:#a33e37;font-size:10px;line-height:1.7}
+.social-row-actions form{margin:0}
+.social-row-actions a{color:#31576a;text-decoration:none}
+.social-pagination{display:flex;align-items:center;justify-content:center;gap:18px;padding:14px;border-top:1px solid #edf0f2;color:#647580;font-size:11px}
+.social-pagination a{color:#31576a;text-decoration:none}
+.social-empty{padding:28px 14px!important;text-align:center!important;color:#71808a!important}
+@media(max-width:760px){.social-page{padding:22px 14px}.social-filter-form .pages-filter-topline{align-items:flex-start;flex-direction:column}.social-queue-counts{flex-wrap:wrap}.social-list-panel .table-wrap{overflow-x:auto}.social-list-panel table{min-width:720px}}
