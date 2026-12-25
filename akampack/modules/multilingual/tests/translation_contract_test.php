@@ -427,4 +427,29 @@ $sharedDuplicate = $sharedRequest;
 $sharedDuplicate['shared_packages'][0]['segments'][] = $sharedDuplicate['shared_packages'][0]['segments'][0];
 $assert(!cms_multilingual_delivery_matches_order_bundle($sharedDuplicate, $sharedDuplicate), 'duplicate shared-string identities are rejected');
 
+$redirectTestRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-redirect-' . bin2hex(random_bytes(6));
+if (!mkdir($redirectTestRoot, 0700, true)) throw new RuntimeException('Could not create multilingual redirect test directory.');
+define('CMS_PRIVATE_PATH', $redirectTestRoot);
+$redirectPdo = new PDO('sqlite::memory:');
+$redirectPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$redirectPdo->exec('CREATE TABLE mod_multilingual_languages (locale TEXT PRIMARY KEY, url_prefix TEXT NOT NULL, is_enabled INTEGER NOT NULL)');
+$redirectPdo->exec("INSERT INTO mod_multilingual_languages (locale, url_prefix, is_enabled) VALUES ('en-US', 'en', 1)");
+$redirectPdo->exec('CREATE TABLE mod_multilingual_entries (locale TEXT NOT NULL, content_type TEXT NOT NULL, status TEXT NOT NULL, category_id INTEGER NOT NULL)');
+$redirectPdo->exec("WITH RECURSIVE seq(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM seq WHERE x < 13) INSERT INTO mod_multilingual_entries (locale, content_type, status, category_id) SELECT 'en-US', 'article', 'published', 7 FROM seq");
+$redirectPdo->exec("INSERT INTO mod_multilingual_entries (locale, content_type, status, category_id) VALUES ('en-US', 'article', 'draft', 7)");
+cms_multilingual_record_category_slug_change($redirectPdo, 'en-US', 7, 'old-category', 'new-category');
+$translatedCategoryRedirects = cms_redirect_rules_read();
+$translatedCategoryRedirectMap = [];
+foreach ($translatedCategoryRedirects as $rule) $translatedCategoryRedirectMap[$rule['source']] = $rule;
+$assert(($translatedCategoryRedirectMap['/en/articles/category/old-category']['target'] ?? null) === '/en/articles/category/new-category',
+    'translated category slug changes create a permanent redirect in the locale URL space');
+$assert(($translatedCategoryRedirectMap['/en/articles/category/old-category/page/2']['target'] ?? null) === '/en/articles/category/new-category/page/2',
+    'translated category redirects preserve published archive pagination');
+$assert(count($translatedCategoryRedirects) === 2, 'draft translated articles do not create extra archive pagination redirects');
+$redirectFile = $redirectTestRoot . DIRECTORY_SEPARATOR . 'seo' . DIRECTORY_SEPARATOR . 'redirects.json';
+if (is_file($redirectFile)) @unlink($redirectFile);
+@rmdir(dirname($redirectFile));
+@rmdir($redirectTestRoot);
+$assertions += 3;
+
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
