@@ -662,7 +662,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <h3 class="gr-analysis-card-title">نگاه کلی</h3>
 <div class="seo-ai-result"><?=$formatReportHtml((string)($latestAnalysis['analysis']['overview']??''))?></div>
 </section>
-<?php $analysisActions=is_array($latestAnalysis['actions']??null)?$latestAnalysis['actions']:(is_array($latestAnalysis['analysis']['actions']??null)?$latestAnalysis['analysis']['actions']:[]);if($analysisActions):?><section class="gr-analysis-actions"><h3>پیشنهادهای اجرایی</h3><ul><?php foreach(array_slice($analysisActions,0,4) as $actionIndex=>$action):if(!is_array($action))continue;?><li><span class="seo-action-icon"><?=$progressFa($actionIndex+1)?></span><span class="seo-action-copy"><strong><?=cms_escape($formatReportText((string)($action['title']??'اقدام پیشنهادی')))?></strong><small><?=cms_escape($formatReportText((string)($action['reason']??'')))?></small></span></li><?php endforeach;?></ul></section><?php endif;?>
+<?php $analysisActions=is_array($latestAnalysis['actions']??null)?$latestAnalysis['actions']:(is_array($latestAnalysis['analysis']['actions']??null)?$latestAnalysis['analysis']['actions']:[]);if($analysisActions):?><section class="gr-analysis-actions"><h3>پیشنهادهای اجرایی</h3><ul><?php foreach(array_slice($analysisActions,0,4) as $actionIndex=>$action):if(!is_array($action))continue;?><li><span class="seo-action-icon"><?=$progressFa($actionIndex+1)?></span><span class="seo-action-copy"><strong><?=cms_escape($formatReportText((string)($action['title']??'اقدام پیشنهادی')))?></strong></span></li><?php endforeach;?></ul></section><?php endif;?>
 </div>
 </section>
 <?php endif;?>
