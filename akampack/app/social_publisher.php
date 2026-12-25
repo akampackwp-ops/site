@@ -121,7 +121,10 @@ function cms_social_caption(array $social,string $platform,string $articleUrl=''
     if(!is_array($entry))$entry=$social;
     $socialTitle=trim($socialTitle);
     if($socialTitle===''||$articleUrl==='')throw new RuntimeException('تیتر ژورنالیستی و پیوند کامل مقاله برای انتشار سوشال الزامی است.');
-    $displayArticleUrl=rawurldecode($articleUrl);\n    if(preg_match(\
+    // Keep the canonical URL encoded in the queue, but show a readable Persian IRI in the post text.
+    $displayArticleUrl=rawurldecode($articleUrl);
+    if(preg_match('//u',$displayArticleUrl)!==1)throw new RuntimeException('پیوند مقاله پس از تبدیل به نشانی خوانای فارسی معتبر نیست.');
+    $parts=[$socialTitle,"مشاهده در سایت:\n".$displayArticleUrl];
     if($platform==='instagram'){
         $rawTags=is_array($entry['hashtags']??null)?$entry['hashtags']:[];
         $tags=[];
