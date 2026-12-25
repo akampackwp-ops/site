@@ -263,6 +263,16 @@ $assert(str_contains($seoSource, 'sitemap_index.xml'), 'robots.txt advertises th
 $assert(str_contains($sitemapEndpointSource, 'cms_seo_sitemap_xml') && str_contains($sitemapEndpointSource, "\$map = \$_GET['map'] ?? 'index';"), 'the canonical sitemap rewrite resolves to an implemented public endpoint');
 $assert(str_contains($sitemapEndpointSource, "'category', 'xsl'") && str_contains($sitemapEndpointSource, 'cms_seo_sitemap_xsl'), 'the sitemap endpoint serves category maps and the XSL browser view');
 $assert(str_contains($seoSource, 'equivalence_verified = 1') && str_contains($seoSource, 'xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'shared content-type sitemaps include verified translated URLs and hreflang annotations');
+$assert(str_contains($serviceSource, 'function cms_multilingual_save_entry_robots(')
+    && str_contains($serviceSource, 'COALESCE(e.robots, l.robots) AS robots')
+    && str_contains($serviceSource, '$sourceRobotsForEntry'),
+    'translated entries support an independent robots override that controls their generated document and multilingual sitemap');
+$assert(str_contains($seoSource, "COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'")
+    && str_contains($seoSource, '$sourceIndexable'),
+    'canonical SEO sitemap excludes noindex source and translated entries from URLs and hreflang sets');
+$assert(str_contains($settingsAdminSource, 'save_translation_robots')
+    && str_contains($settingsAdminSource, 'translation-robots-form'),
+    'settings exposes per-translation robots controls for active target languages');
 $assert(str_contains($seoSource, 'mod_multilingual_categories') && str_contains($seoSource, '/articles/category/'), 'translated categories join their source category in the shared category sitemap');
 $assert(str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START') && str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_SLOT'), 'static delivery injects the matching page translation links into the primary menu');
 $assert(str_contains($serviceSource, "translations\\\\/' . preg_quote") && str_contains($serviceSource, '[\\p{L}\\p{N}-]+\\\\.html\\\\z/uD'), 'private translated HTML filenames accept Unicode target-language slugs safely');
