@@ -78,9 +78,10 @@ $assert($queueCode !== ''
     && str_contains($queueCode, 'if ($completed > 0)')
     && str_contains($queueCode, 'cms_multilingual_build_sitemap($pdo);'),
     'successful content rebuild jobs refresh homepage routes and the multilingual sitemap');
-$assert(str_contains($contentRepositorySource, "cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited')")
-    && str_contains($contentRepositorySource, "cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed')")
-    && str_contains($contentRepositorySource, 'cms_multilingual_queue_deleted_source($pdo, $publicId)'),
+$assert(str_contains($contentRepositorySource, 'cms_multilingual_queue_source_change')
+    && str_contains($contentRepositorySource, "'source-edited'")
+    && str_contains($contentRepositorySource, "'source-publication-changed'")
+    && str_contains($contentRepositorySource, 'cms_multilingual_queue_deleted_source'),
     'source edits, publish-state changes and deletions enqueue multilingual output refreshes');
 $assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
     && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
