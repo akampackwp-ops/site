@@ -187,16 +187,18 @@ try {
             KEY mod_multilingual_index_fixture_expected (other_key)
          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
-    $expectPreflightFailure(
-        static fn () => cms_multilingual_index_matches(
+    try {
+        cms_multilingual_index_matches(
             $pdo,
             'mod_multilingual_index_fixture',
             'mod_multilingual_index_fixture_expected',
             ['locale', 'source_category_id'],
             true
-        ),
-        'a pre-existing index with the expected name but wrong columns or uniqueness is rejected'
-    );
+        );
+        $assert(false, 'a pre-existing index with the expected name but wrong columns or uniqueness is rejected');
+    } catch (RuntimeException) {
+        $assert(true, 'a pre-existing index with the expected name but wrong columns or uniqueness is rejected');
+    }
     $pdo->exec('ALTER TABLE mod_multilingual_index_fixture DROP INDEX mod_multilingual_index_fixture_expected');
     $pdo->exec('ALTER TABLE mod_multilingual_index_fixture ADD UNIQUE KEY mod_multilingual_index_fixture_expected (locale, source_category_id)');
     $assert(cms_multilingual_index_matches(
