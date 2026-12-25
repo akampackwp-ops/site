@@ -178,6 +178,35 @@ try {
     $assert(strtolower((string) $storedName) === 'varchar(255)', 'migration 020 expands media stored_name to 255 characters');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+    $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_index_fixture');
+    $pdo->exec(
+        'CREATE TABLE mod_multilingual_index_fixture (
+            locale VARCHAR(35) NOT NULL,
+            source_category_id BIGINT UNSIGNED NULL,
+            other_key VARCHAR(35) NULL,
+            KEY mod_multilingual_index_fixture_expected (other_key)
+         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+    $expectPreflightFailure(
+        static fn () => cms_multilingual_index_matches(
+            $pdo,
+            'mod_multilingual_index_fixture',
+            'mod_multilingual_index_fixture_expected',
+            ['locale', 'source_category_id'],
+            true
+        ),
+        'a pre-existing index with the expected name but wrong columns or uniqueness is rejected'
+    );
+    $pdo->exec('ALTER TABLE mod_multilingual_index_fixture DROP INDEX mod_multilingual_index_fixture_expected');
+    $pdo->exec('ALTER TABLE mod_multilingual_index_fixture ADD UNIQUE KEY mod_multilingual_index_fixture_expected (locale, source_category_id)');
+    $assert(cms_multilingual_index_matches(
+        $pdo,
+        'mod_multilingual_index_fixture',
+        'mod_multilingual_index_fixture_expected',
+        ['locale', 'source_category_id'],
+        true
+    ), 'an exact existing unique index is recognized and safely skipped');
+    $pdo->exec('DROP TABLE mod_multilingual_index_fixture');
     cms_multilingual_ensure_source_outputs_table($pdo);
     $sourceOutputColumns = $pdo->query(
         "SELECT COLUMN_NAME FROM information_schema.COLUMNS
