@@ -82,6 +82,9 @@ $assert(str_contains($packageSource, '$deliveryAlreadyApplied = $sourceIdentityM
     'SEO delivery retries accept only the exact already-committed metadata values when the source metadata hash has changed');
 $assert(str_contains($packageSource, '(!$metadataHashMatches && !$deliveryAlreadyApplied)'),
     'SEO delivery retries still reject stale source metadata unless the exact prior delivery is already applied');
+$assert(str_contains($packageSource, "'already_applied' => !\$metadataHashMatches && \$deliveryAlreadyApplied")
+    && str_contains($packageSource, "if (!empty(\$item['already_applied'])) continue;"),
+    'SEO delivery retries do not duplicate review findings or queued content-operation side effects');
 $assert(str_contains($packageSource, "'findings' =>") && str_contains($reviewSource, 'cms_seo_review_store_findings'), 'SEO findings are persisted as per-content audit reports');
 $assert(str_contains($packageSource, "'content_id' => \$id") && str_contains($packageSource, "\$item['content_type'] === 'article' && \$item['findings'] !== []"), 'SEO review reports receive the expected content identity and are limited to non-empty article findings');
 $assert(str_contains($packageSource, '$operations !== [] || $findings !== []')
