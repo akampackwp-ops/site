@@ -692,6 +692,29 @@ try {
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(isset($reenabledSitemap[$renamedArticleUrl]),
             're-enabling a locale restores its translated URLs to the sitemap');
+
+        $redirectFixtureRoot = $private . DIRECTORY_SEPARATOR . 'multilingual-redirect-fixture';
+        if (!mkdir($redirectFixtureRoot, 0700, true)) {
+            throw new RuntimeException('Could not create isolated multilingual redirect fixture.');
+        }
+        cms_multilingual_record_slug_redirect($redirectFixtureRoot, 'en', 'article', 'alpha-guide', 'beta-guide', 302);
+        cms_multilingual_record_slug_redirect($redirectFixtureRoot, 'en', 'article', 'beta-guide', 'gamma-guide', 301);
+        $redirectFixturePath = $redirectFixtureRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . '_redirects.html';
+        $redirectFixture = json_decode((string) file_get_contents($redirectFixturePath), true);
+        $assert(($redirectFixture['article:alpha-guide']['status'] ?? null) === 302
+            && ($redirectFixture['article:alpha-guide']['slug'] ?? null) === 'gamma-guide'
+            && ($redirectFixture['article:beta-guide']['status'] ?? null) === 301
+            && ($redirectFixture['article:beta-guide']['slug'] ?? null) === 'gamma-guide',
+            'real multilingual slug changes flatten historical redirect chains while preserving each original status');
+        cms_multilingual_record_slug_redirect($redirectFixtureRoot, 'en', 'article', 'gamma-guide', null, 410);
+        $goneFixture = json_decode((string) file_get_contents($redirectFixturePath), true);
+        $assert(($goneFixture['article:gamma-guide']['status'] ?? null) === 410
+            && !isset($goneFixture['article:gamma-guide']['slug']),
+            'withdrawing a published multilingual slug records a terminal 410 response');
+        cms_multilingual_clear_slug_redirect($redirectFixtureRoot, 'en', 'article', 'gamma-guide');
+        $clearedFixture = json_decode((string) file_get_contents($redirectFixturePath), true);
+        $assert(!isset($clearedFixture['article:gamma-guide']),
+            'republishing a withdrawn slug clears its obsolete terminal redirect');
     }
 
 
