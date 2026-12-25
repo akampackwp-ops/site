@@ -6,9 +6,10 @@
 ۱. EDITORIAL_RULES.md — قواعد اصلی مقاله و صحت محتوا.
 ۲. TOPICS_AND_TITLES.md — موضوع و تیتر مقاله/سوشال.
 ۳. RESEARCH_SEO_AND_TAXONOMY.md — تحقیق، لینک، سئو و taxonomy.
-۴. SOCIAL_AND_IMAGES.md — کپشن و تصویر.
-۵. SOURCE_REGISTER.md — فهرست ۱۶ منبع PHP و تعارض‌های کشف‌شده.
-۶. LEGACY_SOURCE_NOTES.md — موارد قدیمی و غیرمرتبطی که منتقل نشده‌اند.
+۴. SOCIAL_AND_IMAGES.md — تیتر ژورنالیستی، لینک canonical، هشتگ اینستاگرام و تصویر.
+۵. SOCIAL_PUBLISHING_QUICK_REFERENCE.md — قالب کوتاه خروجی و کنترل انتشار پلتفرم‌ها.
+۶. SOURCE_REGISTER.md — فهرست ۱۶ منبع PHP و تعارض‌های کشف‌شده.
+۷. LEGACY_SOURCE_NOTES.md — موارد قدیمی و غیرمرتبطی که منتقل نشده‌اند.
 
 ## منابع خام
 پوشه source شامل ۱۶ فایل PHP کپی‌شده از مسیر s/ در همین مخزن است. این نسخه‌ها عمداً خام و دست‌نخورده باقی مانده‌اند تا امکان رجوع و مقایسه وجود داشته باشد. آن‌ها کد اجرایی Content Studio نیستند.
