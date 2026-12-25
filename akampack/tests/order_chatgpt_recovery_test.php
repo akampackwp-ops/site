@@ -147,7 +147,7 @@ try {
     $deadline = microtime(true) + 5.0;
     while (microtime(true) < $deadline) {
         $sequence = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
-        if (str_contains($sequence, "first-enter\\n")) {
+        if (str_contains($sequence, "first-enter\n")) {
             $firstEntered = true;
             break;
         }
@@ -159,7 +159,7 @@ try {
     fclose($secondPipes[0]);
     usleep(300000);
     $sequenceWhileFirstHeld = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
-    $assert(!str_contains($sequenceWhileFirstHeld, "second-enter\\n"),
+    $assert(!str_contains($sequenceWhileFirstHeld, "second-enter\n"),
         'second process cannot enter the same revision critical section while the first process holds its lock');
     file_put_contents($releasePath, 'release');
     $firstStdout = stream_get_contents($firstPipes[1]);
@@ -175,7 +175,7 @@ try {
     $sequence = is_file($sequencePath) ? (string) file_get_contents($sequencePath) : '';
     $assert($firstExit === 0 && $secondExit === 0,
         'both independent event-lock workers exit cleanly: ' . trim((string) $firstStderr . ' ' . (string) $secondStderr));
-    $assert($sequence === "first-enter\\nfirst-exit\\nsecond-enter\\nsecond-exit\\n",
+    $assert($sequence === "first-enter\nfirst-exit\nsecond-enter\nsecond-exit\n",
         'independent processes execute the same revision critical section sequentially without overlap');
 
     $orderId = 'recovery-order-20261222';
