@@ -358,8 +358,8 @@ try {
         // table contains duplicate prefixes, so the new unique index must refuse creation.
         $pdo->exec(
             "INSERT INTO mod_multilingual_languages
-                (locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled)
-             VALUES ('en-GB', 'en', 'English (UK)', 'English (UK)', 'ltr', 'index,follow', 0, 0)"
+                (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
+             VALUES ('en-GB', 'en', 'English (UK)', 'English (UK)', 'ltr', 0, 0)"
         );
         $upgradeContext = $lifecycleContext + [
             'from_version' => '1.17.0',
