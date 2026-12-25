@@ -156,5 +156,19 @@
 </div>
 <script src="../akampack/assets/script.js?v=global-isolated-5" defer=""></script>
 <script src="../akampack/assets/page.js?v=page-isolated-18" defer=""></script>
+<script>
+document.addEventListener("click", function (event) {
+  document.querySelectorAll(".hem2-language[open]").forEach(function (menu) {
+    if (!menu.contains(event.target)) menu.removeAttribute("open");
+  });
+});
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") {
+    document.querySelectorAll(".hem2-language[open]").forEach(function (menu) {
+      menu.removeAttribute("open");
+    });
+  }
+});
+</script>
 
 </body></html>
