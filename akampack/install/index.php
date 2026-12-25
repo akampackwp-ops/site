@@ -369,6 +369,7 @@ try {
         ['018_create_content_categories', 'content_categories', 'createdContentCategoriesTable'],
         ['019_navigation_appearance', 'site_menus', 'createdSiteMenusTable'],
         ['020_media_original_filenames', 'media_items', 'createdMediaItemsTable'],
+        ['021_add_content_robots', 'content_items', 'createdContentItemsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
