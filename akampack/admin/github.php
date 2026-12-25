@@ -663,55 +663,59 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     status.classList.toggle('error', failed);
     status.hidden = !message;
   };
-  // Copy the task prompt only; keep the user's existing ChatGPT conversation open.
-  document.addEventListener('click', async (event) => {
-    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
-    const button = target && target.closest ? target.closest('button.github-chatgpt-prompt') : null;
-    if (!button) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const prompt = button.getAttribute('data-chatgpt-prompt') || '';
-    if (!prompt.trim()) {
-      setStatus('متن سفارش برای ساخت پرامپت پیدا نشد.', true);
-      window.alert('متن سفارش برای ساخت پرامپت پیدا نشد.');
-      return;
-    }
-    button.disabled = true;
-    try {
-      let copied = false;
-      const helper = document.createElement('textarea');
-      helper.value = prompt;
-      helper.setAttribute('readonly', '');
-      helper.setAttribute('aria-hidden', 'true');
-      helper.style.position = 'fixed';
-      helper.style.insetInlineStart = '-10000px';
-      helper.style.top = '0';
-      helper.style.opacity = '0';
-      document.body.appendChild(helper);
-      helper.focus();
-      helper.select();
-      try { copied = document.execCommand('copy'); } catch (_) {}
-      helper.remove();
-      if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try {
-          await navigator.clipboard.writeText(prompt);
-          copied = true;
-        } catch (_) {}
+  // Bind directly to each module button so unrelated page handlers cannot swallow the click.
+  document.querySelectorAll('button.github-chatgpt-prompt').forEach((button) => {
+    button.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const prompt = button.getAttribute('data-chatgpt-prompt') || '';
+      if (!prompt.trim()) {
+        setStatus('متن سفارش این ماژول خالی است.', true);
+        window.alert('متن سفارش این ماژول خالی است.');
+        return;
       }
-      if (!copied) throw new Error('کپی انجام نشد؛ صفحه را با Ctrl+F5 تازه‌سازی کن و مجوز Clipboard مرورگر را بررسی کن.');
-      button.classList.add('is-done');
-      const message = 'دستورکار کپی شد؛ به همین گفت‌وگوی ChatGPT برگرد و Ctrl+V بزن.';
-      setStatus(message);
-      if (!status) window.alert(message);
-      window.setTimeout(() => button.classList.remove('is-done'), 1800);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'کپی دستورکار انجام نشد.';
-      setStatus(message, true);
-      window.alert(message);
-    } finally {
-      button.disabled = false;
-    }
-  }, true);
+
+      let copied = false;
+      let failure = 'مرورگر اجازه دسترسی به کلیپ‌بورد را نداد.';
+      try {
+        // Clipboard API must be called directly from the trusted click gesture.
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(prompt);
+            copied = true;
+          } catch (error) {
+            failure = error && error.message ? error.message : failure;
+          }
+        }
+
+        // Legacy fallback for browsers or local environments without Clipboard API.
+        if (!copied) {
+          const helper = document.createElement('textarea');
+          helper.value = prompt;
+          helper.setAttribute('aria-hidden', 'true');
+          helper.setAttribute('readonly', '');
+          helper.style.cssText = 'position:fixed;top:0;left:0;width:2px;height:2px;padding:0;border:0;opacity:0;font-size:16px;';
+          document.body.appendChild(helper);
+          helper.focus();
+          helper.select();
+          helper.setSelectionRange(0, helper.value.length);
+          try { copied = document.execCommand('copy'); } catch (error) {
+            failure = error && error.message ? error.message : failure;
+          }
+          helper.remove();
+        }
+
+        if (!copied) throw new Error(failure + ' صفحه را با Ctrl+F5 تازه‌سازی کن؛ اگر باز هم نشد، مجوز Clipboard سایت localhost را در مرورگر فعال کن.');
+        button.classList.add('is-done');
+        setStatus('متن دستورکار و سفارش‌های این ماژول کپی شد؛ حالا در گفت‌وگوی ChatGPT کلیدهای Ctrl+V را بزن.');
+        window.setTimeout(() => button.classList.remove('is-done'), 1800);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'کپی متن انجام نشد.';
+        setStatus(message, true);
+        window.alert(message);
+      }
+    });
+  });
   const refreshCard = async () => {
     const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
     if (!page.ok) return;
