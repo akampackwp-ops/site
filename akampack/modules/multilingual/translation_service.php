@@ -381,6 +381,9 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         if (!is_array($source)) {
             throw new RuntimeException('محتوای فارسی موردنظر پیدا نشد.');
         }
+        if (!cms_multilingual_content_seo_ready($source)) {
+            throw new RuntimeException('تهیه بسته ترجمه تا تکمیل عنوان سئو، توضیحات متا و کلمه کلیدی اصلی مجاز نیست.');
+        }
         $loaded = cms_content_json_load((string) $source['content_type'], $sourceContentId);
         if (!is_string($source['source_hash']) || !hash_equals($source['source_hash'], $loaded['hash'])) {
             throw new RuntimeException('فراداده SQL با فایل JSON محتوای فارسی همگام نیست.');
