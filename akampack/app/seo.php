@@ -49,6 +49,7 @@ function cms_seo_settings_defaults(): array
         'title_template' => '{title} | {site}',
         'default_description' => '',
         'robots' => 'index,follow',
+        'discourage_search_engines' => false,
         'sitemap_enabled' => true,
         'updated_at' => null,
     ];
@@ -153,6 +154,7 @@ function cms_seo_settings_get(): array
         }
         $settings['site_url'] = cms_seo_site_url_validate(is_string($saved['site_url'] ?? null) ? $saved['site_url'] : '');
         $settings['default_description'] = '';
+        $settings['discourage_search_engines'] = ($saved['discourage_search_engines'] ?? false) === true;
         $settings['updated_at'] = is_string($saved['updated_at'] ?? null) ? $saved['updated_at'] : null;
     }
 
@@ -160,13 +162,16 @@ function cms_seo_settings_get(): array
     $settings['title_template'] = '{title} | {site}';
     $settings['default_description'] = '';
     $settings['robots'] = 'index,follow';
-    $settings['sitemap_enabled'] = true;
+    $settings['sitemap_enabled'] = empty($settings['discourage_search_engines']);
 
     $detectedUrl = cms_seo_detect_request_site_url();
     if ($detectedUrl !== '') {
         $detectedUrl = cms_seo_site_url_validate($detectedUrl);
         if ($settings['site_url'] !== $detectedUrl) {
-            $settings = cms_seo_settings_save(['site_url' => $detectedUrl]);
+            $settings = cms_seo_settings_save([
+                'site_url' => $detectedUrl,
+                'discourage_search_engines' => !empty($settings['discourage_search_engines']) ? '1' : '0',
+            ]);
         } else {
             $settings['site_url'] = $detectedUrl;
         }
@@ -185,7 +190,8 @@ function cms_seo_settings_save(array $input): array
         'title_template' => '{title} | {site}',
         'default_description' => '',
         'robots' => 'index,follow',
-        'sitemap_enabled' => true,
+        'discourage_search_engines' => in_array((string) ($input['discourage_search_engines'] ?? '0'), ['1', 'true', 'on'], true),
+        'sitemap_enabled' => !in_array((string) ($input['discourage_search_engines'] ?? '0'), ['1', 'true', 'on'], true),
         'updated_at' => gmdate(DATE_ATOM),
     ];
     $path = cms_seo_settings_path();
@@ -246,6 +252,9 @@ function cms_seo_canonical_url(array $settings, string $type = 'home', string $s
 
 function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', int $page = 1): string
 {
+    if (!empty($settings['discourage_search_engines'])) {
+        throw new RuntimeException('نقشه سایت هنگام غیرفعال‌بودن ایندکس موتورهای جست‌وجو منتشر نمی‌شود.');
+    }
     $base = rtrim((string) ($settings['site_url'] ?? ''), '/');
     if ($base === '') {
         throw new RuntimeException('برای تولید Sitemap، نشانی canonical و فعال‌بودن Sitemap لازم است.');
@@ -815,6 +824,7 @@ function cms_seo_robots_directive(array $settings): string
 {
     $url = (string) ($settings['site_url'] ?? '');
     $host = (string) (parse_url($url, PHP_URL_HOST) ?: '');
+    if (!empty($settings['discourage_search_engines'])) return 'noindex,nofollow';
     if ($host !== '' && cms_seo_host_is_nonproduction($host)) return 'noindex,nofollow';
     return 'index,follow';
 }
@@ -823,7 +833,8 @@ function cms_seo_robots_text(array $settings): string
 {
     $url = (string) ($settings['site_url'] ?? '');
     $host = (string) (parse_url($url, PHP_URL_HOST) ?: '');
-    if ($host !== '' && cms_seo_host_is_nonproduction($host)) {
+    if (!empty($settings['discourage_search_engines'])
+        || ($host !== '' && cms_seo_host_is_nonproduction($host))) {
         return "User-agent: *\nDisallow: /\n";
     }
     $basePath = (string) (parse_url($url, PHP_URL_PATH) ?: '');
