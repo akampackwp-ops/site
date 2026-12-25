@@ -104,8 +104,9 @@ $assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_s
     && str_contains($translationServiceSource, '!cms_multilingual_content_seo_ready($lockedSourceRow)'),
     'translation delivery is rejected both during source validation and again under the database row lock if SEO is incomplete');
 $assert(str_contains($translationServiceSource, "foreach (['seo_title', 'seo_description', 'seo_keyword'] as \$seoField)")
+    && str_contains($translationServiceSource, 'cms_multilingual_content_seo_ready($source)')
     && str_contains($translationServiceSource, 'بسته ترجمه باید هر سه فیلد SEO مبدأ را به‌صورت غیرخالی داشته باشد'),
-    'malformed translation deliveries missing any source SEO field are rejected as invalid packages');
+    'malformed translation deliveries missing any source SEO field, including Unicode whitespace, are rejected as invalid packages');
 $assert(str_contains($translationServiceSource, 'throw new DomainException(\'فراداده منبع پس از تهیه بسته ترجمه تغییر کرده است')
     && str_contains($translationServiceSource, 'throw new DomainException(\'محتوا یا فراداده منبع هنگام ذخیره ترجمه تغییر کرده است')
     && str_contains($translationServiceSource, 'throw new RuntimeException(\'ترجمه تا تکمیل عنوان سئو'),
