@@ -676,6 +676,17 @@ if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($modul
     throw new RuntimeException('Persian blog archive output must match the public /blog static route.');
 }
 
+$deletedSourceQueueOffset = strpos($serviceSource, 'function cms_multilingual_queue_deleted_source(');
+$deletedSourceQueueEnd = $deletedSourceQueueOffset === false
+    ? false : strpos($serviceSource, '/** Build the Persian source HTML', $deletedSourceQueueOffset);
+$deletedSourceQueue = $deletedSourceQueueOffset !== false && $deletedSourceQueueEnd !== false
+    ? substr($serviceSource, $deletedSourceQueueOffset, $deletedSourceQueueEnd - $deletedSourceQueueOffset)
+    : '';
+if (!str_contains($deletedSourceQueue, "SELECT 'entry', e.source_content_id, e.locale, 'source-deleted'")
+    || str_contains($deletedSourceQueue, 'is_enabled = 1')) {
+    throw new RuntimeException('Deleting source content must enqueue cleanup for every stored translation, including disabled locales.');
+}
+
 $registry = cms_multilingual_shared_registry();
 if (array_keys($registry['components']) !== ['navigation', 'footer']
     || !cms_multilingual_shared_key_is_registered('menu:primary:item:12:title')

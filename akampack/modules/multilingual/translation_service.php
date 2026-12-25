@@ -3472,7 +3472,6 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'entry', e.source_content_id, e.locale, 'source-deleted', 'pending'
          FROM mod_multilingual_entries e
-         INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
          WHERE e.source_content_id = :source_id
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
