@@ -373,16 +373,16 @@ $ga4Rows=static function(string $key)use($ga4Report):array{
     return $rows;
 };
 $cityNames=google_reports_city_name_map();
-$osNames=['Windows'=>'ویندوز','Macintosh'=>'مک','macOS'=>'مک','Android'=>'اندروید','iOS'=>'آی‌او‌اس','Linux'=>'لینوکس','Chrome OS'=>'کروم‌اواس','(not set)'=>'نامشخص'];
-$browserNames=['Chrome'=>'کروم','Safari'=>'سافاری','Samsung Internet'=>'سامسونگ اینترنت','Firefox'=>'فایرفاکس','Edge'=>'اج','Opera'=>'اپرا','Android Webview'=>'مرورگر داخلی اندروید','Safari (in-app)'=>'سافاری داخل برنامه','YaBrowser'=>'یاندکس','(not set)'=>'نامشخص'];
-$channelNames=['Organic Search'=>'جستجوی طبیعی','Direct'=>'ورود مستقیم','Referral'=>'ورود از وب‌سایت‌ها','Organic Social'=>'شبکه‌های اجتماعی','Paid Search'=>'جستجوی پولی','Cross-network'=>'تبلیغات چندشبکه‌ای','Display'=>'تبلیغات نمایشی','Email'=>'ایمیل','Affiliates'=>'همکاری در فروش','Organic Shopping'=>'خرید طبیعی','Paid Social'=>'شبکه‌های اجتماعی پولی','Paid Video'=>'ویدئوی پولی','Organic Video'=>'ویدئوی طبیعی','SMS'=>'پیامک','Audio'=>'تبلیغات صوتی','Mobile Push Notifications'=>'اعلان‌های موبایل','Unassigned'=>'منبع نامشخص','(not set)'=>'منبع نامشخص','AI Assistant'=>'ابزارهای هوش مصنوعی'];
+$osNames=google_reports_device_label_map();
+$browserNames=google_reports_device_label_map();
+$channelNames=google_reports_channel_label_map()
 $sourceNames=['google / organic'=>'گوگل','(direct) / (none)'=>'ورود مستقیم','bing / organic'=>'بینگ','(not set)'=>'منبع نامشخص','ig / social'=>'اینستاگرام','alikave.ir / referral'=>'سایت alikave.ir','chatgpt.com / ai-assistant'=>'چت‌جی‌پی‌تی','t.co / referral'=>'ایکس','twitter / social'=>'ایکس','twitter.com / referral'=>'ایکس','x / social'=>'ایکس','x.com / referral'=>'ایکس'];
 $localizeGa4Value=static function(string $key,mixed $value)use($cityNames,$osNames,$browserNames,$channelNames,$sourceNames):string{
     $text=(string)$value;
     if($key==='city')return google_reports_display_city_name($text);
-    if($key==='operatingSystem')return $osNames[$text]??$text;
-    if($key==='browser')return $browserNames[$text]??$text;
-    if($key==='sessionDefaultChannelGroup')return $channelNames[$text]??$text;
+    if($key==='operatingSystem')return google_reports_display_lookup($text,$osNames);
+    if($key==='browser')return google_reports_display_lookup($text,$browserNames);
+    if($key==='sessionDefaultChannelGroup')return google_reports_display_lookup($text,$channelNames);
     if($key==='sessionSourceMedium')return google_reports_display_source_label($text);
     return $text;
 };

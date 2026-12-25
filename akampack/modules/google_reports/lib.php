@@ -745,6 +745,17 @@ function google_reports_city_name_map():array {
         'Beijing'=>'پکن','Weihai'=>'ویهای','Kashgar Prefecture'=>'ناحیه کاشغر','Harbin'=>'هاربین','Suzhou'=>'سوژو','Joutsa'=>'یوتسا','Samara'=>'سامارا','Tallahassee'=>'تالاهسی','Teresina'=>'ترزینا','Taganrog'=>'تاگانروگ','Santa Cruz De La Sierra'=>'سانتا کروس د لا سیرا','Formosa'=>'فورموسا','(not set)'=>'نامشخص'
     ];
 }
+function google_reports_device_label_map():array {
+    return [
+        'Windows'=>'ویندوز','Macintosh'=>'مک','macOS'=>'مک','Mac OS'=>'مک','Android'=>'اندروید','iOS'=>'آی‌او‌اس','iPhone'=>'آیفون','iPad'=>'آیپد','Linux'=>'لینوکس','Chrome OS'=>'کروم‌اواس','(not set)'=>'نامشخص',
+        'Chrome'=>'کروم','Safari'=>'سافاری','Samsung Internet'=>'مرورگر سامسونگ','Firefox'=>'فایرفاکس','Edge'=>'اِج','Opera'=>'اپرا','Android Webview'=>'مرورگر داخلی اندروید','Safari (in-app)'=>'سافاری داخل برنامه','YaBrowser'=>'یاندکس'
+    ];
+}
+function google_reports_channel_label_map():array {
+    return [
+        'Organic Search'=>'جستجوی طبیعی','Direct'=>'ورود مستقیم','Referral'=>'ورود از وب‌سایت‌ها','Organic Social'=>'شبکه‌های اجتماعی','Paid Search'=>'جستجوی پولی','Cross-network'=>'تبلیغات چندشبکه‌ای','Display'=>'تبلیغات نمایشی','Email'=>'ایمیل','Affiliates'=>'همکاری در فروش','Organic Shopping'=>'خرید طبیعی','Paid Social'=>'شبکه‌های اجتماعی پولی','Paid Video'=>'ویدئوی پولی','Organic Video'=>'ویدئوی طبیعی','SMS'=>'پیامک','Audio'=>'تبلیغات صوتی','Mobile Push Notifications'=>'اعلان‌های موبایل','Unassigned'=>'منبع نامشخص','AI Assistant'=>'ابزارهای هوش مصنوعی','(not set)'=>'منبع نامشخص'
+    ];
+}
 function google_reports_search_query_map():array {
     return [
         'stretch film supplier near me'=>'تأمین‌کننده فیلم استرچ در نزدیکی من',

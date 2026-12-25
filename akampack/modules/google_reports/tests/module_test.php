@@ -42,6 +42,10 @@ try {
     $assert(google_reports_display_search_query('عبارت جست‌وجوی فارسی')==='عبارت جست‌وجوی فارسی','Persian search queries remain unchanged');
     $assert(google_reports_display_search_query('LLDPE')==='LLDPE','technical polymer abbreviations remain Latin');
     $assert(google_reports_display_search_query('unmapped search phrase')==='unmapped search phrase','unmapped search queries are not translated by guesswork');
+    $assert(google_reports_display_lookup('  WINDOWS ',google_reports_device_label_map())==='ویندوز','device and operating-system labels normalize casing and whitespace');
+    $assert(google_reports_display_lookup('Chrome',google_reports_device_label_map())==='کروم','browser labels use the shared Persian device dictionary');
+    $assert(google_reports_display_lookup('organic search',google_reports_channel_label_map())==='جستجوی طبیعی','channel labels normalize casing');
+
 
     $assert(google_reports_display_source_label('e-estekhdam.com / referral')==='سایت ای‌استخدام','referral source label removes the technical medium and identifies e-estekhdam in Persian');
     $assert(google_reports_display_source_label('yandex.ru / referral')==='یاندکس','Yandex referral source is displayed with its Persian brand name');
