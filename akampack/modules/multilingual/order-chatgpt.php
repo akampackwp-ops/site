@@ -565,6 +565,13 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
                 return false;
             }
         }
+        // Once a translated category has been approved, a body-only update
+        // cannot silently change its name, slug or source-category mapping.
+        if (trim((string) ($original['target']['category'] ?? '')) !== '') {
+            foreach (['category', 'category_slug', 'source_category_id'] as $field) {
+                if (($package['target'][$field] ?? null) !== ($original['target'][$field] ?? null)) return false;
+            }
+        }
     }
     return true;
 }
