@@ -880,6 +880,25 @@ function cms_seo_report_validate(array $report): array
         || !is_array($report['seo_keyword_analysis'] ?? null)) {
         throw new InvalidArgumentException('ساختار گزارش سئوی دریافتی معتبر نیست.');
     }
+    $seenSnapshotIds = [];
+    foreach ($report['reports'] as $index => $reportEntry) {
+        if (!is_array($reportEntry) || !is_string($reportEntry['snapshot_id'] ?? null)
+            || preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $reportEntry['snapshot_id']) !== 1
+            || !is_array($reportEntry['period'] ?? null)
+            || isset($seenSnapshotIds[$reportEntry['snapshot_id']])) {
+            throw new InvalidArgumentException('یکی از گزارش‌های آرشیو سئو معتبر نیست.');
+        }
+        $seenSnapshotIds[$reportEntry['snapshot_id']] = true;
+        if ($index === 0 && ($reportEntry['is_latest'] ?? null) !== true) {
+            throw new InvalidArgumentException('گزارش نخست باید جدیدترین گزارش سئو باشد.');
+        }
+        if ($index > 0 && ($reportEntry['is_latest'] ?? null) !== false) {
+            throw new InvalidArgumentException('گزارش‌های مقایسه‌ای نباید به‌عنوان گزارش جاری علامت‌گذاری شوند.');
+        }
+    }
+    if (isset($report['site_id']) && (!defined('CMS_SITE_ID') || !is_string($report['site_id']) || !hash_equals(CMS_SITE_ID, $report['site_id']))) {
+        throw new InvalidArgumentException('مالکیت گزارش سئو با نصب جاری مطابقت ندارد.');
+    }
     $analysis = $report['seo_keyword_analysis'];
     if (($analysis['source'] ?? null) !== 'google_search_console'
         || !in_array(($analysis['available'] ?? null), [true, false], true)
@@ -914,6 +933,7 @@ function cms_seo_report_validate(array $report): array
 
 function cms_seo_report_store(array $report): array
 {
+    $report['site_id'] = defined('CMS_SITE_ID') ? CMS_SITE_ID : '';
     $report = cms_seo_report_validate($report);
     $path = cms_seo_report_path();
     $directory = dirname($path);
