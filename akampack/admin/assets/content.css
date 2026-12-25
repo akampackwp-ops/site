@@ -373,3 +373,33 @@ body:is(.page-editor,.article-editor){background:#fff}
  .pages-list .content-summary{align-self:flex-start;margin:5px 0 0;white-space:normal}
  .pages-list .table-wrap table{min-width:580px}
 }
+
+
+/* Final palette correction: use the neutral Google Reports control treatment. */
+.pages-list .content-filters .secondary,
+.pages-list .content-filter-create,
+.pages-list .content-bulk-select select,
+.pages-list .content-bulk-submit,
+.pages-list .content-status-action,
+.pages-list .pagination a{
+ border:1px solid #d8e0e6!important;
+ border-radius:7px!important;
+ background:#f7f9fa!important;
+ color:#344553!important;
+ box-shadow:none!important;
+}
+.pages-list .content-filter-create{font-weight:600}
+.pages-list .content-filters .secondary:hover,
+.pages-list .content-filter-create:hover,
+.pages-list .content-bulk-submit:hover,
+.pages-list .content-status-action:hover,
+.pages-list .pagination a:hover{
+ border-color:#c5cfd7!important;background:#eef2f5!important;color:#24313c!important;
+}
+.pages-list .content-summary{
+ border:1px solid #d8e0e6!important;border-radius:7px!important;
+ background:#f7f9fa!important;color:#344553!important;
+}
+.pages-list .content-title-edit,
+.pages-list .content-title-edit:hover{color:#344553}
+.pages-list .content-status-action{font-weight:500}
