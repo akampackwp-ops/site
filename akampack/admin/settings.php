@@ -370,55 +370,29 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $error = 'ذخیره تنظیم Robots ترجمه انجام نشد.';
             $ajaxStatus = 500;
         }
-    } elseif ($action === 'save_cloudflare') {
-        try {
-            cms_cloudflare_settings_save($_POST);
-            $cloudflareConfig = cms_cloudflare_settings_read();
-            $cloudflareStatus = cms_cloudflare_connection_status(
-                (string) $cloudflareConfig['worker_url'],
-                (string) $cloudflareConfig['telegram_gateway_key']
-            );
-            cms_cloudflare_connection_status_store($cloudflareStatus);
-            $notice = $cloudflareStatus['connected']
-                ? 'تنظیمات ذخیره شد و اتصال Cloudflare تأیید و وضعیت آن ثبت شد.'
-                : 'تنظیمات ذخیره شد؛ نتیجه آزمایش: ' . $cloudflareStatus['message'];
-            cms_security_audit_log('cloudflare_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } catch (Throwable $exception) {
-            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات Cloudflare انجام نشد.';
-            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
-            error_log('Cloudflare connection settings save failed: ' . get_class($exception));
-        }
-    } elseif ($action === 'disconnect_cloudflare') {
-        try {
-            if (($_POST['confirm_disconnect'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال Cloudflare، تأیید صریح لازم است.');
-            cms_cloudflare_settings_disconnect();
-            $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'اتصال Cloudflare قطع شد و کلید Gateway از این نصب حذف شد.'];
-            cms_cloudflare_connection_status_store($cloudflareStatus);
-            $notice = 'اتصال Cloudflare قطع شد؛ برای استفاده دوباره باید آدرس Worker و کلید Gateway را وارد کنی.';
-            cms_security_audit_log('cloudflare_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } catch (Throwable $exception) {
-            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'قطع اتصال Cloudflare انجام نشد.';
-            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
-            error_log('Cloudflare connection removal failed: ' . get_class($exception));
-        }
-    } elseif ($action === 'test_cloudflare') {
+    } elseif ($action === 'toggle_cloudflare_connection') {
         try {
             $cloudflareConfig = cms_cloudflare_settings_read();
-            $cloudflareGatewayKey = (string) $cloudflareConfig['telegram_gateway_key'];
-            $cloudflareStatus = cms_cloudflare_connection_status(
-                (string) $cloudflareConfig['worker_url'],
-                $cloudflareGatewayKey
-            );
-            cms_cloudflare_connection_status_store($cloudflareStatus);
-            $notice = $cloudflareStatus['connected']
-                ? 'اتصال Cloudflare تأیید شد و نتیجه برای مراجعات بعدی ذخیره شد.'
-                : 'بررسی اتصال انجام شد: ' . $cloudflareStatus['message'];
-            cms_security_audit_log('cloudflare_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            $currentlyConnected = !empty($cloudflareStatus['connected']) && !empty($cloudflareConfig['worker_url']) && !empty($cloudflareConfig['telegram_gateway_key']);
+            if ($currentlyConnected) {
+                cms_cloudflare_settings_disconnect();
+                $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'اتصال Cloudflare قطع شد.'];
+                cms_cloudflare_connection_status_store($cloudflareStatus);
+                $notice = 'اتصال Cloudflare قطع شد.';
+                cms_security_audit_log('cloudflare_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } else {
+                cms_cloudflare_settings_save($_POST);
+                $cloudflareConfig = cms_cloudflare_settings_read();
+                $cloudflareStatus = cms_cloudflare_connection_status((string)$cloudflareConfig['worker_url'], (string)$cloudflareConfig['telegram_gateway_key']);
+                cms_cloudflare_connection_status_store($cloudflareStatus);
+                if (empty($cloudflareStatus['connected'])) throw new RuntimeException('اتصال Cloudflare تأیید نشد: ' . (string)($cloudflareStatus['message'] ?? 'خطای نامشخص'));
+                $notice = 'اتصال Cloudflare ذخیره و تأیید شد.';
+                cms_security_audit_log('cloudflare_connections_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            }
         } catch (Throwable $exception) {
-            $cloudflareStatus = ['connected' => false, 'reachable' => false, 'message' => 'خواندن تنظیمات یا بررسی اتصال Cloudflare ناموفق بود.'];
-            $error = $cloudflareStatus['message'];
-            $ajaxStatus = 500;
-            error_log('Cloudflare connection test failed: ' . get_class($exception));
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : ($exception->getMessage() !== '' ? $exception->getMessage() : 'اتصال Cloudflare انجام نشد.');
+            $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
+            try { $cloudflareConfig = cms_cloudflare_settings_read(); } catch (Throwable $ignored) {}
         }
     } elseif ($action === 'toggle_openai_connection') {
         try {
@@ -565,7 +539,7 @@ if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'p
     }
     cms_admin_json_response(true, $maintenanceNotice !== '' ? $maintenanceNotice : 'عملیات نگهداری انجام شد.', 200, $extra);
 }
-if ($isAjax && in_array($action ?? '', ['save', 'toggle_openai_connection', 'save_openai', 'test_openai', 'save_languages', 'save_translation_robots', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
+if ($isAjax && in_array($action ?? '', ['save', 'toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'save_languages', 'save_translation_robots', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
     $extra = [];
     if (in_array($action ?? '', ['save_cloudflare', 'test_cloudflare'], true) && isset($cloudflareStatus) && is_array($cloudflareStatus)) {
         $extra['cloudflare_status'] = [
@@ -641,7 +615,7 @@ if ($multilingualEnabled) {
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
 $updateState = cms_update_current_version();
 $updateReleases = cms_update_release_list();
-$activeSettingsTab = ($multilingualEnabled && in_array($postedAction, ['save_languages', 'save_translation_robots'], true)) ? 'languages' : (in_array($postedAction, ['toggle_openai_connection', 'save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
+$activeSettingsTab = ($multilingualEnabled && in_array($postedAction, ['save_languages', 'save_translation_robots'], true)) ? 'languages' : (in_array($postedAction, ['toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'disconnect_openai', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, ['create_update_release', 'import_update_release'], true)
         ? 'updates'
@@ -848,33 +822,18 @@ if (($settings['updated_at'] ?? null) === null) {
 
 </section>
 <section class="panel connection-panel settings-social-card">
-<div class="connection-card-title"><h2>اتصال Cloudflare</h2><span class="connection-indicator <?= !empty($cloudflareStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= !empty($cloudflareStatus['connected']) ? 'متصل' : 'قطع' ?>"></span></div>
-<div data-cloudflare-status class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
-
+<?php $cloudflareConnected = !empty($cloudflareStatus['connected']) && !empty($cloudflareConfig['worker_url']) && !empty($cloudflareConfig['telegram_gateway_key']); ?>
+<div class="connection-card-title"><h2>اتصال Cloudflare</h2><span class="connection-indicator <?= $cloudflareConnected ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= $cloudflareConnected ? 'متصل' : 'قطع' ?>"></span></div>
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="save_cloudflare">
+<input type="hidden" name="action" value="toggle_cloudflare_connection">
+<?php if (!$cloudflareConnected): ?>
 <div class="fields">
-<label>آدرس Cloudflare
-<input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500">
-</label>
-<label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)
-<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید ذخیره‌شده خالی بگذار' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span>
-<small><?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '✓ کلید Gateway روی سرور ذخیره است؛ مقدار محرمانه عمداً نمایش داده نمی‌شود.' : '⚠ کلید Gateway هنوز ذخیره نشده است.' ?></small></label>
-
+<label>آدرس Cloudflare<input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500" required></label>
+<label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید ذخیره‌شده خالی بگذار' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span></label>
 </div>
-<footer><span class="hint">پس از ذخیره، مقدار محرمانه دوباره از فضای خصوصی خوانده و صحت ذخیره‌سازی آن بررسی می‌شود؛ سپس اتصال خودکار آزمایش خواهد شد. اگر HTTP 401 دیدی، محیط فعال Worker و Secret متصل به همان Deployment را بررسی کن.</span><button type="submit" data-save-indicator>ذخیره و آزمایش اتصال</button></footer>
-</form>
-<form method="post" class="actions">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="test_cloudflare">
-<button type="submit" class="secondary-button" data-save-indicator>بررسی اتصال</button>
-</form>
-<form method="post" class="actions connection-disconnect-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="disconnect_cloudflare">
-<label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف آدرس و کلید Gateway ذخیره‌شده را تأیید می‌کنم.</label>
-<button type="submit" class="danger-button" <?= $cloudflareConfig['telegram_gateway_key'] === '' && $cloudflareConfig['worker_url'] === '' && $cloudflareConfig['telegram_bot_username'] === '' ? 'disabled' : '' ?>>قطع اتصال Cloudflare</button>
+<?php endif; ?>
+<button type="submit" class="<?= $cloudflareConnected ? 'danger-button' : '' ?>" data-save-indicator><?= $cloudflareConnected ? 'قطع اتصال' : 'ذخیره اتصال' ?></button>
 </form>
 </section>
 <?php
