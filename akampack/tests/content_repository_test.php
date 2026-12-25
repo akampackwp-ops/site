@@ -15,15 +15,6 @@ if (!function_exists('cms_multilingual_queue_source_change')) {
     }
 }
 
-$categoryRedirectCalls = [];
-if (!function_exists('cms_redirect_record_category_slug_change')) {
-    function cms_redirect_record_category_slug_change(PDO $pdo, int $categoryId, string $oldSlug, string $newSlug): void
-    {
-        global $categoryRedirectCalls;
-        $categoryRedirectCalls[] = [$categoryId, $oldSlug, $newSlug];
-    }
-}
-
 if (!function_exists('cms_multilingual_queue_archive_rebuilds')) {
     function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'category-structure-changed'): int
     {
@@ -174,6 +165,7 @@ if (!mkdir($root, 0700) || !mkdir($jsonRoot, 0700)) {
 }
 define('CMS_PRIVATE_PATH', $root);
 define('CMS_JSON_PATH', $jsonRoot);
+require_once dirname(__DIR__) . '/app/redirects.php';
 
 try {
     $pdo = new PDO('sqlite::memory:', options: [
@@ -207,8 +199,14 @@ try {
     $pdo->exec("INSERT INTO content_categories (name, slug) VALUES ('راهنمای خرید', 'buying-guide')");
     $categoryId = (int) $pdo->lastInsertId();
     cms_content_category_save($pdo, 7, $categoryId, 'راهنمای خرید', 'buying-guide-new', null);
-    if (($categoryRedirectCalls[0] ?? null) !== [$categoryId, 'buying-guide', 'buying-guide-new']) {
-        throw new RuntimeException('Editing a category slug must enqueue its old public archive URL for a permanent redirect.');
+    $categoryRedirectRules = cms_redirect_rules_read();
+    $categoryRedirect = array_values(array_filter(
+        $categoryRedirectRules,
+        static fn (array $rule): bool => $rule['source'] === '/blog/category/buying-guide'
+    ))[0] ?? null;
+    if (!is_array($categoryRedirect) || $categoryRedirect['target'] !== '/blog/category/buying-guide-new'
+        || $categoryRedirect['status'] !== 301 || $categoryRedirect['automatic'] !== true) {
+        throw new RuntimeException('Editing a category slug must preserve its old public archive URL with a permanent redirect.');
     }
     $tests++;
 
