@@ -37,6 +37,12 @@ try {
     $assert(google_reports_display_city_name('Babol')==='بابل','city dictionary translates a Persian city name received in Latin characters');
     $assert(google_reports_display_city_name('  Weihai ')==='ویهای','city dictionary tolerates whitespace around source values');
     $assert(google_reports_display_city_name('Unknown Place')==='Unknown Place','unknown city names remain unchanged rather than receiving guessed translations');
+    $assert(google_reports_display_search_query('stretch film supplier near me')==='تأمین‌کننده فیلم استرچ در نزدیکی من','known English search query is displayed in natural Persian');
+    $assert(google_reports_display_search_query('STRETCH FILM SUPPLIER NEAR ME')==='تأمین‌کننده فیلم استرچ در نزدیکی من','search query translation is case-insensitive');
+    $assert(google_reports_display_search_query('عبارت جست‌وجوی فارسی')==='عبارت جست‌وجوی فارسی','Persian search queries remain unchanged');
+    $assert(google_reports_display_search_query('LLDPE')==='LLDPE','technical polymer abbreviations remain Latin');
+    $assert(google_reports_display_search_query('unmapped search phrase')==='unmapped search phrase','unmapped search queries are not translated by guesswork');
+
     $assert(google_reports_display_source_label('e-estekhdam.com / referral')==='سایت ای‌استخدام','referral source label removes the technical medium and identifies e-estekhdam in Persian');
     $assert(google_reports_display_source_label('yandex.ru / referral')==='یاندکس','Yandex referral source is displayed with its Persian brand name');
     $assert(google_reports_display_source_label('l.wl.co / referral')==='لینک کوتاه خارجی','short external redirect source receives a concise Persian label');

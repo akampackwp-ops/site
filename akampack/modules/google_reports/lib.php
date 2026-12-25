@@ -745,6 +745,20 @@ function google_reports_city_name_map():array {
         'Beijing'=>'پکن','Weihai'=>'ویهای','Kashgar Prefecture'=>'ناحیه کاشغر','Harbin'=>'هاربین','Suzhou'=>'سوژو','Joutsa'=>'یوتسا','Samara'=>'سامارا','Tallahassee'=>'تالاهسی','Teresina'=>'ترزینا','Taganrog'=>'تاگانروگ','Santa Cruz De La Sierra'=>'سانتا کروس د لا سیرا','Formosa'=>'فورموسا','(not set)'=>'نامشخص'
     ];
 }
+function google_reports_search_query_map():array {
+    return [
+        'stretch film supplier near me'=>'تأمین‌کننده فیلم استرچ در نزدیکی من',
+        'stretch film'=>'فیلم استرچ','stretch film supplier'=>'تأمین‌کننده فیلم استرچ',
+        'stretch film manufacturer'=>'تولیدکننده فیلم استرچ','shrink film'=>'فیلم شرینک',
+        'shrink film manufacturer'=>'تولیدکننده فیلم شرینک','polyethylene film'=>'فیلم پلی‌اتیلن',
+        'silage stretch film'=>'فیلم استرچ سیلاژ','stretch wrap'=>'فیلم بسته‌بندی استرچ',
+        'plastic packaging'=>'بسته‌بندی پلاستیکی','packaging film'=>'فیلم بسته‌بندی',
+        'ldpe'=>'LDPE','lldpe'=>'LLDPE'
+    ];
+}
+function google_reports_display_search_query(mixed $value):string {
+    return google_reports_display_lookup($value,google_reports_search_query_map());
+}
 function google_reports_display_city_name(mixed $value):string {
     return google_reports_display_lookup($value,google_reports_city_name_map());
 }
