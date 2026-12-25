@@ -315,7 +315,7 @@ $redirectRules = cms_redirect_rules_read();
 .seo-order-button{flex:none;min-height:40px;padding:9px 18px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;font-size:12px;cursor:pointer}
 .seo-order-button:disabled{background:#aab8bf;border:1px solid #d5dde1;color:#e8edef;cursor:not-allowed;opacity:.65}
 .seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}.seo-proposal-list{padding-right:18px;margin:0}.seo-proposal-list li{margin:0 0 8px}.seo-proposal-value{max-width:360px;max-height:90px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#657780}
-.seo-google-keywords{margin-top:22px}.seo-google-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 14px;color:#687780;font-size:11px}.seo-google-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:12px 0}.seo-google-stats>div{padding:12px;border:1px solid #e4eaed;border-radius:8px;background:#f8fafb;display:grid;gap:5px}.seo-google-stats strong{font-size:20px;color:#24566d}.seo-google-stats span{font-size:11px;color:#71808a}.seo-google-table-wrap{max-height:560px;overflow:auto;border:1px solid #e5ecef;border-radius:8px}.seo-google-table{width:100%;border-collapse:collapse;font-size:11px}.seo-google-table th,.seo-google-table td{padding:10px 9px;border-bottom:1px solid #e8edef;text-align:right;vertical-align:top;white-space:nowrap}.seo-google-table th{position:sticky;top:0;background:#f5f8f9;color:#52636d;z-index:1}.seo-google-table td:first-child{white-space:normal;min-width:190px;max-width:380px;overflow-wrap:anywhere}.seo-google-pages-table td:first-child{min-width:260px;max-width:440px;white-space:normal;overflow-wrap:anywhere}.seo-google-priority{display:inline-block;padding:3px 7px;border-radius:20px;background:#edf3f5;color:#52636d;font-size:10px}.seo-google-priority.high{background:#fff1e8;color:#9a4c20}.seo-google-priority.medium{background:#f4f0ff;color:#6847a5}.seo-google-limitations{margin:12px 0;padding-right:18px;color:#77848b;font-size:11px;line-height:1.9}.seo-google-empty{padding:14px;border:1px solid #e5ecef;border-radius:8px;background:#f8fafb;color:#687780;font-size:12px}
+.seo-google-keywords{margin-top:22px}.seo-google-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 14px;color:#687780;font-size:11px}.seo-google-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:12px 0}.seo-google-stats>div{padding:12px;border:1px solid #e4eaed;border-radius:8px;background:#f8fafb;display:grid;gap:5px}.seo-google-stats strong{font-size:20px;color:#24566d}.seo-google-stats span{font-size:11px;color:#71808a}.seo-keyword-groups{display:grid;gap:15px;margin-top:16px}.seo-keyword-group{border:1px solid #e5ecef;border-radius:9px;padding:13px;background:#fff}.seo-keyword-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.seo-keyword-group-head h3{margin:0;font-size:13px;color:#34434c}.seo-keyword-group-head span{font-size:11px;color:#7a8790}.seo-keyword-list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.seo-keyword-list li{display:flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border:1px solid #e7ecef;border-radius:7px;background:#fafcfd;font-size:12px}.seo-keyword-list li>span:first-child{overflow-wrap:anywhere}.seo-keyword-status{flex:none;padding:2px 7px;border-radius:20px;font-size:10px;background:#edf1f3;color:#52636d}.seo-keyword-status.opportunity{background:#fff0e8;color:#9a4c20}.seo-keyword-status.improve{background:#fff7df;color:#80621b}.seo-keyword-status.good{background:#eaf5ee;color:#326847}.seo-keyword-status.monitor{background:#edf1f3;color:#65737c}.seo-google-limitations{margin:12px 0;padding-right:18px;color:#77848b;font-size:11px;line-height:1.9}.seo-google-empty{padding:14px;border:1px solid #e5ecef;border-radius:8px;background:#f8fafb;color:#687780;font-size:12px}
 @media(max-width:900px){.seo-score-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-score-cards{gap:8px}.seo-score-card{padding:11px}.seo-score-card strong{font-size:21px}.seo-order-action{align-items:stretch;flex-direction:column}.seo-order-button{width:100%}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}.seo-redirect-form{grid-template-columns:1fr}.seo-redirect-form button{grid-column:auto}}
 </style>
@@ -373,67 +373,57 @@ $redirectRules = cms_redirect_rules_read();
 </div>
 </section>
 <section class="seo-panel seo-google-keywords">
-<div class="seo-section-head"><h2>کلیدواژه‌ها و فرصت‌های استخراج‌شده از گزارش گوگل</h2></div>
+<div class="seo-section-head"><h2>وضعیت کلیدواژه‌های گزارش گوگل</h2></div>
 <?php if (!empty($googleSeoKeywordAnalysis['available'])): ?>
 <div class="seo-google-meta">
 <span>شناسه گزارش: <bdi dir="ltr"><?= cms_escape((string) ($googleSeoKeywordAnalysis['snapshot_id'] ?? '')) ?></bdi></span>
 <span>بازه آماری: <bdi dir="ltr"><?= cms_escape((string) (($googleSeoKeywordAnalysis['period']['start_date'] ?? 'نامشخص') . ' تا ' . ($googleSeoKeywordAnalysis['period']['end_date'] ?? 'نامشخص'))) ?></bdi></span>
-<span>تعداد عبارت‌های پردازش‌شده: <?= number_format((int) ($googleSeoKeywordAnalysis['keywords_analyzed'] ?? 0)) ?></span>
+<span>کل عبارت‌های پردازش‌شده: <?= number_format((int) ($googleSeoKeywordAnalysis['keywords_analyzed'] ?? 0)) ?></span>
 </div>
 <div class="seo-google-stats">
-<div><strong><?= number_format((int) ($googleSeoKeywordAnalysis['high_priority_count'] ?? 0)) ?></strong><span>فرصت با اولویت بالا</span></div>
-<div><strong><?= number_format((int) ($googleSeoKeywordAnalysis['medium_priority_count'] ?? 0)) ?></strong><span>فرصت با اولویت متوسط</span></div>
-<div><strong><?= number_format((int) ($googleSeoKeywordAnalysis['page_rows_available'] ?? 0)) ?></strong><span>صفحه در داده گزارش</span></div>
+<div><strong><?= number_format((int) ($googleSeoKeywordAnalysis['high_priority_count'] ?? 0)) ?></strong><span>فرصت مهم</span></div>
+<div><strong><?= number_format((int) ($googleSeoKeywordAnalysis['medium_priority_count'] ?? 0)) ?></strong><span>نیازمند بهبود</span></div>
+<div><strong><?= number_format((int) ($googleSeoKeywordAnalysis['good_performance_count'] ?? 0)) ?></strong><span>عملکرد خوب</span></div>
+<div><strong><?= number_format((int) ($googleSeoKeywordAnalysis['monitor_count'] ?? 0)) ?></strong><span>در حال پایش</span></div>
 </div>
-<div class="seo-google-table-wrap">
-<table class="seo-google-table">
-<thead><tr><th>عبارت جست‌وجو</th><th>کلیک</th><th>نمایش</th><th>نرخ کلیک</th><th>میانگین جایگاه</th><th>فرصت شناسایی‌شده</th><th>اولویت</th></tr></thead>
-<tbody>
-<?php foreach (($googleSeoKeywordAnalysis['keywords'] ?? []) as $keyword): if (!is_array($keyword)) continue; ?>
-<tr>
-<td><?= cms_escape((string) ($keyword['query'] ?? '')) ?></td>
-<td><?= number_format((int) ($keyword['clicks'] ?? 0)) ?></td>
-<td><?= number_format((int) ($keyword['impressions'] ?? 0)) ?></td>
-<td><?= number_format((float) ($keyword['ctr_percent'] ?? 0), 1) ?>٪</td>
-<td><?= number_format((float) ($keyword['average_position'] ?? 0), 1) ?></td>
-<td><?= cms_escape((string) ($keyword['opportunity'] ?? '')) ?></td>
-<td><span class="seo-google-priority <?= cms_escape((string) ($keyword['priority'] ?? 'low')) ?>"><?= ($keyword['priority'] ?? '') === 'high' ? 'بالا' : (($keyword['priority'] ?? '') === 'medium' ? 'متوسط' : 'پایش') ?></span></td>
-</tr>
+<?php
+$seoKeywordGroups = [
+    ['status' => 'opportunity', 'title' => 'فرصت‌های مهم', 'description' => 'عبارت‌هایی با نمایش قابل‌توجه و بدون کلیک'],
+    ['status' => 'improve', 'title' => 'نیازمند بهبود', 'description' => 'عبارت‌هایی که برای جذب کلیک یا بهبود جایگاه نیاز به بررسی دارند'],
+    ['status' => 'good', 'title' => 'عملکرد خوب', 'description' => 'عبارت‌هایی که کلیک گرفته‌اند و جایگاه گزارش‌شده مناسبی دارند'],
+    ['status' => 'monitor', 'title' => 'در حال پایش', 'description' => 'داده فعلی برای نتیجه‌گیری قطعی کافی نیست یا روند نیازمند پایش است'],
+];
+$seoKeywords = is_array($googleSeoKeywordAnalysis['keywords'] ?? null) ? $googleSeoKeywordAnalysis['keywords'] : [];
+$seoRenderedKeywordCount = 0;
+?>
+<div class="seo-keyword-groups">
+<?php foreach ($seoKeywordGroups as $group): ?>
+<?php $groupKeywords = array_values(array_filter($seoKeywords, static fn($keyword): bool => is_array($keyword) && ($keyword['status'] ?? 'monitor') === $group['status'])); ?>
+<?php if ($groupKeywords !== []): $seoRenderedKeywordCount += count($groupKeywords); ?>
+<section class="seo-keyword-group">
+<div class="seo-keyword-group-head"><div><h3><?= cms_escape($group['title']) ?></h3><span><?= cms_escape($group['description']) ?></span></div><span><?= number_format(count($groupKeywords)) ?> عبارت</span></div>
+<ul class="seo-keyword-list">
+<?php foreach ($groupKeywords as $keyword): ?>
+<li><span><?= cms_escape((string) ($keyword['query'] ?? '')) ?></span><span class="seo-keyword-status <?= cms_escape($group['status']) ?>"><?= cms_escape((string) ($keyword['status_label'] ?? 'پایش')) ?></span></li>
 <?php endforeach; ?>
-</tbody>
-</table>
-</div>
-<h3>صفحات و عبارت‌های مرتبط برای لینک‌سازی داخلی</h3>
-<p class="seo-hint">این داده‌ها ارتباط واقعی صفحه و عبارت را از گزارش گوگل نشان می‌دهند. هنگام ساخت سفارش مقاله، فقط URLهایی به‌عنوان مقصد پیشنهادی فرستاده می‌شوند که دقیقاً با محتوای منتشرشده همین سایت در CMS تطبیق داشته باشند.</p>
-<?php $seoPageQueryRows = is_array($googleSeoKeywordAnalysis['page_query_rows'] ?? null) ? $googleSeoKeywordAnalysis['page_query_rows'] : []; ?>
-<?php if ($seoPageQueryRows !== []): ?>
-<div class="seo-google-table-wrap">
-<table class="seo-google-table seo-google-pages-table">
-<thead><tr><th>صفحه گزارش‌شده</th><th>عبارت جست‌وجو</th><th>کلیک</th><th>نمایش</th><th>نرخ کلیک</th><th>میانگین جایگاه</th></tr></thead>
-<tbody>
-<?php foreach (array_slice($seoPageQueryRows, 0, 30) as $pageQuery): if (!is_array($pageQuery)) continue; ?>
-<tr>
-<td><bdi dir="ltr"><?= cms_escape((string) ($pageQuery['page_url'] ?? '')) ?></bdi></td>
-<td><?= cms_escape((string) ($pageQuery['query'] ?? '')) ?></td>
-<td><?= number_format((int) ($pageQuery['clicks'] ?? 0)) ?></td>
-<td><?= number_format((int) ($pageQuery['impressions'] ?? 0)) ?></td>
-<td><?= number_format((float) ($pageQuery['ctr_percent'] ?? 0), 1) ?>٪</td>
-<td><?= number_format((float) ($pageQuery['average_position'] ?? 0), 1) ?></td>
-</tr>
+</ul>
+</section>
+<?php endif; ?>
 <?php endforeach; ?>
-</tbody>
-</table>
 </div>
-<?php else: ?>
-<p class="seo-google-empty">داده ترکیبی صفحه و عبارت جست‌وجو در گزارش فعلی وجود ندارد؛ در این وضعیت لینک داخلی از روی حدس پیشنهاد نمی‌شود.</p>
+<?php if ($seoRenderedKeywordCount !== count($seoKeywords)): ?>
+<p class="seo-google-empty">برخی عبارت‌ها به دلیل وضعیت ناشناخته در گروه پایش قرار می‌گیرند؛ هیچ عبارت دریافت‌شده‌ای عمداً حذف نمی‌شود.</p>
 <?php endif; ?>
 <?php else: ?>
-<p class="seo-google-empty">در حال حاضر داده معتبر عبارت‌های جست‌وجو برای تحلیل سئو در دسترس نیست. پس از دریافت و ثبت گزارش جدید، این بخش به‌روزرسانی می‌شود.</p>
+<p class="seo-google-empty">در حال حاضر گزارش معتبر عبارت‌های جست‌وجو در دسترس نیست؛ تا دریافت گزارش معتبر، وضعیت کلیدواژه‌ای حدس زده نمی‌شود.</p>
+<?php endif; ?>
+<?php if (!empty($googleSeoKeywordAnalysis['query_rows_truncated'])): ?>
+<p class="seo-google-empty">فهرست به سقف دریافت گوگل رسیده است؛ همه <?= number_format((int) ($googleSeoKeywordAnalysis['keywords_analyzed'] ?? 0)) ?> عبارت دریافت‌شده نمایش داده شده‌اند، اما ممکن است گوگل عبارت‌های بیشتری را در اختیار نگذاشته باشد.</p>
 <?php endif; ?>
 <?php if (!empty($googleSeoKeywordAnalysis['limitations']) && is_array($googleSeoKeywordAnalysis['limitations'])): ?>
 <ul class="seo-google-limitations"><?php foreach ($googleSeoKeywordAnalysis['limitations'] as $limitation): ?><li><?= cms_escape((string) $limitation) ?></li><?php endforeach; ?></ul>
 <?php endif; ?>
-<p class="seo-hint">این تحلیل از تمام ردیف‌های عبارت‌های موجود در جدیدترین گزارش ذخیره‌شده ساخته می‌شود. گزارش جدیدتر جایگزین مبنای تحلیل قبلی خواهد شد؛ گزارش‌های قدیمی‌تر فقط برای مقایسه روند در سفارش مقاله استفاده می‌شوند.</p>
+<p class="seo-hint">تمام عبارت‌های موجود در جدیدترین گزارش ذخیره‌شده نمایش داده می‌شوند. اعداد تفصیلی در گزارش گوگل باقی می‌مانند؛ اینجا فقط وضعیت و فرصت هر کلیدواژه را می‌بینی. عبارت‌های دارای داده کم به‌جای برچسب بحرانی، در گروه پایش قرار می‌گیرند.</p>
 </section>
 </section>
 <section class="settings-tab-panel" <?= $activeSeoTab === 'redirects' ? '' : 'hidden' ?>>
