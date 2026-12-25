@@ -192,35 +192,31 @@ document.addEventListener('DOMContentLoaded',()=>{
         const hasHeader=header[0]==='source'&&header[1]==='target';
         const data=hasHeader?records.slice(1):records;
         if(!data.length)throw new Error('هیچ ردیف ترجمه‌ای در فایل وجود ندارد.');
-        const existing=new Map();
+        const normalizeSource=value=>value.replace(/\s+/g,' ').trim().toLocaleLowerCase();
+        const existing=new Set();
         translationRows.querySelectorAll('.gr-translation-row').forEach(row=>{
           const source=row.querySelector('[data-translation-side="source"]')?.textContent.trim()||'';
-          if(source)existing.set(source.toLocaleLowerCase(),row);
+          if(source)existing.add(normalizeSource(source));
         });
-        let imported=0;
+        let imported=0,skipped=0;
         data.forEach((columns,index)=>{
           const source=(columns[0]||'').trim();
           const target=(columns[1]||'').trim();
           if(!source&&!target)return;
           if(!source||!target)throw new Error('ستون اول یا دوم در ردیف '+(index+(hasHeader?2:1))+' خالی است.');
           if(columns.length>2&&columns.slice(2).some(value=>value.trim()!==''))throw new Error('فایل باید دقیقاً دو ستون داشته باشد؛ ردیف '+(index+(hasHeader?2:1))+' را بررسی کنید.');
-          const key=source.replace(/\s+/g,' ').toLocaleLowerCase();
-          const match=existing.get(key);
-          if(match){
-            match.querySelector('[data-translation-side="target"]').textContent=target;
-            match.querySelector('[data-translation-side="source"]').textContent=source;
-          }else{
-            const row=createTranslationRow(source,target);
-            const first=translationRows.querySelector('.gr-translation-row');
-            if(first&&first.querySelector('[data-translation-side="source"]')?.textContent.trim()===''&&first.querySelector('[data-translation-side="target"]')?.textContent.trim()===''){
-              first.replaceWith(row);
-            }else translationRows.append(row);
-            existing.set(key,row);
-          }
+          const key=normalizeSource(source);
+          if(existing.has(key)){skipped++;return;}
+          const row=createTranslationRow(source,target);
+          const first=translationRows.querySelector('.gr-translation-row');
+          if(first&&first.querySelector('[data-translation-side="source"]')?.textContent.trim()===''&&first.querySelector('[data-translation-side="target"]')?.textContent.trim()===''){
+            first.replaceWith(row);
+          }else translationRows.append(row);
+          existing.add(key);
           imported++;
         });
-        if(!imported)throw new Error('ردیف قابل‌درون‌ریزی پیدا نشد.');
-        if(translationStatus)translationStatus.textContent=imported+' ردیف از فایل وارد شد. برای ثبت دائمی، روی «ذخیره واژه‌نامه» بزنید.';
+        if(!imported&&skipped===0)throw new Error('ردیف قابل‌درون‌ریزی پیدا نشد.');
+        if(translationStatus)translationStatus.textContent=imported+' واژه جدید اضافه شد؛ '+skipped+' مورد تکراری نادیده گرفته شد. برای ثبت دائمی، روی «ذخیره واژه‌نامه» بزنید.';
       }catch(error){
         if(translationStatus)translationStatus.textContent=error instanceof Error?error.message:'خواندن فایل ناموفق بود.';
       }finally{translationImportFile.value='';}
