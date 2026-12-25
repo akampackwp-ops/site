@@ -1526,6 +1526,13 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 @media(max-width:640px){.gr-translation-import{align-items:stretch;flex-direction:column;gap:12px;padding:14px}.gr-translation-import-button{width:100%}}
 
 
+
+/* Google Reports: three distinct overview blocks, matching the visual reference. */
+.gr-analysis-content .seo-ai-result h3{display:block;margin:22px 0 12px;padding:0 0 12px;border-bottom:1px solid #eceef0;color:#6045a5;font-size:14px;font-weight:700;line-height:1.9;text-align:right}
+.gr-analysis-content .seo-ai-result h3:first-child{margin-top:0}
+.gr-analysis-content .seo-ai-result p{margin:0 0 16px;color:#66656d;font-size:13px;line-height:2.15;text-align:right}
+.gr-analysis-content .seo-ai-result p:last-child{margin-bottom:0}
+
 /* Google Reports analysis layout: overview and actionable recommendations. */
 .gr-analysis-content{display:grid;gap:18px}
 .gr-analysis-overview-card,.gr-analysis-content .gr-analysis-actions{margin:0;padding:24px 26px;border:1px solid #e7e8eb;border-radius:16px;background:#fff}
