@@ -602,6 +602,11 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
 
     $source = $package['source'];
     $target = $package['target'];
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $seoField) {
+        if (!is_string($source[$seoField] ?? null) || trim($source[$seoField]) === '') {
+            throw new InvalidArgumentException('بسته ترجمه باید هر سه فیلد SEO مبدأ را به‌صورت غیرخالی داشته باشد.');
+        }
+    }
     $id = $source['content_id'] ?? null;
     $type = $source['content_type'] ?? null;
     $locale = $target['locale'] ?? null;
