@@ -437,7 +437,9 @@ return [
             }
             // Re-evaluate every saved draft and published item once after the metadata-aware translation schema migration.
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
-            $upgradeRevision = 'multilingual-upgrade-' . gmdate('YmdHis');
+            $upgradeRevision = 'multilingual-upgrade-' . hash('sha256',
+                (string) ($context['from_version'] ?? 'unknown') . ':' . (string) ($context['manifest']['version'] ?? 'unknown')
+            );
             $lastId = 0;
             do {
                 $backfill = $pdo->prepare(
