@@ -910,6 +910,7 @@ try {
         $withdrawSourceFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $withdrawSourcePath);
         $withdrawRedirectPaths = [];
         foreach (array_keys($withdrawSlugs) as $locale) {
+            $temporaryArtifactDirectories[] = $publishedPath . DIRECTORY_SEPARATOR . $locale;
             $temporaryArtifactDirectories[] = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . 'article';
         }
         foreach ($withdrawSlugs as $locale => $slug) {
