@@ -361,17 +361,27 @@ function cms_seo_import_package(PDO $pdo, array $package, string $orderId = ''):
         }
         $lookup->execute(['id' => $id]);
         $current = $lookup->fetch(PDO::FETCH_ASSOC);
-        if (!is_array($current)
-            || $current['content_type'] !== $item['content_type']
-            || !is_string($item['slug'] ?? null) || $current['slug'] !== $item['slug']
-            || !is_string($item['title'] ?? null) || $current['title'] !== $item['title']
-            || !is_string($item['excerpt'] ?? null) || (string) ($current['excerpt'] ?? '') !== $item['excerpt']
-            || !in_array(($item['status'] ?? null), ['draft', 'published'], true)
-            || !in_array(($current['status'] ?? ''), ['draft', 'published'], true)
-            || !(($item['status'] === $current['status']) || ($item['status'] === 'draft' && $current['status'] === 'published'))
-            || !is_string($current['source_hash'])
-            || !hash_equals((string) $current['source_hash'], $item['source_sha256'])
-            || !hash_equals(cms_seo_source_metadata_hash($current), $item['source_metadata_sha256'])) {
+        $sourceIdentityMatches = is_array($current)
+            && $current['content_type'] === $item['content_type']
+            && is_string($item['slug'] ?? null) && $current['slug'] === $item['slug']
+            && is_string($item['title'] ?? null) && $current['title'] === $item['title']
+            && is_string($item['excerpt'] ?? null) && (string) ($current['excerpt'] ?? '') === $item['excerpt']
+            && in_array(($item['status'] ?? null), ['draft', 'published'], true)
+            && in_array(($current['status'] ?? ''), ['draft', 'published'], true)
+            && (($item['status'] === $current['status']) || ($item['status'] === 'draft' && $current['status'] === 'published'))
+            && is_string($current['source_hash'])
+            && hash_equals((string) $current['source_hash'], $item['source_sha256']);
+        $metadataHashMatches = $sourceIdentityMatches
+            && hash_equals(cms_seo_source_metadata_hash($current), $item['source_metadata_sha256']);
+        // If the database commit succeeded but queuing the follow-up translation
+        // event failed, a retry sees the delivered SEO values already persisted.
+        // Accept only that exact idempotent state; all other source metadata changes
+        // remain stale and must be revised.
+        $deliveryAlreadyApplied = $sourceIdentityMatches
+            && (string) ($current['seo_title'] ?? '') === trim($seo['title'])
+            && (string) ($current['seo_description'] ?? '') === trim($seo['description'])
+            && (string) ($current['seo_keyword'] ?? '') === trim($seo['keyword']);
+        if (!$sourceIdentityMatches || (!$metadataHashMatches && !$deliveryAlreadyApplied)) {
             throw new InvalidArgumentException('محتوا پس از دریافت بسته تغییر کرده است؛ بسته قدیمی است و قابل ورود نیست.');
         }
         $operations = $item['content_operations'] ?? [];
