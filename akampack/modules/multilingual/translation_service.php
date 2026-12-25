@@ -1117,7 +1117,7 @@ function cms_multilingual_save_source_robots(PDO $pdo, string $robots): void
 /** Save a page-specific robots override for one translated entry and refresh its public shell. */
 function cms_multilingual_save_entry_robots(PDO $pdo, string $sourceId, string $locale, ?string $robots): array
 {
-    if (!cms_content_json_id_is_valid($sourceId)
+    if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $sourceId) !== 1
         || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
         || ($robots !== null && !in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true))) {
         throw new InvalidArgumentException('تنظیم robots ترجمه معتبر نیست.');
