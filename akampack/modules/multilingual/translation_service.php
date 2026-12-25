@@ -3630,12 +3630,18 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     foreach ($languages as $language) {
         $locale = (string) $language['locale'];
         $url = $origin . $basePath . '/' . $language['url_prefix'] . '/';
-        $homeRootUrls[$locale] = $url;
+        // A selected homepage is a locale-root route only when that locale has
+        // a published, equivalence-verified translation of the selected page.
+        // Never publish a locale root that static routing will correctly return as 404.
         if ($homepagePublicId === null) {
+            $homeRootUrls[$locale] = $url;
             $homeAlternateUrls[$locale] = $url;
         } else {
             $homepageTranslation->execute(['source_id' => $homepagePublicId, 'locale' => $locale]);
-            if ($homepageTranslation->fetchColumn() !== false) $homeAlternateUrls[$locale] = $url;
+            if ($homepageTranslation->fetchColumn() !== false) {
+                $homeRootUrls[$locale] = $url;
+                $homeAlternateUrls[$locale] = $url;
+            }
         }
     }
     $homeDefault = $homeAlternateUrls['fa-IR'] ?? (reset($homeAlternateUrls) ?: '');
