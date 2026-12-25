@@ -5116,6 +5116,9 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         || count($bundle['shared_packages']) > 100) {
         throw new InvalidArgumentException('ساختار بسته یکپارچه ترجمه معتبر نیست.');
     }
+    if (($bundle['shared_packages'] ?? []) !== [] && !cms_multilingual_site_seo_ready($pdo)) {
+        throw new RuntimeException('ورود ترجمه اجزای مشترک سایت تا تکمیل سئوی همه برگه‌ها و مقاله‌های منتشرشده مجاز نیست.');
+    }
 
     // Validate the entire bundle before writing any translated body or shared data.
     $seenContent = [];
