@@ -909,6 +909,9 @@ try {
         $withdrawSourcePath = 'published/fa-IR/article/' . $withdrawSlugs['fa-IR'] . '/index.html';
         $withdrawSourceFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $withdrawSourcePath);
         $withdrawRedirectPaths = [];
+        foreach (array_keys($withdrawSlugs) as $locale) {
+            $temporaryArtifactDirectories[] = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . 'article';
+        }
         foreach ($withdrawSlugs as $locale => $slug) {
             $redirectPath = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
             if (is_link($redirectPath)) throw new RuntimeException('Refusing to overwrite a symlinked locale redirect artifact.');
@@ -922,7 +925,6 @@ try {
             }
             $artifactSnapshots[$outputFile] = null;
             $temporaryArtifactDirectories[] = dirname($outputFile);
-            $temporaryArtifactDirectories[] = dirname(dirname($outputFile));
             $outputDirectory = dirname($outputFile);
             if (!is_dir($outputDirectory) && !mkdir($outputDirectory, 0755, true) && !is_dir($outputDirectory)) {
                 throw new RuntimeException('Could not create withdrawal fixture output directory.');
@@ -975,6 +977,8 @@ try {
         $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = " . $pdo->quote($withdrawPublicId));
         $assert(cms_multilingual_build_source_entry($pdo, $withdrawPublicId),
             'unpublishing a source rebuilds its Persian output into a withdrawn state');
+        $assert((int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_source_outputs WHERE output_key = " . $pdo->quote('entry:' . $withdrawPublicId))->fetchColumn() === 0,
+            'unpublishing removes the source-output registry entry after deleting the Persian HTML file');
         foreach (['en', 'ar'] as $locale) {
             $translationQuery = $pdo->prepare(
                 'SELECT * FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
@@ -1019,13 +1023,6 @@ try {
             ->execute(['output_key' => 'entry:' . $withdrawPublicId]);
         $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
             ->execute(['source_id' => $withdrawPublicId]);
-        $withdrawArticleDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR;
-        foreach ($withdrawSlugs as $locale => $slug) {
-            $withdrawArticleDirectory .= '';
-            $slugDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
-                . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . $slug;
-            if (is_dir($slugDirectory) && !is_link($slugDirectory)) @rmdir($slugDirectory);
-        }
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
         cms_multilingual_build_sitemap($pdo);
         $missingHomepageTranslationSitemap = (string) file_get_contents($sitemapFile);
