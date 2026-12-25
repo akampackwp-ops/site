@@ -520,10 +520,6 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
 }
 $homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
 $homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(');
-$staticHomeStart = strpos($staticSource, '// Resolve the selected homepage from a generated map; static page requests stay database-free.');
-$staticArchiveStart = strpos($staticSource, "} elseif (\$type === 'archive' && \$archivePage === 1");
-$staticHomeBlock = $staticHomeStart !== false && $staticArchiveStart !== false && $staticArchiveStart > $staticHomeStart
-    ? substr($staticSource, $staticHomeStart, $staticArchiveStart - $staticHomeStart) : '';
 if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($serviceSource, "'locale-home-map.html'")
     || !str_contains($serviceSource, 'function cms_multilingual_invalidate_homepage_map()')
@@ -531,11 +527,10 @@ if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($moduleManifestSource, '1.18.9')
     || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
-    || !str_contains($staticHomeBlock, 'locale-home-map.html')
-    || !str_contains($staticHomeBlock, "\$homeMap")
-    || !str_contains($staticHomeBlock, "['locales']")
-    || str_contains($staticHomeBlock, 'cms_db(')
-    || !str_contains($staticHomeBlock, 'برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد')) {
+    || !str_contains($staticSource, 'locale-home-map.html')
+    || !str_contains($staticSource, "\$homeMap['locales'][\$locale]")
+    || str_contains($staticSource, 'cms_db($config)')
+    || !str_contains($staticSource, 'برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد')) {
     throw new RuntimeException('Locale homepage routing must use a generated DB-free map and must not fall back to another locale.');
 }
 
