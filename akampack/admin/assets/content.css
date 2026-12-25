@@ -509,3 +509,47 @@ body:is(.page-editor,.article-editor){background:#fff}
   .pages-list .content-bulk-toolbar>.pages-filter-controls>label{flex:1 1 auto;width:100%;min-width:0;max-width:none}
   .pages-list .content-bulk-toolbar>.pages-filter-controls>button{align-self:flex-start}
 }
+
+
+/* Page-list control alignment: preserve the original button treatment and pair each action with its field. */
+.pages-list .content-bulk-toolbar{
+  direction:ltr;
+  justify-content:flex-start;
+  gap:8px;
+}
+.pages-list .content-bulk-toolbar>.pages-filter-controls{
+  direction:rtl;
+  order:0;
+  gap:8px;
+}
+.pages-list .content-bulk-toolbar>.pages-filter-controls>button,
+.pages-list .content-bulk-toolbar>.content-bulk-submit{
+  border:1px solid #d8e0e6!important;
+  border-radius:7px!important;
+  background:#f7f9fa!important;
+  color:#344553!important;
+  box-shadow:none!important;
+  font:inherit;
+  font-size:12px;
+  font-weight:500;
+}
+.pages-list .content-bulk-toolbar>.pages-filter-controls>button:hover,
+.pages-list .content-bulk-toolbar>.content-bulk-submit:hover{
+  border-color:#c5cfd7!important;
+  background:#eef2f5!important;
+  color:#24313c!important;
+}
+.pages-list .content-bulk-toolbar>.content-bulk-submit{
+  order:1;
+  margin-left:auto;
+  flex:0 0 auto;
+}
+.pages-list .content-bulk-toolbar>.content-bulk-select{
+  order:2;
+  direction:rtl;
+  margin:0;
+}
+@media(max-width:900px){
+  .pages-list .content-bulk-toolbar{flex-wrap:wrap}
+  .pages-list .content-bulk-toolbar>.content-bulk-submit{margin-left:0}
+}
