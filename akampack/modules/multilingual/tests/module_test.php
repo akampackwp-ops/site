@@ -110,6 +110,21 @@ foreach (['seo_title', 'seo_description', 'seo_keyword'] as $missingSeoField) {
     $assert(!cms_multilingual_content_seo_ready($incompleteSeo), 'translation SEO gate blocks when ' . $missingSeoField . ' is empty or whitespace');
 }
 $assert(!cms_multilingual_content_seo_ready([]), 'translation SEO gate blocks when all required SEO fields are absent');
+$seoFieldStates = ['', ' ', "\\t\\n", 'completed'];
+for ($case = 0; $case < 64; $case++) {
+    $candidate = [];
+    $expectedReady = true;
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $fieldIndex => $fieldName) {
+        $stateIndex = intdiv($case, 4 ** $fieldIndex) % 4;
+        $candidate[$fieldName] = $seoFieldStates[$stateIndex];
+        if (trim($candidate[$fieldName]) === '') $expectedReady = false;
+    }
+    $assert(cms_multilingual_content_seo_ready($candidate) === $expectedReady, 'SEO readiness matrix case ' . $case . ' matches the all-fields-required policy');
+}
+foreach (['page', 'article'] as $seoContentType) {
+    $typedSeo = $completeSeo + ['content_type' => $seoContentType];
+    $assert(cms_multilingual_content_seo_ready($typedSeo), 'SEO readiness policy applies equally to ' . $seoContentType . ' content');
+}
 if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $readinessPdo = new PDO('sqlite::memory:');
     $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
