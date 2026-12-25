@@ -379,7 +379,7 @@ $channelNames=['Organic Search'=>'جستجوی طبیعی','Direct'=>'ورود �
 $sourceNames=['google / organic'=>'گوگل','(direct) / (none)'=>'ورود مستقیم','bing / organic'=>'بینگ','(not set)'=>'منبع نامشخص','ig / social'=>'اینستاگرام','alikave.ir / referral'=>'سایت alikave.ir','chatgpt.com / ai-assistant'=>'چت‌جی‌پی‌تی','t.co / referral'=>'ایکس','twitter / social'=>'ایکس','twitter.com / referral'=>'ایکس','x / social'=>'ایکس','x.com / referral'=>'ایکس'];
 $localizeGa4Value=static function(string $key,mixed $value)use($cityNames,$osNames,$browserNames,$channelNames,$sourceNames):string{
     $text=(string)$value;
-    if($key==='city')return $cityNames[$text]??$text;
+    if($key==='city')return google_reports_display_city_name($text);
     if($key==='operatingSystem')return $osNames[$text]??$text;
     if($key==='browser')return $browserNames[$text]??$text;
     if($key==='sessionDefaultChannelGroup')return $channelNames[$text]??$text;
