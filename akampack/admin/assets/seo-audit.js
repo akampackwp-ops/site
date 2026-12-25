@@ -96,8 +96,20 @@ const evaluate=()=>{
  add(metaTitle.length>=30&&metaTitle.length<=60,'medium','seo_title_length','طول عنوان سئو خارج از محدوده پیشنهادی است.','طول مناسب معمولاً حدود ۳۰ تا ۶۰ نویسه است.');
  add(!!metaDesc,'high','meta_description_missing','توضیح متا نوشته نشده است.','توضیحی روشن و ترغیب‌کننده درباره محتوای همین صفحه بنویسید.');
  add(metaDesc.length>=120&&metaDesc.length<=160,'medium','meta_description_length','طول توضیح متا مناسب نیست.','توضیح متا را معمولاً در محدوده ۱۲۰ تا ۱۶۰ نویسه نگه دارید.');
- add(!!title&&!!metaTitle&&normalize(metaTitle).includes(normalize(title).slice(0,Math.min(18,normalize(title).length))),'low','title_alignment','عنوان سئو با عنوان محتوا هم‌راستا نیست.','موضوع و عبارت اصلی عنوان محتوا را در عنوان سئو حفظ کنید.');
+ const topicWords=value=>words(normalize(value).replace(/[-_]+/g,' ')).filter(word=>word.length>1&&!['برای','های','از','در','با','به','و','the','and','for','with'].includes(word));
+ const titleTokens=topicWords(title),seoTitleTokens=topicWords(metaTitle);
+ const comparableTitle=titleTokens.some(word=>/[\\u0600-\\u06ff]/.test(word))===seoTitleTokens.some(word=>/[\\u0600-\\u06ff]/.test(word));
+ const titleAligned=pageMode?(titleTokens.length>0&&seoTitleTokens.length>0&&(!comparableTitle||titleTokens.some(word=>seoTitleTokens.includes(word)))):(!!title&&!!metaTitle&&normalize(metaTitle).includes(normalize(title).slice(0,Math.min(18,normalize(title).length))));
+ add(titleAligned,'low','title_alignment','عنوان سئو با نام محتوا هم‌راستا نیست.','لازم نیست دو عنوان یکسان باشند؛ دست‌کم موضوع یا یکی از عبارت‌های اصلی نام برگه را در عنوان سئو حفظ کنید.');
  if(pageMode){
+  const slugInput=form.querySelector('[name="slug"]');
+  const slug=slugInput?.value.trim()||'';
+  const slugTokens=topicWords(slug);
+  const keywordTokens=topicWords(kw);
+  const slugPersian=slugTokens.some(word=>/[\\u0600-\\u06ff]/.test(word));
+  const compareSlug=slugTokens.length>0&&((slugPersian&&keywordTokens.some(word=>/[\\u0600-\\u06ff]/.test(word)))||(!slugPersian&&keywordTokens.some(word=>!/[\\u0600-\\u06ff]/.test(word))));
+  const slugAligned=!slug||!compareSlug||keywordTokens.some(word=>slugTokens.includes(word));
+  add(slugAligned,'low','slug_alignment','آدرس برگه با کلمه کلیدی اصلی هماهنگ نیست.','آدرس را کوتاه و خوانا انتخاب کنید و در صورت امکان، عبارت اصلی موضوع را در آن بیاورید. اگر آدرس لاتین و کلمه کلیدی فارسی است، تطبیق واژه‌ای انجام نمی‌شود.');
   const featuredImage=bag.images.some(img=>img.featured);
   add(featuredImage,'medium','featured_image_missing','تصویر شاخص برای برگه انتخاب نشده است.','در صورت نیاز، یک تصویر شاخص مناسب برای معرفی برگه انتخاب کنید.');
   const missingAlt=bag.images.filter(img=>!img.alt.trim()&&!img.decorative).length;
