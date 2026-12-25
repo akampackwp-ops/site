@@ -1,4 +1,4 @@
-name: Remove matching CSS when HTML is deleted
+name: Report matching CSS when HTML is deleted
 
 on:
   push:
@@ -10,136 +10,61 @@ on:
       - ".github/workflows/remove-matching-css.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: remove-matching-css-${{ github.ref }}
+  group: report-matching-css-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  remove-css:
+  report-css:
     if: github.event.deleted == false
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the exact pushed revision
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.after }}
-          fetch-depth: 0
-
-      - name: Delete only unreferenced paired stylesheets
+      - name: Report paired stylesheets for deleted HTML files
         uses: actions/github-script@v7
         with:
           script: |
-            const { execFileSync } = require('node:child_process');
-            const fs = require('node:fs');
-            const path = require('node:path');
-
             const before = context.payload.before;
             const after = context.payload.after;
-            const branch = context.ref.replace('refs/heads/', '');
-            const workspace = process.env.GITHUB_WORKSPACE;
 
             if (!before || /^0+$/.test(before) || !after || /^0+$/.test(after)) {
-              core.info('No valid before/after commit pair; skipping CSS cleanup.');
+              core.info('No valid before/after commit pair; no CSS candidates can be assessed.');
               return;
             }
 
-            const diff = execFileSync(
-              'git',
-              ['diff', '--diff-filter=D', '--name-only', '-z', before, after],
-              { cwd: workspace }
-            ).toString('utf8');
+            const comparison = await github.request(
+              'GET /repos/{owner}/{repo}/compare/{basehead}',
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                basehead: `${before}...${after}`
+              }
+            );
 
-            const removedHtml = [...new Set(diff.split('\0').filter(Boolean))]
-              .filter(file => file.toLowerCase().endsWith('.html'))
-              .filter(file => path.posix.basename(file).toLowerCase() !== 'end.html');
+            const removedHtml = [...new Set(
+              (comparison.data.files || [])
+                .filter(file => file.status === 'removed')
+                .map(file => file.filename)
+                .filter(file => file.toLowerCase().endsWith('.html'))
+                .filter(file => file.split('/').pop().toLowerCase() !== 'end.html')
+            )];
 
             if (removedHtml.length === 0) {
-              core.info('No deleted HTML files found in the pushed revision.');
+              core.info('No deleted HTML files found in this push.');
               return;
             }
 
-            for (const htmlPath of removedHtml) {
-              const cssPath = htmlPath.slice(0, -5) + '.css';
-              const absoluteCssPath = path.resolve(workspace, cssPath);
+            const candidates = removedHtml.map(htmlPath => ({
+              html: htmlPath,
+              css: htmlPath.slice(0, -5) + '.css'
+            }));
 
-              if (!absoluteCssPath.startsWith(workspace + path.sep)) {
-                core.warning(`Unsafe stylesheet path; skipping: ${cssPath}`);
-                continue;
-              }
+            core.notice(
+              'Potential paired CSS files (report only; no files are deleted):\n' +
+              candidates.map(item => `${item.css} (paired with deleted ${item.html})`).join('\n')
+            );
 
-              if (!fs.existsSync(absoluteCssPath)) {
-                core.info(`No paired stylesheet exists for ${htmlPath}; skipping.`);
-                continue;
-              }
-
-              let references;
-              try {
-                execFileSync(
-                  'git',
-                  [
-                    'grep', '-n', '-I', '-F',
-                    '-e', cssPath,
-                    '-e', path.posix.basename(cssPath),
-                    after, '--', '.', `:(exclude)${cssPath}`
-                  ],
-                  { cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'] }
-                );
-                references = true;
-              } catch (error) {
-                if (error.status === 1) {
-                  references = false;
-                } else {
-                  throw error;
-                }
-              }
-
-              if (references) {
-                core.info(`Stylesheet is still referenced; keeping: ${cssPath}`);
-                continue;
-              }
-
-              const latestRef = await github.rest.git.getRef({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                ref: `heads/${branch}`
-              });
-
-              if (latestRef.data.object.sha !== after) {
-                core.warning('The branch advanced during this run; aborting cleanup to avoid a stale deletion.');
-                return;
-              }
-
-              let current;
-              try {
-                current = await github.rest.repos.getContent({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  path: cssPath,
-                  ref: branch
-                });
-              } catch (error) {
-                if (error.status === 404) {
-                  core.info(`Stylesheet already absent: ${cssPath}`);
-                  continue;
-                }
-                throw error;
-              }
-
-              if (Array.isArray(current.data) || !current.data.sha) {
-                core.info(`No single CSS file found for ${htmlPath}; skipping.`);
-                continue;
-              }
-
-              await github.rest.repos.deleteFile({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                path: cssPath,
-                message: `Remove unreferenced ${cssPath} after deleting ${htmlPath}`,
-                sha: current.data.sha,
-                branch
-              });
-
-              core.info(`Deleted unreferenced paired stylesheet: ${cssPath}`);
-            }
+            core.info(
+              'This workflow is intentionally non-destructive. Each candidate requires a separate dependency review before any deletion.'
+            );
