@@ -19,7 +19,14 @@
     gap: 8px;
     min-height: 46px;
     cursor: pointer;
-    list-style: none
+    list-style: none;
+    user-select: none;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease
+}
+
+.hem2-language>summary:focus-visible {
+    outline: 2px solid rgba(255,255,255,.9);
+    outline-offset: 3px
 }
 
 .hem2-language>summary::-webkit-details-marker {
@@ -40,8 +47,8 @@
 }
 
 @keyframes hem2-language-in {
-    from { opacity: 0; transform: translateY(-4px) }
-    to { opacity: 1; transform: translateY(0) }
+    from { opacity: 0; transform: translateY(-6px) scale(.985) }
+    to { opacity: 1; transform: translateY(0) scale(1) }
 }
 
 .hem2-language-menu {
@@ -54,6 +61,8 @@
     width: 100%;
     box-sizing: border-box;
     padding: 5px;
+    overflow: hidden;
+    transform-origin: top right;
     background: #fff;
     border: 1px solid rgba(23,54,79,.14);
     border-radius: 0;
@@ -74,6 +83,7 @@
     padding: 10px 11px;
     border: 0;
     border-bottom: 1px solid #eef1f4;
+    border-inline-start: 2px solid transparent;
     border-radius: 0;
     background: #fff;
     color: #233f59;
@@ -82,7 +92,7 @@
     font-weight: 600;
     text-align: right;
     cursor: pointer;
-    transition: background-color .18s ease, color .18s ease
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease, padding .18s ease
 }
 
 .hem2-language-option:last-child {
@@ -112,6 +122,7 @@
 .hem2-language-option:focus-visible {
     background: #f3f7fc;
     color: #2459a8;
+    border-inline-start-color: #4779c7;
     outline: none
 }
 
@@ -191,5 +202,15 @@
         padding-inline:7px;
         font-size: 10px
     }
+}
 
+@media (prefers-reduced-motion: reduce) {
+    .hem2-language-menu,
+    .hem2-language>summary,
+    .hem2-language>summary b,
+    .hem2-language-option,
+    .hem2-language-option::after {
+        animation: none;
+        transition: none
+    }
 }
