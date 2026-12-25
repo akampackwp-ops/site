@@ -787,7 +787,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit" data-save-indicator>ذخیره زبان‌ها</button></footer>
 </form>
 <section class="panel language-robots-panel">
-<header><h3>تنظیم Robots ترجمه‌های هر محتوا</h3><p class="hint">این مقدار مستقل از پیش‌فرض زبان است؛ گزینه پیش‌فرض، سیاست عمومی همان زبان را به ارث می‌برد.</p></header>
+<header><h3>تنظیم Robots ترجمه‌های هر محتوا (۱۰۰ مورد اخیر)</h3><p class="hint">این مقدار مستقل از پیش‌فرض زبان است؛ گزینه پیش‌فرض، سیاست عمومی همان زبان را به ارث می‌برد.</p></header>
 <?php if ($translationRobotsRows === []): ?>
 <p class="hint">هنوز ترجمه منتشرشده یا آماده بازبینی برای تنظیم مستقل وجود ندارد.</p>
 <?php else: ?>
