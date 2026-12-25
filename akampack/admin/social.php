@@ -16,6 +16,19 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('content.manage');
+$allowedQueryKeys = ['page', 'q', 'status', 'channel'];
+foreach (array_keys($_GET) as $queryKey) {
+    if (!is_string($queryKey) || !in_array($queryKey, $allowedQueryKeys, true)) {
+        http_response_code(400);
+        exit('پارامتر درخواست معتبر نیست.');
+    }
+}
+foreach ($_GET as $queryValue) {
+    if (!is_string($queryValue)) {
+        http_response_code(400);
+        exit('مقدار پارامتر درخواست معتبر نیست.');
+    }
+}
 $error = '';
 $notice = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -106,7 +119,7 @@ $csrf = cms_csrf_token();
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/social.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/social.css?v=social-list-1-20261226')) ?>">
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'social'; $adminTitle = 'سوشال'; require __DIR__ . '/layout-start.php'; ?>
