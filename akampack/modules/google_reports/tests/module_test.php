@@ -95,6 +95,7 @@ try {
     $blobStart=strpos($githubSource,'function cms_github_git_blob_read(');
     $blobSource=is_int($blobStart)?substr($githubSource,$blobStart,strpos($githubSource,'function cms_github_workspace_request', $blobStart)-$blobStart):'';
     $assert(str_contains($blobSource,'string $sourcePath')&&str_contains($blobSource,'CMS_SITE_ID')&&str_contains($blobSource,'خواندن blob فقط برای فایل متعلق به سایت جاری مجاز است.'),'GitHub blob access requires a path owned by the current site');
+    $assert(str_contains($githubSource,'seo/reports/current\\.json') && str_contains($githubSource,"$ownedRemoteRoot = 'sites/' . CMS_SITE_ID . '/';"),'GitHub accepts only the current site core SEO report path in addition to module order paths');
     $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/order-chatgpt/google_reports/orders/example.json'),'central GitHub transport rejects a valid UUID belonging to another site before network access');
     $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','.kaveh/orders/google_reports/example.json'),'central GitHub transport rejects repository-global legacy order paths');
     $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','.kaveh/deliveries/google_reports/example.json'),'central GitHub transport rejects repository-global legacy delivery paths');
@@ -1024,15 +1025,20 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
 
 $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)')&&str_contains($orderSource,'cms_order_chatgpt_remote_record_belongs_to_site($archivedOrder)'),'Google Reports remote completion and archive paths require exact site ownership');
     $seoAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/seo.php');
-    $assert(str_contains($seoAdminSource,'google_reports_recent_context(5)')
+    $coreSeoSource=(string)file_get_contents(dirname(__DIR__,3).'/app/seo.php');
+    $assert(str_contains($seoAdminSource,'cms_seo_report_get()')
         &&str_contains($seoAdminSource,'seo_keyword_analysis')
         &&str_contains($seoAdminSource,'seo-keyword-groups')
         &&str_contains($seoAdminSource,'عملکرد خوب')
         &&str_contains($seoAdminSource,'فرصت‌های مهم')
         &&!str_contains($seoAdminSource,'seo-google-table')
         &&str_contains($seoAdminSource,'query_rows_truncated')
-        &&str_contains($seoAdminSource,'googleReportsLibrary'),
-        'SEO dashboard renders the latest Google report keyword analysis and refreshes it from the newest retained report');
+        &&!str_contains($seoAdminSource,'googleReportsLibrary')
+        &&str_contains($coreSeoSource,'function cms_seo_report_store(array $report): array')
+        &&str_contains($coreSeoSource,'function cms_seo_report_get(): array')
+        &&str_contains($coreSeoSource,'function cms_seo_report_publish_to_github(): array')
+        &&str_contains($coreSeoSource,'function cms_seo_report_pull_from_github(): array'),
+        'SEO dashboard reads the persistent core-owned report and no longer depends on Google Reports module');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
 } finally {
     $remove($root);
