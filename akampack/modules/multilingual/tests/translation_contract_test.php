@@ -110,9 +110,9 @@ $cleanupCode = $cleanupStart !== false && $cleanupEnd !== false
     : '';
 $assert(str_contains($cleanupCode, 'cms_multilingual_slug_is_valid($slug)'), 'deleting translated content accepts validated Persian and Arabic slugs');
 $homeMapFixture = cms_multilingual_homepage_map_payload(
-    ['public_id' => 'home-source', 'slug' => 'home'],
+    ['public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'slug' => 'home'],
     [['locale' => 'en-US', 'slug' => 'home-en']],
-    ['public_id' => 'blog-source', 'slug' => 'blog'],
+    ['public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAW', 'slug' => 'blog'],
     [['locale' => 'en-US', 'slug' => 'blog-en'], ['locale' => 'ar', 'slug' => 'مدونة']],
     false
 );
@@ -124,9 +124,9 @@ $assert($homeMapFixture['blog_selected'] && $homeMapFixture['blog_locales']['fa-
     'blog map includes the source and verified translated landing slugs');
 $assert(!$homeMapFixture['blog_is_homepage'], 'independent blog landing pages do not redirect to locale roots');
 $sharedLandingMap = cms_multilingual_homepage_map_payload(
-    ['public_id' => 'same-source', 'slug' => 'home'],
+    ['public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAX', 'slug' => 'home'],
     [],
-    ['public_id' => 'same-source', 'slug' => 'home'],
+    ['public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAX', 'slug' => 'home'],
     [],
     true
 );
