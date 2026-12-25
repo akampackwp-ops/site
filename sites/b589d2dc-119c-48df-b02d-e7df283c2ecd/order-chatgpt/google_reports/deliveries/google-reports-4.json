@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "module": "google_reports",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "package_type": "analysis_delivery",
+  "request_id": "google-reports-4",
+  "created_at": "2026-12-25T10:07:39.040Z",
+  "site": {
+    "url": "akampack.com",
+    "ga4_property": "563317521",
+    "gsc_property": "sc-domain:akampack.com"
+  },
+  "period": {
+    "start_date": "2026-09-26",
+    "end_date": "2026-12-24",
+    "days": 90,
+    "timezone": "Asia/Tehran"
+  },
+  "analysis": {
+    "style": "مشاور استراتژیک",
+    "overview": "سبک آزمایشی: مشاور استراتژیک.\n\nدر بازه ۹۰روزه، گوگل کنسول ۲۸۴ کلیک از ۱٬۲۷۳ نمایش ثبت کرده است. مقایسه خلاصه ۹۰روزه با خلاصه ۶۰روزه هم‌پایان نشان می‌دهد ۳۰ روز نخست ۹۰ کلیک و ۵۹۵ نمایش داشته و ۶۰ روز بعد ۱۹۴ کلیک و ۶۷۸ نمایش؛ نرخ کلیک محاسبه‌شده از حدود ۱۵٪ به ۲۹٪ رسیده است. این تغییر امیدوارکننده است، اما علت آن از داده‌ها مشخص نمی‌شود.\n\nراهبرد مناسب، حرکت مرحله‌ای است: نخست رفع ابهام در اندازه‌گیری و ایندکس، سپس بهبود صفحات محصولی که تقاضا دارند، و در نهایت سنجش اینکه این رشد به تماس و درخواست قیمت تبدیل شده یا نه. خلاصه گوگل آنالیتیکس در سفارش ۶۰ و ۹۰روزه یکسان است؛ بنابراین برای قضاوت درباره روند بازدید باید داده کامل‌تری دریافت شود.",
+    "findings": [
+      {
+        "title": "تصویر کلان ۹۰روزه جست‌وجو",
+        "source": "gsc",
+        "metric": "کلیک، نمایش، نرخ کلیک و میانگین جایگاه",
+        "value": "۲۸۴ کلیک؛ ۱٬۲۷۳ نمایش؛ نرخ کلیک ۲۲٪؛ میانگین جایگاه ۲۷",
+        "interpretation": "حجم دیده‌شدن در کل دوره قابل توجه است اما میانگین جایگاه پایین‌تر از محدوده مطلوب قرار دارد؛ رشد پایدار باید از تبدیل تقاضای غیر‌برندی به کلیک آغاز شود."
+      },
+      {
+        "title": "تغییر ترکیب عملکرد در ۳۰ روز نخست و ۶۰ روز بعد",
+        "source": "gsc",
+        "metric": "مقایسه دو خلاصه هم‌پایان",
+        "value": "۳۰ روز نخستِ بازه: ۹۰ کلیک از ۵۹۵ نمایش و نرخ کلیک ۱۵٪؛ ۶۰ روز بعد: ۱۹۴ کلیک از ۶۷۸ نمایش و نرخ کلیک ۲۹٪",
+        "interpretation": "بر اساس تفاضل خلاصه ۹۰روزه و ۶۰روزه، دو ماه پایانی تقریباً دو برابر ماه نخست کلیک داشته‌اند و نرخ کلیک نیز بهتر شده است؛ این نشانه مثبت است، هرچند به‌تنهایی علت بهبود را مشخص نمی‌کند."
+      },
+      {
+        "title": "وابستگی همچنان زیاد به نام برند",
+        "source": "gsc",
+        "metric": "کلیک عبارت‌های برند",
+        "value": "«آکام پک» ۹۰ کلیک؛ «شرکت آکام پک» ۵۴؛ «اکام پک» ۱۸؛ مجموع ۱۶۲ کلیک از ۲۸۴",
+        "interpretation": "حدود ۵۷٪ کلیک‌ها از سه شکل جست‌وجوی نام برند آمده‌اند؛ برای رشد مستقل از آگاهی قبلی برند باید ورودی عبارت‌های محصولی افزایش پیدا کند."
+      },
+      {
+        "title": "شکاف بزرگ میان تقاضای محصول و دیده‌شدن صفحه",
+        "source": "gsc",
+        "metric": "عبارت‌های محصول و صفحات",
+        "value": "فیلم استرچ رنگی ۱۴۶ نمایش و صفر کلیک، جایگاه ۴۹؛ فیلم استرچ صنعتی ۱۱۷ و صفر، جایگاه ۵۸؛ صفحه استرچ رنگی ۳۴۰ نمایش و ۵ کلیک؛ صفحه صنعتی ۴۳۷ و ۴ کلیک",
+        "interpretation": "دو موضوع رنگی و صنعتی بیشترین فرصت آشکار را دارند؛ صفحه‌ها دیده می‌شوند اما برای عبارت‌های دقیق محصولی جایگاه و نرخ کلیک کافی ندارند."
+      },
+      {
+        "title": "ساختار نشانی‌ها و وضعیت ایندکس",
+        "source": "gsc",
+        "metric": "نمونه‌گیری نشانی‌ها و نقشه سایت",
+        "value": "از ۱۲ نشانی نمونه، ۱۰ مورد ایندکس‌شده، ۱ مورد ناشناخته برای گوگل و ۱ مورد تغییرمسیر دارد؛ نقشه سایت ۲۰۹ نشانی ارسال‌شده و صفر ایندکس گزارش می‌کند",
+        "interpretation": "صفحه «بهترین ضخامت فیلم استرچ» در نمونه برای گوگل ناشناخته است و نشانی قدیمی stretch-film به stretch-film2 تغییرمسیر دارد؛ اختلاف شمارش نقشه سایت با نمونه‌ها نیز همچنان نیازمند بررسی است."
+      },
+      {
+        "title": "محدودیت مهم در داده‌های بازدید",
+        "source": "combined",
+        "metric": "پوشش و سازگاری بازه",
+        "value": "گوگل آنالیتیکس ۴۶ روز داده روزانه از ۹ نوامبر دارد؛ گوگل کنسول ۸۹ روز از ۹۰ روز را پوشش می‌دهد؛ منطقه زمانی آنالیتیکس کابل است",
+        "interpretation": "با وجود سفارش ۹۰روزه، داده روزانه آنالیتیکس فقط از میانه بازه موجود است؛ افزون بر آن، خلاصه آنالیتیکس در سفارش ۶۰روزه و ۹۰روزه دقیقاً یکسان است، بنابراین از آن نمی‌توان روند ۹۰روزه بازدید را نتیجه گرفت."
+      },
+      {
+        "title": "اندازه‌گیری سرنخ و درآمد",
+        "source": "ga4",
+        "metric": "رویداد کلیدی و درآمد",
+        "value": "صفر رویداد کلیدی؛ درآمد ثبت‌شده صفر؛ ۶ شروع فرم و ۳۳ کلیک",
+        "interpretation": "این داده‌ها برای سنجش تبدیل کافی نیستند؛ صفر درآمد یا رویداد کلیدی در این بسته، اثبات صفر بودن فروش یا تماس واقعی شرکت نیست."
+      }
+    ],
+    "actions": [
+      {
+        "title": "در اولویت نخست، صفحه‌های استرچ صنعتی و استرچ رنگی را برای عبارت‌های دقیق محصولی بازطراحی محتوایی کنید.",
+        "priority": "high",
+        "reason": "عبارت‌های رنگی و صنعتی در مجموع ۲۶۳ نمایش و صفر کلیک دارند و صفحات مرتبط نیز با وجود صدها نمایش فقط چند کلیک گرفته‌اند."
+      },
+      {
+        "title": "صفحه «بهترین ضخامت فیلم استرچ» را از نظر انتشار، لینک داخلی، نقشه سایت و امکان دسترسی خزنده بررسی کنید.",
+        "priority": "high",
+        "reason": "این نشانی در نمونه‌گیری ۹۰روزه وضعیت «ناشناخته برای گوگل» دارد."
+      },
+      {
+        "title": "تغییرمسیر stretch-film به stretch-film2 را در پیوندهای داخلی و نقشه سایت یکدست کنید.",
+        "priority": "medium",
+        "reason": "نشانی قدیمی در بررسی نشانی‌ها به stretch-film2 تغییرمسیر می‌دهد و هر دو مسیر در داده صفحات دیده می‌شوند."
+      },
+      {
+        "title": "اختلاف آمار ایندکس نقشه سایت و بررسی نشانی‌ها را در گوگل کنسول ریشه‌یابی کنید.",
+        "priority": "high",
+        "reason": "خلاصه نقشه سایت صفر ایندکس از ۲۰۹ نشانی ارسالی نشان می‌دهد، اما ۱۰ مورد از ۱۲ نشانی نمونه ایندکس‌شده گزارش شده‌اند."
+      },
+      {
+        "title": "منطقه زمانی و پوشش گزارش روزانه گوگل آنالیتیکس را اصلاح و سپس یک بازه کامل ۹۰روزه تازه دریافت کنید.",
+        "priority": "high",
+        "reason": "منطقه زمانی حساب کابل است و داده روزانه فقط ۴۶ روز را پوشش می‌دهد؛ خلاصه آنالیتیکس ۶۰ و ۹۰روزه نیز یکسان است."
+      },
+      {
+        "title": "رویدادهای تماس، ارسال موفق فرم و درخواست قیمت را به‌صورت رویداد کلیدی اندازه‌گیری کنید.",
+        "priority": "high",
+        "reason": "بدون رویداد کلیدی، نمی‌توان فهمید رشد کلیک‌های جست‌وجو به سرنخ تجاری تبدیل شده است یا خیر."
+      },
+      {
+        "title": "پس از اصلاح صفحات، روند عبارت‌های غیر‌برندی را ماهانه با همین شاخص‌ها مقایسه کنید.",
+        "priority": "medium",
+        "reason": "در تفاضل دو بازه هم‌پایان، نرخ کلیک از حدود ۱۵٪ در ۳۰ روز نخست به ۲۹٪ در ۶۰ روز بعد رسیده و باید پایداری این بهبود سنجیده شود."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "source": "gsc",
+      "metric": "summary_90d",
+      "value": "۲۸۴ کلیک؛ ۱٬۲۷۳ نمایش؛ نرخ کلیک ۲۲٪؛ میانگین جایگاه ۲۷",
+      "period": "2026-09-26/2026-12-23"
+    },
+    {
+      "source": "gsc",
+      "metric": "nested_period_comparison",
+      "value": "۳۰ روز نخست با تفاضل خلاصه‌ها: ۹۰ کلیک و ۵۹۵ نمایش؛ ۶۰ روز بعد: ۱۹۴ کلیک و ۶۷۸ نمایش؛ نرخ کلیک گرد‌شده ۱۵٪ در برابر ۲۹٪",
+      "period": "2026-09-26/2026-12-23"
+    },
+    {
+      "source": "gsc",
+      "metric": "brand_queries",
+      "value": "آکام پک 90 کلیک؛ شرکت آکام پک 54؛ اکام پک 18؛ مجموع 162 از 284 کلیک",
+      "period": "2026-09-26/2026-12-23"
+    },
+    {
+      "source": "gsc",
+      "metric": "product_queries",
+      "value": "فیلم استرچ رنگی 146 نمایش بدون کلیک و جایگاه 49؛ فیلم استرچ صنعتی 117 بدون کلیک و جایگاه 58؛ انواع فیلم استرچ 35 بدون کلیک و جایگاه 39",
+      "period": "2026-09-26/2026-12-23"
+    },
+    {
+      "source": "gsc",
+      "metric": "indexing_and_sitemap",
+      "value": "12 inspection؛ 10 indexed؛ 1 URL unknown؛ 1 redirect؛ sitemap 209 submitted و 0 indexed",
+      "period": "2026-09-26/2026-12-24"
+    },
+    {
+      "source": "ga4",
+      "metric": "period_consistency",
+      "value": "خلاصه GA4 در بسته 60روزه و 90روزه یکسان است: 512 کاربر، 695 نشست، 947 بازدید صفحه؛ daily coverage 46 روز و timezone Asia/Kabul"
+    }
+  ],
+  "actions": [
+    {
+      "title": "در اولویت نخست، صفحه‌های استرچ صنعتی و استرچ رنگی را برای عبارت‌های دقیق محصولی بازطراحی محتوایی کنید.",
+      "priority": "high",
+      "reason": "عبارت‌های رنگی و صنعتی در مجموع ۲۶۳ نمایش و صفر کلیک دارند و صفحات مرتبط نیز با وجود صدها نمایش فقط چند کلیک گرفته‌اند."
+    },
+    {
+      "title": "صفحه «بهترین ضخامت فیلم استرچ» را از نظر انتشار، لینک داخلی، نقشه سایت و امکان دسترسی خزنده بررسی کنید.",
+      "priority": "high",
+      "reason": "این نشانی در نمونه‌گیری ۹۰روزه وضعیت «ناشناخته برای گوگل» دارد."
+    },
+    {
+      "title": "تغییرمسیر stretch-film به stretch-film2 را در پیوندهای داخلی و نقشه سایت یکدست کنید.",
+      "priority": "medium",
+      "reason": "نشانی قدیمی در بررسی نشانی‌ها به stretch-film2 تغییرمسیر می‌دهد و هر دو مسیر در داده صفحات دیده می‌شوند."
+    },
+    {
+      "title": "اختلاف آمار ایندکس نقشه سایت و بررسی نشانی‌ها را در گوگل کنسول ریشه‌یابی کنید.",
+      "priority": "high",
+      "reason": "خلاصه نقشه سایت صفر ایندکس از ۲۰۹ نشانی ارسالی نشان می‌دهد، اما ۱۰ مورد از ۱۲ نشانی نمونه ایندکس‌شده گزارش شده‌اند."
+    },
+    {
+      "title": "منطقه زمانی و پوشش گزارش روزانه گوگل آنالیتیکس را اصلاح و سپس یک بازه کامل ۹۰روزه تازه دریافت کنید.",
+      "priority": "high",
+      "reason": "منطقه زمانی حساب کابل است و داده روزانه فقط ۴۶ روز را پوشش می‌دهد؛ خلاصه آنالیتیکس ۶۰ و ۹۰روزه نیز یکسان است."
+    },
+    {
+      "title": "رویدادهای تماس، ارسال موفق فرم و درخواست قیمت را به‌صورت رویداد کلیدی اندازه‌گیری کنید.",
+      "priority": "high",
+      "reason": "بدون رویداد کلیدی، نمی‌توان فهمید رشد کلیک‌های جست‌وجو به سرنخ تجاری تبدیل شده است یا خیر."
+    },
+    {
+      "title": "پس از اصلاح صفحات، روند عبارت‌های غیر‌برندی را ماهانه با همین شاخص‌ها مقایسه کنید.",
+      "priority": "medium",
+      "reason": "در تفاضل دو بازه هم‌پایان، نرخ کلیک از حدود ۱۵٪ در ۳۰ روز نخست به ۲۹٪ در ۶۰ روز بعد رسیده و باید پایداری این بهبود سنجیده شود."
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "google-reports-charts.png",
+      "mime_type": "image/png",
+      "content_base64": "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"
+    }
+  ]
+}
