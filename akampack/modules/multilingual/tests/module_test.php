@@ -103,7 +103,7 @@ $assert(str_contains($translationServiceSource, 'function cms_multilingual_conte
 $assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_seo_ready($sourceRow))')
     && str_contains($translationServiceSource, '!cms_multilingual_content_seo_ready($lockedSourceRow)'),
     'translation delivery is rejected both during source validation and again under the database row lock if SEO is incomplete');
-$assert(str_contains($translationServiceSource, "foreach (['seo_title', 'seo_description', 'seo_keyword'] as $seoField)")
+$assert(str_contains($translationServiceSource, "foreach (['seo_title', 'seo_description', 'seo_keyword'] as \$seoField)")
     && str_contains($translationServiceSource, 'بسته ترجمه باید هر سه فیلد SEO مبدأ را به‌صورت غیرخالی داشته باشد'),
     'malformed translation deliveries missing any source SEO field are rejected as invalid packages');
 $assert(str_contains($translationServiceSource, 'cms_multilingual_content_seo_ready($source)')
