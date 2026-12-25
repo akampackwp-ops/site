@@ -599,8 +599,9 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     const nextCard = parsed.querySelector('.github-card-wide');
     if (currentCard && nextCard) currentCard.replaceWith(nextCard);
   };
-  document.querySelectorAll('form.github-action-publish, form.github-action-refresh').forEach((form) => {
-    form.addEventListener('submit', async (event) => {
+  document.addEventListener('submit', async (event) => {
+    const form = event.target instanceof Element ? event.target.closest('form.github-action-publish, form.github-action-refresh') : null;
+    if (!form) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     if (form.dataset.busy === '1') return;
@@ -626,7 +627,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
         });
         const raw = await response.text();
         let result;
-        try { result = JSON.parse(raw.replace(/^\\uFEFF/, '').trim()); }
+        try { result = JSON.parse(raw.replace(/^\uFEFF/, '').trim()); }
         catch (_) { throw new Error('پاسخ سرور قابل پردازش نیست (HTTP ' + response.status + ').'); }
         if (!response.ok || result.ok !== true) throw new Error(result.message || 'عملیات انجام نشد.');
         if (!publishing) {
@@ -663,8 +664,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
       if (button) button.disabled = false;
       delete form.dataset.busy;
       }
-    });
-  });
+  }, true);
 })();
 </script>
 </body>
