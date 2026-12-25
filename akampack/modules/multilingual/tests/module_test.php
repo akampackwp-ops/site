@@ -95,6 +95,9 @@ $assert(str_contains($translationServiceSource, 'function cms_multilingual_conte
 $assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_seo_ready($sourceRow))')
     && str_contains($translationServiceSource, '!cms_multilingual_content_seo_ready($lockedSourceRow)'),
     'translation delivery is rejected both during source validation and again under the database row lock if SEO is incomplete');
+$assert(str_contains($translationServiceSource, "if (!cms_multilingual_content_seo_ready($source))")
+    && str_contains($translationServiceSource, 'تهیه بسته ترجمه تا تکمیل عنوان سئو'),
+    'direct translation package exports also reject pages or articles with incomplete SEO metadata');
 require_once $root . '/order-chatgpt.php';
 $completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
 $assert(cms_multilingual_content_seo_ready($completeSeo), 'translation SEO gate accepts a source with all required SEO fields');
