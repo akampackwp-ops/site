@@ -806,9 +806,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="toggle_openai_connection">
 <div class="fields">
-<?php if (!$openaiConnected): ?>
-<label>کلید API<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : 'برای حفظ کلید فعلی خالی بگذار' ?>"></label>
-<?php endif; ?>
+<label>کلید API<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" value="" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : '••••••••••••••••' ?>" aria-label="کلید API؛ برای حفظ کلید ذخیره‌شده خالی بگذار"></label>
 <label>مدل اجرا
 <select name="openai_model" <?= $openaiConnected ? 'disabled' : '' ?>>
 <?php foreach (cms_openai_models() as $modelId => $modelLabel): ?>
@@ -829,7 +827,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="action" value="toggle_cloudflare_connection">
 <div class="fields">
 <label>آدرس Cloudflare<input name="worker_url" type="url" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="<?= cms_escape((string)$cloudflareConfig['worker_url']) ?>" placeholder="https://kavehai.lexounwp.workers.dev" maxlength="500" required></label>
-<label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? 'برای حفظ کلید ذخیره‌شده خالی بگذار' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span></label>
+<label class="connection-secret">کلید مشترک Gateway برای تلگرام و Google Proxy (مقدار Secret با نام GATEWAY_KEY در Cloudflare)<span class="secret-input-wrap"><input id="cloudflare-key" name="telegram_gateway_key" type="password" dir="ltr" autocomplete="new-password" data-form-type="other" data-lpignore="true" data-1p-ignore="true" spellcheck="false" maxlength="4096" value="" placeholder="<?= $cloudflareConfig['telegram_gateway_key'] !== '' ? '••••••••••••••••' : 'مقدار Secret با نام GATEWAY_KEY را وارد کن' ?>"></span></label>
 </div>
 <button type="submit" class="<?= $cloudflareConnected ? 'danger-button' : '' ?>" data-save-indicator><?= $cloudflareConnected ? 'قطع اتصال' : 'ذخیره اتصال' ?></button>
 </form>
