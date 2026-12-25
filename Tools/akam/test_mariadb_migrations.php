@@ -847,6 +847,7 @@ try {
             && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="x-default"')
             && str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="en"'),
             'a noindex Persian source is omitted from translated hreflang and x-default while indexable locale peers remain linked');
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa-IR'");
         $noindexEnglishArchive = cms_multilingual_build_document(
             $pdo, 'fa-IR', 'rtl', 'بلاگ', '', '<p>آرشیو فارسی</p>',
             '/blog/', 'article', '', 'index,follow', ['page' => 1]
@@ -861,6 +862,7 @@ try {
             && str_contains($noindexCurrentArchive, 'public-language-switcher'),
             'noindex archive locales stay in navigation but never enter archive hreflang sets');
 
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa-IR'");
         $noindexSourceArchive = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
             '/en/articles/', 'article', '', 'index,follow', ['page' => 1]
