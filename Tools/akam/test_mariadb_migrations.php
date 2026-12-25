@@ -895,6 +895,19 @@ try {
         $pendingDisabledBuilds->execute();
         $assert((int) $pendingDisabledBuilds->fetchColumn() === 0,
             'disabling a locale clears pending and stale public-output rebuild queue rows');
+        $pdo->beginTransaction();
+        cms_multilingual_queue_source_equivalent_rebuilds($pdo, $articlePublicId, 'disabled-locale-check');
+        cms_multilingual_queue_source_changes($pdo, [$articlePublicId], 'disabled-locale-check');
+        cms_multilingual_queue_deleted_source($pdo, $articlePublicId);
+        cms_multilingual_queue_locale_url_rebuild($pdo, 'en');
+        cms_multilingual_queue_locale_refresh($pdo, 'en');
+        $disabledQueueAfterSourceChange = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE locale = 'en'"
+        );
+        $disabledQueueAfterSourceChange->execute();
+        $assert((int) $disabledQueueAfterSourceChange->fetchColumn() === 0,
+            'source edits, deletion cleanup, and locale refresh helpers never enqueue public work for a disabled locale');
+        $pdo->rollBack();
         $assert(!file_exists($disabledOutputMarker) && !is_dir($disabledOutputDirectory),
             'disabling a locale removes its complete generated public output directory');
         $disabledEnglishDocument = cms_multilingual_build_document(
