@@ -244,7 +244,7 @@ try {
     $truncatedBrief=google_reports_seo_keyword_analysis($truncatedSnapshot);
     $assert(($truncatedBrief['query_rows_truncated']??false)===true
         &&($truncatedBrief['page_query_rows_truncated']??false)===true
-        &&count($truncatedBrief['keywords']??[])===2
+        &&count($truncatedBrief['keywords']??[])===4
         &&count($truncatedBrief['page_query_rows']??[])===2,
         'SEO analysis preserves all rows received while explicitly propagating upstream Search Console truncation metadata');
     $keywordBrief=$sharedReportContext['seo_keyword_analysis']??[];
