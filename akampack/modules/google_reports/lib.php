@@ -1244,6 +1244,8 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
     $metricIndexes=[];
     foreach($metrics as $index=>$header){if(is_array($header)&&is_string($header['name']??null))$metricIndexes[strtolower($header['name'])]=$index;}
     $rows=is_array($queryReport['rows']??null)&&array_is_list($queryReport['rows'])?$queryReport['rows']:[];
+    $queryMeta=is_array($queryReport['_meta']??null)?$queryReport['_meta']:[];
+    $queryRowsTruncated=!empty($queryMeta['truncated'])||count($rows)>2000;
     $keywords=[];
     $number=static function(mixed $value):float {
         if(!is_scalar($value)||!is_numeric((string)$value))return 0.0;
@@ -1299,7 +1301,8 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
         if(is_array($header)&&is_string($header['name']??null))$pageMetricIndexes[strtolower($header['name'])]=$index;
     }
     $pageQuerySourceRows=is_array($pageQueryReport['rows']??null)&&array_is_list($pageQueryReport['rows'])?$pageQueryReport['rows']:[];
-    $pageQueryRowsTruncated=count($pageQuerySourceRows)>5000;
+    $pageQueryMeta=is_array($pageQueryReport['_meta']??null)?$pageQueryReport['_meta']:[];
+    $pageQueryRowsTruncated=count($pageQuerySourceRows)>5000||!empty($pageQueryMeta['truncated']);
     $pageQueryRows=[];
     foreach(array_slice($pageQuerySourceRows,0,5000) as $pageQueryRow){
         if(!is_array($pageQueryRow))continue;
@@ -1333,7 +1336,7 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
     return [
         'schema_version'=>1,'source'=>'google_search_console','available'=>$keywords!==[]&&$queryError===null,
         'snapshot_id'=>$snapshotId,'report_created_at'=>(string)($snapshot['created_at']??''),'period'=>$period,
-        'query_rows_received'=>count($rows),'keywords_analyzed'=>count($keywords),
+        'query_rows_received'=>count($rows),'keywords_analyzed'=>count($keywords),'query_rows_truncated'=>$queryRowsTruncated,
         'high_priority_count'=>$high,'medium_priority_count'=>$medium,'page_rows_available'=>$pageCount,
         'page_query_rows_received'=>count($pageQuerySourceRows),
         'page_query_rows_analyzed'=>count($pageQueryRows),
@@ -1343,6 +1346,7 @@ function google_reports_seo_keyword_analysis(array $snapshot): array {
         'keywords'=>$keywords,
         'limitations'=>array_values(array_filter([
             $queryError,$keywords===[]?'گزارش عبارت‌های جست‌وجو در این snapshot داده قابل پردازشی ندارد.':null,
+            $queryRowsTruncated?'ردیف‌های عبارت جست‌وجو به سقف دریافت گزارش رسیده‌اند؛ تمام داده‌های موجود در snapshot پردازش شده، اما ممکن است عبارت‌های بیشتری در Search Console وجود داشته باشد.':null,
             $pageQueryError!==''?$pageQueryError:null,
             $pageQueryRows===[]?'گزارش ترکیبی صفحه و عبارت جست‌وجو داده قابل تطبیق برای لینک‌سازی داخلی ندارد.':null,
             $pageQueryRowsTruncated?'بیش از ۵۰۰۰ ردیف صفحه و عبارت دریافت شده است؛ فقط ۵۰۰۰ ردیف نخست در بسته تحلیلی نگه داشته شد.':null,
