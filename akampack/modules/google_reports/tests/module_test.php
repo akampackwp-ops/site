@@ -75,6 +75,9 @@ try {
     $assert(google_reports_display_source_label('(direct) / (none)')==='ورود مستقیم','direct traffic receives a concise Persian label');
     $assert(google_reports_display_source_label('google / organic')==='گوگل','Google organic traffic is displayed as Google');
     $assert(google_reports_display_source_label('unknown-example.org / referral')==='سایت unknown-example.org','unknown referral sources hide the referral suffix but preserve the identifiable domain');
+    $assert(google_reports_display_source_label('facebook / social')==='فیسبوک','social source labels display a short Persian brand without the technical medium');
+    $assert(google_reports_display_source_label('unknown-example.org / social')==='unknown-example.org','unknown source labels never expose slash-separated technical media');
+
 
 
     $assert(google_reports_display_number(35.38)==='۳۵'&&google_reports_display_number(35.5)==='۳۶','percentage display removes decimals and rounds exact halves upward');

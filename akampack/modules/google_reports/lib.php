@@ -799,17 +799,21 @@ function google_reports_display_source_label(mixed $value):string {
     $parts=preg_split('/\\s*\\/\\s*/u',$raw,2);
     $source=trim((string)($parts[0]??$raw));
     $medium=strtolower(trim((string)($parts[1]??'')));
-    if($medium==='referral'){
-        if($source===''||strtolower($source)==='(not set)')return 'منبع نامشخص';
-        return 'سایت '.$source;
-    }
-    if($medium==='organic'){
-        $sourceLabels=['google'=>'گوگل','bing'=>'بینگ','yandex'=>'یاندکس','yahoo'=>'یاهو','duckduckgo'=>'داک‌داک‌گو','baidu'=>'بایدو','ecosia'=>'اکوسیا','brave'=>'بریو','chatgpt'=>'چت‌جی‌پی‌تی','perplexity'=>'پرپلکسیتی'];
-        $sourceKey=strtolower($source);
-        return $sourceLabels[$sourceKey]??$source;
-    }
-    if($medium==='(none)'||$medium==='none')return 'ورود مستقیم';
-    return $raw;
+    if($medium==='(none)'||$medium==='none'||$source==='(direct)')return 'ورود مستقیم';
+    if($source===''||strtolower($source)==='(not set)')return 'منبع نامشخص';
+    $sourceLabels=[
+        'google'=>'گوگل','bing'=>'بینگ','yandex'=>'یاندکس','yandex.ru'=>'یاندکس','yahoo'=>'یاهو',
+        'duckduckgo'=>'داک‌داک‌گو','baidu'=>'بایدو','ecosia'=>'اکوسیا','brave'=>'بریو',
+        'chatgpt'=>'چت‌جی‌پی‌تی','chatgpt.com'=>'چت‌جی‌پی‌تی','perplexity'=>'پرپلکسیتی','perplexity.ai'=>'پرپلکسیتی',
+        'facebook'=>'فیسبوک','facebook.com'=>'فیسبوک','instagram'=>'اینستاگرام','instagram.com'=>'اینستاگرام',
+        'linkedin'=>'لینکدین','linkedin.com'=>'لینکدین','pinterest'=>'پینترست','pinterest.com'=>'پینترست',
+        'reddit'=>'ردیت','reddit.com'=>'ردیت','youtube'=>'یوتیوب','youtube.com'=>'یوتیوب',
+        't.co'=>'ایکس','twitter'=>'ایکس','twitter.com'=>'ایکس','x'=>'ایکس','x.com'=>'ایکس',
+        'telegram'=>'تلگرام','t.me'=>'تلگرام','whatsapp'=>'واتساپ','wa.me'=>'واتساپ'
+    ];
+    $sourceKey=strtolower($source);
+    if($medium==='referral')return isset($sourceLabels[$sourceKey])?$sourceLabels[$sourceKey]:'سایت '.$source;
+    return $sourceLabels[$sourceKey]??$source;
 }
 function google_reports_display_number(mixed $value):string {
     if(!is_numeric($value))return '—';
