@@ -617,7 +617,10 @@ try {
             && str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="en" href="' . $nextEnglishHomepageUrl . '"/>')
             && str_contains($switchedHomepageSitemapXml, '<loc>http://migration-test.example.test/en/</loc>')
             && str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="fa-IR" href="http://migration-test.example.test/"/>'),
-            'switching the selected homepage updates reciprocal locale-root sitemap alternates to the new translated page');
+            'switching the selected homepage updates reciprocal locale-root sitemap alternates to the new translated page; selected source='
+                . (string) $pdo->query('SELECT public_id FROM content_items WHERE id = ' . $nextHomepageId)->fetchColumn()
+                . '; verified translation=' . (string) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($nextHomepagePublicId) . " AND locale = 'en' AND content_type = 'page' AND status = 'published' AND equivalence_verified = 1")->fetchColumn()
+                . '; sitemap=' . $switchedHomepageSitemapXml);
         $assert(!str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="en" href="http://migration-test.example.test/en/home-english/"/>'),
             'the previous homepage translation is no longer advertised as the locale root alternate');
 
