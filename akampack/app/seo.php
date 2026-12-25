@@ -882,7 +882,7 @@ function cms_seo_report_validate(array $report): array
     }
     $analysis = $report['seo_keyword_analysis'];
     if (($analysis['source'] ?? null) !== 'google_search_console'
-        || ($analysis['available'] ?? null) !== true
+        || !in_array(($analysis['available'] ?? null), [true, false], true)
         || !is_string($analysis['snapshot_id'] ?? null)
         || preg_match('/\\Asnap-[0-9]{8}-[0-9]{6}-[a-f0-9]{6}\\z/D', $analysis['snapshot_id']) !== 1
         || !is_array($analysis['keywords'] ?? null) || !array_is_list($analysis['keywords'])
@@ -906,7 +906,7 @@ function cms_seo_report_validate(array $report): array
     $report['retention_limit'] = 5;
     $report['stored_at'] = gmdate(DATE_ATOM);
     $encoded = json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    if (strlen($encoded) > 10 * 1024 * 1024) {
+    if (strlen($encoded) > 900000) {
         throw new InvalidArgumentException('حجم گزارش سئو از سقف مجاز بیشتر است.');
     }
     return $report;
@@ -959,7 +959,7 @@ function cms_seo_report_get(): array
     if (is_link($path)) throw new RuntimeException('فایل گزارش سئو معتبر نیست.');
     if (!is_file($path)) return cms_seo_report_default();
     $size = @filesize($path);
-    if (!is_int($size) || $size < 2 || $size > 10 * 1024 * 1024 || !is_readable($path)) {
+    if (!is_int($size) || $size < 2 || $size > 900000 || !is_readable($path)) {
         throw new RuntimeException('اندازه یا دسترسی فایل گزارش سئو معتبر نیست.');
     }
     $raw = file_get_contents($path);
@@ -984,7 +984,7 @@ function cms_seo_report_github_read(): array
         throw new RuntimeException('محتوای گزارش سئو در GitHub قابل خواندن نیست.');
     }
     $json = base64_decode(preg_replace('/\\s+/', '', $encoded) ?? '', true);
-    if (!is_string($json) || strlen($json) > 10 * 1024 * 1024) throw new RuntimeException('داده گزارش سئو در GitHub معتبر نیست.');
+    if (!is_string($json) || strlen($json) > 900000) throw new RuntimeException('داده گزارش سئو در GitHub معتبر نیست.');
     $report = json_decode($json, true, 64);
     if (!is_array($report)) throw new RuntimeException('ساختار گزارش سئو در GitHub معتبر نیست.');
     return cms_seo_report_validate($report);
