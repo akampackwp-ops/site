@@ -97,7 +97,7 @@ const evaluate=()=>{
  add(!!metaDesc,'high','meta_description_missing','توضیح متا نوشته نشده است.','توضیحی روشن و ترغیب‌کننده درباره محتوای همین صفحه بنویسید.');
  add(metaDesc.length>=120&&metaDesc.length<=160,'medium','meta_description_length','طول توضیح متا مناسب نیست.','توضیح متا را معمولاً در محدوده ۱۲۰ تا ۱۶۰ نویسه نگه دارید.');
  const topicWords=value=>words(normalize(value).replace(/[-_]+/g,' ')).filter(word=>word.length>1&&!['برای','های','از','در','با','به','و','the','and','for','with','of','in','on','to','a','an'].includes(word));
- const scriptFamily=value=>{const tokens=topicWords(value);if(!tokens.length)return 'none';const persian=tokens.filter(word=>/[\\u0600-\\u06ff]/.test(word)).length;return persian===tokens.length?'fa':persian===0?'latin':'mixed';};
+ const scriptFamily=value=>{const tokens=topicWords(value);if(!tokens.length)return 'none';const persian=tokens.filter(word=>/[\u0600-\u06ff]/.test(word)).length;return persian===tokens.length?'fa':persian===0?'latin':'mixed';};
  const sharedTopic=(left,right)=>{const a=topicWords(left),b=topicWords(right);if(!a.length||!b.length)return null;const sa=scriptFamily(left),sb=scriptFamily(right);if(sa==='mixed'||sb==='mixed'||sa!==sb)return null;return a.some(word=>b.includes(word));};
  const titleTokens=topicWords(title),seoTitleTokens=topicWords(metaTitle);
  const titleRelation=sharedTopic(title,metaTitle);
@@ -122,7 +122,7 @@ const evaluate=()=>{
     add(altTopicAligned,'low','featured_image_alt_alignment','Alt تصویر شاخص با موضوع برگه هم‌راستایی واژگانی روشنی ندارد.','Alt باید خود تصویر را توصیف کند؛ اگر تصویر موضوع اصلی برگه را نمایش می‌دهد، یک واژه معنادار مشترک با نام برگه یا کلمه کلیدی بیاورید. از تکرار مصنوعی کلمه کلیدی خودداری کنید.');
     add(topicWords(featuredAlt).length>=2&&topicWords(featuredAlt).length<=25,'low','featured_image_alt_quality','Alt تصویر شاخص بیش از حد کوتاه یا طولانی است.','برای تصویر معنادار، Alt توصیفی و موجز بنویسید؛ نام فایل یا عبارت‌های کلی کافی نیستند.');
     const normalizedAlt=normalize(featuredAlt);
-    const redundantAlt=/^(تصویر|عکس|image|picture)\\s+(از|of)\\s+/i.test(normalizedAlt);
+    const redundantAlt=/^(تصویر|عکس|image|picture)\s+(از|of)\s+/i.test(normalizedAlt);
     add(!redundantAlt,'low','featured_image_alt_redundant','Alt تصویر شاخص با عبارت زائد شروع شده است.','عبارت‌هایی مانند «تصویرِ» یا «عکسِ» را حذف کنید و مستقیماً خود تصویر را توصیف کنید.');
    }
   }
