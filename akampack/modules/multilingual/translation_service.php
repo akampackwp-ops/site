@@ -3799,7 +3799,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
          INNER JOIN mod_multilingual_languages l
            ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
          WHERE e.status = 'published' AND e.equivalence_verified = 1
-           AND l.robots NOT LIKE 'noindex%'
+           AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
          ORDER BY e.source_content_id, e.locale"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
     $translationsBySource = [];
