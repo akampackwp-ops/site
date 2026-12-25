@@ -173,8 +173,8 @@ try {
         preg_split('/\\r\\n|\\n|\\r/', (string) file_get_contents($eventsPath)) ?: [],
         static fn (string $event): bool => $event === 'update'
     );
-    if (count($updateEvents) !== 2) {
-        throw new RuntimeException('A failed module update must be retried exactly once after the failure is removed.');
+    if (count($updateEvents) !== 3) {
+        throw new RuntimeException('A failed module update must retry on each synchronization and complete once the failure is removed.');
     }
 } finally {
     $removeTestTree = static function (string $path) use (&$removeTestTree): void {
