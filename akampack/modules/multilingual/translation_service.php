@@ -3954,6 +3954,9 @@ function cms_multilingual_queue_shared_job(PDO $pdo, string $locale): void
 
 function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
 {
+    $enabled = $pdo->prepare('SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+    $enabled->execute(['locale' => $locale]);
+    if ((int) $enabled->fetchColumn() !== 1) return 0;
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'shared-source-changed', 'pending')
@@ -3994,6 +3997,9 @@ function cms_multilingual_queue_locale_refresh(PDO $pdo, string $locale): int
 /** Rebuild only HTML shells affected by a locale URL-prefix change; never enqueue translations. */
 function cms_multilingual_queue_locale_url_rebuild(PDO $pdo, string $locale): int
 {
+    $enabled = $pdo->prepare('SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+    $enabled->execute(['locale' => $locale]);
+    if ((int) $enabled->fetchColumn() !== 1) return 0;
     $queue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'entry', e.source_content_id, e.locale, 'locale-prefix-changed', 'pending'
