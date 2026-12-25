@@ -3629,6 +3629,9 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
                 if ($sourceExists->fetchColumn() === false) {
                     cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
                     if ($job['locale'] === 'fa-IR') $sourceArchiveDirty = true;
+                    // A deleted source may have been the selected homepage or blog landing page.
+                    // Refresh the DB-free route map before committing the purge and completing the job.
+                    cms_multilingual_build_homepage_map($pdo);
                     $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                         ->execute(['id' => (int) $job['id']]);
                     $pdo->commit();
