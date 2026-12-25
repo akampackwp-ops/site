@@ -106,6 +106,10 @@ $assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_s
 $assert(str_contains($translationServiceSource, 'cms_multilingual_content_seo_ready($source)')
     && str_contains($translationServiceSource, 'تهیه بسته ترجمه تا تکمیل عنوان سئو'),
     'direct translation package exports also reject pages or articles with incomplete SEO metadata');
+$assert(str_contains($translationServiceSource, "TRIM(COALESCE(c.seo_title, '')) <> ''")
+    && str_contains($translationServiceSource, "TRIM(COALESCE(c.seo_description, '')) <> ''")
+    && str_contains($translationServiceSource, "TRIM(COALESCE(c.seo_keyword, '')) <> ''"),
+    'manual delta bundle exports select only published content with all three SEO fields complete');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_site_seo_ready(PDO $pdo): bool')
     && substr_count($translationOrderSource, 'cms_multilingual_site_seo_ready($pdo)') === 2,
     'manual and automatic shared-language orders wait until every published page and article has complete SEO metadata');
