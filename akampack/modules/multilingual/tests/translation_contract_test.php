@@ -557,5 +557,6 @@ if (is_file($redirectFile)) @unlink($redirectFile);
  $assert($merged['sections'][1]['image_alt'] === 'Image description', 'stored translation overlays image alternative text');
  $assert(!array_key_exists('other', $merged['sections'][0]), 'segment merge does not invent unrelated structure');
  $assert(cms_multilingual_segment_field_name('/a~1b~0c/body') === 'body', 'segment fingerprint resolves the terminal semantic field');
+$assert(cms_multilingual_segment_field_name('/sections/9/paragraphs/2') === 'paragraphs', 'segment fingerprints ignore nested numeric list indexes');
 
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
