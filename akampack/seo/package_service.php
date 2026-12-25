@@ -149,7 +149,6 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             ];
         }
         if ($targetSet !== null && !isset($targetSet[$id])) continue;
-        if ($aiReady && $type !== 'article') continue;
         $entry = [
             'content_id' => $id,
             'content_type' => $type,
@@ -173,16 +172,25 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
                 throw new RuntimeException('فایل محتوای «' . $row['title'] . '» با اطلاعات پایگاه داده همگام نیست.');
             }
-            $entry['content_context'] = $loaded['document']['content'] ?? [];
             $extracted = cms_seo_audit_extract($loaded['document']['content'] ?? [], (string) ($siteSettings['site_url'] ?? ''));
-            $entry['audit_context'] = [
-                'headings' => $extracted['headings'],
-                'images' => $extracted['images'],
-                'links' => $extracted['links'],
-                'paragraph_count' => count($extracted['paragraphs']),
-            ];
-            foreach ($extracted['links'] as $link) {
-                if (empty($link['internal'])) $externalUrls[] = (string) ($link['url'] ?? '');
+            if ($type === 'page') {
+                // Page-builder markup is deliberately excluded from AI review.
+                // Only image metadata is exposed as optional technical context.
+                $entry['review_mode'] = 'page_metadata_only';
+                $entry['content_context'] = [];
+                $entry['audit_context'] = ['images' => $extracted['images']];
+            } else {
+                $entry['review_mode'] = 'full_article_review';
+                $entry['content_context'] = $loaded['document']['content'] ?? [];
+                $entry['audit_context'] = [
+                    'headings' => $extracted['headings'],
+                    'images' => $extracted['images'],
+                    'links' => $extracted['links'],
+                    'paragraph_count' => count($extracted['paragraphs']),
+                ];
+                foreach ($extracted['links'] as $link) {
+                    if (empty($link['internal'])) $externalUrls[] = (string) ($link['url'] ?? '');
+                }
             }
         }
         $items[] = $entry;
@@ -269,6 +277,9 @@ function cms_seo_build_package(PDO $pdo, bool $aiReady = false, ?array $targetId
             'Return the complete valid UTF-8 JSON package with the same format and schema.',
             'Do not remove items or content_context; do not modify content_context.',
             'Return content_operations on each item, even when it is an empty array.',
+            'For every item with content_type=page or review_mode=page_metadata_only: page-builder content is immutable and is not part of the content-quality audit. Do not evaluate or score body length, keyword density or placement, headings, paragraph count, readability, text quality, content structure, missing sections, or any other body-content criterion. These are not applicable to pages and must not lower the score or create findings.',
+            'For page items, use only the page title, excerpt, existing SEO metadata, site inventory, and supplied image metadata. Complete only seo.keyword, seo.title, and seo.description. Keep findings and content_operations empty. Do not propose or perform text edits, heading edits, link edits, layout edits, or page-builder changes.',
+            'For article items, retain the full article SEO review and existing safe structured-operation rules.',
         ];
     } else {
         $package['instructions'] = [
