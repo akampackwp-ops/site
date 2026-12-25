@@ -1,1 +1,0 @@
-{"slug":"test_fixture_b35265342b65","name":"Fixture","version":"1.0.0","api":1,"entry":"module.php","routes":["items.index"],"services":["stock"],"permissions":[],"tables":["mod_test_fixture_b35265342b65_items"]}
