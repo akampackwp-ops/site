@@ -433,7 +433,7 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
         $identity = [];
         foreach ($packages as $package) {
             if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-translation-package'
-                || !in_array(($package['schema'] ?? null), [1, 2], true)
+                || !in_array(($package['schema'] ?? null), [1, 2, 3], true)
                 || !is_array($package['source'] ?? null)
                 || !is_array($package['target'] ?? null)
                 || !is_string($package['source']['content_id'] ?? null)
