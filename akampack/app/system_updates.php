@@ -280,6 +280,39 @@ function cms_update_metadata_restore(array $snapshots): void
     }
 }
 
+/** Resolve a backup file while rejecting symlinks in every parent segment. */
+function cms_update_recovery_backup_file(string $backupRoot, string $relative): string
+{
+    if (!cms_update_path_is_managed($relative)) {
+        throw new RuntimeException('مسیر فایل پشتیبان برای بازیابی معتبر نیست.');
+    }
+    $base = realpath($backupRoot);
+    if ($base === false || is_link($backupRoot)) {
+        throw new RuntimeException('ریشه نسخه پشتیبان برای بازیابی معتبر نیست.');
+    }
+    $parts = explode('/', $relative);
+    $current = $base;
+    foreach ($parts as $index => $part) {
+        $current .= DIRECTORY_SEPARATOR . $part;
+        if (is_link($current)) {
+            throw new RuntimeException('مسیر نسخه پشتیبان شامل symlink است.');
+        }
+        if ($index < count($parts) - 1) {
+            $resolved = realpath($current);
+            if ($resolved === false || !is_dir($resolved)
+                || !str_starts_with($resolved, $base . DIRECTORY_SEPARATOR)) {
+                throw new RuntimeException('مسیر پوشه پشتیبان از محدوده مجاز خارج شده است.');
+            }
+        }
+    }
+    $resolvedFile = realpath($current);
+    if ($resolvedFile === false || !is_file($resolvedFile)
+        || !str_starts_with($resolvedFile, $base . DIRECTORY_SEPARATOR)) {
+        throw new RuntimeException('فایل پشتیبان خارج از محدوده مجاز قرار دارد.');
+    }
+    return $resolvedFile;
+}
+
 /** Recover an interrupted import before another update is allowed to run. */
 function cms_update_recover_interrupted_import(string $root, array $workspace): bool
 {
@@ -334,8 +367,8 @@ function cms_update_recover_interrupted_import(string $root, array $workspace): 
         throw new RuntimeException('نسخه پشتیبان لازم برای بازیابی پیدا نشد.');
     }
     foreach ($inventory as $relative => $metadata) {
-        $source = $resolvedBackup . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, (string) $relative);
-        if (is_link($source) || !is_file($source) || filesize($source) !== $metadata['size']
+        $source = cms_update_recovery_backup_file($resolvedBackup, (string) $relative);
+        if (filesize($source) !== $metadata['size']
             || !hash_equals($metadata['sha256'], (string) hash_file('sha256', $source))) {
             throw new RuntimeException('سلامت فایل پشتیبان هنگام بازیابی تأیید نشد: ' . $relative);
         }
@@ -343,7 +376,7 @@ function cms_update_recover_interrupted_import(string $root, array $workspace): 
     $current = cms_update_inventory($base);
     foreach ($current as $relative => $_metadata) cms_update_remove_managed_file($base, (string) $relative);
     foreach ($inventory as $relative => $_metadata) {
-        $source = $resolvedBackup . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, (string) $relative);
+        $source = cms_update_recovery_backup_file($resolvedBackup, (string) $relative);
         $target = cms_update_safe_target($base, (string) $relative, true);
         cms_update_copy_atomic($source, $target);
     }
