@@ -193,11 +193,17 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
         throw new InvalidArgumentException('Category fields or actor are invalid.');
     }
     $name = trim($name);
-    $slug = strtolower(trim($slug));
+    $slug = trim($slug);
+    if ($slug === '') $slug = cms_content_slug_from_title($name);
+    else $slug = strtolower($slug);
+    $slug = preg_replace('/\\s+/u', '-', $slug) ?? $slug;
+    $slug = preg_replace('/[^\\p{L}\\p{N}-]+/u', '-', $slug) ?? $slug;
+    $slug = preg_replace('/-+/u', '-', $slug) ?? $slug;
+    $slug = trim($slug, '-');
     $description = $description === null ? '' : trim($description);
     if ($name === '' || preg_match('//u', $name) !== 1
         || (function_exists('mb_strlen') ? mb_strlen($name, 'UTF-8') : strlen($name)) > 190
-        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1 || strlen($description) > 5000 || preg_match('//u', $description) !== 1
+        || !cms_content_slug_is_valid($slug) || strlen($description) > 5000 || preg_match('//u', $description) !== 1
         || ($categoryId !== null && $categoryId < 1)) {
         throw new InvalidArgumentException('Category name, slug or description is outside its allowed range.');
     }
