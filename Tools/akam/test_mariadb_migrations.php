@@ -175,6 +175,55 @@ try {
     )->fetchColumn();
     $assert(strtolower((string) $storedName) === 'varchar(255)', 'migration 020 expands media stored_name to 255 characters');
 
+    require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+    $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_categories');
+    $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_languages');
+    $pdo->exec(
+        'CREATE TABLE mod_multilingual_languages (
+            locale VARCHAR(35) NOT NULL,
+            url_prefix VARCHAR(35) NOT NULL
+         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+    $pdo->exec(
+        'CREATE TABLE mod_multilingual_categories (
+            locale VARCHAR(35) NOT NULL,
+            source_category_id BIGINT UNSIGNED NULL
+         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+    $expectPreflightFailure = static function (callable $operation, string $message) use ($assert): void {
+        try {
+            $operation();
+        } catch (RuntimeException $exception) {
+            $assert(true, $message . ': ' . $exception->getMessage());
+            return;
+        }
+        $assert(false, $message . ' must reject the conflicting legacy rows');
+    };
+    $pdo->exec("INSERT INTO mod_multilingual_languages (locale, url_prefix) VALUES ('en', 'legacy'), ('fr', 'legacy')");
+    $expectPreflightFailure(
+        static fn () => cms_multilingual_assert_unique_url_prefixes($pdo),
+        'duplicate locale prefixes are detected before adding the unique index'
+    );
+    $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = 'fr' WHERE locale = 'fr'");
+    cms_multilingual_assert_unique_url_prefixes($pdo);
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_languages')->fetchColumn() === 2,
+        'prefix preflight does not delete or rewrite existing locale rows');
+    $pdo->exec("INSERT INTO mod_multilingual_categories (locale, source_category_id) VALUES ('en', 17), ('en', 17)");
+    $expectPreflightFailure(
+        static fn () => cms_multilingual_assert_unique_source_categories($pdo),
+        'duplicate translated source-category mappings are detected before adding their unique index'
+    );
+    $pdo->exec("DELETE FROM mod_multilingual_categories WHERE locale = 'en' LIMIT 1");
+    cms_multilingual_assert_unique_source_categories($pdo);
+    $pdo->exec("INSERT INTO mod_multilingual_categories (locale, source_category_id) VALUES ('fr', 18446744073709551614)");
+    $expectPreflightFailure(
+        static fn () => cms_multilingual_assert_source_category_references($pdo),
+        'orphaned source-category references are detected before adding the foreign key'
+    );
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_categories')->fetchColumn() === 2,
+        'failed category preflight preserves all legacy mapping rows for manual repair');
+
+
     [$repeatExit, $repeatOut, $repeatErr] = $runMigration(['--apply']);
     $assert($repeatExit === 0, 'reapplying an up-to-date migration set is idempotent: ' . $repeatErr);
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 20,
@@ -217,6 +266,18 @@ try {
 
     echo 'MariaDB migration integration tests passed: ' . $checks . ' assertions.' . PHP_EOL;
 } finally {
+    try {
+        $cleanupPdo = new PDO(
+            sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $host, $name),
+            $user,
+            $password,
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+        );
+        $cleanupPdo->exec('DROP TABLE IF EXISTS mod_multilingual_categories');
+        $cleanupPdo->exec('DROP TABLE IF EXISTS mod_multilingual_languages');
+    } catch (Throwable) {
+        // Preserve the original integration failure if the database is unavailable during cleanup.
+    }
     if (file_exists($configPath) && !is_link($configPath)) @unlink($configPath);
     $removeTree($private);
 }
