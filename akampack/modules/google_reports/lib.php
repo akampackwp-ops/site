@@ -760,11 +760,18 @@ function google_reports_search_query_map():array {
     return [
         'stretch film supplier near me'=>'تأمین‌کننده فیلم استرچ در نزدیکی من',
         'stretch film'=>'فیلم استرچ','stretch film supplier'=>'تأمین‌کننده فیلم استرچ',
-        'stretch film manufacturer'=>'تولیدکننده فیلم استرچ','shrink film'=>'فیلم شرینک',
-        'shrink film manufacturer'=>'تولیدکننده فیلم شرینک','polyethylene film'=>'فیلم پلی‌اتیلن',
-        'silage stretch film'=>'فیلم استرچ سیلاژ','stretch wrap'=>'فیلم بسته‌بندی استرچ',
-        'plastic packaging'=>'بسته‌بندی پلاستیکی','packaging film'=>'فیلم بسته‌بندی',
-        'ldpe'=>'LDPE','lldpe'=>'LLDPE'
+        'stretch film suppliers'=>'تأمین‌کنندگان فیلم استرچ','stretch film manufacturer'=>'تولیدکننده فیلم استرچ',
+        'stretch film manufacturers'=>'تولیدکنندگان فیلم استرچ','stretch film supplier near me'=>'تأمین‌کننده فیلم استرچ در نزدیکی من',
+        'stretch film price'=>'قیمت فیلم استرچ','stretch film roll'=>'رول فیلم استرچ','stretch film near me'=>'فیلم استرچ در نزدیکی من',
+        'industrial stretch film'=>'فیلم استرچ صنعتی','pallet stretch film'=>'فیلم استرچ پالت‌بندی',
+        'hand stretch film'=>'فیلم استرچ دستی','machine stretch film'=>'فیلم استرچ ماشینی',
+        'shrink film'=>'فیلم شرینک','shrink film supplier'=>'تأمین‌کننده فیلم شرینک',
+        'shrink film manufacturer'=>'تولیدکننده فیلم شرینک','shrink wrap film'=>'فیلم شرینک بسته‌بندی',
+        'polyethylene film'=>'فیلم پلی‌اتیلن','polyethylene film manufacturer'=>'تولیدکننده فیلم پلی‌اتیلن',
+        'silage stretch film'=>'فیلم استرچ سیلاژ','silage film supplier'=>'تأمین‌کننده فیلم سیلاژ',
+        'stretch wrap'=>'فیلم بسته‌بندی استرچ','plastic packaging'=>'بسته‌بندی پلاستیکی','packaging film'=>'فیلم بسته‌بندی',
+        'lldpe stretch film'=>'فیلم استرچ LLDPE','ldpe stretch film'=>'فیلم استرچ LDPE',
+        'lldpe film'=>'فیلم LLDPE','ldpe film'=>'فیلم LDPE','ldpe'=>'LDPE','lldpe'=>'LLDPE'
     ];
 }
 function google_reports_display_search_query(mixed $value):string {
@@ -796,7 +803,11 @@ function google_reports_display_source_label(mixed $value):string {
         if($source===''||strtolower($source)==='(not set)')return 'منبع نامشخص';
         return 'سایت '.$source;
     }
-    if($medium==='organic')return $source;
+    if($medium==='organic'){
+        $sourceLabels=['google'=>'گوگل','bing'=>'بینگ','yandex'=>'یاندکس','yahoo'=>'یاهو','duckduckgo'=>'داک‌داک‌گو','baidu'=>'بایدو','ecosia'=>'اکوسیا','brave'=>'بریو','chatgpt'=>'چت‌جی‌پی‌تی','perplexity'=>'پرپلکسیتی'];
+        $sourceKey=strtolower($source);
+        return $sourceLabels[$sourceKey]??$source;
+    }
     if($medium==='(none)'||$medium==='none')return 'ورود مستقیم';
     return $raw;
 }

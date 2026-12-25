@@ -50,6 +50,10 @@ try {
     $assert(google_reports_display_search_query('STRETCH FILM SUPPLIER NEAR ME')==='تأمین‌کننده فیلم استرچ در نزدیکی من','search query translation is case-insensitive');
     $assert(google_reports_display_search_query('عبارت جست‌وجوی فارسی')==='عبارت جست‌وجوی فارسی','Persian search queries remain unchanged');
     $assert(google_reports_display_search_query('LLDPE')==='LLDPE','technical polymer abbreviations remain Latin');
+    $assert(google_reports_display_search_query('LLDPE stretch film')==='فیلم استرچ LLDPE','technical polymer abbreviations stay Latin inside translated search phrases');
+    $assert(google_reports_display_search_query('stretch film price')==='قیمت فیلم استرچ','common product search phrases receive natural Persian labels');
+    $assert(google_reports_display_source_label('yahoo / organic')==='یاهو','known organic search engines receive Persian source labels');
+
     $assert(google_reports_display_search_query('unmapped search phrase')==='unmapped search phrase','unmapped search queries are not translated by guesswork');
     $assert(google_reports_display_lookup('  WINDOWS ',google_reports_device_label_map())==='ویندوز','device and operating-system labels normalize casing and whitespace');
     $assert(google_reports_display_lookup('Chrome',google_reports_device_label_map())==='کروم','browser labels use the shared Persian device dictionary');
