@@ -120,7 +120,7 @@ try {
 
     $assert(is_string($automationSource)
         && str_contains($automationSource, 'function cms_order_chatgpt_with_content_event_lock')
-        && str_contains($automationSource, "'content-event-' . hash('sha256', $contentId . ':' . $fingerprint)")
+        && str_contains($automationSource, "'content-event-' . hash('sha256', \$contentId . ':' . \$fingerprint)")
         && str_contains($automationSource, 'cms_order_chatgpt_open_submit_lock($lockPath)')
         && substr_count($automationSource, 'cms_order_chatgpt_with_content_event_lock(') >= 3,
         'enqueue and worker processing share a persistent per-revision lock, preventing read-modify-write races');
