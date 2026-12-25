@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$privateRoot = getenv('CMS_EVENT_LOCK_TEST_ROOT');
+$privateRoot = $argv[6] ?? '';
 if (!is_string($privateRoot) || $privateRoot === '' || !is_dir($privateRoot)) {
     fwrite(STDERR, "Missing event-lock test root.\n");
     exit(2);
