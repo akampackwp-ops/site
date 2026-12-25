@@ -121,7 +121,7 @@ function cms_social_caption(array $social,string $platform,string $articleUrl=''
     if(!is_array($entry))$entry=$social;
     $socialTitle=trim($socialTitle);
     if($socialTitle===''||$articleUrl==='')throw new RuntimeException('تیتر ژورنالیستی و پیوند کامل مقاله برای انتشار سوشال الزامی است.');
-    $parts=[$socialTitle,"مشاهده در سایت:\n".$articleUrl];
+    $displayArticleUrl=rawurldecode($articleUrl);\n    if(preg_match(\
     if($platform==='instagram'){
         $rawTags=is_array($entry['hashtags']??null)?$entry['hashtags']:[];
         $tags=[];
