@@ -16,8 +16,12 @@
     input.style.setProperty('min-width', '0', 'important');
     input.style.setProperty('padding-right', '48px', 'important');
     input.style.setProperty('padding-left', '12px', 'important');
+    toggle.type = 'button';
     toggle.style.setProperty('position', 'absolute', 'important');
     toggle.style.setProperty('top', '0', 'important');
+    toggle.style.removeProperty('inset-inline');
+    toggle.style.removeProperty('inset-inline-start');
+    toggle.style.removeProperty('inset-inline-end');
     toggle.style.setProperty('right', '4px', 'important');
     toggle.style.setProperty('left', 'auto', 'important');
     toggle.style.setProperty('z-index', '5', 'important');
@@ -29,39 +33,92 @@
     toggle.style.setProperty('margin', '0', 'important');
   }
 
+  async function revealSavedSecret(input, toggle) {
+    const form = input.closest('form');
+    const csrf = form?.querySelector('input[name="csrf"]')?.value || '';
+    if (!csrf) throw new Error('نشست امنیتی فرم پیدا نشد؛ صفحه را تازه‌سازی کن.');
+    const body = new FormData();
+    body.set('csrf', csrf);
+    body.set('action', 'reveal_integration_secret');
+    body.set('secret_kind', input.dataset.secretReveal);
+    toggle.disabled = true;
+    try {
+      const response = await fetch(form.action || window.location.href, {
+        method: 'POST',
+        body,
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        }
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true || typeof result.secret !== 'string' || result.secret === '') {
+        throw new Error(result.message || 'رمز ذخیره‌شده دریافت نشد.');
+      }
+      input.value = result.secret;
+      input.dataset.loadedStoredSecret = '1';
+      input.placeholder = '';
+    } finally {
+      toggle.disabled = false;
+    }
+  }
+
+  function bindPasswordEye(input, toggle) {
+    if (toggle.dataset.passwordToggleBound === '1') return;
+    toggle.dataset.passwordToggleBound = '1';
+    toggle.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (input.type === 'password') {
+        try {
+          if (input.value === '' && input.dataset.secretReveal && input.dataset.loadedStoredSecret !== '1') {
+            await revealSavedSecret(input, toggle);
+          }
+          input.type = 'text';
+          toggle.innerHTML = eyeOff;
+          toggle.setAttribute('aria-label', 'مخفی‌کردن گذرواژه');
+          toggle.setAttribute('aria-pressed', 'true');
+        } catch (error) {
+          window.alert(error instanceof Error ? error.message : 'نمایش رمز انجام نشد.');
+        }
+      } else {
+        input.type = 'password';
+        toggle.innerHTML = eye;
+        toggle.setAttribute('aria-label', 'نمایش گذرواژه');
+        toggle.setAttribute('aria-pressed', 'false');
+        if (input.dataset.loadedStoredSecret === '1') {
+          input.value = '';
+          input.placeholder = input.dataset.maskedPlaceholder || '••••••••••••••••';
+          delete input.dataset.loadedStoredSecret;
+        }
+      }
+      input.focus({ preventScroll: true });
+    });
+  }
+
   function enhancePasswordFields(root) {
     (root || document).querySelectorAll('input[type="password"]').forEach((input) => {
-      const passwordWrapper = input.closest('.password-control');
-      const secretField = input.closest('.gr-secret-field');
-      const existingToggle = passwordWrapper?.querySelector('button.password-visibility')
-        || secretField?.querySelector('button[data-secret-target]');
-      if (existingToggle) {
-        positionPasswordEye(input, passwordWrapper || secretField, existingToggle);
-        input.dataset.visibilityReady = '1';
-        return;
-      }
-      if (input.dataset.visibilityReady === '1') return;
-      const wrapper = passwordWrapper || document.createElement('span');
-      if (!passwordWrapper) {
+      if (input.dataset.maskedPlaceholder === undefined) input.dataset.maskedPlaceholder = input.placeholder;
+      let wrapper = input.closest('.password-control');
+      let toggle = wrapper?.querySelector('button.password-visibility');
+      if (!wrapper) {
+        wrapper = document.createElement('span');
         wrapper.className = 'password-control';
         input.parentNode.insertBefore(wrapper, input);
         wrapper.appendChild(input);
       }
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'password-visibility';
-      toggle.setAttribute('aria-label', 'نمایش گذرواژه');
-      toggle.setAttribute('aria-pressed', 'false');
-      toggle.innerHTML = eye;
-      toggle.addEventListener('click', () => {
-        const reveal = input.type === 'password';
-        input.type = reveal ? 'text' : 'password';
-        toggle.innerHTML = reveal ? eyeOff : eye;
-        toggle.setAttribute('aria-label', reveal ? 'مخفی‌کردن گذرواژه' : 'نمایش گذرواژه');
-        toggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
-        input.focus({ preventScroll: true });
-      });
-      wrapper.appendChild(toggle);
+      if (!toggle) {
+        toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'password-visibility';
+        toggle.setAttribute('aria-label', 'نمایش گذرواژه');
+        toggle.setAttribute('aria-pressed', 'false');
+        toggle.innerHTML = eye;
+        wrapper.appendChild(toggle);
+      }
+      bindPasswordEye(input, toggle);
       positionPasswordEye(input, wrapper, toggle);
       input.dataset.visibilityReady = '1';
     });
