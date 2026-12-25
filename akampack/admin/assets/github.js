@@ -76,11 +76,14 @@
   document.addEventListener('submit', async (event) => {
     const form = event.target instanceof Element ? event.target.closest('form.github-action-publish, form.github-action-refresh') : null;
     if (!form) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
+    const publishing = form.classList.contains('github-action-publish');
+    // Let the receive form use the normal PHP POST/redirect flow. This avoids
+    // client-side interception or stale AJAX state preventing a manual sync.
+    if (!publishing) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
     if (form.dataset.busy === '1') return;
     form.dataset.busy = '1';
-    const publishing = form.classList.contains('github-action-publish');
     const button = form.querySelector('button[type="submit"]');
     if (button && publishing) button.disabled = true;
     let sent = 0;
