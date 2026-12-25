@@ -159,17 +159,16 @@ function cms_multilingual_content_seo_ready(array $source): bool
 function cms_multilingual_site_seo_ready(PDO $pdo): bool
 {
     $row = $pdo->query(
-        "SELECT COUNT(*) AS published_count,
-                COALESCE(SUM(CASE WHEN TRIM(COALESCE(seo_title, '')) = ''
+        "SELECT COALESCE(SUM(CASE WHEN TRIM(COALESCE(seo_title, '')) = ''
                     OR TRIM(COALESCE(seo_description, '')) = ''
                     OR TRIM(COALESCE(seo_keyword, '')) = ''
                     THEN 1 ELSE 0 END), 0) AS incomplete_count
          FROM content_items
-         WHERE status = 'published'"
+         WHERE status = 'published' AND content_type IN ('page', 'article')"
     )->fetch(PDO::FETCH_ASSOC);
-    return is_array($row)
-        && (int) ($row['published_count'] ?? 0) > 0
-        && (int) ($row['incomplete_count'] ?? 0) === 0;
+    // An empty site (or a site with no published pages/articles yet) has no
+    // SEO prerequisites outstanding, so shared strings may still be translated.
+    return is_array($row) && (int) ($row['incomplete_count'] ?? 0) === 0;
 }
 
 /** Hash every translatable source metadata field independently from the body JSON revision. */
@@ -5034,6 +5033,9 @@ function cms_multilingual_cancel_translation_job(PDO $pdo, int $jobId): bool
 
 function cms_multilingual_export_bundle(PDO $pdo): array
 {
+    if (!cms_multilingual_site_seo_ready($pdo)) {
+        throw new RuntimeException('تهیه بسته یکپارچه ترجمه تا تکمیل سئوی همه برگه‌ها و مقاله‌های منتشرشده مجاز نیست.');
+    }
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
     )->fetchAll(PDO::FETCH_COLUMN);
