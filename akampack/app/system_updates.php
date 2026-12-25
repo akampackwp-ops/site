@@ -302,7 +302,10 @@ function cms_update_release_create(string $versionName, ?string $applicationRoot
     $lock = cms_update_lock($workspace['root']);
     $temporary = $workspace['releases'] . DIRECTORY_SEPARATOR . '.building-' . bin2hex(random_bytes(12)) . '.zip';
     $zipOpen = false;
+    $finalPath = null;
+    $metadataSnapshots = [];
     try {
+        $metadataSnapshots = cms_update_metadata_snapshot([$workspace['baseline'], $workspace['state']]);
         $files = cms_update_inventory($applicationRoot);
         $baseline = cms_update_json_read($workspace['baseline']);
         $previousFiles = is_array($baseline['files'] ?? null) ? array_keys($baseline['files']) : [];
@@ -355,6 +358,13 @@ function cms_update_release_create(string $versionName, ?string $applicationRoot
     } catch (Throwable $exception) {
         if ($zipOpen && isset($zip) && $zip instanceof ZipArchive) $zip->close();
         @unlink($temporary);
+        if (is_string($finalPath) && is_file($finalPath)) @unlink($finalPath);
+        try {
+            cms_update_metadata_restore($metadataSnapshots);
+        } catch (Throwable $metadataException) {
+            error_log('Kaveh release metadata restore failed: ' . $metadataException->getMessage());
+            throw new RuntimeException('ساخت نسخه ناموفق بود و بازگردانی اطلاعات نسخه قبلی کامل نشد.', 0, $exception);
+        }
         throw $exception;
     } finally {
         flock($lock, LOCK_UN);
