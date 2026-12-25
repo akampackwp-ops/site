@@ -734,6 +734,7 @@ function cms_content_repository_update(
     return [
         'public_id' => $publicId,
         'content_type' => $existing['content_type'],
+        'robots' => $metadata['robots'],
         'slug' => $metadata['slug'],
         'title' => $metadata['title'],
         'status' => $targetStatus,
