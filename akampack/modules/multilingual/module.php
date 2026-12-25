@@ -77,6 +77,7 @@ return [
                     seo_title VARCHAR(360) NULL,
                     seo_description VARCHAR(500) NULL,
                     seo_keyword VARCHAR(255) NULL,
+                    robots VARCHAR(30) NULL DEFAULT NULL,
                     equivalence_verified TINYINT(1) NOT NULL DEFAULT 0,
                     verified_by BIGINT UNSIGNED NULL,
                     verified_at TIMESTAMP NULL DEFAULT NULL,
@@ -335,6 +336,7 @@ return [
                 'pending_seo_description' => 'VARCHAR(500) NULL',
                 'pending_seo_keyword' => 'VARCHAR(255) NULL',
                 'seo_keyword' => 'VARCHAR(255) NULL',
+                'robots' => 'VARCHAR(30) NULL DEFAULT NULL',
             ];
             foreach ($pendingColumns as $column => $definition) {
                 if (!in_array($column, $columns, true)) {
