@@ -247,7 +247,7 @@ body:is(.page-editor,.article-editor){background:#fff}
 .pages-list .content-summary{flex:0 0 auto;margin:0;margin-inline-start:auto;padding:7px 12px;border:1px solid #bfdbf7;border-radius:7px;background:#ddf4ff;color:#0969da;font-size:12px;font-weight:650;line-height:1.6;white-space:nowrap}
 .pages-list .table-wrap{border:1px solid #d8dee4;border-radius:8px;background:#fff}
 .pages-list .table-wrap table{border:0}
-.pages-list .table-wrap thead .content-delete-heading{background:#fff}
+.pages-list .table-wrap thead .content-delete-heading{background:#f6f8fa}
 .pages-list .content-delete-heading,.pages-list .content-delete-cell{background:transparent}
 .pages-list .content-delete-button,.pages-list .content-delete-button[data-save-indicator]{background:transparent;color:#cf222e;box-shadow:none}
 .pages-list .content-delete-button:hover,.pages-list .content-delete-button:focus-visible{background:transparent;color:#a40e26}
