@@ -440,7 +440,9 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         || !is_array($package['source'] ?? null)
         || !is_array($package['target'] ?? null)
         || !is_array($package['segments'] ?? null)
-        || !array_is_list($package['segments'])) {
+        || !array_is_list($package['segments'])
+        || (($package['schema'] ?? null) === 3 && ($package['delta_segments_only'] ?? null) !== true)
+        || (($package['schema'] ?? null) !== 3 && array_key_exists('delta_segments_only', $package))) {
         throw new InvalidArgumentException('ساختار فایل تبادل ترجمه معتبر نیست.');
     }
 
