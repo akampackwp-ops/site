@@ -33,16 +33,17 @@
 
   function enhancePasswordFields(root) {
     (root || document).querySelectorAll('input[type="password"]:not([data-no-visibility-toggle])').forEach((input) => {
-      if (input.dataset.visibilityReady === '1') return;
-      const existingToggle = input.closest('.gr-secret-field')?.querySelector('button[data-secret-target]');
-      if (existingToggle) { input.dataset.visibilityReady = '1'; return; }
       const parent = input.parentElement;
-      if (parent && parent.classList.contains('password-control')) {
-        const existingToggle = parent.querySelector('button.password-visibility');
-        if (existingToggle) positionPasswordEye(input, parent, existingToggle);
+      const passwordWrapper = parent && parent.classList.contains('password-control') ? parent : null;
+      const secretField = input.closest('.gr-secret-field');
+      const existingToggle = passwordWrapper?.querySelector('button.password-visibility')
+        || secretField?.querySelector('button[data-secret-target]');
+      if (existingToggle) {
+        positionPasswordEye(input, passwordWrapper || secretField, existingToggle);
         input.dataset.visibilityReady = '1';
         return;
       }
+      if (input.dataset.visibilityReady === '1') return;
       const wrapper = document.createElement('span');
       wrapper.className = 'password-control';
       input.parentNode.insertBefore(wrapper, input);
