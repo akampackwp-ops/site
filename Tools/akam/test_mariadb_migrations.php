@@ -176,6 +176,20 @@ try {
     $assert(strtolower((string) $storedName) === 'varchar(255)', 'migration 020 expands media stored_name to 255 characters');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+    cms_multilingual_ensure_source_outputs_table($pdo);
+    $sourceOutputColumns = $pdo->query(
+        "SELECT COLUMN_NAME FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_source_outputs'"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $assert(array_diff(['output_key', 'source_content_id', 'source_hash', 'html_path', 'html_hash', 'updated_at'], $sourceOutputColumns) === [],
+        'multilingual upgrade helper creates the complete source-output schema on an older installation');
+    $sourceOutputIndexes = $pdo->query(
+        "SELECT INDEX_NAME FROM information_schema.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_source_outputs'"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $assert(in_array('PRIMARY', $sourceOutputIndexes, true)
+        && in_array('mod_multilingual_source_outputs_content_index', $sourceOutputIndexes, true),
+        'source-output schema includes its primary key and content lookup index');
     $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_categories');
     $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_languages');
     $pdo->exec(
