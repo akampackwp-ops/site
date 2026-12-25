@@ -391,7 +391,7 @@ $localizeGa4Value=static function(string $key,mixed $value)use($osNames,$browser
     if($key==='operatingSystem')return google_reports_display_lookup($text,$osNames);
     if($key==='browser')return google_reports_display_lookup($text,$browserNames);
     if($key==='sessionDefaultChannelGroup')return google_reports_display_lookup($text,$channelNames);
-    if($key==='sessionSourceMedium')return google_reports_display_source_label($text);
+    if($key==='sessionSourceMedium')return google_reports_display_source_label($text,$manualTranslations);
     return $text;
 };
 $siteUrlForReport=(string)($latestSnapshot['site']['url']??'');
