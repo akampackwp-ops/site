@@ -119,9 +119,10 @@ $csrf = cms_csrf_token();
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/social.css?v=social-list-1-20261226')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=article-topline-grid-2-20261226')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/social.css?v=social-article-style-2-20261226')) ?>">
 </head>
-<body class="pages-list social-list">
+<body class="articles-list pages-list social-list">
 <?php $adminUser = $actor; $activeSection = 'social'; $adminTitle = 'سوشال'; require __DIR__ . '/layout-start.php'; ?>
 <main class="social-page">
     <header class="social-head">
@@ -137,10 +138,12 @@ $csrf = cms_csrf_token();
                 <span class="content-summary-divider" aria-hidden="true"></span>
                 <span class="content-summary-item content-summary-pagination"><span class="content-summary-label">صفحه جاری</span><strong><?= (int)$currentPage ?><span class="content-summary-of">از</span><?= (int)$totalPages ?></strong></span>
             </div>
-            <div class="social-queue-counts">
-                <span>آماده ارسال <strong><?= (int)$statusCounts['queued'] ?></strong></span>
-                <span>ارسال‌شده <strong><?= (int)$statusCounts['sent'] ?></strong></span>
-                <span>نیازمند بررسی <strong><?= (int)$statusCounts['needs_review'] ?></strong></span>
+            <div class="pages-filter-actions social-summary-actions">
+                <div class="social-queue-counts">
+                    <span>آماده ارسال <strong><?= (int)$statusCounts['queued'] ?></strong></span>
+                    <span>ارسال‌شده <strong><?= (int)$statusCounts['sent'] ?></strong></span>
+                    <span>نیازمند بررسی <strong><?= (int)$statusCounts['needs_review'] ?></strong></span>
+                </div>
             </div>
         </div>
         <div class="content-bulk-toolbar social-filter-toolbar">
