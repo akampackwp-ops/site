@@ -420,40 +420,37 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ajaxStatus = 500;
             error_log('Cloudflare connection test failed: ' . get_class($exception));
         }
-    } elseif ($action === 'save_openai') {
+    } elseif ($action === 'toggle_openai_connection') {
         try {
             $config = cms_openai_config_read();
-            $key = $_POST['openai_api_key'] ?? '';
-            if (!is_string($key) || strlen($key) > 4096) throw new InvalidArgumentException('کلید OpenAI معتبر نیست.');
-            $keyChanged = trim($key) !== '';
-            if ($keyChanged) $config['api_key'] = cms_github_encrypt_token(trim($key));
-            $model = is_string($_POST['openai_model'] ?? null) ? $_POST['openai_model'] : '';
-            if (!isset(cms_openai_models()[$model])) throw new InvalidArgumentException('مدل انتخاب‌شده معتبر نیست.');
-            $modelChanged = $model !== (string)($config['model'] ?? 'gpt-6-luna');
-            $config['model'] = $model;
-            if ($keyChanged || $modelChanged) { $config['tested_at'] = null; $config['enabled'] = false; }
-            else $config['enabled'] = ($_POST['openai_enabled'] ?? '') === '1';
-            if ($config['enabled'] && (empty($config['api_key']) || empty($config['tested_at']))) throw new InvalidArgumentException('برای فعال‌کردن OpenAI ابتدا کلید را ذخیره و اتصال را آزمایش کن.');
-            cms_openai_config_write($config);
-            $notice = ($keyChanged || $modelChanged) ? 'کلید یا مدل تغییر کرد؛ برای امنیت، OpenAI موقتاً خاموش شد. اتصال را دوباره آزمایش کن و سپس فعالش کن.' : 'تنظیمات OpenAI ذخیره شد.';
-            cms_security_audit_log('openai_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } catch (Throwable $exception) { $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات OpenAI انجام نشد.'; $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500; }
-    } elseif ($action === 'disconnect_openai') {
-        try {
-            if (($_POST['confirm_disconnect'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال OpenAI، تأیید صریح لازم است.');
-            cms_openai_disconnect();
-            $notice = 'کلید OpenAI از این نصب حذف شد و استفاده از API غیرفعال شد.';
-            cms_security_audit_log('openai_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            if (!empty($config['enabled']) && !empty($config['api_key']) && !empty($config['tested_at'])) {
+                cms_openai_disconnect();
+                $notice = 'اتصال OpenAI قطع شد.';
+                cms_security_audit_log('openai_connection_removed', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            } else {
+                $key = $_POST['openai_api_key'] ?? '';
+                if (!is_string($key) || strlen($key) > 4096) throw new InvalidArgumentException('کلید OpenAI معتبر نیست.');
+                if (trim($key) !== '') $config['api_key'] = cms_github_encrypt_token(trim($key));
+                $model = is_string($_POST['openai_model'] ?? null) ? $_POST['openai_model'] : '';
+                if (!isset(cms_openai_models()[$model])) throw new InvalidArgumentException('مدل انتخاب‌شده معتبر نیست.');
+                $modelChanged = $model !== (string)($config['model'] ?? 'gpt-6-luna');
+                $config['model'] = $model;
+                if ($modelChanged) $config['tested_at'] = null;
+                if (empty($config['api_key'])) throw new InvalidArgumentException('کلید API را وارد کن.');
+                $config['enabled'] = false;
+                cms_openai_config_write($config);
+                $result = cms_openai_test_connection();
+                $config = cms_openai_config_read();
+                $config['enabled'] = true;
+                cms_openai_config_write($config);
+                $notice = 'اتصال OpenAI با مدل ' . $result['model'] . ' ذخیره و فعال شد.';
+                cms_security_audit_log('openai_connection_enabled', (string)$actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            }
         } catch (Throwable $exception) {
-            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'قطع اتصال OpenAI انجام نشد.';
+            $error = $exception instanceof InvalidArgumentException ? $exception->getMessage() : ($exception->getMessage() !== '' ? $exception->getMessage() : 'اتصال OpenAI انجام نشد.');
             $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
+            try { $failedConfig = cms_openai_config_read(); $failedConfig['enabled'] = false; cms_openai_config_write($failedConfig); } catch (Throwable $ignored) {}
         }
-    } elseif ($action === 'test_openai') {
-        try {
-            $result = cms_openai_test_connection();
-            $notice = 'اتصال OpenAI با مدل ' . $result['model'] . ' با موفقیت آزمایش شد.';
-            cms_security_audit_log('openai_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } catch (Throwable $exception) { $error = $exception->getMessage(); $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500; }
     } elseif (in_array($action, ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'], true)) {
         try {
             if (function_exists('set_time_limit')) { @set_time_limit(0); }
@@ -568,7 +565,7 @@ if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'p
     }
     cms_admin_json_response(true, $maintenanceNotice !== '' ? $maintenanceNotice : 'عملیات نگهداری انجام شد.', 200, $extra);
 }
-if ($isAjax && in_array($action ?? '', ['save', 'save_openai', 'test_openai', 'save_languages', 'save_translation_robots', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
+if ($isAjax && in_array($action ?? '', ['save', 'toggle_openai_connection', 'save_openai', 'test_openai', 'save_languages', 'save_translation_robots', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
     $extra = [];
     if (in_array($action ?? '', ['save_cloudflare', 'test_cloudflare'], true) && isset($cloudflareStatus) && is_array($cloudflareStatus)) {
         $extra['cloudflare_status'] = [
@@ -644,7 +641,7 @@ if ($multilingualEnabled) {
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
 $updateState = cms_update_current_version();
 $updateReleases = cms_update_release_list();
-$activeSettingsTab = ($multilingualEnabled && in_array($postedAction, ['save_languages', 'save_translation_robots'], true)) ? 'languages' : (in_array($postedAction, ['save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
+$activeSettingsTab = ($multilingualEnabled && in_array($postedAction, ['save_languages', 'save_translation_robots'], true)) ? 'languages' : (in_array($postedAction, ['toggle_openai_connection', 'save_openai', 'test_openai', 'disconnect_openai', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, ['create_update_release', 'import_update_release'], true)
         ? 'updates'
@@ -829,14 +826,15 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
 <div class="connections-grid">
 <section class="panel connection-panel settings-social-card">
-<h2>اتصال OpenAI API</h2>
-
-<form method="post" class="settings-form">
+<?php $openaiConnected = !empty($openaiConfig['enabled']) && !empty($openaiConfig['api_key']) && !empty($openaiConfig['tested_at']); ?>
+<div class="connection-card-title"><h2>اتصال OpenAI API</h2><span class="connection-indicator <?= $openaiConnected ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= $openaiConnected ? 'متصل' : 'قطع' ?>"></span></div>
+<form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="save_openai">
+<input type="hidden" name="action" value="toggle_openai_connection">
 <div class="fields">
-<label>کلید API جدید (برای حفظ کلید فعلی خالی بگذار)
-<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : 'کلید ذخیره شده است؛ برای جایگزینی وارد کن' ?>"></label>
+<?php if (!$openaiConnected): ?>
+<label>کلید API<input type="password" name="openai_api_key" dir="ltr" autocomplete="new-password" maxlength="4096" placeholder="<?= empty($openaiConfig['api_key']) ? 'کلید OpenAI' : 'برای حفظ کلید فعلی خالی بگذار' ?>"></label>
+<?php endif; ?>
 <label>مدل اجرا
 <select name="openai_model">
 <?php foreach (cms_openai_models() as $modelId => $modelLabel): ?>
@@ -844,27 +842,13 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php endforeach; ?>
 </select></label>
 </div>
-<label class="check-row"><input type="checkbox" name="openai_enabled" value="1" <?= !empty($openaiConfig['enabled']) ? 'checked' : '' ?>> اجازه استفاده از OpenAI در حالت خودکار GitHub</label>
-
-<div class="actions"><button type="submit" data-save-indicator>ذخیره تنظیمات OpenAI</button></div>
-</form>
-<form method="post" class="actions">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="test_openai">
-<button type="submit" class="secondary-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>تست اتصال API</button>
-</form>
-<form method="post" class="actions connection-disconnect-form">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<input type="hidden" name="action" value="disconnect_openai">
-<label><input type="checkbox" name="confirm_disconnect" value="yes" required> حذف کلید ذخیره‌شده OpenAI را تأیید می‌کنم.</label>
-<button type="submit" class="danger-button" <?= empty($openaiConfig['api_key']) ? 'disabled' : '' ?>>قطع اتصال OpenAI</button>
+<button type="submit" class="<?= $openaiConnected ? 'danger-button' : '' ?>" data-save-indicator><?= $openaiConnected ? 'قطع اتصال' : 'ذخیره اتصال' ?></button>
 </form>
 <div class="hint">مصرف ثبت‌شده: <?= (int)$openaiUsage['requests'] ?> درخواست · ورودی <?= number_format((int)$openaiUsage['input_tokens']) ?> توکن · خروجی <?= number_format((int)$openaiUsage['output_tokens']) ?> توکن · هزینه تخمینی <?= number_format((float)$openaiUsage['estimated_usd'], 6) ?> دلار</div>
 
 </section>
 <section class="panel connection-panel settings-social-card">
-<h2>اتصال Cloudflare</h2>
-<div data-cloudflare-status class="cloudflare-status <?= $cloudflareStatus['connected'] ? 'is-connected' : (!empty($cloudflareStatus['reachable']) ? 'is-warning' : 'is-disconnected') ?>" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><strong><?= $cloudflareStatus['connected'] ? 'اتصال و احراز هویت تأیید شد' : (!empty($cloudflareStatus['reachable']) ? 'Worker در دسترس است؛ احراز هویت ناموفق' : 'عدم دسترسی به Worker') ?></strong><span><?= cms_escape($cloudflareStatus['message']) ?></span></div>
+<div class="connection-card-title"><h2>اتصال Cloudflare</h2><span class="connection-indicator <?= !empty($cloudflareStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= !empty($cloudflareStatus['connected']) ? 'متصل' : 'قطع' ?>"></span></div>
 
 <form method="post" class="settings-form" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
@@ -899,8 +883,7 @@ catch (Throwable $exception) { error_log('Central GitHub connection status unava
 $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 ?>
 <section class="panel connection-panel settings-social-card">
-    <div><h2>اتصال GitHub</h2></div>
-    <div class="cloudflare-status <?= !empty($githubConnectionStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= !empty($githubConnectionStatus['connected']) ? 'حساب GitHub متصل است' : 'حساب GitHub متصل نیست' ?></strong><span><?= cms_escape((string)($githubConnectionStatus['account'] ?? '')) ?></span></div>
+    <div class="connection-card-title"><h2>اتصال GitHub</h2><span class="connection-indicator <?= !empty($githubConnectionStatus['connected']) ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= !empty($githubConnectionStatus['connected']) ? 'متصل' : 'قطع' ?>"></span></div>
     <?php if (!empty($githubConnectionStatus['updated_at'])): ?><?php endif; ?>
     <form method="post" action="<?= cms_escape($githubConnectionAction) ?>" class="settings-form" autocomplete="off">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_github"><input type="hidden" name="return_to_settings" value="1">
@@ -924,8 +907,7 @@ $googleFormAction = CMS_BASE_PATH . '/admin/module.php?module=google_reports';
 $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $googleReportsConfig['ga4_properties'] : [];
 ?>
 <section class="panel connection-panel settings-social-card google-connection-panel">
-    <div><h2>اتصال Google Analytics و Search Console</h2></div>
-    <div class="cloudflare-status <?= $googleConnected ? 'is-connected' : 'is-disconnected' ?>" role="status"><span class="status-dot" aria-hidden="true"></span><strong><?= $googleConnected ? 'حساب گوگل متصل است' : 'حساب گوگل متصل نیست' ?></strong><span><?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?></span></div>
+    <div class="connection-card-title"><h2>اتصال Google Analytics و Search Console</h2><span class="connection-indicator <?= $googleConnected ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= $googleConnected ? 'متصل' : 'قطع' ?>"></span></div>
     <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="settings-form" autocomplete="off">
         <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
         <input type="hidden" name="operation" value="save_settings">
@@ -978,7 +960,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <div class="settings-social-grid">
 <?php foreach (cms_social_platforms() as $platform => $meta): $saved = $socialConnections[$platform] ?? []; $instagram = $platform === 'instagram'; ?>
 <article class="settings-social-card">
-<div class="settings-social-card-head"><strong><?= cms_escape($meta['label']) ?></strong><span class="<?= !empty($saved['configured']) ? 'is-configured' : '' ?>"><?= !empty($saved['configured']) ? 'اطلاعات اتصال ذخیره شده' : 'هنوز متصل نشده' ?></span></div>
+<div class="settings-social-card-head"><strong><?= cms_escape($meta['label']) ?></strong><span class="connection-indicator <?= !empty($saved['configured']) && !empty($saved['enabled']) ? 'is-connected' : 'is-disconnected' ?>" role="img" aria-label="<?= !empty($saved['configured']) && !empty($saved['enabled']) ? 'متصل' : 'قطع' ?>"></span></div>
 <label class="settings-social-toggle"><input type="checkbox" name="channels[<?= cms_escape($platform) ?>][enabled]" value="1" <?= !empty($saved['enabled']) ? 'checked' : '' ?>><span>فعال‌سازی انتشار در این شبکه</span></label>
 <label><?= $instagram ? 'شناسه حساب اینستاگرام' : 'شناسه یا آیدی کانال' ?>
 <?php if ($instagram && !empty($saved['accounts'])): ?><select name="channels[<?= cms_escape($platform) ?>][account_id]"><option value="">انتخاب حساب اینستاگرام</option><?php foreach ($saved['accounts'] as $account): ?><option value="<?= cms_escape((string) $account['id']) ?>" <?= (string) ($saved['target'] ?? '') === (string) $account['id'] ? 'selected' : '' ?>><?= cms_escape((string) ($account['username'] ?? $account['display_name'] ?? $account['id'])) ?> · <?= cms_escape((string) $account['id']) ?></option><?php endforeach; ?></select>
