@@ -1134,7 +1134,9 @@ function cms_multilingual_save_entry_robots(PDO $pdo, string $sourceId, string $
     $entry = $query->fetch(PDO::FETCH_ASSOC);
     if (!is_array($entry)) throw new RuntimeException('ترجمه موردنظر پیدا نشد.');
     if ($entry['status'] === 'published') {
-        if (!cms_multilingual_rebuild_published_entry($pdo, $entry)) {
+        $enabled = $pdo->prepare('SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+        $enabled->execute(['locale' => $locale]);
+        if ((int) $enabled->fetchColumn() === 1 && !cms_multilingual_rebuild_published_entry($pdo, $entry)) {
             throw new RuntimeException('بازسازی خروجی ترجمه پس از تغییر robots انجام نشد.');
         }
     }
