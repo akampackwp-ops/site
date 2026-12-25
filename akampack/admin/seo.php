@@ -23,8 +23,29 @@ $pdo = cms_auth_db();
 try {
     $googleReportsContext = cms_seo_report_get();
 } catch (Throwable $reportReadError) {
-    error_log('Core SEO report read failed: ' . get_class($reportReadError));
+    error_log('Core SEO report read failed: ' . get_class($reportReadError) . ' / ' . $reportReadError->getMessage());
     $googleReportsContext = cms_seo_report_default();
+}
+
+// One-time compatibility import: migrate an existing module archive into core SEO storage.
+// After this succeeds, the dashboard reads only the core-owned file; the optional module
+// is never needed again to display or consume the report on this installation.
+if (empty($googleReportsContext['available'])) {
+    $legacyGoogleReportsLibrary = dirname(__DIR__) . '/modules/google_reports/lib.php';
+    if (is_file($legacyGoogleReportsLibrary) && !is_link($legacyGoogleReportsLibrary)) {
+        try {
+            require_once $legacyGoogleReportsLibrary;
+            if (function_exists('google_reports_recent_context')) {
+                $legacyGoogleReportsContext = google_reports_recent_context(5);
+                if (!empty($legacyGoogleReportsContext['available'])) {
+                    cms_seo_report_store($legacyGoogleReportsContext);
+                    $googleReportsContext = cms_seo_report_get();
+                }
+            }
+        } catch (Throwable $legacyImportError) {
+            error_log('Legacy Google Reports to core SEO migration failed: ' . get_class($legacyImportError) . ' / ' . $legacyImportError->getMessage());
+        }
+    }
 }
 $googleSeoKeywordAnalysis = is_array($googleReportsContext['seo_keyword_analysis'] ?? null)
     ? $googleReportsContext['seo_keyword_analysis']
