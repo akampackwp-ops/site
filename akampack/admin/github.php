@@ -46,6 +46,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // written as its own GitHub file/commit; this also works when browser
             // JavaScript is unavailable and the form falls back to normal POST.
             if (function_exists('set_time_limit')) @set_time_limit(90);
+            // In manual mode, the send button also advances the durable content
+            // automation outbox. This keeps translation/SEO order creation usable
+            // without a separately installed Windows CLI worker.
+            require_once dirname(__DIR__) . '/app/content_repository.php';
+            require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
+            $autoEventResult = ['processed' => 0, 'waiting' => 0, 'failed' => 0];
+            try {
+                $autoEventResult = cms_order_chatgpt_process_auto_events(cms_auth_db(), 5);
+            } catch (Throwable $autoEventError) {
+                error_log('Manual GitHub order action could not process content automation events: ' . get_class($autoEventError));
+            }
             $googleReportsLib = dirname(__DIR__) . '/modules/google_reports/lib.php';
             if (is_file($googleReportsLib) && !is_link($googleReportsLib)) require_once $googleReportsLib;
             // Rebuild at most one pre-outbox Google Reports failure per request.
