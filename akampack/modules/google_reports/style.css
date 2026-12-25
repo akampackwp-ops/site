@@ -1451,7 +1451,7 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-run-report.is-loading .gr-run-report-indicator{width:13px;height:13px;flex-basis:13px;border:2px solid currentColor;border-left-color:transparent;border-radius:50%;animation:grReportButtonSpin .7s linear infinite}
 .gr-run-report.is-complete .gr-run-report-indicator{color:#168454}
 .gr-run-report.is-error{border-color:#e4baba;color:#a33b3b}
-@keyframes grReportButtonSpin{from{transform:translateY(-50%) rotate(0deg)}to{transform:translateY(-50%) rotate(360deg)}}
+@keyframes grReportButtonSpin{from{rotate:0deg}to{rotate:360deg}}
 
 @media(max-width:640px){
  .gr-report-section-title{align-items:flex-start;flex-direction:column}
