@@ -605,7 +605,7 @@ try {
         cms_multilingual_build_homepage_map($pdo);
         cms_multilingual_build_sitemap($pdo);
         $switchedHomepageMap = json_decode((string) file_get_contents($homepageMapPath), true);
-        $switchedHomepageSitemapXml = (string) file_get_contents($sitemapFile);
+        $switchedHomepageSitemapXml = (string) file_get_contents($project . DIRECTORY_SEPARATOR . 'sitemap.xml');
         $nextEnglishHomepageUrl = 'http://migration-test.example.test/en/home-next-english/';
         $assert(($switchedHomepageMap['locales']['fa-IR'] ?? null) === 'home-next'
             && ($switchedHomepageMap['locales']['en'] ?? null) === 'home-next-english',
