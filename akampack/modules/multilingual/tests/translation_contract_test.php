@@ -59,8 +59,8 @@ $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"),
 $assert(str_contains($staticSource, "e.equivalence_verified = 1")
     && str_contains($staticSource, "AND e.locale = :locale")
     && str_contains($staticSource, '$resolvedSelectedHomepage = true;'), 'locale root resolves only a published and verified translation of the selected homepage');
-$archiveRouteStart = strpos($staticSource, "} elseif ($type === 'archive' && $archivePage === 1");
-$archiveRouteEnd = strpos($staticSource, "\n$segments = ['published', $locale];", $archiveRouteStart === false ? 0 : $archiveRouteStart);
+$archiveRouteStart = strpos($staticSource, "} elseif (\$type === 'archive' && \$archivePage === 1");
+$archiveRouteEnd = strpos($staticSource, "\n\$segments = ['published', \$locale];", $archiveRouteStart === false ? 0 : $archiveRouteStart);
 $archiveRouteCode = $archiveRouteStart !== false && $archiveRouteEnd !== false
     ? substr($staticSource, $archiveRouteStart, $archiveRouteEnd - $archiveRouteStart)
     : '';
