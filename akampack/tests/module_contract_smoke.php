@@ -514,9 +514,10 @@ $assert(str_contains($githubOrders, 'cms_order_chatgpt_process_auto_events(cms_a
     'Manual GitHub send action processes a bounded content automation batch without requiring the CLI worker');
 $translationService = (string) file_get_contents($root . '/modules/multilingual/translation_service.php');
 $translationOrders = (string) file_get_contents($root . '/modules/multilingual/order-chatgpt.php');
-$assert(str_contains($translationOrders, "if ((\$source['content_type'] ?? '') === 'article')")
+$assert(str_contains($translationOrders, '!cms_multilingual_content_seo_ready($source)')
+    && str_contains($translationService, 'function cms_multilingual_content_seo_ready(array $source): bool')
     && str_contains($translationOrders, "return ['status' => 'waiting-for-seo', 'created' => []]"),
-    'Automatic page translations are not blocked by article-only SEO readiness');
+    'Automatic translation orders for pages and articles wait until all three SEO fields are complete');
 $multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
 $assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
