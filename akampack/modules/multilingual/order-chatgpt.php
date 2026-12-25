@@ -273,18 +273,6 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
  * Queue a translation order for one published Persian item after its SEO is ready.
  * Each enabled target locale is included once; current translations are skipped.
  */
-/**
- * Translation gate shared by every content type.
- * SEO metadata is a prerequisite; page-builder body content remains untouched.
- */
-function cms_multilingual_content_seo_ready(array $source): bool
-{
-    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
-        if (trim((string) ($source[$field] ?? '')) === '') return false;
-    }
-    return true;
-}
-
 function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId): array
 {
     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
