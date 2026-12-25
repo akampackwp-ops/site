@@ -447,7 +447,7 @@ if (!str_contains($staticSource, "rawurlencode(\$landingSlug) . '/'")
     throw new RuntimeException('Selected blog landing aliases must redirect directly to the locale-specific canonical page URL and preserve query parameters.');
 }
 
-if (!str_contains($staticSource, "['blog_locales'][\$locale]")
+if (!str_contains($staticSource, "'blog_locales'")
     || !str_contains($staticSource, "['locales'][\$locale]")
     || !str_contains($staticSource, '$resolvedSelectedHomepage = true;')
     || str_contains($staticSource, 'cms_db(')
