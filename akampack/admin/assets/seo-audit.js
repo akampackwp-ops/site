@@ -151,6 +151,11 @@ const evaluate=()=>{
  if(pageMode){const readabilityCard=panel.querySelector('.seo-score-card.readability');if(readabilityCard)readabilityCard.hidden=true;}
  const failed=checks.filter(c=>!c.ok);
  const score=Math.max(0,Math.round(checks.reduce((sum,c)=>sum+(c.ok?1:0),0)/checks.length*100));
+ const scoreTone=value=>value<55?'is-score-bad':value<75?'is-score-medium':'is-score-good';
+ const scoreCard=scoreNode?.closest('.seo-score-card');
+ const readabilityCard=readNode?.closest('.seo-score-card');
+ if(scoreCard)scoreCard.classList.remove('is-score-bad','is-score-medium','is-score-good'),scoreCard.classList.add(scoreTone(score));
+ if(readabilityCard)readabilityCard.classList.remove('is-score-bad','is-score-medium','is-score-good'),readabilityCard.classList.add(scoreTone(readability));
  if(scoreNode)scoreNode.textContent=digits(score);
  if(readNode)readNode.textContent=digits(readability);
  if(progress)progress.style.width=score+'%';
