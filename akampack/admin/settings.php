@@ -167,6 +167,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'openai' => cms_openai_api_key(),
                 'github' => cms_github_decrypt_token(cms_github_config_read()['token']),
                 'cloudflare' => (string) cms_cloudflare_settings_read()['telegram_gateway_key'],
+                'google' => (string) (google_reports_config()['oauth_client_secret'] ?? ''),
                 default => throw new InvalidArgumentException('نوع رمز برای نمایش معتبر نیست.'),
             };
             if ($secret === '') throw new RuntimeException('رمز ذخیره‌شده‌ای برای نمایش وجود ندارد.');
@@ -888,7 +889,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
             <label>نوع مالکیت Search Console<select name="gsc_property_type"><option value="url-prefix" <?= ($googleReportsConfig['gsc_property_type'] ?? 'url-prefix') === 'url-prefix' ? 'selected' : '' ?>>آدرس دقیق سایت (URL Prefix)</option><option value="domain" <?= ($googleReportsConfig['gsc_property_type'] ?? 'url-prefix') === 'domain' ? 'selected' : '' ?>>کل دامنه (Domain)</option></select></label>
             <label>ایمیل حساب گوگل<input name="google_email" type="email" dir="ltr" value="<?= cms_escape((string)($googleReportsConfig['google_email'] ?? '')) ?>" placeholder="name@gmail.com"></label>
             <label>OAuth Client ID<input name="oauth_client_id" type="password" dir="ltr" autocomplete="off" value="<?= cms_escape((string)($googleReportsConfig['oauth_client_id'] ?? '')) ?>" placeholder="Client ID"></label>
-            <label>OAuth Client Secret<input name="oauth_client_secret" type="password" dir="ltr" autocomplete="new-password" placeholder="<?= $googleSecretConfigured ? 'برای حفظ مقدار ذخیره‌شده خالی بگذار' : 'Client Secret' ?>"></label>
+            <label>OAuth Client Secret<input name="oauth_client_secret" type="password" data-secret-reveal="google" dir="ltr" autocomplete="new-password" placeholder="<?= $googleSecretConfigured ? 'برای حفظ مقدار ذخیره‌شده خالی بگذار' : 'Client Secret' ?>"></label>
             <label>Authorized Redirect URI<input name="redirect_uri" dir="ltr" value="<?= cms_escape($googleRedirectDefault) ?>" placeholder="<?= cms_escape($googleRedirectPlaceholder) ?>"></label>
         </div>
         <footer><span class="hint">Client Secret در صفحه نمایش داده نمی‌شود؛ برای حفظ آن کادر را خالی بگذار.</span><button type="submit">ذخیره تنظیمات گوگل</button></footer>
