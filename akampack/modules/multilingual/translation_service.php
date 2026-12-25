@@ -983,6 +983,10 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
              SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP
              WHERE locale = :locale AND status IN ('pending','processing','failed')"
         )->execute(['locale' => $locale]);
+        // Disabled locales must not retain queued public-output rebuilds.
+        // Re-enabling the locale schedules a fresh, complete rebuild.
+        $pdo->prepare('DELETE FROM mod_multilingual_build_queue WHERE locale = :locale')
+            ->execute(['locale' => $locale]);
         cms_multilingual_remove_locale_outputs($locale);
     }
     cms_multilingual_queue_source_chrome($pdo);
