@@ -95,7 +95,7 @@ try {
     $blobStart=strpos($githubSource,'function cms_github_git_blob_read(');
     $blobSource=is_int($blobStart)?substr($githubSource,$blobStart,strpos($githubSource,'function cms_github_workspace_request', $blobStart)-$blobStart):'';
     $assert(str_contains($blobSource,'string $sourcePath')&&str_contains($blobSource,'CMS_SITE_ID')&&str_contains($blobSource,'خواندن blob فقط برای فایل متعلق به سایت جاری مجاز است.'),'GitHub blob access requires a path owned by the current site');
-    $assert(str_contains($githubSource,'seo/reports/current') && str_contains($githubSource,"\$ownedRemoteRoot = 'sites/' . CMS_SITE_ID . '/';"),'GitHub accepts only the current site core SEO report path in addition to module order paths');
+    $assert(str_contains($githubSource,'seo/reports/current') && str_contains($githubSource,"\$ownedSeoReportPath = 'sites/' . CMS_SITE_ID . '/seo/reports/current.json';"),'GitHub accepts only the current site core SEO report path in addition to module order paths');
     $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','sites/9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32/order-chatgpt/google_reports/orders/example.json'),'central GitHub transport rejects a valid UUID belonging to another site before network access');
     $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','.kaveh/orders/google_reports/example.json'),'central GitHub transport rejects repository-global legacy order paths');
     $throws(static fn()=>cms_github_api_request('akampackwp-ops/site','main','GET','.kaveh/deliveries/google_reports/example.json'),'central GitHub transport rejects repository-global legacy delivery paths');
