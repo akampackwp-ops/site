@@ -152,6 +152,26 @@ function cms_multilingual_content_seo_ready(array $source): bool
     return true;
 }
 
+/**
+ * Shared navigation/footer translation is site-wide, so wait until every
+ * published page and article has complete SEO metadata before creating it.
+ */
+function cms_multilingual_site_seo_ready(PDO $pdo): bool
+{
+    $row = $pdo->query(
+        "SELECT COUNT(*) AS published_count,
+                COALESCE(SUM(CASE WHEN TRIM(COALESCE(seo_title, '')) = ''
+                    OR TRIM(COALESCE(seo_description, '')) = ''
+                    OR TRIM(COALESCE(seo_keyword, '')) = ''
+                    THEN 1 ELSE 0 END), 0) AS incomplete_count
+         FROM content_items
+         WHERE status = 'published'"
+    )->fetch(PDO::FETCH_ASSOC);
+    return is_array($row)
+        && (int) ($row['published_count'] ?? 0) > 0
+        && (int) ($row['incomplete_count'] ?? 0) === 0;
+}
+
 /** Hash every translatable source metadata field independently from the body JSON revision. */
 function cms_multilingual_source_metadata_hash(array $source): string
 {
