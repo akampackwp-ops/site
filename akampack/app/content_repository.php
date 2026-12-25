@@ -196,6 +196,7 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
         throw new InvalidArgumentException('Category name, slug or description is outside its allowed range.');
     }
     $previousSlug = null;
+    $lockSuffix = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
     $pdo->beginTransaction();
     try {
         if (!function_exists('cms_authorization_lock_permission')
@@ -209,7 +210,7 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
             $statement->execute(['name' => $name, 'slug' => $slug, 'description' => $description === '' ? null : $description]);
             $categoryId = (int) $pdo->lastInsertId();
         } else {
-            $exists = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id FOR UPDATE');
+            $exists = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id' . $lockSuffix);
             $exists->execute(['id' => $categoryId]);
             if (!$exists->fetchColumn()) throw new InvalidArgumentException('Category was not found.');
             $oldSlugQuery = $pdo->prepare('SELECT slug FROM content_categories WHERE id = :id LIMIT 1');
@@ -241,13 +242,14 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
     if ($actorId < 1 || $categoryId < 1 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('Category deletion request is invalid.');
     }
+    $lockSuffix = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
     $pdo->beginTransaction();
     try {
         if (!function_exists('cms_authorization_lock_permission')
             || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
-        $categoryLock = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id FOR UPDATE');
+        $categoryLock = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id' . $lockSuffix);
         $categoryLock->execute(['id' => $categoryId]);
         if (!$categoryLock->fetchColumn()) throw new InvalidArgumentException('Category was not found.');
         $usage = $pdo->prepare('SELECT COUNT(*) FROM content_item_categories WHERE category_id = :id');
