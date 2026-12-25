@@ -115,11 +115,13 @@ $valid = cms_content_metadata_validate([
     'seo_keyword' => 'فیلم استرچ',
     'seo_title' => 'عنوان سئو',
     'seo_description' => 'توضیح سئو',
+    'robots' => 'noindex,follow',
 ]);
 $assert($valid['title'] === 'صفحه نخست', 'Persian title retained');
 $assert($valid['slug'] === 'home-page', 'canonical slug retained');
 $assert($valid['content_type'] === 'page', 'page type retained');
 $assert($valid['seo_keyword'] === 'فیلم استرچ', 'SEO keyword retained');
+$assert($valid['robots'] === 'noindex,follow', 'content robots override retained');
 $normalized = cms_content_metadata_validate(['content_type' => 'page', 'title' => 'عنوان', 'slug' => 'HOME']);
 $assert($normalized['slug'] === 'home', 'uppercase slug normalized to canonical lowercase');
 $autoSlug = cms_content_metadata_validate(['content_type' => 'page', 'title' => 'فیلم شیرینگ', 'slug' => '']);
@@ -127,7 +129,7 @@ $assert($autoSlug['slug'] === 'فیلم-شیرینگ', 'an empty page slug is ge
 $latinAutoSlug = cms_content_metadata_validate(['content_type' => 'page', 'title' => 'Stretch Film 2', 'slug' => '']);
 $assert($latinAutoSlug['slug'] === 'stretch-film-2', 'an empty page slug is generated automatically from its Latin title');
 $assert($valid['excerpt'] === 'توضیح کوتاه', 'excerpt retained');
-$tests += 6;
+$tests += 7;
 
 $slugNormalizationCases = ['../x' => 'x', 'x/other' => 'x-other', '-leading' => 'leading', 'trailing-' => 'trailing', 'two--hyphens' => 'two-hyphens'];
 foreach ($slugNormalizationCases as $inputSlug => $expectedSlug) {
@@ -140,6 +142,7 @@ foreach ([
     ['content_type' => 'unknown', 'title' => 'x', 'slug' => 'x'],
     ['content_type' => 'page', 'title' => '', 'slug' => 'x'],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_description' => str_repeat('a', 501)],
+    ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'robots' => 'noindex,index'],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'seo_title' => str_repeat('a', 361)],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'excerpt' => new stdClass()],
     ['content_type' => 'page', 'title' => 'x', 'slug' => 'x', 'excerpt' => str_repeat('سلام', 20000)],
@@ -186,6 +189,7 @@ try {
             seo_keyword VARCHAR(255) NULL,
             seo_title VARCHAR(360) NULL,
             seo_description VARCHAR(500) NULL,
+            robots VARCHAR(30) NULL DEFAULT NULL,
             author_id INTEGER NOT NULL,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
@@ -312,6 +316,7 @@ try {
         'excerpt' => 'خلاصه جدید',
         'seo_title' => 'SEO جدید',
         'seo_description' => 'توضیح جدید',
+        'robots' => 'noindex,nofollow',
     ], ['title' => 'محتوای ویرایش‌شده']);
     $assert($updated['revision'] === 2, 'draft update creates next JSON revision');
     $assert($updated['title'] === 'صفحه نخست ویرایش‌شده', 'draft update returns changed metadata');
