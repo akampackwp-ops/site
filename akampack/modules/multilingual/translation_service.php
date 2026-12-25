@@ -344,6 +344,24 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     $source = $sourceCache[$sourceCacheKey]['source'];
     $loaded = $sourceCache[$sourceCacheKey]['loaded'];
     $sourceCategories = $sourceCache[$sourceCacheKey]['categories'];
+    $targetCategory = ['name' => '', 'slug' => '', 'source_category_id' => null];
+    $existingCategoryQuery = $pdo->prepare(
+        'SELECT c.name, c.slug, c.source_category_id
+         FROM mod_multilingual_entries e
+         LEFT JOIN mod_multilingual_categories c ON c.id = e.category_id
+         WHERE e.source_content_id = :source_id AND e.locale = :locale LIMIT 1'
+    );
+    $existingCategoryQuery->execute(['source_id' => $sourceContentId, 'locale' => $targetLocale]);
+    $existingCategory = $existingCategoryQuery->fetch(PDO::FETCH_ASSOC);
+    if (is_array($existingCategory) && is_string($existingCategory['name'] ?? null)
+        && is_string($existingCategory['slug'] ?? null)) {
+        $targetCategory = [
+            'name' => (string) $existingCategory['name'],
+            'slug' => (string) $existingCategory['slug'],
+            'source_category_id' => $existingCategory['source_category_id'] === null
+                ? null : (int) $existingCategory['source_category_id'],
+        ];
+    }
     $allSegments = cms_multilingual_collect_segments($loaded['document']['content']);
     $memoryQuery = $pdo->prepare(
         "SELECT segment_id, path, source_hash, source_text, translation, status
@@ -418,9 +436,9 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'title' => $targetMetadata['title'],
             'excerpt' => $targetMetadata['excerpt'],
             'slug' => $targetMetadata['slug'],
-            'category' => '',
-            'category_slug' => '',
-            'source_category_id' => null,
+            'category' => $targetCategory['name'],
+            'category_slug' => $targetCategory['slug'],
+            'source_category_id' => $targetCategory['source_category_id'],
             'seo_title' => $targetMetadata['seo_title'],
             'seo_description' => $targetMetadata['seo_description'],
             'seo_keyword' => $targetMetadata['seo_keyword'],
