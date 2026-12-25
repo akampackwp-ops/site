@@ -558,7 +558,7 @@ function content_studio_registry_build(array $topicIndex,array $contentIndex):ar
         foreach($socialData as $platform=>$entry) {
             if(!is_string($platform)||!isset(content_studio_social_platforms()[$platform]))continue;
             $caption=is_string($entry)?trim($entry):(is_array($entry)?trim((string)($entry['caption']??$entry['text']??$entry['content']??'')):'');
-            if($caption==='')$caption=trim((string)($a['social_title']??''));
+            if($caption==='')$caption=trim((string)($article['social_title']??''));
             if($caption==='')continue;
             $social[]=[
                 'article_file'=>$file,'article_title'=>(string)($article['title']??''),'source_path'=>'modules/content_studio/articles/'.$file,
@@ -1465,11 +1465,11 @@ function content_studio_import_delivery_unlocked(array $delivery,string $orderId
                 $similarity=$union>0?$intersection/$union:0.0;
                 if(hash_equals($oldHash,$captionHash)||($intersection>=5&&$similarity>=0.90)){
                     $report=['article_number'=>$i+1,'title'=>(string)$a['title'],'platform'=>$platform,'match_type'=>hash_equals($oldHash,$captionHash)?'exact_social_caption':'similar_social_caption','similarity'=>hash_equals($oldHash,$captionHash)?1.0:round($similarity,3),'matched_title'=>(string)($oldSocial['article_title']??''),'matched_file'=>(string)($oldSocial['article_file']??''),'checked_at'=>gmdate(DATE_ATOM)];
-                    $order['status']='open';$order['revision_note']='کپشن شبکه اجتماعی تکراری یا بسیار مشابه شناسایی شد؛ کپشن و زاویه محتوا را به‌طور معنادار تغییر بده.';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
+                    $order['status']='open';$order['revision_note']='تیتر ژورنالیستی سوشال تکراری یا بسیار مشابه شناسایی شد؛ تیتر و زاویه را به‌طور معنادار تغییر بده.';$order['duplicate_report']=$report;$order['updated_at']=gmdate(DATE_ATOM);
                     content_studio_github_file_write($orderPath,$order,'content-studio: reject duplicate social delivery '.$orderId,$orderEntry['sha']);
                     $deliveryPath=cms_order_chatgpt_remote_order_path('content_studio','deliveries',$orderId,$localOrder);
                     try{$de=content_studio_github_file_read($deliveryPath);$dd=$de['data'];$dd['status']='duplicate_rejected';$dd['duplicate_report']=$report;content_studio_github_file_write($deliveryPath,$dd,'content-studio: flag duplicate social delivery '.$orderId,$de['sha']);}catch(Throwable $e){error_log('Content Studio duplicate social delivery flag sync failed: '.get_class($e));throw new RuntimeException('سفارش به دلیل کپشن تکراری رد شد، اما ثبت وضعیت فایل تحویل در GitHub کامل نشد؛ همگام‌سازی باید دوباره بررسی شود.',0,$e);}
-                    throw new ContentStudioDuplicateDeliveryException('کپشن تکراری یا بسیار مشابه در شبکه '.$platform.' شناسایی شد.');
+                    throw new ContentStudioDuplicateDeliveryException('تیتر سوشال تکراری یا بسیار مشابه در شبکه '.$platform.' شناسایی شد.');
                 }
             }
             $incomingSocial[]=['platform'=>$platform,'caption'=>$caption,'caption_hash'=>$captionHash,'article_title'=>(string)$a['title'],'article_file'=>$orderId.'-'.str_pad((string)($i+1),3,'0',STR_PAD_LEFT).'.json'];
