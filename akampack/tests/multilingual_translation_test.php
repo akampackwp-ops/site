@@ -678,4 +678,12 @@ if ($sharedImportStart === false || $sharedImportBegin === false
     throw new RuntimeException('Shared translation import must lock and recheck the active target locale inside its write transaction before persisting translations.');
 }
 
+$switcherSource = $serviceSource;
+if (substr_count($switcherSource, "aria-current=\\\"page\\\"") < 4
+    || !str_contains($switcherSource, "($locale === 'fa-IR' ? ' aria-current=\\\"page\\\"' : '')")
+    || !str_contains($switcherSource, "($isCurrentLocale ? ' aria-current=\\\"page\\\"' : '')")
+    || !str_contains($switcherSource, "((string) $alternate['locale'] === $locale ? ' aria-current=\\\"page\\\"' : '')")) {
+    throw new RuntimeException('The active locale must be marked in page and archive language switchers.');
+}
+
 echo "Multilingual translation tests passed.\n";
