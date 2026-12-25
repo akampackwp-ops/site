@@ -157,6 +157,35 @@ document.addEventListener('DOMContentLoaded',()=>{
   const translationPayload=document.getElementById('gr-translation-pairs');
   const translationStatus=document.getElementById('gr-translation-status');
   const translationImportFile=document.getElementById('gr-translation-import-file');
+      function createTranslationRow(source='',target=''){
+        const row=document.createElement('div');
+        row.className='gr-translation-row';
+        const sourceCell=document.createElement('div');
+        sourceCell.className='gr-translation-cell gr-translation-source';
+        sourceCell.contentEditable='true';
+        sourceCell.setAttribute('role','textbox');
+        sourceCell.setAttribute('aria-label','عبارت لاتین');
+        sourceCell.setAttribute('dir','ltr');
+        sourceCell.setAttribute('spellcheck','false');
+        sourceCell.dataset.translationSide='source';
+        sourceCell.textContent=source;
+        const targetCell=document.createElement('div');
+        targetCell.className='gr-translation-cell gr-translation-target';
+        targetCell.contentEditable='true';
+        targetCell.setAttribute('role','textbox');
+        targetCell.setAttribute('aria-label','معادل فارسی');
+        targetCell.setAttribute('dir','rtl');
+        targetCell.dataset.translationSide='target';
+        targetCell.textContent=target;
+        const remove=document.createElement('button');
+        remove.type='button';
+        remove.className='gr-translation-remove';
+        remove.setAttribute('aria-label','حذف این ردیف');
+        remove.title='حذف ردیف';
+        remove.textContent='×';
+        row.append(sourceCell,targetCell,remove);
+        return row;
+      }
   if(translationImportFile&&translationRows){
     const parseCsv=text=>{
       const rows=[];let row=[],field='',quoted=false;
@@ -223,35 +252,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   }
   if(translationForm&&translationRows&&translationPayload){
-    const createTranslationRow=(source='',target='')=>{
-      const row=document.createElement('div');
-      row.className='gr-translation-row';
-      const sourceCell=document.createElement('div');
-      sourceCell.className='gr-translation-cell gr-translation-source';
-      sourceCell.contentEditable='true';
-      sourceCell.setAttribute('role','textbox');
-      sourceCell.setAttribute('aria-label','عبارت لاتین');
-      sourceCell.setAttribute('dir','ltr');
-      sourceCell.setAttribute('spellcheck','false');
-      sourceCell.dataset.translationSide='source';
-      sourceCell.textContent=source;
-      const targetCell=document.createElement('div');
-      targetCell.className='gr-translation-cell gr-translation-target';
-      targetCell.contentEditable='true';
-      targetCell.setAttribute('role','textbox');
-      targetCell.setAttribute('aria-label','معادل فارسی');
-      targetCell.setAttribute('dir','rtl');
-      targetCell.dataset.translationSide='target';
-      targetCell.textContent=target;
-      const remove=document.createElement('button');
-      remove.type='button';
-      remove.className='gr-translation-remove';
-      remove.setAttribute('aria-label','حذف این ردیف');
-      remove.title='حذف ردیف';
-      remove.textContent='×';
-      row.append(sourceCell,targetCell,remove);
-      return row;
-    };
     translationRows.addEventListener('keydown',event=>{
       const cell=event.target.closest('[data-translation-side]');
       if(!cell)return;
