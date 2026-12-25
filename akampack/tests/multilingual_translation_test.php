@@ -711,9 +711,6 @@ if (substr_count($switcherSource, 'aria-current="page"') < 4
 }
 
 echo "Multilingual translation tests passed.\n";
-)
-    || !str_contains($rewriteSource, 'RewriteRule ^blog/category/([^/]+)/page/')
-    || !str_contains($rewriteSource, '/articles/category/([^/]+)/?
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
