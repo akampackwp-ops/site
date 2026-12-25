@@ -487,8 +487,8 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $githubAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/github.php');
     $settingsAdminSource=file_get_contents(dirname(__DIR__,3).'/admin/settings.php');
     if(is_string($settingsAdminSource))$settingsAdminSource=str_replace("\r\n","\n",$settingsAdminSource);
-    $disconnectFormLine=is_string($settingsAdminSource)?(array_values(array_filter(explode("\n",$settingsAdminSource),static fn(string $line):bool=>str_contains($line,'$githubConnectionAction')&&str_contains($line,'name="confirm_disconnect"')))[0]??''):'';
-    $assert(is_string($githubAdminSource)&&is_string($settingsAdminSource)&&!str_contains($settingsAdminSource,'onsubmit=')&&str_contains($disconnectFormLine,'required')&&str_contains($disconnectFormLine,'value="yes"'),'GitHub disconnect uses the settings-page form with an explicit required confirmation checkbox and no inline JavaScript handler');
+    $githubConnectionFormLine=is_string($settingsAdminSource)?(array_values(array_filter(explode("\n",$settingsAdminSource),static fn(string $line):bool=>str_contains($line,'$githubConnectionAction')&&str_contains($line,'<form')))[0]??''):'';
+    $assert(is_string($githubAdminSource)&&is_string($settingsAdminSource)&&!str_contains($settingsAdminSource,'onsubmit=')&&str_contains($githubConnectionFormLine,'method="post"')&&str_contains($githubConnectionFormLine,'action=')&&!str_contains($githubConnectionFormLine,'confirm_disconnect'),'GitHub connection uses a dedicated POST form without a redundant confirmation checkbox or inline JavaScript handler');
     $executionModeStart=is_string($githubAdminSource)?strpos($githubAdminSource,'elseif ($action === \'save_execution_mode\')'):false;
     $executionModeEnd=is_string($githubAdminSource)?strpos($githubAdminSource,'elseif ($action === \'save_github\')',max(0,(int)$executionModeStart)):false;
     $executionModeSource=is_int($executionModeStart)&&is_int($executionModeEnd)?substr($githubAdminSource,$executionModeStart,$executionModeEnd-$executionModeStart):'';
