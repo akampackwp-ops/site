@@ -572,7 +572,8 @@ body:is(.page-editor,.article-editor){background:#fff}
 /* Page list: keep the view icon neutral gray and align it slightly higher than delete. */
 .content-delete-cell .content-view-icon{
   position:relative;
-  top:-2px;
+  top:-4px;
+  inset-inline-start:2px;
   color:#8c959f;
 }
 .content-delete-cell .content-view-icon:hover{
