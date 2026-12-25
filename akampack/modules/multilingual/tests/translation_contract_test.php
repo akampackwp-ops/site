@@ -71,7 +71,7 @@ $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_ser
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
 $settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
 $moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
-$mariaDbIntegrationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/Tools/akam/test_mariadb_migrations.php');
+$mariaDbIntegrationSource = (string) file_get_contents(dirname(__DIR__, 4) . '/Tools/akam/test_mariadb_migrations.php');
 
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
 $saveLanguageEnd = $saveLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $saveLanguageStart + 10);
