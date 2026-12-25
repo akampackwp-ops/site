@@ -923,7 +923,7 @@ function cms_seo_report_validate(array $report): array
     }
     $report['report_count'] = count($report['reports']);
     $report['retention_limit'] = 5;
-    $report['stored_at'] = gmdate(DATE_ATOM);
+    if (!is_string($report['stored_at'] ?? null) || trim($report['stored_at']) === '') $report['stored_at'] = gmdate(DATE_ATOM);
     $encoded = json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     if (strlen($encoded) > 900000) {
         throw new InvalidArgumentException('حجم گزارش سئو از سقف مجاز بیشتر است.');
@@ -993,7 +993,6 @@ function cms_seo_report_get(): array
     $raw = file_get_contents($path);
     $saved = is_string($raw) ? json_decode($raw, true, 64) : null;
     if (!is_array($saved)) throw new RuntimeException('خواندن گزارش ذخیره‌شده سئو ناموفق بود.');
-    unset($saved['stored_at']);
     return cms_seo_report_validate($saved);
 }
 
@@ -1028,6 +1027,12 @@ function cms_seo_report_github_read(): array
     return cms_seo_report_validate($report);
 }
 
+function cms_seo_report_fingerprint(array $report): string
+{
+    unset($report['stored_at']);
+    return hash('sha256', json_encode($report, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+}
+
 function cms_seo_report_publish_to_github(): array
 {
     require_once __DIR__ . '/github.php';
@@ -1040,8 +1045,13 @@ function cms_seo_report_publish_to_github(): array
         if ($remoteDate !== '' && $localDate !== '' && strcmp($remoteDate, $localDate) > 0) {
             return ['status' => 'remote_newer', 'snapshot_id' => (string) ($remote['primary_report_id'] ?? '')];
         }
-        if (($remote['primary_report_id'] ?? '') === ($local['primary_report_id'] ?? '')) {
+        if (cms_seo_report_fingerprint($remote) === cms_seo_report_fingerprint($local)) {
             return ['status' => 'already_current', 'snapshot_id' => (string) $local['primary_report_id']];
+        }
+        $localStoredAt = (string) ($local['stored_at'] ?? '');
+        $remoteStoredAt = (string) ($remote['stored_at'] ?? '');
+        if ($remoteStoredAt !== '' && $localStoredAt !== '' && strcmp($remoteStoredAt, $localStoredAt) > 0) {
+            return ['status' => 'remote_newer', 'snapshot_id' => (string) ($remote['primary_report_id'] ?? '')];
         }
     }
     $path = cms_seo_report_github_path();
@@ -1063,8 +1073,11 @@ function cms_seo_report_pull_from_github(): array
     if (!empty($local['available'])) {
         $localDate = (string) ($local['primary_report_created_at'] ?? '');
         $remoteDate = (string) ($remote['primary_report_created_at'] ?? '');
-        if (($local['primary_report_id'] ?? '') === ($remote['primary_report_id'] ?? '')) return ['status' => 'already_current'];
         if ($localDate !== '' && $remoteDate !== '' && strcmp($localDate, $remoteDate) > 0) return ['status' => 'local_newer'];
+        if (cms_seo_report_fingerprint($local) === cms_seo_report_fingerprint($remote)) return ['status' => 'already_current'];
+        $localStoredAt = (string) ($local['stored_at'] ?? '');
+        $remoteStoredAt = (string) ($remote['stored_at'] ?? '');
+        if ($localStoredAt !== '' && $remoteStoredAt !== '' && strcmp($localStoredAt, $remoteStoredAt) > 0) return ['status' => 'local_newer'];
     }
     cms_seo_report_store($remote);
     return ['status' => 'imported', 'snapshot_id' => (string) $remote['primary_report_id']];
