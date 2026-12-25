@@ -245,6 +245,7 @@ try {
     $assert(str_contains($googleSource, "'downloaded_deliveries' => \$synced['deliveries'] ?? []"), 'Google Reports returns the central delivery download list separately from imported reports');
     $assert(str_contains($googleSource, "'failures' => \$failures") && str_contains($googleSource, "'deferred' =>"), 'Google Reports distinguishes rejected files from retryable deferred imports and exposes exact diagnostics');
     $assert(str_contains($contentSource, "'sync_errors'=>\$sync['errors']??[]") && str_contains($contentSource, "'failures'=>\$failures"), 'Content Studio exposes central synchronization and per-order import diagnostics');
+    $assert(str_contains($seoSource, "'deferred' => \$deferred") && str_contains($translationSource, "'deferred' => \$deferred") && str_contains($contentSource, "'deferred'=>\$deferred"), 'SEO, Content Studio and multilingual imports keep transient failures retryable instead of counting them as rejected deliveries');
 
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
 } finally {
