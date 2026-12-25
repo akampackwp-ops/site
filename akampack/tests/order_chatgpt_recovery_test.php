@@ -134,6 +134,33 @@ try {
         && $processorLockCall !== false && $processorRead !== false && $processorRead > $processorLockCall,
         'event path is defined before the enqueue lock and event creation/processing perform read-write sequences under the same revision lock');
 
+    $eventPdo = new PDO('sqlite::memory:');
+    $eventPdo->exec('CREATE TABLE content_items (
+        public_id TEXT PRIMARY KEY, content_type TEXT NOT NULL, title TEXT NOT NULL, slug TEXT NOT NULL,
+        excerpt TEXT NOT NULL, status TEXT NOT NULL, source_hash TEXT NOT NULL, seo_title TEXT NOT NULL,
+        seo_description TEXT NOT NULL, seo_keyword TEXT NOT NULL, author_id INTEGER NOT NULL
+    )');
+    $eventInsert = $eventPdo->prepare('INSERT INTO content_items
+        (public_id, content_type, title, slug, excerpt, status, source_hash, seo_title, seo_description, seo_keyword, author_id)
+        VALUES (:id, :type, :title, :slug, :excerpt, :status, :hash, :seo_title, :seo_description, :seo_keyword, :author)');
+    $eventInsert->execute([
+        'id' => $fingerprintFixture['public_id'], 'type' => 'article', 'title' => 'Event enqueue fixture',
+        'slug' => 'event-enqueue-fixture', 'excerpt' => 'Fixture excerpt', 'status' => 'published',
+        'hash' => hash('sha256', 'event-enqueue-fixture'), 'seo_title' => 'Event SEO title',
+        'seo_description' => 'Event SEO description', 'seo_keyword' => 'event keyword', 'author' => 1,
+    ]);
+    $firstEnqueue = cms_order_chatgpt_enqueue_content_event($eventPdo, $fingerprintFixture['public_id']);
+    $eventFiles = glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: [];
+    $assert(!empty($firstEnqueue['queued']) && count($eventFiles) === 1,
+        'real enqueue writes one durable pending event using the deterministic path');
+    $storedEvent = cms_order_chatgpt_json_read($eventFiles[0]);
+    $assert(($storedEvent['status'] ?? '') === 'pending'
+        && ($storedEvent['content_id'] ?? '') === $fingerprintFixture['public_id'],
+        'newly enqueued event persists its source identity and pending state');
+    $duplicateEnqueue = cms_order_chatgpt_enqueue_content_event($eventPdo, $fingerprintFixture['public_id']);
+    $assert(!empty($duplicateEnqueue['duplicate']) && count(glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: []) === 1,
+        're-enqueueing an unchanged content revision deduplicates to the same event file');
+
     $assert(function_exists('proc_open'), 'PHP process control is available for independent lock contention testing');
     $workerScript = __DIR__ . '/order_chatgpt_event_lock_worker.php';
     $sequencePath = $root . DIRECTORY_SEPARATOR . 'event-lock-sequence.log';
