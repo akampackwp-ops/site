@@ -818,6 +818,36 @@ try {
         $assert(!isset($coreNoindexSitemap[$translatedArticleUrl])
             && !isset($coreNoindexSitemap[$sourceArticleUrl]['en']),
             'core SEO post sitemap also excludes noindex locale URLs and hreflang alternates');
+        $noindexSourceDocument = cms_multilingual_build_document(
+            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            '/article/source-guide/', 'article', $articlePublicId
+        );
+        $noindexEnglishDocument = cms_multilingual_build_document(
+            $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
+            '/en/article/guide-english/', 'article', $articlePublicId
+        );
+        $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang="en"')
+            && str_contains($noindexSourceDocument, 'href="http://migration-test.example.test/en/article/guide-english/"')
+            && !str_contains($noindexEnglishDocument, '<link rel="alternate" hreflang=')
+            && str_contains($noindexEnglishDocument, 'public-language-switcher'),
+            'noindex translated pages remain available in the user switcher but are excluded from every document hreflang set');
+
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa-IR'");
+        $noindexSourceDocument = cms_multilingual_build_document(
+            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            '/article/source-guide/', 'article', $articlePublicId
+        );
+        $indexableEnglishDocument = cms_multilingual_build_document(
+            $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
+            '/en/article/guide-english/', 'article', $articlePublicId
+        );
+        $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang=')
+            && str_contains($noindexSourceDocument, 'public-language-switcher')
+            && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="fa-IR"')
+            && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="x-default"')
+            && str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="en"'),
+            'a noindex Persian source is omitted from translated hreflang and x-default while indexable locale peers remain linked');
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa-IR'");
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = " . $pdo->quote($articlePublicId));
         cms_multilingual_build_sitemap($pdo);
