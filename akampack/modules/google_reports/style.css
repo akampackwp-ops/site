@@ -1472,3 +1472,16 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
  .google-reports .gr-schedule-card .gr-schedule-state,
  .google-reports .gr-schedule-card .gr-schedule-help{grid-column:auto}
 }
+
+
+/* Keep the report action label optically centered while its spinner occupies a side slot. */
+.google-reports .gr-card-title .gr-run-report{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:126px;padding-inline:30px;transition:min-width .18s ease,padding-inline .18s ease}
+.google-reports .gr-card-title .gr-run-report>span:last-child{display:block;width:100%;text-align:center}
+.google-reports .gr-card-title .gr-run-report .gr-run-report-indicator{position:absolute;inset-inline-end:11px;top:50%;transform:translateY(-50%);margin:0}
+.google-reports .gr-card-title .gr-run-report.is-loading{min-width:154px;padding-inline:34px}
+.google-reports .gr-card-title .gr-run-report.is-loading .gr-run-report-indicator{width:13px;height:13px;flex-basis:13px;transform:translateY(-50%);border:2px solid currentColor;border-inline-start-color:transparent;border-radius:50%;animation:grReportButtonSpin .7s linear infinite}
+.google-reports .gr-card-title .gr-run-report:focus-visible{outline:2px solid #9bb9d0;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ .google-reports .gr-card-title .gr-run-report{transition:none}
+ .google-reports .gr-card-title .gr-run-report.is-loading .gr-run-report-indicator{animation-duration:1.8s}
+}

@@ -438,6 +438,8 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $assert(is_int($tokenSaveStart)&&is_int($tokenSaveEnd)&&str_contains(substr($googleSource,$tokenSaveStart,$tokenSaveEnd-$tokenSaveStart),'google_reports_open_private_lock(google_reports_root().\'/config.lock\')'),'OAuth token writes use the same private config lock as settings saves');
     $adminSource=file_get_contents(dirname(__DIR__).'/admin.php');
     $assert(is_string($adminSource)&&str_contains($adminSource,'google_reports_display_number($value)')&&str_contains($adminSource,'google_reports_round_display_decimals'),'Google Reports UI uses shared integer formatting and normalizes narrative decimals');
+    $runButtonCss=file_get_contents(dirname(__DIR__).'/style.css');
+    $assert(is_string($runButtonCss)&&str_contains($runButtonCss,'.gr-run-report>span:last-child{display:block;width:100%;text-align:center}')&&str_contains($runButtonCss,'.gr-run-report.is-loading{min-width:154px')&&str_contains($runButtonCss,'animation:grReportButtonSpin .7s linear infinite'),'report action label stays centered and the loading spinner gets additional balanced button width');
     $scheduleCardPosition=is_string($adminSource)?strpos($adminSource,'class="gr-card gr-wide gr-schedule-card"'):false;
     $assert(is_string($adminSource)&&!str_contains($adminSource,'اتصال و دسترسی گوگل')&&!str_contains($adminSource,'رفتن به تنظیمات اتصال‌ها')&&is_int($scheduleCardPosition)&&str_contains(substr($adminSource,$scheduleCardPosition,700),'زمان‌بندی تحلیل'),'Google Reports settings omit the duplicate Google connections card and render schedule settings full-width');
     $scheduleCssSource=file_get_contents(dirname(__DIR__).'/style.css');
