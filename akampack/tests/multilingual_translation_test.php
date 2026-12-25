@@ -482,6 +482,669 @@ if (!str_contains($staticSource, '$nestedFooterPattern')
 }
 
 $rewriteSource = file_get_contents(dirname(__DIR__) . '/.htaccess');
+if (!str_contains($staticSource, "preg_match('/\\\\A[\\\\p{L}\\\\p{N}]+(?:-[\\\\p{L}\\\\p{N}]+)*\\\\z/uD', \$categorySlug)")
+    || !str_contains($rewriteSource, 'RewriteRule ^blog/category/([^/]+)/?
+$repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
+$settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
+$moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
+$moduleManifestSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.json');
+$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+$legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
+$canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
+$publishWrapperOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
+$publishFunctionOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry_unlocked(') : false;
+$publishFunctionSource = $publishFunctionOffset !== false ? substr($serviceSource, $publishFunctionOffset) : '';
+$redirectCleanupOffset = strpos($publishFunctionSource, 'cms_multilingual_clear_slug_redirect($publicRoot');
+$publishCommitOffset = strpos($publishFunctionSource, '$pdo->commit();');
+$journalSetupOffset = is_string($serviceSource) ? strpos($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);') : false;
+$backupHashOffset = is_string($serviceSource) && $publishFunctionOffset !== false
+    ? strpos($serviceSource, '$backupHash = hash_file', $publishFunctionOffset)
+    : false;
+$journalLockOffset = is_string($serviceSource) ? strpos($serviceSource, 'flock($lock, LOCK_EX)') : false;
+if ($publishWrapperOffset === false || $publishFunctionOffset === false
+    || substr_count($serviceSource, 'function cms_multilingual_publish_entry(') !== 1
+    || !str_contains($serviceSource, "\$stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';")
+    || !str_contains($serviceSource, '$backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;')
+    || $journalSetupOffset === false || $backupHashOffset === false
+    || $journalLockOffset === false || $journalLockOffset > $publishFunctionOffset
+    || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
+    || !str_contains($serviceSource, 'function cms_multilingual_recover_all_publish_journals(PDO $pdo)')
+    || !str_contains($serviceSource, 'cms_multilingual_recover_all_publish_journals($pdo)')
+    || !str_contains($serviceSource, 'function cms_multilingual_write_publish_journal(')
+    || !str_contains($serviceSource, 'strlen($json) > 16384')
+    || !str_contains($serviceSource, '$journalSize = filesize($journalPath);')
+    || !str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')
+    || !str_contains($serviceSource, 'source_content_id, locale, content_type, status, slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries')
+    || !str_contains($serviceSource, "\$parts[1] !== \$locale")
+    || !str_contains($serviceSource, "\$parts[2] !== (string) \$row['content_type']")
+    || !str_contains($serviceSource, "\$parts[3] !== \$expectedSlug")
+    || !str_contains($serviceSource, 'slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries')
+    || !str_contains($serviceSource, "cms_multilingual_write_html(\$outputDirectory, 'index.html', \$stageHtml)")) {
+    throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
+}
+$homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
+$homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(');
+$staticHomeStart = strpos($staticSource, '// Resolve the selected homepage from a generated map; static page requests stay database-free.');
+$staticHomeBlock = $staticHomeStart !== false ? substr($staticSource, $staticHomeStart, 1800) : '';
+if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
+    || !str_contains($serviceSource, "'locale-home-map.html'")
+    || !str_contains($serviceSource, 'function cms_multilingual_invalidate_homepage_map()')
+    || !str_contains($moduleSource, "'update' => static function (array \$context): void")
+    || substr_count($moduleSource, "'update' => static function") !== 1
+    || !str_contains($moduleSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($moduleManifestSource, '1.18.10')
+    || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($staticSource, 'locale-home-map.html')
+    || !str_contains($staticHomeBlock, "\$homeMap['locales'][\$locale]")
+    || str_contains($staticHomeBlock, 'cms_db($config)')
+    || !str_contains($staticSource, 'برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد')) {
+    throw new RuntimeException('Locale homepage routing must use a generated DB-free map and must not fall back to another locale.');
+}
+
+if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
+    || !is_string($rewriteSource) || !is_string($repositorySource) || !is_string($orderSource)
+    || !is_string($legacyWorkerSource) || !is_string($canonicalWorkerSource)
+    || !str_contains($serviceSource, "'categories' => \$sourceCategories")
+    || !str_contains($serviceSource, "'source_category_id' => \$sourceCategoryId")
+    || !str_contains($serviceSource, 'نامک دسته مقصد قبلاً به دسته اصلی دیگری متصل شده است.')
+    || !str_contains($serviceSource, 'source_category_id = :source_category_id')
+    || !str_contains($moduleSource, 'mod_multilingual_categories_source_fk')
+    || !str_contains($orderSource, 'cms_multilingual_with_automation_order_lock')
+    || !str_contains($orderSource, 'flock($handle, LOCK_EX)')
+    || !str_contains($orderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders_unlocked')
+    || !str_contains($orderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked')
+    || !str_contains($legacyWorkerSource, "require __DIR__ . '/multilingual-worker.php';")
+    || str_contains($legacyWorkerSource, 'multilingual.translation.process_queue')
+    || !str_contains($canonicalWorkerSource, 'flock($lock, LOCK_EX | LOCK_NB)')
+    || !str_contains($canonicalWorkerSource, 'PHP_VERSION_ID < 80500')
+    || !str_contains($moduleSource, 'ADD COLUMN source_category_id BIGINT UNSIGNED NULL')
+    || !str_contains($serviceSource, "['published', 'fa-IR', 'articles']")
+    || !str_contains($staticSource, "if (\$type === 'archive')")
+    || !str_contains($serviceSource, 'LIMIT :row_limit OFFSET :row_offset')
+    || !str_contains($serviceSource, 'INNER JOIN content_item_categories r')
+    || !str_contains($serviceSource, "'category'")
+    || !str_contains($serviceSource, "'page'")
+    || !str_contains($serviceSource, 'cms_multilingual_archive_prune_categories')
+    || !str_contains($serviceSource, 'cms_multilingual_queue_archive_rebuilds')
+    || !str_contains($serviceSource, 'function cms_multilingual_queue_deleted_source(')
+    || !str_contains($serviceSource, "status = 'pending',\n             attempts = 0, updated_at = CURRENT_TIMESTAMP")
+    || !str_contains($serviceSource, "'SELECT public_id FROM content_items WHERE public_id = :source_id FOR UPDATE'")
+    || !str_contains($serviceSource, 'Hold the source row lock through artifact generation and queue completion.')
+    || !str_contains($serviceSource, 'if ($entryTransaction) $pdo->commit();')
+    || !str_contains($serviceSource, 'if ($pdo->inTransaction()) $pdo->rollBack();')
+    || !str_contains($serviceSource, 'function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, string $locale): bool')
+    || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $journal[\'source_id\'], $journal[\'locale\'])) {')
+    || !str_contains($serviceSource, 'flock($lock, LOCK_EX)')
+    || !str_contains($serviceSource, "'publish.lock'")
+    || !str_contains($serviceSource, "'backup_name' => \$backupName")
+    || !str_contains($serviceSource, '$backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;')
+    || !str_contains($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);')
+    || !str_contains($serviceSource, "'new_hash' => hash('sha256', \$document)")
+    || $redirectCleanupOffset === false || $publishCommitOffset === false || $redirectCleanupOffset < $publishCommitOffset
+    || !str_contains($serviceSource, 'function cms_multilingual_purge_deleted_source(')
+    || !str_contains($serviceSource, 'cms_multilingual_purge_generated_file(')
+    || !str_contains($serviceSource, 'Serialize translation import with source deletion/publication changes.')
+    || !str_contains($serviceSource, 'SELECT source_hash, status, title, slug, excerpt, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id FOR UPDATE')
+    || (!str_contains($repositorySource, 'SELECT content_type, status, source_hash')
+        || !str_contains($repositorySource, 'cms_multilingual_queue_deleted_source($pdo, $publicId);')
+        || strpos($repositorySource, 'SELECT content_type, status, source_hash') > strpos($repositorySource, 'cms_multilingual_queue_deleted_source($pdo, $publicId);'))
+    || !str_contains($serviceSource, 'cms_multilingual_purge_deleted_source($pdo, $sourceId, \'fa-IR\')')
+    || !str_contains($repositorySource, 'cms_multilingual_queue_archive_rebuilds($pdo)')
+    || !str_contains($staticSource, "\$archivePageValue = \$_GET['archive_page'] ?? '1'")
+    || !str_contains($staticSource, "\$categorySlug = \$_GET['category_slug'] ?? ''")
+    || !str_contains($rewriteSource, 'blog/category/')
+    || !str_contains($rewriteSource, 'blog/page/')
+    || !str_contains($rewriteSource, '/articles/category/')
+    || !str_contains($rewriteSource, '/articles/page/')
+    || !str_contains($staticSource, "\$segments[] = 'articles';")) {
+    throw new RuntimeException('Persian blog archive output must match the public /blog static route.');
+}
+
+$registry = cms_multilingual_shared_registry();
+if (array_keys($registry['components']) !== ['navigation', 'footer']
+    || !cms_multilingual_shared_key_is_registered('menu:primary:item:12:title')
+    || !cms_multilingual_shared_key_is_registered('site:footer:site_name')
+    || cms_multilingual_shared_key_is_registered('page:body:private')) {
+    throw new RuntimeException('Shared component registration must follow the module manifest.');
+}
+
+
+$selectedHomepageMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+    [
+        ['locale' => 'en', 'slug' => 'english-home'],
+        ['locale' => 'ar', 'slug' => 'الصفحة-الرئيسية'],
+    ]
+);
+if (($selectedHomepageMap['schema'] ?? null) !== 1
+    || ($selectedHomepageMap['selected'] ?? null) !== true
+    || ($selectedHomepageMap['locales']['fa-IR'] ?? null) !== 'صفحه-اصلی'
+    || ($selectedHomepageMap['locales']['en'] ?? null) !== 'english-home'
+    || ($selectedHomepageMap['locales']['ar'] ?? null) !== 'الصفحة-الرئيسية') {
+    throw new RuntimeException('The generated homepage map must use each verified locale-specific slug: ' . json_encode($selectedHomepageMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+}
+$missingHomepageTranslationMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+    [['locale' => 'en', 'slug' => 'english-home']]
+);
+if (isset($missingHomepageTranslationMap['locales']['ar'])) {
+    throw new RuntimeException('A locale without a verified homepage translation must not receive a fallback homepage slug.');
+}
+$noSelectedHomepageMap = cms_multilingual_homepage_map_payload(null, []);
+if (($noSelectedHomepageMap['selected'] ?? null) !== false
+    || ($noSelectedHomepageMap['locales'] ?? null) !== []) {
+    throw new RuntimeException('No selected homepage must produce an explicit empty map.');
+}
+try {
+    cms_multilingual_homepage_map_payload(
+        ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+        [['locale' => 'en', 'slug' => '../unsafe']]
+    );
+    throw new RuntimeException('Invalid homepage translation slugs must be rejected.');
+} catch (RuntimeException $exception) {
+    if ($exception->getMessage() === 'Invalid homepage translation slugs must be rejected.') throw $exception;
+}
+
+$homeSource = [
+    'template_assets' => 'akampack-home',
+    'sections' => [[
+        'type' => 'html',
+        'html' => '<link rel="stylesheet" href="/akampack/assets/typography.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/site.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/rtl.css?v=0.1.0"><section><h1>صفحه اصلی</h1></section>',
+    ]],
+];
+$homeSegments = cms_multilingual_collect_segments($homeSource);
+if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-home') {
+    throw new RuntimeException('Home asset profile and raw HTML must remain structural, non-translatable fields.');
+}
+$homeTranslated = $homeSource;
+$homeHtml = cms_content_render_document($homeTranslated);
+foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
+    if (!str_contains($homeHtml, $requiredAsset)) {
+        throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
+    }
+}
+
+$sharedImportStart = strpos($serviceSource, 'function cms_multilingual_import_shared(');
+$sharedImportBegin = $sharedImportStart === false ? false : strpos($serviceSource, '$pdo->beginTransaction();', $sharedImportStart);
+$sharedImportLock = $sharedImportBegin === false ? false : strpos(
+    $serviceSource,
+    "SELECT 1 FROM mod_multilingual_languages\n             WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 FOR UPDATE",
+    $sharedImportBegin
+);
+$sharedImportWrite = $sharedImportBegin === false ? false : strpos($serviceSource, '$upsert = $pdo->prepare(', $sharedImportBegin);
+if ($sharedImportStart === false || $sharedImportBegin === false
+    || $sharedImportLock === false || $sharedImportWrite === false
+    || $sharedImportBegin > $sharedImportLock || $sharedImportLock > $sharedImportWrite
+    || !str_contains(substr($serviceSource, $sharedImportLock, $sharedImportWrite - $sharedImportLock), '$lockEnabledLocale->fetchColumn() === false')) {
+    throw new RuntimeException('Shared translation import must lock and recheck the active target locale inside its write transaction before persisting translations.');
+}
+
+if (!str_contains($serviceSource, '$sourceArchiveTotal = (int) $sourceArchiveCount->fetchColumn();')
+    || !str_contains($serviceSource, 'if ($archiveCategoryId > 0 && $sourceArchiveTotal < 1) $archiveSourceValid = false;')
+    || !str_contains($serviceSource, '$targetCategoryTotal = (int) $targetCount->fetchColumn();')
+    || !str_contains($serviceSource, '$targetCategoryTotal < 1')) {
+    throw new RuntimeException('Category language switchers must not link to empty or ungenerated source/translated archives.');
+}
+
+$publicCss = file_get_contents(dirname(__DIR__) . '/assets/public.css');
+if (!is_string($publicCss) || !str_contains($publicCss, '.public-language-switcher a[aria-current="page"]')) {
+    throw new RuntimeException('The current language must have a visible active state in the public switcher.');
+}
+
+$switcherSource = $serviceSource;
+if (substr_count($switcherSource, 'aria-current="page"') < 4
+    || !str_contains($switcherSource, '$locale === \'fa-IR\' ? \' aria-current="page"\' : \'\'')
+    || !str_contains($switcherSource, '$isCurrentLocale ? \' aria-current="page"\' : \'\'')
+    || !str_contains($switcherSource, '(string) $alternate[\'locale\'] === $locale ? \' aria-current="page"\' : \'\'') ) {
+    throw new RuntimeException('The active locale must be marked in page and archive language switchers.');
+}
+
+echo "Multilingual translation tests passed.\n";
+)
+    || !str_contains($rewriteSource, 'RewriteRule ^blog/category/([^/]+)/page/')
+    || !str_contains($rewriteSource, '/articles/category/([^/]+)/?
+$repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
+$settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
+$moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
+$moduleManifestSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.json');
+$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+$legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
+$canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
+$publishWrapperOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
+$publishFunctionOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry_unlocked(') : false;
+$publishFunctionSource = $publishFunctionOffset !== false ? substr($serviceSource, $publishFunctionOffset) : '';
+$redirectCleanupOffset = strpos($publishFunctionSource, 'cms_multilingual_clear_slug_redirect($publicRoot');
+$publishCommitOffset = strpos($publishFunctionSource, '$pdo->commit();');
+$journalSetupOffset = is_string($serviceSource) ? strpos($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);') : false;
+$backupHashOffset = is_string($serviceSource) && $publishFunctionOffset !== false
+    ? strpos($serviceSource, '$backupHash = hash_file', $publishFunctionOffset)
+    : false;
+$journalLockOffset = is_string($serviceSource) ? strpos($serviceSource, 'flock($lock, LOCK_EX)') : false;
+if ($publishWrapperOffset === false || $publishFunctionOffset === false
+    || substr_count($serviceSource, 'function cms_multilingual_publish_entry(') !== 1
+    || !str_contains($serviceSource, "\$stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';")
+    || !str_contains($serviceSource, '$backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;')
+    || $journalSetupOffset === false || $backupHashOffset === false
+    || $journalLockOffset === false || $journalLockOffset > $publishFunctionOffset
+    || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
+    || !str_contains($serviceSource, 'function cms_multilingual_recover_all_publish_journals(PDO $pdo)')
+    || !str_contains($serviceSource, 'cms_multilingual_recover_all_publish_journals($pdo)')
+    || !str_contains($serviceSource, 'function cms_multilingual_write_publish_journal(')
+    || !str_contains($serviceSource, 'strlen($json) > 16384')
+    || !str_contains($serviceSource, '$journalSize = filesize($journalPath);')
+    || !str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')
+    || !str_contains($serviceSource, 'source_content_id, locale, content_type, status, slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries')
+    || !str_contains($serviceSource, "\$parts[1] !== \$locale")
+    || !str_contains($serviceSource, "\$parts[2] !== (string) \$row['content_type']")
+    || !str_contains($serviceSource, "\$parts[3] !== \$expectedSlug")
+    || !str_contains($serviceSource, 'slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries')
+    || !str_contains($serviceSource, "cms_multilingual_write_html(\$outputDirectory, 'index.html', \$stageHtml)")) {
+    throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
+}
+$homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
+$homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(');
+$staticHomeStart = strpos($staticSource, '// Resolve the selected homepage from a generated map; static page requests stay database-free.');
+$staticHomeBlock = $staticHomeStart !== false ? substr($staticSource, $staticHomeStart, 1800) : '';
+if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
+    || !str_contains($serviceSource, "'locale-home-map.html'")
+    || !str_contains($serviceSource, 'function cms_multilingual_invalidate_homepage_map()')
+    || !str_contains($moduleSource, "'update' => static function (array \$context): void")
+    || substr_count($moduleSource, "'update' => static function") !== 1
+    || !str_contains($moduleSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($moduleManifestSource, '1.18.10')
+    || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($staticSource, 'locale-home-map.html')
+    || !str_contains($staticHomeBlock, "\$homeMap['locales'][\$locale]")
+    || str_contains($staticHomeBlock, 'cms_db($config)')
+    || !str_contains($staticSource, 'برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد')) {
+    throw new RuntimeException('Locale homepage routing must use a generated DB-free map and must not fall back to another locale.');
+}
+
+if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
+    || !is_string($rewriteSource) || !is_string($repositorySource) || !is_string($orderSource)
+    || !is_string($legacyWorkerSource) || !is_string($canonicalWorkerSource)
+    || !str_contains($serviceSource, "'categories' => \$sourceCategories")
+    || !str_contains($serviceSource, "'source_category_id' => \$sourceCategoryId")
+    || !str_contains($serviceSource, 'نامک دسته مقصد قبلاً به دسته اصلی دیگری متصل شده است.')
+    || !str_contains($serviceSource, 'source_category_id = :source_category_id')
+    || !str_contains($moduleSource, 'mod_multilingual_categories_source_fk')
+    || !str_contains($orderSource, 'cms_multilingual_with_automation_order_lock')
+    || !str_contains($orderSource, 'flock($handle, LOCK_EX)')
+    || !str_contains($orderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders_unlocked')
+    || !str_contains($orderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked')
+    || !str_contains($legacyWorkerSource, "require __DIR__ . '/multilingual-worker.php';")
+    || str_contains($legacyWorkerSource, 'multilingual.translation.process_queue')
+    || !str_contains($canonicalWorkerSource, 'flock($lock, LOCK_EX | LOCK_NB)')
+    || !str_contains($canonicalWorkerSource, 'PHP_VERSION_ID < 80500')
+    || !str_contains($moduleSource, 'ADD COLUMN source_category_id BIGINT UNSIGNED NULL')
+    || !str_contains($serviceSource, "['published', 'fa-IR', 'articles']")
+    || !str_contains($staticSource, "if (\$type === 'archive')")
+    || !str_contains($serviceSource, 'LIMIT :row_limit OFFSET :row_offset')
+    || !str_contains($serviceSource, 'INNER JOIN content_item_categories r')
+    || !str_contains($serviceSource, "'category'")
+    || !str_contains($serviceSource, "'page'")
+    || !str_contains($serviceSource, 'cms_multilingual_archive_prune_categories')
+    || !str_contains($serviceSource, 'cms_multilingual_queue_archive_rebuilds')
+    || !str_contains($serviceSource, 'function cms_multilingual_queue_deleted_source(')
+    || !str_contains($serviceSource, "status = 'pending',\n             attempts = 0, updated_at = CURRENT_TIMESTAMP")
+    || !str_contains($serviceSource, "'SELECT public_id FROM content_items WHERE public_id = :source_id FOR UPDATE'")
+    || !str_contains($serviceSource, 'Hold the source row lock through artifact generation and queue completion.')
+    || !str_contains($serviceSource, 'if ($entryTransaction) $pdo->commit();')
+    || !str_contains($serviceSource, 'if ($pdo->inTransaction()) $pdo->rollBack();')
+    || !str_contains($serviceSource, 'function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, string $locale): bool')
+    || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $journal[\'source_id\'], $journal[\'locale\'])) {')
+    || !str_contains($serviceSource, 'flock($lock, LOCK_EX)')
+    || !str_contains($serviceSource, "'publish.lock'")
+    || !str_contains($serviceSource, "'backup_name' => \$backupName")
+    || !str_contains($serviceSource, '$backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;')
+    || !str_contains($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);')
+    || !str_contains($serviceSource, "'new_hash' => hash('sha256', \$document)")
+    || $redirectCleanupOffset === false || $publishCommitOffset === false || $redirectCleanupOffset < $publishCommitOffset
+    || !str_contains($serviceSource, 'function cms_multilingual_purge_deleted_source(')
+    || !str_contains($serviceSource, 'cms_multilingual_purge_generated_file(')
+    || !str_contains($serviceSource, 'Serialize translation import with source deletion/publication changes.')
+    || !str_contains($serviceSource, 'SELECT source_hash, status, title, slug, excerpt, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id FOR UPDATE')
+    || (!str_contains($repositorySource, 'SELECT content_type, status, source_hash')
+        || !str_contains($repositorySource, 'cms_multilingual_queue_deleted_source($pdo, $publicId);')
+        || strpos($repositorySource, 'SELECT content_type, status, source_hash') > strpos($repositorySource, 'cms_multilingual_queue_deleted_source($pdo, $publicId);'))
+    || !str_contains($serviceSource, 'cms_multilingual_purge_deleted_source($pdo, $sourceId, \'fa-IR\')')
+    || !str_contains($repositorySource, 'cms_multilingual_queue_archive_rebuilds($pdo)')
+    || !str_contains($staticSource, "\$archivePageValue = \$_GET['archive_page'] ?? '1'")
+    || !str_contains($staticSource, "\$categorySlug = \$_GET['category_slug'] ?? ''")
+    || !str_contains($rewriteSource, 'blog/category/')
+    || !str_contains($rewriteSource, 'blog/page/')
+    || !str_contains($rewriteSource, '/articles/category/')
+    || !str_contains($rewriteSource, '/articles/page/')
+    || !str_contains($staticSource, "\$segments[] = 'articles';")) {
+    throw new RuntimeException('Persian blog archive output must match the public /blog static route.');
+}
+
+$registry = cms_multilingual_shared_registry();
+if (array_keys($registry['components']) !== ['navigation', 'footer']
+    || !cms_multilingual_shared_key_is_registered('menu:primary:item:12:title')
+    || !cms_multilingual_shared_key_is_registered('site:footer:site_name')
+    || cms_multilingual_shared_key_is_registered('page:body:private')) {
+    throw new RuntimeException('Shared component registration must follow the module manifest.');
+}
+
+
+$selectedHomepageMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+    [
+        ['locale' => 'en', 'slug' => 'english-home'],
+        ['locale' => 'ar', 'slug' => 'الصفحة-الرئيسية'],
+    ]
+);
+if (($selectedHomepageMap['schema'] ?? null) !== 1
+    || ($selectedHomepageMap['selected'] ?? null) !== true
+    || ($selectedHomepageMap['locales']['fa-IR'] ?? null) !== 'صفحه-اصلی'
+    || ($selectedHomepageMap['locales']['en'] ?? null) !== 'english-home'
+    || ($selectedHomepageMap['locales']['ar'] ?? null) !== 'الصفحة-الرئيسية') {
+    throw new RuntimeException('The generated homepage map must use each verified locale-specific slug: ' . json_encode($selectedHomepageMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+}
+$missingHomepageTranslationMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+    [['locale' => 'en', 'slug' => 'english-home']]
+);
+if (isset($missingHomepageTranslationMap['locales']['ar'])) {
+    throw new RuntimeException('A locale without a verified homepage translation must not receive a fallback homepage slug.');
+}
+$noSelectedHomepageMap = cms_multilingual_homepage_map_payload(null, []);
+if (($noSelectedHomepageMap['selected'] ?? null) !== false
+    || ($noSelectedHomepageMap['locales'] ?? null) !== []) {
+    throw new RuntimeException('No selected homepage must produce an explicit empty map.');
+}
+try {
+    cms_multilingual_homepage_map_payload(
+        ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+        [['locale' => 'en', 'slug' => '../unsafe']]
+    );
+    throw new RuntimeException('Invalid homepage translation slugs must be rejected.');
+} catch (RuntimeException $exception) {
+    if ($exception->getMessage() === 'Invalid homepage translation slugs must be rejected.') throw $exception;
+}
+
+$homeSource = [
+    'template_assets' => 'akampack-home',
+    'sections' => [[
+        'type' => 'html',
+        'html' => '<link rel="stylesheet" href="/akampack/assets/typography.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/site.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/rtl.css?v=0.1.0"><section><h1>صفحه اصلی</h1></section>',
+    ]],
+];
+$homeSegments = cms_multilingual_collect_segments($homeSource);
+if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-home') {
+    throw new RuntimeException('Home asset profile and raw HTML must remain structural, non-translatable fields.');
+}
+$homeTranslated = $homeSource;
+$homeHtml = cms_content_render_document($homeTranslated);
+foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
+    if (!str_contains($homeHtml, $requiredAsset)) {
+        throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
+    }
+}
+
+$sharedImportStart = strpos($serviceSource, 'function cms_multilingual_import_shared(');
+$sharedImportBegin = $sharedImportStart === false ? false : strpos($serviceSource, '$pdo->beginTransaction();', $sharedImportStart);
+$sharedImportLock = $sharedImportBegin === false ? false : strpos(
+    $serviceSource,
+    "SELECT 1 FROM mod_multilingual_languages\n             WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 FOR UPDATE",
+    $sharedImportBegin
+);
+$sharedImportWrite = $sharedImportBegin === false ? false : strpos($serviceSource, '$upsert = $pdo->prepare(', $sharedImportBegin);
+if ($sharedImportStart === false || $sharedImportBegin === false
+    || $sharedImportLock === false || $sharedImportWrite === false
+    || $sharedImportBegin > $sharedImportLock || $sharedImportLock > $sharedImportWrite
+    || !str_contains(substr($serviceSource, $sharedImportLock, $sharedImportWrite - $sharedImportLock), '$lockEnabledLocale->fetchColumn() === false')) {
+    throw new RuntimeException('Shared translation import must lock and recheck the active target locale inside its write transaction before persisting translations.');
+}
+
+if (!str_contains($serviceSource, '$sourceArchiveTotal = (int) $sourceArchiveCount->fetchColumn();')
+    || !str_contains($serviceSource, 'if ($archiveCategoryId > 0 && $sourceArchiveTotal < 1) $archiveSourceValid = false;')
+    || !str_contains($serviceSource, '$targetCategoryTotal = (int) $targetCount->fetchColumn();')
+    || !str_contains($serviceSource, '$targetCategoryTotal < 1')) {
+    throw new RuntimeException('Category language switchers must not link to empty or ungenerated source/translated archives.');
+}
+
+$publicCss = file_get_contents(dirname(__DIR__) . '/assets/public.css');
+if (!is_string($publicCss) || !str_contains($publicCss, '.public-language-switcher a[aria-current="page"]')) {
+    throw new RuntimeException('The current language must have a visible active state in the public switcher.');
+}
+
+$switcherSource = $serviceSource;
+if (substr_count($switcherSource, 'aria-current="page"') < 4
+    || !str_contains($switcherSource, '$locale === \'fa-IR\' ? \' aria-current="page"\' : \'\'')
+    || !str_contains($switcherSource, '$isCurrentLocale ? \' aria-current="page"\' : \'\'')
+    || !str_contains($switcherSource, '(string) $alternate[\'locale\'] === $locale ? \' aria-current="page"\' : \'\'') ) {
+    throw new RuntimeException('The active locale must be marked in page and archive language switchers.');
+}
+
+echo "Multilingual translation tests passed.\n";
+)
+    || !str_contains($rewriteSource, '/articles/category/([^/]+)/page/')
+    || substr_count($rewriteSource, 'category_slug=
+$repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
+$settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
+$moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
+$moduleManifestSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.json');
+$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+$legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
+$canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
+$publishWrapperOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
+$publishFunctionOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry_unlocked(') : false;
+$publishFunctionSource = $publishFunctionOffset !== false ? substr($serviceSource, $publishFunctionOffset) : '';
+$redirectCleanupOffset = strpos($publishFunctionSource, 'cms_multilingual_clear_slug_redirect($publicRoot');
+$publishCommitOffset = strpos($publishFunctionSource, '$pdo->commit();');
+$journalSetupOffset = is_string($serviceSource) ? strpos($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);') : false;
+$backupHashOffset = is_string($serviceSource) && $publishFunctionOffset !== false
+    ? strpos($serviceSource, '$backupHash = hash_file', $publishFunctionOffset)
+    : false;
+$journalLockOffset = is_string($serviceSource) ? strpos($serviceSource, 'flock($lock, LOCK_EX)') : false;
+if ($publishWrapperOffset === false || $publishFunctionOffset === false
+    || substr_count($serviceSource, 'function cms_multilingual_publish_entry(') !== 1
+    || !str_contains($serviceSource, "\$stageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';")
+    || !str_contains($serviceSource, '$backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;')
+    || $journalSetupOffset === false || $backupHashOffset === false
+    || $journalLockOffset === false || $journalLockOffset > $publishFunctionOffset
+    || $backupHashOffset < $publishFunctionOffset || $journalSetupOffset < $publishFunctionOffset
+    || !str_contains($serviceSource, 'function cms_multilingual_recover_all_publish_journals(PDO $pdo)')
+    || !str_contains($serviceSource, 'cms_multilingual_recover_all_publish_journals($pdo)')
+    || !str_contains($serviceSource, 'function cms_multilingual_write_publish_journal(')
+    || !str_contains($serviceSource, 'strlen($json) > 16384')
+    || !str_contains($serviceSource, '$journalSize = filesize($journalPath);')
+    || !str_contains($serviceSource, 'function cms_multilingual_copy_publish_backup(')
+    || !str_contains($serviceSource, 'source_content_id, locale, content_type, status, slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries')
+    || !str_contains($serviceSource, "\$parts[1] !== \$locale")
+    || !str_contains($serviceSource, "\$parts[2] !== (string) \$row['content_type']")
+    || !str_contains($serviceSource, "\$parts[3] !== \$expectedSlug")
+    || !str_contains($serviceSource, 'slug, pending_slug, html_path, html_hash FROM mod_multilingual_entries')
+    || !str_contains($serviceSource, "cms_multilingual_write_html(\$outputDirectory, 'index.html', \$stageHtml)")) {
+    throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
+}
+$homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
+$homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(');
+$staticHomeStart = strpos($staticSource, '// Resolve the selected homepage from a generated map; static page requests stay database-free.');
+$staticHomeBlock = $staticHomeStart !== false ? substr($staticSource, $staticHomeStart, 1800) : '';
+if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
+    || !str_contains($serviceSource, "'locale-home-map.html'")
+    || !str_contains($serviceSource, 'function cms_multilingual_invalidate_homepage_map()')
+    || !str_contains($moduleSource, "'update' => static function (array \$context): void")
+    || substr_count($moduleSource, "'update' => static function") !== 1
+    || !str_contains($moduleSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($moduleManifestSource, '1.18.10')
+    || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
+    || !str_contains($staticSource, 'locale-home-map.html')
+    || !str_contains($staticHomeBlock, "\$homeMap['locales'][\$locale]")
+    || str_contains($staticHomeBlock, 'cms_db($config)')
+    || !str_contains($staticSource, 'برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد')) {
+    throw new RuntimeException('Locale homepage routing must use a generated DB-free map and must not fall back to another locale.');
+}
+
+if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
+    || !is_string($rewriteSource) || !is_string($repositorySource) || !is_string($orderSource)
+    || !is_string($legacyWorkerSource) || !is_string($canonicalWorkerSource)
+    || !str_contains($serviceSource, "'categories' => \$sourceCategories")
+    || !str_contains($serviceSource, "'source_category_id' => \$sourceCategoryId")
+    || !str_contains($serviceSource, 'نامک دسته مقصد قبلاً به دسته اصلی دیگری متصل شده است.')
+    || !str_contains($serviceSource, 'source_category_id = :source_category_id')
+    || !str_contains($moduleSource, 'mod_multilingual_categories_source_fk')
+    || !str_contains($orderSource, 'cms_multilingual_with_automation_order_lock')
+    || !str_contains($orderSource, 'flock($handle, LOCK_EX)')
+    || !str_contains($orderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders_unlocked')
+    || !str_contains($orderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked')
+    || !str_contains($legacyWorkerSource, "require __DIR__ . '/multilingual-worker.php';")
+    || str_contains($legacyWorkerSource, 'multilingual.translation.process_queue')
+    || !str_contains($canonicalWorkerSource, 'flock($lock, LOCK_EX | LOCK_NB)')
+    || !str_contains($canonicalWorkerSource, 'PHP_VERSION_ID < 80500')
+    || !str_contains($moduleSource, 'ADD COLUMN source_category_id BIGINT UNSIGNED NULL')
+    || !str_contains($serviceSource, "['published', 'fa-IR', 'articles']")
+    || !str_contains($staticSource, "if (\$type === 'archive')")
+    || !str_contains($serviceSource, 'LIMIT :row_limit OFFSET :row_offset')
+    || !str_contains($serviceSource, 'INNER JOIN content_item_categories r')
+    || !str_contains($serviceSource, "'category'")
+    || !str_contains($serviceSource, "'page'")
+    || !str_contains($serviceSource, 'cms_multilingual_archive_prune_categories')
+    || !str_contains($serviceSource, 'cms_multilingual_queue_archive_rebuilds')
+    || !str_contains($serviceSource, 'function cms_multilingual_queue_deleted_source(')
+    || !str_contains($serviceSource, "status = 'pending',\n             attempts = 0, updated_at = CURRENT_TIMESTAMP")
+    || !str_contains($serviceSource, "'SELECT public_id FROM content_items WHERE public_id = :source_id FOR UPDATE'")
+    || !str_contains($serviceSource, 'Hold the source row lock through artifact generation and queue completion.')
+    || !str_contains($serviceSource, 'if ($entryTransaction) $pdo->commit();')
+    || !str_contains($serviceSource, 'if ($pdo->inTransaction()) $pdo->rollBack();')
+    || !str_contains($serviceSource, 'function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, string $locale): bool')
+    || !str_contains($serviceSource, 'cms_multilingual_recover_publish_journal($pdo, $journal[\'source_id\'], $journal[\'locale\'])) {')
+    || !str_contains($serviceSource, 'flock($lock, LOCK_EX)')
+    || !str_contains($serviceSource, "'publish.lock'")
+    || !str_contains($serviceSource, "'backup_name' => \$backupName")
+    || !str_contains($serviceSource, '$backupPath = $journalDirectory . DIRECTORY_SEPARATOR . $backupName;')
+    || !str_contains($serviceSource, 'cms_multilingual_write_publish_journal($journalPath, $journal);')
+    || !str_contains($serviceSource, "'new_hash' => hash('sha256', \$document)")
+    || $redirectCleanupOffset === false || $publishCommitOffset === false || $redirectCleanupOffset < $publishCommitOffset
+    || !str_contains($serviceSource, 'function cms_multilingual_purge_deleted_source(')
+    || !str_contains($serviceSource, 'cms_multilingual_purge_generated_file(')
+    || !str_contains($serviceSource, 'Serialize translation import with source deletion/publication changes.')
+    || !str_contains($serviceSource, 'SELECT source_hash, status, title, slug, excerpt, seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id FOR UPDATE')
+    || (!str_contains($repositorySource, 'SELECT content_type, status, source_hash')
+        || !str_contains($repositorySource, 'cms_multilingual_queue_deleted_source($pdo, $publicId);')
+        || strpos($repositorySource, 'SELECT content_type, status, source_hash') > strpos($repositorySource, 'cms_multilingual_queue_deleted_source($pdo, $publicId);'))
+    || !str_contains($serviceSource, 'cms_multilingual_purge_deleted_source($pdo, $sourceId, \'fa-IR\')')
+    || !str_contains($repositorySource, 'cms_multilingual_queue_archive_rebuilds($pdo)')
+    || !str_contains($staticSource, "\$archivePageValue = \$_GET['archive_page'] ?? '1'")
+    || !str_contains($staticSource, "\$categorySlug = \$_GET['category_slug'] ?? ''")
+    || !str_contains($rewriteSource, 'blog/category/')
+    || !str_contains($rewriteSource, 'blog/page/')
+    || !str_contains($rewriteSource, '/articles/category/')
+    || !str_contains($rewriteSource, '/articles/page/')
+    || !str_contains($staticSource, "\$segments[] = 'articles';")) {
+    throw new RuntimeException('Persian blog archive output must match the public /blog static route.');
+}
+
+$registry = cms_multilingual_shared_registry();
+if (array_keys($registry['components']) !== ['navigation', 'footer']
+    || !cms_multilingual_shared_key_is_registered('menu:primary:item:12:title')
+    || !cms_multilingual_shared_key_is_registered('site:footer:site_name')
+    || cms_multilingual_shared_key_is_registered('page:body:private')) {
+    throw new RuntimeException('Shared component registration must follow the module manifest.');
+}
+
+
+$selectedHomepageMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+    [
+        ['locale' => 'en', 'slug' => 'english-home'],
+        ['locale' => 'ar', 'slug' => 'الصفحة-الرئيسية'],
+    ]
+);
+if (($selectedHomepageMap['schema'] ?? null) !== 1
+    || ($selectedHomepageMap['selected'] ?? null) !== true
+    || ($selectedHomepageMap['locales']['fa-IR'] ?? null) !== 'صفحه-اصلی'
+    || ($selectedHomepageMap['locales']['en'] ?? null) !== 'english-home'
+    || ($selectedHomepageMap['locales']['ar'] ?? null) !== 'الصفحة-الرئيسية') {
+    throw new RuntimeException('The generated homepage map must use each verified locale-specific slug: ' . json_encode($selectedHomepageMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+}
+$missingHomepageTranslationMap = cms_multilingual_homepage_map_payload(
+    ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+    [['locale' => 'en', 'slug' => 'english-home']]
+);
+if (isset($missingHomepageTranslationMap['locales']['ar'])) {
+    throw new RuntimeException('A locale without a verified homepage translation must not receive a fallback homepage slug.');
+}
+$noSelectedHomepageMap = cms_multilingual_homepage_map_payload(null, []);
+if (($noSelectedHomepageMap['selected'] ?? null) !== false
+    || ($noSelectedHomepageMap['locales'] ?? null) !== []) {
+    throw new RuntimeException('No selected homepage must produce an explicit empty map.');
+}
+try {
+    cms_multilingual_homepage_map_payload(
+        ['public_id' => cms_content_json_new_id(1700000000000), 'slug' => 'صفحه-اصلی'],
+        [['locale' => 'en', 'slug' => '../unsafe']]
+    );
+    throw new RuntimeException('Invalid homepage translation slugs must be rejected.');
+} catch (RuntimeException $exception) {
+    if ($exception->getMessage() === 'Invalid homepage translation slugs must be rejected.') throw $exception;
+}
+
+$homeSource = [
+    'template_assets' => 'akampack-home',
+    'sections' => [[
+        'type' => 'html',
+        'html' => '<link rel="stylesheet" href="/akampack/assets/typography.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/site.css?v=0.1.0"><link rel="stylesheet" href="/akampack/assets/rtl.css?v=0.1.0"><section><h1>صفحه اصلی</h1></section>',
+    ]],
+];
+$homeSegments = cms_multilingual_collect_segments($homeSource);
+if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-home') {
+    throw new RuntimeException('Home asset profile and raw HTML must remain structural, non-translatable fields.');
+}
+$homeTranslated = $homeSource;
+$homeHtml = cms_content_render_document($homeTranslated);
+foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
+    if (!str_contains($homeHtml, $requiredAsset)) {
+        throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
+    }
+}
+
+$sharedImportStart = strpos($serviceSource, 'function cms_multilingual_import_shared(');
+$sharedImportBegin = $sharedImportStart === false ? false : strpos($serviceSource, '$pdo->beginTransaction();', $sharedImportStart);
+$sharedImportLock = $sharedImportBegin === false ? false : strpos(
+    $serviceSource,
+    "SELECT 1 FROM mod_multilingual_languages\n             WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 FOR UPDATE",
+    $sharedImportBegin
+);
+$sharedImportWrite = $sharedImportBegin === false ? false : strpos($serviceSource, '$upsert = $pdo->prepare(', $sharedImportBegin);
+if ($sharedImportStart === false || $sharedImportBegin === false
+    || $sharedImportLock === false || $sharedImportWrite === false
+    || $sharedImportBegin > $sharedImportLock || $sharedImportLock > $sharedImportWrite
+    || !str_contains(substr($serviceSource, $sharedImportLock, $sharedImportWrite - $sharedImportLock), '$lockEnabledLocale->fetchColumn() === false')) {
+    throw new RuntimeException('Shared translation import must lock and recheck the active target locale inside its write transaction before persisting translations.');
+}
+
+if (!str_contains($serviceSource, '$sourceArchiveTotal = (int) $sourceArchiveCount->fetchColumn();')
+    || !str_contains($serviceSource, 'if ($archiveCategoryId > 0 && $sourceArchiveTotal < 1) $archiveSourceValid = false;')
+    || !str_contains($serviceSource, '$targetCategoryTotal = (int) $targetCount->fetchColumn();')
+    || !str_contains($serviceSource, '$targetCategoryTotal < 1')) {
+    throw new RuntimeException('Category language switchers must not link to empty or ungenerated source/translated archives.');
+}
+
+$publicCss = file_get_contents(dirname(__DIR__) . '/assets/public.css');
+if (!is_string($publicCss) || !str_contains($publicCss, '.public-language-switcher a[aria-current="page"]')) {
+    throw new RuntimeException('The current language must have a visible active state in the public switcher.');
+}
+
+$switcherSource = $serviceSource;
+if (substr_count($switcherSource, 'aria-current="page"') < 4
+    || !str_contains($switcherSource, '$locale === \'fa-IR\' ? \' aria-current="page"\' : \'\'')
+    || !str_contains($switcherSource, '$isCurrentLocale ? \' aria-current="page"\' : \'\'')
+    || !str_contains($switcherSource, '(string) $alternate[\'locale\'] === $locale ? \' aria-current="page"\' : \'\'') ) {
+    throw new RuntimeException('The active locale must be marked in page and archive language switchers.');
+}
+
+echo "Multilingual translation tests passed.\n";
+) < 6
+    || substr_count($rewriteSource, '[B,QSA,END]') < 6) {
+    throw new RuntimeException('Persian, English and Arabic category archive routes must accept Unicode slugs and safely pass them through mod_rewrite.');
+}
 $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repository.php');
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');

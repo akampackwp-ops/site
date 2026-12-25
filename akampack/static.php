@@ -107,7 +107,7 @@ $categorySlug = $_GET['category_slug'] ?? '';
 if (!is_string($archivePageValue) || preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $archivePageValue) !== 1
     || !is_string($categorySlug)
     || ($categorySlug !== '' && (strlen($categorySlug) > 190
-        || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $categorySlug) !== 1))
+        || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $categorySlug) !== 1))
     || (($archivePageValue !== '1' || $categorySlug !== '') && $type !== 'archive')) {
     http_response_code(404);
     exit('آرشیو موردنظر پیدا نشد.');
