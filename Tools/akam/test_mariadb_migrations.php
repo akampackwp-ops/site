@@ -847,6 +847,30 @@ try {
             && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="x-default"')
             && str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="en"'),
             'a noindex Persian source is omitted from translated hreflang and x-default while indexable locale peers remain linked');
+        $noindexEnglishArchive = cms_multilingual_build_document(
+            $pdo, 'fa-IR', 'rtl', 'بلاگ', '', '<p>آرشیو فارسی</p>',
+            '/blog/', 'article', '', null, ['page' => 1]
+        );
+        $noindexCurrentArchive = cms_multilingual_build_document(
+            $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
+            '/en/articles/', 'article', '', null, ['page' => 1]
+        );
+        $assert(!str_contains($noindexEnglishArchive, '<link rel="alternate" hreflang="en"')
+            && str_contains($noindexEnglishArchive, 'href="http://migration-test.example.test/en/articles/"')
+            && !str_contains($noindexCurrentArchive, '<link rel="alternate" hreflang=')
+            && str_contains($noindexCurrentArchive, 'public-language-switcher'),
+            'noindex archive locales stay in navigation but never enter archive hreflang sets');
+
+        $noindexSourceArchive = cms_multilingual_build_document(
+            $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
+            '/en/articles/', 'article', '', null, ['page' => 1]
+        );
+        $assert(!str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="fa-IR"')
+            && !str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="x-default"')
+            && str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="en"')
+            && str_contains($noindexSourceArchive, 'href="http://migration-test.example.test/blog/"'),
+            'noindex Persian archive source is excluded from hreflang and x-default while its navigation link remains');
+
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa-IR'");
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = " . $pdo->quote($articlePublicId));
