@@ -590,7 +590,7 @@ function google_reports_fetch_page_titles(array $urls,string $site,?array &$head
     $multi=curl_multi_init();
     if($multi===false)return [];
     $buffers=[];$handles=[];
-    foreach(array_slice(array_values(array_unique($urls)),0,max(1,min(20,$limit))) as $url) {
+    foreach(array_slice(array_values(array_unique($urls)),0,max(1,min(50,$limit))) as $url) {
         if(!is_string($url)||strlen($url)>2048||filter_var($url,FILTER_VALIDATE_URL)===false)continue;
         $parts=parse_url($url);
         if(!is_array($parts)||!is_string($parts['host']??null)||isset($parts['user'])||isset($parts['pass'])||isset($parts['fragment']))continue;
@@ -707,10 +707,13 @@ function google_reports_run_gsc(string $site,string $start,string $end,string $a
         $pageUrl=(string)($pageRow['keys'][0]??'');
         if($pageUrl!=='')$pageUrlsForTitles[]=$pageUrl;
     }
-    try{$pageTitles=google_reports_fetch_page_titles($pageUrlsForTitles,$site);}catch(Throwable $titleError){$pageTitles=[];error_log('Google Reports Search Console page-title enrichment failed: '.get_class($titleError));}
+    $pageHeadings=[];
+    try{$pageTitles=google_reports_fetch_page_titles($pageUrlsForTitles,$site,$pageHeadings,50);}catch(Throwable $titleError){$pageTitles=[];$pageHeadings=[];error_log('Google Reports Search Console page-title enrichment failed: '.get_class($titleError));}
     foreach($out['pages']['rows'] as &$pageRow) {
         $pageUrl=(string)($pageRow['keys'][0]??'');
-        if(isset($pageTitles[$pageUrl]))$pageRow['pageTitle']=$pageTitles[$pageUrl];
+        $resolvedTitle=trim((string)($pageTitles[$pageUrl]??''));
+        if($resolvedTitle==='')$resolvedTitle=trim((string)($pageHeadings[$pageUrl]??''));
+        if($resolvedTitle!=='')$pageRow['pageTitle']=$resolvedTitle;
     }
     unset($pageRow);
 
