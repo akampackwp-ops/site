@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "module": "seo",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "seo-20261225-192801-4d82ef51",
+  "package_type": "delivery",
+  "delivery_type": "seo_package",
+  "status": "ready",
+  "source_package_sha256": "773d2c52ebaa171df7b432afc197373e1ca3984f6bae9290f562f64c95617966",
+  "seo_package": {
+    "format": "kaveh-seo-package",
+    "schema": 2,
+    "created_at": "2026-12-25T19:28:01+00:00",
+    "source_locale": "fa-IR",
+    "site_inventory": [
+      {
+        "content_id": "01MAA794B45VF2W09VJ84AJK0A",
+        "content_type": "page",
+        "title": "آکامپک",
+        "url": "http://localhost/akampack/آکامپک",
+        "focus_keyword": "",
+        "seo_title": "",
+        "seo_description": "",
+        "excerpt": "",
+        "categories": [],
+        "topic_candidates": []
+      },
+      {
+        "content_id": "01MAMNEVED989P3H9TBMVEVD21",
+        "content_type": "page",
+        "title": "فیلم شیرینگ",
+        "url": "http://localhost/akampack/فیلم-شیرینگ",
+        "focus_keyword": "",
+        "seo_title": "",
+        "seo_description": "",
+        "excerpt": "",
+        "categories": [],
+        "topic_candidates": []
+      },
+      {
+        "content_id": "01MAMQME2HR7P1YC09RE88GAH5",
+        "content_type": "page",
+        "title": "فیلم استرچ",
+        "url": "http://localhost/akampack/stretch-film2",
+        "focus_keyword": "",
+        "seo_title": "",
+        "seo_description": "",
+        "excerpt": "",
+        "categories": [],
+        "topic_candidates": []
+      },
+      {
+        "content_id": "01MAQ2PQK8KMAG8DW2WTC789RD",
+        "content_type": "page",
+        "title": "درباره ما",
+        "url": "http://localhost/akampack/about-us",
+        "focus_keyword": "",
+        "seo_title": "",
+        "seo_description": "",
+        "excerpt": "",
+        "categories": [],
+        "topic_candidates": []
+      }
+    ],
+    "site_inventory_snapshot": {
+      "sha256": "d3ed971e7b1253854c09ffdda5c225372190abc50c5f7e5a72715c43b0fa7872",
+      "storage_key": "seo/shared/inventory-d3ed971e7b1253854c09ffdda5c225372190abc50c5f7e5a72715c43b0fa7872.json",
+      "item_count": 4
+    },
+    "external_link_checks": [],
+    "items": [
+      {
+        "content_id": "01MAMQME2HR7P1YC09RE88GAH5",
+        "content_type": "page",
+        "slug": "stretch-film2",
+        "title": "فیلم استرچ",
+        "excerpt": "",
+        "status": "published",
+        "source_sha256": "cd5192c08f8423cb18082e942605326875cc1a3abd972524d736178f16f84e17",
+        "source_metadata_sha256": "f690c5615dfe6a15fdd35b0b768af183a1a9c3ce19c8ef9741f051cbd20862f4",
+        "seo": {
+          "title": "فیلم استرچ صنعتی | تولید و سفارش فیلم استرچ آکام‌پک",
+          "description": "فیلم استرچ LLDPE پنج‌لایه آکام‌پک در انواع دستی، ماشینی و صنعتی؛ امکان سفارش ضخامت، عرض، متراژ و رنگ متناسب با نیاز بسته‌بندی.",
+          "keyword": "فیلم استرچ صنعتی"
+        },
+        "review_mode": "page_metadata_only",
+        "content_context": [],
+        "audit_context": {
+          "images": []
+        },
+        "content_operations": [],
+        "findings": []
+      }
+    ],
+    "instructions": [
+      "This is a page-builder page. Do not inspect, evaluate, rewrite, shorten, expand, or restructure its body or page-builder data.",
+      "Do not apply article criteria: no body length, keyword density or placement, heading counts, paragraph counts, readability, text quality, section completeness, or content-structure scoring.",
+      "Create only seo.keyword, seo.title, and seo.description using the page title, excerpt, current metadata, site inventory, and supplied image metadata.",
+      "Keep content_context empty, findings empty, and content_operations empty. Do not propose any body, heading, link, layout, image, or page-builder edit.",
+      "Keep all identifiers, source hashes, title, slug, excerpt and content unchanged.",
+      "Return the complete valid kaveh-seo-package JSON structure."
+    ]
+  }
+}
