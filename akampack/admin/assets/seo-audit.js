@@ -141,7 +141,7 @@ const evaluate=()=>{
     const redundantAlt=/^(تصویر|عکس|image|picture)\s+(از|of)\s+/i.test(normalizedAlt);
     add(!redundantAlt,'low','featured_image_alt_redundant','Alt تصویر شاخص با عبارت زائد شروع شده است.','عبارت‌هایی مانند «تصویرِ» یا «عکسِ» را حذف کنید و مستقیماً خود تصویر را توصیف کنید.');
     const normalizedKeyword=normalize(kw);
-    const keywordOccurrences=normalizedKeyword?((normalize(featuredAlt).match(new RegExp(normalizedKeyword.replace(/[.*+?^${}()|[\]\\]/g,'\\    add(!redundantAlt,'low','featured_image_alt_redundant','Alt تصویر شاخص با عبارت زائد شروع شده است.','عبارت‌هایی مانند «تصویرِ» یا «عکسِ» را حذف کنید و مستقیماً خود تصویر را توصیف کنید.');'),'g'))||[]).length):0;
+    const keywordOccurrences=normalizedKeyword?normalize(featuredAlt).split(normalizedKeyword).length-1:0;
     add(keywordOccurrences<=2,'low','featured_image_alt_stuffing','کلمه کلیدی بیش از حد در Alt تصویر شاخص تکرار شده است.','کلمه کلیدی را فقط وقتی بیاورید که تصویر واقعاً آن را نمایش می‌دهد؛ تکرار چندباره آن لازم نیست.');
    }
   }
