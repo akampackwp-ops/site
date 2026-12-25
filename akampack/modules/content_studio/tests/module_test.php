@@ -19,8 +19,8 @@ $testSocialTitle='🚚 بار روی پالت نباید در مسیر جابه�
 $testSocialPayload=['hashtags'=>['فیلم_بسته_بندی','فیلم_استرچ','بسته_بندی_پالت','حمل_ونقل']];
 $instagramCaption=cms_social_caption($testSocialPayload,'instagram',$testArticleUrl,$testSocialTitle);
 $otherCaption=cms_social_caption($testSocialPayload,'telegram',$testArticleUrl,$testSocialTitle);
-$expectedSocialBase=$testSocialTitle."\n\nمشاهده در سایت:\n".$testArticleUrl;
-$assert($instagramCaption===$expectedSocialBase."\n\n#فیلم_بسته_بندی #فیلم_استرچ #بسته_بندی_پالت #حمل_ونقل"&&substr_count($instagramCaption,'#')===4&&!str_contains($instagramCaption,'%25D8'),'Instagram receives only the journalistic headline, canonical Persian article URL and exactly four hashtags below the link without double encoding');
+$expectedSocialBase=$testSocialTitle."\n\nمشاهده در سایت:\n".rawurldecode($testArticleUrl);
+$assert($instagramCaption===$expectedSocialBase."\n\n#فیلم_بسته_بندی #فیلم_استرچ #بسته_بندی_پالت #حمل_ونقل"&&substr_count($instagramCaption,'#')===4&&!str_contains($instagramCaption,'%25D8')&&!str_contains($instagramCaption,'%D8')&&str_contains($instagramCaption,'انواع-فیلم-بسته-بندی-چیست'),'Instagram receives only the journalistic headline, canonical Persian article URL and exactly four hashtags below the link without double encoding');
 $assert($otherCaption===$expectedSocialBase&&!str_contains($otherCaption,'#'),'Telegram, Bale, Eitaa and Rubika receive only the journalistic headline and full article URL without caption or hashtags');
 foreach(['bale','eitaa','rubika'] as $channel){$channelCaption=cms_social_caption($testSocialPayload,$channel,$testArticleUrl,$testSocialTitle);$assert($channelCaption===$expectedSocialBase&&!str_contains($channelCaption,'#'),$channel.' publishes the headline and article URL without hashtags');}
 
