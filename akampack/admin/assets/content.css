@@ -649,7 +649,8 @@ body:is(.page-editor,.article-editor){background:#fff}
 /* Category action: neutral compact style, aligned beside create action at the right. */
 .pages-list .pages-filter-topline{gap:0}
 .pages-list .pages-filter-topline .category-manage-link{
-  order:2;
+  order:1;
+  margin-inline-end:10px;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -677,4 +678,4 @@ body:is(.page-editor,.article-editor){background:#fff}
   color:#263b49!important;
 }
 .pages-list .pages-filter-topline .category-manage-link>.icon{width:15px;height:15px}
-.pages-list .pages-filter-topline .content-filter-create{order:1;margin:0 0 0 auto}
+.pages-list .pages-filter-topline .content-filter-create{order:2;margin:0 0 0 auto}
