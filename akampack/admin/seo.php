@@ -278,6 +278,7 @@ try {
     error_log('SEO editor audit summary unavailable: ' . get_class($exception));
 }
 
+// Page-builder pages are categorized only by their three SEO metadata fields.
 $seoCounts = ['not_done' => 0, 'weak' => 0, 'correction' => 0, 'good' => 0];
 $seoPendingOrderCount = 0;
 $items = [];
