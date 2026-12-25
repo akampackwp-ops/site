@@ -441,7 +441,7 @@ try {
             && $upgradedEntry['status'] === $legacyEntryBefore['status'],
             'real module upgrade preserves existing translated content rows and their identifiers');
         $upgradedCategory = $pdo->query(
-            "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en' AND slug = 'legacy-category-en'
+            "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en' AND slug = 'legacy-category-en'"
         )->fetch(PDO::FETCH_ASSOC);
         $assert(is_array($legacyCategoryBefore) && is_array($upgradedCategory)
             && (int) $upgradedCategory['id'] === (int) $legacyCategoryBefore['id']
