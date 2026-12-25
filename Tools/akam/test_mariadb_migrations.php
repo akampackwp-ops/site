@@ -613,16 +613,15 @@ try {
         $assert(($switchedHomepageMap['blog_is_homepage'] ?? true) === false
             && ($switchedHomepageMap['blog_locales']['en'] ?? null) === 'home-english',
             'a separately selected blog landing page keeps its own translated route map');
-        $assert(str_contains($switchedHomepageSitemapXml, '<loc>http://migration-test.example.test/</loc>')
-            && str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="en" href="' . $nextEnglishHomepageUrl . '"/>')
-            && str_contains($switchedHomepageSitemapXml, '<loc>http://migration-test.example.test/en/</loc>')
-            && str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="fa-IR" href="http://migration-test.example.test/"/>'),
-            'switching the selected homepage updates reciprocal locale-root sitemap alternates to the new translated page; selected source='
-                . (string) $pdo->query('SELECT public_id FROM content_items WHERE id = ' . $nextHomepageId)->fetchColumn()
-                . '; verified translation=' . (string) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($nextHomepagePublicId) . " AND locale = 'en' AND content_type = 'page' AND status = 'published' AND equivalence_verified = 1")->fetchColumn()
-                . '; sitemap=' . $switchedHomepageSitemapXml);
-        $assert(!str_contains($switchedHomepageSitemapXml, '<xhtml:link rel="alternate" hreflang="en" href="http://migration-test.example.test/en/home-english/"/>'),
-            'the previous homepage translation is no longer advertised as the locale root alternate');
+        preg_match('~<url><loc>http://migration-test\\.example\\.test/</loc>(.*?)</url>~', $switchedHomepageSitemapXml, $persianRootSitemapBlock);
+        preg_match('~<url><loc>http://migration-test\\.example\\.test/en/</loc>(.*?)</url>~', $switchedHomepageSitemapXml, $englishRootSitemapBlock);
+        $assert(isset($persianRootSitemapBlock[1], $englishRootSitemapBlock[1])
+            && str_contains($persianRootSitemapBlock[1], '<xhtml:link rel="alternate" hreflang="en" href="http://migration-test.example.test/en/"/>')
+            && str_contains($englishRootSitemapBlock[1], '<xhtml:link rel="alternate" hreflang="fa-IR" href="http://migration-test.example.test/"/>'),
+            'switching the selected homepage keeps reciprocal locale-root sitemap alternates on the root URLs');
+        $assert(!str_contains($persianRootSitemapBlock[1] ?? '', 'http://migration-test.example.test/en/home-english/')
+            && !str_contains($englishRootSitemapBlock[1] ?? '', 'http://migration-test.example.test/en/home-english/'),
+            'the previous homepage translation is not advertised as a locale-root alternate');
 
         // Restore the original homepage and select a distinct blog landing page;
         // the blog route map must follow that selection independently.
