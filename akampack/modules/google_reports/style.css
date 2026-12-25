@@ -1551,3 +1551,9 @@ body :is(.ops-queue-empty,.prepared-message-empty,.image-style-empty,.seo-action
 .gr-analysis-content .gr-analysis-actions .seo-action-copy strong{color:#6045a5;font-size:13px;line-height:1.9}
 .gr-analysis-content .gr-analysis-actions .seo-action-copy small{color:#66656d;font-size:12px;line-height:2}
 @media(max-width:700px){.gr-analysis-overview-card,.gr-analysis-content .gr-analysis-actions{padding:18px 16px;border-radius:13px}}
+
+/* Final override: Google Reports reference layout, with visible separators below dynamic headings. */
+.gr-analysis-content .seo-ai-result h3{display:block;margin:22px 0 12px;padding:0 0 12px;border-bottom:1px solid #eceef0;color:#6045a5;font-size:14px;font-weight:700;line-height:1.9;text-align:right}
+.gr-analysis-content .seo-ai-result h3:first-child{margin-top:0}
+.gr-analysis-content .seo-ai-result p{margin:0 0 16px;color:#66656d;font-size:13px;line-height:2.15;text-align:right}
+.gr-analysis-content .seo-ai-result p:last-child{margin-bottom:0}
