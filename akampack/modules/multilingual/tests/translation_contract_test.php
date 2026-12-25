@@ -54,6 +54,7 @@ $staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
 $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
 $settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
+$moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
 $saveLanguageEnd = $saveLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $saveLanguageStart + 10);
 $saveLanguageCode = $saveLanguageStart !== false && $saveLanguageEnd !== false
@@ -87,6 +88,20 @@ $assert($deleteLanguageCode !== ''
     && str_contains($deleteLanguageCode, 'DELETE FROM mod_multilingual_prefix_redirects WHERE locale = :locale')
     && str_contains($deleteLanguageCode, 'cms_multilingual_build_locale_map($pdo);'),
     'deleting a locale removes its historical prefix aliases before publishing the refreshed route map');
+$assert(str_contains($serviceSource, "['locale' => 'zh-CN', 'url_prefix' => 'zh', 'native_name' => '中文'")
+    && str_contains($serviceSource, "['locale' => 'ar', 'url_prefix' => 'ar', 'native_name' => 'العربية'")
+    && str_contains($serviceSource, "['locale' => 'fr-FR', 'url_prefix' => 'fr', 'native_name' => 'Français'")
+    && str_contains($serviceSource, "['locale' => 'en', 'url_prefix' => 'en', 'native_name' => 'English'")
+    && str_contains($serviceSource, "['locale' => 'ru-RU', 'url_prefix' => 'ru', 'native_name' => 'Русский'")
+    && str_contains($serviceSource, "['locale' => 'tr-TR', 'url_prefix' => 'tr', 'native_name' => 'Türkçe'"),
+    'the supported locale presets include Chinese, Arabic, French, English, Russian and Turkish');
+$assert(str_contains($serviceSource, 'INSERT IGNORE INTO mod_multilingual_languages')
+    && str_contains($serviceSource, 'VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, 0, 0)')
+    && str_contains($moduleSource, 'cms_multilingual_seed_supported_languages($pdo);'),
+    'language presets are added disabled and existing site-specific language settings are preserved during install and upgrade');
+$assert(str_contains($serviceSource, "WHEN 'zh-CN' THEN 1 WHEN 'ar' THEN 2 WHEN 'fr-FR' THEN 3")
+    && str_contains($serviceSource, "WHEN 'en' THEN 4 WHEN 'ru-RU' THEN 5 WHEN 'tr-TR' THEN 6"),
+    'the language settings list follows the requested target-language order after Persian source');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,END]'), 'translated page URLs route from /{prefix}/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=article&slug=$2 [B,QSA,END]'), 'translated articles retain /{prefix}/article/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
