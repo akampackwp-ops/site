@@ -750,6 +750,15 @@ try {
             && str_contains($categoryArchivePageTwo, 'rel="prev" href="/en/articles/category/legacy-category-en/"'),
             'translated category archive pagination renders locale-specific page-two canonical and previous link');
 
+        $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE locale = 'en' AND slug LIKE 'archive-english-%'");
+        cms_multilingual_build_archive($pdo, 'en');
+        $assert(!file_exists($archiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html')
+            && !is_dir($archiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2'),
+            'reducing published article count prunes obsolete translated archive page-two output');
+        $assert(!file_exists($categoryArchiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html')
+            && !is_dir($categoryArchiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2'),
+            'reducing published category article count prunes obsolete translated category page-two output');
+
         // Draft or unverified translations and noindex locales must never leak into
         // public sitemap URLs or hreflang alternates.
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en'");
