@@ -164,7 +164,7 @@ try {
     $throws(static fn()=>google_reports_translations_save(json_encode([
         ['source'=>'incomplete','target'=>'']
     ],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)),'manual translation dictionary rejects incomplete rows');
-    $assert(str_contains($adminSource,'$renderGscTable=static function(array $rows,string $title,bool $isPages=false)use($formatReportNumber,$manualTranslations):string{'),
+    $assert(str_contains($adminSource,'$renderGscTable=static function(array $rows,string $title,bool $isPages=false)use($formatReportNumber,$manualTranslations,$gscPageTitleMap,$pagePathKey):string{'),
         'Search Console table renderer captures the manual translation dictionary in its closure scope');
     $googleReportsAdmin=(string)file_get_contents(dirname(__DIR__).'/admin.php');
     $settingsPanelStart=strpos($googleReportsAdmin,'id="gr-settings-panel"');
