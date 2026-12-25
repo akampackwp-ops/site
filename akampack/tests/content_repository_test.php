@@ -204,13 +204,13 @@ try {
     $categoryId = (int) $pdo->lastInsertId();
     $pdo->exec("INSERT INTO mod_multilingual_categories (source_category_id, locale, name, slug) VALUES (" . $categoryId . ", 'en', 'Buying guide', 'buying-guide-en')");
     $translatedCategoryId = (int) $pdo->lastInsertId();
-    cms_content_category_save($pdo, 7, $categoryId, 'راهنمای خرید', 'buying-guide-new', null);
+    cms_content_category_save($pdo, 7, $categoryId, 'راهنمای خرید', 'راهنمای-خرید-جدید', null);
     $categoryRedirectRules = cms_redirect_rules_read();
     $categoryRedirect = array_values(array_filter(
         $categoryRedirectRules,
         static fn (array $rule): bool => $rule['source'] === '/blog/category/buying-guide'
     ))[0] ?? null;
-    if (!is_array($categoryRedirect) || $categoryRedirect['target'] !== '/blog/category/buying-guide-new'
+    if (!is_array($categoryRedirect) || $categoryRedirect['target'] !== '/blog/category/راهنمای-خرید-جدید'
         || $categoryRedirect['status'] !== 301 || $categoryRedirect['automatic'] !== true) {
         throw new RuntimeException('Editing a category slug must preserve its old public archive URL with a permanent redirect.');
     }
