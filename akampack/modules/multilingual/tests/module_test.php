@@ -91,6 +91,7 @@ $assert(str_contains($translationOrderSource, 'non-translatable source change')
     'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
 $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
     && str_contains($translationServiceSource, 'kaveh-language-switcher-menu-item')
+    && str_contains($translationServiceSource, '{{KAVEH_LANGUAGE_SWITCHER}}')
     && str_contains($translationServiceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'),
     'a reserved menu URL inserts the current-page language switcher at the chosen menu position');
 $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
