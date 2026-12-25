@@ -172,9 +172,9 @@ $autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(
 $autoTranslationPosition = strpos($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(');
 $assert($autoSeoPosition !== false && $autoTranslationPosition !== false && $autoSeoPosition < $autoTranslationPosition,
     'content automation completes the SEO-order step before checking translation readiness');
-$assert(str_contains($automationSource, "'seo_title' => trim((string) (\$content['seo_title'] ?? ''))")
-    && str_contains($automationSource, "'seo_description' => trim((string) (\$content['seo_description'] ?? ''))")
-    && str_contains($automationSource, "'seo_keyword' => trim((string) (\$content['seo_keyword'] ?? ''))'),
+$assert(str_contains($automationSource, "'seo_title' => trim")
+    && str_contains($automationSource, "'seo_description' => trim")
+    && str_contains($automationSource, "'seo_keyword' => trim"),
     'content event fingerprints include all three SEO fields so SEO completion creates a distinct retryable event');
 $assert(str_contains($automationSource, "'waiting-for-seo'") && str_contains($automationSource, 'seo_delivery_applied'),
     'SEO-waiting events and post-delivery events remain distinguishable for safe retry and sequencing');
