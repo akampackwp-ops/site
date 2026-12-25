@@ -730,18 +730,25 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
         if (!copied) throw new Error(failure + ' صفحه را با Ctrl+F5 تازه‌سازی کن؛ اگر باز هم نشد، مجوز Clipboard سایت localhost را در مرورگر فعال کن.');
         button.classList.add('is-done');
         setStatus('');
-        const feedback = button.parentElement.querySelector('[data-copy-feedback]');
-        if (feedback) {
-          feedback.hidden = false;
-          feedback.classList.add('is-visible');
+        let feedback = button.parentElement.querySelector('[data-copy-feedback]');
+        if (!feedback) {
+          feedback = document.createElement('span');
+          feedback.setAttribute('data-copy-feedback', '');
+          feedback.setAttribute('aria-live', 'polite');
+          button.insertAdjacentElement('afterend', feedback);
         }
+        feedback.textContent = '✓ کپی شد';
+        feedback.hidden = false;
+        feedback.classList.add('is-visible');
+        feedback.style.cssText = 'display:inline-flex!important;align-items:center;margin-inline-start:8px;color:#217455;font-size:12px;font-weight:700;white-space:nowrap;opacity:1;visibility:visible;';
         window.setTimeout(() => {
           button.classList.remove('is-done');
           if (feedback) {
             feedback.classList.remove('is-visible');
-            window.setTimeout(() => { feedback.hidden = true; }, 220);
+            feedback.hidden = true;
+            feedback.style.cssText = '';
           }
-        }, 1800);
+        }, 2200);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'کپی متن انجام نشد.';
         setStatus(message, true);
