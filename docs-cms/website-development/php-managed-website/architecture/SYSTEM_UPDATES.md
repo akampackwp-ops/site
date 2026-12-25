@@ -38,7 +38,11 @@ Before import, the package is checked for:
 
 The importer stages files in private storage, snapshots the existing managed code into a private rollback directory, then applies the package. Only paths explicitly listed in deleted_files are removed. A target-only code file not named in that list is preserved. Site JSON, media, configuration, users, database rows, and secrets are outside the managed path set.
 
-If applying the package fails, the importer attempts to restore the previous managed code inventory. The rollback snapshot remains in private storage.
+If applying the package fails during a normal PHP request, the importer attempts to restore the previous managed code inventory and installation metadata. The rollback snapshot remains in private storage.
+
+Before the first managed code file is replaced or deleted, the importer writes a private recovery journal containing the canonical application root, the prior managed-file inventory (including sizes and SHA-256 hashes), the rollback directory identifier, and snapshots of the version/baseline metadata. The journal is written only after the rollback copy has been created. On the next import request, the importer checks for this journal before validating or applying the new package. If a previous PHP process stopped unexpectedly, it validates the journal and every required backup file, restores the old managed code and metadata, resets OPcache, and removes the journal before proceeding with the new import.
+
+If the journal is malformed, the application root does not match, or any backup file is missing or fails its size/hash check, the new import is stopped and the private recovery data is retained for operator intervention. This recovery runs at the beginning of the next import; it is not a background watchdog and does not itself restart a stopped PHP request.
 
 ## Version state
 
