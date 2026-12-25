@@ -98,6 +98,9 @@ $assert(str_contains($translationServiceSource, 'if (!cms_multilingual_content_s
 $assert(str_contains($translationServiceSource, 'cms_multilingual_content_seo_ready($source)')
     && str_contains($translationServiceSource, 'تهیه بسته ترجمه تا تکمیل عنوان سئو'),
     'direct translation package exports also reject pages or articles with incomplete SEO metadata');
+$assert(str_contains($translationServiceSource, 'function cms_multilingual_site_seo_ready(PDO $pdo): bool')
+    && substr_count($translationOrderSource, 'cms_multilingual_site_seo_ready($pdo)') === 2,
+    'manual and automatic shared-language orders wait until every published page and article has complete SEO metadata');
 require_once $root . '/order-chatgpt.php';
 $completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
 $assert(cms_multilingual_content_seo_ready($completeSeo), 'translation SEO gate accepts a source with all required SEO fields');
