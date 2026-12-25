@@ -2,7 +2,7 @@
 
 این فهرست فقط اسناد جاری و موجود در `docs-cms/` را نشان می‌دهد. اطلاعات اختصاصی آکام‌پک در `akampack/docs-brand/` نگهداری می‌شود.
 
-**تعداد فایل‌های مستنداتی جاری: 42**
+**تعداد فایل‌های مستنداتی جاری: 43**
 
 ## راهنمای اصلی
 
@@ -64,6 +64,7 @@
 - [website-development/php-managed-website/modules/google_reports/CHATGPT_WORKFLOW.md](./website-development/php-managed-website/modules/google_reports/CHATGPT_WORKFLOW.md)
 - [website-development/php-managed-website/modules/google_reports/README.md](./website-development/php-managed-website/modules/google_reports/README.md)
 - [website-development/php-managed-website/modules/multilingual/README.md](./website-development/php-managed-website/modules/multilingual/README.md)
+- [website-development/php-managed-website/modules/multilingual/IMPLEMENTATION_10_STAGES.md](./website-development/php-managed-website/modules/multilingual/IMPLEMENTATION_10_STAGES.md)
 
 ## سفارش‌های مرکزی ChatGPT
 
