@@ -117,7 +117,7 @@ const evaluate=()=>{
    const featuredAlt=String(featuredImage.alt||'').trim();
    add(!!featuredAlt,'medium','featured_image_alt_missing','متن جایگزین تصویر شاخص خالی است.','اگر تصویر شاخص اطلاعاتی و معنادار است، محتوای قابل‌مشاهده آن را کوتاه و دقیق توصیف کنید. برای تصویر تزئینی یا صرفاً هویتی، Alt خالی می‌تواند درست باشد.');
    if(featuredAlt){
-    const brandOnlyAlt=/^(لوگو|آرم|logo|brand)(\\s|$)/i.test(normalize(featuredAlt));
+    const brandOnlyAlt=/^(لوگو|آرم|logo|brand)(\s|$)/i.test(normalize(featuredAlt));
     if(!brandOnlyAlt){
      const altRelations=[title,kw,metaTitle].filter(Boolean).map(value=>sharedTopic(featuredAlt,value)).filter(value=>value!==null);
      const altTopicAligned=altRelations.length===0||altRelations.some(Boolean);
