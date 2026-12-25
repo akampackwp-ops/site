@@ -77,6 +77,8 @@ if (!mkdir($private, 0700, true)
     throw new RuntimeException('Could not create private migration test storage.');
 }
 
+$restoreMultilingualArtifacts = null;
+
 try {
     $siteId = $uuid();
     $installationId = $uuid();
@@ -236,6 +238,38 @@ try {
     );
     $assert((int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_categories')->fetchColumn() === 2,
         'failed category preflight preserves all legacy mapping rows for manual repair');
+
+    // Preserve generated public artifacts so this integration test is safe in a developer checkout.
+    $publishedPath = $project . DIRECTORY_SEPARATOR . 'published';
+    if (is_link($publishedPath)) throw new RuntimeException('Refusing to run multilingual integration against a symlinked published directory.');
+    $publishedDirectoryExisted = is_dir($publishedPath);
+    $artifactSnapshots = [];
+    foreach (['locale-map.html', 'locale-redirects.html', 'locale-home-map.html'] as $artifactName) {
+        $artifactPath = $publishedPath . DIRECTORY_SEPARATOR . $artifactName;
+        if (is_link($artifactPath)) throw new RuntimeException('Refusing to overwrite a symlinked multilingual artifact.');
+        $artifactSnapshots[$artifactPath] = is_file($artifactPath)
+            ? ['content' => (string) file_get_contents($artifactPath), 'mode' => fileperms($artifactPath) & 0777]
+            : null;
+    }
+    $restoreMultilingualArtifacts = static function () use ($artifactSnapshots, $publishedPath, $publishedDirectoryExisted): void {
+        foreach ($artifactSnapshots as $artifactPath => $snapshot) {
+            if ($snapshot === null) {
+                if (is_file($artifactPath) && !is_link($artifactPath)) @unlink($artifactPath);
+                continue;
+            }
+            if (is_link($artifactPath) || (file_exists($artifactPath) && !is_file($artifactPath))) {
+                throw new RuntimeException('A multilingual artifact changed to an unsafe filesystem object during integration testing.');
+            }
+            if (file_put_contents($artifactPath, $snapshot['content'], LOCK_EX) === false) {
+                throw new RuntimeException('Could not restore a pre-existing multilingual public artifact.');
+            }
+            @chmod($artifactPath, $snapshot['mode']);
+        }
+        if (!$publishedDirectoryExisted && is_dir($publishedPath) && !is_link($publishedPath)) {
+            $remaining = array_values(array_diff(scandir($publishedPath) ?: [], ['.', '..']));
+            if ($remaining === []) @rmdir($publishedPath);
+        }
+    };
 
     // Exercise the real multilingual module lifecycle against a deliberately downgraded schema.
     $moduleDefinition = require $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'module.php';
@@ -405,6 +439,10 @@ try {
 
     echo 'MariaDB migration integration tests passed: ' . $checks . ' assertions.' . PHP_EOL;
 } finally {
+    if (is_callable($restoreMultilingualArtifacts)) {
+        try { $restoreMultilingualArtifacts(); }
+        catch (Throwable $restoreError) { error_log('Multilingual test artifact restoration failed: ' . $restoreError->getMessage()); }
+    }
     try {
         $cleanupPdo = new PDO(
             sprintf('mysql:host=%s;dbname=%s;charset=utf8mb4', $host, $name),
