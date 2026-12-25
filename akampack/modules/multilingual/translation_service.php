@@ -1794,7 +1794,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             $grouped[$parent][] = $item;
         }
         $menuSlug = (string) $menu['slug'];
-        $renderItems = static function (array $items) use (&$renderItems, $grouped, $pdo, $locale, $basePath, $menuSlug): string {
+        $renderItems = static function (array $items) use (&$renderItems, $grouped, $pdo, $locale, $basePath, $urlPrefix, $menuSlug): string {
             $html = '<ul>';
             foreach ($items as $item) {
                 $key = 'menu:' . $menuSlug . ':item:' . (int) $item['id'] . ':title';
