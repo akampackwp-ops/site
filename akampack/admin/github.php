@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/assets.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/github.php';
+require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
@@ -202,11 +203,32 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     error_log('Manual GitHub refresh failed for ' . $moduleName . ': ' . get_class($moduleError) . ' / ' . $moduleError->getMessage());
                 }
             }
+            try {
+                $seoReportSync = cms_seo_report_pull_from_github();
+                if (($seoReportSync['status'] ?? '') === 'imported') {
+                    $results[] = 'گزارش مستقل سئو: گزارش جدید دریافت و در هسته سئو ذخیره شد.';
+                    $hasSeoReportUpdate = true;
+                } elseif (($seoReportSync['status'] ?? '') === 'already_current') {
+                    $results[] = 'گزارش مستقل سئو: آخرین نسخه از قبل ثبت شده است.';
+                    $hasSeoReportUpdate = false;
+                } elseif (($seoReportSync['status'] ?? '') === 'local_newer') {
+                    $results[] = 'گزارش مستقل سئو: نسخه لوکال جدیدتر است و بازنویسی نشد.';
+                    $hasSeoReportUpdate = false;
+                } else {
+                    $results[] = 'گزارش مستقل سئو: هنوز گزارشی در GitHub ثبت نشده است.';
+                    $hasSeoReportUpdate = false;
+                }
+            } catch (Throwable $seoReportSyncError) {
+                $failedModules[] = 'گزارش مستقل سئو (' . get_class($seoReportSyncError) . ')';
+                $results[] = 'گزارش مستقل سئو: دریافت ناموفق';
+                error_log('Core SEO report GitHub refresh failed: ' . get_class($seoReportSyncError));
+                $hasSeoReportUpdate = false;
+            }
             cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' تحویل رد یا تکراری و ' . $totalDeferred . ' مورد معوق برای تلاش مجدد بود. ' . implode('؛ ', $results);
             $partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8);
             // Re-listed or re-downloaded files may already be known locally; only a newly imported order counts as a receive update.
-            $hasReceiveUpdates = $totalImported > 0;
+            $hasReceiveUpdates = $totalImported > 0 || !empty($hasSeoReportUpdate);
             $hasReceiveFailures = $partialProblems !== [];
             $ajaxExtra = ['has_updates' => $hasReceiveUpdates, 'has_failures' => $hasReceiveFailures];
             // The receive button remains available; an empty sync is reported without locking the next manual check.
