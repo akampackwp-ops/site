@@ -314,55 +314,47 @@ if ($type === 'home' && $moduleActive) {
         $slug = $landingSlug;
         $resolvedSelectedHomepage = true;
     }
-} elseif ($type === 'archive' && $archivePage === 1 && $categorySlug === '') {
-    try {
-        require_once __DIR__ . '/app/settings_repository.php';
-        $landingPdo = cms_db($config);
-        $landingSettings = cms_settings_repository_get($landingPdo);
-        $landingId = $landingSettings['blog_homepage_page_id'] ?? null;
-        if ($landingId !== null && ctype_digit((string) $landingId) && (int) $landingId > 0) {
-            if ($locale !== 'fa-IR') {
-                $landingQuery = $landingPdo->prepare(
-                    "SELECT e.slug FROM content_items c
-                     INNER JOIN mod_multilingual_entries e ON e.source_content_id = c.public_id
-                     WHERE c.id = :id AND c.content_type = 'page' AND c.status = 'published'
-                       AND e.locale = :locale AND e.content_type = 'page'
-                       AND e.status = 'published' AND e.equivalence_verified = 1
-                     LIMIT 1"
-                );
-                $landingQuery->execute(['id' => (int) $landingId, 'locale' => $locale]);
-            } else {
-                $landingQuery = $landingPdo->prepare(
-                    "SELECT slug FROM content_items
-                     WHERE id = :id AND content_type = 'page' AND status = 'published' LIMIT 1"
-                );
-                $landingQuery->execute(['id' => (int) $landingId]);
-            }
-            $landingSlug = $landingQuery->fetchColumn();
-            if (is_string($landingSlug)
-                && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1
-                && strlen($landingSlug) <= 190) {
-                $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
-                $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
-                $prefix = '';
-                if ($locale !== 'fa-IR') {
-                    foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
-                        if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
-                    }
-                }
-                $sameAsSiteHomepage = (int) $landingId > 0
-                    && (int) $landingId === (int) ($landingSettings['homepage_page_id'] ?? 0);
-                $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '')
-                    . ($sameAsSiteHomepage ? '' : rawurlencode($landingSlug) . '/');
-                $target = $appendRequestQuery($target);
-                header('Location: ' . $target, true, 302);
-                exit;
-            }
-        }
-    } catch (Throwable $exception) {
-        error_log('Blog landing page resolution failed: ' . $exception->getMessage());
+} elseif ($type === 'archive' && $archivePage === 1 && $categorySlug === '' && $moduleActive) {
+    $homeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-home-map.html';
+    if (is_link($homeMapFile) || !is_file($homeMapFile)
+        || filesize($homeMapFile) > 65536 || !is_readable($homeMapFile)) {
         http_response_code(503);
-        exit('صفحه ورودی بلاگ در دسترس نیست.');
+        exit('نقشه مسیرهای چندزبانه در دسترس نیست؛ بازسازی خروجی لازم است.');
+    }
+    $homeMapRaw = file_get_contents($homeMapFile);
+    $homeMap = is_string($homeMapRaw) ? json_decode($homeMapRaw, true) : null;
+    if (!is_array($homeMap) || ($homeMap['schema'] ?? null) !== 1
+        || !is_bool($homeMap['blog_selected'] ?? null)
+        || !is_array($homeMap['blog_locales'] ?? null)
+        || !is_bool($homeMap['blog_is_homepage'] ?? null)) {
+        http_response_code(503);
+        exit('نقشه مسیرهای چندزبانه معتبر نیست.');
+    }
+    if ($homeMap['blog_selected']) {
+        $landingSlug = $homeMap['blog_locales'][$locale] ?? null;
+        if (is_string($landingSlug)
+            && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $landingSlug) === 1
+            && strlen($landingSlug) <= 190) {
+            $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+            $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
+            $prefix = '';
+            if ($locale !== 'fa-IR') {
+                $mappedPrefix = array_search($locale, $localePrefixMap, true);
+                if (!is_string($mappedPrefix) || $mappedPrefix === '') {
+                    http_response_code(404);
+                    exit('زبان موردنظر فعال نیست.');
+                }
+                $prefix = $mappedPrefix;
+            }
+            $sameAsSiteHomepage = $homeMap['blog_is_homepage'];
+            $target = $basePath . '/' . ($prefix !== '' ? $prefix . '/' : '')
+                . ($sameAsSiteHomepage ? '' : rawurlencode($landingSlug) . '/');
+            $target = $appendRequestQuery($target);
+            header('Location: ' . $target, true, 302);
+            exit;
+        }
+        // Missing or unverified locale landing translations keep the locale archive;
+        // they never fall back to another language or the site's homepage.
     }
 }
 $segments = ['published', $locale];
