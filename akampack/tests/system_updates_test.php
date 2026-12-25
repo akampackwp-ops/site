@@ -13,6 +13,11 @@ $throws = static function (callable $callback): bool {
     try { $callback(); return false; } catch (Throwable) { return true; }
 };
 
+$assert(cms_update_package_sizes_validate(['small' => 1024, 'medium' => 2048]) === 3072, 'package size validator returns the expanded byte total');
+$assert($throws(static fn () => cms_update_package_sizes_validate(array_fill(0, 16, CMS_UPDATE_PACKAGE_MAX_FILE_BYTES))),
+    'package creation rejects aggregate expanded size above the import limit');
+$assert($throws(static fn () => cms_update_package_sizes_validate(['app/core.php' => 1024], 52428801)),
+    'package creation rejects compressed ZIP size above the 50 MB upload limit');
 $assert(cms_update_path_is_managed('app/bootstrap.php'), 'core PHP is transferable');
 $assert(cms_update_path_is_managed('modules/chatbot/module.json'), 'module manifest is transferable');
 $assert(cms_update_path_is_managed('modules/.htaccess'), 'nested runtime access rules are transferable');
