@@ -6,6 +6,25 @@ const CMS_UPDATE_PACKAGE_MAX_FILES = 5000;
 const CMS_UPDATE_PACKAGE_MAX_FILE_BYTES = 10485760;
 const CMS_UPDATE_PACKAGE_MAX_TOTAL_BYTES = 157286400;
 
+/** Enforce the same expanded and compressed size limits for locally-created and imported packages. */
+function cms_update_package_sizes_validate(array $fileSizes, ?int $compressedBytes = null): int
+{
+    $total = 0;
+    foreach ($fileSizes as $size) {
+        if (!is_int($size) || $size < 0 || $size > CMS_UPDATE_PACKAGE_MAX_FILE_BYTES) {
+            throw new InvalidArgumentException('حجم یکی از فایل‌های بسته نسخه مجاز نیست.');
+        }
+        $total += $size;
+        if ($total > CMS_UPDATE_PACKAGE_MAX_TOTAL_BYTES) {
+            throw new InvalidArgumentException('حجم بازشده بسته بیش از حد مجاز است.');
+        }
+    }
+    if ($compressedBytes !== null && ($compressedBytes < 0 || $compressedBytes > 52428800)) {
+        throw new InvalidArgumentException('حجم ZIP نسخه از سقف ۵۰ مگابایت بیشتر است.');
+    }
+    return $total;
+}
+
 /** Resolve the private update workspace without ever placing releases under the public root. */
 function cms_update_workspace(?string $privateRoot = null): array
 {
@@ -163,6 +182,7 @@ function cms_update_inventory(?string $applicationRoot = null): array
     }
     ksort($files, SORT_STRING);
     cms_update_package_paths_validate(array_keys($files));
+    cms_update_package_sizes_validate(array_map(static fn (array $file): int => (int) $file['size'], $files));
     if ($files === [] || count($files) > CMS_UPDATE_PACKAGE_MAX_FILES) {
         throw new RuntimeException('تعداد فایل‌های کد برای ساخت بسته نسخه معتبر نیست.');
     }
@@ -369,6 +389,7 @@ function cms_update_release_create(string $versionName, ?string $applicationRoot
         $closed = $zip->close();
         $zipOpen = false;
         if (!$closed || !is_file($temporary) || filesize($temporary) < 128) throw new RuntimeException('بسته ZIP نسخه جدید کامل نشد.');
+        cms_update_package_sizes_validate(array_map(static fn (array $file): int => (int) $file['size'], $files), (int) filesize($temporary));
         $verify = new ZipArchive();
         if ($verify->open($temporary, ZipArchive::CHECKCONS) !== true) throw new RuntimeException('اعتبار فایل ZIP نسخه جدید تأیید نشد.');
         $valid = $verify->locateName('manifest.json') !== false && $verify->numFiles === count($files) + 1;
