@@ -137,21 +137,14 @@
           }
         }
         if (Number.isInteger(Number(result.category_id)) && Number(result.category_id) > 0 && form.classList.contains('category-form')) {
-          const idField = form.querySelector('input[name="category_id"]');
-          if (idField) idField.value = String(result.category_id);
-          const heading = form.querySelector('h2');
-          if (heading) heading.textContent = 'ویرایش دسته‌بندی';
-          const saveButton = form.querySelector('button[data-save-indicator]');
-          if (saveButton) saveButton.textContent = 'ذخیره تغییرات';
-          const tableBody = document.querySelector('.category-table-wrap tbody');
-          if (tableBody) {
-            try {
-              const page = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' });
-              const markup = await page.text();
-              const nextBody = new DOMParser().parseFromString(markup, 'text/html').querySelector('.category-table-wrap tbody');
-              if (nextBody) tableBody.replaceWith(nextBody);
-            } catch (_) { /* Keep the saved form state if the table refresh fails. */ }
-          }
+          // A category form is either "create" or "edit". Keeping the saved ID in
+          // the hidden field turns the next create operation into an update of the
+          // previous category. Return to the clean create state after every save.
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.search = '';
+          cleanUrl.hash = '';
+          window.location.assign(cleanUrl.href);
+          return;
         }
         if (result.status === 'active' || result.status === 'disabled') {
           const row = form.closest('tr');
