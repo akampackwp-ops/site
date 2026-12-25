@@ -698,3 +698,34 @@ body:is(.page-editor,.article-editor) .page-workbar .page-publish>.save-indicato
 .footer-topbar .page-workbar-actions .page-publish>.save-indicator{
   inset-inline-end:10px;
 }
+
+
+/* Page SEO: keep metadata fields visible while the audit guidance scrolls independently. */
+body.page-editor .page-seo-popover{
+  display:flex;
+  flex-direction:column;
+  max-height:calc(100vh - 88px);
+  max-height:calc(100dvh - 88px);
+  overflow:hidden;
+}
+body.page-editor .page-seo-popover>.seo-panel-heading,
+body.page-editor .page-seo-popover>.field{
+  flex:0 0 auto;
+}
+body.page-editor .page-seo-popover>.seo-panel-heading{margin-bottom:12px}
+body.page-editor .page-seo-popover>.field{margin-bottom:10px}
+body.page-editor .page-seo-popover>.field:last-of-type{margin-bottom:8px}
+body.page-editor .page-seo-analysis-scroll{
+  flex:1 1 auto;
+  min-height:110px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  padding-inline-end:3px;
+  border-top:1px solid #e8edef;
+}
+body.page-editor .page-seo-analysis-scroll .seo-score-grid{margin-top:12px}
+@media(max-height:620px){
+  body.page-editor .page-seo-popover{max-height:calc(100dvh - 68px)}
+  body.page-editor .page-seo-analysis-scroll{min-height:70px}
+}
