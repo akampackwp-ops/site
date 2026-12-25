@@ -103,6 +103,9 @@ function cms_multilingual_order_split_bundle(array $bundle, int $maxBytes = 7000
 function cms_multilingual_create_chatgpt_orders(PDO $pdo, int $actorId): array
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر ثبت‌کننده سفارش معتبر نیست.');
+    if (!cms_multilingual_site_seo_ready($pdo)) {
+        return ['status' => 'waiting-for-seo', 'created' => [], 'failed' => [], 'chunk_count' => 0];
+    }
     $bundle = cms_multilingual_export_bundle($pdo);
     $bundle['ai_ready'] = true;
     $bundle['ai_instructions'] = [
@@ -170,6 +173,9 @@ function cms_multilingual_create_chatgpt_orders(PDO $pdo, int $actorId): array
 function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, int $actorId): array
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر سفارش ترجمه مشترک معتبر نیست.');
+    if (!cms_multilingual_site_seo_ready($pdo)) {
+        return ['status' => 'waiting-for-seo', 'created' => [], 'failed' => []];
+    }
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
