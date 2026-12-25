@@ -18,12 +18,12 @@ try {
     $categoryPdo->exec("WITH RECURSIVE seq(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM seq WHERE x < 13) INSERT INTO content_items (id, content_type, status) SELECT x, 'article', 'published' FROM seq");
     $categoryPdo->exec("INSERT INTO content_items (id, content_type, status) VALUES (14, 'article', 'draft')");
     $categoryPdo->exec('INSERT INTO content_item_categories (content_item_id, category_id) SELECT id, 9 FROM content_items');
-    cms_redirect_record_category_slug_change($categoryPdo, 9, 'old-category', 'new-category');
+    cms_redirect_record_category_slug_change($categoryPdo, 9, 'old-category', 'فیلم-استرچ');
     $categoryRedirects = cms_redirect_rules_read();
     $categoryRedirectMap = [];
     foreach ($categoryRedirects as $rule) $categoryRedirectMap[$rule['source']] = $rule;
-    $assert(($categoryRedirectMap['/blog/category/old-category']['target'] ?? null) === '/blog/category/new-category'
-        && ($categoryRedirectMap['/blog/category/old-category/page/2']['target'] ?? null) === '/blog/category/new-category/page/2'
+    $assert(($categoryRedirectMap['/blog/category/old-category']['target'] ?? null) === '/blog/category/فیلم-استرچ'
+        && ($categoryRedirectMap['/blog/category/old-category/page/2']['target'] ?? null) === '/blog/category/فیلم-استرچ/page/2'
         && count(array_filter($categoryRedirects, static fn(array $rule): bool => str_contains($rule['source'], 'old-category'))) === 2,
         'renamed category archives and their published pagination redirect to the new slug');
     cms_redirect_rules_write([]);
