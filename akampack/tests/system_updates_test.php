@@ -157,6 +157,22 @@ try {
     $badZip->close();
     $assert($throws(static fn () => cms_update_package_import($bad, $target, $privateTarget)), 'foreign or malformed package is rejected');
     $assert(file_get_contents($target . '/app/core.php') === 'new-core', 'rejected package leaves installed code unchanged');
+
+    $guardTarget = $base . DIRECTORY_SEPARATOR . 'metadata-guard-target';
+    $privateGuard = $base . DIRECTORY_SEPARATOR . 'metadata-guard-private';
+    mkdir($guardTarget . '/app', 0700, true);
+    mkdir($privateGuard, 0700, true);
+    file_put_contents($guardTarget . '/app/core.php', 'guard-original');
+    mkdir($privateGuard . '/updates', 0700, true);
+    mkdir($privateGuard . '/updates/current.json', 0700);
+    $guardBaseline = '{"version_id":"guard-baseline","files":{"app/core.php":"sentinel"}}';
+    file_put_contents($privateGuard . '/updates/last-release.json', $guardBaseline);
+    $assert($throws(static fn () => cms_update_package_import($package2, $guardTarget, $privateGuard)),
+        'import refuses a non-file updater state target before applying package code');
+    $assert(file_get_contents($privateGuard . '/updates/last-release.json') === $guardBaseline,
+        'preflight metadata rejection preserves the exact previous release baseline');
+    $assert(file_get_contents($guardTarget . '/app/core.php') === 'guard-original',
+        'preflight metadata rejection leaves destination code untouched');
 } finally {
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
     foreach ($iterator as $item) $item->isDir() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
