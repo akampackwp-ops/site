@@ -1,0 +1,231 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * End-to-end central order lifecycle contract:
+ * local outbox -> one-at-a-time publish -> remote status/delivery -> local receive.
+ * The fake transport exercises the same GitHub Contents API contract as production.
+ */
+$root = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'order-chatgpt-lifecycle-' . bin2hex(random_bytes(8));
+if (!mkdir($root, 0700)) throw new RuntimeException('Cannot create lifecycle test root.');
+define('CMS_PRIVATE_PATH', $root);
+define('CMS_BRAND_REFERENCE_FOLDER', 'akampack/docs-brand');
+define('CMS_SITE_ID', '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10');
+define('CMS_GITHUB_TEST_TRANSPORT', true);
+
+$remoteFiles = [];
+$GLOBALS['cms_github_test_transport'] = static function (string $method, string $path, array $payload) use (&$remoteFiles): array {
+    if ($method === 'GET') {
+        if (array_key_exists($path, $remoteFiles)) {
+            $raw = $remoteFiles[$path];
+            return [
+                'path' => $path,
+                'type' => 'file',
+                'sha' => sha1('blob ' . strlen($raw) . "\0" . $raw),
+                'encoding' => 'base64',
+                'content' => base64_encode($raw),
+            ];
+        }
+        $prefix = rtrim($path, '/') . '/';
+        $entries = [];
+        foreach ($remoteFiles as $remotePath => $_raw) {
+            if (!str_starts_with($remotePath, $prefix)) continue;
+            $name = substr($remotePath, strlen($prefix));
+            if ($name === '' || str_contains($name, '/')) continue;
+            $entries[] = ['name' => $name, 'path' => $remotePath, 'type' => 'file'];
+        }
+        return $entries;
+    }
+    if ($method === 'PUT') {
+        $raw = is_string($payload['content'] ?? null) ? base64_decode($payload['content'], true) : false;
+        if (!is_string($raw) || $raw === '') throw new RuntimeException('Lifecycle fake transport received invalid PUT content.');
+        if (isset($remoteFiles[$path])) {
+            $expectedSha = sha1('blob ' . strlen($remoteFiles[$path]) . "\0" . $remoteFiles[$path]);
+            if (!is_string($payload['sha'] ?? null) || !hash_equals($expectedSha, $payload['sha'])) {
+                throw new RuntimeException('Lifecycle fake transport rejected a stale update SHA.');
+            }
+        } elseif (isset($payload['sha'])) {
+            throw new RuntimeException('Lifecycle fake transport rejected an update for a missing file.');
+        }
+        $remoteFiles[$path] = $raw;
+        $sha = sha1('blob ' . strlen($raw) . "\0" . $raw);
+        return ['content' => ['path' => $path, 'sha' => $sha], 'commit' => ['sha' => str_repeat('b', 40)]];
+    }
+    if ($method === 'DELETE') {
+        if (!isset($remoteFiles[$path])) return [];
+        unset($remoteFiles[$path]);
+        return ['commit' => ['sha' => str_repeat('c', 40)]];
+    }
+    throw new RuntimeException('Lifecycle fake transport received an unsupported method.');
+};
+
+require_once dirname(__DIR__) . '/app/github.php';
+require_once dirname(__DIR__) . '/app/order_chatgpt.php';
+
+$checks = 0;
+$assert = static function (bool $condition, string $message) use (&$checks): void {
+    $checks++;
+    if (!$condition) throw new RuntimeException('Order lifecycle test failed: ' . $message);
+};
+$remove = static function (string $path) use (&$remove): void {
+    if (!file_exists($path) && !is_link($path)) return;
+    if (is_dir($path) && !is_link($path)) {
+        foreach (scandir($path) ?: [] as $name) {
+            if ($name !== '.' && $name !== '..') $remove($path . DIRECTORY_SEPARATOR . $name);
+        }
+        @rmdir($path);
+        return;
+    }
+    @unlink($path);
+};
+
+try {
+    $fixtures = [
+        ['module' => 'seo', 'id' => 'seo-lifecycle-20261225', 'filename' => 'seo-1.json', 'package_type' => 'seo_package_request'],
+        ['module' => 'content_studio', 'id' => 'cs-lifecycle-20261225', 'filename' => 'content-studio-1.json', 'package_type' => 'content_studio_request'],
+        ['module' => 'google_reports', 'id' => 'gr-lifecycle-20261225', 'filename' => 'google-reports-1.json', 'request_id' => 'google-reports-1', 'package_type' => 'analysis_request'],
+        ['module' => 'multilingual', 'id' => 'ml-lifecycle-20261225', 'filename' => 'multilingual-1.json', 'package_type' => 'translation_bundle_request'],
+    ];
+
+    foreach ($fixtures as $fixture) {
+        $module = $fixture['module'];
+        $id = $fixture['id'];
+        $package = [
+            'schema_version' => 1,
+            'module' => $module,
+            'internal_order_id' => $id,
+            'package_type' => $fixture['package_type'],
+            'created_at' => gmdate(DATE_ATOM),
+            'remote_order_filename' => $fixture['filename'],
+        ];
+        if (isset($fixture['request_id'])) $package['request_id'] = $fixture['request_id'];
+        if (in_array($module, ['seo', 'multilingual'], true)) {
+            cms_order_chatgpt_submit_readable($module, $id, $package, ['title' => 'Lifecycle test']);
+        } else {
+            cms_order_chatgpt_submit($module, $id, $package, ['title' => 'Lifecycle test']);
+        }
+    }
+
+    $assert(count(cms_order_chatgpt_local_orders()) === 4, 'all four module orders are first persisted in the private local outbox');
+    $assert(count($remoteFiles) === 0, 'order creation never writes to GitHub before the explicit publish action');
+    foreach ($fixtures as $fixture) {
+        $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $fixture['module'], $fixture['id']));
+        $assert(($local['status'] ?? '') === 'queued' && !empty($local['local_outbox']), $fixture['module'] . ' keeps its local outbox state before publication');
+        $assert(($local['remote_order_filename'] ?? '') === $fixture['filename'], $fixture['module'] . ' retains its stable readable filename beside the immutable internal ID');
+    }
+
+    $published = [];
+    for ($i = 0; $i < count($fixtures); $i++) {
+        $batch = cms_order_chatgpt_publish_queued(1);
+        $assert(count($batch['published'] ?? []) === 1 && count($batch['failed'] ?? []) === 0, 'publish action sends exactly one order per bounded request');
+        $published = array_merge($published, $batch['published'] ?? []);
+    }
+    $assert(count($published) === 4, 'the four module orders are all published exactly once');
+    $assert(count($remoteFiles) === 4, 'GitHub contains one remote order file for each module after publication');
+
+    $remoteOrders = [];
+    foreach ($fixtures as $fixture) {
+        $module = $fixture['module'];
+        $id = $fixture['id'];
+        $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $id));
+        $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $id, $local);
+        $remote = cms_order_chatgpt_github_read($remotePath);
+        $remoteOrders[$module] = $remote;
+        $assert(($local['status'] ?? '') === 'pending' && empty($local['local_outbox']), $module . ' moves from queued to pending only after GitHub accepts the order');
+        $assert(($remote['site_id'] ?? '') === CMS_SITE_ID && ($remote['module'] ?? '') === $module, $module . ' remote order is scoped to the correct installation and module');
+        $assert(($remote['internal_order_id'] ?? '') === $id && basename($remotePath) === $fixture['filename'], $module . ' remote order preserves both internal and readable identities');
+        $assert(($remote['expected_delivery_path'] ?? '') === cms_order_chatgpt_remote_order_path($module, 'deliveries', $id, $local), $module . ' stores the exact matching delivery path');
+        $assert(($remote['status_path'] ?? '') === cms_order_chatgpt_remote_order_path($module, 'status', $id, $local), $module . ' stores the exact matching status path');
+    }
+
+    foreach ($fixtures as $fixture) {
+        $module = $fixture['module'];
+        $id = $fixture['id'];
+        $readableId = pathinfo($fixture['filename'], PATHINFO_FILENAME);
+        $remoteOrder = $remoteOrders[$module];
+        $status = [
+            'schema_version' => 1,
+            'site_id' => CMS_SITE_ID,
+            'module' => $module,
+            'status' => 'processing',
+            'updated_at' => gmdate(DATE_ATOM),
+            'order_id' => $id,
+        ];
+        if ($module === 'google_reports') {
+            $status['internal_order_id'] = $id;
+            $status['request_id'] = $readableId;
+        }
+        $delivery = [
+            'schema_version' => 1,
+            'site_id' => CMS_SITE_ID,
+            'module' => $module,
+            'package_type' => $module === 'google_reports' ? 'analysis_delivery' : 'delivery',
+            'created_at' => gmdate(DATE_ATOM),
+        ];
+        if ($module === 'google_reports') {
+            $delivery['request_id'] = $readableId;
+        } else {
+            $delivery['order_id'] = $id;
+            $delivery['delivery_type'] = 'lifecycle_test';
+            $delivery['status'] = 'ready';
+        }
+        $statusPath = cms_order_chatgpt_remote_order_path($module, 'status', $id, $remoteOrder);
+        $deliveryPath = cms_order_chatgpt_remote_order_path($module, 'deliveries', $id, $remoteOrder);
+        cms_order_chatgpt_github_write($statusPath, $status, 'Lifecycle status fixture');
+        cms_order_chatgpt_github_write($deliveryPath, $delivery, 'Lifecycle delivery fixture');
+    }
+    $assert(count($remoteFiles) === 12, 'GitHub has four orders, four statuses and four deliveries with matching filenames');
+
+    foreach ($fixtures as $fixture) {
+        $module = $fixture['module'];
+        $id = $fixture['id'];
+        $sync = cms_order_chatgpt_sync_module($module);
+        $assert(in_array($id, $sync['statuses'] ?? [], true), $module . ' status file resolves to the correct immutable local order ID');
+        $assert(in_array($id, $sync['deliveries'] ?? [], true), $module . ' delivery file resolves to the correct immutable local order ID');
+        $assert(($sync['errors'] ?? []) === [], $module . ' valid remote status and delivery records produce no synchronization errors');
+        $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $id));
+        $assert(($local['status'] ?? '') === 'delivery_received', $module . ' local lifecycle advances to delivery_received only after the delivery is verified');
+        if ($module === 'google_reports') {
+            $deliveryPath = cms_order_chatgpt_private_root() . '/deliveries/google_reports/' . $fixture['filename'];
+            $assert(is_file($deliveryPath), 'Google Reports downloads into its readable request-slot delivery path');
+            $received = cms_order_chatgpt_json_read($deliveryPath);
+        } else {
+            $received = cms_order_chatgpt_local_delivery($module, $id);
+        }
+        $assert(($received['module'] ?? '') === $module && ($received['site_id'] ?? '') === CMS_SITE_ID, $module . ' stores the received delivery locally with verified site ownership');
+    }
+
+    foreach ($fixtures as $fixture) {
+        $sync = cms_order_chatgpt_sync_module($fixture['module']);
+        $assert(($sync['errors'] ?? []) === [], $fixture['module'] . ' repeat synchronization is idempotent for an identical delivery');
+        $assert(count($sync['ignored_statuses'] ?? []) === 1, $fixture['module'] . ' stale status marker is tracked separately from rejected delivery files');
+        $assert(($sync['ignored'] ?? []) === [], $fixture['module'] . ' stale status markers are not counted as rejected or duplicate deliveries');
+    }
+
+    $googleFixture = $fixtures[2];
+    $googleOrder = $remoteOrders['google_reports'];
+    $googleDeliveryPath = cms_order_chatgpt_remote_order_path('google_reports', 'deliveries', $googleFixture['id'], $googleOrder);
+    $originalGoogleDelivery = $remoteFiles[$googleDeliveryPath];
+    $foreign = json_decode($originalGoogleDelivery, true, 64, JSON_THROW_ON_ERROR);
+    $foreign['site_id'] = '8f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e11';
+    $remoteFiles[$googleDeliveryPath] = json_encode($foreign, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $foreignSync = cms_order_chatgpt_sync_module('google_reports');
+    $assert(count($foreignSync['ignored'] ?? []) === 1, 'a delivery owned by another site is rejected rather than imported');
+    $assert(($foreignSync['errors'][0]['type'] ?? '') === 'IdentityMismatch', 'foreign-site rejection exposes an exact identity diagnostic');
+    $remoteFiles[$googleDeliveryPath] = $originalGoogleDelivery;
+
+    $seoSource = (string) file_get_contents(dirname(__DIR__) . '/seo/order-chatgpt.php');
+    $translationSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+    $googleSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
+    $contentSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
+    $assert(str_contains($seoSource, "cms_order_chatgpt_remote_order_path('seo', 'status'"), 'SEO revision status uses its allocated readable remote filename');
+    $assert(str_contains($translationSource, "cms_order_chatgpt_remote_order_path('multilingual', 'status'"), 'multilingual revision status uses its allocated readable remote filename');
+    $assert(str_contains($googleSource, "'downloaded_deliveries' => $synced['deliveries'] ?? []"), 'Google Reports returns the central delivery download list separately from imported reports');
+    $assert(str_contains($googleSource, "'failures' => $failures") && str_contains($googleSource, "'deferred' =>"), 'Google Reports distinguishes rejected files from retryable deferred imports and exposes exact diagnostics');
+    $assert(str_contains($contentSource, "'sync_errors'=>\$sync['errors']??[]") && str_contains($contentSource, "'failures'=>\$failures"), 'Content Studio exposes central synchronization and per-order import diagnostics');
+
+    fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
+} finally {
+    unset($GLOBALS['cms_github_test_transport']);
+    $remove($root);
+}
