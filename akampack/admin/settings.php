@@ -891,22 +891,29 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
             <label>OAuth Client Secret<input name="oauth_client_secret" type="password" data-secret-reveal="google" dir="ltr" autocomplete="new-password" placeholder="<?= $googleSecretConfigured ? '••••••••••••••••' : 'Client Secret' ?>" data-masked-placeholder="<?= $googleSecretConfigured ? '••••••••••••••••' : 'Client Secret' ?>"></label>
             <label>Authorized Redirect URI<input name="redirect_uri" dir="ltr" value="<?= cms_escape($googleRedirectDefault) ?>" placeholder="<?= cms_escape($googleRedirectPlaceholder) ?>"></label>
         </div>
+        <?php if ($googleConnected && $googleProperties !== []): ?>
+        <label>Property آنالیتیکس
+            <select name="property_id">
+                <option value="">انتخاب یا حفظ Property فعلی</option>
+                <?php foreach ($googleProperties as $property): if (!is_array($property)) continue; ?>
+                <option value="<?= cms_escape((string)($property['id'] ?? '')) ?>" <?= (string)($googleReportsConfig['selected_ga4_property'] ?? '') === (string)($property['id'] ?? '') ? 'selected' : '' ?>><?= cms_escape((string)($property['display_name'] ?? 'GA4')) ?> — <?= cms_escape((string)($property['account'] ?? '')) ?> (<?= cms_escape((string)($property['id'] ?? '')) ?>)</option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <?php endif; ?>
         <footer>
             <span class="hint">Client Secret در صفحه نمایش داده نمی‌شود؛ برای حفظ آن کادر را خالی بگذار.</span>
             <button type="submit" name="operation" value="save_settings">ذخیره تنظیمات</button>
             <?php if (!$googleConnected): ?>
             <button type="submit" name="operation" value="connect_google" <?= empty($googleReportsConfig['oauth_client_id']) || !$googleSecretConfigured || $googleRedirectDefault === '' ? 'disabled' : '' ?>>ذخیره و اتصال به گوگل</button>
             <?php else: ?>
+            <?php if ($googleProperties !== []): ?><button type="submit" name="action" value="save_ga4_property">ذخیره Property</button><?php endif; ?>
             <button type="submit" name="action" value="refresh_google_properties">به‌روزرسانی دسترسی‌های گوگل</button>
             <label><input type="checkbox" name="confirm_disconnect" value="1"> تأیید قطع اتصال</label>
             <button type="submit" name="action" value="disconnect_google" class="danger-button">قطع اتصال گوگل</button>
             <?php endif; ?>
         </footer>
     </form>
-    <?php if ($googleConnected): ?>
-    <?php if ($googleProperties !== []): ?>
-    <form method="post" action="<?= cms_escape($googleFormAction) ?>" class="settings-form"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_ga4_property"><input type="hidden" name="return_to_settings" value="1"><label>Property آنالیتیکس<select name="property_id" required><option value="">انتخاب Property</option><?php foreach ($googleProperties as $property): if (!is_array($property)) continue; ?><option value="<?= cms_escape((string)($property['id'] ?? '')) ?>" <?= (string)($googleReportsConfig['selected_ga4_property'] ?? '') === (string)($property['id'] ?? '') ? 'selected' : '' ?>><?= cms_escape((string)($property['display_name'] ?? 'GA4')) ?> — <?= cms_escape((string)($property['account'] ?? '')) ?> (<?= cms_escape((string)($property['id'] ?? '')) ?>)</option><?php endforeach; ?></select><footer><span class="hint">Property انتخاب‌شده برای گزارش‌گیری استفاده می‌شود.</span><button type="submit">ذخیره Property</button></footer></label></form>
-    <?php endif; ?>
     <?php endif; ?>
 </section>
 <?php endif; ?>
