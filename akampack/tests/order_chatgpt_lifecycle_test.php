@@ -215,6 +215,27 @@ try {
     $assert(($foreignSync['errors'][0]['type'] ?? '') === 'IdentityMismatch', 'foreign-site rejection exposes an exact identity diagnostic');
     $remoteFiles[$googleDeliveryPath] = $originalGoogleDelivery;
 
+    for ($slot = 1; $slot <= 5; $slot++) {
+        $contentFilename = 'content-studio-' . $slot . '.json';
+        $googleFilename = 'google-reports-' . $slot . '.json';
+        $assert(cms_order_chatgpt_remote_order_filename('content_studio', 'cs-slot-' . $slot, ['remote_order_filename' => $contentFilename]) === $contentFilename, 'Content Studio accepts each of its five stable public slot IDs');
+        $assert(cms_order_chatgpt_remote_order_filename('google_reports', 'gr-slot-' . $slot, ['remote_order_filename' => $googleFilename]) === $googleFilename, 'Google Reports accepts each of its five stable public request IDs');
+    }
+    $secondSeoId = 'seo-lifecycle-second-20261225';
+    cms_order_chatgpt_submit_readable('seo', $secondSeoId, [
+        'schema_version' => 1, 'module' => 'seo', 'internal_order_id' => $secondSeoId,
+        'package_type' => 'seo_package_request', 'created_at' => gmdate(DATE_ATOM),
+    ], ['title' => 'Second SEO lifecycle test']);
+    $secondSeoLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $secondSeoId));
+    $assert(($secondSeoLocal['remote_order_filename'] ?? '') === 'seo-2.json', 'SEO readable IDs increase monotonically instead of reusing the first order filename');
+    $secondTranslationId = 'ml-lifecycle-second-20261225';
+    cms_order_chatgpt_submit_readable('multilingual', $secondTranslationId, [
+        'schema_version' => 1, 'module' => 'multilingual', 'internal_order_id' => $secondTranslationId,
+        'package_type' => 'translation_bundle_request', 'created_at' => gmdate(DATE_ATOM),
+    ], ['title' => 'Second multilingual lifecycle test']);
+    $secondTranslationLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $secondTranslationId));
+    $assert(($secondTranslationLocal['remote_order_filename'] ?? '') === 'multilingual-2.json', 'multilingual readable IDs increase monotonically instead of reusing the first order filename');
+
     $seoSource = (string) file_get_contents(dirname(__DIR__) . '/seo/order-chatgpt.php');
     $translationSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
     $googleSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
