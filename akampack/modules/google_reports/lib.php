@@ -2001,6 +2001,24 @@ function google_reports_sync_deliveries_unlocked(): array {
             error_log('Google Reports authoritative local completion recovery deferred for ' . $centralId . ': ' . get_class($authoritativeRecoveryError) . ' / ' . $authoritativeRecoveryError->getMessage());
         }
     }
+    if ($imported !== [] && function_exists('google_reports_recent_context')) {
+        try {
+            require_once dirname(__DIR__, 2) . '/app/seo.php';
+            $coreReport = google_reports_recent_context(5);
+            if (!empty($coreReport['available'])) {
+                cms_seo_report_store($coreReport);
+                try {
+                    cms_seo_report_publish_to_github();
+                } catch (Throwable $publishError) {
+                    $failures[] = ['type' => 'core_seo_report_publish', 'message' => 'گزارش در سئوی لوکال ذخیره شد، اما انتشار آن در GitHub ناموفق بود: ' . substr($publishError->getMessage(), 0, 300)];
+                    error_log('Core SEO report GitHub publication deferred: ' . get_class($publishError));
+                }
+            }
+        } catch (Throwable $coreReportError) {
+            $failures[] = ['type' => 'core_seo_report_store', 'message' => 'ثبت گزارش در هسته سئو ناموفق بود: ' . substr($coreReportError->getMessage(), 0, 300)];
+            error_log('Core SEO report persistence failed: ' . get_class($coreReportError));
+        }
+    }
     return ['imported' => $imported, 'ignored' => array_values(array_unique($ignored)), 'deferred' => array_values(array_unique($deferred)), 'ignored_statuses' => $synced['ignored_statuses'] ?? [], 'statuses' => $synced['statuses'] ?? [], 'downloaded_deliveries' => $synced['deliveries'] ?? [], 'sync_errors' => $synced['errors'] ?? [], 'failures' => $failures];
 }
 function google_reports_sync_deliveries(): array {
