@@ -553,3 +553,11 @@ body:is(.page-editor,.article-editor){background:#fff}
   .pages-list .content-bulk-toolbar{flex-wrap:wrap}
   .pages-list .content-bulk-toolbar>.content-bulk-submit{margin-left:0}
 }
+
+/* Neutral form-control treatment on the content admin screen. */
+:where(form) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]),select,textarea){
+  border:1px solid #d8e0e6!important;
+  border-radius:7px!important;
+  background:#f7f9fa!important;
+  color:#344553!important;
+}
