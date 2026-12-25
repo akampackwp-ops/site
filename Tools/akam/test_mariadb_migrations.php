@@ -916,9 +916,11 @@ try {
         foreach ($withdrawSlugs as $locale => $slug) {
             $redirectPath = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
             if (is_link($redirectPath)) throw new RuntimeException('Refusing to overwrite a symlinked locale redirect artifact.');
-            $artifactSnapshots[$redirectPath] = is_file($redirectPath)
-                ? ['content' => (string) file_get_contents($redirectPath), 'mode' => fileperms($redirectPath) & 0777]
-                : null;
+            if (!array_key_exists($redirectPath, $artifactSnapshots)) {
+                $artifactSnapshots[$redirectPath] = is_file($redirectPath)
+                    ? ['content' => (string) file_get_contents($redirectPath), 'mode' => fileperms($redirectPath) & 0777]
+                    : null;
+            }
             $outputPath = 'published/' . $locale . '/article/' . $slug . '/index.html';
             $outputFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $outputPath);
             if (is_link($outputFile) || file_exists($outputFile)) {
@@ -1051,9 +1053,11 @@ try {
         foreach ($deletePublicFiles as $locale => $outputFile) {
             $redirectPath = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
             if (is_link($redirectPath)) throw new RuntimeException('Refusing to overwrite a symlinked deleted-source redirect artifact.');
-            $artifactSnapshots[$redirectPath] = is_file($redirectPath)
-                ? ['content' => (string) file_get_contents($redirectPath), 'mode' => fileperms($redirectPath) & 0777]
-                : null;
+            if (!array_key_exists($redirectPath, $artifactSnapshots)) {
+                $artifactSnapshots[$redirectPath] = is_file($redirectPath)
+                    ? ['content' => (string) file_get_contents($redirectPath), 'mode' => fileperms($redirectPath) & 0777]
+                    : null;
+            }
             if (is_link($outputFile) || file_exists($outputFile)) {
                 throw new RuntimeException('Refusing to overwrite an existing deleted-source fixture output.');
             }
