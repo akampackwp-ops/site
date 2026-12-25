@@ -847,7 +847,9 @@ try {
             && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="fa-IR"')
             && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="x-default"')
             && str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="en"'),
-            'a noindex Persian source is omitted from translated hreflang and x-default while indexable locale peers remain linked');
+            'a noindex Persian source is omitted from translated hreflang and x-default while indexable locale peers remain linked; robots='
+                . json_encode($pdo->query("SELECT locale, robots, is_enabled FROM mod_multilingual_languages ORDER BY locale")->fetchAll(PDO::FETCH_ASSOC))
+                . '; alternate-tags=' . implode('|', preg_grep('/<link rel="alternate"/', preg_split('/(?=<link)/', $indexableEnglishDocument) ?: [])));
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa-IR'");
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'en'");
         $noindexEnglishArchive = cms_multilingual_build_document(
