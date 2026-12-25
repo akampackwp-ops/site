@@ -949,9 +949,19 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     if ($oldRemote === null) continue;
                     $remoteId = $oldRemote['internal_order_id'] ?? null;
                     $readableSlotId = basename($slotFilename, '.json');
-                    $identityMatches = is_string($remoteId)
-                        ? $remoteId === $previousOrderId
-                        : (($oldRemote['order_id'] ?? null) === $readableSlotId || ($oldRemote['order_id'] ?? null) === $previousOrderId);
+                    if (is_string($remoteId)) {
+                        $identityMatches = $remoteId === $previousOrderId;
+                    } elseif (array_key_exists('order_id', $oldRemote)) {
+                        $identityMatches = $oldRemote['order_id'] === $readableSlotId
+                            || $oldRemote['order_id'] === $previousOrderId;
+                    } else {
+                        // Google Reports delivery packages identify the public slot
+                        // with request_id; they intentionally do not carry the
+                        // local technical order ID.
+                        $identityMatches = $module === 'google_reports'
+                            && $kind === 'deliveries'
+                            && ($oldRemote['request_id'] ?? null) === $readableSlotId;
+                    }
                     if (!cms_order_chatgpt_remote_record_belongs_to_site($oldRemote)
                         || ($oldRemote['module'] ?? null) !== $module || !$identityMatches) {
                         throw new RuntimeException('هویت فایل قبلی GitHub با سفارش جایگزین‌شونده مطابقت ندارد؛ آرشیو و ارسال متوقف شد.');
