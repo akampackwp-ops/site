@@ -352,7 +352,7 @@ try {
             "SELECT id, title, slug, status FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
         )->fetch(PDO::FETCH_ASSOC);
         $legacyCategoryBefore = $pdo->query(
-            "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en'"
+            "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en' AND slug = 'legacy-category-en'"
         )->fetch(PDO::FETCH_ASSOC);
         // Force a real mid-upgrade stop after several DDL changes: the legacy language
         // table contains duplicate prefixes, so the new unique index must refuse creation.
