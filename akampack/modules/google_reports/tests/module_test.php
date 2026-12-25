@@ -215,6 +215,8 @@ try {
             'rows'=>[
                 ['keys'=>['industrial stretch film'],'clicks'=>0,'impressions'=>125,'ctr'=>0.0,'position'=>8.5],
                 ['keys'=>['stretch wrap roll'],'clicks'=>7,'impressions'=>80,'ctr'=>0.0875,'position'=>5.2],
+                ['keys'=>['manual stretch wrap'],'clicks'=>0,'impressions'=>25,'ctr'=>0.0,'position'=>70.0],
+                ['keys'=>['rare stretch term'],'clicks'=>0,'impressions'=>4,'ctr'=>0.0,'position'=>45.0],
             ],
         ],
         'pages'=>['rows'=>[['keys'=>['https://example.test/stretch-film/']]]],
@@ -248,8 +250,16 @@ try {
     $keywordBrief=$sharedReportContext['seo_keyword_analysis']??[];
     $assert(($keywordBrief['available']??false)===true
         &&($keywordBrief['snapshot_id']??'')===$archiveIds[5]
-        &&($keywordBrief['keywords_analyzed']??0)===2
+        &&($keywordBrief['keywords_analyzed']??0)===4
+        &&($keywordBrief['high_priority_count']??0)===1
+        &&($keywordBrief['medium_priority_count']??0)===1
+        &&($keywordBrief['good_performance_count']??0)===1
+        &&($keywordBrief['monitor_count']??0)===1
         &&($keywordBrief['keywords'][0]['query']??'')==='industrial stretch film'
+        &&($keywordBrief['keywords'][0]['status']??'')==='opportunity'
+        &&($keywordBrief['keywords'][1]['status']??'')==='good'
+        &&($keywordBrief['keywords'][2]['status']??'')==='improve'
+        &&($keywordBrief['keywords'][3]['status']??'')==='monitor'
         &&($keywordBrief['keywords'][0]['clicks']??-1)===0
         &&($keywordBrief['keywords'][0]['impressions']??0)===125
         &&($keywordBrief['keywords'][0]['priority']??'')==='high'
@@ -1016,9 +1026,11 @@ $assert(str_contains($orderSource,'function cms_order_chatgpt_remote_record_belo
     $seoAdminSource=(string)file_get_contents(dirname(__DIR__,3).'/admin/seo.php');
     $assert(str_contains($seoAdminSource,'google_reports_recent_context(5)')
         &&str_contains($seoAdminSource,'seo_keyword_analysis')
-        &&str_contains($seoAdminSource,'seo-google-table')
-        &&str_contains($seoAdminSource,'seo-google-pages-table')
-        &&str_contains($seoAdminSource,'page_query_rows')
+        &&str_contains($seoAdminSource,'seo-keyword-groups')
+        &&str_contains($seoAdminSource,'عملکرد خوب')
+        &&str_contains($seoAdminSource,'فرصت‌های مهم')
+        &&!str_contains($seoAdminSource,'seo-google-table')
+        &&str_contains($seoAdminSource,'query_rows_truncated')
         &&str_contains($seoAdminSource,'googleReportsLibrary'),
         'SEO dashboard renders the latest Google report keyword analysis and refreshes it from the newest retained report');
     echo 'Google Reports module tests passed ('.$checks." assertions).\n";
