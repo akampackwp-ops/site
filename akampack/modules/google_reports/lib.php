@@ -1583,7 +1583,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     // status/delivery synchronization in the same manual refresh so the first
     // click can apply terminal remote states instead of requiring a second refresh.
     $mappingRetry = cms_order_chatgpt_sync_module('google_reports');
-    foreach (['statuses', 'deliveries', 'ignored', 'errors', 'completion_markers'] as $group) {
+    foreach (['statuses', 'deliveries', 'ignored', 'ignored_statuses', 'errors', 'completion_markers'] as $group) {
         if (!isset($synced[$group]) || !is_array($synced[$group])) $synced[$group] = [];
         if (isset($mappingRetry[$group]) && is_array($mappingRetry[$group])) {
             $synced[$group] = array_values(array_unique(array_merge($synced[$group], $mappingRetry[$group]), SORT_REGULAR));
