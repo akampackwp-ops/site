@@ -53,6 +53,7 @@ $rewriteSource = (string) file_get_contents(dirname(__DIR__, 3) . '/.htaccess');
 $staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
 $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $seoSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/seo.php');
+$settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/settings.php');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,END]'), 'translated page URLs route from /{prefix}/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=article&slug=$2 [B,QSA,END]'), 'translated articles retain /{prefix}/article/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
@@ -73,6 +74,9 @@ $assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode
     && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
 $assert(str_contains($seoSource, 'if ($hasVerifiedHomepage) {') && str_contains($seoSource, '$homeRootUrls[$locale] = $localeHomeUrl;'),
     'locale homepage roots are included in sitemap only when a selected homepage has a verified translation');
+$assert(str_contains($settingsAdminSource, 'cms_multilingual_build_locale_map($pdo);')
+    && str_contains($settingsAdminSource, 'cms_multilingual_build_sitemap($pdo);'),
+    'saving site homepage or blog landing settings refreshes locale route maps and sitemap');
 
 $assert(str_contains($staticSource, "\$encodedRedirectSlug = rawurlencode((string) \$redirect['slug']);"), 'multilingual redirect destinations URL-encode Persian, Arabic and other Unicode slugs');
 $assert(str_contains($staticSource, "\$appendRequestQuery = static function (string \$target): string") && str_contains($staticSource, "return is_string(\$query) && \$query !== '' ? \$target . '?' . \$query : \$target;"), 'all multilingual canonical redirects use a shared query-preservation helper');
