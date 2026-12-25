@@ -449,6 +449,8 @@ if (!str_contains($staticSource, "rawurlencode(\$landingSlug) . '/'")
 
 if (!str_contains($staticSource, "'blog_locales'")
     || !str_contains($staticSource, "['locales'][\$locale]")
+    || !str_contains($staticSource, "} elseif (\$type === 'archive' && \$archivePage === 1 && \$categorySlug === '')")
+    || !str_contains($staticSource, "\$homeMapExists = is_file(\$homeMapFile);")
     || !str_contains($staticSource, '$resolvedSelectedHomepage = true;')
     || str_contains($staticSource, 'cms_db(')
     || !str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
