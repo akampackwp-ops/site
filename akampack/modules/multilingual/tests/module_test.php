@@ -200,6 +200,16 @@ $assert(str_contains($automationSource, "'seo_title' => trim")
     'content event fingerprints include all three SEO fields so SEO completion creates a distinct retryable event');
 $assert(str_contains($automationSource, "'waiting-for-seo'") && str_contains($automationSource, 'seo_delivery_applied'),
     'SEO-waiting events and post-delivery events remain distinguishable for safe retry and sequencing');
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_with_automation_order_lock(callable $callback)')
+    && str_contains($translationOrderSource, "DIRECTORY_SEPARATOR . 'multilingual-automation.lock'")
+    && str_contains($translationOrderSource, 'flock($handle, LOCK_EX)')
+    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders_unlocked($pdo, $actorId)')
+    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId)'),
+    'shared-string and per-content translation order creation both serialize deduplication and submission under the same exclusive lock');
+$assert(str_contains($centralOrderSource, "function cms_order_chatgpt_open_submit_lock")
+    && str_contains($centralOrderSource, 'LOCK_EX | LOCK_NB')
+    && str_contains($centralOrderSource, "function cms_order_chatgpt_submit_readable"),
+    'individual order submission retains its own lock in addition to the module-wide automation lock');
 $assert(substr_count($translationOrderSource, "cms_order_chatgpt_submit_readable('multilingual'") === 3, 'all multilingual order creation paths use the shared readable sequential slot allocator');
 $assert(substr_count($seoOrderSource, "cms_order_chatgpt_submit_readable('seo'") === 2, 'both SEO order creation paths use the shared readable sequential slot allocator');
 $assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_submit_readable') && str_contains($centralOrderSource, 'cms_order_chatgpt_readable_order_prefix($module)'), 'central order service allocates and validates module-prefixed JSON filenames');
