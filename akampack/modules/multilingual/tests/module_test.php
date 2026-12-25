@@ -126,6 +126,9 @@ $assert(str_contains($translationServiceSource, 'function cms_multilingual_site_
 $assert(str_contains($translationServiceSource, "content_type IN ('page', 'article')")
     && str_contains($translationServiceSource, 'تهیه بسته یکپارچه ترجمه تا تکمیل سئوی همه برگه‌ها'),
     'site-wide readiness ignores unrelated content types and direct bundle export enforces the same SEO prerequisite');
+$assert(str_contains($translationServiceSource, "preg_match('/\\\\S/u', \$value)")
+    && str_contains($translationServiceSource, 'Reuse the exact per-content Unicode-aware rule instead of SQL TRIM()'),
+    'per-content and site-wide SEO readiness share Unicode-aware whitespace semantics across database engines');
 $assert(str_contains($translationServiceSource, 'ورود ترجمه اجزای مشترک سایت تا تکمیل سئوی همه برگه‌ها')
     && str_contains($translationServiceSource, 'cms_multilingual_site_seo_ready($pdo)'),
     'an already-created shared translation delivery cannot be imported before site-wide SEO is complete');
@@ -138,16 +141,16 @@ foreach (['seo_title', 'seo_description', 'seo_keyword'] as $missingSeoField) {
     $assert(!cms_multilingual_content_seo_ready($incompleteSeo), 'translation SEO gate blocks when ' . $missingSeoField . ' is empty or whitespace');
 }
 $assert(!cms_multilingual_content_seo_ready([]), 'translation SEO gate blocks when all required SEO fields are absent');
-$seoFieldStates = ['', ' ', "\t\n", 'completed'];
-for ($case = 0; $case < 64; $case++) {
+$seoFieldStates = ['', ' ', "\t\n", "\u{00A0}", "\u{2003}", 'completed'];
+for ($case = 0; $case < 216; $case++) {
     $candidate = [];
     $expectedReady = true;
     foreach (['seo_title', 'seo_description', 'seo_keyword'] as $fieldIndex => $fieldName) {
-        $stateIndex = intdiv($case, 4 ** $fieldIndex) % 4;
+        $stateIndex = intdiv($case, 6 ** $fieldIndex) % 6;
         $candidate[$fieldName] = $seoFieldStates[$stateIndex];
-        if (trim($candidate[$fieldName]) === '') $expectedReady = false;
+        if (preg_match('/\\S/u', $candidate[$fieldName]) !== 1) $expectedReady = false;
     }
-    $assert(cms_multilingual_content_seo_ready($candidate) === $expectedReady, 'SEO readiness matrix case ' . $case . ' matches the all-fields-required policy');
+    $assert(cms_multilingual_content_seo_ready($candidate) === $expectedReady, 'Unicode-aware SEO readiness matrix case ' . $case . ' matches the all-fields-required policy');
 }
 foreach (['page', 'article'] as $seoContentType) {
     $typedSeo = $completeSeo + ['content_type' => $seoContentType];
@@ -167,7 +170,10 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $assert(cms_multilingual_site_seo_ready($readinessPdo), 'site-wide translation orders accept multiple fully optimized content types');
     $insertReadiness->execute(['page', 'published', ' ', 'Page description', 'page keyword']);
     $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'one published page with a missing SEO field blocks shared translation orders');
-    $readinessPdo->exec("DELETE FROM content_items WHERE status = 'published' AND TRIM(seo_title) = ''");
+    $readinessPdo->exec("DELETE FROM content_items WHERE status = 'published' AND content_type = 'page'");
+    $insertReadiness->execute(['article', 'published', "\u{00A0}", 'Article description', 'article keyword']);
+    $assert(!cms_multilingual_site_seo_ready($readinessPdo), 'Unicode-only whitespace in a published SEO field blocks shared translation orders');
+    $readinessPdo->exec("DELETE FROM content_items WHERE status = 'published' AND content_type = 'article'");
     $insertReadiness->execute(['article', 'draft', '', '', '']);
     $assert(cms_multilingual_site_seo_ready($readinessPdo), 'draft content does not block shared translation orders when every published item has complete SEO');
 }
