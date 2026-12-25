@@ -97,6 +97,29 @@ try {
     $assert(is_array($dispatch) && $dispatch['location'] === '/akampack/manual-target/?ref=old' && $dispatch['status'] === 301,
         'dispatch respects installation base path and preserves query strings');
 
+    $redirectStorage = $private . DIRECTORY_SEPARATOR . 'seo' . DIRECTORY_SEPARATOR . 'redirects.json';
+    file_put_contents($redirectStorage, json_encode([
+        'schema' => 1,
+        'rules' => [
+            ['source' => '/valid-source', 'target' => '/valid-target', 'status' => 301, 'enabled' => true, 'automatic' => false],
+            ['source' => '/invalid-source', 'target' => '/invalid-target', 'status' => 307, 'enabled' => true, 'automatic' => false],
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    $corruptRulesRejected = false;
+    try { cms_redirect_rules_read(); } catch (RuntimeException) { $corruptRulesRejected = true; }
+    $assert($corruptRulesRejected, 'malformed stored rules fail closed instead of silently disappearing on the next save');
+
+    file_put_contents($redirectStorage, json_encode([
+        'schema' => 1,
+        'rules' => [
+            ['source' => '/duplicate-source', 'target' => '/first-target'],
+            ['source' => '/duplicate-source', 'target' => '/second-target'],
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    $duplicateRulesRejected = false;
+    try { cms_redirect_rules_read(); } catch (RuntimeException) { $duplicateRulesRejected = true; }
+    $assert($duplicateRulesRejected, 'duplicate stored redirect sources are rejected rather than overwritten in memory');
+
     echo "Redirect tests passed.\n";
 } finally {
     $file = $private . DIRECTORY_SEPARATOR . 'seo' . DIRECTORY_SEPARATOR . 'redirects.json';
