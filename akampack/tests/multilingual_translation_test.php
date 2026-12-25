@@ -678,6 +678,11 @@ if ($sharedImportStart === false || $sharedImportBegin === false
     throw new RuntimeException('Shared translation import must lock and recheck the active target locale inside its write transaction before persisting translations.');
 }
 
+$publicCss = file_get_contents(dirname(__DIR__) . '/assets/public.css');
+if (!is_string($publicCss) || !str_contains($publicCss, '.public-language-switcher a[aria-current="page"]')) {
+    throw new RuntimeException('The current language must have a visible active state in the public switcher.');
+}
+
 $switcherSource = $serviceSource;
 if (substr_count($switcherSource, 'aria-current="page"') < 4
     || !str_contains($switcherSource, '$locale === \'fa-IR\' ? \' aria-current="page"\' : \'\'')
