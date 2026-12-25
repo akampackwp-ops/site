@@ -172,7 +172,8 @@ const evaluate=()=>{
  });
  findingsHost.append(list);
  findingsHost.append(saveButton,saveStatus);
- return {score,readability,keyword:kw,word_count:pageMode?null:bodyWords.length,keyword_count:pageMode?null:keywordCount,keyword_density:pageMode?null:Number(density.toFixed(3)),image_count:bag.images.length,featured_image:pageMode&&bag.images.some(img=>img.featured),link_count:pageMode?null:bag.links.length,findings:failed.map(({ok,...item})=>item)};
+ const missingAltCount=bag.images.filter(img=>!img.alt.trim()&&!img.decorative).length;
+ return {score,readability,keyword:kw,word_count:pageMode?null:bodyWords.length,keyword_count:pageMode?null:keywordCount,keyword_density:pageMode?null:Number(density.toFixed(3)),image_count:bag.images.length,featured_image:pageMode&&bag.images.some(img=>img.featured),missing_alt_count:missingAltCount,link_count:pageMode?null:bag.links.length,findings:failed.map(({ok,...item})=>item)};
 };
 let lastFingerprint='';
 const saveButton=document.createElement('button');
