@@ -1512,7 +1512,10 @@ function google_reports_migrate_legacy_orders(): array
 
 function google_reports_sync_deliveries_unlocked(): array {
     google_reports_migrate_legacy_orders();
-    $synced = cms_order_chatgpt_sync_module('google_reports');
+    // Recover readable order-slot mappings before scanning status/delivery folders.
+    // Running central sync first would cache LocalOrderMappingMissing as a rejection
+    // even if the mapping were repaired later in this same request.
+    $synced = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'errors' => [], 'completion_markers' => []];
     $filenameByOrderId=[];
     try {
         $orderEntries=cms_github_workspace_request('GET',cms_order_chatgpt_remote_directory('google_reports','orders'));
@@ -1522,7 +1525,17 @@ function google_reports_sync_deliveries_unlocked(): array {
                 if(!is_string($name)||preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$name)!==1)continue;
                 $package=cms_order_chatgpt_github_read(cms_order_chatgpt_remote_directory('google_reports','orders').'/'.$name);
                 $orderId=$package['internal_order_id']??$package['order_id']??null;
-                if(is_string($orderId)&&cms_order_chatgpt_id_valid($orderId))$filenameByOrderId[$orderId]=$name;
+                $expectedOrderPath=cms_order_chatgpt_remote_directory('google_reports','orders').'/'.$name;
+                $expectedDeliveryPath=cms_order_chatgpt_remote_directory('google_reports','deliveries').'/'.$name;
+                $expectedStatusPath=cms_order_chatgpt_remote_directory('google_reports','status').'/'.$name;
+                $packageDeliveryPath=$package['expected_delivery_path']??$package['delivery_path']??$package['delivery_file']??null;
+                $packageMatches=($package['module']??null)==='google_reports'
+                    && ($package['remote_order_filename']??null)===$name
+                    && ($package['order_path']??null)===$expectedOrderPath
+                    && $packageDeliveryPath===$expectedDeliveryPath
+                    && ($package['status_path']??null)===$expectedStatusPath
+                    && cms_order_chatgpt_remote_record_belongs_to_site($package);
+                if(is_string($orderId)&&cms_order_chatgpt_id_valid($orderId)&&$packageMatches)$filenameByOrderId[$orderId]=$name;
             }
         }
     } catch(Throwable $mappingError) {
@@ -1578,17 +1591,10 @@ function google_reports_sync_deliveries_unlocked(): array {
             fclose($requestLock);
         }
     }
-    // The first pass may run before legacy readable filenames have been mapped
-    // onto their central local orders. Once the mapping above is persisted, retry
-    // status/delivery synchronization in the same manual refresh so the first
-    // click can apply terminal remote states instead of requiring a second refresh.
-    $mappingRetry = cms_order_chatgpt_sync_module('google_reports');
-    foreach (['statuses', 'deliveries', 'ignored', 'ignored_statuses', 'errors', 'completion_markers'] as $group) {
-        if (!isset($synced[$group]) || !is_array($synced[$group])) $synced[$group] = [];
-        if (isset($mappingRetry[$group]) && is_array($mappingRetry[$group])) {
-            $synced[$group] = array_values(array_unique(array_merge($synced[$group], $mappingRetry[$group]), SORT_REGULAR));
-        }
-    }
+    // The local filename mapping is now repaired and validated. Run central
+    // synchronization exactly once so resolved preflight conditions never leak
+    // into the rejected-delivery count or the admin diagnostics.
+    $synced = cms_order_chatgpt_sync_module('google_reports');
     $imported = [];
     $ignored = $synced['ignored'] ?? [];
     $deferred = [];
