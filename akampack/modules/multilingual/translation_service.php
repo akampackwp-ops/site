@@ -162,6 +162,108 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
     return $segments;
 }
 
+/**
+ * Return the translatable field name represented by a JSON Pointer.
+ * The field name is part of the fallback fingerprint so identical prose in
+ * different semantic fields is never treated as interchangeable.
+ */
+function cms_multilingual_segment_field_name(string $pointer): string
+{
+    if ($pointer === '' || $pointer[0] !== '/') return '';
+    $tokens = explode('/', substr($pointer, 1));
+    $last = (string) end($tokens);
+    return str_replace(['~1', '~0'], ['/', '~'], $last);
+}
+
+/** Stable source fingerprint independent of a segment's current array index. */
+function cms_multilingual_segment_fingerprint(array $segment): string
+{
+    $source = $segment['source'] ?? $segment['source_text'] ?? null;
+    $field = $segment['field_name'] ?? cms_multilingual_segment_field_name((string) ($segment['path'] ?? ''));
+    if (!is_string($source) || !is_string($field) || $field === '' || preg_match('//u', $source) !== 1) {
+        throw new InvalidArgumentException('هویت قطعه ترجمه معتبر نیست.');
+    }
+    return hash('sha256', $field . "\\0" . $source);
+}
+
+/**
+ * Select only source segments that have no unambiguous approved translation.
+ * Exact ID/path matches win; a unique field+source match survives list reordering.
+ * Ambiguous duplicate text is deliberately sent again rather than guessed.
+ */
+function cms_multilingual_segment_delta(array $segments, array $memoryRows): array
+{
+    $exact = [];
+    $fingerprints = [];
+    foreach ($memoryRows as $row) {
+        if (!is_array($row) || ($row['status'] ?? 'approved') !== 'approved'
+            || !is_string($row['segment_id'] ?? null)
+            || !is_string($row['path'] ?? null)
+            || !is_string($row['source_hash'] ?? null)
+            || preg_match('/\\A[a-f0-9]{64}\\z/D', $row['source_hash']) !== 1
+            || !is_string($row['source_text'] ?? null)
+            || !is_string($row['translation'] ?? null)
+            || trim($row['translation']) === '') continue;
+        $fingerprint = cms_multilingual_segment_fingerprint([
+            'path' => $row['path'],
+            'source' => $row['source_text'],
+        ]);
+        if (!hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])) continue;
+        $exact[$row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash']] = true;
+        $fingerprints[$fingerprint][] = $row;
+    }
+
+    $delta = [];
+    foreach ($segments as $segment) {
+        if (!is_array($segment) || !is_string($segment['id'] ?? null)
+            || !is_string($segment['path'] ?? null) || !is_string($segment['source'] ?? null)) {
+            throw new InvalidArgumentException('فهرست قطعه‌های منبع معتبر نیست.');
+        }
+        $sourceHash = hash('sha256', $segment['source']);
+        $exactKey = $segment['id'] . "\\0" . $segment['path'] . "\\0" . $sourceHash;
+        if (isset($exact[$exactKey])) continue;
+        $matches = $fingerprints[cms_multilingual_segment_fingerprint($segment)] ?? [];
+        if (count($matches) === 1) continue;
+        $delta[] = $segment;
+    }
+    return $delta;
+}
+
+/** Overlay approved translations without changing any source structure or non-text value. */
+function cms_multilingual_apply_segment_memory(array $document, array $segments, array $memoryRows): array
+{
+    $exact = [];
+    $fingerprints = [];
+    foreach ($memoryRows as $row) {
+        if (!is_array($row) || ($row['status'] ?? 'approved') !== 'approved'
+            || !is_string($row['segment_id'] ?? null) || !is_string($row['path'] ?? null)
+            || !is_string($row['source_hash'] ?? null) || !is_string($row['source_text'] ?? null)
+            || !is_string($row['translation'] ?? null) || trim($row['translation']) === ''
+            || !hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])) continue;
+        $key = $row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash'];
+        $exact[$key] = $row['translation'];
+        $fingerprints[cms_multilingual_segment_fingerprint(['path' => $row['path'], 'source' => $row['source_text']])][] = $row;
+    }
+
+    foreach ($segments as $segment) {
+        if (!is_array($segment) || !is_string($segment['id'] ?? null)
+            || !is_string($segment['path'] ?? null) || !is_string($segment['source'] ?? null)) {
+            throw new InvalidArgumentException('فهرست قطعه‌های منبع برای ادغام معتبر نیست.');
+        }
+        $sourceHash = hash('sha256', $segment['source']);
+        $key = $segment['id'] . "\\0" . $segment['path'] . "\\0" . $sourceHash;
+        $translation = $exact[$key] ?? null;
+        if (!is_string($translation)) {
+            $matches = $fingerprints[cms_multilingual_segment_fingerprint($segment)] ?? [];
+            if (count($matches) === 1) $translation = (string) $matches[0]['translation'];
+        }
+        if (is_string($translation) && trim($translation) !== '') {
+            cms_multilingual_pointer_set($document, $segment['path'], $translation);
+        }
+    }
+    return $document;
+}
+
 /** Build a portable translation package; this package is an exchange file, not persistent content storage. */
 function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, string $targetLocale): array
 {
