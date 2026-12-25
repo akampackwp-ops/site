@@ -831,6 +831,9 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'remote_order_filename' => $package['remote_order_filename'] ?? null,
         'task_title' => $package['task']['title'],
         'source_package_type' => (string) ($package['package_type'] ?? ''),
+        'automation_key' => is_string($package['automation_key'] ?? null)
+            ? substr($package['automation_key'], 0, 512)
+            : '',
         'quantity' => max(1, (int) ($package['quantity'] ?? 1)),
         'local_outbox' => true,
         'send_attempts' => 0,
