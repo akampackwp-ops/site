@@ -153,7 +153,15 @@ try {
         }
         usleep(10000);
     }
-    $assert($firstEntered, 'first worker acquires the per-revision lock and enters its critical section');
+    if (!$firstEntered) {
+        file_put_contents($releasePath, 'release');
+        $firstOut = stream_get_contents($firstPipes[1]);
+        $firstErr = stream_get_contents($firstPipes[2]);
+        fclose($firstPipes[1]);
+        fclose($firstPipes[2]);
+        $firstExit = proc_close($firstProcess);
+        throw new RuntimeException('First event-lock worker did not enter; exit=' . $firstExit . '; stdout=' . (string) $firstOut . '; stderr=' . (string) $firstErr);
+    }
     $secondProcess = proc_open(array_merge($workerArgs, ['second', $sequencePath, $releasePath, $root]), $descriptors, $secondPipes);
     $assert(is_resource($secondProcess), 'second independent event-lock worker starts');
     fclose($secondPipes[0]);
