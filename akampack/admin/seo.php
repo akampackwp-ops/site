@@ -20,7 +20,12 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
 
 $actor = cms_require_permission('settings.manage');
 $pdo = cms_auth_db();
-$googleReportsContext = cms_seo_report_get();
+try {
+    $googleReportsContext = cms_seo_report_get();
+} catch (Throwable $reportReadError) {
+    error_log('Core SEO report read failed: ' . get_class($reportReadError));
+    $googleReportsContext = cms_seo_report_default();
+}
 $googleSeoKeywordAnalysis = is_array($googleReportsContext['seo_keyword_analysis'] ?? null)
     ? $googleReportsContext['seo_keyword_analysis']
     : cms_seo_report_default()['seo_keyword_analysis'];
