@@ -200,6 +200,20 @@ try {
     $currentHistoryPath=google_reports_root().'/history/current-report.json';
     google_reports_json_write($oldHistoryPath,['schema_version'=>1,'snapshot_id'=>$archiveIds[0],'internal_order_id'=>'gr-20261222-170001-00000001','created_at'=>gmdate(DATE_ATOM,time()-20),'analysis'=>['overview'=>'old'],'artifacts'=>[]]);
     google_reports_json_write($currentHistoryPath,['schema_version'=>1,'snapshot_id'=>$archiveIds[1],'internal_order_id'=>'gr-20261222-170002-00000002','created_at'=>gmdate(DATE_ATOM,time()-10),'analysis'=>['overview'=>'current'],'artifacts'=>[]]);
+    $latestSnapshotPath=google_reports_root().'/snapshots/'.$archiveIds[5].'.json';
+    $latestSnapshot=google_reports_json_read($latestSnapshotPath);
+    $latestSnapshot['data']=['gsc'=>['status'=>'ok','reports'=>[
+        'queries'=>[
+            'dimensionHeaders'=>[['name'=>'query']],
+            'metricHeaders'=>[['name'=>'clicks'],['name'=>'impressions'],['name'=>'ctr'],['name'=>'position']],
+            'rows'=>[
+                ['keys'=>['industrial stretch film'],'clicks'=>0,'impressions'=>125,'ctr'=>0.0,'position'=>8.5],
+                ['keys'=>['stretch wrap roll'],'clicks'=>7,'impressions'=>80,'ctr'=>0.0875,'position'=>5.2],
+            ],
+        ],
+        'pages'=>['rows'=>[['keys'=>['https://example.test/stretch-film/']]]],
+    ]]];
+    google_reports_json_write($latestSnapshotPath,$latestSnapshot);
     $visibleArchive=google_reports_snapshot_archive(5);
     $sharedReportContext=google_reports_recent_context(5);
     $assert(!is_file($oldHistoryPath)&&is_file($currentHistoryPath),'analysis history outside the latest five reports is removed while retained report analysis remains available');
@@ -208,6 +222,15 @@ try {
         &&($sharedReportContext['reports'][0]['is_latest']??false)===true
         &&($sharedReportContext['reports'][1]['is_latest']??true)===false,
         'shared report context exposes exactly five reports and explicitly marks the newest report as primary');
+    $keywordBrief=$sharedReportContext['seo_keyword_analysis']??[];
+    $assert(($keywordBrief['available']??false)===true
+        &&($keywordBrief['snapshot_id']??'')===$archiveIds[5]
+        &&($keywordBrief['keywords_analyzed']??0)===2
+        &&($keywordBrief['keywords'][0]['query']??'')==='industrial stretch film'
+        &&($keywordBrief['keywords'][0]['clicks']??-1)===0
+        &&($keywordBrief['keywords'][0]['impressions']??0)===125
+        &&($keywordBrief['keywords'][0]['priority']??'')==='high',
+        'latest SEO keyword analysis processes every native Search Console query row and prioritizes high-impression zero-click terms');
 
 
     $pendingRetentionJob=google_reports_manual_job_create('collect_report',304);
