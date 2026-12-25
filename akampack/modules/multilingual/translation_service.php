@@ -3325,8 +3325,10 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
 
     $targets = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', source_content_id, locale, 'source-deleted', 'pending'
-         FROM mod_multilingual_entries WHERE source_content_id = :source_id
+         SELECT 'entry', e.source_content_id, e.locale, 'source-deleted', 'pending'
+         FROM mod_multilingual_entries e
+         INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
+         WHERE e.source_content_id = :source_id
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $targets->execute(['source_id' => $sourceId]);
@@ -3460,9 +3462,10 @@ function cms_multilingual_queue_source_equivalent_rebuilds(PDO $pdo, string $sou
     }
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', source_content_id, locale, :reason, 'pending'
-         FROM mod_multilingual_entries
-         WHERE source_content_id = :source_id AND status = 'published'
+         SELECT 'entry', e.source_content_id, e.locale, :reason, 'pending'
+         FROM mod_multilingual_entries e
+         INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
+         WHERE e.source_content_id = :source_id AND e.status = 'published'
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
     $statement->execute(['reason' => $reason, 'source_id' => $sourceId]);
@@ -3995,6 +3998,7 @@ function cms_multilingual_queue_locale_url_rebuild(PDO $pdo, string $locale): in
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          SELECT 'entry', e.source_content_id, e.locale, 'locale-prefix-changed', 'pending'
          FROM mod_multilingual_entries e
+         INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
          WHERE e.locale = :locale AND e.status = 'published'
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
     );
@@ -4108,6 +4112,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
              SELECT 'entry', e.source_content_id, e.locale, 'source-equivalent-changed', 'pending'
              FROM mod_multilingual_entries e
+             INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
              WHERE e.source_content_id IN ($in) AND e.status = 'published'
              ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
         );
