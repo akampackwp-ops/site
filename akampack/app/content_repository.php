@@ -25,7 +25,7 @@ function cms_content_slug_from_title(string $title): string
 
 function cms_content_metadata_validate(array $input): array
 {
-    $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_keyword', 'seo_title', 'seo_description', 'category_ids'];
+    $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_keyword', 'seo_title', 'seo_description', 'robots', 'category_ids'];
     foreach (array_keys($input) as $key) {
         if (!is_string($key) || !in_array($key, $allowedKeys, true)) {
             throw new InvalidArgumentException('Content metadata contains an unsupported field.');
@@ -38,6 +38,7 @@ function cms_content_metadata_validate(array $input): array
     $seoKeyword = $input['seo_keyword'] ?? null;
     $seoTitle = $input['seo_title'] ?? null;
     $seoDescription = $input['seo_description'] ?? null;
+    $robots = $input['robots'] ?? null;
     $categoryIds = $input['category_ids'] ?? [];
 
     if (!is_string($type) || !cms_content_json_type_is_valid($type)
@@ -46,6 +47,7 @@ function cms_content_metadata_validate(array $input): array
         || ($seoKeyword !== null && !is_string($seoKeyword))
         || ($seoTitle !== null && !is_string($seoTitle))
         || ($seoDescription !== null && !is_string($seoDescription))
+        || ($robots !== null && !is_string($robots))
         || !is_array($categoryIds) || !array_is_list($categoryIds)) {
         throw new InvalidArgumentException('Content metadata fields have invalid types.');
     }
@@ -65,6 +67,8 @@ function cms_content_metadata_validate(array $input): array
     $seoKeyword = $seoKeyword === null ? null : trim($seoKeyword);
     $seoTitle = $seoTitle === null ? null : trim($seoTitle);
     $seoDescription = $seoDescription === null ? null : trim($seoDescription);
+    $robots = $robots === null ? null : trim($robots);
+    if ($robots === '') $robots = null;
 
     $length = static function (string $value): int {
         if (preg_match('//u', $value) !== 1) {
@@ -85,7 +89,8 @@ function cms_content_metadata_validate(array $input): array
         || ($excerpt !== null && ($length($excerpt) > 65535 || strlen($excerpt) > 65535))
         || ($seoKeyword !== null && $length($seoKeyword) > 255)
         || ($seoTitle !== null && $length($seoTitle) > 360)
-        || ($seoDescription !== null && $length($seoDescription) > 500)) {
+        || ($seoDescription !== null && $length($seoDescription) > 500)
+        || ($robots !== null && !in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true))) {
         throw new InvalidArgumentException('Content title, slug, excerpt or SEO metadata is outside its allowed range.');
     }
 
@@ -111,6 +116,7 @@ function cms_content_metadata_validate(array $input): array
         'seo_keyword' => $seoKeyword === '' ? null : $seoKeyword,
         'seo_title' => $seoTitle === '' ? null : $seoTitle,
         'seo_description' => $seoDescription === '' ? null : $seoDescription,
+        'robots' => $robots,
         'category_ids' => $normalizedCategoryIds,
     ];
 }
@@ -329,10 +335,10 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
         $statement = $pdo->prepare(
             "INSERT INTO content_items
                 (public_id, content_type, slug, title, excerpt, status, published_at,
-                 source_json_path, source_hash, seo_keyword, seo_title, seo_description, author_id)
+                 source_json_path, source_hash, seo_keyword, seo_title, seo_description, robots, author_id)
              VALUES
                 (:public_id, :content_type, :slug, :title, :excerpt, :status, :published_at,
-                 :source_json_path, :source_hash, :seo_keyword, :seo_title, :seo_description, :author_id)"
+                 :source_json_path, :source_hash, :seo_keyword, :seo_title, :seo_description, :robots, :author_id)"
         );
         $statement->execute([
             'public_id' => $id,
@@ -347,6 +353,7 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
             'seo_keyword' => $metadata['seo_keyword'],
             'seo_title' => $metadata['seo_title'],
             'seo_description' => $metadata['seo_description'],
+            'robots' => $metadata['robots'],
             'author_id' => $authorId,
         ]);
         $databaseId = (int) $pdo->lastInsertId();
@@ -426,7 +433,7 @@ function cms_content_repository_list(
     }
     $search = trim($search);
     $sql = 'SELECT id, public_id, content_type, slug, title, excerpt, status,
-                   source_hash, seo_keyword, seo_title, seo_description, author_id,
+                   source_hash, seo_keyword, seo_title, seo_description, robots, author_id,
                    created_at, updated_at, published_at
             FROM content_items WHERE content_type = :content_type';
     if ($status !== 'all') {
@@ -520,7 +527,7 @@ function cms_content_repository_find(PDO $pdo, string $publicId): ?array
     }
     $statement = $pdo->prepare(
         'SELECT id, public_id, content_type, slug, title, excerpt, status,
-                source_json_path, source_hash, seo_keyword, seo_title, seo_description,
+                source_json_path, source_hash, seo_keyword, seo_title, seo_description, robots,
                 author_id, created_at, updated_at, published_at
          FROM content_items WHERE public_id = :public_id LIMIT 1'
     );
@@ -636,7 +643,7 @@ function cms_content_repository_update(
             "UPDATE content_items
              SET slug = :slug, title = :title, excerpt = :excerpt,
                  seo_keyword = :seo_keyword, seo_title = :seo_title, seo_description = :seo_description,
-                 status = :target_status, published_at = :published_at, source_hash = :source_hash
+                 robots = :robots, status = :target_status, published_at = :published_at, source_hash = :source_hash
              WHERE public_id = :public_id AND status = :expected_status AND source_hash = :expected_hash"
         );
         $statement->execute([
@@ -646,6 +653,7 @@ function cms_content_repository_update(
             'seo_keyword' => $metadata['seo_keyword'],
             'seo_title' => $metadata['seo_title'],
             'seo_description' => $metadata['seo_description'],
+            'robots' => $metadata['robots'],
             'target_status' => $targetStatus,
             'published_at' => $publishedAtValue,
             'source_hash' => $source['hash'],
