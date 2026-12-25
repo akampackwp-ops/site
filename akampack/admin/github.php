@@ -466,7 +466,13 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-status.off{background:#fff1f0;color:#a52a22}
 .github-module-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 22px}
 .github-module-summary>span{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;border:1px solid #e3eaec;border-radius:12px;background:#fbfdfd;color:#21434e}
-.github-module-summary>span>strong{grid-column:1/-1;margin:0 0 4px;color:#21434e;font-size:14px;font-weight:700}
+.github-module-summary>span>strong{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;color:#21434e;font-size:14px;font-weight:700}
+.github-module-summary-card>strong>span{min-width:0}
+.github-chatgpt-prompt{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:1px solid #dce8e7;border-radius:8px;background:#fff;color:#245f5b;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.github-chatgpt-prompt:hover{border-color:#b9d8d2;background:#edf7f5}
+.github-chatgpt-prompt:disabled{opacity:.65;cursor:wait}
+.github-chatgpt-prompt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;direction:ltr}
+.github-chatgpt-prompt.is-done{border-color:#bfe3d6;background:#edf9f4;color:#217455}
 .github-module-summary>span>span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px;font-size:11px;font-weight:600}
 .github-module-summary>span>span:nth-child(2){background:#f1f2f3;color:#555b62}
 .github-module-summary>span>span:nth-child(3){background:#eaf7ee;color:#18713a}
@@ -522,8 +528,73 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 
 <?php if (count($moduleCounts) > 0): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
-<?php foreach ($moduleCounts as $moduleCount): ?>
-<span><strong><?= cms_escape($moduleCount['label']) ?></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
+<?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
+<?php
+$promptOrders = [];
+foreach ($orders as $promptOrder) {
+    if (($promptOrder['module'] ?? '') !== $moduleSlug) continue;
+    $promptStatus = (string) ($promptOrder['status'] ?? 'pending');
+    if (in_array($promptStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
+        || ($promptOrder['queue_status'] ?? '') === 'completed'
+        || (in_array($moduleSlug, ['content_studio', 'google_reports'], true) && $promptStatus === 'delivery_received')) continue;
+    $promptOrderId = (string) ($promptOrder['order_id'] ?? '');
+    if ($promptOrderId === '') continue;
+    $promptOrderPath = is_string($promptOrder['order_path'] ?? null) ? (string) $promptOrder['order_path'] : '';
+    if (!str_starts_with($promptOrderPath, 'akampack/order-chatgpt/') && !str_starts_with($promptOrderPath, '.kaveh/')) {
+        $promptOrderPath = cms_order_chatgpt_remote_directory($moduleSlug, 'orders') . '/' . $promptOrderId . '.json';
+    }
+    $promptSlotFilename = $promptOrder['remote_order_filename'] ?? null;
+    $promptSlotPrefix = cms_order_chatgpt_readable_order_prefix($moduleSlug);
+    $promptSlotPattern = in_array($moduleSlug, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
+    if (is_string($promptSlotFilename) && preg_match('/\\A' . preg_quote($promptSlotPrefix, '/') . '-' . $promptSlotPattern . '\\.json\\z/D', $promptSlotFilename) === 1) {
+        $promptOrderPath = cms_order_chatgpt_remote_directory($moduleSlug, 'orders') . '/' . $promptSlotFilename;
+    }
+    $promptOrders[] = [
+        'id' => $promptOrderId,
+        'title' => (string) ($promptOrder['task_title'] ?? $promptOrder['title'] ?? $moduleCount['label']),
+        'status' => $labels[$promptStatus] ?? $promptStatus,
+        'path' => $promptOrderPath,
+    ];
+}
+$moduleSourcePath = $moduleSlug === 'seo' ? 'akampack/seo/' : 'akampack/modules/' . $moduleSlug . '/';
+$promptLines = [
+    '# دستورکار انجام سفارش‌های Kaveh CMS',
+    '',
+    'مخزن: akampackwp-ops/site',
+    'شاخه: main',
+    'ماژول: ' . $moduleCount['label'] . ' (' . $moduleSlug . ')',
+    'مسیر کد ماژول برای بررسی: ' . $moduleSourcePath,
+    '',
+    '## سفارش‌های فعال این ماژول',
+];
+foreach ($promptOrders as $promptOrder) {
+    $promptLines[] = '- نام سفارش: ' . $promptOrder['title'];
+    $promptLines[] = '  شناسه: ' . $promptOrder['id'];
+    $promptLines[] = '  وضعیت: ' . $promptOrder['status'];
+    $promptLines[] = '  مسیر کامل فایل سفارش در مخزن: ' . $promptOrder['path'];
+}
+if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
+array_push($promptLines,
+    '',
+    '## دستور اجرای کار',
+    'ابتدا تمام فایل‌های سفارش بالا را از مخزن باز کن و محتوای JSON آن‌ها را کامل بخوان. سپس کد ماژول و وابستگی‌های واقعی آن را در مخزن بررسی کن؛ مسیرهای لازم را خودت از ساختار مخزن پیدا کن و هیچ مسیری را حدس نزن.',
+    'برای هر سفارش، خواسته‌ها و محدودیت‌های همان فایل را دقیق اجرا کن. سفارش‌ها را با هم اشتباه نگیر و نتیجه هرکدام را جداگانه بررسی کن.',
+    '',
+    '## الزامات',
+    '1. قبل از تغییر، ساختار فعلی کد و ارتباط فایل‌ها را بررسی کن.',
+    '2. فقط فایل‌های لازم برای اجرای سفارش‌ها را تغییر بده.',
+    '3. با معماری و استانداردهای فعلی Kaveh CMS سازگار بمان.',
+    '4. HTML، کلاس‌ها، ترتیب عناصر و متن موجود را بدون درخواست صریح تغییر نده.',
+    '5. مسیر فایل سفارش و مسیر کد ماژول را در بررسی خود دوباره کنترل کن؛ در صورت نیاز فایل‌های مرتبط دیگر را از داخل مخزن پیدا کن.',
+    '6. تمام تغییرات را فقط روی شاخه main انجام بده.',
+    '7. تست‌های مرتبط را اجرا کن و خطاهای ناشی از تغییرات را برطرف کن.',
+    '8. در پایان، مسیر تمام فایل‌های تغییرکرده، خلاصه تغییرات، نتیجه تست‌ها و موارد باقی‌مانده را گزارش بده.',
+    '',
+    'تأکید نهایی: فایل‌های سفارش در مسیرهای دقیق درج‌شده مرجع اصلی وظایف هستند. پیش از هر تغییری آن‌ها را کامل بخوان و هیچ بخش یا محدودیتی را نادیده نگیر.'
+);
+$chatgptPrompt = implode("\\n", $promptLines);
+?>
+<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="ساخت پرامپت و باز کردن ChatGPT" title="ساخت پرامپت و باز کردن ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -589,6 +660,41 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     status.classList.toggle('error', failed);
     status.hidden = !message;
   };
+  document.addEventListener('click', async (event) => {
+    const button = event.target instanceof Element ? event.target.closest('.github-chatgpt-prompt') : null;
+    if (!button || button.disabled) return;
+    const prompt = button.getAttribute('data-chatgpt-prompt') || '';
+    if (!prompt) { setStatus('متن سفارش برای ساخت پرامپت پیدا نشد.', true); return; }
+    // Open synchronously during the click so popup blockers allow the ChatGPT tab.
+    const chatTab = window.open('https://chatgpt.com/', '_blank', 'noopener');
+    button.disabled = true;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(prompt);
+      } else {
+        const helper = document.createElement('textarea');
+        helper.value = prompt;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        const copied = document.execCommand('copy');
+        helper.remove();
+        if (!copied) throw new Error('کپی خودکار در این مرورگر پشتیبانی نشد.');
+      }
+      button.classList.add('is-done');
+      setStatus(chatTab === null
+        ? 'پرامپت کپی شد؛ پنجره ChatGPT مسدود شد. آن را باز کن و متن را Paste کن.'
+        : 'پرامپت کپی شد و ChatGPT در تب جدید باز شد؛ متن را با Ctrl+V وارد و ارسال کن.');
+      window.setTimeout(() => button.classList.remove('is-done'), 1800);
+    } catch (error) {
+      if (chatTab) chatTab.close();
+      setStatus(error instanceof Error ? error.message : 'کپی پرامپت انجام نشد.', true);
+    } finally {
+      button.disabled = false;
+    }
+  });
   const refreshCard = async () => {
     const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
     if (!page.ok) return;
