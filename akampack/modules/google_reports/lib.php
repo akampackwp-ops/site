@@ -2001,7 +2001,7 @@ function google_reports_sync_deliveries_unlocked(): array {
             error_log('Google Reports authoritative local completion recovery deferred for ' . $centralId . ': ' . get_class($authoritativeRecoveryError) . ' / ' . $authoritativeRecoveryError->getMessage());
         }
     }
-    if ($imported !== [] && function_exists('google_reports_recent_context')) {
+    if (function_exists('google_reports_recent_context')) {
         try {
             require_once dirname(__DIR__, 2) . '/app/seo.php';
             $coreReport = google_reports_recent_context(5);
