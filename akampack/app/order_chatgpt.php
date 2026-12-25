@@ -1642,11 +1642,17 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $expectedOrderPath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $name;
                         $expectedDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $name;
                         $expectedStatusPath = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $name;
+                        // The publisher's canonical field is expected_delivery_path.
+                        // Accept legacy aliases only for installations created before this contract.
+                        $packageDeliveryPath = $orderPackage['expected_delivery_path']
+                            ?? $orderPackage['delivery_path']
+                            ?? $orderPackage['delivery_file']
+                            ?? null;
                         $packageMatches = ($orderPackage['module'] ?? null) === $module
                             && ($orderPackage['remote_order_filename'] ?? null) === $name
                             && ($orderPackage['order_path'] ?? null) === $expectedOrderPath
                             && cms_order_chatgpt_remote_record_belongs_to_site($orderPackage)
-                            && ($orderPackage['delivery_file'] ?? null) === $expectedDeliveryPath
+                            && $packageDeliveryPath === $expectedDeliveryPath
                             && ($orderPackage['status_path'] ?? null) === $expectedStatusPath;
                         if (is_string($candidateId) && cms_order_chatgpt_id_valid($candidateId) && $packageMatches) $id = $candidateId;
                     } catch (Throwable $lookupError) {
