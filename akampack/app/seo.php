@@ -278,6 +278,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
     // Include only published, equivalence-verified translations of published source entries.
     $translationGroups = [];
     $localePrefixes = [];
+    $localeRobots = [];
     $multilingualReady = false;
     $sourceDefaultRobots = 'index,follow';
     try {
@@ -294,7 +295,10 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                 AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
              ORDER BY e.source_content_id, e.locale"
         )->fetchAll(PDO::FETCH_ASSOC);
-        foreach ($languages as $language) $localePrefixes[(string) $language['locale']] = (string) $language['url_prefix'];
+        foreach ($languages as $language) {
+            $localePrefixes[(string) $language['locale']] = (string) $language['url_prefix'];
+            $localeRobots[(string) $language['locale']] = (string) ($language['robots'] ?? 'index,follow');
+        }
         $sourceRobotsValue = $pdo->query("SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1")->fetchColumn();
         if (is_string($sourceRobotsValue)) $sourceDefaultRobots = $sourceRobotsValue;
         foreach ($translationRows as $translation) {
@@ -613,7 +617,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                 if ($locale === 'fa-IR' || $prefix === '') continue;
                 $localeHomeUrl = $base . '/' . rawurlencode($prefix) . '/';
                 $hasVerifiedHomepage = $homepageId <= 0
-                    || (is_string($homePublicId) && isset($translationGroups[$homePublicId]['page'][$locale]));
+                    ? str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')
+                    : (is_string($homePublicId) && isset($translationGroups[$homePublicId]['page'][$locale]));
                 // A selected homepage with no verified locale translation resolves to 404 at /{prefix}/.
                 // Do not publish that non-existent URL in the sitemap.
                 if ($hasVerifiedHomepage) {
@@ -629,7 +634,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             if (str_starts_with($sourceDefaultRobots, 'index,')) $archiveRootUrls['fa-IR'] = $base . '/blog/';
             if ($multilingualReady) {
                 foreach ($localePrefixes as $locale => $prefix) {
-                    if ($locale === 'fa-IR' || $prefix === '') continue;
+                    if ($locale === 'fa-IR' || $prefix === ''
+                        || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')) continue;
                     $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
                 }
             }
@@ -637,6 +643,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         } elseif ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
                 if ($locale === 'fa-IR' || $prefix === ''
+                    || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')
                     || isset($translationGroups[$blogPublicId]['page'][$locale])) continue;
                 $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
             }
