@@ -1201,7 +1201,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     }
     if (!in_array($method, ['GET', 'PUT', 'DELETE'], true)
-        || preg_match('#\\Asites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/order-chatgpt/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*\\z#D', $path) !== 1) {
+        || preg_match('#\\Asites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/(?:order-chatgpt/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|seo/reports/current\\.json)\\z#D', $path) !== 1) {
         throw new InvalidArgumentException('مسیر یا روش درخواست GitHub مجاز نیست.');
     }
     foreach (explode('/', $path) as $segment) {
@@ -1214,7 +1214,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
             || preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', CMS_SITE_ID) !== 1) {
             throw new RuntimeException('هویت سایت برای دسترسی به فضای سفارش‌های GitHub معتبر نیست.');
         }
-        $ownedRemoteRoot = 'sites/' . CMS_SITE_ID . '/order-chatgpt/';
+        $ownedRemoteRoot = 'sites/' . CMS_SITE_ID . '/';
         if (!str_starts_with($path, $ownedRemoteRoot)) {
             throw new InvalidArgumentException('دسترسی به فضای سفارش‌های سایت دیگر مجاز نیست.');
         }
