@@ -3782,17 +3782,19 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     $sourceRobots = $pdo->query(
         "SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1"
     )->fetchColumn();
-    $includeSource = !is_string($sourceRobots) || !str_starts_with($sourceRobots, 'noindex');
+    $sourceDefaultRobots = is_string($sourceRobots) ? $sourceRobots : 'index,follow';
+    $includeSource = str_starts_with($sourceDefaultRobots, 'index,');
     $languages = $includeTargets ? $pdo->query(
         "SELECT locale, url_prefix, robots FROM mod_multilingual_languages
-         WHERE is_enabled = 1 AND is_source = 0 AND robots NOT LIKE 'noindex%' ORDER BY locale"
+         WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, slug, robots FROM content_items
          WHERE status = 'published' ORDER BY public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
     $translationRows = $includeTargets ? $pdo->query(
-        "SELECT e.source_content_id, e.locale, e.content_type, e.slug, l.url_prefix
+        "SELECT e.source_content_id, e.locale, e.content_type, e.slug, l.url_prefix,
+                 COALESCE(e.robots, l.robots) AS robots
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l
            ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
@@ -3810,7 +3812,14 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
         . ' xmlns:xhtml="http://www.w3.org/1999/xhtml">';
     $homeRootUrls = [];
     $homeAlternateUrls = [];
-    if ($includeSource) {
+    $homepageSourceRobots = $sourceDefaultRobots;
+    if (is_string($homepagePublicId)) {
+        $homepageRobotsQuery = $pdo->prepare('SELECT robots FROM content_items WHERE public_id = :id LIMIT 1');
+        $homepageRobotsQuery->execute(['id' => $homepagePublicId]);
+        $homepageOverride = $homepageRobotsQuery->fetchColumn();
+        if (is_string($homepageOverride)) $homepageSourceRobots = $homepageOverride;
+    }
+    if (str_starts_with($homepageSourceRobots, 'index,')) {
         $homeRootUrls['fa-IR'] = $origin . $basePath . '/';
         $homeAlternateUrls['fa-IR'] = $homeRootUrls['fa-IR'];
     }
@@ -3822,6 +3831,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     );
     foreach ($languages as $language) {
         $locale = (string) $language['locale'];
+        if (!str_starts_with((string) ($language['robots'] ?? 'index,follow'), 'index,')) continue;
         $url = $origin . $basePath . '/' . $language['url_prefix'] . '/';
         // A selected homepage is a locale-root route only when that locale has
         // a published, equivalence-verified translation of the selected page.
@@ -3854,6 +3864,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     $archiveUrls = [];
     if ($includeSource) $archiveUrls['fa-IR'] = $origin . $basePath . '/blog/';
     foreach ($languages as $language) {
+        if (!str_starts_with((string) ($language['robots'] ?? 'index,follow'), 'index,')) continue;
         $archiveUrls[(string) $language['locale']] = $origin . $basePath . '/'
             . $language['url_prefix'] . '/articles/';
     }
@@ -3876,7 +3887,8 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
             || ($type === 'page' && is_string($homepagePublicId)
                 && (string) $source['public_id'] === $homepagePublicId)) continue;
         $versions = [];
-        if ($includeSource) {
+        $sourceRobotsForEntry = is_string($source['robots'] ?? null) ? (string) $source['robots'] : $sourceDefaultRobots;
+        if (str_starts_with($sourceRobotsForEntry, 'index,')) {
             $versions['fa-IR'] = $origin . $basePath . '/'
                 . cms_multilingual_content_url_path('', $type, (string) $source['slug']);
         }
