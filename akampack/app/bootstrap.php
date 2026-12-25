@@ -210,8 +210,7 @@ if (!defined('CMS_SKIP_MODULE_BOOT') || CMS_SKIP_MODULE_BOOT !== true) {
     // No browser tab, Windows Task Scheduler, cron or separate worker service is required.
     if (PHP_SAPI !== 'cli'
         && !isset($GLOBALS['cms_module_boot_errors']['google_reports'])
-        && is_array(cms_module_state_read()['google_reports'] ?? null)
-        && (cms_module_state_read()['google_reports']['status'] ?? '') === 'active') {
+        && array_key_exists('google_reports', $GLOBALS['cms_module_tables'] ?? [])) {
         $googleReportsDirectory = cms_module_root() . DIRECTORY_SEPARATOR . 'google_reports';
         $googleReportsWorker = $googleReportsDirectory . DIRECTORY_SEPARATOR . 'worker.php';
         if (!is_link($googleReportsDirectory)
