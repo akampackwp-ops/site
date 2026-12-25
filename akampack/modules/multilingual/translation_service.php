@@ -184,7 +184,8 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
         if (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
-            if ((string) $key === 'body' && preg_match('/\r\n|\n|\r/', $child) === 1) {
+            if ((string) $key === 'body' && preg_match('/\r\n|\n|\r/', $child) === 1
+                && preg_match('/<\/?[a-zA-Z][^>]*>/', $child) !== 1) {
                 foreach (cms_multilingual_body_line_parts($child) as $lineIndex => $line) {
                     if (trim($line['text']) === '') continue;
                     $linePath = $childPath . '/@line/' . $lineIndex;
