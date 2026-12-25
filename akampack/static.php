@@ -478,12 +478,21 @@ if ($canServe) {
     $switcherPayloadEnd = '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->';
     $switcherStart = strpos($html, $switcherPayloadStart);
     $switcherEnd = $switcherStart === false ? false : strpos($html, $switcherPayloadEnd, $switcherStart + strlen($switcherPayloadStart));
-    if ($switcherStart !== false && $switcherEnd !== false
-        && is_string($sharedHeader) && str_contains($sharedHeader, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
+    if ($switcherStart !== false && $switcherEnd !== false && is_string($sharedHeader)) {
         $switcherContentStart = $switcherStart + strlen($switcherPayloadStart);
         $languageSwitcher = substr($html, $switcherContentStart, $switcherEnd - $switcherContentStart);
-        $html = substr_replace($html, '', $switcherStart, $switcherEnd + strlen($switcherPayloadEnd) - $switcherStart);
-        $sharedHeader = str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $languageSwitcher, $sharedHeader);
+        $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+        if (str_contains($sharedHeader, $switcherSlot)) {
+            $sharedHeader = str_replace($switcherSlot, $languageSwitcher, $sharedHeader);
+            $html = substr_replace($html, '', $switcherStart, $switcherEnd + strlen($switcherPayloadEnd) - $switcherStart);
+        } else {
+            // Older published headers may predate the switcher slot; keep the per-page links inside the header.
+            $legacyHeaderClose = strripos($sharedHeader, '</header>');
+            if ($legacyHeaderClose !== false) {
+                $sharedHeader = substr_replace($sharedHeader, $languageSwitcher, $legacyHeaderClose, 0);
+                $html = substr_replace($html, '', $switcherStart, $switcherEnd + strlen($switcherPayloadEnd) - $switcherStart);
+            }
+        }
     }
     // Remove the obsolete public-footer shell from legacy shared fragments.
     if (is_string($sharedFooter)) {

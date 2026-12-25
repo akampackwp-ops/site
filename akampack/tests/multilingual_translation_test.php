@@ -519,6 +519,12 @@ if (!str_contains($sharedFooterCode, "cms_content_render_html_has_root_element(\
 }
 
 $staticSource = file_get_contents(dirname(__DIR__) . '/static.php');
+if (!is_string($staticSource)
+    || !str_contains($staticSource, "strripos(\$sharedHeader, '</header>')")
+    || !str_contains($staticSource, '$legacyHeaderClose !== false')
+    || !str_contains($staticSource, "substr_replace(\$sharedHeader, \$languageSwitcher, \$legacyHeaderClose, 0)")) {
+    throw new RuntimeException('Legacy published headers without a language-switcher slot must receive the per-page switcher before their closing header tag.');
+}
 
 $goneResponseHeaders = preg_match_all("/http_response_code\\(410\\);\\s*header\\('X-Robots-Tag: noindex, nofollow', true\\);/", $staticSource);
 if ($goneResponseHeaders !== 4) {
