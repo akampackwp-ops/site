@@ -660,41 +660,56 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
     status.classList.toggle('error', failed);
     status.hidden = !message;
   };
+  // Capture phase prevents other admin handlers from swallowing this click.
   document.addEventListener('click', async (event) => {
-    const button = event.target instanceof Element ? event.target.closest('.github-chatgpt-prompt') : null;
+    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+    const button = target && target.closest ? target.closest('button.github-chatgpt-prompt') : null;
     if (!button || button.disabled) return;
+    event.preventDefault();
+    event.stopPropagation();
     const prompt = button.getAttribute('data-chatgpt-prompt') || '';
-    if (!prompt) { setStatus('متن سفارش برای ساخت پرامپت پیدا نشد.', true); return; }
-    // Open synchronously during the click so popup blockers allow the ChatGPT tab.
-    const chatTab = window.open('https://chatgpt.com/', '_blank', 'noopener');
+    if (!prompt.trim()) {
+      setStatus('متن سفارش برای ساخت پرامپت پیدا نشد.', true);
+      window.alert('متن سفارش برای ساخت پرامپت پیدا نشد.');
+      return;
+    }
     button.disabled = true;
+    // Open synchronously in the user gesture, before awaiting clipboard access.
+    const chatTab = window.open('https://chatgpt.com/', '_blank');
     try {
+      let copied = false;
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        await navigator.clipboard.writeText(prompt);
-      } else {
+        try { await navigator.clipboard.writeText(prompt); copied = true; } catch (_) {}
+      }
+      if (!copied) {
         const helper = document.createElement('textarea');
         helper.value = prompt;
         helper.setAttribute('readonly', '');
         helper.style.position = 'fixed';
-        helper.style.opacity = '0';
+        helper.style.left = '-10000px';
+        helper.style.top = '0';
         document.body.appendChild(helper);
+        helper.focus();
         helper.select();
-        const copied = document.execCommand('copy');
+        copied = document.execCommand('copy');
         helper.remove();
-        if (!copied) throw new Error('کپی خودکار در این مرورگر پشتیبانی نشد.');
       }
+      if (!copied) throw new Error('کپی خودکار انجام نشد؛ اجازه دسترسی Clipboard مرورگر را فعال کن.');
       button.classList.add('is-done');
-      setStatus(chatTab === null
-        ? 'پرامپت کپی شد؛ پنجره ChatGPT مسدود شد. آن را باز کن و متن را Paste کن.'
-        : 'پرامپت کپی شد و ChatGPT در تب جدید باز شد؛ متن را با Ctrl+V وارد و ارسال کن.');
+      const message = chatTab
+        ? 'پرامپت کپی شد و ChatGPT باز شد؛ در صفحه ChatGPT کلیدهای Ctrl+V را بزن.'
+        : 'پرامپت کپی شد؛ باز شدن ChatGPT توسط مرورگر مسدود شد. آن را دستی باز کن و Ctrl+V بزن.';
+      setStatus(message);
+      if (!status) window.alert(message);
       window.setTimeout(() => button.classList.remove('is-done'), 1800);
     } catch (error) {
-      if (chatTab) chatTab.close();
-      setStatus(error instanceof Error ? error.message : 'کپی پرامپت انجام نشد.', true);
+      const message = error instanceof Error ? error.message : 'کپی پرامپت انجام نشد.';
+      setStatus(message, true);
+      window.alert(message);
     } finally {
       button.disabled = false;
     }
-  });
+  }, true);
   const refreshCard = async () => {
     const page = await fetch(window.location.pathname + window.location.search, { credentials: 'same-origin', cache: 'no-store' });
     if (!page.ok) return;
