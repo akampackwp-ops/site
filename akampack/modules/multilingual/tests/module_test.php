@@ -91,7 +91,7 @@ $assert(str_contains($translationOrderSource, 'non-translatable source change')
     'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
     && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)')
-    && !str_contains($translationOrderSource, "($source['content_type'] ?? '') === 'article'"),
+    && !str_contains($translationOrderSource, '($source[\'content_type\'] ?? \'\') === \'article\''),
     'every page and article translation order is blocked until all three SEO metadata fields are complete');
 require_once $root . '/order-chatgpt.php';
 $completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
