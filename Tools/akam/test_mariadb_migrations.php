@@ -1024,6 +1024,139 @@ try {
             ->execute(['output_key' => 'entry:' . $withdrawPublicId]);
         $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
             ->execute(['source_id' => $withdrawPublicId]);
+        $deleteFixtureId = '01JGFJJ0000000000000000005';
+        $deleteSuffix = substr(hash('sha256', $uuid()), 0, 10);
+        $deleteSourceSlug = 'deleted-source-' . $deleteSuffix;
+        $deleteEnglishSlug = 'deleted-translation-' . $deleteSuffix;
+        $deleteSourcePath = 'published/fa-IR/article/' . $deleteSourceSlug . '/index.html';
+        $deleteEnglishPath = 'published/en/article/' . $deleteEnglishSlug . '/index.html';
+        $deleteSourceFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $deleteSourcePath);
+        $deleteEnglishFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $deleteEnglishPath);
+        $deletePrivateRoot = $private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
+            . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article';
+        $deleteBodyPath = 'modules/multilingual/translations/en/article/' . $deleteEnglishSlug . '.html';
+        $deletePendingBodyPath = 'modules/multilingual/translations/en/article/' . $deleteEnglishSlug . '-pending.html';
+        $deleteBodyFile = $private . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $deleteBodyPath);
+        $deletePendingBodyFile = $private . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $deletePendingBodyPath);
+        $deleteBodyHtml = '<p>private translated body fixture</p>';
+        $deletePendingBodyHtml = '<p>pending translated body fixture</p>';
+        $deletePublicFiles = [
+            'fa-IR' => $deleteSourceFile,
+            'en' => $deleteEnglishFile,
+        ];
+        foreach (['fa-IR', 'en'] as $locale) {
+            $temporaryArtifactDirectories[] = $publishedPath . DIRECTORY_SEPARATOR . $locale;
+            $temporaryArtifactDirectories[] = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . 'article';
+        }
+        foreach ($deletePublicFiles as $locale => $outputFile) {
+            $redirectPath = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
+            if (is_link($redirectPath)) throw new RuntimeException('Refusing to overwrite a symlinked deleted-source redirect artifact.');
+            $artifactSnapshots[$redirectPath] = is_file($redirectPath)
+                ? ['content' => (string) file_get_contents($redirectPath), 'mode' => fileperms($redirectPath) & 0777]
+                : null;
+            if (is_link($outputFile) || file_exists($outputFile)) {
+                throw new RuntimeException('Refusing to overwrite an existing deleted-source fixture output.');
+            }
+            $artifactSnapshots[$outputFile] = null;
+            $temporaryArtifactDirectories[] = dirname($outputFile);
+            $outputDirectory = dirname($outputFile);
+            if (!is_dir($outputDirectory) && !mkdir($outputDirectory, 0755, true) && !is_dir($outputDirectory)) {
+                throw new RuntimeException('Could not create deleted-source public output directory.');
+            }
+            if (file_put_contents($outputFile, '<!doctype html><html><body>deleted fixture</body></html>', LOCK_EX) === false) {
+                throw new RuntimeException('Could not write deleted-source public output.');
+            }
+        }
+        if (!is_dir($deletePrivateRoot) && !mkdir($deletePrivateRoot, 0700, true) && !is_dir($deletePrivateRoot)) {
+            throw new RuntimeException('Could not create deleted-source private translation directory.');
+        }
+        if (file_put_contents($deleteBodyFile, $deleteBodyHtml, LOCK_EX) === false
+            || file_put_contents($deletePendingBodyFile, $deletePendingBodyHtml, LOCK_EX) === false) {
+            throw new RuntimeException('Could not write deleted-source private translation fixtures.');
+        }
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id, published_at)
+             VALUES (:public_id, 'article', :slug, 'Deleted source fixture', '', 'published', 'fixture/deleted-source.json', :source_hash, :author_id, CURRENT_TIMESTAMP)"
+        )->execute([
+            'public_id' => $deleteFixtureId,
+            'slug' => $deleteSourceSlug,
+            'source_hash' => str_repeat('f', 64),
+            'author_id' => $authorId,
+        ]);
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, html_path, html_hash,
+                 body_html_path, body_html_hash, pending_body_html_path, pending_body_html_hash,
+                 source_revision, source_hash, equivalence_verified, published_at)
+             VALUES (:source_id, 'article', 'en', :slug, 'Deleted translation fixture', 'published',
+                     :html_path, :html_hash, :body_path, :body_hash, :pending_body_path, :pending_body_hash,
+                     1, :source_hash, 1, CURRENT_TIMESTAMP)"
+        )->execute([
+            'source_id' => $deleteFixtureId,
+            'slug' => $deleteEnglishSlug,
+            'html_path' => 'published/en/article/' . $deleteEnglishSlug . '/index.html',
+            'html_hash' => hash_file('sha256', $deleteEnglishFile),
+            'body_path' => $deleteBodyPath,
+            'body_hash' => hash('sha256', $deleteBodyHtml),
+            'pending_body_path' => $deletePendingBodyPath,
+            'pending_body_hash' => hash('sha256', $deletePendingBodyHtml),
+            'source_hash' => str_repeat('f', 64),
+        ]);
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_source_outputs
+                (output_key, source_content_id, source_hash, html_path, html_hash)
+             VALUES (:output_key, :source_id, :source_hash, :html_path, :html_hash)"
+        )->execute([
+            'output_key' => 'entry:' . $deleteFixtureId,
+            'source_id' => $deleteFixtureId,
+            'source_hash' => str_repeat('f', 64),
+            'html_path' => $deleteSourcePath,
+            'html_hash' => hash_file('sha256', $deleteSourceFile),
+        ]);
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 0 WHERE locale = 'en'");
+        $pdo->beginTransaction();
+        cms_multilingual_queue_deleted_source($pdo, $deleteFixtureId);
+        $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
+            ->execute(['source_id' => $deleteFixtureId]);
+        $pdo->commit();
+        $disabledDeleteQueue = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue
+             WHERE target_type = 'entry' AND target_key = :source_id
+               AND locale = 'en' AND reason = 'source-deleted' AND status = 'pending'"
+        );
+        $disabledDeleteQueue->execute(['source_id' => $deleteFixtureId]);
+        $assert((int) $disabledDeleteQueue->fetchColumn() === 1,
+            'deleting a source queues cleanup for its disabled translated locale');
+        cms_multilingual_purge_deleted_source($pdo, $deleteFixtureId, 'fa-IR');
+        cms_multilingual_purge_deleted_source($pdo, $deleteFixtureId, 'en');
+        $deletedTranslationCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = :source_id'
+        );
+        $deletedTranslationCount->execute(['source_id' => $deleteFixtureId]);
+        $deletedSourceOutputCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_source_outputs WHERE output_key = :output_key'
+        );
+        $deletedSourceOutputCount->execute(['output_key' => 'entry:' . $deleteFixtureId]);
+        $deleteRedirects = [];
+        foreach (['fa-IR' => $deleteSourceSlug, 'en' => $deleteEnglishSlug] as $locale => $slug) {
+            $redirectPath = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
+            $redirectData = is_file($redirectPath) ? json_decode((string) file_get_contents($redirectPath), true) : null;
+            $deleteRedirects[$locale] = is_array($redirectData)
+                && (int) ($redirectData['article:' . $slug]['status'] ?? 0) === 410;
+        }
+        $assert(!is_file($deleteSourceFile) && !is_file($deleteEnglishFile)
+            && !is_file($deleteBodyFile) && !is_file($deletePendingBodyFile)
+            && (int) $deletedTranslationCount->fetchColumn() === 0
+            && (int) $deletedSourceOutputCount->fetchColumn() === 0
+            && $deleteRedirects['fa-IR'] && $deleteRedirects['en'],
+            'deleting a source purges Persian and disabled-locale public/private files, removes translation rows and records terminal 410 redirects');
+        $pdo->prepare(
+            "DELETE FROM mod_multilingual_build_queue
+             WHERE (target_type = 'entry' AND target_key = :source_id)
+                OR (target_type = 'site' AND target_key = 'source-chrome' AND reason = 'source-deleted')"
+        )->execute(['source_id' => $deleteFixtureId]);
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
         $pdo->exec("UPDATE mod_multilingual_entries SET status = 'draft' WHERE source_content_id = " . $pdo->quote($homepagePublicId) . " AND locale = 'en'");
         cms_multilingual_build_sitemap($pdo);
         $missingHomepageTranslationSitemap = (string) file_get_contents($sitemapFile);
