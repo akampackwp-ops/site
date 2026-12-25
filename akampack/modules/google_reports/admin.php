@@ -543,7 +543,7 @@ $csrf=cms_csrf_token();$asset=CMS_BASE_PATH.'/admin/module.php?module=google_rep
 <input type="hidden" name="csrf" value="<?=cms_escape($csrf)?>">
 <input type="hidden" name="action" value="save_translations">
 <textarea name="translation_pairs" id="gr-translation-pairs" hidden></textarea>
-<div class="gr-translation-import"><label for="gr-translation-import-file">درون‌ریزی واژه‌نامه از فایل CSV</label><input type="file" id="gr-translation-import-file" accept=".csv,text/csv" aria-describedby="gr-translation-import-help"><p id="gr-translation-import-help">فایل باید دو ستون source و target داشته باشد؛ عبارت لاتین در ستون اول و ترجمه فارسی در ستون دوم. درون‌ریزی، موارد جدید را اضافه و ترجمه موارد تکراری را به‌روزرسانی می‌کند.</p></div>
+<div class="gr-translation-import"><div class="gr-translation-import-copy"><span class="gr-translation-import-icon" aria-hidden="true">⇧</span><div><strong>افزودن واژه‌ها از فایل</strong><p id="gr-translation-import-help">فایل CSV دو ستونه با عنوان‌های source و target انتخاب کنید. واژه‌های موجود یا تکراری وارد نمی‌شوند و فقط واژه‌های جدید اضافه خواهند شد.</p></div></div><label class="gr-translation-import-button" for="gr-translation-import-file"><span aria-hidden="true">＋</span> انتخاب فایل CSV<input type="file" id="gr-translation-import-file" accept=".csv,text/csv" aria-describedby="gr-translation-import-help"></label></div>
 <div class="gr-translation-columns" aria-hidden="true"><span>عبارت لاتین · سمت راست</span><span>معادل فارسی · سمت چپ</span><span></span></div>
 <div class="gr-translation-rows" id="gr-translation-rows">
 <?php if($translationPairs):foreach($translationPairs as $translationSource=>$translationTarget):?>
