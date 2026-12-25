@@ -1392,6 +1392,21 @@ try {
              WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en' AND content_type = 'article'"
         );
         cms_multilingual_build_sitemap($pdo);
+        cms_multilingual_save_entry_robots($pdo, $articlePublicId, 'en', 'noindex,follow');
+        $savedTranslationRobots = $pdo->prepare(
+            'SELECT robots FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale'
+        );
+        $savedTranslationRobots->execute(['source_id' => $articlePublicId, 'locale' => 'en']);
+        $robotsSavedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
+        $assert($savedTranslationRobots->fetchColumn() === 'noindex,follow'
+            && !isset($robotsSavedSitemap[$translatedArticleUrl])
+            && !isset($robotsSavedSitemap[$sourceArticleUrl]['en']),
+            'saving a translated page robots override persists noindex and removes its URL and hreflang from the generated sitemap');
+        cms_multilingual_save_entry_robots($pdo, $articlePublicId, 'en', null);
+        $robotsResetSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
+        $assert(isset($robotsResetSitemap[$translatedArticleUrl])
+            && ($robotsResetSitemap[$sourceArticleUrl]['en'] ?? null) === $translatedArticleUrl,
+            'clearing a translated page robots override restores the locale default and reciprocal sitemap links');
     }
 
 
