@@ -2204,19 +2204,21 @@ function cms_multilingual_record_slug_redirect(
         }
         $redirects = $decoded;
     }
-    if ($status !== 410) {
-        // Keep every historical URL pointed at the newest canonical slug (one redirect hop).
-        foreach ($redirects as $key => &$redirect) {
-            if (!is_string($key) || !str_starts_with($key, $contentType . ':')
-                || !is_array($redirect)
-                || !in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
-                || (string) ($redirect['slug'] ?? '') !== $oldSlug) {
-                continue;
-            }
-            $redirect['slug'] = $newSlug;
+    // Historical URLs must always resolve in one hop, including terminal withdrawals.
+    // If the current destination is withdrawn, retire every alias with it instead of
+    // leaving a redirect chain that ends in a second 410 response.
+    foreach ($redirects as $key => &$redirect) {
+        if (!is_string($key) || !str_starts_with($key, $contentType . ':')
+            || !is_array($redirect)
+            || !in_array((int) ($redirect['status'] ?? 0), [301, 302], true)
+            || (string) ($redirect['slug'] ?? '') !== $oldSlug) {
+            continue;
         }
-        unset($redirect);
+        $redirect = $status === 410
+            ? ['status' => 410]
+            : ['status' => (int) $redirect['status'], 'slug' => $newSlug];
     }
+    unset($redirect);
     $redirects[$contentType . ':' . $oldSlug] = $status === 410
         ? ['status' => 410]
         : ['status' => $status, 'slug' => $newSlug];
