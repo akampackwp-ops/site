@@ -48,7 +48,7 @@ Creating a release updates the source installation's displayed version. Importin
 
 ## Migration policy
 
-Database migration files are included as code when they are in approved migration paths, but the code-only importer does not execute SQL or modify site data. Any schema migration must be reviewed and run through the CMS's controlled migration process; a release package must not silently mutate site-specific data.
+Database migration files are included as code when they are in approved migration paths. The ZIP importer itself does not execute SQL or directly modify database rows. However, after the new module files and `module.json` manifests are installed, the module manager detects a changed module version during a subsequent CMS boot and invokes that module's declared `update` lifecycle callback with the previous version. That callback may perform controlled, module-owned schema changes through the CMS database connection. Such callbacks must be reviewed, version-aware, and safe to retry after partial failure; they must never overwrite or purge site-owned content, settings, credentials, or other installation data. SQL files shipped in a package are not executed automatically by the ZIP importer or by the generic module lifecycle unless a module explicitly implements and validates that migration path.
 
 ## Operational notes
 
