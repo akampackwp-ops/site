@@ -354,10 +354,39 @@ try {
         $legacyCategoryBefore = $pdo->query(
             "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en'"
         )->fetch(PDO::FETCH_ASSOC);
+        // Force a real mid-upgrade stop after several DDL changes: the legacy language
+        // table contains duplicate prefixes, so the new unique index must refuse creation.
+        $pdo->exec(
+            "INSERT INTO mod_multilingual_languages
+                (locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled)
+             VALUES ('en-GB', 'en', 'English (UK)', 'English (UK)', 'ltr', 'index,follow', 0, 0)"
+        );
         $upgradeContext = $lifecycleContext + [
             'from_version' => '1.17.0',
             'manifest' => ['version' => '1.18.10'],
         ];
+        $interruptedUpgrade = false;
+        try {
+            $upgradeMultilingual($upgradeContext);
+        } catch (RuntimeException $upgradeError) {
+            $interruptedUpgrade = str_contains($upgradeError->getMessage(), 'پیشوند')
+                || str_contains($upgradeError->getMessage(), 'prefix');
+        }
+        $partialColumns = $pdo->query(
+            "SELECT COLUMN_NAME FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_entries'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        $assert($interruptedUpgrade
+            && in_array('body_html_path', $partialColumns, true)
+            && in_array('body_html_hash', $partialColumns, true),
+            'a real legacy upgrade can stop after committed DDL while retaining a detectable partial schema');
+        $assert((int) $pdo->query(
+            "SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
+        )->fetchColumn() === 1,
+            'an interrupted schema upgrade leaves existing translated content intact');
+        $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = 'en-gb' WHERE locale = 'en-GB'");
+        // The same lifecycle callback must resume successfully after the operator repairs
+        // the conflicting legacy value; no reset or manual rollback is required.
         $upgradeMultilingual($upgradeContext);
         $upgradedColumns = $pdo->query(
             "SELECT COLUMN_NAME FROM information_schema.COLUMNS
