@@ -143,19 +143,19 @@ try {
     [$planExit, $planOut, $planErr] = $runMigration();
     $assert($planExit === 0, 'read-only upgrade plan succeeds against the installed 001-005 base schema: ' . $planErr);
     $assert(str_contains($planOut, 'Applied migrations: 5')
-        && str_contains($planOut, 'Pending migrations: 15'),
-        'upgrade plan distinguishes the five installer-owned migrations from 15 supported upgrades');
+        && str_contains($planOut, 'Pending migrations: 16'),
+        'upgrade plan distinguishes the five installer-owned migrations from 16 supported upgrades');
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 5,
         'read-only upgrade plan does not change the five existing history rows');
 
     [$applyExit, $applyOut, $applyErr] = $runMigration(['--apply']);
-    $assert($applyExit === 0, 'all 20 migrations apply on MariaDB: ' . $applyErr);
+    $assert($applyExit === 0, 'all 21 migrations apply on MariaDB: ' . $applyErr);
     $assert(str_contains($applyOut, 'Migration run completed.'), 'runner confirms successful schema application');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 20,
-        'all 20 migrations are recorded exactly once');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
+        'all 21 migrations are recorded exactly once');
 
     $history = $pdo->query('SELECT version, checksum FROM schema_migrations ORDER BY version')->fetchAll(PDO::FETCH_ASSOC);
-    $assert(count($manifest) === 20 && count($history) === 20, 'code manifest and MariaDB history have matching lengths');
+    $assert(count($manifest) === 21 && count($history) === 21, 'code manifest and MariaDB history have matching lengths');
     foreach ($manifest as $index => $migration) {
         $assert(($history[$index]['version'] ?? null) === $migration['version']
             && hash_equals($migration['checksum'], (string) ($history[$index]['checksum'] ?? '')),
@@ -177,6 +177,13 @@ try {
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'media_items' AND COLUMN_NAME = 'stored_name'"
     )->fetchColumn();
     $assert(strtolower((string) $storedName) === 'varchar(255)', 'migration 020 expands media stored_name to 255 characters');
+    $contentRobots = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'content_items' AND COLUMN_NAME = 'robots'"
+    )->fetch(PDO::FETCH_ASSOC);
+    $assert(is_array($contentRobots) && strtolower((string) $contentRobots['COLUMN_TYPE']) === 'varchar(30)'
+        && $contentRobots['IS_NULLABLE'] === 'YES' && $contentRobots['COLUMN_DEFAULT'] === null,
+        'migration 021 adds a nullable per-content robots override');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
     require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'content_repository.php';
@@ -1389,7 +1396,7 @@ try {
 
     [$repeatExit, $repeatOut, $repeatErr] = $runMigration(['--apply']);
     $assert($repeatExit === 0, 'reapplying an up-to-date migration set is idempotent: ' . $repeatErr);
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 20,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
         'idempotent reapplication creates no duplicate history');
 
     // Simulate a process crash after both final DDL changes committed but before
@@ -1397,7 +1404,7 @@ try {
     $pdo->exec("DELETE FROM schema_migrations WHERE version IN ('019_navigation_appearance', '020_media_original_filenames')");
     [$recoveryExit, $recoveryOut, $recoveryErr] = $runMigration(['--apply']);
     $assert($recoveryExit === 0, 'runner recovers exact pre-existing 019/020 schemas after interrupted history writes: ' . $recoveryErr);
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 20,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
         'crash-recovery run restores the two missing history rows');
 
     $validChecksum = (string) $pdo->query(
@@ -1410,7 +1417,7 @@ try {
     [$tamperExit, $tamperOut, $tamperErr] = $runMigration(['--apply']);
     $assert($tamperExit !== 0 && str_contains($tamperErr, 'checksum does not match'),
         'edited historical migration checksum is rejected before schema changes');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 20,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
         'checksum rejection leaves migration history untouched');
     $restore = $pdo->prepare(
         "UPDATE schema_migrations SET checksum = :checksum WHERE version = '020_media_original_filenames'"
