@@ -150,7 +150,7 @@ assert.ok(builder.includes("const isVideoElement=element.matches('video')") && b
 assert.ok(page.includes("builder.js?v=inline-code-panel-1-20261226"), 'page editor must load the current unified-only builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
-assert.ok(footer.includes('builder.js?v=toolbar-remove-raised-1-20261226') && footer.includes('data-content-builder data-builder-raw-html') && footer.includes('data-unified-preview-frame'), 'footer editor must use the same live visual builder and unified preview as the menu editor');
+assert.ok(footer.includes('builder.js?v=inline-code-panel-1-20261226') && footer.includes('data-content-builder data-builder-raw-html') && footer.includes('data-unified-preview-frame'), 'footer editor must use the same live visual builder and unified preview as the menu editor');
 assert.ok(footer.includes('data-mode-visual') && footer.includes('data-mode-code') && footer.includes('data-menu-html') && footer.includes('name="footer_html"'), 'footer editor must retain visual/code modes and submit sanitized HTML through its existing field');
 assert.ok(footer.includes('footer-save.js?v=footer-builder-parity-1-20261223') && footer.includes('name="csrf"'), 'footer editor must preserve CSRF protection and AJAX save feedback');
 
