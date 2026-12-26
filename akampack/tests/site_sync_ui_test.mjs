@@ -37,7 +37,7 @@ assert.ok(service.includes('cms_site_sync_apply_batch') && service.includes('sit
 assert.ok(service.includes('cms_site_sync_apply_direction') && service.includes('expectedRevision'), 'UI transfer checks reviewed revisions before applying');
 assert.ok(service.includes('cms_site_sync_local_api_key') && service.includes('local-api-key.json'), 'local apply uses a private internal API identity');
 assert.ok(service.includes("'supportsDelete'=>false"), 'automatic physical deletion is disabled');
-assert.ok(media.includes('cms_site_sync_media_upload') && media.includes('cms_site_sync_http_media_request') && media.includes('cms_site_sync_media_transfer'), 'media files transfer through a separate binary channel');
+assert.ok(mediaService.includes('cms_site_sync_media_upload_file') && mediaService.includes('cms_site_sync_http_media_request') && mediaService.includes('cms_site_sync_media_transfer') && mediaService.includes('X-Media-Expected-Revision'), 'streamed media transfers use full-record revision preconditions');
 assert.ok(service.includes("'name'=>'media','mode'=>'bidirectional'"), 'media is advertised as bidirectional');
 assert.ok(api.includes("method==='PUT'") && api.includes("media:write"), 'remote API accepts authenticated media uploads');
 assert.ok(!client.includes('انتقال باینری رسانه هنوز فعال نشده است'), 'media rows are selectable in the comparison UI');
