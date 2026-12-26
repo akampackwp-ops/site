@@ -219,7 +219,7 @@
         const rich = form.querySelector('[data-rich-editor]');
         const htmlSource = form.querySelector('[data-html-source]');
         if (rich && htmlSource) {
-          const html = typeof preview.document.body === 'string' ? preview.document.body : '';
+          const html = typeof preview.html === 'string' ? preview.html : '';
           htmlSource.value = html;
           rich.innerHTML = html;
           rich.dispatchEvent(new Event('input', { bubbles: true }));
