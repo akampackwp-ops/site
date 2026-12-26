@@ -830,3 +830,8 @@ body.pages-list:not(.articles-list) .pages-filter-topline>.pages-filter-actions>
 /* Keep publication date and time visually separated in every content list/editor. */
 .content-date{direction:rtl}
 .page-date-current{direction:rtl!important}
+
+
+/* Content status colors: published green, drafts neutral gray. */
+body.pages-list:not(.articles-list) .content-status-published{color:#23834b;font-weight:600}
+body.pages-list:not(.articles-list) .content-status-draft{color:#68737d;font-weight:500}
