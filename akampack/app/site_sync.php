@@ -635,6 +635,7 @@ function cms_site_sync_local_media_read(PDO $pdo,string $publicId): array
 
 function cms_site_sync_http_media_request(string $method,string $publicId,?string $bytes=null,array $metadata=[],?string $expectedSha256=null,?string $expectedRevision=null): array|string
 {
+    require_once __DIR__.'/media_storage.php';
     $config=cms_site_sync_peer_config_read();
     if(!$config['configured']||!function_exists('curl_init'))throw new RuntimeException('اتصال یا cURL برای انتقال رسانه در دسترس نیست.');
     if(!cms_media_public_id_is_valid($publicId))throw new InvalidArgumentException('شناسه رسانه معتبر نیست.');
