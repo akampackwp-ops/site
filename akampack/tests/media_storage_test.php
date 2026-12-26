@@ -349,7 +349,7 @@ $sourceUrlExportSource = $sourceUrlExportStart !== false && $sourceUrlExportEnd 
     ? substr($repository, $sourceUrlExportStart, $sourceUrlExportEnd - $sourceUrlExportStart) : '';
 $assert($sourceUrlExportSource !== '' && str_contains($sourceUrlExportSource, 'media.external_not_portable')
     && str_contains($sourceUrlExportSource, 'WHERE stored_name = :stored_name')
-    && str_contains($sourceUrlExportSource, 'WHERE public_id = :public_id'), 'source media URL resolver accepts only local registered media and rejects external URLs');
+    && str_contains($sourceUrlExportSource, 'cms_media_repository_export_transfer_media($pdo, $match[1]'), 'source media URL resolver accepts only local registered media and rejects external URLs');
 
 $transferResolverStart = strpos($repository, 'function cms_media_repository_resolve_transfer_media');
 $transferResolverEnd = strpos($repository, '/** Fetch one media record', $transferResolverStart === false ? 0 : $transferResolverStart);
