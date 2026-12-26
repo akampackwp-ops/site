@@ -392,7 +392,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <details class="page-tool">
 <summary class="page-tool-icon" aria-label="تصویر شاخص" title="تصویر شاخص">▧</summary>
 <div class="page-tool-popover page-image-popover">
-<section class="featured-image-field" data-featured-image aria-label="تصویر شاخص">
+<section class="featured-image-field" data-featured-image data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" aria-label="تصویر شاخص">
 <div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویر معرفی برگه و اشتراک‌گذاری آن</span></div>
 <div class="featured-image-control">
 <button type="button" class="featured-image-preview" data-featured-image-preview aria-label="انتخاب تصویر شاخص"><span class="featured-image-add" aria-hidden="true">+</span></button>
@@ -471,7 +471,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <details class="page-tool">
 <summary class="page-tool-icon" aria-label="تصویر شاخص" title="تصویر شاخص">▧</summary>
 <div class="page-tool-popover page-image-popover">
-<section class="featured-image-field" data-featured-image aria-label="تصویر شاخص">
+<section class="featured-image-field" data-featured-image data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" aria-label="تصویر شاخص">
 <div class="featured-image-copy"><strong>تصویر شاخص</strong><span>تصویر معرفی مقاله و اشتراک‌گذاری آن</span></div>
 <button type="button" class="featured-image-preview" data-featured-image-preview aria-label="انتخاب یا تغییر تصویر شاخص"><span>+</span></button>
 <div class="featured-image-actions"><button type="button" class="secondary" data-featured-image-choose>انتخاب تصویر</button><button type="button" class="secondary" data-featured-image-remove hidden>حذف تصویر</button></div>
@@ -495,7 +495,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-auto-persist-4-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=featured-media-canonical-1-20261226')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=featured-image-1-20261223')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=featured-media-canonical-1-20261226')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=date-trigger-date-time-separator-2-20261226')) ?>" defer></script>
 <?php else: ?>
 <section class="article-rich-editor" aria-label="متن مقاله">
