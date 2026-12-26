@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/app/content_revisions.php';
 require_once dirname(__DIR__) . '/app/menu_repository.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/media_repository.php';
+require_once dirname(__DIR__) . '/app/security_audit.php';
 
 cms_admin_security_headers();
 $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
@@ -137,6 +138,7 @@ try {
         cms_content_revisions_push('menu',$key,$currentSnapshot);
         cms_menu_repository_notify_multilingual($pdo);
     }
+    cms_security_audit_log('content_revision_restored', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, $type . ':' . $key);
     header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store, private');
     echo json_encode(['ok'=>true,'message'=>'نسخه قبلی با موفقیت بازگردانی شد.'],JSON_UNESCAPED_UNICODE); exit;
 } catch (Throwable $exception) {
