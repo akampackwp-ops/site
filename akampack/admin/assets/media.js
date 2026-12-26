@@ -267,7 +267,7 @@
                     <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m3 4v5m6-5v5"/></svg>
                 </span>
                 <h2 id="media-confirm-title">حذف رسانه</h2>
-                <p id="media-confirm-description">این فایل برای همیشه از کتابخانه رسانه حذف شود؟</p>
+                <p id="media-confirm-description" aria-live="polite">این فایل برای همیشه از کتابخانه رسانه حذف شود؟</p>
                 <div class="media-confirm-actions">
                     <button type="button" class="media-confirm-cancel">انصراف</button>
                     <button type="button" class="media-confirm-accept">بله، حذف شود</button>
@@ -276,6 +276,8 @@
         document.body.append(overlay);
         const cancelButton = overlay.querySelector('.media-confirm-cancel');
         const acceptButton = overlay.querySelector('.media-confirm-accept');
+        const description = overlay.querySelector('#media-confirm-description');
+        const defaultDescription = description.textContent;
         let activeForm = null;
         let previousFocus = null;
         const closeDialog = () => {
@@ -285,6 +287,8 @@
         };
         const openDialog = form => {
             activeForm = form;
+            description.textContent = defaultDescription;
+            description.classList.remove('is-error');
             previousFocus = document.activeElement;
             overlay.hidden = false;
             cancelButton.focus();
@@ -339,8 +343,11 @@
                 const message = document.querySelector('[data-media-operation-status]');
                 if (message) { message.textContent = result.message || 'رسانه حذف شد.'; message.hidden = false; }
             } catch (deleteError) {
-                window.cmsAdminSaveState?.(button, 'error', deleteError instanceof Error ? deleteError.message : 'حذف رسانه انجام نشد.');
-                closeDialog();
+                const message = deleteError instanceof Error ? deleteError.message : 'حذف رسانه انجام نشد.';
+                window.cmsAdminSaveState?.(button, 'error', message);
+                description.textContent = message;
+                description.classList.add('is-error');
+                acceptButton.textContent = 'تلاش دوباره';
             } finally {
                 acceptButton.disabled = false;
                 acceptButton.textContent = 'بله، حذف شود';
