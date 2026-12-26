@@ -467,6 +467,7 @@ header .wrap{gap:8px}
 .faq .faq-list summary::-webkit-details-marker{display:none}
 .faq .faq-list summary:before{content:"+";position:absolute;inset-inline-start:0;color:#0b70b9;font-size:18px}
 .faq .faq-list details[open] summary:before,.faq-section .faq-list details[open] summary::after{content:"−"}
+.faq .faq-list details[data-faq-state="closing"] summary:before,.faq-section .faq-list details[data-faq-state="closing"] summary::after{content:"+"}
 .faq .faq-list p{margin:8px 25px 0 0;font-size:11px}
 .split-media{padding:65px 0;color:#173b57}
 .split-media p{font-size:13px;line-height:2.25;color:#637a8d;margin:0 0 12px}
