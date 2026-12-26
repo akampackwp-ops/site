@@ -186,6 +186,9 @@ $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
 $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
 $centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
+$assert(str_contains($centralOrderSource, "cms_order_chatgpt_github_read_if_exists((string) (\$package['expected_delivery_path'] ?? ''))")
+    && str_contains($centralOrderSource, '$remoteDelivery !== null'),
+    'a returned remote delivery is never overwritten by a newer source revision');
 $assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_queue_existing_order_update(')
     && str_contains($centralOrderSource, "'_kaveh_update_existing'")
     && str_contains($centralOrderSource, "'remote_update_pending'")
