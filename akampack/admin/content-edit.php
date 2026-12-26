@@ -288,7 +288,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
 <?php if ($item['content_type'] === 'article'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.css?rev=article-rich-10-20261222')) ?>"><?php endif; ?>
 <?php if ($item['content_type'] === 'page'): ?>
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=unified-only-20261221-4')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=builder-status-hidden-1-20261226')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 <?php endif; ?>
@@ -463,9 +463,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-auto-persist-4-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=unified-only-67-20261224')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=builder-status-hidden-1-20261226')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=featured-image-1-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=page-calendar-2-20261224')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=date-trigger-format-1-20261226')) ?>" defer></script>
 <?php else: ?>
 <section class="article-rich-editor" aria-label="متن مقاله">
 <div class="article-editor-toolbar" role="toolbar" aria-label="ابزارهای ویرایش متن">
