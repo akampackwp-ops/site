@@ -118,6 +118,7 @@ function cms_site_sync_api_key_create(PDO $pdo,int $actorId,string $label,array 
 
 function cms_site_sync_api_keys_list(PDO $pdo): array
 {
+    if(!cms_site_sync_schema_available($pdo))return [];
     $rows=$pdo->query("SELECT id,key_id,label,scopes_json,created_at,last_used_at,expires_at,revoked_at FROM site_sync_api_keys WHERE label<>'__local_sync__' ORDER BY id DESC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
     foreach($rows as &$row){$scopes=json_decode((string)$row['scopes_json'],true);$row['scopes']=is_array($scopes)?$scopes:[];unset($row['scopes_json']);}
     unset($row);return $rows;
