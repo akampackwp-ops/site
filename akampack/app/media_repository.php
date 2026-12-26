@@ -39,19 +39,20 @@ function cms_media_alt_text_validate(mixed $value): string
 }
 
 /** Store a verified upload and its metadata; compensate the file if SQL insert fails. */
-function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, string $altText = ''): array
+function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, string $altText = '', ?string $publicId = null, bool $trustedLocalFile = false): array
 {
     if ($authorId < 1 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('شناسه کاربر یا وضعیت تراکنش معتبر نیست.');
     }
     $altText = cms_media_alt_text_validate($altText);
-    $stored = cms_media_store_upload($upload);
+    $stored = cms_media_store_upload($upload, $trustedLocalFile);
     $commitAttempted = false;
 
     try {
         // Generate the public identifier inside the compensation scope: entropy failures
         // must not leave a stored file without a corresponding database row.
-        $publicId = cms_media_new_public_id();
+        $publicId = $publicId ?? cms_media_new_public_id();
+        if (!cms_media_public_id_is_valid($publicId)) throw new InvalidArgumentException('شناسه رسانه برای همگام‌سازی معتبر نیست.');
         $pdo->beginTransaction();
         if (!function_exists('cms_authorization_lock_permission')
             || !cms_authorization_lock_permission($pdo, $authorId, 'media.manage')) {
@@ -105,6 +106,40 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
         'alt_text' => $altText,
         'created_by' => $authorId,
     ];
+}
+
+/** Replace a media binary without changing its stable public identifier. */
+function cms_media_repository_replace(PDO $pdo,int $actorId,string $publicId,array $upload,string $altText,string $expectedHash,bool $trustedLocalFile=false): array
+{
+    if($actorId<1||$pdo->inTransaction()||!cms_media_public_id_is_valid($publicId)
+        ||preg_match('/\A[a-f0-9]{64}\z/D',$expectedHash)!==1)throw new InvalidArgumentException('درخواست جایگزینی رسانه معتبر نیست.');
+    $altText=cms_media_alt_text_validate($altText);
+    $stored=cms_media_store_upload($upload,$trustedLocalFile);$commitAttempted=false;$oldStored='';
+    try{
+        $pdo->beginTransaction();
+        if(!function_exists('cms_authorization_lock_permission')||!cms_authorization_lock_permission($pdo,$actorId,'media.manage'))throw new RuntimeException('Media-management permission was revoked.');
+        $q=$pdo->prepare('SELECT id,stored_name,content_sha256 FROM media_items WHERE public_id=:id LIMIT 1 FOR UPDATE');$q->execute(['id'=>$publicId]);$old=$q->fetch(PDO::FETCH_ASSOC);
+        if(!is_array($old))throw new RuntimeException('رسانه مقصد دیگر وجود ندارد؛ دوباره مقایسه کن.');
+        $oldHash=(string)($old['content_sha256']??'');
+        if($oldHash===''||!hash_equals($expectedHash,$oldHash))throw new RuntimeException('رسانه مقصد پس از مقایسه تغییر کرده است؛ دوباره بررسی کن.');
+        $oldStored=(string)$old['stored_name'];
+        if($oldStored===''||basename($oldStored)!==$oldStored||str_contains($oldStored,'..')||str_contains($oldStored,'/')||str_contains($oldStored,'\\'))throw new RuntimeException('مسیر رسانه فعلی معتبر نیست.');
+        if(hash_equals($expectedHash,$stored['content_sha256'])){
+            $pdo->rollBack();cms_media_delete_stored_file($stored['stored_name']);
+            return ['public_id'=>$publicId,'content_sha256'=>$expectedHash,'unchanged'=>true];
+        }
+        $pdo->prepare('UPDATE media_items SET stored_name=:stored,content_sha256=:hash,original_name=:name,mime_type=:mime,file_size=:size,width=:width,height=:height,alt_text=:alt WHERE id=:id')
+            ->execute(['stored'=>$stored['stored_name'],'hash'=>$stored['content_sha256'],'name'=>$stored['original_name'],'mime'=>$stored['mime_type'],
+                'size'=>$stored['file_size'],'width'=>$stored['width'],'height'=>$stored['height'],'alt'=>$altText,'id'=>$old['id']]);
+        if(function_exists('cms_site_sync_record_change'))cms_site_sync_record_change($pdo,'media',$publicId,'active',$actorId);
+        $commitAttempted=true;$pdo->commit();
+    }catch(Throwable $exception){
+        if($pdo->inTransaction())$pdo->rollBack();
+        if(!$commitAttempted){try{cms_media_delete_stored_file($stored['stored_name']);}catch(Throwable $cleanup){error_log('Media sync rollback cleanup failed: '.$cleanup->getMessage());}}
+        throw $exception;
+    }
+    if($oldStored!==''&&$oldStored!==$stored['stored_name'])cms_media_delete_stored_file($oldStored);
+    return ['public_id'=>$publicId,'content_sha256'=>$stored['content_sha256'],'mime_type'=>$stored['mime_type'],'file_size'=>$stored['file_size'],'width'=>$stored['width'],'height'=>$stored['height'],'alt_text'=>$altText,'unchanged'=>false];
 }
 
 /**
