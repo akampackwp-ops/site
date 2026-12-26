@@ -177,6 +177,7 @@ function cms_security_audit_log(string $event, ?string $username = null, ?string
         'database_tables_optimized',
         'content_revision_history_purged',
         'multilingual_target_languages_updated',
+        'multilingual_translation_robots_updated',
         'system_update_release_created',
         'system_update_package_imported',
     ];
