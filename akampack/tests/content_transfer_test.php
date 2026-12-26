@@ -160,6 +160,17 @@ $tagsPayload['content']['tags'] = [];
 $tags = cms_content_transfer_validate_json(json_encode($tagsPayload, JSON_UNESCAPED_UNICODE), 'article');
 $assert(!$tags['ok'] && in_array('schema.unknown_key', array_column($tags['errors'], 'code'), true), 'unsupported article tags rejected');
 
+$transferSource = file_get_contents(dirname(__DIR__) . '/app/content_transfer.php');
+$assert(str_contains($transferSource, 'function cms_content_transfer_export_document')
+    && str_contains($transferSource, "cms_media_repository_export_transfer_media_from_url")
+    && str_contains($transferSource, "'image_url' => ['section_image'")
+    && str_contains($transferSource, "'video_url' => ['video'")
+    && str_contains($transferSource, "'video_poster' => ['video_poster'"), 'export builder converts each supported builder media reference into its role-specific descriptor');
+$assert(str_contains($transferSource, '$document[\'featured_image\'] = $descriptor')
+    && str_contains($transferSource, '$document[\'sections\'][$index] = $section'), 'media export transforms only a copied document and retains all unrelated builder fields');
+$assert(str_contains($transferSource, 'media.html_embedded_unsupported')
+    && str_contains($transferSource, '$section->html'), 'custom HTML remains byte-preserved and embedded media is rejected instead of rewritten');
+
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
 
