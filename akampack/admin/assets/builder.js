@@ -871,7 +871,12 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
  stopUnifiedInput=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'input',activeDoc=>event=>{
   const target=event.target&&event.target.nodeType===1?event.target:null;
   if(!target||target.closest('[data-builder-ui]'))return;
-  const owner=sectionRegistry.resolve(activeDoc,target);
+  let owner=sectionRegistry.resolve(activeDoc,target);
+  if(!owner){
+   const anchor=activeDoc.getSelection?.()?.anchorNode;
+   const editTarget=anchor?.nodeType===1?anchor:anchor?.parentElement;
+   if(editTarget&&editTarget!==activeDoc.body)owner=sectionRegistry.resolve(activeDoc,editTarget);
+  }
   if(!owner)return;
   const section=owner.section;
   if(section.type==='html'){
