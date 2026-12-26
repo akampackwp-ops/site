@@ -61,7 +61,7 @@ function cms_public_html_rebase_legacy_paths(string $html, ?string $basePath = n
     if ($basePath === '/') $basePath = '';
 
     $result = preg_replace_callback(
-        '~(?P<prefix>\\b(?:href|src|poster|action|data-src)\\s*=\\s*)(?P<quote>["\\x27])/akampack(?=[/?#])~i',
+        '~(?P<prefix>\\b(?:href|src|poster|action|data-src|data-video-src)\\s*=\\s*)(?P<quote>["\\x27])/akampack(?=[/?#])~i',
         static fn (array $matches): string => $matches['prefix'] . $matches['quote'] . $basePath,
         $html
     );
