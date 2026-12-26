@@ -11,6 +11,9 @@ on:
       - "akampack/app/content_repository.php"
       - "akampack/app/menu_repository.php"
       - "akampack/app/media_repository.php"
+      - "akampack/app/media_storage.php"
+      - "akampack/app/content_json.php"
+      - "akampack/app/authorization.php"
       - "akampack/app/settings_repository.php"
       - "akampack/bin/migrate.php"
       - "akampack/install/index.php"
@@ -77,6 +80,9 @@ jobs:
           php -l akampack/app/content_repository.php
           php -l akampack/app/menu_repository.php
           php -l akampack/app/media_repository.php
+          php -l akampack/app/media_storage.php
+          php -l akampack/app/content_json.php
+          php -l akampack/app/authorization.php
           php -l akampack/app/settings_repository.php
           php -l akampack/bin/migrate.php
           php -l akampack/install/index.php
