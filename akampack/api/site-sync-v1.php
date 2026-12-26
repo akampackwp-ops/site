@@ -48,8 +48,14 @@ try {
         cms_site_sync_scope_require($apiKey,'media:write');
         $length=filter_var($_SERVER['CONTENT_LENGTH']??null,FILTER_VALIDATE_INT);
         if($length===false||$length===null||$length<1||$length>CMS_MEDIA_MAX_VIDEO_BYTES)$send(413,['error'=>'payload_too_large','message'=>'حجم فایل رسانه معتبر نیست.']);
-        $bytes=file_get_contents('php://input',false,null,0,CMS_MEDIA_MAX_VIDEO_BYTES+1);
-        if(!is_string($bytes)||strlen($bytes)!==$length||strlen($bytes)>CMS_MEDIA_MAX_VIDEO_BYTES)$send(413,['error'=>'payload_too_large','message'=>'دریافت فایل رسانه کامل نیست.']);
+        $workspace=cms_site_sync_workspace();
+        $temporaryPath=$workspace['staging'].DIRECTORY_SEPARATOR.'upload-'.bin2hex(random_bytes(12)).'.part';
+        $input=@fopen('php://input','rb');$output=@fopen($temporaryPath,'xb');
+        if($input===false||$output===false){if(is_resource($input))fclose($input);if(is_resource($output))fclose($output);@unlink($temporaryPath);$send(500,['error'=>'staging_unavailable','message'=>'فضای موقت دریافت رسانه در دسترس نیست.']);}
+        if(PHP_OS_FAMILY!=='Windows')@chmod($temporaryPath,0600);
+        $copied=stream_copy_to_stream($input,$output,CMS_MEDIA_MAX_VIDEO_BYTES+1);
+        fclose($input);fclose($output);
+        if(!is_int($copied)||$copied!==$length||$copied>CMS_MEDIA_MAX_VIDEO_BYTES){@unlink($temporaryPath);$send(413,['error'=>'payload_too_large','message'=>'دریافت فایل رسانه کامل نیست یا از سقف مجاز بیشتر است.']);}
         $headers=[
             'sha256'=>(string)($_SERVER['HTTP_X_MEDIA_SHA256']??''),
             'mime'=>(string)($_SERVER['HTTP_X_MEDIA_MIME']??''),
@@ -60,7 +66,8 @@ try {
             'expected_sha256'=>$_SERVER['HTTP_X_MEDIA_EXPECTED_SHA256']??null,
             'expected_revision'=>$_SERVER['HTTP_X_MEDIA_EXPECTED_REVISION']??null,
         ];
-        $result=cms_site_sync_media_upload($pdo,$apiKey,$match[1],$bytes,$headers);
+        try{$result=cms_site_sync_media_upload_file($pdo,$apiKey,$match[1],$temporaryPath,$headers);}
+        finally{if(is_file($temporaryPath)&&!is_link($temporaryPath))@unlink($temporaryPath);}
         $send(200,$result);
     }
     if($method==='GET'&&preg_match('/\Amedia\/([0-9A-HJKMNP-TV-Z]{26})\z/D',$route,$match)===1){
