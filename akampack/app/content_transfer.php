@@ -233,6 +233,60 @@ function cms_content_transfer_validate_document(stdClass $document, array &$erro
     }
 }
 
+/**
+ * Convert local source media references into portable descriptors.
+ * The input is copied by PHP value semantics; HTML source and all non-media fields remain untouched.
+ */
+function cms_content_transfer_export_document(PDO $pdo, array $document): array
+{
+    if (array_key_exists('featured_image', $document) && $document['featured_image'] !== null) {
+        $image = $document['featured_image'];
+        if (!is_array($image) || array_is_list($image)
+            || !is_string($image['id'] ?? null) || !is_string($image['alt_text'] ?? null)
+            || !is_string($image['url'] ?? null)) {
+            throw new CmsMediaTransferResolutionException('media.source_reference_invalid', 'content.document.featured_image', 'ساختار تصویر شاخص مبدأ معتبر نیست.');
+        }
+        $descriptor = cms_media_repository_export_transfer_media(
+            $pdo, $image['id'], $image['alt_text'], 'featured_image', 'content.document.featured_image'
+        );
+        $urlDescriptor = cms_media_repository_export_transfer_media_from_url(
+            $pdo, $image['url'], $image['alt_text'], 'featured_image', 'content.document.featured_image.url'
+        );
+        if (!hash_equals($descriptor['sha256'], $urlDescriptor['sha256'])
+            || $descriptor['mime_type'] !== $urlDescriptor['mime_type']
+            || $descriptor['byte_size'] !== $urlDescriptor['byte_size']) {
+            throw new CmsMediaTransferResolutionException('media.source_reference_mismatch', 'content.document.featured_image', 'شناسه و نشانی تصویر شاخص به یک فایل رسانه واحد اشاره نمی‌کنند.');
+        }
+        $document['featured_image'] = $descriptor;
+    }
+
+    if (array_key_exists('sections', $document)) {
+        if (!is_array($document['sections']) || !array_is_list($document['sections'])) {
+            throw new CmsMediaTransferResolutionException('media.source_document_invalid', 'content.document.sections', 'ساختار بخش‌های سند برای خروجی رسانه معتبر نیست.');
+        }
+        foreach ($document['sections'] as $index => $section) {
+            $basePath = 'content.document.sections[' . $index . ']';
+            if (!is_array($section) || array_is_list($section)) {
+                throw new CmsMediaTransferResolutionException('media.source_document_invalid', $basePath, 'ساختار بخش سند برای خروجی رسانه معتبر نیست.');
+            }
+            foreach (['image_url' => ['section_image', (string) ($section['image_alt'] ?? '')],
+                      'video_url' => ['video', ''],
+                      'video_poster' => ['video_poster', '']] as $field => [$role, $altText]) {
+                $url = $section[$field] ?? '';
+                if ($url === '') continue;
+                if (!is_string($url)) {
+                    throw new CmsMediaTransferResolutionException('media.source_reference_invalid', $basePath . '.' . $field, 'نشانی رسانه مبدأ باید متن باشد.');
+                }
+                $section[$field] = cms_media_repository_export_transfer_media_from_url(
+                    $pdo, $url, $altText, $role, $basePath . '.' . $field
+                );
+            }
+            $document['sections'][$index] = $section;
+        }
+    }
+    return $document;
+}
+
 /** Validate the type-specific payload's outer structure and metadata bounds. */
 function cms_content_transfer_validate_payload(stdClass $payload, string $type, array &$errors): void
 {
