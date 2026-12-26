@@ -143,19 +143,19 @@ try {
     [$planExit, $planOut, $planErr] = $runMigration();
     $assert($planExit === 0, 'read-only upgrade plan succeeds against the installed 001-005 base schema: ' . $planErr);
     $assert(str_contains($planOut, 'Applied migrations: 5')
-        && str_contains($planOut, 'Pending migrations: 19'),
-        'upgrade plan distinguishes the five installer-owned migrations from 19 supported upgrades');
+        && str_contains($planOut, 'Pending migrations: 20'),
+        'upgrade plan distinguishes the five installer-owned migrations from 20 supported upgrades');
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 5,
         'read-only upgrade plan does not change the five existing history rows');
 
     [$applyExit, $applyOut, $applyErr] = $runMigration(['--apply']);
-    $assert($applyExit === 0, 'all 24 migrations apply on MariaDB: ' . $applyErr);
+    $assert($applyExit === 0, 'all 25 migrations apply on MariaDB: ' . $applyErr);
     $assert(str_contains($applyOut, 'Migration run completed.'), 'runner confirms successful schema application');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 24,
-        'all 24 migrations are recorded exactly once');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 25,
+        'all 25 migrations are recorded exactly once');
 
     $history = $pdo->query('SELECT version, checksum FROM schema_migrations ORDER BY version')->fetchAll(PDO::FETCH_ASSOC);
-    $assert(count($manifest) === 24 && count($history) === 24, 'code manifest and MariaDB history have matching lengths');
+    $assert(count($manifest) === 25 && count($history) === 25, 'code manifest and MariaDB history have matching lengths');
     foreach ($manifest as $index => $migration) {
         $assert(($history[$index]['version'] ?? null) === $migration['version']
             && hash_equals($migration['checksum'], (string) ($history[$index]['checksum'] ?? '')),
