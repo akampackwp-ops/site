@@ -182,6 +182,114 @@ try {
         $query->execute(['table_name' => $table, 'column_name' => $column]);
         return (int) $query->fetchColumn() === 1;
     };
+    $columnMatches = static function (string $table, string $column, string $type, string $nullable) use ($pdo): bool {
+        $query = $pdo->prepare(
+            'SELECT COLUMN_TYPE, IS_NULLABLE FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name'
+        );
+        $query->execute(['table_name' => $table, 'column_name' => $column]);
+        $row = $query->fetch(PDO::FETCH_ASSOC);
+        return is_array($row)
+            && strtolower((string) $row['COLUMN_TYPE']) === strtolower($type)
+            && $row['IS_NULLABLE'] === $nullable;
+    };
+    $indexMatches = static function (string $table, string $index, array $columns, bool $unique) use ($pdo): bool {
+        $query = $pdo->prepare(
+            'SELECT NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name AND INDEX_NAME = :index_name
+             ORDER BY SEQ_IN_INDEX'
+        );
+        $query->execute(['table_name' => $table, 'index_name' => $index]);
+        $rows = $query->fetchAll(PDO::FETCH_ASSOC);
+        if (count($rows) !== count($columns)) return false;
+        foreach ($columns as $position => $column) {
+            if ((int) ($rows[$position]['SEQ_IN_INDEX'] ?? 0) !== $position + 1
+                || ($rows[$position]['COLUMN_NAME'] ?? null) !== $column
+                || (int) ($rows[$position]['NON_UNIQUE'] ?? -1) !== ($unique ? 0 : 1)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    $foreignKeyMatches = static function (
+        string $table,
+        string $constraint,
+        string $column,
+        string $referencedTable,
+        string $referencedColumn,
+        string $updateRule,
+        string $deleteRule
+    ) use ($pdo): bool {
+        $query = $pdo->prepare(
+            'SELECT k.COLUMN_NAME, k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME,
+                    r.UPDATE_RULE, r.DELETE_RULE
+             FROM information_schema.KEY_COLUMN_USAGE k
+             INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+               ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+              AND r.TABLE_NAME = k.TABLE_NAME
+              AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+             WHERE k.CONSTRAINT_SCHEMA = DATABASE()
+               AND k.TABLE_NAME = :table_name AND k.CONSTRAINT_NAME = :constraint_name'
+        );
+        $query->execute(['table_name' => $table, 'constraint_name' => $constraint]);
+        $row = $query->fetch(PDO::FETCH_ASSOC);
+        return is_array($row)
+            && $row['COLUMN_NAME'] === $column
+            && $row['REFERENCED_TABLE_NAME'] === $referencedTable
+            && $row['REFERENCED_COLUMN_NAME'] === $referencedColumn
+            && strtoupper((string) $row['UPDATE_RULE']) === $updateRule
+            && strtoupper((string) $row['DELETE_RULE']) === $deleteRule;
+    };
+
+    // Migrations 016-019: verify every new navigation, footer, homepage and category column.
+    $expectedColumns = [
+        ['site_menu_items', 'link_type', "enum('static','dynamic')", 'NO'],
+        ['site_menu_items', 'content_id', 'bigint(20) unsigned', 'YES'],
+        ['site_menus', 'custom_html', 'mediumtext', 'YES'],
+        ['site_settings', 'footer_html', 'mediumtext', 'YES'],
+        ['site_settings', 'homepage_page_id', 'bigint(20) unsigned', 'YES'],
+        ['site_settings', 'blog_homepage_page_id', 'bigint(20) unsigned', 'YES'],
+        ['site_menus', 'template_key', 'varchar(24)', 'NO'],
+        ['site_menus', 'overlay_enabled', 'tinyint(1)', 'NO'],
+        ['site_menus', 'sticky_enabled', 'tinyint(1)', 'NO'],
+        ['site_settings', 'footer_template_key', 'varchar(24)', 'NO'],
+        ['site_settings', 'footer_menu_slug', 'varchar(64)', 'YES'],
+    ];
+    foreach ($expectedColumns as [$table, $column, $type, $nullable]) {
+        $assert($columnMatches($table, $column, $type, $nullable),
+            'migrations 016-019 create ' . $table . '.' . $column . ' with the expected type and nullability');
+    }
+
+    // Migrations 016-019: exact index columns, order and uniqueness.
+    $expectedIndexes = [
+        ['site_menu_items', 'site_menu_items_content_index', ['content_id'], false],
+        ['site_settings', 'site_settings_homepage_page_index', ['homepage_page_id'], false],
+        ['site_settings', 'site_settings_blog_homepage_page_index', ['blog_homepage_page_id'], false],
+        ['content_categories', 'content_categories_slug_unique', ['slug'], true],
+        ['content_categories', 'content_categories_name_index', ['name'], false],
+        ['content_item_categories', 'PRIMARY', ['content_item_id', 'category_id'], true],
+        ['content_item_categories', 'content_item_categories_category_index', ['category_id', 'content_item_id'], false],
+        ['site_settings', 'site_settings_footer_menu_slug_index', ['footer_menu_slug'], false],
+    ];
+    foreach ($expectedIndexes as [$table, $index, $columns, $unique]) {
+        $assert($indexMatches($table, $index, $columns, $unique),
+            'migrations 016-019 create exact index ' . $table . '.' . $index);
+    }
+
+    // Migrations 016-019: verify FK targets and ON UPDATE / ON DELETE behavior.
+    $expectedForeignKeys = [
+        ['site_menu_items', 'site_menu_items_content_fk', 'content_id', 'content_items', 'id', 'RESTRICT', 'SET NULL'],
+        ['site_settings', 'site_settings_homepage_page_fk', 'homepage_page_id', 'content_items', 'id', 'RESTRICT', 'SET NULL'],
+        ['site_settings', 'site_settings_blog_homepage_page_fk', 'blog_homepage_page_id', 'content_items', 'id', 'RESTRICT', 'SET NULL'],
+        ['content_item_categories', 'content_item_categories_content_fk', 'content_item_id', 'content_items', 'id', 'RESTRICT', 'CASCADE'],
+        ['content_item_categories', 'content_item_categories_category_fk', 'category_id', 'content_categories', 'id', 'RESTRICT', 'CASCADE'],
+        ['site_settings', 'site_settings_footer_menu_fk', 'footer_menu_slug', 'site_menus', 'slug', 'CASCADE', 'SET NULL'],
+    ];
+    foreach ($expectedForeignKeys as [$table, $constraint, $column, $referencedTable, $referencedColumn, $updateRule, $deleteRule]) {
+        $assert($foreignKeyMatches($table, $constraint, $column, $referencedTable, $referencedColumn, $updateRule, $deleteRule),
+            'migrations 016-019 create exact foreign key ' . $table . '.' . $constraint);
+    }
+
     $assert($columnExists('site_menus', 'overlay_enabled'), 'migration 019 adds the navigation overlay setting');
     $assert($columnExists('site_settings', 'footer_menu_slug'), 'migration 019 adds the footer menu setting');
     $storedName = $pdo->query(
