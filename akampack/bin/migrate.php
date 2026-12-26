@@ -113,14 +113,15 @@ try {
     $mediaOriginalFilenameMigration = '020_media_original_filenames';
     $contentRobotsMigration = '021_add_content_robots';
     $mediaContentSha256Migration = '022_add_media_content_sha256';
+    $siteFaviconMigration = '023_add_site_favicon';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration, $siteFaviconMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 022; a pending migration beyond the reviewed 022 path requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 022; a pending migration beyond the reviewed 022 path requires a separately reviewed upgrade path through 023.'
             );
         }
     }
@@ -215,6 +216,27 @@ try {
     $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
     $mediaContentSha256State = cms_migration_media_content_sha256_database_state($pdo);
     $mediaContentSha256IsRecorded = in_array($mediaContentSha256Migration, $plan['applied'], true);
+    $faviconColumnQuery = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND COLUMN_NAME = 'favicon_media_public_id'"
+    );
+    $faviconColumnRows = $faviconColumnQuery->fetchAll(PDO::FETCH_ASSOC);
+    $faviconSchemaState = count($faviconColumnRows) === 0 ? 'missing' : (
+        count($faviconColumnRows) === 1
+        && strtolower((string) $faviconColumnRows[0]['COLUMN_TYPE']) === 'char(26)'
+        && strtoupper((string) $faviconColumnRows[0]['IS_NULLABLE']) === 'YES'
+        && $faviconColumnRows[0]['COLUMN_DEFAULT'] === null
+        && (string) $faviconColumnRows[0]['EXTRA'] === ''
+            ? 'present' : 'inconsistent'
+    );
+    $siteFaviconIsRecorded = in_array($siteFaviconMigration, $plan['applied'], true);
+    if ($faviconSchemaState === 'inconsistent'
+        || ($siteFaviconIsRecorded && $faviconSchemaState !== 'present')) {
+        throw new RuntimeException('The site_settings.favicon_media_public_id column does not match migration 023.');
+    }
+
     if ($mediaContentSha256State === 'inconsistent'
         || ($mediaContentSha256IsRecorded && $mediaContentSha256State !== 'present')) {
         throw new RuntimeException('The media_items.content_sha256 column or lookup index does not match migration 022.');
@@ -291,6 +313,7 @@ try {
     fwrite(STDOUT, "Migration 020 stored_name schema state: " . $mediaOriginalFilenameState . "\n");
     fwrite(STDOUT, "Migration 021 content robots schema state: " . $contentRobotsState . "\n");
     fwrite(STDOUT, "Migration 022 media digest schema state: " . $mediaContentSha256State . "\n");
+    fwrite(STDOUT, "Migration 023 site favicon schema state: " . $faviconSchemaState . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
@@ -442,6 +465,23 @@ try {
                 $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
                 if ($mediaOriginalFilenameState !== 'present') {
                     throw new RuntimeException('Migration 020 ran but its exact stored_name schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $siteFaviconMigration) {
+                if ($faviconSchemaState === 'missing') $pdo->exec($migration['sql']);
+                $faviconColumnQuery = $pdo->query(
+                    "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+                     FROM information_schema.COLUMNS
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+                       AND COLUMN_NAME = 'favicon_media_public_id'"
+                );
+                $faviconColumnRows = $faviconColumnQuery->fetchAll(PDO::FETCH_ASSOC);
+                $faviconSchemaState = count($faviconColumnRows) === 1
+                    && strtolower((string) $faviconColumnRows[0]['COLUMN_TYPE']) === 'char(26)'
+                    && strtoupper((string) $faviconColumnRows[0]['IS_NULLABLE']) === 'YES'
+                    && $faviconColumnRows[0]['COLUMN_DEFAULT'] === null
+                    && (string) $faviconColumnRows[0]['EXTRA'] === '' ? 'present' : 'inconsistent';
+                if ($faviconSchemaState !== 'present') {
+                    throw new RuntimeException('Migration 023 ran but its exact favicon column postcondition could not be verified; history was not recorded.');
                 }
             } elseif ($migration['version'] === $mediaContentSha256Migration) {
                 if ($mediaContentSha256State !== 'present') $pdo->exec($migration['sql']);
