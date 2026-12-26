@@ -108,7 +108,7 @@ $values = [
 ];
 $publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
 $publishedAtDisplay = preg_match('/^(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2})$/', $publishedAtLocal, $publishedAtParts) === 1
-    ? $publishedAtParts[1] . '  |  ' . $publishedAtParts[2]
+    ? $publishedAtParts[1] . '  |   ' . $publishedAtParts[2]
     : $publishedAtLocal;
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
@@ -316,7 +316,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>">
 <?php endif; ?>
 
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-date-control-10-20261224')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-date-separator-20261226')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/revision-history.css?v=toolbar-no-popover-arrows-20261226')) ?>">
 </head>
 <body class="<?= $item['content_type'] === 'page' ? 'page-editor' : 'article-editor' ?>">
