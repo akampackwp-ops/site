@@ -33,6 +33,6 @@ assert.ok(service.includes('cms_site_sync_record_data') && service.includes('con
 assert.ok(!service.includes('password_hash') && !service.includes('oauth_client_secret'), 'credential tables and integration secrets are excluded');
 assert.ok(api.includes('Authorization') && api.includes('cms_site_sync_api_key_authenticate'), 'API requires a scoped Bearer key');
 assert.ok(api.includes('collections/') && api.includes('cms_site_sync_collection_page'), 'API exposes cursor-based collection changes');
-assert.ok(api.includes('Idempotency-Key') && api.includes('cms_site_sync_apply_batch'), 'API contract reserves idempotent batch application');
+assert.ok(api.includes('HTTP_IDEMPOTENCY_KEY') && api.includes('cms_site_sync_apply_batch'), 'API contract reserves idempotent batch application');
 assert.ok(migration.includes('site_sync_api_keys') && migration.includes('site_sync_changes') && migration.includes('site_sync_idempotency'), 'migration persists keys, change feed and idempotency records');
 console.log('Site sync v1 UI and API contract tests passed: 23 assertions.');
