@@ -37,7 +37,7 @@ $pageBuilderCssConditional = str_contains($contentEditor, "<?php if (\$item['con
     && str_contains($contentEditor, "<?php endif; ?>");
 $assert($pageBuilderCssConditional && str_contains($pageBuilderStyles, '.builder') && str_contains($pageBuilderStyles, '.builder-section'), 'section builder styling is isolated in a page-only stylesheet');
 $assert(str_contains($pageBuilderStyles, 'body.page-editor .builder') && !str_contains($pageBuilderStyles, '.article-editor'), 'page-only builder workspace rules do not target the independent article editor');
-$pageBuilderAssetStart = strpos($contentEditor, "<?php if (\$item['content_type'] === 'page'): ?>", strpos($contentEditor, 'page-editor.css?v=editor-close-position-3-20261226'));
+$pageBuilderAssetStart = strpos($contentEditor, "<?php if (\$item['content_type'] === 'page'): ?>", strpos($contentEditor, 'page-editor.css?v='));
 $pageBuilderAssetMarker = $pageBuilderAssetStart === false ? false : strpos($contentEditor, 'builder.css?v=builder-status-hidden-1-20261226', $pageBuilderAssetStart);
 $pageBuilderAssetEnd = $pageBuilderAssetMarker === false ? false : strpos($contentEditor, '<?php endif; ?>', $pageBuilderAssetMarker);
 $pageBuilderAssetCode = $pageBuilderAssetMarker !== false && $pageBuilderAssetEnd !== false
