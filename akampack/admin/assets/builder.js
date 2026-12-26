@@ -883,7 +883,7 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
   event.preventDefault();
   range.deleteContents();
   const fragment=activeDoc.createDocumentFragment();
-  const lines=plain.replace(/\\r\\n?/g,'\\n').split('\\n');
+  const lines=plain.replace(/\r\n?/g,'\n').split('\n');
   lines.forEach((line,index)=>{if(index)fragment.append(activeDoc.createElement('br'));if(line)fragment.append(activeDoc.createTextNode(line));});
   const last=fragment.lastChild;
   range.insertNode(fragment);
