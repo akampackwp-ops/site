@@ -153,7 +153,8 @@ function cms_admin_transfer_validate_admin_json(string $json, string $type): arr
         catch (JsonException) { $root = null; $errors[] = cms_content_transfer_issue('json.malformed', '$', 'ساختار JSON خراب است.', 'کد را بدون حذف یا اضافه‌شدن نویسه‌ها دوباره پیست کنید.'); }
         if ($root instanceof stdClass) {
             $nodes = 0;
-            cms_content_transfer_walk($root, ' !== 'kaveh-admin-transfer' || ($root->format_version ?? null) !== 1 || ($root->content_type ?? null) !== $type || !cms_content_transfer_timestamp_is_valid($root->exported_at ?? null)) {
+            cms_content_transfer_walk($root, chr(36), 0, $nodes, $errors);
+            if (($root->format ?? null) !== 'kaveh-admin-transfer' || ($root->format_version ?? null) !== 1 || ($root->content_type ?? null) !== $type || !cms_content_transfer_timestamp_is_valid($root->exported_at ?? null)) {
                 $errors[] = cms_content_transfer_issue('envelope.invalid', '$', 'قالب یا نوع کد انتقال با بخش مقصد سازگار نیست.', 'کد مخصوص همین بخش را از نصب مبدأ دریافت کنید.');
             }
             $payload = $root->content ?? null;
