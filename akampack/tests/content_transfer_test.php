@@ -317,7 +317,7 @@ $assert(is_string($menuEditorSource) && str_contains($menuEditorSource, 'data-co
     && str_contains($footerEditorSource, 'data-content-transfer')
     && str_contains($footerEditorSource, 'data-transfer-type="footer"'), 'menu and footer editors expose the same transfer icon');
 $assert(is_string($exportScriptSource)
-    && str_contains($exportScriptSource, "document.createElement('dialog')")
+    && str_contains($exportScriptSource, "document.createElement('section')")
     && str_contains($exportScriptSource, "document.createElement('textarea')")
     && str_contains($exportScriptSource, 'paste.rows = 1')
     && str_contains($exportScriptSource, 'navigator.clipboard.writeText(json)')
