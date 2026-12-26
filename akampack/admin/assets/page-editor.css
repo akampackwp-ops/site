@@ -838,3 +838,14 @@ body.page-editor .page-seo-popover>.seo-score-grid .seo-score-card.is-score-good
   background:#e9f8ee;
   border-color:#a9dfba;
 }
+
+/* Content transfer error report: native dialog, scoped to the editor workspace. */
+body:is(.page-editor,.article-editor) .content-transfer-error-dialog{width:min(620px,calc(100vw - 28px));max-width:none;max-height:min(80vh,720px);padding:22px;border:1px solid #dce5e8;border-radius:12px;background:#fff;color:#203640}
+body:is(.page-editor,.article-editor) .content-transfer-error-dialog::backdrop{background:rgba(15,35,43,.48)}
+body:is(.page-editor,.article-editor) .content-transfer-error-dialog h2{margin:0 0 8px;font-size:16px}
+body:is(.page-editor,.article-editor) .content-transfer-error-dialog p{margin:0 0 12px;color:#667b84;font-size:12px;line-height:1.8}
+body:is(.page-editor,.article-editor) .content-transfer-error-dialog textarea{display:block;width:100%;min-height:180px;padding:12px;border:1px solid #dce5e8;border-radius:8px;background:#f7f9fa;color:#263e49;font:12px/1.9 Consolas,monospace;direction:rtl;resize:vertical}
+body:is(.page-editor,.article-editor) .content-transfer-error-actions{display:flex;justify-content:flex-start;gap:8px;margin-top:12px}
+body:is(.page-editor,.article-editor) .content-transfer-error-actions button{min-height:36px;padding:7px 14px;border:1px solid #dce5e8;border-radius:7px;background:#fff;color:#34535f;font-size:12px;cursor:pointer}
+body:is(.page-editor,.article-editor) .content-transfer-error-actions button:first-child{border-color:#245568;background:#245568;color:#fff}
+body:is(.page-editor,.article-editor) [data-content-export]:disabled{opacity:.55;cursor:not-allowed}
