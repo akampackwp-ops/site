@@ -30,6 +30,8 @@ try{
     $pdo=new PDO('sqlite::memory:');
     $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     $pdo->exec('CREATE TABLE site_sync_api_keys (id INTEGER PRIMARY KEY AUTOINCREMENT,key_id TEXT,key_hash TEXT,label TEXT,scopes_json TEXT,created_by INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP,last_used_at TEXT,expires_at TEXT,revoked_at TEXT)');
+    $pdo->exec('CREATE TABLE site_sync_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT NOT NULL,record_id TEXT NOT NULL,state TEXT NOT NULL,changed_at TEXT DEFAULT CURRENT_TIMESTAMP,actor_id INTEGER)');
+    $pdo->exec('CREATE TABLE site_sync_idempotency (id INTEGER PRIMARY KEY AUTOINCREMENT,api_key_id INTEGER,idempotency_key TEXT,payload_hash TEXT,response_json TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)');
     $key=cms_site_sync_api_key_create($pdo,7,'Local bridge');
     $assert(preg_match('/\Assk_[A-Za-z0-9_-]{43}\z/D',$key['secret'])===1,'API key has the expected one-time secret format');
     $stored=$pdo->query('SELECT key_hash FROM site_sync_api_keys')->fetchColumn();
@@ -38,7 +40,6 @@ try{
     $assert($key['scopes']===['read','write','media:read'],'default key scopes expose only implemented media access');
     $assert($throws(static fn()=>cms_site_sync_api_key_create($pdo,7,'Bad scope',['admin'])),'unknown API scopes are rejected');
 
-    $pdo->exec('CREATE TABLE site_sync_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT NOT NULL,record_id TEXT NOT NULL,state TEXT NOT NULL,changed_at TEXT DEFAULT CURRENT_TIMESTAMP,actor_id INTEGER)');
     cms_site_sync_record_change($pdo,'content','01ARZ3NDEKTSV4RRFFQ69G5FAV','deleted',7);
     $apiKey=['key_hash'=>str_repeat('a',64),'scopes'=>['read']];
     $page=cms_site_sync_collection_page($pdo,$apiKey,'content',null,10);
