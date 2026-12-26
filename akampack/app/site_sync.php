@@ -350,3 +350,144 @@ function cms_site_sync_history_append(string $action,int $items,string $result):
     $line=json_encode(['at'=>gmdate(DATE_ATOM),'action'=>$action,'items'=>$items,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
     if(is_string($line))@file_put_contents($path,$line."\n",FILE_APPEND|LOCK_EX);
 }
+
+
+function cms_site_sync_table_columns(PDO $pdo, string $table): array
+{
+    if (preg_match('/\A[a-z_]+\z/D',$table)!==1) return [];
+    try { return $pdo->query('SHOW COLUMNS FROM '.$table)->fetchAll(PDO::FETCH_COLUMN); } catch(Throwable) { return []; }
+}
+
+function cms_site_sync_insert_row(PDO $pdo, string $table, array $row): void
+{
+    if ($row===[] || preg_match('/\A[a-z_]+\z/D',$table)!==1) throw new InvalidArgumentException('رکورد همگام‌سازی معتبر نیست.');
+    foreach(array_keys($row) as $key) if(preg_match('/\A[a-z_]+\z/D',$key)!==1) throw new InvalidArgumentException('ستون همگام‌سازی معتبر نیست.');
+    $keys=array_keys($row);
+    $sql='INSERT INTO '.$table.' ('.implode(',', $keys).') VALUES (:'.implode(',:',$keys).')';
+    $pdo->prepare($sql)->execute($row);
+}
+
+/** Install selected snapshot records using stable public IDs/slugs; no account or credential table is touched. */
+function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool $allowOverwrite = false): array
+{
+    if($actorId<1 || $pdo->inTransaction()) throw new InvalidArgumentException('کاربر یا وضعیت پایگاه داده معتبر نیست.');
+    $inspected=cms_site_sync_package_inspect($path); $data=$inspected['data']; $zip=$inspected['zip'];
+    require_once __DIR__.'/content_json.php'; require_once __DIR__.'/media_storage.php';
+    $dirs=cms_media_storage_directories(); $createdFiles=[]; $createdSources=[]; $updatedSources=[];
+    $counts=['categories'=>0,'content'=>0,'menus'=>0,'media'=>0,'site'=>0];
+    $cols=static fn(string $table):array=>cms_site_sync_table_columns($pdo,$table);
+    try {
+        $pdo->beginTransaction();
+        if(function_exists('cms_authorization_lock_permission') && !cms_authorization_lock_permission($pdo,$actorId,'settings.manage')) throw new RuntimeException('مجوز همگام‌سازی لغو شده است.');
+        foreach($data['media'] as $publicId=>$item) {
+            $q=$pdo->prepare('SELECT id,content_sha256 FROM media_items WHERE public_id=:id LIMIT 1'); $q->execute(['id'=>$publicId]); $old=$q->fetch();
+            if(is_array($old)) {
+                if(is_string($old['content_sha256']??null) && hash_equals((string)$old['content_sha256'],(string)$item['sha256'])) continue;
+                throw new RuntimeException('رسانه‌ای با همین شناسه ولی محتوای متفاوت در مقصد وجود دارد؛ رسانه‌ها به‌صورت خودکار جایگزین نمی‌شوند.');
+            }
+            $mime=(string)($item['mime_type']??'');
+            $ext=match($mime){'image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','video/mp4'=>'mp4','video/webm'=>'webm',default=>throw new InvalidArgumentException('نوع رسانه پشتیبانی نمی‌شود.')};
+            $bytes=$zip->getFromName((string)$item['archive_path']);
+            if(!is_string($bytes)||strlen($bytes)!==(int)$item['file_size']||!hash_equals((string)$item['sha256'],hash('sha256',$bytes))||(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)!==$mime) throw new InvalidArgumentException('فایل رسانه اعتبارسنجی نشد.');
+            $stored='s'.strtolower($publicId).'.'.$ext; $destination=$dirs['public_files'].DIRECTORY_SEPARATOR.$stored;
+            if(file_exists($destination)||is_link($destination)||file_put_contents($destination,$bytes,LOCK_EX)!==strlen($bytes)) throw new RuntimeException('ذخیره فایل رسانه در مقصد ناموفق بود.');
+            if(PHP_OS_FAMILY!=='Windows') @chmod($destination,0644); $createdFiles[]=$destination;
+            $row=['public_id'=>$publicId,'stored_name'=>$stored,'original_name'=>(string)$item['original_name'],'mime_type'=>$mime,
+                'file_size'=>(int)$item['file_size'],'width'=>$item['width']??null,'height'=>$item['height']??null,
+                'alt_text'=>(string)($item['alt_text']??''),'created_by'=>$actorId];
+            if(in_array('content_sha256',$cols('media_items'),true))$row['content_sha256']=$item['sha256'];
+            cms_site_sync_insert_row($pdo,'media_items',array_intersect_key($row,array_flip($cols('media_items')))); $counts['media']++;
+        }
+        $categoryIds=[];
+        foreach($data['categories'] as $slug=>$category) {
+            if(!is_array($category)||!is_string($slug)||preg_match('/\A[a-z0-9][a-z0-9-]{0,189}\z/D',$slug)!==1)throw new InvalidArgumentException('دسته‌بندی بسته معتبر نیست.');
+            $q=$pdo->prepare('SELECT id,name,description FROM content_categories WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$slug]);$old=$q->fetch();
+            if(!is_array($old)){
+                $pdo->prepare('INSERT INTO content_categories(name,slug,description) VALUES(:name,:slug,:description)')->execute(['name'=>(string)$category['name'],'slug'=>$slug,'description'=>$category['description']??null]);
+                $id=(int)$pdo->lastInsertId();$counts['categories']++;
+            }else{
+                if(!$allowOverwrite && ($old['name']!==($category['name']??'')||$old['description']!==($category['description']??null)))throw new RuntimeException('تعارض دسته‌بندی وجود دارد؛ جایگزینی را تأیید کنید.');
+                $id=(int)$old['id'];$pdo->prepare('UPDATE content_categories SET name=:name,description=:description WHERE id=:id')->execute(['name'=>(string)$category['name'],'description'=>$category['description']??null,'id'=>$id]);
+            }
+            $categoryIds[$slug]=$id;
+        }
+        $contentIds=[];
+        foreach($data['content'] as $publicId=>$item){
+            if(!is_array($item)||!cms_content_json_id_is_valid((string)$publicId)||!is_array($item['source_document']??null))throw new InvalidArgumentException('رکورد محتوا در بسته معتبر نیست.');
+            $type=(string)($item['content_type']??'');$doc=$item['source_document'];cms_content_json_validate_document($doc,$type,(string)$publicId);
+            $q=$pdo->prepare('SELECT id,content_type,source_hash FROM content_items WHERE public_id=:id LIMIT 1');$q->execute(['id'=>$publicId]);$old=$q->fetch();
+            if(is_array($old)){
+                if($old['content_type']!==$type)throw new RuntimeException('نوع محتوای هم‌شناسه در مقصد متفاوت است.');
+                $source=cms_content_json_load($type,(string)$publicId);
+                if(!hash_equals((string)$source['hash'],(string)$old['source_hash']))throw new RuntimeException('فایل محتوای مقصد با دیتابیس همگام نیست؛ ابتدا آن را تعمیر کنید.');
+                $incomingHash=hash('sha256',json_encode($doc,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+                if(!hash_equals((string)$old['source_hash'],$incomingHash)&&!$allowOverwrite)throw new RuntimeException('تعارض محتوا وجود دارد؛ جایگزینی را صریحاً تأیید کنید.');
+                if(!hash_equals((string)$old['source_hash'],$incomingHash)){
+                    $saved=cms_content_json_save($type,(string)$publicId,$doc['content'],$source['hash']);
+                    $updatedSources[]=['type'=>$type,'id'=>(string)$publicId,'content'=>$source['document']['content']];
+                }else $saved=['hash'=>$source['hash'],'relative_path'=>$source['relative_path']];
+                $dbId=(int)$old['id'];
+                $values=['slug'=>(string)$item['slug'],'title'=>(string)$item['title'],'excerpt'=>$item['excerpt']??null,'status'=>(string)$item['status'],
+                    'published_at'=>$item['published_at']??null,'seo_keyword'=>$item['seo_keyword']??null,'seo_title'=>$item['seo_title']??null,
+                    'seo_description'=>$item['seo_description']??null,'robots'=>$item['robots']??'index,follow','source_hash'=>$saved['hash']];
+                $set=array_values(array_intersect(array_keys($values),$cols('content_items')));
+                if($set!==[]){$sql='UPDATE content_items SET '.implode(',',array_map(static fn($k)=>$k.'=:'.$k,$set)).' WHERE id=:id';$values['id']=$dbId;$pdo->prepare($sql)->execute(array_intersect_key($values,array_flip(array_merge($set,['id']))));}
+            }else{
+                $q=$pdo->prepare('SELECT public_id FROM content_items WHERE content_type=:type AND slug=:slug LIMIT 1');$q->execute(['type'=>$type,'slug'=>(string)$item['slug']);
+                if($q->fetchColumn()!==false)throw new RuntimeException('نامک محتوا در مقصد با مورد دیگری تداخل دارد.');
+                $saved=cms_content_json_save($type,(string)$publicId,$doc['content'],null);$createdSources[]=['type'=>$type,'id'=>(string)$publicId,'hash'=>$saved['hash']];
+                $row=['public_id'=>$publicId,'content_type'=>$type,'slug'=>(string)$item['slug'],'title'=>(string)$item['title'],'excerpt'=>$item['excerpt']??null,
+                    'status'=>(string)$item['status'],'published_at'=>$item['published_at']??null,'source_json_path'=>$saved['relative_path'],'source_hash'=>$saved['hash'],
+                    'seo_keyword'=>$item['seo_keyword']??null,'seo_title'=>$item['seo_title']??null,'seo_description'=>$item['seo_description']??null,
+                    'robots'=>$item['robots']??'index,follow','author_id'=>$actorId];
+                cms_site_sync_insert_row($pdo,'content_items',array_intersect_key($row,array_flip($cols('content_items'))));$dbId=(int)$pdo->lastInsertId();
+            }
+            $contentIds[$publicId]=$dbId;
+            if(isset($categoryIds)&&$cols('content_item_categories')!==[]){
+                $pdo->prepare('DELETE FROM content_item_categories WHERE content_item_id=:id')->execute(['id'=>$dbId]);
+                foreach(($item['categories']??[]) as $categorySlug)if(isset($categoryIds[$categorySlug]))$pdo->prepare('INSERT INTO content_item_categories(content_item_id,category_id) VALUES(:content,:category)')->execute(['content'=>$dbId,'category'=>$categoryIds[$categorySlug]]);
+            }
+            $counts['content']++;
+        }
+        foreach($data['menus'] as $slug=>$menu){
+            if(!is_array($menu)||!is_string($slug)||preg_match('/\A[a-z0-9][a-z0-9_-]{0,63}\z/D',$slug)!==1)throw new InvalidArgumentException('منوی بسته معتبر نیست.');
+            $q=$pdo->prepare('SELECT id FROM site_menus WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$slug]);$menuId=$q->fetchColumn();
+            $fields=['name'=>(string)$menu['name'],'status'=>(string)$menu['status']];
+            foreach(['custom_html','template_key','overlay_enabled','sticky_enabled'] as $k)if(array_key_exists($k,$menu))$fields[$k]=$menu[$k];
+            if($menuId===false){$fields['slug']=$slug;cms_site_sync_insert_row($pdo,'site_menus',array_intersect_key($fields,array_flip($cols('site_menus'))));$menuId=(int)$pdo->lastInsertId();}
+            else{
+                if(!$allowOverwrite)throw new RuntimeException('منویی با همین نامک در مقصد وجود دارد؛ جایگزینی آن را تأیید کنید.');
+                $set=array_keys($fields);$fields['id']=(int)$menuId;$pdo->prepare('UPDATE site_menus SET '.implode(',',array_map(static fn($k)=>$k.'=:'.$k,$set)).' WHERE id=:id')->execute($fields);
+                $pdo->prepare('DELETE FROM site_menu_items WHERE menu_id=:id')->execute(['id'=>$menuId]);
+            }
+            $pending=is_array($menu['items']??null)?$menu['items']:[];$mapped=[];$rounds=0;
+            while($pending!==[]&&$rounds++<=count($pending)){
+                $next=[];
+                foreach($pending as $entry){
+                    $parent=$entry['parent_key']??null;if($parent!==null&&!isset($mapped[(string)$parent])){$next[]=$entry;continue;}
+                    $row=['menu_id'=>(int)$menuId,'parent_id'=>$parent===null?null:$mapped[(string)$parent],'title'=>(string)$entry['title'],
+                        'link_type'=>(string)($entry['link_type']??'static'),'url'=>(string)$entry['url'],
+                        'content_id'=>is_string($entry['content_public_id']??null)?($contentIds[$entry['content_public_id']]??null):null,
+                        'target'=>(string)$entry['target'],'status'=>(string)$entry['status'],'sort_order'=>(int)$entry['sort_order']];
+                    cms_site_sync_insert_row($pdo,'site_menu_items',array_intersect_key($row,array_flip($cols('site_menu_items'))));
+                    $mapped[(string)$entry['key']]=(int)$pdo->lastInsertId();
+                }
+                $pending=$next;
+            }
+            if($pending!==[])throw new InvalidArgumentException('ساختار والد و فرزند منو معتبر نیست.');$counts['menus']++;
+        }
+        if($data['site']!==[]){
+            if(!$allowOverwrite)throw new RuntimeException('تنظیمات سایت در مقصد متفاوت است؛ جایگزینی را صریحاً تأیید کنید.');
+            $safe=['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug'];
+            $values=array_intersect_key($data['site'],array_flip(array_intersect($safe,$cols('site_settings'))));
+            if($values!==[]){$set=array_keys($values);$pdo->prepare('UPDATE site_settings SET '.implode(',',array_map(static fn($k)=>$k.'=:'.$k,$set)).' WHERE id=1')->execute($values);$counts['site']=1;}
+        }
+        $pdo->commit();$zip->close();cms_site_sync_history_append('receive',array_sum($counts),'success');return ['counts'=>$counts,'total'=>array_sum($counts)];
+    }catch(Throwable $e){
+        if($pdo->inTransaction())$pdo->rollBack();
+        foreach(array_reverse($updatedSources) as $s){try{$now=cms_content_json_load($s['type'],$s['id']);cms_content_json_save($s['type'],$s['id'],$s['content'],$now['hash']);}catch(Throwable $restore){error_log('Kaveh sync source rollback failed: '.get_class($restore));}}
+        foreach($createdSources as $s){try{cms_content_json_discard_created($s['type'],$s['id'],$s['hash']);}catch(Throwable $restore){error_log('Kaveh sync source cleanup failed: '.get_class($restore));}}
+        foreach($createdFiles as $file)if(is_file($file)&&!is_link($file))@unlink($file);
+        $zip->close();cms_site_sync_history_append('receive',array_sum($counts),'failed');throw $e;
+    }
+}
