@@ -183,6 +183,8 @@ define('CMS_INSTALLED', true);
 define('CMS_PRIVATE_PATH', $privatePath);
 define('CMS_JSON_PATH', $privatePath . DIRECTORY_SEPARATOR . 'json');
 
+require_once __DIR__ . '/site_sync.php';
+
 function cms_db(array $config): PDO
 {
     static $pdo = null;
