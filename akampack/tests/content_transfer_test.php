@@ -251,7 +251,7 @@ $adminTransferSource = is_file($adminTransferPath) ? file_get_contents($adminTra
 $assert(is_string($exportEndpointSource)
     && str_contains($exportEndpointSource, 'cms_require_permission(in_array($type')
     && str_contains($exportEndpointSource, 'cms_csrf_valid($csrf)')
-    && str_contains($exportEndpointSource, "in_array($type, ['page','article','menu','footer'], true)")
+    && str_contains($exportEndpointSource, "in_array(\$type, ['page','article','menu','footer'], true)")
     && str_contains($exportEndpointSource, '$_FILES !== []')
     && str_contains($exportEndpointSource, "['copy','apply']"), 'shared endpoint enforces permission, CSRF, all four surface types, and rejects file bodies');
 $assert(is_string($exportEndpointSource)
@@ -272,6 +272,7 @@ $assert(is_string($adminTransferSource)
     && str_contains($adminTransferSource, 'menu.parent_cycle')
     && str_contains($adminTransferSource, 'category.not_found')
     && str_contains($adminTransferSource, 'footer.html_policy')
+    && str_contains($adminTransferSource, 'media.html_embedded_unsupported')
     && str_contains($adminTransferSource, 'menu.html_policy'), 'admin transfer rejects invalid dependencies and unsafe HTML without partial writes');
 
 $editorPath = dirname(__DIR__) . '/admin/content-edit.php';
@@ -298,6 +299,9 @@ $assert(is_string($exportScriptSource)
 $assert(is_string($exportScriptSource)
     && str_contains($exportScriptSource, "method: 'POST'")
     && str_contains($exportScriptSource, "cache: 'no-store'")
+    && str_contains($exportScriptSource, "'X-Kaveh-Operation': 'apply'")
+    && str_contains($exportScriptSource, 'body: json')
+    && str_contains($exportScriptSource, 'window.location.reload()')
     && str_contains($exportScriptSource, '5242880')
     && !str_contains($exportScriptSource, 'new FormData(')
     && !str_contains($exportScriptSource, 'localStorage')
