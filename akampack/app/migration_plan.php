@@ -36,6 +36,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '022_add_media_content_sha256',
         '023_add_site_favicon',
         '024_default_article_category',
+        '025_site_sync_bridge',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -1581,4 +1582,31 @@ function cms_migration_default_article_category_schema_state(PDO $pdo): string
     if (!$foreignPresent && count($foreign) > 0) return 'inconsistent';
     if (!$columnPresent && !$indexPresent && !$foreignPresent) return 'missing';
     return $columnPresent && $indexPresent && $foreignPresent ? 'present' : 'partial';
+}
+
+
+/** Verify the site-sync bridge tables before migration 025 is accepted or repaired. */
+function cms_migration_site_sync_bridge_database_state(PDO $pdo): string
+{
+    $expected = [
+        'site_sync_api_keys' => ['id','key_id','key_hash','label','scopes_json','created_by','created_at','last_used_at','expires_at','revoked_at'],
+        'site_sync_changes' => ['seq','collection','record_id','state','changed_at','actor_id'],
+        'site_sync_idempotency' => ['id','api_key_id','idempotency_key','payload_hash','response_json','created_at'],
+    ];
+    $schema = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+    $present = 0;
+    foreach ($expected as $table => $columns) {
+        $tableQuery = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=:schema AND TABLE_NAME=:table AND TABLE_TYPE='BASE TABLE'");
+        $tableQuery->execute(['schema'=>$schema,'table'=>$table]);
+        $count = (int) $tableQuery->fetchColumn();
+        if ($count === 0) continue;
+        if ($count !== 1) return 'inconsistent';
+        $present++;
+        $columnQuery = $pdo->prepare('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=:schema AND TABLE_NAME=:table');
+        $columnQuery->execute(['schema'=>$schema,'table'=>$table]);
+        $actual = array_map('strval',$columnQuery->fetchAll(PDO::FETCH_COLUMN));
+        if (array_diff($columns,$actual) !== []) return 'inconsistent';
+    }
+    if ($present === 0) return 'missing';
+    return $present === count($expected) ? 'present' : 'partial';
 }
