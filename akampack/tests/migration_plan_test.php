@@ -78,7 +78,7 @@ if (!is_string($runnerSource) || !is_string($planSource)
     || !str_contains($runnerSource, 'information_schema.STATISTICS')
     || !str_contains($planSource, 'function cms_migration_navigation_appearance_index_state(')
     || !str_contains($planSource, 'function cms_migration_navigation_appearance_foreign_key_state(')
-    || !str_contains($runnerSource, 'through 023;')
+    || !str_contains($runnerSource, 'through 024;')
     || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
     || !str_contains($runnerSource, 'cms_migration_media_original_filename_database_state($pdo)')
     || !str_contains($runnerSource, 'Migration 020 ran but its exact stored_name schema postcondition could not be verified')
@@ -110,7 +110,7 @@ $countStatements = static function (string $sql): int {
 if ($countStatements($mediaDigestMigrationSql) !== 1
     || !str_contains($runnerSource, '$mediaContentSha256Migration')
     || !str_contains($runnerSource, 'cms_migration_media_content_sha256_database_state($pdo)')
-    || !str_contains($runnerSource, 'through 023;')
+    || !str_contains($runnerSource, 'through 024;')
     || $countStatements($profileMigrationSql) !== 1
     || !str_contains($profileMigrationSql, 'ADD COLUMN first_name')
     || !str_contains($profileMigrationSql, 'ADD COLUMN last_name')
@@ -404,9 +404,9 @@ $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
 if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
     || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '024_default_article_category'
     || ($mediaManifest[count($mediaManifest) - 2]['version'] ?? null) !== '023_add_site_favicon'
-    || ($mediaManifest[count($mediaManifest) - 2]['version'] ?? null) !== '022_add_media_content_sha256'
-    || ($mediaManifest[count($mediaManifest) - 3]['version'] ?? null) !== '021_add_content_robots'
-    || ($mediaManifest[count($mediaManifest) - 4]['version'] ?? null) !== '020_media_original_filenames') {
+    || ($mediaManifest[count($mediaManifest) - 3]['version'] ?? null) !== '022_add_media_content_sha256'
+    || ($mediaManifest[count($mediaManifest) - 4]['version'] ?? null) !== '021_add_content_robots'
+    || ($mediaManifest[count($mediaManifest) - 5]['version'] ?? null) !== '020_media_original_filenames') {
     throw new RuntimeException('Media migration 008 or primary menu migration 012 is missing from the explicit registry.');
 }
 
