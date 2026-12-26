@@ -12,6 +12,14 @@ const sectionKeys=new WeakMap();let sectionKeySequence=0;
 const sectionRegistry=window.CMSVisualPreview.createSectionRegistry();
 const sectionKey=section=>{if(!section||typeof section!=='object')return '';let key=sectionKeys.get(section);if(!key){key='section-'+(++sectionKeySequence);sectionKeys.set(section,key);}return key;};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+const confirmInBuilder=(message,onConfirm)=>{
+ const layer=el('div','builder-confirm-layer'),panel=el('section','builder-confirm-panel'),textNode=el('p','',message),actions=el('div','builder-confirm-actions'),cancel=el('button','builder-confirm-cancel','انصراف'),accept=el('button','builder-confirm-accept','تأیید');
+ layer.setAttribute('role','presentation');panel.setAttribute('role','alertdialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','تأیید عملیات');cancel.type=accept.type='button';
+ const close=()=>{layer.remove();document.removeEventListener('keydown',keydown,true);};
+ const keydown=event=>{if(event.key==='Escape'){event.preventDefault();close();}};
+ cancel.addEventListener('click',close);accept.addEventListener('click',()=>{close();onConfirm?.();});
+ actions.append(cancel,accept);panel.append(textNode,actions);layer.append(panel);document.body.append(layer);document.addEventListener('keydown',keydown,true);cancel.focus();
+};
 status.classList.add('builder-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');status.remove();
 const collectHeadStyles=doc=>Array.from(doc.head.querySelectorAll('link[rel="stylesheet"][href],style')).map(node=>node.outerHTML).join('\n');
 const previewMarkup=raw=>{
@@ -434,7 +442,7 @@ const openContextMenu=(index,x,y)=>{
  const menu=el('div','builder-context-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label','عملیات سکشن');
  const actions=[
   ['تکثیر سکشن',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن مجاز است.';return;}data.sections.splice(index+1,0,JSON.parse(JSON.stringify(data.sections[index])));selected=index+1;sync();render();canvas.querySelector('[data-section-index="'+selected+'"]')?.focus();}],
-  ['حذف سکشن',()=>{if(confirm('این سکشن حذف شود؟')){data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();const next=canvas.querySelector('[data-section-index="'+selected+'"]');if(next)next.focus();else buttons[0]?.focus();}}]
+  ['حذف سکشن',()=>confirmInBuilder('این سکشن حذف شود؟',()=>{data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();const next=canvas.querySelector('[data-section-index="'+selected+'"]');if(next)next.focus();else buttons[0]?.focus();})]
  ];
  actions.forEach(([label,action],i)=>{const button=el('button',i===3?'is-danger':'',label);button.type='button';button.setAttribute('role','menuitem');button.disabled=(i===1&&data.sections.length===0);button.addEventListener('click',()=>{closeContextMenu();action();});menu.append(button);});
  document.body.append(menu);contextMenu=menu;
@@ -687,10 +695,13 @@ unifiedDuplicateButton?.addEventListener('click',()=>{
  selected=result.index;sync();render();status.textContent='یک نسخه از سکشن انتخاب‌شده ساخته شد.';
 });
 unifiedRemoveButton?.addEventListener('click',()=>{
- const owner=unifiedOwner();if(!owner||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;
- const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',owner.index);
- if(!result.changed)return;
- selected=result.index;sync();render();status.textContent='سکشن انتخاب‌شده حذف شد.';
+ const owner=unifiedOwner();if(!owner)return;
+ confirmInBuilder('سکشن انتخاب‌شده حذف شود؟',()=>{
+  const current=unifiedOwner();if(!current)return;
+  const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',current.index);
+  if(!result.changed)return;
+  selected=result.index;sync();render();status.textContent='سکشن انتخاب‌شده حذف شد.';
+ });
 });
 const makeUnifiedSection=type=>{
  const section={type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را ویرایش کنید.',image_url:'',image_alt:'',video_url:'',video_poster:'',image_position:'right',palette:'light'};
@@ -815,7 +826,7 @@ const installUnifiedSectionTools=doc=>{
   });
   
   duplicate.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||data.sections.length>=50)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن تکثیر شد.';});
-  remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن حذف شد.';});
+  remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;confirmInBuilder('سکشن انتخاب‌شده حذف شود؟',()=>{const latest=sectionRegistry.get(key,data.sections);if(!latest)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',latest.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن حذف شد.';});});
   let dragging=false,dragIndex=-1,dragPointerId=null,dragGhost=null,dragOffsetX=0,dragOffsetY=0,dropIndex=-1;
   const clearDropTarget=()=>doc.querySelectorAll('[data-builder-tools-root][data-builder-drop-position]').forEach(node=>node.removeAttribute('data-builder-drop-position'));
   const findDropTarget=(x,y)=>{const stack=typeof doc.elementsFromPoint==='function'?doc.elementsFromPoint(x,y):[doc.elementFromPoint?.(x,y)];for(const element of stack){const candidate=element?.closest?.('[data-section-key]');if(!candidate||candidate.getAttribute('data-section-key')===key)continue;const owner=resolveUnifiedOwner(doc,candidate);if(owner){const rect=candidate.getBoundingClientRect();return {element:candidate,owner,after:y>rect.top+rect.height/2};}}let nearest=null,nearestDistance=Infinity;Array.from(doc.querySelectorAll('[data-builder-tools-root]')).forEach(candidate=>{if(candidate.getAttribute('data-section-key')===key)return;const owner=resolveUnifiedOwner(doc,candidate);if(!owner)return;const rect=candidate.getBoundingClientRect();const after=y>rect.bottom;const distance=after?Math.abs(y-rect.bottom):Math.abs(rect.top-y);if(distance<nearestDistance){nearestDistance=distance;nearest={element:candidate,owner,after};}});return nearest;};
@@ -1001,7 +1012,7 @@ codeMode?.addEventListener('click',event=>{event.preventDefault();setMode('code'
 const importHomeButton=root.querySelector('[data-import-home]');
 importHomeButton?.addEventListener('click',async()=>{
  if(sourceInvalid){status.textContent='ابتدا ساختار فعلی محتوا را اصلاح کنید.';return;}
- if(data.sections.length&&!window.confirm('سکشن‌های فعلی با ۱۰ سکشن صفحه اصلی جایگزین شوند؟'))return;
+ if(data.sections.length){confirmInBuilder('سکشن‌های فعلی با ۱۰ سکشن صفحه اصلی جایگزین شوند؟',()=>{importHomeButton.disabled=false;importHomeButton.dataset.confirmed='1';importHomeButton.click();});if(importHomeButton.dataset.confirmed==='1')delete importHomeButton.dataset.confirmed;else return;}
  importHomeButton.disabled=true;
  status.classList.remove('is-error');
  status.textContent='در حال دریافت و بررسی قالب صفحه اصلی…';
