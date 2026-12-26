@@ -26,7 +26,7 @@ function cms_site_sync_workspace(?string $privateRoot = null): array
     }
     return ['root'=>realpath($root),'staging'=>realpath($root.DIRECTORY_SEPARATOR.'staging'),
         'history'=>realpath($root.DIRECTORY_SEPARATOR.'history'),
-        'peer'=>$root.DIRECTORY_SEPARATOR.'peer.json'];
+        'peer'=>$root.DIRECTORY_SEPARATOR.'peer.json','local_key'=>$root.DIRECTORY_SEPARATOR.'local-api-key.json'];
 }
 
 function cms_site_sync_path_within(string $path,string $root): bool
@@ -101,7 +101,7 @@ function cms_site_sync_api_key_create(PDO $pdo,int $actorId,string $label,array 
 
 function cms_site_sync_api_keys_list(PDO $pdo): array
 {
-    $rows=$pdo->query('SELECT id,key_id,label,scopes_json,created_at,last_used_at,expires_at,revoked_at FROM site_sync_api_keys ORDER BY id DESC LIMIT 100')->fetchAll(PDO::FETCH_ASSOC);
+    $rows=$pdo->query('SELECT id,key_id,label,scopes_json,created_at,last_used_at,expires_at,revoked_at FROM site_sync_api_keys WHERE label<>'__local_sync__' ORDER BY id DESC LIMIT 100')->fetchAll(PDO::FETCH_ASSOC);
     foreach($rows as &$row){$scopes=json_decode((string)$row['scopes_json'],true);$row['scopes']=is_array($scopes)?$scopes:[];unset($row['scopes_json']);}
     unset($row);return $rows;
 }
@@ -125,6 +125,28 @@ function cms_site_sync_api_key_authenticate(PDO $pdo,string $authorization): ?ar
     if(!is_array($scopes)||array_diff($scopes,['read','write','media:read'])!==[])return null;
     $pdo->prepare('UPDATE site_sync_api_keys SET last_used_at=CURRENT_TIMESTAMP WHERE id=:id')->execute(['id'=>$row['id']]);
     $row['scopes']=$scopes;return $row;
+}
+
+function cms_site_sync_local_api_key(PDO $pdo,int $actorId): array
+{
+    $workspace=cms_site_sync_workspace();$path=$workspace['local_key'];$secret='';
+    if(!is_link($path)&&is_file($path)&&filesize($path)<=4096){
+        $stored=json_decode((string)file_get_contents($path),true);
+        if(is_array($stored)&&is_string($stored['secret']??null))$secret=$stored['secret'];
+    }
+    if($secret!==''){
+        $existing=cms_site_sync_api_key_authenticate($pdo,'Bearer '.$secret);
+        if(is_array($existing)&&in_array('read',$existing['scopes'],true)&&in_array('write',$existing['scopes'],true))return $existing;
+    }
+    $created=cms_site_sync_api_key_create($pdo,$actorId,'__local_sync__',['read','write','media:read']);
+    $json=json_encode(['secret'=>$created['secret']],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    $tmp=$path.'.tmp-'.bin2hex(random_bytes(8));
+    if(file_put_contents($tmp,$json,LOCK_EX)!==strlen($json)){@unlink($tmp);throw new RuntimeException('ذخیره کلید داخلی همگام‌سازی ناموفق بود.');}
+    if(PHP_OS_FAMILY!=='Windows')@chmod($tmp,0600);
+    if(is_link($path)||!@rename($tmp,$path)){@unlink($tmp);throw new RuntimeException('ثبت کلید داخلی همگام‌سازی ناموفق بود.');}
+    $authenticated=cms_site_sync_api_key_authenticate($pdo,'Bearer '.$created['secret']);
+    if(!is_array($authenticated))throw new RuntimeException('کلید داخلی همگام‌سازی فعال نشد.');
+    return $authenticated;
 }
 
 function cms_site_sync_scope_require(array $apiKey,string $scope): void
@@ -463,7 +485,7 @@ function cms_site_sync_capabilities(): array
         ]];
 }
 
-function cms_site_sync_http_request(string $method,string $route,array $query=[],?array $payload=null,?string $peerConfig=null): array
+function cms_site_sync_http_request(string $method,string $route,array $query=[],?array $payload=null,?string $peerConfig=null,?string $idempotencyKey=null): array
 {
     $config=$peerConfig===null?cms_site_sync_peer_config_read():json_decode($peerConfig,true);
     if(!is_array($config)||!is_string($config['peer_url']??null)||!is_string($config['api_key']??null))throw new RuntimeException('اتصال سایت مقابل تنظیم نشده است.');
@@ -474,7 +496,7 @@ function cms_site_sync_http_request(string $method,string $route,array $query=[]
     if(strlen($body)>CMS_SITE_SYNC_MAX_JSON_BYTES)throw new InvalidArgumentException('حجم درخواست همگام‌سازی بیش از ۵ مگابایت است.');
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت اتصال سایت مقابل ناموفق بود.');
     curl_setopt_array($ch,[CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>[
-        'Authorization: Bearer '.$config['api_key'],'Accept: application/json','Content-Type: application/json'],
+        'Authorization: Bearer '.$config['api_key'],'Accept: application/json','Content-Type: application/json',...($idempotencyKey!==null?['Idempotency-Key: '.$idempotencyKey]:[])],
         CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>30,
         CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>CMS_SITE_SYNC_MAX_JSON_BYTES]);
     $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$type=(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE);$error=curl_error($ch);curl_close($ch);
