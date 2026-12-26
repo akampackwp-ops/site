@@ -573,7 +573,6 @@ try {
                         throw new RuntimeException('Migration 017 relationship for ' . $column . ' failed exact verification.');
                     }
                 }
-            }
 
             } elseif ($migration['version'] === $siteSyncBridgeMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
