@@ -202,6 +202,18 @@ $assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_
     && str_contains($translationOrderSource, "['queued', 'send_failed', 'pending', 'needs_revision']")
     && str_contains($translationOrderSource, "cms_order_chatgpt_local_path('deliveries', 'multilingual', \$existingId)"),
     'per-content automation reuses only unfinished orders without a returned delivery and never reopens completed work');
+$matchingOrderStart = strpos($translationOrderSource, '$matchingOrder = null;');
+$replaceableOrderStart = strpos($translationOrderSource, '$replaceable = null;', $matchingOrderStart === false ? 0 : $matchingOrderStart);
+$matchingOrderCode = $matchingOrderStart !== false && $replaceableOrderStart !== false
+    ? substr($translationOrderSource, $matchingOrderStart, $replaceableOrderStart - $matchingOrderStart)
+    : '';
+$assert($matchingOrderCode !== ''
+    && str_contains($matchingOrderCode, '$matchingIsUnfinished')
+    && str_contains($matchingOrderCode, "['pending', 'needs_revision']")
+    && str_contains($matchingOrderCode, "['queued', 'send_failed']")
+    && str_contains($matchingOrderCode, '!is_file($matchingDeliveryPath)'),
+    'an exact automation-key match is reusable only while its order is unfinished and has no returned delivery; completed orders cannot suppress a retry for an incomplete locale');
+
 $assert(($manifest['version'] ?? '') === '1.18.12'
     && str_contains($moduleSource, "'multilingual-upgrade-' . hash('sha256'")
     && str_contains($moduleSource, 'cms_order_chatgpt_enqueue_content_event($pdo, (string) $row[\'public_id\'], $upgradeRevision)'),
