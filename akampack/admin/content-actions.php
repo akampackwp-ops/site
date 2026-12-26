@@ -135,6 +135,7 @@ try {
 }
 $completed = 0;
 $completedIds = [];
+$createdCopies = [];
 $skipped = 0;
 $remoteIp = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null;
 
@@ -186,6 +187,14 @@ foreach (array_keys($uniqueIds) as $id) {
             ], $document, 'draft');
             cms_security_audit_log('content_draft_duplicated', (string) $actor['username'], $remoteIp);
             $completedIds[] = (string) $copy['public_id'];
+            $createdRow = cms_content_repository_find($pdo, (string) $copy['public_id']);
+            if (!is_array($createdRow)) throw new RuntimeException('Created draft could not be reloaded.');
+            $createdCopies[] = [
+                'public_id' => (string) $copy['public_id'],
+                'title' => (string) $copy['title'],
+                'source_hash' => (string) $copy['source_hash'],
+                'updated_at' => (string) ($createdRow['updated_at'] ?? ''),
+            ];
         } elseif ($action === 'delete') {
             cms_content_repository_delete($pdo, (int) $actor['id'], $id, $type, $hashes[$id]);
             cms_security_audit_log('content_deleted', (string) $actor['username'], $remoteIp);
@@ -239,6 +248,17 @@ $notice = $action === 'delete' && $singleId !== null
     ? 'deleted'
     : ($action === 'duplicate' ? 'duplicated' : ($skipped > 0 ? 'bulk_partial' : ($action === 'delete' ? 'deleted' : 'bulk_completed')));
 if ($isAjax) {
+    if ($action === 'duplicate') {
+        $copies = array_map(static function (array $copy): array {
+            return [
+                'public_id' => $copy['public_id'],
+                'title' => $copy['title'],
+                'source_hash' => $copy['source_hash'],
+                'datetime' => cms_content_admin_tehran_datetime($copy['updated_at']),
+            ];
+        }, $createdCopies);
+        cms_admin_json_response(true, 'کپی برگه ساخته شد.', 200, ['action' => $action, 'completed' => $completed, 'skipped' => $skipped, 'ids' => $completedIds, 'copies' => $copies]);
+    }
     cms_admin_json_response(true, 'عملیات محتوا انجام شد.', 200, ['action' => $action, 'completed' => $completed, 'skipped' => $skipped, 'ids' => $completedIds, 'deleted' => $action === 'delete']);
 }
 if (!$isAjax) cms_content_admin_flash_set($_SESSION, $notice);
