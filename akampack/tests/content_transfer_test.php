@@ -168,6 +168,7 @@ $assert(str_contains($transferSource, 'function cms_content_transfer_export_docu
     && str_contains($transferSource, "'image_url' => ['section_image'")
     && str_contains($transferSource, "'video_url' => ['video'")
     && str_contains($transferSource, "'video_poster' => ['video_poster'"), 'export builder converts each supported builder media reference into its role-specific descriptor');
+$assert(str_contains($transferSource, 'cms_media_repository_transfer_has_digest_column'), 'media export supports databases before migration 022 while still hashing the source file');
 $assert(str_contains($transferSource, '$document[\'featured_image\'] = $descriptor')
     && str_contains($transferSource, '$document[\'sections\'][$index] = $section'), 'media export transforms only a copied document and retains all unrelated builder fields');
 $assert(str_contains($transferSource, 'media.html_embedded_unsupported')
@@ -292,7 +293,7 @@ $menuEditorSource = file_get_contents(dirname(__DIR__) . '/admin/menus.php');
 $footerEditorSource = file_get_contents(dirname(__DIR__) . '/admin/footer.php');
 $assert(is_string($editorSource)
     && substr_count($editorSource, 'data-content-transfer') === 2
-    && str_contains($editorSource, 'content-transfer.js?v=compact-transfer-apply-2-20261226')
+    && str_contains($editorSource, 'content-transfer.js?v=transfer-buttons-half-1-20261226')
     && !str_contains($editorSource, 'data-content-import-file')
     && !str_contains($editorSource, 'data-content-export'), 'page and article editors expose one compact transfer icon and no file chooser or separate export button');
 $assert(is_string($menuEditorSource) && str_contains($menuEditorSource, 'data-content-transfer')
