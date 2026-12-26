@@ -727,7 +727,13 @@ const sectionCodeEditor=(()=>{
  actions.append(cancel,save);dialog.append(heading,hint,area,actions);document.body.append(dialog);
  let activeKey='';
  const close=()=>{if(dialog.open)dialog.close();activeKey='';};
- cancel.addEventListener('click',close);dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
+ cancel.addEventListener('click',close);
+ dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
+ document.addEventListener('pointerdown',event=>{
+  if(!dialog.open)return;
+  const rect=dialog.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
+ },true);
  save.addEventListener('click',()=>{
   const current=sectionRegistry.get(activeKey,data.sections),value=area.value;
   if(!current){status.textContent='سکشن انتخاب‌شده دیگر در دسترس نیست.';close();return;}
@@ -785,6 +791,10 @@ const installUnifiedSectionTools=doc=>{
 
   toolbar.append(drag,code,remove,background,duplicate,popover);region.append(toolbar);
   code.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sectionCodeEditor(key,region);});
+  doc.addEventListener('pointerdown',event=>{
+   if(popover.hidden||popover.contains(event.target)||background===event.target||background.contains(event.target))return;
+   popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');
+  },true);
   background.addEventListener('click',event=>{
    event.preventDefault();event.stopPropagation();
    const open=popover.hidden;
