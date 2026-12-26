@@ -1110,6 +1110,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <label><input type="checkbox" name="key_scopes[]" value="read" checked> خواندن و مقایسه</label>
 <label><input type="checkbox" name="key_scopes[]" value="write" checked> اعمال تغییرات انتخاب‌شده</label>
 <label><input type="checkbox" name="key_scopes[]" value="media:read" checked> دریافت فایل‌های رسانه</label>
+<label><input type="checkbox" name="key_scopes[]" value="media:write" checked> ارسال و جایگزینی کنترل‌شده رسانه</label>
 </div>
 <footer><button type="submit" <?= $siteSyncReady ? '' : 'disabled' ?>>ساخت کلید API</button></footer>
 </form>
