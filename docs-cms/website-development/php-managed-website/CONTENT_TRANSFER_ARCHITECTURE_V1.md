@@ -45,7 +45,7 @@ Add `admin/content-transfer.php` as a separate endpoint, not as extra actions in
 
 ### 4. Transfer service
 
-`app/content_transfer.php` now contains the in-memory validator, portable media conversion, Persian export diagnostics, and `cms_content_transfer_build_envelope()`. The builder accepts a repository-loaded item, emits the canonical v1 JSON string, adds deterministic article category descriptors, renders body-only HTML with non-source media placeholders, and validates the final output before returning it. It does not write an export file or mutate site data.
+`app/content_transfer.php` contains the in-memory validator and portable media conversion. `app/content_transfer_export.php` contains Persian export diagnostics and `cms_content_transfer_build_envelope()`; it loads the renderer and media helpers it needs. The builder accepts a repository-loaded item, emits the canonical v1 JSON string, adds deterministic article category descriptors, renders body-only HTML with non-source media placeholders, and validates the final output before returning it. It does not write an export file or mutate site data.
 
 Remaining service work includes loading the item through the repository in the HTTP endpoint, import planning, and destination resolution. The service is loaded by the endpoint:
 - Keep envelope parsing, schema validation, HTML consistency, category/media resolution, and portable serialization in pure/helper functions that can be unit tested without HTTP.
