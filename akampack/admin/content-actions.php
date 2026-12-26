@@ -36,7 +36,7 @@ if (!cms_csrf_valid($_POST['csrf'] ?? null)) {
     exit('درخواست معتبر نیست.');
 }
 
-$allowedFields = ['csrf', 'content_type', 'delete_one', 'bulk_action', 'selected_ids', 'source_hash', 'return_q', 'return_status', 'return_page', 'return_category'];
+$allowedFields = ['csrf', 'content_type', 'delete_one', 'duplicate_one', 'bulk_action', 'selected_ids', 'source_hash', 'return_q', 'return_status', 'return_page', 'return_category'];
 if (array_diff(array_keys($_POST), $allowedFields) !== []) {
     if ($isAjax) cms_admin_json_response(false, 'فیلدهای درخواست معتبر نیستند.', 400);
     http_response_code(400);
@@ -45,6 +45,7 @@ if (array_diff(array_keys($_POST), $allowedFields) !== []) {
 
 $type = $_POST['content_type'] ?? null;
 $singleId = $_POST['delete_one'] ?? null;
+$duplicateId = $_POST['duplicate_one'] ?? null;
 $bulkAction = $_POST['bulk_action'] ?? null;
 $selectedIds = $_POST['selected_ids'] ?? [];
 $hashes = $_POST['source_hash'] ?? [];
@@ -56,9 +57,12 @@ if (!is_string($type) || !cms_content_json_type_is_valid($type)
     exit('اطلاعات عملیات محتوا معتبر نیست.');
 }
 
-if (is_string($singleId) && $singleId !== '') {
+if (is_string($singleId) && $singleId !== '' && $duplicateId === null) {
     $action = 'delete';
     $ids = [$singleId];
+} elseif (is_string($duplicateId) && $duplicateId !== '' && $singleId === null) {
+    $action = 'duplicate';
+    $ids = [$duplicateId];
 } else {
     $action = is_string($bulkAction) ? $bulkAction : '';
     $ids = $selectedIds;
@@ -142,7 +146,47 @@ foreach (array_keys($uniqueIds) as $id) {
             throw new RuntimeException('Content version changed.');
         }
 
-        if ($action === 'delete') {
+        if ($action === 'duplicate') {
+            if ($type === 'article') {
+                cms_content_admin_require_category_schema($pdo, $actor);
+            }
+            $copyTitle = trim((string) $item['title']) . ' (کپی)';
+            if ((function_exists('mb_strlen') ? mb_strlen($copyTitle, 'UTF-8') : strlen($copyTitle)) > 360) {
+                $copyTitle = (function_exists('mb_substr') ? mb_substr(trim((string) $item['title']), 0, 350, 'UTF-8') : substr(trim((string) $item['title']), 0, 350)) . ' (کپی)';
+            }
+            $baseSlug = cms_content_slug_from_title($copyTitle);
+            if ($baseSlug === '') $baseSlug = 'copy';
+            if (strlen($baseSlug) > 175) $baseSlug = rtrim(substr($baseSlug, 0, 175), '-');
+            $slug = $baseSlug;
+            $suffix = 2;
+            $slugExists = $pdo->prepare('SELECT 1 FROM content_items WHERE content_type = :content_type AND slug = :slug LIMIT 1');
+            while (true) {
+                $slugExists->execute(['content_type' => $type, 'slug' => $slug]);
+                if ($slugExists->fetchColumn() === false) break;
+                $tail = '-' . $suffix++;
+                $slug = rtrim(substr($baseSlug, 0, 190 - strlen($tail)), '-') . $tail;
+                if ($suffix > 10000) throw new RuntimeException('A unique draft address could not be generated.');
+            }
+            $document = $item['source_document']['content'];
+            unset($document['featured_image']);
+            $document['title'] = $copyTitle;
+            $categoryIds = $type === 'article'
+                ? cms_content_category_ids_for_item($pdo, (int) $item['id'])
+                : [];
+            $copy = cms_content_repository_create($pdo, (int) $actor['id'], [
+                'content_type' => $type,
+                'title' => $copyTitle,
+                'slug' => $slug,
+                'excerpt' => (string) ($item['excerpt'] ?? ''),
+                'seo_keyword' => '',
+                'seo_title' => '',
+                'seo_description' => '',
+                'robots' => null,
+                'category_ids' => $categoryIds,
+            ], $document, 'draft');
+            cms_security_audit_log('content_draft_duplicated', (string) $actor['username'], $remoteIp);
+            $completedIds[] = (string) $copy['public_id'];
+        } elseif ($action === 'delete') {
             cms_content_repository_delete($pdo, (int) $actor['id'], $id, $type, $hashes[$id]);
             cms_security_audit_log('content_deleted', (string) $actor['username'], $remoteIp);
         } elseif ($action === 'publish') {
@@ -178,7 +222,7 @@ foreach (array_keys($uniqueIds) as $id) {
             cms_security_audit_log('content_bulk_action', (string) $actor['username'], $remoteIp);
         }
         $completed++;
-        $completedIds[] = $id;
+        if ($action !== 'duplicate') $completedIds[] = $id;
     } catch (Throwable $exception) {
         $skipped++;
         error_log('CMS content list action failed: ' . $exception->getMessage());
@@ -193,7 +237,7 @@ if ($completed === 0) {
 
 $notice = $action === 'delete' && $singleId !== null
     ? 'deleted'
-    : ($skipped > 0 ? 'bulk_partial' : ($action === 'delete' ? 'deleted' : 'bulk_completed'));
+    : ($action === 'duplicate' ? 'duplicated' : ($skipped > 0 ? 'bulk_partial' : ($action === 'delete' ? 'deleted' : 'bulk_completed')));
 if ($isAjax) {
     cms_admin_json_response(true, 'عملیات محتوا انجام شد.', 200, ['action' => $action, 'completed' => $completed, 'skipped' => $skipped, 'ids' => $completedIds, 'deleted' => $action === 'delete']);
 }
