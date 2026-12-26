@@ -22,13 +22,13 @@ $operation = $_SERVER['HTTP_X_KAVEH_OPERATION'] ?? ($_POST['operation'] ?? 'copy
 $type = $_SERVER['HTTP_X_KAVEH_TYPE'] ?? ($_POST['content_type'] ?? '');
 $csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf'] ?? null);
 $actor = cms_require_permission(in_array($type, ['menu','footer'], true) ? 'menus.manage' : 'content.manage');
-if (!is_string($operation) || !in_array($operation, ['copy','preview','apply'], true)
+if (!is_string($operation) || !in_array($operation, ['copy','preview'], true)
     || !is_string($type) || !in_array($type, ['page','article','menu','footer'], true)
     || !cms_csrf_valid($csrf)) {
     http_response_code(403); header('Content-Type: text/plain; charset=utf-8');
     exit('نوع عملیات، بخش مقصد یا نشست امنیتی معتبر نیست.');
 }
-if (in_array($type, ['page','article'], true) && in_array($operation, ['apply', 'preview'], true)) {
+if (in_array($type, ['page','article'], true) && in_array($operation, ['preview'], true)) {
     $requestType = strtolower(trim(explode(';', (string) ($_SERVER['CONTENT_TYPE'] ?? ''), 2)[0]));
     if ($requestType !== 'application/json') {
         http_response_code(415); header('Content-Type: text/plain; charset=utf-8');
