@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/site_sync.php';
 require_once dirname(__DIR__) . '/app/site_sync_media.php';
 
@@ -35,6 +36,12 @@ try{
     $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     $pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY,status TEXT NOT NULL)');
     $pdo->exec("INSERT INTO users(id,status) VALUES(7,'active')");
+    $pdo->exec('CREATE TABLE user_roles (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,role_id INTEGER NOT NULL)');
+    $pdo->exec('CREATE TABLE role_permissions (id INTEGER PRIMARY KEY AUTOINCREMENT,role_id INTEGER NOT NULL,permission_id INTEGER NOT NULL)');
+    $pdo->exec('CREATE TABLE permissions (id INTEGER PRIMARY KEY,slug TEXT NOT NULL UNIQUE)');
+    $pdo->exec("INSERT INTO permissions(id,slug) VALUES(1,'settings.manage'),(2,'media.manage')");
+    $pdo->exec('INSERT INTO user_roles(user_id,role_id) VALUES(7,1)');
+    $pdo->exec('INSERT INTO role_permissions(role_id,permission_id) VALUES(1,1),(1,2)');
     $pdo->exec('CREATE TABLE site_sync_api_keys (id INTEGER PRIMARY KEY AUTOINCREMENT,key_id TEXT,key_hash TEXT,label TEXT,scopes_json TEXT,created_by INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP,last_used_at TEXT,expires_at TEXT,revoked_at TEXT)');
     $pdo->exec('CREATE TABLE site_sync_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT NOT NULL,record_id TEXT NOT NULL,state TEXT NOT NULL,changed_at TEXT DEFAULT CURRENT_TIMESTAMP,actor_id INTEGER)');
     $pdo->exec('CREATE TABLE site_sync_idempotency (id INTEGER PRIMARY KEY AUTOINCREMENT,api_key_id INTEGER,idempotency_key TEXT,payload_hash TEXT,response_json TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)');
