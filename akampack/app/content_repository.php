@@ -729,6 +729,7 @@ function cms_content_repository_update(
                 cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
             }
         }
+        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
         $commitAttempted = true;
         $pdo->commit();
     } catch (Throwable $exception) {
