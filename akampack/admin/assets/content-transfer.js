@@ -19,8 +19,7 @@
   paste.className = 'content-transfer-paste';
   paste.rows = 1;
   paste.maxLength = 5242880;
-  paste.setAttribute('aria-label', 'کد اصلاح‌شده را اینجا پیست کنید');
-  paste.setAttribute('placeholder', 'کد اصلاح‌شده را اینجا پیست کنید…');
+  paste.setAttribute('aria-label', 'کد JSON اصلاح‌شده');
   paste.spellcheck = false;
   paste.autocapitalize = 'off';
   paste.dir = 'ltr';
