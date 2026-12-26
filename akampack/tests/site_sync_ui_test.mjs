@@ -21,11 +21,15 @@ assert.ok(settings.includes('site-sync.css') && settings.includes('site-sync.js'
 assert.ok(client.includes("request('scan_site_sync_peer')"), 'client requests a remote comparison');
 assert.ok(client.includes('send_site_sync_changes') && client.includes('receive_site_sync_changes'), 'client exposes send and receive actions');
 assert.ok(client.includes('window.confirm') && client.includes('dataset.state'), 'client confirms transfer and blocks unapproved conflicts');
+assert.ok(client.includes('check.checked = false'), 'no records are preselected for a potentially destructive transfer');
 assert.ok(client.includes('textContent'), 'remote labels are rendered as text, not executable markup');
 assert.ok(styles.includes('.site-sync-change[data-state="different"]'), 'conflicts receive a distinct visual treatment');
 assert.ok(service.includes('CMS_PRIVATE_PATH') && service.includes('shared_secret'), 'peer credentials are stored in private storage');
 assert.ok(service.includes('hash_hmac') && service.includes('CMS_SITE_SYNC_MAX_CLOCK_SKEW'), 'peer requests use time-limited HMAC authentication');
 assert.ok(service.includes('cms_site_sync_collect_dependencies'), 'selected content carries its category and media dependencies');
+assert.ok(service.includes('uncompressedTotal > 157286400') && service.includes('seenEntries'), 'ZIP inspection rejects duplicate entries and decompression bombs');
+assert.ok(service.includes('cms_site_sync_stage_cleanup'), 'abandoned staging archives have bounded retention');
+assert.ok(service.includes('CURLOPT_WRITEFUNCTION'), 'remote responses are size-limited while streaming');
 assert.ok(service.includes('Missing items are never deleted automatically'), 'sync never deletes missing records automatically');
 assert.ok(service.includes('cms_content_json_load') && service.includes('cms_content_json_save'), 'content sync verifies and preserves private JSON revisions');
 assert.ok(service.includes('content_categories') && service.includes('site_menu_items') && service.includes('media_items'), 'sync covers categories, menus and media records');
