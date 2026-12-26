@@ -17,7 +17,7 @@ $assert(str_contains($globalCss, 'body') && str_contains($globalCss, '.primary-n
 $assert(str_contains($pageCss, '.profile-hero-grid') && str_contains($pageCss, '.certificate-lightbox') && str_contains($pageCss, '.background-dark') && str_contains($pageCss, '.content-block.text-list'), 'page stylesheet contains page sections and their RTL adjustments');
 $assert(str_contains($globalJs, 'const menuToggle') && !str_contains($globalJs, 'const certificateButtons') && !str_contains($globalJs, 'const processSlider'), 'global script keeps site navigation but excludes page-specific interactions');
 $assert(str_contains($pageJs, 'const certificateButtons') && str_contains($pageJs, 'const sectionObserver') && str_contains($pageJs, 'Native mobile navigation'), 'page script contains the current certificate, section and mobile navigation interactions');
-$assert(str_contains($index, '$isPageContent') && str_contains($index, '$loadContentRendererCss') && str_contains($index, '$hasBuilderMenuOrFooter') && str_contains($index, '$loadPageAssets') && str_contains($index, 'page-sections-2') && str_contains($index, 'page-isolated-18'), 'public rendering scopes page CSS and JS by content type and conditionally loads renderer CSS');
+$assert(str_contains($index, '$isPageContent') && str_contains($index, '$loadContentRendererCss') && str_contains($index, '$hasBuilderMenuOrFooter') && str_contains($index, '$loadPageAssets') && str_contains($index, 'process-gallery-smooth-1-20261226') && str_contains($index, 'page-isolated-18'), 'public rendering scopes page CSS and JS by content type and conditionally loads renderer CSS');
 $assetGateStart = strpos($index, '$hasBuilderMenuOrFooter =');
 $assetGateEnd = strpos($index, '$pageTitle =', $assetGateStart === false ? 0 : $assetGateStart);
 $assetGate = $assetGateStart !== false && $assetGateEnd !== false ? substr($index, $assetGateStart, $assetGateEnd - $assetGateStart) : '';
@@ -32,5 +32,5 @@ $assert(!str_contains($assetGate, "\$item['content_type'] === 'article'")
     && str_contains($index, "\$isPageContent = is_array(\$item) && (\$item['content_type'] ?? '') === 'page';")
     && str_contains($assetGate, '$loadPageAssets = $isPageContent || $hasBuilderMenuOrFooter;'),
     'ordinary article routes do not independently enable page-only theme assets');
-$assert(str_contains($builder, "page.css?v=page-sections-2"), 'shared page, menu and footer builder preview loads page-only section styles');
+$assert(str_contains($builder, "page.css?v=process-gallery-smooth-1-20261226"), 'shared page, menu and footer builder preview loads page-only section styles');
 echo 'Theme asset scope tests passed: ' . $assertions . " assertions\n";
