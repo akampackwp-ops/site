@@ -980,3 +980,26 @@ body:is(.page-editor,.article-editor) .page-workbar .page-intro-copy>h1>#page-ti
   appearance:none;
   -webkit-appearance:none;
 }
+
+/* Restore a usable featured-image picker size in both page and article editors. */
+body:is(.page-editor,.article-editor) .page-image-popover{
+  width:min(440px,calc(100vw - 28px));
+}
+body:is(.page-editor,.article-editor) .page-image-popover .featured-image-field{
+  gap:12px;
+}
+body:is(.page-editor,.article-editor) .page-image-popover .featured-image-preview{
+  width:100%;
+  min-height:220px;
+  height:220px;
+  max-height:none;
+}
+body:is(.page-editor,.article-editor) .page-image-popover .featured-image-preview img{
+  width:100%;
+  height:220px;
+  max-height:220px;
+  object-fit:contain;
+}
+body:is(.page-editor,.article-editor) .page-image-popover .featured-image-add{
+  font-size:42px;
+}
