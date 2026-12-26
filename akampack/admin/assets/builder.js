@@ -753,12 +753,22 @@ const installUnifiedSectionTools=doc=>{
 
   const codePopover=doc.createElement('div');codePopover.setAttribute('data-builder-ui','');codePopover.setAttribute('data-builder-code-popover','');codePopover.hidden=true;
   const codeArea=doc.createElement('textarea');codeArea.className='builder-code-input';codeArea.setAttribute('aria-label','کد HTML سکشن');codeArea.spellcheck=false;codeArea.dir='ltr';codeArea.autocapitalize='off';codeArea.autocomplete='off';codeArea.wrap='off';
-  const codeActions=doc.createElement('div');codeActions.className='builder-code-actions';
-  const codeCopy=doc.createElement('button');codeCopy.type='button';codeCopy.textContent='کپی کد';
-  const codeApply=doc.createElement('button');codeApply.type='button';codeApply.className='builder-code-save';codeApply.textContent='اعمال تغییرات';
-  const codeClose=doc.createElement('button');codeClose.type='button';codeClose.textContent='بستن';
-  codeActions.append(codeCopy,codeApply,codeClose);codePopover.append(codeArea,codeActions);
-  const closeCodePopover=()=>{codePopover.hidden=true;code.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');};
+  codePopover.append(codeArea);
+  let originalCodeValue='';
+  const closeCodePopover=()=>{
+   if(codePopover.hidden)return;
+   const current=sectionRegistry.get(key,data.sections),value=codeArea.value;
+   if(current&&value!==originalCodeValue){
+    if(!value.trim()){status.textContent='کد سکشن نمی‌تواند خالی باشد.';return;}
+    if(utf8Bytes(value)>maxSourceBytes){status.textContent='حجم کد سکشن از پنج مگابایت بیشتر است.';return;}
+    const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+value+'</body></html>','text/html');
+    if(parsed.querySelector('parsererror')||!parsed.body.children.length){status.textContent='ساختار HTML سکشن معتبر نیست.';return;}
+    data.sections[current.index]={type:'html',html:value};selected=current.index;
+    try{sync();}catch(error){status.textContent=error instanceof Error?error.message:'ذخیره کد سکشن انجام نشد.';return;}
+   }
+   codePopover.hidden=true;code.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');
+   if(current&&value!==originalCodeValue){render();status.textContent='کد سکشن ذخیره شد.';}
+  };
   const positionCodePopover=()=>{
    const rect=code.getBoundingClientRect(),viewWidth=doc.documentElement.clientWidth,viewHeight=doc.documentElement.clientHeight;
    codePopover.style.position='fixed';codePopover.style.right='auto';codePopover.style.bottom='auto';codePopover.style.transform='none';codePopover.style.margin='0';codePopover.style.zIndex='2147483000';
@@ -778,27 +788,11 @@ const installUnifiedSectionTools=doc=>{
     codeArea.value=clone.outerHTML;
    }
    selected=current.index;codePopover.hidden=false;code.setAttribute('aria-expanded','true');toolbar.classList.add('is-open');
-   positionCodePopover();codeArea.focus();codeArea.setSelectionRange(0,0);
+   originalCodeValue=codeArea.value;positionCodePopover();codeArea.focus();codeArea.setSelectionRange(0,0);
   };
   toolbar.append(drag,code,remove,background,duplicate,popover,codePopover);region.append(toolbar);
   code.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(codePopover.hidden)openCodePopover();else closeCodePopover();});
-  codeClose.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();closeCodePopover();});
-  codeCopy.addEventListener('click',async event=>{
-   event.preventDefault();event.stopPropagation();codeArea.focus();codeArea.select();
-   try{const clipboard=doc.defaultView?.navigator?.clipboard;if(clipboard?.writeText)await clipboard.writeText(codeArea.value);else if(!doc.execCommand('copy'))throw new Error('copy unavailable');codeCopy.textContent='کپی شد';}
-   catch(_){try{if(doc.execCommand('copy'))codeCopy.textContent='کپی شد';else codeCopy.textContent='کپی نشد';}catch(__){codeCopy.textContent='کپی نشد';}}
-  });
-  codeApply.addEventListener('click',event=>{
-   event.preventDefault();event.stopPropagation();
-   const current=sectionRegistry.get(key,data.sections),value=codeArea.value;
-   if(!current){status.textContent='سکشن انتخاب‌شده دیگر در دسترس نیست.';closeCodePopover();return;}
-   if(!value.trim()){status.textContent='کد سکشن نمی‌تواند خالی باشد.';return;}
-   if(utf8Bytes(value)>maxSourceBytes){status.textContent='حجم کد سکشن از پنج مگابایت بیشتر است.';return;}
-   const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+value+'</body></html>','text/html');
-   if(parsed.querySelector('parsererror')||!parsed.body.children.length){status.textContent='ساختار HTML سکشن معتبر نیست.';return;}
-   data.sections[current.index]={type:'html',html:value};selected=current.index;
-   try{sync();closeCodePopover();render();status.textContent='کد سکشن ذخیره شد.';}catch(error){status.textContent=error instanceof Error?error.message:'ذخیره کد سکشن انجام نشد.';}
-  });
+  codeArea.addEventListener('dblclick',event=>{event.preventDefault();codeArea.select();});
   doc.addEventListener('pointerdown',event=>{
    if(!popover.hidden&&!popover.contains(event.target)&&event.target!==background&&!background.contains(event.target)){popover.hidden=true;background.setAttribute('aria-expanded','false');}
    if(!codePopover.hidden&&!codePopover.contains(event.target)&&event.target!==code&&!code.contains(event.target)){closeCodePopover();}
