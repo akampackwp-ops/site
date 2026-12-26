@@ -29,6 +29,8 @@ try{
 
     $pdo=new PDO('sqlite::memory:');
     $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY,status TEXT NOT NULL)');
+    $pdo->exec("INSERT INTO users(id,status) VALUES(7,'active')");
     $pdo->exec('CREATE TABLE site_sync_api_keys (id INTEGER PRIMARY KEY AUTOINCREMENT,key_id TEXT,key_hash TEXT,label TEXT,scopes_json TEXT,created_by INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP,last_used_at TEXT,expires_at TEXT,revoked_at TEXT)');
     $pdo->exec('CREATE TABLE site_sync_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT NOT NULL,record_id TEXT NOT NULL,state TEXT NOT NULL,changed_at TEXT DEFAULT CURRENT_TIMESTAMP,actor_id INTEGER)');
     $pdo->exec('CREATE TABLE site_sync_idempotency (id INTEGER PRIMARY KEY AUTOINCREMENT,api_key_id INTEGER,idempotency_key TEXT,payload_hash TEXT,response_json TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)');
