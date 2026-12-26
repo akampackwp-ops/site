@@ -923,12 +923,14 @@ function cms_media_repository_export_transfer_media_row(
         'image/webp' => CMS_MEDIA_MAX_BYTES, 'video/mp4' => CMS_MEDIA_MAX_VIDEO_BYTES,
         'video/webm' => CMS_MEDIA_MAX_VIDEO_BYTES,
     ];
-    $imageRole = in_array($role, ['featured_image', 'section_image', 'video_poster'], true);
     if (!cms_media_public_id_is_valid($id) || !isset($limits[$mime]) || $size < 1 || $size > $limits[$mime]
-        || !in_array($role, ['featured_image', 'section_image', 'video', 'video_poster'], true)
-        || ($imageRole && !str_starts_with($mime, 'image/'))
-        || ($role === 'video' && !str_starts_with($mime, 'video/'))) {
+        || !in_array($role, ['featured_image', 'section_image', 'video', 'video_poster'], true)) {
         throw new CmsMediaTransferResolutionException('media.source_metadata_invalid', $jsonPath, 'مشخصات ثبت‌شده رسانه مبدأ برای انتقال معتبر نیست.');
+    }
+    $imageRole = in_array($role, ['featured_image', 'section_image', 'video_poster'], true);
+    if (($imageRole && !str_starts_with($mime, 'image/'))
+        || ($role === 'video' && !str_starts_with($mime, 'video/'))) {
+        throw new CmsMediaTransferResolutionException('media.role_mismatch', $jsonPath . '.mime_type', 'نوع فایل رسانه با محل استفاده آن سازگار نیست.');
     }
     if (!is_string($altText) || strlen($altText) > 500 || preg_match('//u', $altText) !== 1) {
         throw new CmsMediaTransferResolutionException('media.alt_invalid', $jsonPath . '.alt_text', 'متن جایگزین رسانه معتبر نیست.');
