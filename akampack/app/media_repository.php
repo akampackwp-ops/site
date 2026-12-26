@@ -726,6 +726,149 @@ function cms_media_public_url(array $item): string
     return rtrim((string) CMS_BASE_PATH, '/') . '/media.php?id=' . rawurlencode((string) ($item['public_id'] ?? ''));
 }
 
+/** A portable media resolution failure with a stable transfer error code and JSON path. */
+final class CmsMediaTransferResolutionException extends RuntimeException
+{
+    public function __construct(
+        public readonly string $errorCode,
+        public readonly string $jsonPath,
+        string $message
+    ) {
+        parent::__construct($message);
+    }
+}
+
+/**
+ * Resolve a transfer descriptor to an existing destination media item.
+ * Uses the digest index, checks at most two deterministic candidates, and never mutates media or files.
+ *
+ * @return array{id:int,public_id:string,url:string,sha256:string,mime_type:string,byte_size:int,filename:string,alt_text:string,role:string}
+ */
+function cms_media_repository_resolve_transfer_media(PDO $pdo, stdClass $descriptor, string $jsonPath): array
+{
+    $allowedKeys = ['sha256', 'mime_type', 'byte_size', 'filename', 'alt_text', 'role'];
+    $keys = array_keys(get_object_vars($descriptor));
+    sort($keys);
+    $expectedKeys = $allowedKeys;
+    sort($expectedKeys);
+    if ($keys !== $expectedKeys) {
+        throw new CmsMediaTransferResolutionException('schema.invalid_descriptor', $jsonPath, 'ساختار شناسه قابل‌حمل رسانه معتبر نیست.');
+    }
+
+    $sha256 = $descriptor->sha256;
+    $mime = $descriptor->mime_type;
+    $size = $descriptor->byte_size;
+    $filename = $descriptor->filename;
+    $altText = $descriptor->alt_text;
+    $role = $descriptor->role;
+    $mimeLimits = [
+        'image/jpeg' => CMS_MEDIA_MAX_BYTES,
+        'image/png' => CMS_MEDIA_MAX_BYTES,
+        'image/webp' => CMS_MEDIA_MAX_BYTES,
+        'video/mp4' => CMS_MEDIA_MAX_VIDEO_BYTES,
+        'video/webm' => CMS_MEDIA_MAX_VIDEO_BYTES,
+    ];
+    if (!is_string($sha256) || preg_match('/\\A[a-f0-9]{64}\\z/D', $sha256) !== 1) {
+        throw new CmsMediaTransferResolutionException('media.digest_invalid', $jsonPath . '.sha256', 'هش SHA-256 رسانه معتبر نیست.');
+    }
+    if (!is_string($mime) || !isset($mimeLimits[$mime])) {
+        throw new CmsMediaTransferResolutionException('media.mime_invalid', $jsonPath . '.mime_type', 'نوع MIME رسانه پشتیبانی نمی‌شود.');
+    }
+    if (!is_int($size) || $size < 1 || $size > $mimeLimits[$mime]) {
+        throw new CmsMediaTransferResolutionException('media.size_invalid', $jsonPath . '.byte_size', 'اندازه رسانه با محدودیت نوع فایل سازگار نیست.');
+    }
+    if (!is_string($filename) || $filename === '' || strlen($filename) > 255
+        || preg_match('//u', $filename) !== 1 || preg_match('/[\\x00-\\x1f\\x7f\\\\\/]/u', $filename) === 1
+        || $filename === '.' || $filename === '..') {
+        throw new CmsMediaTransferResolutionException('media.filename_invalid', $jsonPath . '.filename', 'نام نمایشی رسانه معتبر نیست.');
+    }
+    if (!is_string($altText) || strlen($altText) > 500 || preg_match('//u', $altText) !== 1) {
+        throw new CmsMediaTransferResolutionException('media.alt_invalid', $jsonPath . '.alt_text', 'متن جایگزین رسانه معتبر نیست.');
+    }
+    if (!is_string($role) || !in_array($role, ['featured_image', 'section_image', 'video', 'video_poster'], true)) {
+        throw new CmsMediaTransferResolutionException('media.role_invalid', $jsonPath . '.role', 'نقش رسانه پشتیبانی نمی‌شود.');
+    }
+
+    $query = $pdo->prepare(
+        'SELECT id, public_id, stored_name, mime_type, file_size, content_sha256
+         FROM media_items
+         WHERE content_sha256 = :sha256 AND mime_type = :mime_type AND file_size = :file_size
+         ORDER BY id ASC LIMIT 2'
+    );
+    $query->execute(['sha256' => $sha256, 'mime_type' => $mime, 'file_size' => $size]);
+    $candidates = $query->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($candidates) || $candidates === []) {
+        $digestQuery = $pdo->prepare(
+            'SELECT mime_type, file_size FROM media_items WHERE content_sha256 = :sha256 ORDER BY id ASC LIMIT 1'
+        );
+        $digestQuery->execute(['sha256' => $sha256]);
+        $metadata = $digestQuery->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($metadata)) {
+            throw new CmsMediaTransferResolutionException('media.not_found', $jsonPath, 'رسانه‌ای با این شناسه محتوایی در کتابخانه مقصد پیدا نشد.');
+        }
+        if ((string) $metadata['mime_type'] !== $mime) {
+            throw new CmsMediaTransferResolutionException('media.mime_mismatch', $jsonPath . '.mime_type', 'نوع MIME رسانه مقصد با فایل انتقالی یکسان نیست.');
+        }
+        throw new CmsMediaTransferResolutionException('media.size_mismatch', $jsonPath . '.byte_size', 'اندازه رسانه مقصد با فایل انتقالی یکسان نیست.');
+    }
+
+    $selected = null;
+    foreach ($candidates as $candidate) {
+        try {
+            $storedName = (string) ($candidate['stored_name'] ?? '');
+            $path = cms_media_resolve_stored_file($storedName);
+            clearstatcache(true, $path);
+            $before = @lstat($path);
+            if (!is_array($before) || (($before['mode'] & 0170000) !== 0100000) || is_link($path)
+                || (int) $before['size'] !== $size || (new finfo(FILEINFO_MIME_TYPE))->file($path) !== $mime) {
+                continue;
+            }
+            $handle = @fopen($path, 'rb');
+            if ($handle === false) continue;
+            try {
+                $opened = fstat($handle);
+                if (!is_array($opened) || (($opened['mode'] & 0170000) !== 0100000)
+                    || (int) $opened['size'] !== $size
+                    || (int) $opened['ino'] !== (int) $before['ino']
+                    || (int) $opened['dev'] !== (int) $before['dev']) continue;
+                $context = hash_init('sha256');
+                $readBytes = hash_update_stream($context, $handle);
+                $actualDigest = hash_final($context);
+                if ($readBytes !== $size || !hash_equals($sha256, $actualDigest)) continue;
+                $after = fstat($handle);
+                if (!is_array($after) || (int) $after['ino'] !== (int) $opened['ino']
+                    || (int) $after['dev'] !== (int) $opened['dev'] || (int) $after['size'] !== $size) continue;
+            } finally {
+                fclose($handle);
+            }
+            $selected = $candidate;
+            break;
+        } catch (Throwable $exception) {
+            // A stale or unreadable candidate is not a match; the next bounded duplicate may still be valid.
+            continue;
+        }
+    }
+    if (!is_array($selected)) {
+        throw new CmsMediaTransferResolutionException('media.digest_mismatch', $jsonPath . '.sha256', 'فایل فیزیکی رسانه مقصد با هش، نوع یا اندازه ثبت‌شده مطابقت ندارد.');
+    }
+
+    $item = [
+        'public_id' => (string) $selected['public_id'],
+        'stored_name' => (string) $selected['stored_name'],
+    ];
+    return [
+        'id' => (int) $selected['id'],
+        'public_id' => $item['public_id'],
+        'url' => cms_media_public_url($item),
+        'sha256' => $sha256,
+        'mime_type' => $mime,
+        'byte_size' => $size,
+        'filename' => $filename,
+        'alt_text' => $altText,
+        'role' => $role,
+    ];
+}
+
 /** Fetch one media record using its public identifier. */
 function cms_media_repository_find(PDO $pdo, string $publicId): ?array
 {
