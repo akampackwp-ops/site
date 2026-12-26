@@ -218,8 +218,8 @@
         source.value = JSON.stringify(preview.document);
         for (const key of ['title','slug','excerpt','seo_keyword','seo_title','seo_description','robots']) {
           const field = form.querySelector('[name="' + key + '"]');
-          if (field && typeof metadata[key] === 'string') {
-            field.value = metadata[key];
+          if (field && (typeof metadata[key] === 'string' || (key === 'robots' && metadata[key] === null))) {
+            field.value = typeof metadata[key] === 'string' ? metadata[key] : '';
             field.dispatchEvent(new Event('input', { bubbles: true }));
           }
         }
