@@ -58,7 +58,8 @@ document.addEventListener('click', event => {
   const summary = event.target instanceof Element
     ? event.target.closest('.faq-list details > summary')
     : null;
-  if (!summary) return;
+  if (!summary || event.__kavehFaqHandled) return;
+  event.__kavehFaqHandled = true;
 
   const current = summary.parentElement;
   const list = summary.closest('.faq-list');
