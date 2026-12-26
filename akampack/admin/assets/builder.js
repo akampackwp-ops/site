@@ -718,6 +718,38 @@ const updateUnifiedPreview=()=>{
 root.addEventListener('builder:preview-tail-change',updateUnifiedPreview);
 const overlayPreviewControl=document.querySelector('.menu-display-option input[type="checkbox"][name="overlay_enabled"]');
 if(root.hasAttribute('data-builder-raw-html')&&overlayPreviewControl)overlayPreviewControl.addEventListener('change',updateUnifiedPreview);
+const sectionCodeEditor=(()=>{
+ const dialog=el('dialog','builder-code-dialog'),heading=el('h2','','ویرایش کد سکشن'),hint=el('p','builder-code-hint','کد HTML همین سکشن را ویرایش کنید.'),area=el('textarea','builder-code-input'),actions=el('div','builder-code-actions'),cancel=el('button','builder-code-cancel','انصراف'),save=el('button','builder-code-save','اعمال تغییرات');
+ heading.id='builder-code-title';dialog.setAttribute('aria-labelledby',heading.id);area.setAttribute('aria-label','کد HTML سکشن');area.spellcheck=false;area.dir='ltr';area.autocapitalize='off';area.autocomplete='off';area.wrap='off';cancel.type='button';save.type='button';
+ actions.append(cancel,save);dialog.append(heading,hint,area,actions);document.body.append(dialog);
+ let activeKey='';
+ const close=()=>{if(dialog.open)dialog.close();activeKey='';};
+ cancel.addEventListener('click',close);dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
+ save.addEventListener('click',()=>{
+  const current=sectionRegistry.get(activeKey,data.sections),value=area.value;
+  if(!current){status.textContent='سکشن انتخاب‌شده دیگر در دسترس نیست.';close();return;}
+  if(!value.trim()){status.textContent='کد سکشن نمی‌تواند خالی باشد.';return;}
+  if(utf8Bytes(value)>maxSourceBytes){status.textContent='حجم کد سکشن از پنج مگابایت بیشتر است.';return;}
+  const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+value+'</body></html>','text/html');
+  if(parsed.querySelector('parsererror')||!parsed.body.children.length){status.textContent='ساختار HTML سکشن معتبر نیست.';return;}
+  data.sections[current.index]={type:'html',html:value};selected=current.index;
+  try{sync();close();render();status.textContent='کد سکشن ذخیره شد.';}catch(error){status.textContent=error instanceof Error?error.message:'ذخیره کد سکشن انجام نشد.';}
+ });
+ return (key,region)=>{
+  const current=sectionRegistry.get(key,data.sections);if(!current)return;
+  activeKey=key;
+  if(current.section.type==='html'&&typeof current.section.html==='string')area.value=current.section.html;
+  else{
+   const clone=region.cloneNode(true);
+   clone.querySelectorAll('[data-builder-ui],[data-builder-tools]').forEach(node=>node.remove());
+   clone.querySelectorAll('[data-builder-tools-root],[data-section-key]').forEach(node=>{node.removeAttribute('data-builder-tools-root');node.removeAttribute('data-section-key');});
+   clone.removeAttribute('data-builder-tools-root');clone.removeAttribute('data-section-key');
+   area.value=clone.outerHTML;
+  }
+  selected=current.index;hint.textContent='کد HTML سکشن '+(current.index+1)+' را ویرایش کنید. با اعمال تغییرات، این سکشن به HTML سفارشی تبدیل می‌شود.';
+  if(!dialog.open)dialog.showModal();area.focus();
+ };
+})();
 const installUnifiedSectionTools=doc=>{
  const roots=Array.from(doc.querySelectorAll('[data-section-key]')).filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName)),seen=new Set();
  roots.forEach(region=>{
@@ -726,12 +758,13 @@ const installUnifiedSectionTools=doc=>{
   const owner=resolveUnifiedOwner(doc,region);if(!owner)return;
   const toolbar=doc.createElement('div');toolbar.setAttribute('data-builder-ui','');toolbar.setAttribute('data-builder-tools','');toolbar.setAttribute('contenteditable','false');toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','ابزارهای سکشن '+(owner.index+1));
   const makeButton=(action,glyph,label)=>{const button=doc.createElement('button');button.type='button';button.textContent=glyph;button.setAttribute('data-builder-tool','');button.setAttribute('data-action',action);button.setAttribute('aria-label',label);button.title=label;button.tabIndex=0;return button;};
-  const drag=makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن'),background=makeButton('background','◐','تنظیم پس‌زمینه سکشن'),duplicate=makeButton('duplicate','▣','تکثیر سکشن'),remove=makeButton('remove','×','حذف سکشن');
+  const drag=makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن'),code=makeButton('code','‹›','ویرایش کد سکشن'),background=makeButton('background','◐','تنظیم پس‌زمینه سکشن'),duplicate=makeButton('duplicate','▣','تکثیر سکشن'),remove=makeButton('remove','×','حذف سکشن');
   const popover=doc.createElement('div');popover.setAttribute('data-builder-ui','');popover.setAttribute('data-builder-popover','');popover.hidden=true;
   const palette=[['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']];
   palette.forEach(([variant,label])=>{const button=doc.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;applyUnifiedPalette(variant);popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(button);});
   const media=doc.createElement('button');media.type='button';media.textContent='تصویر/ویدئوی پس‌زمینه';media.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;openUnifiedBackgroundMedia();popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(media);
-  toolbar.append(drag,remove,background,duplicate,popover);region.append(toolbar);
+  toolbar.append(drag,code,remove,background,duplicate,popover);region.append(toolbar);
+  code.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sectionCodeEditor(key,region);});
   background.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const open=popover.hidden;popover.hidden=!open;background.setAttribute('aria-expanded',String(open));toolbar.classList.toggle('is-open',open);});
   
   duplicate.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||data.sections.length>=50)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن تکثیر شد.';});
