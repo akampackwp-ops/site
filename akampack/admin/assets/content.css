@@ -778,3 +778,13 @@ body.pages-list:not(.articles-list) .pages-filter-topline>.pages-filter-actions>
  margin:0!important;
  align-self:center!important;
 }
+
+
+/* Duplicate an existing page/article into a clean draft. */
+.content-duplicate-button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-inline-end:2px;padding:0;border:0;border-radius:8px;background:transparent;color:#52636e;cursor:pointer;vertical-align:middle}
+.content-duplicate-button svg{width:17px;height:17px}
+.content-duplicate-button:hover{background:#eef2f5;color:#31576a}
+.content-duplicate-button:focus-visible{outline:2px solid var(--admin-accent-link);outline-offset:2px}
+.pages-list .content-duplicate-button{width:32px;height:32px;border-radius:6px;color:#687783;box-shadow:none}
+.pages-list .content-duplicate-button:hover,.pages-list .content-duplicate-button:focus-visible{background:#f0edf8;color:#6045a5}
+.pages-list .content-duplicate-button svg{width:16px;height:16px}
