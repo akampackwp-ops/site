@@ -856,6 +856,116 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
     return $local;
 }
 
+/**
+ * Queue a newer revision for an existing multilingual order without contacting GitHub.
+ * The publisher later creates or updates the remote record from the private outbox.
+ */
+function cms_order_chatgpt_queue_existing_order_update(string $module, string $orderId, array $package, array $task = []): array
+{
+    if ($module !== 'multilingual' || !cms_order_chatgpt_id_valid($orderId)
+        || ($package['module'] ?? null) !== $module) {
+        throw new InvalidArgumentException('به‌روزرسانی سفارش فقط برای شناسه معتبر ترجمه مجاز است.');
+    }
+    cms_order_chatgpt_storage_bootstrap();
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock';
+    $lock = cms_order_chatgpt_open_submit_lock($lockPath);
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('سفارش ترجمه هم‌اکنون در حال ارسال یا تغییر است؛ کمی بعد دوباره تلاش کنید.');
+        }
+        $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+        $local = cms_order_chatgpt_adopt_legacy_local_order($localPath, $module, $orderId);
+        if (!cms_order_chatgpt_remote_record_belongs_to_site($local)
+            || ($local['module'] ?? null) !== $module || ($local['order_id'] ?? null) !== $orderId) {
+            throw new RuntimeException('مالکیت سفارش ترجمه برای به‌روزرسانی تأیید نشد.');
+        }
+        $status = (string) ($local['status'] ?? '');
+        if (!in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision'], true)) {
+            throw new RuntimeException('این سفارش دیگر باز و قابل به‌روزرسانی نیست؛ سفارش جدید لازم است.');
+        }
+        $wasLocalOutbox = !empty($local['local_outbox']);
+        $remoteUpdate = $status === 'pending' || $status === 'needs_revision'
+            || $status === 'send_failed' || !empty($local['remote_update_pending']);
+        if (!$wasLocalOutbox && !in_array($status, ['pending', 'needs_revision'], true)) {
+            throw new RuntimeException('وضعیت صف محلی سفارش برای جایگزینی معتبر نیست.');
+        }
+
+        $remoteFilename = $local['remote_order_filename'] ?? null;
+        $expectedOrderPath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . (string) $remoteFilename;
+        $expectedDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . (string) $remoteFilename;
+        $expectedStatusPath = cms_order_chatgpt_remote_directory($module, 'status') . '/' . (string) $remoteFilename;
+        if (!is_string($remoteFilename) || $remoteFilename === ''
+            || ($local['order_path'] ?? null) !== $expectedOrderPath
+            || ($local['delivery_path'] ?? null) !== $expectedDeliveryPath
+            || ($local['status_path'] ?? null) !== $expectedStatusPath) {
+            throw new RuntimeException('مسیر ثابت سفارش قبلی برای به‌روزرسانی معتبر نیست.');
+        }
+
+        $package['schema_version'] = CMS_ORDER_CHATGPT_SCHEMA;
+        $package['module'] = $module;
+        $package['order_id'] = $orderId;
+        $package['internal_order_id'] = $orderId;
+        $package['site_id'] = cms_order_chatgpt_site_id();
+        $package['remote_order_filename'] = $remoteFilename;
+        $package['order_path'] = $expectedOrderPath;
+        $package['expected_delivery_path'] = $expectedDeliveryPath;
+        $package['status_path'] = $expectedStatusPath;
+        $package['status'] = 'open';
+        $package['queue_status'] = 'pending';
+        $package['order_system'] = 'kaveh-order-chatgpt';
+        $package['created_at'] = (string) ($local['created_at'] ?? $package['created_at'] ?? gmdate(DATE_ATOM));
+        $package['updated_at'] = gmdate(DATE_ATOM);
+        if ($remoteUpdate) {
+            $package['_kaveh_update_existing'] = true;
+        } else {
+            unset($package['_kaveh_update_existing']);
+        }
+        $task['site_id'] = cms_order_chatgpt_site_id();
+        cms_order_chatgpt_attach_brand_reference($package, $task);
+        $package['task'] = [
+            'title' => is_string($task['title'] ?? null) ? $task['title'] : ('ترجمه خودکار · ' . $orderId),
+            'instructions' => is_string($task['instructions'] ?? null) ? $task['instructions'] : '',
+            'brand_reference' => $task['brand_reference'],
+            'site_id' => cms_order_chatgpt_site_id(),
+        ];
+        $siteName = defined('CMS_SITE_NAME') && is_string(CMS_SITE_NAME) ? trim(CMS_SITE_NAME) : '';
+        if ($siteName !== '') {
+            $package['site_name'] = $siteName;
+            $package['task']['site_name'] = $siteName;
+            $package['task']['instructions'] = 'Installation label: ' . $siteName . ". This is a human-readable label only; site_id is the authoritative routing identity.\n\n" . $package['task']['instructions'];
+        }
+
+        $outboxDirectory = cms_order_chatgpt_private_root() . '/outbox/' . $module;
+        if (is_link(dirname($outboxDirectory)) || is_link($outboxDirectory)) {
+            throw new RuntimeException('مسیر صف به‌روزرسانی سفارش امن نیست.');
+        }
+        if (!is_dir($outboxDirectory) && !@mkdir($outboxDirectory, 0700, true) && !is_dir($outboxDirectory)) {
+            throw new RuntimeException('ساخت پوشه صف به‌روزرسانی سفارش ممکن نشد.');
+        }
+        $outboxPath = $outboxDirectory . DIRECTORY_SEPARATOR . $orderId . '.json';
+        cms_order_chatgpt_json_write($outboxPath, $package);
+        $changes = [
+            'status' => 'queued',
+            'local_outbox' => true,
+            'remote_update_pending' => $remoteUpdate,
+            'automation_key' => is_string($package['automation_key'] ?? null) ? substr($package['automation_key'], 0, 512) : '',
+            'source_hash' => (string) ($package['bundle']['content_packages'][0]['source']['sha256'] ?? ''),
+            'content_id' => (string) ($package['bundle']['content_packages'][0]['source']['content_id'] ?? ($local['content_id'] ?? '')),
+            'content_title' => (string) ($package['bundle']['content_packages'][0]['source']['title'] ?? ($local['content_title'] ?? '')),
+            'target_locales' => is_array($package['target_locales'] ?? null) ? $package['target_locales'] : [],
+            'pending_count' => max(0, (int) ($package['pending_count'] ?? 0)),
+            'bundle_sha256' => (string) ($package['bundle_sha256'] ?? ''),
+            'task_title' => (string) ($package['task']['title'] ?? ''),
+            'send_attempts' => 0,
+            'send_error' => '',
+        ];
+        return cms_order_chatgpt_update_local_order_unlocked($module, $orderId, $changes);
+    } finally {
+        @flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
 /** Publish a bounded batch of locally queued orders from the GitHub dashboard. */
 function cms_order_chatgpt_unlink_if_identity(string $path, array $identity): bool
 {
@@ -979,6 +1089,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             $existingRemote = cms_order_chatgpt_github_read_if_exists((string) $package['order_path']);
             $acceptedQueueStatus = 'pending';
             $remoteCommitSha = '';
+            $updateExisting = !empty($package['_kaveh_update_existing']);
             if ($existingRemote !== null) {
                 $expectedRemoteId = (string) ($package['internal_order_id'] ?? $orderId);
                 $existingRemoteId = $existingRemote['internal_order_id'] ?? $existingRemote['order_id'] ?? null;
@@ -987,11 +1098,29 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     || ($existingRemote['order_system'] ?? '') !== 'kaveh-order-chatgpt'
                     || ($existingRemote['module'] ?? '') !== $module
                     || $existingRemoteId !== $expectedRemoteId
-                    || !in_array($remoteQueueStatus, ['pending', 'processing', 'completed'], true)) {
+                    || !in_array($remoteQueueStatus, ['pending', 'processing', 'needs_revision', 'failed', 'completed'], true)) {
                     throw new RuntimeException('فایل هم‌نام در GitHub متعلق به همین سفارش یا وضعیت معتبر نیست؛ از بازنویسی آن جلوگیری شد.');
                 }
-                $acceptedQueueStatus = $remoteQueueStatus;
+                if ($updateExisting) {
+                    if (($existingRemote['bundle_sha256'] ?? '') === ($package['bundle_sha256'] ?? '')) {
+                        $acceptedQueueStatus = $remoteQueueStatus;
+                    } elseif (!in_array($remoteQueueStatus, ['pending', 'needs_revision', 'failed'], true)) {
+                        throw new RuntimeException('سفارش ترجمه در حال پردازش یا تکمیل است و بدون ایجاد سفارش جدید قابل جایگزینی نیست.');
+                    } else {
+                        unset($package['_kaveh_update_existing']);
+                        $remote = cms_order_chatgpt_github_write(
+                            (string) $package['order_path'],
+                            $package,
+                            'Update Kaveh multilingual order to latest source revision ' . $orderId
+                        );
+                        $remoteCommitSha = (string) ($remote['commit']['sha'] ?? '');
+                        $acceptedQueueStatus = 'pending';
+                    }
+                } else {
+                    $acceptedQueueStatus = $remoteQueueStatus;
+                }
             } else {
+                unset($package['_kaveh_update_existing']);
                 $remote = cms_order_chatgpt_github_write(
                     (string) $package['order_path'],
                     $package,
@@ -1011,7 +1140,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             $fresh['quantity'] = max(1, (int) ($package['quantity'] ?? $fresh['quantity'] ?? 1));
             $fresh['updated_at'] = gmdate(DATE_ATOM);
             if ($remoteCommitSha !== '') $fresh['github_commit'] = $remoteCommitSha;
-            unset($fresh['send_error'], $fresh['local_outbox']);
+            unset($fresh['send_error'], $fresh['local_outbox'], $fresh['remote_update_pending']);
             cms_order_chatgpt_json_write($localPath, $fresh);
             if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)) error_log('Published ChatGPT order outbox changed before cleanup.');
             $published[] = $orderId;
