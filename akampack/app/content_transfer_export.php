@@ -107,7 +107,8 @@ function cms_content_transfer_build_envelope(
     } catch (CmsMediaTransferResolutionException $exception) {
         $fail($exception->errorCode, $exception->jsonPath, $exception->getMessage(), 'رسانه مبدأ را در کتابخانه رسانه بررسی کنید؛ فایل خروجی بدون رسانه ناسازگار ساخته نمی‌شود.');
     } catch (Throwable $exception) {
-        $fail('source.document_export_failed', 'content.document', 'ساختار سند یا رسانه‌های آن قابل خروجی‌گیری امن نیست.', 'سند و رسانه‌های استفاده‌شده را در ویرایشگر بررسی کنید.');
+        error_log('CMS content transfer document export failed: ' . get_class($exception) . ': ' . $exception->getMessage());
+        $fail('source.document_export_failed', 'content.document', 'ساختار سند یا رسانه‌های آن قابل خروجی‌گیری امن نیست.', 'گزارش خطای PHP را برای تشخیص علت بررسی کنید.');
     }
 
     // Render a body-only review snapshot with portable placeholders, never source-local media URLs.
