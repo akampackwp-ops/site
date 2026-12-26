@@ -1,3 +1,5 @@
+assert.ok(builder.includes('[data-builder-tool][data-action=code]{font-size:22px;transform:translateY(-2px)}'), 'code tool icon is slightly larger and raised');
+assert.ok(builder.includes('[data-builder-tool][data-action=remove]{transform:translateY(-2px)}'), 'remove tool is slightly raised');
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
