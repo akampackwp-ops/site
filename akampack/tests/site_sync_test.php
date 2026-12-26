@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/site_sync.php';
+require_once dirname(__DIR__) . '/app/site_sync_media.php';
 
 $checks=0;
 $assert=static function(bool $condition,string $label)use(&$checks):void{$checks++;if(!$condition)throw new RuntimeException('Site sync test failed: '.$label);};
@@ -92,7 +93,7 @@ try{
     $assert($revisionA!==$revisionB&&$revisionA===cms_site_sync_record_revision('content','item-1','active',['title'=>'A']),'record revisions are deterministic opaque hashes');
     $caps=cms_site_sync_capabilities();
     $assert($caps['apiVersion']==='1.0'&&$caps['maxJsonBytes']===5242880,'versioned API capabilities are published');
-    $assert(function_exists('cms_site_sync_media_upload'),'authenticated binary media upload service is available');
+    $assert(function_exists('cms_site_sync_media_upload_file'),'authenticated binary media upload service is available');
     $mediaMode=array_values(array_filter($caps['collections'],static fn($item)=>$item['name']==='media'))[0]['mode']??'';
     $assert($mediaMode==='bidirectional','media binary transfer is advertised in both directions');
     $assert(function_exists('cms_site_sync_apply_batch')&&function_exists('cms_site_sync_apply_direction'),'versioned batch apply and UI orchestration are available');
