@@ -61,7 +61,7 @@ Add a nullable `content_sha256 CHAR(64)` field with a non-unique lookup index to
 - When resolving, query by digest, then filter by exact MIME and size, then verify the physical file hash. Zero matches means `media.not_found`; multiple verified matches are equivalent only if their bytes match, and the resolver must select a deterministic existing media record without creating or copying a duplicate.
 - The resolver must have bounded database work and must not scan the public media directory or hash the entire library per import.
 
-Custom HTML sections are preserved byte-for-byte. Because rewriting URLs inside user HTML would violate that guarantee, HTML sections containing media elements, `src`/`poster` attributes, or CSS `url(...)` references are rejected with `media.html_embedded_unsupported`; users must place transferable media in supported builder media fields instead.
+Custom HTML sections are preserved byte-for-byte. Because rewriting URLs inside user HTML would violate that guarantee, HTML sections containing embedded media elements (`img`, `video`, `audio`, `source`, `picture`, SVG `image`, or `iframe`) or CSS `url(...)` references are rejected with `media.html_embedded_unsupported`; users must place transferable media in supported builder media fields instead.
 
 ## Import behavior
 
