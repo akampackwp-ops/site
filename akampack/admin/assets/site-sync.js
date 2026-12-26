@@ -115,6 +115,7 @@
     try {
       const result = await request(direction === 'send' ? 'send_site_sync_changes' : 'receive_site_sync_changes', payload);
       setStatus(label + ' انجام شد؛ ' + new Intl.NumberFormat('fa-IR').format(result.result?.applied || allowed.length) + ' رکورد اعمال شد.');
+      busy = false;
       await scan();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'انتقال اطلاعات ناموفق بود.', true);
