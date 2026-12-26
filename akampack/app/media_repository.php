@@ -875,6 +875,34 @@ function cms_media_repository_resolve_transfer_media(PDO $pdo, stdClass $descrip
 }
 
 /**
+ * Detect the optional SHA-256 column without making portable export depend on migration 022.
+ * The file is always hashed during export; this column is only an additional integrity check.
+ */
+function cms_media_repository_transfer_has_digest_column(PDO $pdo): bool
+{
+    $driver = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+    if ($driver === 'sqlite') {
+        $columns = $pdo->query('PRAGMA table_info(media_items)')->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($columns as $column) {
+            if (($column['name'] ?? null) === 'content_sha256') return true;
+        }
+        return false;
+    }
+    if ($driver === 'mysql') {
+        $statement = $pdo->prepare(
+            "SELECT 1 FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'media_items'
+               AND COLUMN_NAME = 'content_sha256'
+             LIMIT 1"
+        );
+        $statement->execute();
+        return $statement->fetchColumn() !== false;
+    }
+    return false;
+}
+
+/**
  * Verify a source media row without invoking publicize_item (which may migrate legacy files).
  * Export is strictly read-only: it never changes the media row or physical file.
  */
@@ -967,9 +995,10 @@ function cms_media_repository_export_transfer_media(
     if (!cms_media_public_id_is_valid($publicId)) {
         throw new CmsMediaTransferResolutionException('media.source_id_invalid', $jsonPath, 'شناسه رسانه مبدأ معتبر نیست.');
     }
+    $columns = 'id, public_id, stored_name, original_name, mime_type, file_size';
+    if (cms_media_repository_transfer_has_digest_column($pdo)) $columns .= ', content_sha256';
     $query = $pdo->prepare(
-        'SELECT id, public_id, stored_name, original_name, mime_type, file_size, content_sha256
-         FROM media_items WHERE public_id = :public_id LIMIT 1'
+        'SELECT ' . $columns . ' FROM media_items WHERE public_id = :public_id LIMIT 1'
     );
     $query->execute(['public_id' => $publicId]);
     $item = $query->fetch(PDO::FETCH_ASSOC);
@@ -1017,9 +1046,10 @@ function cms_media_repository_export_transfer_media_from_url(
     if (rawurlencode($storedName) !== $encodedName) {
         throw new CmsMediaTransferResolutionException('media.source_url_invalid', $jsonPath, 'کدگذاری نام فایل رسانه مبدأ استاندارد نیست.');
     }
+    $columns = 'id, public_id, stored_name, original_name, mime_type, file_size';
+    if (cms_media_repository_transfer_has_digest_column($pdo)) $columns .= ', content_sha256';
     $query = $pdo->prepare(
-        'SELECT id, public_id, stored_name, original_name, mime_type, file_size, content_sha256
-         FROM media_items WHERE stored_name = :stored_name LIMIT 1'
+        'SELECT ' . $columns . ' FROM media_items WHERE stored_name = :stored_name LIMIT 1'
     );
     $query->execute(['stored_name' => $storedName]);
     $item = $query->fetch(PDO::FETCH_ASSOC);
