@@ -721,7 +721,7 @@ try {
             ] as $tableName => $wasCreated) {
                 if ($wasCreated) {
                     try {
-                        $pdo->exec('DROP TABLE ' . $tableName);
+                        $pdo->exec('DROP TABLE IF EXISTS ' . $tableName);
                     } catch (Throwable) {
                         $cleanupComplete = false;
                         error_log('CMS installer cleanup could not remove a newly-created installation table.');
