@@ -11,6 +11,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/system_status.php';
 require_once dirname(__DIR__) . '/app/version.php';
 require_once dirname(__DIR__) . '/app/system_updates.php';
+require_once dirname(__DIR__) . '/app/site_sync.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/media_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
@@ -184,6 +185,86 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_admin_json_response(true, 'رمز دریافت شد.', 200, ['secret' => $secret]);
         } catch (Throwable $exception) {
             cms_admin_json_response(false, $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'خواندن رمز ذخیره‌شده انجام نشد.', 422);
+        }
+    }
+    if (in_array($action, ['save_site_sync_peer','scan_site_sync_peer','send_site_sync_changes','receive_site_sync_changes','disconnect_site_sync_peer'], true)) {
+        try {
+            if ($action === 'save_site_sync_peer') {
+                $url = is_string($_POST['peer_url'] ?? null) ? trim($_POST['peer_url']) : '';
+                $secret = is_string($_POST['shared_secret'] ?? null) ? trim($_POST['shared_secret']) : '';
+                $peerName = is_string($_POST['peer_name'] ?? null) ? trim($_POST['peer_name']) : '';
+                if ($url === '') throw new InvalidArgumentException('آدرس سایت مقابل را وارد کنید.');
+                cms_site_sync_config_save($url, $peerName, $secret);
+                cms_site_sync_history_append('configure', 0, 'success');
+                $_SESSION['site_sync_notice'] = 'اتصال سایت مقابل ذخیره شد.';
+                header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
+                exit;
+            }
+            if ($action === 'disconnect_site_sync_peer') {
+                $workspace = cms_site_sync_workspace();
+                if (is_link($workspace['config'])) throw new RuntimeException('فایل اتصال معتبر نیست.');
+                if (is_file($workspace['config'])) @unlink($workspace['config']);
+                unset($_SESSION['site_sync_stage']);
+                $_SESSION['site_sync_notice'] = 'اتصال سایت مقابل حذف شد.';
+                header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
+                exit;
+            }
+            if (!$isAjax) throw new InvalidArgumentException('این عملیات باید از طریق پنل همگام‌سازی اجرا شود.');
+            if (function_exists('set_time_limit')) @set_time_limit(0);
+            if ($action === 'scan_site_sync_peer') {
+                $remoteZip = cms_site_sync_remote_request('snapshot');
+                if (strlen($remoteZip) < 1 || strlen($remoteZip) > CMS_SITE_SYNC_MAX_BODY) throw new RuntimeException('بسته سایت مقابل خالی یا بیش از حد بزرگ است.');
+                $workspace = cms_site_sync_workspace();
+                $stageId = bin2hex(random_bytes(16));
+                $stagePath = $workspace['staging'] . DIRECTORY_SEPARATOR . 'remote-' . $stageId . '.zip';
+                if (file_put_contents($stagePath, $remoteZip, LOCK_EX) !== strlen($remoteZip)) throw new RuntimeException('ذخیره موقت اطلاعات سایت مقابل ناموفق بود.');
+                $remote = cms_site_sync_package_data($stagePath);
+                $local = cms_site_sync_snapshot($pdo);
+                $changes = cms_site_sync_diff($local, $remote['data']);
+                $_SESSION['site_sync_stage'] = $stageId;
+                cms_site_sync_history_append('scan', count($changes), 'success');
+                cms_admin_json_response(true, 'بررسی تفاوت‌ها انجام شد.', 200, [
+                    'stage_id' => $stageId, 'changes' => $changes,
+                    'local_site_id' => (string) ($local['site_id'] ?? ''),
+                    'remote_site_id' => (string) ($remote['manifest']['source_site_id'] ?? ''),
+                    'counts' => $remote['manifest']['counts'] ?? [],
+                ]);
+            }
+            $selection = $_POST['selection'] ?? [];
+            if (!is_array($selection) || count($selection) < 1 || count($selection) > CMS_SITE_SYNC_MAX_ITEMS) {
+                throw new InvalidArgumentException('حداقل یک مورد را برای همگام‌سازی انتخاب کنید.');
+            }
+            $selection = array_values($selection);
+            $overwrite = ($_POST['allow_overwrite'] ?? '') === 'yes';
+            if ($action === 'send_site_sync_changes') {
+                $package = cms_site_sync_package_create($pdo, $selection, $overwrite);
+                try { $response = cms_site_sync_remote_request('apply', (string) file_get_contents($package['path'])); }
+                finally { if (is_file($package['path']) && !is_link($package['path'])) @unlink($package['path']); }
+                $result = json_decode($response, true, 16, JSON_THROW_ON_ERROR);
+                if (!is_array($result) || ($result['ok'] ?? false) !== true) throw new RuntimeException(is_string($result['message'] ?? null) ? $result['message'] : 'ارسال اطلاعات به سایت مقابل ناموفق بود.');
+                cms_site_sync_history_append('send', count($selection), 'success');
+                cms_admin_json_response(true, 'موارد انتخاب‌شده به سایت مقابل ارسال شدند.', 200, ['result' => $result['result'] ?? []]);
+            }
+            $stageId = is_string($_POST['stage_id'] ?? null) ? $_POST['stage_id'] : '';
+            if (!preg_match('/\A[a-f0-9]{32}\z/D', $stageId) || !hash_equals((string) ($_SESSION['site_sync_stage'] ?? ''), $stageId)) {
+                throw new InvalidArgumentException('نتیجه بررسی منقضی شده است؛ دوباره تفاوت‌ها را بررسی کنید.');
+            }
+            $workspace = cms_site_sync_workspace();
+            $stagePath = $workspace['staging'] . DIRECTORY_SEPARATOR . 'remote-' . $stageId . '.zip';
+            if (is_link($stagePath) || !is_file($stagePath)) throw new InvalidArgumentException('بسته موقت سایت مقابل پیدا نشد؛ دوباره بررسی کنید.');
+            $selectedPackage = cms_site_sync_package_filter($stagePath, $selection, $overwrite);
+            try { $result = cms_site_sync_package_apply($pdo, $selectedPackage, (int) $actor['id'], $overwrite); }
+            finally { if (is_file($selectedPackage) && !is_link($selectedPackage)) @unlink($selectedPackage); }
+            @unlink($stagePath);
+            unset($_SESSION['site_sync_stage']);
+            cms_admin_json_response(true, 'موارد انتخاب‌شده از سایت مقابل دریافت شدند.', 200, ['result' => $result]);
+        } catch (Throwable $exception) {
+            error_log('Kaveh site sync action failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+            cms_site_sync_history_append($action === 'send_site_sync_changes' ? 'send' : ($action === 'receive_site_sync_changes' ? 'receive' : 'scan'), 0, 'failed');
+            if ($isAjax) cms_admin_json_response(false, $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'همگام‌سازی انجام نشد؛ هیچ حذف خودکاری انجام نمی‌شود. تعارض‌ها و گزارش سرور را بررسی کنید.', 422);
+            $_SESSION['site_sync_error'] = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره اتصال همگام‌سازی ناموفق بود.';
+            header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
+            exit;
         }
     }
     if (in_array($action, ['create_update_release', 'import_update_release'], true)) {
@@ -623,13 +704,17 @@ $activeLanguageCountFa = strtr((string) $activeLanguageCount, ['0' => '۰', '1' 
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
 $updateState = cms_update_current_version();
 $updateReleases = cms_update_release_list();
+$siteSyncConfig = cms_site_sync_config_read();
+$siteSyncNotice = is_string($_SESSION['site_sync_notice'] ?? null) ? (string) $_SESSION['site_sync_notice'] : '';
+$siteSyncError = is_string($_SESSION['site_sync_error'] ?? null) ? (string) $_SESSION['site_sync_error'] : '';
+unset($_SESSION['site_sync_notice'], $_SESSION['site_sync_error']);
 $activeSettingsTab = ($postedAction === 'save') ? 'general' : (($multilingualEnabled && in_array($postedAction, ['save_languages'], true)) ? 'languages' : (in_array($postedAction, ['toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'disconnect_openai', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, ['create_update_release', 'import_update_release'], true)
         ? 'updates'
         : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
-        : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages', 'updates'], true) ? (string) $_GET['tab'] : 'status')))));
+        : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages', 'updates', 'site_sync'], true) ? (string) $_GET['tab'] : 'status')))));
 if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'status';
 $socialConnections = [];
 if ($activeSettingsTab === 'connections' && !$contentStudioInstalled) {
