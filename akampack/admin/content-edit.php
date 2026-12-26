@@ -95,6 +95,7 @@ if ($isNew) {
 if ($item['content_type'] === 'article') cms_content_admin_require_category_schema($pdo, $actor);
 $categories = $item['content_type'] === 'article' ? cms_content_category_list($pdo) : [];
 $selectedCategoryIds = $item['content_type'] === 'article' ? cms_content_category_ids_for_item($pdo, (int) $item['id']) : [];
+$previousCategoryIds = $selectedCategoryIds;
 $error = '';
 $notice = cms_content_admin_flash_take($_SESSION);
 $formStatus = in_array($item['status'], ['draft', 'published'], true) ? $item['status'] : 'draft';
@@ -246,7 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seo_title' => (string) ($item['seo_title'] ?? ''),
                 'seo_description' => (string) ($item['seo_description'] ?? ''),
                 'robots' => $item['robots'] ?? null,
-                'category_ids' => $selectedCategoryIds,
+                'category_ids' => $previousCategoryIds,
                 'document' => $item['source_document']['content'],
                 'status' => (string) $item['status'],
                 'published_at' => (string) ($item['published_at'] ?? ''),
