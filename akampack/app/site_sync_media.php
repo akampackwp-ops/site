@@ -95,9 +95,25 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
             $oldPath=$dirs['public_files'].DIRECTORY_SEPARATOR.$oldStored;
             if(is_link($oldPath)||!is_file($oldPath)||realpath(dirname($oldPath))!==realpath($dirs['public_files']))throw new RuntimeException('فایل رسانه مقصد امن یا در دسترس نیست.');
             $oldHash=(string)($old['content_sha256']??'');
-            if($oldHash==='' )$oldHash=(string)hash_file('sha256',$oldPath);
-            if($oldHash!==''&&hash_equals($oldHash,$hash)){$pdo->commit();return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>true];}
+            if($oldHash==='')$oldHash=(string)hash_file('sha256',$oldPath);
             $expected=strtolower((string)($headers['expected_sha256']??''));
+            if($oldHash!==''&&hash_equals($oldHash,$hash)){
+                $metadataDiffers=(string)$old['stored_name']===$newName
+                    ||(string)($old['content_sha256']??'')!==$hash;
+                $currentMeta=$pdo->prepare('SELECT original_name,mime_type,file_size,width,height,alt_text FROM media_items WHERE id=:id');
+                $currentMeta->execute(['id'=>$old['id']]);$meta=$currentMeta->fetch(PDO::FETCH_ASSOC)?:[];
+                $metadataDiffers=$metadataDiffers
+                    ||(string)($meta['original_name']??'')!==$name||(string)($meta['mime_type']??'')!==$mime
+                    ||(int)($meta['file_size']??0)!==strlen($bytes)||($meta['width']??null)!=$width
+                    ||($meta['height']??null)!=$height||(string)($meta['alt_text']??'')!==$alt;
+                if(!$metadataDiffers){$pdo->commit();return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>true];}
+                if($expected===''||!hash_equals($oldHash,$expected))throw new CmsSiteSyncConflictException('فراداده رسانه مقصد از زمان بررسی تغییر کرده است؛ دوباره مقایسه کن.');
+                $pdo->prepare('UPDATE media_items SET original_name=:name,mime_type=:mime,file_size=:size,width=:width,height=:height,alt_text=:alt,content_sha256=:hash WHERE id=:id')
+                    ->execute(['name'=>$name,'mime'=>$mime,'size'=>strlen($bytes),'width'=>$width,'height'=>$height,'alt'=>$alt,'hash'=>$hash,'id'=>$old['id']]);
+                cms_site_sync_record_change($pdo,'media',$publicId,'active',$actorId);
+                $pdo->commit();
+                return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>false,'metadataOnly'=>true];
+            }
             if($expected===''||$oldHash===''||!hash_equals($oldHash,$expected))throw new CmsSiteSyncConflictException('رسانه مقصد از زمان بررسی تغییر کرده است؛ دوباره مقایسه کن.');
         }
         if(file_exists($newPath)||is_link($newPath)||file_put_contents($newPath,$bytes,LOCK_EX)!==strlen($bytes))throw new RuntimeException('ذخیره فایل رسانه ناموفق بود.');
