@@ -6,6 +6,7 @@ if(!root||!source||!source.form)return;
 const canvas=root.querySelector('[data-builder-canvas]')||document.createElement('div'),outline=root.querySelector('[data-builder-outline]'),structure=root.querySelector('.builder-structure'),status=root.querySelector('[data-builder-status]')||document.createElement('p'),htmlEditor=root.querySelector('[data-html-source]'),visualMode=document.querySelector('[data-mode-visual]'),codeMode=document.querySelector('[data-mode-code]');
 const buttons=root.querySelectorAll('[data-add-section]'),allowed=new Set(['hero','text','image_text','cards','html']);
 const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=5242880;
+const featuredMediaUrl=id=>(root.dataset.cmsBase||'').replace(/\/$/,'')+'/media.php?id='+encodeURIComponent(id);
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
 let data={},selected=-1,importedStyles='';
 const sectionKeys=new WeakMap();let sectionKeySequence=0;
@@ -93,7 +94,7 @@ const validImage=value=>{
 const normalize=value=>{
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('ساختار ریشه باید یک شیء JSON باشد.');
  let featuredImage=null;
- if(value.featured_image!==undefined&&value.featured_image!==null){const item=value.featured_image;if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).some(key=>!['id','url','alt_text'].includes(key))||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||validImage(item.url)!==item.url||typeof item.alt_text!=='string'||utf8Bytes(item.alt_text)>500)throw new Error('اطلاعات تصویر شاخص معتبر نیست.');featuredImage={id:item.id,url:item.url,alt_text:item.alt_text};}
+ if(value.featured_image!==undefined&&value.featured_image!==null){const item=value.featured_image;if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).some(key=>!['id','url','alt_text'].includes(key))||typeof item.id!=='string'||item.id.length<1||item.id.length>128||typeof item.url!=='string'||validImage(item.url)!==item.url||typeof item.alt_text!=='string'||utf8Bytes(item.alt_text)>500)throw new Error('اطلاعات تصویر شاخص معتبر نیست.');featuredImage={id:item.id,url:featuredMediaUrl(item.id),alt_text:item.alt_text};}
  const templateAssets=value.template_assets??null;
  if(templateAssets!==null&&templateAssets!=='akampack-home')throw new Error('قالب یا دارایی اختصاصی محتوا پشتیبانی نمی‌شود.');
  const sections=Object.prototype.hasOwnProperty.call(value,'sections')?value.sections:[];
