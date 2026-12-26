@@ -336,7 +336,7 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
         if(array_diff(array_keys($data),$allowed)!==[]||!in_array($data['content_type']??null,['page','article'],true)
             ||!is_string($data['slug']??null)||!cms_content_slug_is_valid($data['slug'])
             ||!is_string($data['title']??null)||trim($data['title'])===''||strlen($data['title'])>1000
-            ||!in_array($data['status']??null,['draft','published','scheduled'],true)
+            ||!in_array($data['status']??null,['draft','published','scheduled','archived'],true)
             ||!is_array($data['content']??null)||!is_array($data['category_slugs']??[]))throw new InvalidArgumentException('ساختار محتوا برای همگام‌سازی معتبر نیست.');
         $type=$data['content_type'];$old=cms_site_sync_record_data($pdo,'content',$id);
         $sourceHash=null;$oldContent=null;
@@ -415,20 +415,68 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
     }
 
     if($collection==='site'&&$id==='settings'){
-        $allowed=['site_name','site_tagline','homepage_page_public_id','blog_homepage_page_public_id','favicon_media_public_id','default_article_category_slug'];
+        $allowed=['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug',
+            'homepage_page_public_id','blog_homepage_page_public_id','favicon_media_public_id','default_article_category_slug'];
         if(array_diff(array_keys($data),$allowed)!==[])throw new InvalidArgumentException('فیلد تنظیمات سایت مجاز نیست.');
         $values=[];
-        foreach(['site_name','site_tagline','favicon_media_public_id'] as $key)if(array_key_exists($key,$data))$values[$key]=$data[$key];
+        foreach(['site_name'=>255,'site_tagline'=>500,'contact_phone'=>80,'footer_template_key'=>100] as $key=>$max){
+            if(array_key_exists($key,$data)){
+                if(!is_string($data[$key])||strlen($data[$key])>$max)throw new InvalidArgumentException('یکی از فیلدهای عمومی سایت معتبر نیست.');
+                $values[$key]=$data[$key];
+            }
+        }
+        if(array_key_exists('contact_email',$data)){
+            if(!is_string($data['contact_email'])||strlen($data['contact_email'])>254
+                ||($data['contact_email']!==''&&filter_var($data['contact_email'],FILTER_VALIDATE_EMAIL)===false))throw new InvalidArgumentException('ایمیل عمومی سایت معتبر نیست.');
+            $values['contact_email']=$data['contact_email'];
+        }
+        if(array_key_exists('language',$data)){
+            if(!is_string($data['language'])||preg_match('/\A[a-z]{2,3}(?:-[A-Z]{2})?\z/D',$data['language'])!==1)throw new InvalidArgumentException('زبان سایت معتبر نیست.');
+            $values['language']=$data['language'];
+        }
+        if(array_key_exists('timezone',$data)){
+            if(!is_string($data['timezone'])||!in_array($data['timezone'],DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC),true))throw new InvalidArgumentException('منطقه زمانی سایت معتبر نیست.');
+            $values['timezone']=$data['timezone'];
+        }
+        if(array_key_exists('footer_html',$data)){
+            if(!is_string($data['footer_html'])||strlen($data['footer_html'])>200000)throw new InvalidArgumentException('HTML فوتر بیش از حد مجاز است.');
+            $values['footer_html']=$data['footer_html'];
+        }
+        foreach(['primary_menu_slug','footer_menu_slug'] as $menuField){
+            if(array_key_exists($menuField,$data)){
+                $slug=$data[$menuField];
+                if($slug!==null&&$slug!==''){
+                    if(!is_string($slug)||cms_menu_slug_validate($slug)!==$slug)throw new InvalidArgumentException('شناسه منوی تنظیمات سایت معتبر نیست.');
+                    $q=$pdo->prepare('SELECT slug FROM site_menus WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$slug]);
+                    if($q->fetchColumn()===false)throw new InvalidArgumentException('منوی انتخاب‌شده باید پیش از تنظیمات سایت همگام‌سازی شود.');
+                }
+                $values[$menuField]=$slug;
+            }
+        }
         foreach(['homepage_page_public_id'=>'homepage_page_id','blog_homepage_page_public_id'=>'blog_homepage_page_id'] as $source=>$target){
             if(array_key_exists($source,$data)){
-                $idValue=$data[$source];$values[$target]=null;
-                if(is_string($idValue)&&$idValue!==''){$q=$pdo->prepare('SELECT id FROM content_items WHERE public_id=:id');$q->execute(['id'=>$idValue]);$values[$target]=$q->fetchColumn()?:null;}
+                $publicId=$data[$source];$values[$target]=null;
+                if($publicId!==null&&$publicId!==''){
+                    if(!is_string($publicId))throw new InvalidArgumentException('شناسه برگه تنظیمات سایت معتبر نیست.');
+                    $q=$pdo->prepare("SELECT id FROM content_items WHERE public_id=:id AND content_type='page' AND status='published'");$q->execute(['id'=>$publicId]);
+                    $values[$target]=$q->fetchColumn()?:throw new InvalidArgumentException('برگه وابسته باید پیش از تنظیمات سایت همگام‌سازی و منتشر شود.');
+                }
+            }
+        }
+        if(array_key_exists('favicon_media_public_id',$data)){
+            $publicId=$data['favicon_media_public_id'];$values['favicon_media_public_id']=$publicId;
+            if($publicId!==null&&$publicId!==''){
+                if(!is_string($publicId))throw new InvalidArgumentException('شناسه فاوآیکون معتبر نیست.');
+                $q=$pdo->prepare('SELECT public_id FROM media_items WHERE public_id=:id LIMIT 1');$q->execute(['id'=>$publicId]);
+                if($q->fetchColumn()===false)throw new InvalidArgumentException('رسانه فاوآیکون باید پیش از تنظیمات سایت همگام‌سازی شود.');
             }
         }
         if(array_key_exists('default_article_category_slug',$data)){
-            $values['default_article_category_id']=null;
-            if(is_string($data['default_article_category_slug'])&&$data['default_article_category_slug']!==''){
-                $q=$pdo->prepare('SELECT id FROM content_categories WHERE slug=:slug');$q->execute(['slug'=>$data['default_article_category_slug']]);$values['default_article_category_id']=$q->fetchColumn()?:null;
+            $slug=$data['default_article_category_slug'];$values['default_article_category_id']=null;
+            if($slug!==null&&$slug!==''){
+                if(!is_string($slug))throw new InvalidArgumentException('شناسه دسته پیش‌فرض معتبر نیست.');
+                $q=$pdo->prepare('SELECT id FROM content_categories WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$slug]);
+                $values['default_article_category_id']=$q->fetchColumn()?:throw new InvalidArgumentException('دسته پیش‌فرض باید پیش از تنظیمات سایت همگام‌سازی شود.');
             }
         }
         $columns=array_intersect(array_keys($values),cms_site_sync_table_columns($pdo,'site_settings'));
