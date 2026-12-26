@@ -46,4 +46,4 @@ assert.ok(api.includes('collections\\/') && api.includes('cms_site_sync_collecti
 assert.ok(api.includes('HTTP_IDEMPOTENCY_KEY') && api.includes('cms_site_sync_apply_batch'), 'API applies idempotent batches');
 assert.ok(rewrite.includes('api/site-sync/v1') && rewrite.includes('site-sync-v1.php'), 'versioned API route is mapped');
 assert.ok(migration.includes('site_sync_api_keys') && migration.includes('site_sync_changes') && migration.includes('site_sync_idempotency'), 'migration persists keys, change feed and idempotency records');
-console.log('Site sync v1 UI and API contract tests passed: 25 assertions.');
+console.log('Site sync v1 UI and API contract tests passed: 27 assertions.');
