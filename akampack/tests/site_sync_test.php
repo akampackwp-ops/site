@@ -67,11 +67,11 @@ try {
         $mediaBytes = 'test-media-bytes';
         $mediaId = '01ARZ3NDEKTSV4RRFFQ69G5FAX';
         $data = ['schema'=>CMS_SITE_SYNC_SCHEMA,'site_id'=>'test-site','created_at'=>gmdate(DATE_ATOM),
-            'categories'=>[],'content'=>[],'menus'=>[],
+            'categories'=>['test-category'=>['slug'=>'test-category','name'=>'Test category','description'=>null]],'content'=>[],'menus'=>[],
             'media'=>[$mediaId=>['public_id'=>$mediaId,'stored_name'=>'test.webp','original_name'=>'test.webp',
                 'mime_type'=>'image/webp','file_size'=>strlen($mediaBytes),'width'=>1,'height'=>1,'alt_text'=>'',
                 'sha256'=>hash('sha256',$mediaBytes),'archive_path'=>'media/'.$mediaId.'.bin']],
-            'site'=>['settings'=>['site_name'=>'Test']]];
+            'site'=>['settings'=>['site_name'=>'Test','favicon_media_public_id'=>$mediaId,'default_article_category_slug'=>'test-category']]];
         $json = json_encode($data, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
         $manifest = ['format'=>'kaveh-site-sync','schema'=>CMS_SITE_SYNC_SCHEMA,'source_site_id'=>'test-site',
             'created_at'=>gmdate(DATE_ATOM),'selection'=>[],'overwrite'=>false,'data_sha256'=>hash('sha256',$json)];
@@ -85,6 +85,13 @@ try {
         $inspected = cms_site_sync_package_data($zipPath);
         $assert($inspected['manifest']['format']==='kaveh-site-sync', 'valid sync ZIP manifest is accepted');
         $assert(isset($inspected['data']['media'][$mediaId]), 'media metadata and binary hash are validated');
+        $filteredPath = cms_site_sync_package_filter($zipPath, ['site:settings']);
+        try {
+            $filtered = cms_site_sync_package_data($filteredPath);
+            $assert(isset($filtered['data']['site']['settings']['site_name']), 'selected site settings are retained in a filtered package');
+            $assert(isset($filtered['data']['media'][$mediaId]), 'favicon media is included as a selected settings dependency');
+            $assert(isset($filtered['data']['categories']['test-category']), 'default article category is included as a selected settings dependency');
+        } finally { if (is_file($filteredPath)) @unlink($filteredPath); }
         $badPath = $workspace['staging'].DIRECTORY_SEPARATOR.'bad.zip';
         $badZip = new ZipArchive(); $badZip->open($badPath,ZipArchive::CREATE|ZipArchive::OVERWRITE);
         $manifest['data_sha256']=str_repeat('0',64);
@@ -93,6 +100,13 @@ try {
         $badZip->addFromString('media/'.$mediaId.'.bin',$mediaBytes);
         $badZip->close();
         $assert($throws(static fn () => cms_site_sync_package_inspect($badPath)), 'tampered package data hash is rejected');
+        $unsafePath = $workspace['staging'].DIRECTORY_SEPARATOR.'unsafe-entry.zip';
+        $unsafeZip = new ZipArchive(); $unsafeZip->open($unsafePath,ZipArchive::CREATE|ZipArchive::OVERWRITE);
+        $unsafeZip->addFromString('manifest.json',json_encode($manifest));
+        $unsafeZip->addFromString('data.json',$json);
+        $unsafeZip->addFromString('../outside.txt','not allowed');
+        $unsafeZip->close();
+        $assert($throws(static fn () => cms_site_sync_package_inspect($unsafePath)), 'archive traversal and unexpected entries are rejected');
     }
 } finally {
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($private, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
