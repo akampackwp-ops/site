@@ -100,8 +100,9 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
             if($oldStored===''||basename($oldStored)!==$oldStored||str_contains($oldStored,'..')||str_contains($oldStored,'/')||str_contains($oldStored,'\\'))throw new RuntimeException('مسیر رسانه مقصد معتبر نیست.');
             $oldPath=$dirs['public_files'].DIRECTORY_SEPARATOR.$oldStored;
             if(is_link($oldPath)||!is_file($oldPath)||realpath(dirname($oldPath))!==realpath($dirs['public_files']))throw new RuntimeException('فایل رسانه مقصد امن یا در دسترس نیست.');
-            $oldHash=(string)($old['content_sha256']??'');
-            if($oldHash==='')$oldHash=(string)hash_file('sha256',$oldPath);
+            $storedHash=(string)($old['content_sha256']??'');
+            $oldHash=(string)hash_file('sha256',$oldPath);
+            if($oldHash===''||($storedHash!==''&&!hash_equals($storedHash,$oldHash)))throw new RuntimeException('SHA-256 فایل رسانه مقصد با رکورد دیتابیس یکسان نیست.');
             $expected=strtolower((string)($headers['expected_sha256']??''));
             if($oldHash!==''&&hash_equals($oldHash,$hash)){
                 $metadataDiffers=(string)($old['content_sha256']??'')!==$hash;
