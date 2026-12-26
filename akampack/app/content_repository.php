@@ -237,6 +237,7 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
             cms_multilingual_queue_archive_rebuilds($pdo);
         }
         $pdo->commit();
+        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'categories', $slug, 'active', $actorId);
         if (is_string($previousSlug) && $previousSlug !== $slug
             && function_exists('cms_redirect_record_category_slug_change')) {
             cms_redirect_record_category_slug_change($pdo, $categoryId, $previousSlug, $slug);
@@ -261,9 +262,11 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
             || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
-        $categoryLock = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id' . $lockSuffix);
+        $categoryLock = $pdo->prepare('SELECT id,slug FROM content_categories WHERE id = :id' . $lockSuffix);
         $categoryLock->execute(['id' => $categoryId]);
-        if (!$categoryLock->fetchColumn()) throw new InvalidArgumentException('Category was not found.');
+        $categoryRow = $categoryLock->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($categoryRow)) throw new InvalidArgumentException('Category was not found.');
+        $deletedCategorySlug = (string) $categoryRow['slug'];
         $defaultCategory = cms_content_default_article_category_id($pdo);
         if ($defaultCategory === $categoryId) {
             throw new RuntimeException('این دسته‌بندی به‌عنوان دسته پیش‌فرض مقالات انتخاب شده است؛ ابتدا دسته پیش‌فرض دیگری تعیین کنید.');
@@ -289,6 +292,7 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
             cms_multilingual_queue_archive_rebuilds($pdo);
         }
         $pdo->commit();
+        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'categories', $deletedCategorySlug, 'deleted', $actorId);
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
@@ -435,6 +439,8 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
         }
         throw $exception;
     }
+
+    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $id, 'active', $authorId);
 
     try {
         require_once __DIR__ . '/order_chatgpt_automation.php';
@@ -764,6 +770,8 @@ function cms_content_repository_update(
         throw $exception;
     }
 
+    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
+
     try {
         require_once __DIR__ . '/redirects.php';
         cms_redirect_record_content_slug_change($existing, $metadata, $targetStatus);
@@ -873,6 +881,7 @@ function cms_content_repository_delete(
             throw $exception;
         }
 
+        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'deleted', $actorId);
         try {
             cms_content_json_purge_locked($paths, $contentType, $publicId, $expectedHash);
         } catch (Throwable $cleanupException) {
@@ -939,6 +948,7 @@ function cms_content_repository_set_archive_state(
         }
         throw $exception;
     }
+    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
     return ['public_id' => $publicId, 'content_type' => $contentType,
         'status' => $targetStatus, 'source_hash' => $expectedHash];
 }
@@ -1002,6 +1012,7 @@ function cms_content_repository_set_publish_state(
         }
         throw $exception;
     }
+    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
     if ($targetStatus === 'published') {
         try {
             require_once __DIR__ . '/order_chatgpt_automation.php';
