@@ -40,7 +40,7 @@ assert.ok(api.includes("method==='PUT'") && api.includes("media:write"), 'remote
 assert.ok(!client.includes('انتقال باینری رسانه هنوز فعال نشده است'), 'media rows are selectable in the comparison UI');
 assert.ok(!service.includes('password_hash') && !service.includes('oauth_client_secret'), 'credential tables and integration secrets are excluded');
 assert.ok(api.includes('Authorization') && api.includes('cms_site_sync_api_key_authenticate'), 'API requires a scoped Bearer key');
-assert.ok(api.includes('collections/') && api.includes('cms_site_sync_collection_page'), 'API exposes cursor-based collection changes');
+assert.ok(api.includes('collections\\/') && api.includes('cms_site_sync_collection_page'), 'API exposes cursor-based collection changes');
 assert.ok(api.includes('HTTP_IDEMPOTENCY_KEY') && api.includes('cms_site_sync_apply_batch'), 'API applies idempotent batches');
 assert.ok(rewrite.includes('api/site-sync/v1') && rewrite.includes('site-sync-v1.php'), 'versioned API route is mapped');
 assert.ok(migration.includes('site_sync_api_keys') && migration.includes('site_sync_changes') && migration.includes('site_sync_idempotency'), 'migration persists keys, change feed and idempotency records');
