@@ -15,6 +15,13 @@ on:
       - "akampack/api/site-sync.php"
       - "akampack/api/site-sync-v1.php"
       - "akampack/database/migrations/025_site_sync_bridge.sql"
+      - "akampack/.htaccess"
+      - "akampack/app/content_repository.php"
+      - "akampack/app/menu_repository.php"
+      - "akampack/app/settings_repository.php"
+      - "akampack/app/media_repository.php"
+      - "akampack/api/site-sync-v1.php"
+      - "akampack/database/migrations/025_site_sync_bridge.sql"
       - "akampack/admin/settings.php"
       - "akampack/admin/assets/site-sync.*"
       - "akampack/tests/site_sync*"
@@ -72,6 +79,7 @@ jobs:
           php -l akampack/app/settings_repository.php
           php -l akampack/bin/migrate.php
           php -l akampack/api/site-sync.php
+          php -l akampack/api/site-sync-v1.php
           php -l akampack/api/site-sync-v1.php
           php -l akampack/admin/settings.php
           php -l akampack/tests/site_sync_test.php
