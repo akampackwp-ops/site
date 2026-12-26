@@ -1134,13 +1134,20 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                         $task['instructions'] = $instructions;
                         $task['title'] = (string) ($task['title'] ?? 'ترجمه خودکار') . ' · نسخه جدید';
                         $newLocal = cms_order_chatgpt_submit_readable($module, $newOrderId, $newPackage, $task);
-                        $metadata = [];
-                        foreach (['actor_id', 'automation_key', 'content_id', 'content_title', 'source_hash', 'target_locales', 'pending_count', 'bundle_sha256', 'chunk_index', 'chunk_count'] as $field) {
-                            if (array_key_exists($field, $current)) $metadata[$field] = $current[$field];
-                        }
-                        if ($metadata !== []) {
-                            $newLocal = cms_order_chatgpt_update_local_order($module, $newOrderId, $metadata);
-                        }
+                        $sourcePackage = $package['bundle']['content_packages'][0]['source'] ?? [];
+                        $metadata = [
+                            'actor_id' => max(1, (int) ($current['actor_id'] ?? 1)),
+                            'automation_key' => (string) ($package['automation_key'] ?? ''),
+                            'content_id' => (string) ($sourcePackage['content_id'] ?? ($current['content_id'] ?? '')),
+                            'content_title' => (string) ($sourcePackage['title'] ?? ($current['content_title'] ?? '')),
+                            'source_hash' => (string) ($sourcePackage['sha256'] ?? ''),
+                            'target_locales' => is_array($package['target_locales'] ?? null) ? $package['target_locales'] : [],
+                            'pending_count' => max(0, (int) ($package['pending_count'] ?? 0)),
+                            'bundle_sha256' => (string) ($package['bundle_sha256'] ?? ''),
+                            'chunk_index' => max(1, (int) ($package['chunk_index'] ?? 1)),
+                            'chunk_count' => max(1, (int) ($package['chunk_count'] ?? 1)),
+                        ];
+                        $newLocal = cms_order_chatgpt_update_local_order($module, $newOrderId, $metadata);
                         cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
                             'status' => 'superseded',
                             'superseded_by' => $newOrderId,
