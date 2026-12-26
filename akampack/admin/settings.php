@@ -1089,52 +1089,68 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </section>
 
 <section class="settings-tab-panel site-sync-panel" data-settings-panel="site_sync" <?= $activeSettingsTab === 'site_sync' ? '' : 'hidden' ?>>
-<header><div><p class="eyebrow">همگام‌سازی امن داده بین نصب لوکال و هاست</p><h2>همگام‌سازی سایت</h2><p class="hint">مقایسه و انتقال انتخابی محتوا، دسته‌بندی‌ها، منوها، تنظیمات عمومی و رسانه‌ها. کدهای CMS از بخش «بروزرسانی سامانه» مدیریت می‌شوند.</p></div></header>
+<header><div><p class="eyebrow">همگام‌سازی کنترل‌شده دو نصب Kaveh</p><h2>همگام‌سازی سایت</h2><p class="hint">دو نصب را با کلیدهای API مستقل متصل کن؛ تغییرات را مقایسه کن و فقط رکوردهای انتخاب‌شده را در هر جهت اعمال کن. رمزها، کاربران و تنظیمات محرمانه نصب منتقل نمی‌شوند.</p></div></header>
 <?php if ($siteSyncNotice !== ''): ?><p class="notice success" role="status"><?= cms_escape($siteSyncNotice) ?></p><?php endif; ?>
 <?php if ($siteSyncError !== ''): ?><p class="notice error" role="alert"><?= cms_escape($siteSyncError) ?></p><?php endif; ?>
+<?php if ($siteSyncKeyOnce !== ''): ?>
+<section class="site-sync-key-once" role="status">
+<strong>کلید جدید «<?= cms_escape($siteSyncKeyLabelOnce) ?>» — فقط همین یک‌بار نمایش داده می‌شود</strong>
+<p>این کلید را در تنظیمات اتصال سایت مقابل وارد کن. پس از بستن یا تازه‌سازی صفحه، امکان نمایش دوباره آن وجود ندارد.</p>
+<div><input type="text" readonly dir="ltr" value="<?= cms_escape($siteSyncKeyOnce) ?>" data-site-sync-issued-key><button type="button" data-copy-issued-key>کپی کلید</button></div>
+</section>
+<?php endif; ?>
 <section class="site-sync-connection">
-<div class="site-sync-section-head"><div><h3>اتصال به سایت آنلاین</h3><p>کلید API را در سایت مقصد بساز و اینجا وارد کن. کلید فقط در فضای خصوصی این نصب نگهداری می‌شود.</p></div><span class="site-sync-state <?= $siteSyncConfig['configured'] ? 'is-connected' : 'is-disconnected' ?>"><?= $siteSyncConfig['configured'] ? 'اتصال تنظیم شده' : 'بدون اتصال' ?></span></div>
+<div class="site-sync-section-head"><div><h3>کلیدهای دسترسی این سایت</h3><p>کلیدی بساز تا نصب دیگر بتواند با سطح دسترسی مشخص به داده‌های این سایت متصل شود. کلید فقط یک‌بار نمایش داده می‌شود.</p></div></div>
+<form method="post" class="site-sync-config-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="create_site_sync_api_key">
+<label>نام کلید<input name="key_label" maxlength="120" required placeholder="مثلاً اتصال سایت لوکال"></label>
+<div class="site-sync-scope-list">
+<label><input type="checkbox" name="key_scopes[]" value="read" checked> خواندن و مقایسه</label>
+<label><input type="checkbox" name="key_scopes[]" value="write" checked> اعمال تغییرات انتخاب‌شده</label>
+<label><input type="checkbox" name="key_scopes[]" value="media:read" checked> دریافت فایل‌های رسانه</label>
+</div>
+<footer><button type="submit">ساخت کلید API</button></footer>
+</form>
+<?php if ($siteSyncApiKeys !== []): ?>
+<div class="site-sync-api-keys">
+<?php foreach ($siteSyncApiKeys as $apiKeyItem): ?>
+<div class="site-sync-api-key-row">
+<div><strong><?= cms_escape((string) $apiKeyItem['label']) ?></strong><small dir="ltr"><?= cms_escape((string) $apiKeyItem['key_id']) ?></small><small>دسترسی: <?= cms_escape(implode('، ', $apiKeyItem['scopes'])) ?></small><small>آخرین استفاده: <?= cms_escape((string) ($apiKeyItem['last_used_at'] ?? 'هنوز استفاده نشده')) ?></small></div>
+<?php if ($apiKeyItem['revoked_at'] === null): ?>
+<form method="post" data-confirm-message="این کلید API فوراً لغو شود؟">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="revoke_site_sync_api_key"><input type="hidden" name="key_id" value="<?= (int) $apiKeyItem['id'] ?>">
+<button type="submit" class="danger-button">لغو کلید</button>
+</form>
+<?php else: ?><span class="site-sync-state is-disconnected">لغوشده</span><?php endif; ?>
+</div>
+<?php endforeach; ?>
+</div>
+<?php else: ?><p class="hint">هنوز کلید API ساخته نشده است.</p><?php endif; ?>
+</section>
+<section class="site-sync-connection">
+<div class="site-sync-section-head"><div><h3>اتصال به سایت مقابل</h3><p>در هر نصب، مبدأ HTTPS و کلید API صادرشده از نصب مقابل را ثبت کن. برای ارتباط دوطرفه، این کار را در هر دو نصب انجام بده.</p></div><span class="site-sync-state <?= $siteSyncConfig['configured'] ? 'is-connected' : 'is-disconnected' ?>"><?= $siteSyncConfig['configured'] ? 'اتصال تنظیم شده' : 'بدون اتصال' ?></span></div>
 <form method="post" class="site-sync-config-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_site_sync_peer">
-<label>نام سایت مقابل<input name="peer_name" maxlength="120" value="<?= cms_escape($siteSyncConfig['peer_name']) ?>" placeholder="مثلاً سایت آنلاین آکام‌پک"></label>
-<label>مبدأ HTTPS سایت مقابل<input name="peer_url" type="url" required maxlength="2048" value="<?= cms_escape($siteSyncConfig['peer_url']) ?>" placeholder="https://example.com"></label>
-<label class="site-sync-secret-field">کلید API سایت مقابل<input name="api_key" type="password" required minlength="47" maxlength="47" pattern="ssk_[A-Za-z0-9_-]{43}" autocomplete="new-password" placeholder="ssk_…"></label>
-<p class="hint">کلید API را از بخش مدیریت کلیدهای همین ابزار در سایت مقابل بساز. فقط HTTPS پذیرفته می‌شود و کلید در URL یا گزارش‌ها قرار نمی‌گیرد.</p>
+<label>نام سایت مقابل<input name="peer_name" maxlength="120" value="<?= cms_escape($siteSyncConfig['peer_name']) ?>" placeholder="مثلاً سایت آنلاین"></label>
+<label>مبدأ سایت مقابل<input name="peer_url" type="url" required maxlength="2048" value="<?= cms_escape($siteSyncConfig['peer_url']) ?>" placeholder="https://example.com"></label>
+<label class="site-sync-secret-field">کلید API سایت مقابل<input name="peer_api_key" type="password" required minlength="47" maxlength="47" pattern="ssk_[A-Za-z0-9_-]{43}" autocomplete="new-password" placeholder="ssk_…"></label>
+<p class="hint">کلید در فایل خصوصی خارج از پوشه عمومی ذخیره می‌شود. فقط HTTPS پذیرفته می‌شود و کلید در URL یا گزارش‌ها قرار نمی‌گیرد.</p>
 <footer><button type="submit">ذخیره اتصال</button></footer>
 </form>
 <?php if ($siteSyncConfig['configured']): ?>
-<form method="post" class="site-sync-disconnect-form" data-confirm-message="اتصال سایت مقابل حذف شود؟">
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="disconnect_site_sync_peer">
-<button type="submit" class="danger-button">قطع اتصال</button>
-</form>
+<div class="site-sync-connection-actions"><button type="button" data-site-sync-test>آزمایش اتصال</button>
+<form method="post" data-confirm-message="اتصال سایت مقابل حذف شود؟"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="disconnect_site_sync_peer"><button type="submit" class="danger-button">قطع اتصال</button></form></div>
 <?php endif; ?>
 </section>
-<section class="site-sync-keys">
-<div class="site-sync-section-head"><div><h3>مدیریت کلیدهای API ورودی</h3><p>برای اتصال یک نصب دیگر، یک کلید مستقل بساز. مقدار کامل کلید فقط یک‌بار نمایش داده می‌شود.</p></div></div>
-<form method="post" class="site-sync-key-create" data-site-sync-create-key>
-<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="create_site_sync_api_key">
-<label>نام کلید<input name="key_label" maxlength="120" required placeholder="مثلاً اتصال لوکال به هاست"></label>
-<button type="submit">ساخت کلید API</button>
-</form>
-<div class="site-sync-new-key" data-site-sync-new-key hidden>
-<strong>کلید جدید؛ فقط همین یک‌بار نمایش داده می‌شود</strong>
-<code data-site-sync-new-key-value></code>
-<button type="button" data-site-sync-copy-new-key>کپی کلید</button>
-<p class="hint">این کلید را فوراً در تنظیمات سایت متصل‌کننده وارد کن. پس از بستن یا تازه‌سازی صفحه، امکان نمایش دوباره آن وجود ندارد.</p>
-</div>
-<?php if ($siteSyncApiKeys === []): ?><p class="hint">هنوز کلید API ساخته نشده است.</p><?php else: ?>
-<div class="site-sync-api-key-list">
-<?php foreach ($siteSyncApiKeys as $apiKeyItem): ?>
-<article class="site-sync-api-key-row"><div><strong><?= cms_escape((string)$apiKeyItem['label']) ?></strong><small dir="ltr"><?= cms_escape((string)$apiKeyItem['key_id']) ?> · <?= cms_escape(implode(', ',$apiKeyItem['scopes'])) ?></small><small>ساخت: <?= cms_escape((string)$apiKeyItem['created_at']) ?> · آخرین استفاده: <?= cms_escape((string)($apiKeyItem['last_used_at']??'—')) ?></small></div>
-<?php if ($apiKeyItem['revoked_at'] === null): ?><form method="post" data-confirm-message="این کلید API فوراً لغو شود؟ اتصال‌هایی که از آن استفاده می‌کنند قطع خواهند شد."><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="revoke_site_sync_api_key"><input type="hidden" name="key_id" value="<?= (int)$apiKeyItem['id'] ?>"><button type="submit" class="danger-button">لغو کلید</button></form><?php else: ?><span class="site-sync-key-revoked">لغوشده</span><?php endif; ?></article>
-<?php endforeach; ?>
-</div><?php endif; ?>
-</section>
 <section class="site-sync-workspace">
-<div class="site-sync-section-head"><div><h3>بررسی اتصال و نسخه API</h3><p>پس از ذخیره اتصال، نسخه API و مجموعه‌داده‌های قابل همگام‌سازی بررسی می‌شوند.</p></div><button type="button" data-site-sync-scan <?= $siteSyncConfig['configured'] ? '' : 'disabled' ?>>بررسی اتصال</button></div>
-<p class="site-sync-status" data-site-sync-status role="status">برای شروع، کلید سایت مقصد را بساز و اتصال را ذخیره کن.</p>
-<div class="site-sync-capabilities" data-site-sync-capabilities hidden></div>
-<p class="hint">کلیدهای کاربران، گذرواژه‌ها، اطلاعات OAuth، توکن‌های سرویس‌ها و داده‌های امنیتی در فهرست انتقال نیستند. حذف خودکار در همگام‌سازی انجام نمی‌شود.</p>
+<div class="site-sync-section-head"><div><h3>مقایسه تغییرات</h3><p>ابتدا تغییرات هر دو نصب و نسخه رکوردها دریافت می‌شود. انتقال فقط پس از انتخاب و تأیید انجام خواهد شد.</p></div><button type="button" data-site-sync-scan <?= $siteSyncConfig['configured'] ? '' : 'disabled' ?>>بررسی تفاوت‌ها</button></div>
+<p class="site-sync-status" data-site-sync-status role="status">برای شروع، اتصال سایت مقابل را ذخیره و آزمایش کن.</p>
+<div class="site-sync-review" data-site-sync-review hidden>
+<div class="site-sync-review-head"><strong data-site-sync-summary>تغییرات پیدا شده</strong><span class="site-sync-review-note">هیچ موردی از پیش انتخاب نشده است.</span></div>
+<div class="site-sync-change-list" data-site-sync-change-list></div>
+<div class="site-sync-actions"><button type="button" data-site-sync-send>ارسال به سایت مقابل</button><button type="button" data-site-sync-receive>دریافت از سایت مقابل</button></div>
+<p class="hint">تعارض حذف و ویرایش خودکار حل نمی‌شود. نسخه مقصد هنگام اعمال دوباره بررسی می‌شود؛ اگر پس از مقایسه تغییر کرده باشد، عملیات متوقف خواهد شد.</p>
+</div>
 </section>
 <section class="site-sync-history"><h3>گزارش عملیات اخیر</h3>
 <?php
