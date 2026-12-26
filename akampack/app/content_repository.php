@@ -236,8 +236,8 @@ function cms_content_category_save(PDO $pdo, int $actorId, ?int $categoryId, mix
         if (function_exists('cms_multilingual_queue_archive_rebuilds')) {
             cms_multilingual_queue_archive_rebuilds($pdo);
         }
-        $pdo->commit();
         if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'categories', $slug, 'active', $actorId);
+        $pdo->commit();
         if (is_string($previousSlug) && $previousSlug !== $slug
             && function_exists('cms_redirect_record_category_slug_change')) {
             cms_redirect_record_category_slug_change($pdo, $categoryId, $previousSlug, $slug);
@@ -291,8 +291,8 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
         if (function_exists('cms_multilingual_queue_archive_rebuilds')) {
             cms_multilingual_queue_archive_rebuilds($pdo);
         }
-        $pdo->commit();
         if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'categories', $deletedCategorySlug, 'deleted', $actorId);
+        $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
@@ -331,8 +331,8 @@ function cms_content_default_article_category_set(PDO $pdo, int $actorId, ?int $
             'UPDATE site_settings SET default_article_category_id = :category_id, updated_by = :updated_by WHERE id = 1'
         );
         $statement->execute(['category_id' => $categoryId, 'updated_by' => $actorId]);
-        $pdo->commit();
         if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'site', 'settings', 'active', $actorId);
+        $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
@@ -420,6 +420,7 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
                 cms_multilingual_queue_source_change($pdo, $id, 'source-publication-changed');
             }
         }
+        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $id, 'active', $authorId);
         $commitAttempted = true;
         $pdo->commit();
     } catch (Throwable $exception) {
@@ -440,8 +441,6 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
         }
         throw $exception;
     }
-
-    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $id, 'active', $authorId);
 
     try {
         require_once __DIR__ . '/order_chatgpt_automation.php';
@@ -771,8 +770,6 @@ function cms_content_repository_update(
         throw $exception;
     }
 
-    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
-
     try {
         require_once __DIR__ . '/redirects.php';
         cms_redirect_record_content_slug_change($existing, $metadata, $targetStatus);
@@ -874,6 +871,7 @@ function cms_content_repository_delete(
             if ($delete->rowCount() !== 1) {
                 throw new RuntimeException('Content could not be deleted because its version changed.');
             }
+            if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'deleted', $actorId);
             $pdo->commit();
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) {
@@ -881,8 +879,6 @@ function cms_content_repository_delete(
             }
             throw $exception;
         }
-
-        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'deleted', $actorId);
         try {
             cms_content_json_purge_locked($paths, $contentType, $publicId, $expectedHash);
         } catch (Throwable $cleanupException) {
@@ -942,6 +938,7 @@ function cms_content_repository_set_archive_state(
     if ($statement->rowCount() !== 1) {
         throw new RuntimeException('Content status changed or the source version is stale.');
     }
+        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
@@ -949,7 +946,6 @@ function cms_content_repository_set_archive_state(
         }
         throw $exception;
     }
-    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
     return ['public_id' => $publicId, 'content_type' => $contentType,
         'status' => $targetStatus, 'source_hash' => $expectedHash];
 }
@@ -1006,6 +1002,7 @@ function cms_content_repository_set_publish_state(
         cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
     }
 
+        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
@@ -1013,7 +1010,6 @@ function cms_content_repository_set_publish_state(
         }
         throw $exception;
     }
-    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
     if ($targetStatus === 'published') {
         try {
             require_once __DIR__ . '/order_chatgpt_automation.php';
