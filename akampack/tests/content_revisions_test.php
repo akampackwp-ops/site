@@ -23,7 +23,7 @@ try {
     $assert(count($items) === 4, 'only four revisions are retained');
     $assert($items[0]['title'] === 'نسخه 5' && $items[3]['title'] === 'نسخه 2', 'four retained revisions are newest-first');
     $snapshot = cms_content_revisions_get('page', 'page-public-id', $items[0]['revision_id']);
-    $assert(($snapshot['title'] ?? null) === 'نسخه ۵', 'selected revision returns its full snapshot');
+    $assert(($snapshot['title'] ?? null) === 'نسخه 5', 'selected revision returns its full snapshot');
     $assert(cms_content_revisions_list('article', 'page-public-id') === [], 'revision keys are isolated by content type');
     $invalidRejected = false;
     try { cms_content_revisions_list('unknown', 'page-public-id'); } catch (InvalidArgumentException) { $invalidRejected = true; }
