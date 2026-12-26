@@ -109,7 +109,7 @@ function cms_site_sync_api_keys_list(PDO $pdo): array
 function cms_site_sync_api_key_revoke(PDO $pdo,int $keyId,int $actorId): bool
 {
     if($keyId<1||$actorId<1||$pdo->inTransaction())throw new InvalidArgumentException('درخواست لغو کلید معتبر نیست.');
-    $q=$pdo->prepare('UPDATE site_sync_api_keys SET revoked_at=UTC_TIMESTAMP() WHERE id=:id AND revoked_at IS NULL');
+    $q=$pdo->prepare('UPDATE site_sync_api_keys SET revoked_at=CURRENT_TIMESTAMP WHERE id=:id AND revoked_at IS NULL');
     $q->execute(['id'=>$keyId]);return $q->rowCount()===1;
 }
 
@@ -123,7 +123,7 @@ function cms_site_sync_api_key_authenticate(PDO $pdo,string $authorization): ?ar
         ||!hash_equals((string)$row['key_hash'],$hash))return null;
     $scopes=json_decode((string)$row['scopes_json'],true);
     if(!is_array($scopes)||array_diff($scopes,['read','write','media:read'])!==[])return null;
-    $pdo->prepare('UPDATE site_sync_api_keys SET last_used_at=UTC_TIMESTAMP() WHERE id=:id')->execute(['id'=>$row['id']]);
+    $pdo->prepare('UPDATE site_sync_api_keys SET last_used_at=CURRENT_TIMESTAMP WHERE id=:id')->execute(['id'=>$row['id']]);
     $row['scopes']=$scopes;return $row;
 }
 
