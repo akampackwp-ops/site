@@ -173,7 +173,7 @@ if ($isAjax) {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=toolbar-remove-raised-1-20261226')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-save.js?v=footer-builder-parity-1-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=transfer-checkmark-1-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=transfer-json-guard-1-20261226')) ?>" defer></script>
 </head>
 <body class="page-editor footer-builder-page menu-builder-page">
 <header class="page-workbar editor-workbar">
