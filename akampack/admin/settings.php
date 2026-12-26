@@ -187,15 +187,36 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             cms_admin_json_response(false, $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'خواندن رمز ذخیره‌شده انجام نشد.', 422);
         }
     }
-    if (in_array($action, ['save_site_sync_peer','disconnect_site_sync_peer','create_site_sync_api_key','revoke_site_sync_api_key','scan_site_sync_peer'], true)) {
+    if (in_array($action, ['create_site_sync_api_key','revoke_site_sync_api_key','save_site_sync_peer','disconnect_site_sync_peer','test_site_sync_peer','scan_site_sync_peer','send_site_sync_changes','receive_site_sync_changes'], true)) {
         try {
+            if ($action === 'create_site_sync_api_key') {
+                $label = is_string($_POST['key_label'] ?? null) ? trim($_POST['key_label']) : '';
+                $scopes = $_POST['key_scopes'] ?? ['read','write','media:read'];
+                if (!is_array($scopes)) throw new InvalidArgumentException('سطح دسترسی کلید معتبر نیست.');
+                $created = cms_site_sync_api_key_create($pdo, (int) $actor['id'], $label, array_values($scopes));
+                $_SESSION['site_sync_key_once'] = $created['secret'];
+                $_SESSION['site_sync_key_label_once'] = $created['label'];
+                cms_site_sync_history_append('key-create', 1, 'success');
+                $_SESSION['site_sync_notice'] = 'کلید API ساخته شد؛ این مقدار فقط همین یک‌بار نمایش داده می‌شود.';
+                header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
+                exit;
+            }
+            if ($action === 'revoke_site_sync_api_key') {
+                $keyId = filter_var($_POST['key_id'] ?? null, FILTER_VALIDATE_INT);
+                if (!$keyId || $keyId < 1) throw new InvalidArgumentException('شناسه کلید API معتبر نیست.');
+                if (!cms_site_sync_api_key_revoke($pdo, (int) $keyId, (int) $actor['id'])) throw new InvalidArgumentException('کلید فعال برای لغو پیدا نشد.');
+                cms_site_sync_history_append('key-revoke', 1, 'success');
+                $_SESSION['site_sync_notice'] = 'کلید API لغو شد.';
+                header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
+                exit;
+            }
             if ($action === 'save_site_sync_peer') {
                 $url = is_string($_POST['peer_url'] ?? null) ? trim($_POST['peer_url']) : '';
-                $apiKey = is_string($_POST['api_key'] ?? null) ? trim($_POST['api_key']) : '';
+                $apiKey = is_string($_POST['peer_api_key'] ?? null) ? trim($_POST['peer_api_key']) : '';
                 $peerName = is_string($_POST['peer_name'] ?? null) ? trim($_POST['peer_name']) : '';
                 cms_site_sync_peer_config_save($url, $apiKey, $peerName);
                 cms_site_sync_history_append('configure', 0, 'success');
-                $_SESSION['site_sync_notice'] = 'اتصال سایت مقابل ذخیره شد.';
+                $_SESSION['site_sync_notice'] = 'اتصال امن سایت مقابل ذخیره شد.';
                 header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
                 exit;
             }
@@ -203,44 +224,46 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $workspace = cms_site_sync_workspace();
                 if (is_link($workspace['peer'])) throw new RuntimeException('فایل اتصال معتبر نیست.');
                 if (is_file($workspace['peer'])) @unlink($workspace['peer']);
+                unset($_SESSION['site_sync_stage']);
                 $_SESSION['site_sync_notice'] = 'اتصال سایت مقابل حذف شد.';
                 header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
                 exit;
             }
-            if ($action === 'create_site_sync_api_key') {
-                if (!$isAjax) throw new InvalidArgumentException('ساخت کلید API باید از پنل همگام‌سازی انجام شود.');
-                $label = is_string($_POST['key_label'] ?? null) ? $_POST['key_label'] : '';
-                $pdo->beginTransaction();
-                if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) throw new RuntimeException('مجوز ساخت کلید API لغو شده است.');
-                $pdo->commit();
-                $key = cms_site_sync_api_key_create($pdo, (int) $actor['id'], $label);
-                cms_site_sync_history_append('key-create', 1, 'success');
-                cms_security_audit_log('site_sync_api_key_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-                cms_admin_json_response(true, 'کلید API ساخته شد. این مقدار فقط همین یک‌بار نمایش داده می‌شود.', 200, ['key' => $key]);
+            if (!$isAjax) throw new InvalidArgumentException('این عملیات باید از طریق پنل همگام‌سازی اجرا شود.');
+            if ($action === 'test_site_sync_peer') {
+                $capabilities = cms_site_sync_http_request('GET', 'capabilities');
+                cms_admin_json_response(true, 'ارتباط امن و نسخه API سایت مقابل تأیید شد.', 200, ['capabilities' => $capabilities]);
             }
-            if ($action === 'revoke_site_sync_api_key') {
-                $keyId = filter_var($_POST['key_id'] ?? null, FILTER_VALIDATE_INT);
-                if (!is_int($keyId) || $keyId < 1) throw new InvalidArgumentException('شناسه کلید API معتبر نیست.');
-                $pdo->beginTransaction();
-                if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) throw new RuntimeException('مجوز لغو کلید API لغو شده است.');
-                $pdo->commit();
-                $revoked = cms_site_sync_api_key_revoke($pdo, $keyId, (int) $actor['id']);
-                if (!$revoked) throw new InvalidArgumentException('کلید پیدا نشد یا قبلاً لغو شده است.');
-                cms_site_sync_history_append('key-revoke', 1, 'success');
-                $_SESSION['site_sync_notice'] = 'کلید API لغو شد.';
-                header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
-                exit;
+            if (function_exists('set_time_limit')) @set_time_limit(0);
+            if ($action === 'scan_site_sync_peer') {
+                $changes = cms_site_sync_compare($pdo);
+                $stageId = bin2hex(random_bytes(16));
+                $_SESSION['site_sync_stage'] = $stageId;
+                cms_site_sync_history_append('scan', count($changes), 'success');
+                cms_admin_json_response(true, 'بررسی دو سایت کامل شد.', 200, ['stage_id' => $stageId, 'changes' => $changes]);
             }
-            if (!$isAjax) throw new InvalidArgumentException('بررسی اتصال باید از پنل همگام‌سازی اجرا شود.');
-            $capabilities = cms_site_sync_http_request('GET', 'capabilities');
-            cms_site_sync_history_append('scan', count($capabilities['collections'] ?? []), 'success');
-            cms_admin_json_response(true, 'اتصال امن برقرار شد و نسخه API تأیید شد.', 200, ['capabilities' => $capabilities]);
+            $stageId = is_string($_POST['stage_id'] ?? null) ? $_POST['stage_id'] : '';
+            if (!preg_match('/\A[a-f0-9]{32}\z/D', $stageId)
+                || !hash_equals((string) ($_SESSION['site_sync_stage'] ?? ''), $stageId)) {
+                throw new InvalidArgumentException('نتیجه بررسی منقضی شده است؛ دوباره تفاوت‌ها را بررسی کن.');
+            }
+            $rawSelection = is_string($_POST['selection'] ?? null) ? $_POST['selection'] : '';
+            $selection = $rawSelection !== '' ? json_decode($rawSelection, true, 32, JSON_THROW_ON_ERROR) : null;
+            if (!is_array($selection) || !array_is_list($selection)) throw new InvalidArgumentException('فهرست موارد انتخاب‌شده معتبر نیست.');
+            $direction = $action === 'send_site_sync_changes' ? 'send' : 'receive';
+            $result = cms_site_sync_apply_direction($pdo, (int) $actor['id'], $direction, $selection);
+            unset($_SESSION['site_sync_stage']);
+            cms_site_sync_history_append($direction, (int) ($result['applied'] ?? count($selection)), 'success');
+            cms_admin_json_response(true, $direction === 'send' ? 'موارد انتخاب‌شده به سایت مقابل ارسال شدند.' : 'موارد انتخاب‌شده از سایت مقابل دریافت شدند.', 200, ['result' => $result]);
         } catch (Throwable $exception) {
-            if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('Kaveh site sync action failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
-            cms_site_sync_history_append($action === 'create_site_sync_api_key' ? 'key-create' : ($action === 'revoke_site_sync_api_key' ? 'key-revoke' : 'scan'), 0, 'failed');
-            if ($isAjax) cms_admin_json_response(false, $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'عملیات همگام‌سازی ناموفق بود؛ گزارش سرور را بررسی کن.', 422);
-            $_SESSION['site_sync_error'] = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'ذخیره تنظیمات همگام‌سازی ناموفق بود.';
+            cms_site_sync_history_append(
+                in_array($action, ['send_site_sync_changes','receive_site_sync_changes'], true) ? ($action === 'send_site_sync_changes' ? 'send' : 'receive') : ($action === 'scan_site_sync_peer' ? 'scan' : 'configure'),
+                0,
+                'failed'
+            );
+            if ($isAjax) cms_admin_json_response(false, $exception instanceof InvalidArgumentException ? $exception->getMessage() : ($exception->getMessage() !== '' ? $exception->getMessage() : 'عملیات همگام‌سازی ناموفق بود.'), 422);
+            $_SESSION['site_sync_error'] = $exception instanceof InvalidArgumentException ? $exception->getMessage() : 'عملیات همگام‌سازی ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
             header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=site_sync', true, 303);
             exit;
         }
