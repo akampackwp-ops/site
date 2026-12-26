@@ -849,3 +849,13 @@ body:is(.page-editor,.article-editor) .content-transfer-error-actions{display:fl
 body:is(.page-editor,.article-editor) .content-transfer-error-actions button{min-height:36px;padding:7px 14px;border:1px solid #dce5e8;border-radius:7px;background:#fff;color:#34535f;font-size:12px;cursor:pointer}
 body:is(.page-editor,.article-editor) .content-transfer-error-actions button:first-child{border-color:#245568;background:#245568;color:#fff}
 body:is(.page-editor,.article-editor) [data-content-export]:disabled{opacity:.55;cursor:not-allowed}
+
+/* Local-only JSON import preflight. No upload or write action is exposed yet. */
+body:is(.page-editor,.article-editor) .content-import-popover{width:min(360px,calc(100vw - 28px))}
+body:is(.page-editor,.article-editor) .content-import-hint{margin:0 0 12px;color:#71838b;font-size:11px;line-height:1.9}
+body:is(.page-editor,.article-editor) .content-import-file-label{display:grid;gap:7px;color:#405d68;font-size:11px}
+body:is(.page-editor,.article-editor) .content-import-file-label input{width:100%;min-width:0;padding:9px;border:1px solid #dce8e7;border-radius:8px;background:#fbfcfc;color:#526b74;font-size:11px}
+body:is(.page-editor,.article-editor) .content-import-file-name{margin:9px 0 4px;color:#71838b;font-size:10px;overflow-wrap:anywhere}
+body:is(.page-editor,.article-editor) .content-import-status{margin:0;color:#526b74;font-size:11px;line-height:1.8}
+body:is(.page-editor,.article-editor) .content-import-status[data-state=success]{color:#26745e}
+body:is(.page-editor,.article-editor) .content-import-status[data-state=error]{color:#a33c3c}
