@@ -41,11 +41,11 @@
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.className = 'transfer-button transfer-copy';
-  copy.textContent = 'کپی JSON محتوای فعلی';
+  copy.textContent = 'کپی محتوا';
   const apply = document.createElement('button');
   apply.type = 'button';
   apply.className = 'transfer-button transfer-apply';
-  apply.textContent = 'بررسی و اعمال';
+  apply.textContent = 'درون ریزی';
   apply.disabled = true;
   actions.append(copy, apply);
   dialog.append(close, heading, paste, status, actions);
@@ -135,7 +135,7 @@
       status.dataset.state = 'error';
     } finally {
       copy.disabled = false;
-      copy.textContent = 'کپی JSON محتوای فعلی';
+      copy.textContent = 'کپی محتوا';
     }
   });
 
