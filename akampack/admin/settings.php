@@ -314,12 +314,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $selectedLocales = $_POST['target_locales'] ?? [];
             if (!is_array($selectedLocales) || count($selectedLocales) > 6) throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
             $catalog = [
-                'zh-CN' => ['url_prefix' => 'zh-cn', 'native_name' => '简体中文', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
-                'ar' => ['url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
-                'fr' => ['url_prefix' => 'fr', 'native_name' => 'Français', 'english_name' => 'French', 'direction' => 'ltr'],
-                'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
-                'ru' => ['url_prefix' => 'ru', 'native_name' => 'Русский', 'english_name' => 'Russian', 'direction' => 'ltr'],
-                'tr' => ['url_prefix' => 'tr', 'native_name' => 'Türkçe', 'english_name' => 'Turkish', 'direction' => 'ltr'],
+                'zh-CN' => ['url_prefix' => 'zh-cn', 'native_name' => 'چینی ساده‌شده', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
+                'ar' => ['url_prefix' => 'ar', 'native_name' => 'عربی', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+                'fr' => ['url_prefix' => 'fr', 'native_name' => 'فرانسوی', 'english_name' => 'French', 'direction' => 'ltr'],
+                'en' => ['url_prefix' => 'en', 'native_name' => 'انگلیسی', 'english_name' => 'English', 'direction' => 'ltr'],
+                'ru' => ['url_prefix' => 'ru', 'native_name' => 'روسی', 'english_name' => 'Russian', 'direction' => 'ltr'],
+                'tr' => ['url_prefix' => 'tr', 'native_name' => 'ترکی', 'english_name' => 'Turkish', 'direction' => 'ltr'],
             ];
             $selected = [];
             foreach ($selectedLocales as $locale) {
@@ -596,12 +596,12 @@ try {
 $multilingualEnabled = ($moduleState['multilingual']['status'] ?? null) === 'active'
     && cms_user_has_permission((int) $actor['id'], 'settings.manage');
 $languageCatalog = [
-    'zh-CN' => ['native_name' => '简体中文'],
-    'ar' => ['native_name' => 'العربية'],
-    'fr' => ['native_name' => 'Français'],
-    'en' => ['native_name' => 'English'],
-    'ru' => ['native_name' => 'Русский'],
-    'tr' => ['native_name' => 'Türkçe'],
+    'zh-CN' => ['native_name' => 'چینی ساده‌شده'],
+    'ar' => ['native_name' => 'عربی'],
+    'fr' => ['native_name' => 'فرانسوی'],
+    'en' => ['native_name' => 'انگلیسی'],
+    'ru' => ['native_name' => 'روسی'],
+    'tr' => ['native_name' => 'ترکی'],
 ];
 $languageOptions = [];
 $maintenanceModules = array_values(array_filter(
@@ -614,6 +614,11 @@ if ($multilingualEnabled) {
     require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
 }
+$activeLanguageCount = count(array_filter(
+    array_keys($languageCatalog),
+    static fn (string $locale): bool => !empty($languageOptions[$locale]['is_enabled'])
+));
+$activeLanguageCountFa = strtr((string) $activeLanguageCount, ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹']);
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
 $updateState = cms_update_current_version();
 $updateReleases = cms_update_release_list();
@@ -765,7 +770,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php if ($multilingualEnabled): ?>
 <section class="settings-tab-panel" data-settings-panel="languages" <?= $activeSettingsTab === 'languages' ? '' : 'hidden' ?>>
 <div class="language-settings-panel">
-<header><div><h2>زبان‌های سایت</h2><p class="hint">فارسی زبان اصلی است. زبان‌های موردنیاز را انتخاب کن؛ ترجمه محتواهای منتشرشده به‌صورت خودکار در صف قرار می‌گیرد.</p></div><span class="language-count">۶ زبان</span></header>
+<header><div><h2>زبان‌های سایت</h2><p class="hint">فارسی زبان اصلی است. زبان‌های موردنیاز را انتخاب کن؛ ترجمه محتواهای منتشرشده به‌صورت خودکار در صف قرار می‌گیرد.</p></div><span class="language-count"><?= cms_escape($activeLanguageCountFa) ?> زبان فعال</span></header>
 <form method="post" class="language-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_languages">
