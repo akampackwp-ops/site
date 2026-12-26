@@ -332,6 +332,7 @@ function cms_content_default_article_category_set(PDO $pdo, int $actorId, ?int $
         );
         $statement->execute(['category_id' => $categoryId, 'updated_by' => $actorId]);
         $pdo->commit();
+        if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'site', 'settings', 'active', $actorId);
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
