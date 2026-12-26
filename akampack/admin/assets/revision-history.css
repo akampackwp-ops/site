@@ -37,3 +37,12 @@ body:is(.page-editor,.article-editor) .page-workbar-main>.editor-tool-panel-host
  left:var(--popover-arrow-left,50%)!important;right:auto!important;inset-inline-start:auto!important;
  transform:translateX(-50%) rotate(45deg)!important;
 }
+
+/* Remove decorative pointer triangles from all editor toolbar popovers. */
+body:is(.page-editor,.article-editor) .page-slug-popover::before,
+body:is(.page-editor,.article-editor) .page-tool-popover::before,
+body:is(.page-editor,.article-editor) .editor-tool-panel-host>.page-tool-popover::before{
+ display:none!important;
+ content:none!important;
+ border:0!important;
+}
