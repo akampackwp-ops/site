@@ -844,10 +844,13 @@ function cms_site_sync_http_request(string $method,string $route,array $query=[]
     $body=$payload===null?'':json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     if(strlen($body)>CMS_SITE_SYNC_MAX_JSON_BYTES)throw new InvalidArgumentException('حجم درخواست همگام‌سازی بیش از ۵ مگابایت است.');
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت اتصال سایت مقابل ناموفق بود.');
-    curl_setopt_array($ch,[CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>[
+    $options=[CURLOPT_HTTPHEADER=>[
         'Authorization: Bearer '.$config['api_key'],'Accept: application/json','Content-Type: application/json',...($idempotencyKey!==null?['Idempotency-Key: '.$idempotencyKey]:[])],
         CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>30,
-        CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>CMS_SITE_SYNC_MAX_JSON_BYTES]);
+        CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>CMS_SITE_SYNC_MAX_JSON_BYTES];
+    if($method==='GET')$options[CURLOPT_HTTPGET]=true;
+    else{$options[CURLOPT_CUSTOMREQUEST]=$method;$options[CURLOPT_POSTFIELDS]=$body;}
+    curl_setopt_array($ch,$options);
     $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$type=(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE);$error=curl_error($ch);curl_close($ch);
     if(!is_string($response)||strlen($response)>CMS_SITE_SYNC_MAX_JSON_BYTES||$status<200||$status>=300||!str_starts_with(strtolower($type),'application/json')){
         throw new RuntimeException('ارتباط امن با API سایت مقابل ناموفق بود (HTTP '.$status.'). '.substr((string)$error,0,120));
