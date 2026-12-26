@@ -756,6 +756,8 @@ if (($settings['updated_at'] ?? null) === null) {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=site-favicon-1-20261226')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/maintenance.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.css?v=site-sync-1-20261226')) ?>">
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.js?v=site-sync-1-20261226')) ?>" defer></script>
 </head>
 <body>
 <?php $adminUser = $actor; $activeSection = 'settings'; $adminTitle = 'تنظیمات'; require __DIR__ . '/layout-start.php'; ?>
@@ -769,6 +771,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <a class="settings-tab <?= $activeSettingsTab === 'connections' ? 'is-active' : '' ?>" href="?tab=connections" <?= $activeSettingsTab === 'connections' ? 'aria-current="page"' : '' ?>>اتصالات</a>
 <a class="settings-tab <?= $activeSettingsTab === 'maintenance' ? 'is-active' : '' ?>" href="?tab=maintenance" <?= $activeSettingsTab === 'maintenance' ? 'aria-current="page"' : '' ?>>پشتیبان‌گیری و نگهداری</a>
 <a class="settings-tab <?= $activeSettingsTab === 'updates' ? 'is-active' : '' ?>" href="?tab=updates" <?= $activeSettingsTab === 'updates' ? 'aria-current="page"' : '' ?>>بروزرسانی سامانه</a>
+<a class="settings-tab <?= $activeSettingsTab === 'site_sync' ? 'is-active' : '' ?>" href="?tab=site_sync" <?= $activeSettingsTab === 'site_sync' ? 'aria-current="page"' : '' ?>>همگام‌سازی سایت</a>
 </nav>
 <section class="settings-tab-panel" data-settings-panel="status" <?= $activeSettingsTab === 'status' ? '' : 'hidden' ?>>
 <section class="system-version" aria-label="نسخه سامانه">
@@ -1079,6 +1082,54 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <?php endif; ?>
 </section>
 <p class="update-safety-note">توجه: این نسخه‌بندی فقط کدهای مجاز را منتقل می‌کند. فایل‌های migration در بسته به‌عنوان کد نگهداری می‌شوند، اما تغییرات دیتابیس یا داده‌های سایت به‌صورت خودکار اجرا نمی‌شوند؛ برای آن‌ها باید migration سازگار و جداگانه طراحی شود.</p>
+</section>
+
+<section class="settings-tab-panel site-sync-panel" data-settings-panel="site_sync" <?= $activeSettingsTab === 'site_sync' ? '' : 'hidden' ?>>
+<header><div><p class="eyebrow">انتقال انتخابی اطلاعات بین دو نصب Kaveh</p><h2>همگام‌سازی سایت</h2><p class="hint">تغییرات پایگاه داده، محتوا، دسته‌بندی‌ها، منوها، تنظیمات عمومی و رسانه‌ها را بررسی کن و فقط موارد تأییدشده را بین سایت لوکال و هاست جابه‌جا کن.</p></div></header>
+<?php if ($siteSyncNotice !== ''): ?><p class="notice success" role="status"><?= cms_escape($siteSyncNotice) ?></p><?php endif; ?>
+<?php if ($siteSyncError !== ''): ?><p class="notice error" role="alert"><?= cms_escape($siteSyncError) ?></p><?php endif; ?>
+<section class="site-sync-connection">
+<div class="site-sync-section-head"><div><h3>اتصال سایت مقابل</h3><p>روی هر دو نصب، آدرس نصب دیگر و یک کلید مشترک یکسان ثبت کن. کلید فقط در فضای خصوصی سرور نگهداری می‌شود.</p></div><span class="site-sync-state <?= $siteSyncConfig['configured'] ? 'is-connected' : 'is-disconnected' ?>"><?= $siteSyncConfig['configured'] ? 'اتصال تنظیم شده' : 'بدون اتصال' ?></span></div>
+<form method="post" class="site-sync-config-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_site_sync_peer">
+<label>نام سایت مقابل<input name="peer_name" maxlength="120" value="<?= cms_escape($siteSyncConfig['peer_name']) ?>" placeholder="مثلاً سایت آنلاین آکام‌پک"></label>
+<label>آدرس ریشه سایت مقابل<input name="peer_url" type="url" required maxlength="2048" value="<?= cms_escape($siteSyncConfig['peer_url']) ?>" placeholder="https://example.com"></label>
+<label class="site-sync-secret-field">کلید مشترک<input name="shared_secret" type="password" required minlength="64" maxlength="128" pattern="[a-fA-F0-9]{64,128}" autocomplete="new-password" placeholder="کلید یکسان در هر دو نصب"></label>
+<div class="site-sync-key-actions"><button type="button" class="secondary-button" data-generate-sync-key>ساخت کلید امن</button><button type="button" class="secondary-button" data-copy-sync-key>کپی کلید</button></div>
+<p class="hint">برای سایت آنلاین HTTPS الزامی است. HTTP فقط برای localhost پذیرفته می‌شود. کلید را در هر دو نصب یکسان وارد کن و آن را در اختیار دیگران قرار نده.</p>
+<footer><button type="submit">ذخیره اتصال</button></footer>
+</form>
+<?php if ($siteSyncConfig['configured']): ?>
+<form method="post" class="site-sync-disconnect-form" data-confirm-message="اتصال سایت مقابل حذف شود؟">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="disconnect_site_sync_peer">
+<button type="submit" class="danger-button">قطع اتصال</button>
+</form>
+<?php endif; ?>
+</section>
+<section class="site-sync-workspace">
+<div class="site-sync-section-head"><div><h3>بررسی تغییرات</h3><p>ابتدا اطلاعات دو نصب مقایسه می‌شود. سپس موارد را جداگانه برای ارسال یا دریافت انتخاب کن.</p></div><button type="button" data-site-sync-scan <?= $siteSyncConfig['configured'] ? '' : 'disabled' ?>>بررسی تفاوت‌ها</button></div>
+<p class="site-sync-status" data-site-sync-status role="status">برای شروع، اتصال سایت مقابل را ذخیره و تفاوت‌ها را بررسی کن.</p>
+<div class="site-sync-review" data-site-sync-review hidden>
+<div class="site-sync-review-head"><strong data-site-sync-summary>تغییرات پیدا شده</strong><label class="site-sync-overwrite"><input type="checkbox" data-site-sync-overwrite> اجازه جایگزینی موارد متفاوت را می‌دهم</label></div>
+<div class="site-sync-change-list" data-site-sync-change-list></div>
+<div class="site-sync-actions"><button type="button" data-site-sync-send>ارسال موارد انتخاب‌شده</button><button type="button" data-site-sync-receive>دریافت موارد انتخاب‌شده</button></div>
+<p class="hint">هیچ موردی خودکار حذف نمی‌شود. موارد متفاوت فقط با فعال‌کردن تأیید جایگزینی قابل اعمال هستند. پس از هر عملیات، دوباره تفاوت‌ها را بررسی کن.</p>
+</div>
+</section>
+<section class="site-sync-history"><h3>گزارش عملیات اخیر</h3>
+<?php
+$syncHistoryPath = cms_site_sync_workspace()['history'] . DIRECTORY_SEPARATOR . gmdate('Y-m') . '.jsonl';
+$syncHistoryLines = [];
+if (!is_link($syncHistoryPath) && is_file($syncHistoryPath)) {
+    $rawHistory = file($syncHistoryPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (is_array($rawHistory)) $syncHistoryLines = array_slice(array_reverse($rawHistory), 0, 10);
+}
+?>
+<?php if ($syncHistoryLines === []): ?><p class="hint">هنوز عملیاتی ثبت نشده است.</p><?php else: ?>
+<ul><?php foreach ($syncHistoryLines as $historyLine): $historyItem = json_decode($historyLine, true); if (!is_array($historyItem)) continue; ?>
+<li><span><?= cms_escape((string) ($historyItem['action'] ?? '')) ?></span><time><?= cms_escape((string) ($historyItem['at'] ?? '')) ?></time><b><?= ($historyItem['result'] ?? '') === 'success' ? 'موفق' : 'ناموفق' ?></b><small><?= cms_escape((string) ($historyItem['items'] ?? 0)) ?> مورد</small></li>
+<?php endforeach; ?></ul><?php endif; ?>
+</section>
 </section>
 
 <section id="maintenance" class="settings-tab-panel maintenance-page settings-maintenance" data-settings-panel="maintenance" <?= $activeSettingsTab === 'maintenance' ? '' : 'hidden' ?>>
