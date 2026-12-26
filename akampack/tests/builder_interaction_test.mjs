@@ -1,5 +1,5 @@
-assert.ok(builder.includes('[data-builder-tool][data-action=code]{font-size:22px;transform:translateY(-2px)}'), 'code tool icon is slightly larger and raised');
-assert.ok(builder.includes('[data-builder-tool][data-action=remove]{transform:translateY(-2px)}'), 'remove tool is slightly raised');
+assert.ok(builder.includes("[data-builder-tool][data-action=code]>span{font-size:22px;transform:translateY(-2px)}") && builder.includes("icon.textContent=glyph;button.append(icon)"), 'only the code glyph is larger and raised inside its unchanged square button');
+assert.ok(builder.includes('[data-builder-tool][data-action=remove]>span{transform:translateY(-2px)}') && !builder.includes('[data-builder-tool][data-action=remove]{transform:'), 'only the remove glyph is raised; its square button stays in place');
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
