@@ -27,7 +27,7 @@
         launcherVideoTimer = window.setTimeout(() => {
           const playback = launcherVideo.play();
           if (playback && typeof playback.catch === 'function') playback.catch(() => {});
-        }, 2000);
+        }, 1000);
       };
       launcherVideo.addEventListener('ended', pauseThenPlayLauncherVideo);
       if (launcherVideo.readyState >= 2) pauseThenPlayLauncherVideo();
