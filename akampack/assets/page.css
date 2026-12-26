@@ -2950,3 +2950,34 @@ html[lang="fa"] {
 .content-block.text-list .buying-list li {
     padding: 14px 15px 15px 0;
 }
+
+
+/* Smooth zoom and crossfade for process gallery images */
+.process-slides img{
+  transform:scale(1);
+  transform-origin:center center;
+  transition:opacity .95s ease-in-out,transform 1.15s cubic-bezier(.22,1,.36,1);
+  backface-visibility:hidden;
+  will-change:opacity,transform;
+}
+.process-slides img.is-active{
+  opacity:1;
+  z-index:1;
+}
+.process-slides img:not(.is-active){
+  opacity:0;
+  z-index:0;
+}
+.process-slider:hover .process-slides img.is-active{
+  transform:scale(1.075);
+}
+.process-photos img{
+  transform:scale(1);
+  transform-origin:center center;
+  transition:transform 1.15s cubic-bezier(.22,1,.36,1);
+  backface-visibility:hidden;
+  will-change:transform;
+}
+.process-photos figure:hover img{
+  transform:scale(1.075);
+}
