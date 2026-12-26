@@ -444,7 +444,7 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
                 $set=array_values(array_intersect(array_keys($values),$cols('content_items')));
                 if($set!==[]){$sql='UPDATE content_items SET '.implode(',',array_map(static fn($k)=>$k.'=:'.$k,$set)).' WHERE id=:id';$values['id']=$dbId;$pdo->prepare($sql)->execute(array_intersect_key($values,array_flip(array_merge($set,['id']))));}
             }else{
-                $q=$pdo->prepare('SELECT public_id FROM content_items WHERE content_type=:type AND slug=:slug LIMIT 1');$q->execute(['type'=>$type,'slug'=>(string)$item['slug']);
+                $q=$pdo->prepare('SELECT public_id FROM content_items WHERE content_type=:type AND slug=:slug LIMIT 1');$q->execute(['type'=>$type,'slug'=>(string)$item['slug']]);
                 if($q->fetchColumn()!==false)throw new RuntimeException('نامک محتوا در مقصد با مورد دیگری تداخل دارد.');
                 $saved=cms_content_json_save($type,(string)$publicId,$doc['content'],null);$createdSources[]=['type'=>$type,'id'=>(string)$publicId,'hash'=>$saved['hash']];
                 $row=['public_id'=>$publicId,'content_type'=>$type,'slug'=>(string)$item['slug'],'title'=>(string)$item['title'],'excerpt'=>$item['excerpt']??null,
