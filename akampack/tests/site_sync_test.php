@@ -34,6 +34,7 @@ try{
     $pdo->exec('CREATE TABLE site_sync_api_keys (id INTEGER PRIMARY KEY AUTOINCREMENT,key_id TEXT,key_hash TEXT,label TEXT,scopes_json TEXT,created_by INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP,last_used_at TEXT,expires_at TEXT,revoked_at TEXT)');
     $pdo->exec('CREATE TABLE site_sync_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT NOT NULL,record_id TEXT NOT NULL,state TEXT NOT NULL,changed_at TEXT DEFAULT CURRENT_TIMESTAMP,actor_id INTEGER)');
     $pdo->exec('CREATE TABLE site_sync_idempotency (id INTEGER PRIMARY KEY AUTOINCREMENT,api_key_id INTEGER,idempotency_key TEXT,payload_hash TEXT,response_json TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)');
+    $pdo->exec('CREATE TABLE content_categories (id INTEGER PRIMARY KEY AUTOINCREMENT,slug TEXT UNIQUE NOT NULL,name TEXT NOT NULL,description TEXT NULL)');
     $key=cms_site_sync_api_key_create($pdo,7,'Local bridge');
     $assert(preg_match('/\Assk_[A-Za-z0-9_-]{43}\z/D',$key['secret'])===1,'API key has the expected one-time secret format');
     $stored=$pdo->query('SELECT key_hash FROM site_sync_api_keys')->fetchColumn();
@@ -43,6 +44,28 @@ try{
     $authenticated=cms_site_sync_api_key_authenticate($pdo,'Bearer '.$key['secret']);
     $assert(is_array($authenticated)&&$authenticated['key_id']===$key['key_id'],'valid Bearer API key authenticates');
     $assert($throws(static fn()=>cms_site_sync_api_key_create($pdo,7,'Bad scope',['admin'])),'unknown API scopes are rejected');
+
+    $categoryData=['slug'=>'sync-category','name'=>'Sync category','description'=>null];
+    $categoryRevision=cms_site_sync_record_revision('categories','sync-category','active',$categoryData);
+    $batch=['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'batchId'=>bin2hex(random_bytes(16)),'items'=>[
+        ['collection'=>'categories','id'=>'sync-category','state'=>'active','revision'=>$categoryRevision,'expectedRevision'=>null,'data'=>$categoryData],
+    ]];
+    $idempotency=bin2hex(random_bytes(32));
+    $applied=cms_site_sync_apply_batch($pdo,$authenticated,$batch,$idempotency);
+    $assert(($applied['atomic']??false)===true&&($applied['applied']??0)===1,'apply batch atomically creates an allowlisted category');
+    $assert($pdo->query("SELECT COUNT(*) FROM content_categories WHERE slug='sync-category'")->fetchColumn()===1,'applied category is persisted');
+    $replayed=cms_site_sync_apply_batch($pdo,$authenticated,$batch,$idempotency);
+    $assert(($replayed['replayed']??false)===true&&$pdo->query('SELECT COUNT(*) FROM site_sync_changes')->fetchColumn()===1,'identical idempotency retry does not duplicate changes');
+    $staleBatch=$batch;$staleBatch['batchId']=bin2hex(random_bytes(16));
+    $assert($throws(static fn()=>cms_site_sync_apply_batch($pdo,$authenticated,$staleBatch,bin2hex(random_bytes(32)))),'stale create precondition is rejected');
+    $validSecond=['slug'=>'rollback-category','name'=>'Rollback category','description'=>null];
+    $invalidSecond=['slug'=>'../invalid','name'=>'Invalid category','description'=>null];
+    $atomicBatch=['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'batchId'=>bin2hex(random_bytes(16)),'items'=>[
+        ['collection'=>'categories','id'=>'rollback-category','state'=>'active','revision'=>cms_site_sync_record_revision('categories','rollback-category','active',$validSecond),'expectedRevision'=>null,'data'=>$validSecond],
+        ['collection'=>'categories','id'=>'../invalid','state'=>'active','revision'=>cms_site_sync_record_revision('categories','../invalid','active',$invalidSecond),'expectedRevision'=>null,'data'=>$invalidSecond],
+    ]];
+    $assert($throws(static fn()=>cms_site_sync_apply_batch($pdo,$authenticated,$atomicBatch,bin2hex(random_bytes(32)))),'invalid item aborts the entire batch');
+    $assert($pdo->query("SELECT COUNT(*) FROM content_categories WHERE slug='rollback-category'")->fetchColumn()===0,'failed batch rolls back earlier category writes');
 
     cms_site_sync_record_change($pdo,'content','01ARZ3NDEKTSV4RRFFQ69G5FAV','deleted',7);
     $apiKey=['key_hash'=>str_repeat('a',64),'scopes'=>['read']];
