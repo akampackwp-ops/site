@@ -154,7 +154,7 @@ function cms_site_sync_local_api_key(PDO $pdo,int $actorId): array
     }
     if($secret!==''){
         $existing=cms_site_sync_api_key_authenticate($pdo,'Bearer '.$secret);
-        if(is_array($existing)&&in_array('read',$existing['scopes'],true)&&in_array('write',$existing['scopes'],true))return $existing;
+        if(is_array($existing)&&in_array('read',$existing['scopes'],true)&&in_array('write',$existing['scopes'],true)&&in_array('media:write',$existing['scopes'],true))return $existing;
     }
     $created=cms_site_sync_api_key_create($pdo,$actorId,'__local_sync__',['read','write','media:read','media:write']);
     $json=json_encode(['secret'=>$created['secret']],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
