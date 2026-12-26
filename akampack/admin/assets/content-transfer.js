@@ -5,9 +5,7 @@
   if (!button) return;
 
   const body = document.body;
-  const form = body.matches('.page-editor,.article-editor')
-    ? document.querySelector('main form[data-ajax-save]')
-    : document.querySelector('#menu-html-form, #footer-form');
+  const form = document.querySelector('main form[data-ajax-save], #menu-html-form, #footer-form');
   if (!form) return;
 
   const dialog = document.createElement('dialog');
@@ -81,7 +79,7 @@
 
   copy.addEventListener('click', async () => {
     const { type, csrf, id } = getFields();
-    if (!type || !csrf || !id || id === '0') {
+    if (!type || !csrf || (type !== 'footer' && (!id || id === '0'))) {
       status.textContent = 'ابتدا این محتوا را ذخیره کنید.';
       status.dataset.state = 'error';
       return;
