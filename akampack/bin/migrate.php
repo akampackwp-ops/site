@@ -112,14 +112,15 @@ try {
     }
     $mediaOriginalFilenameMigration = '020_media_original_filenames';
     $contentRobotsMigration = '021_add_content_robots';
+    $mediaContentSha256Migration = '022_add_media_content_sha256';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 021; a pending migration beyond the reviewed 021 path requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 022; a pending migration beyond the reviewed 022 path requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -212,6 +213,13 @@ try {
     }
 
     $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
+    $mediaContentSha256State = cms_migration_media_content_sha256_database_state($pdo);
+    $mediaContentSha256IsRecorded = in_array($mediaContentSha256Migration, $plan['applied'], true);
+    if ($mediaContentSha256State === 'inconsistent'
+        || ($mediaContentSha256IsRecorded && $mediaContentSha256State !== 'present')) {
+        throw new RuntimeException('The media_items.content_sha256 column or lookup index does not match migration 022.');
+    }
+
     $contentRobotsState = cms_migration_content_robots_state($pdo);
     $contentRobotsIsRecorded = in_array($contentRobotsMigration, $plan['applied'], true);
     if ($contentRobotsState === 'inconsistent' || ($contentRobotsIsRecorded && $contentRobotsState !== 'present')) {
@@ -433,6 +441,12 @@ try {
                 $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
                 if ($mediaOriginalFilenameState !== 'present') {
                     throw new RuntimeException('Migration 020 ran but its exact stored_name schema postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $mediaContentSha256Migration) {
+                if ($mediaContentSha256State !== 'present') $pdo->exec($migration['sql']);
+                $mediaContentSha256State = cms_migration_media_content_sha256_database_state($pdo);
+                if ($mediaContentSha256State !== 'present') {
+                    throw new RuntimeException('Migration 022 ran but its exact digest column and index postcondition could not be verified; history was not recorded.');
                 }
             } elseif ($migration['version'] === $contentRobotsMigration) {
                 if ($contentRobotsState === 'missing') $pdo->exec($migration['sql']);
