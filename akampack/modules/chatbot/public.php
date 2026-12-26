@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 // Public, fixed-name assets must not depend on database availability or module runtime boot.
 $asset = $_GET['asset'] ?? '';
-if (is_string($asset) && in_array($asset, ['css', 'js', 'icon'], true)) {
+if (is_string($asset) && in_array($asset, ['css', 'js', 'icon', 'icon-video'], true)) {
     $assets = [
         'css' => [__DIR__ . '/style.css', 'text/css; charset=utf-8', 3600],
         'js' => [__DIR__ . '/script.js', 'application/javascript; charset=utf-8', 3600],
         'icon' => [__DIR__ . '/img/icon.webp', 'image/webp', 86400],
+        'icon-video' => [__DIR__ . '/img/icon.mp4', 'video/mp4', 86400],
     ];
     [$assetPath, $contentType, $maxAge] = $assets[$asset];
     if (!is_file($assetPath) || !is_readable($assetPath)) {
