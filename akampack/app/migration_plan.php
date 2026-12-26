@@ -801,12 +801,15 @@ function cms_migration_media_content_sha256_database_state(PDO $pdo): string
     $column = $pdo->query("SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
         FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
           AND TABLE_NAME = 'media_items' AND COLUMN_NAME = 'content_sha256'")->fetch(PDO::FETCH_ASSOC);
-    if ($column === false) return 'missing';
-    if (!is_array($column) || cms_migration_media_content_sha256_column_state($column) !== 'present') return 'inconsistent';
     $rows = $pdo->query("SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
         FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
           AND TABLE_NAME = 'media_items' AND INDEX_NAME = 'media_items_content_sha256_index'")->fetchAll(PDO::FETCH_ASSOC);
-    return is_array($rows) && cms_migration_media_content_sha256_index_state($rows) === 'present' ? 'present' : 'inconsistent';
+    if (!is_array($rows)) return 'inconsistent';
+    if ($column === false && $rows === []) return 'missing';
+    if ($column === false || !is_array($column)
+        || cms_migration_media_content_sha256_column_state($column) !== 'present'
+        || cms_migration_media_content_sha256_index_state($rows) !== 'present') return 'inconsistent';
+    return 'present';
 }
 
 /** Classify the stored_name column introduced by migration 020. */
