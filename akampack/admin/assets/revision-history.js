@@ -1,0 +1,23 @@
+(()=>{'use strict';
+const trigger=document.querySelector('[data-revision-history]');
+if(!trigger)return;
+const form=document.querySelector('main form[data-ajax-save],#menu-html-form,#footer-form');
+if(!form)return;
+const type=trigger.dataset.revisionType||'';
+const keyField=type==='menu'?'menu_id':'public_id';
+const key=type==='footer'?'site':(form.querySelector('[name="'+keyField+'"]')?.value||'');
+const csrf=form.querySelector('[name="csrf"]')?.value||'';
+const endpoint=trigger.dataset.revisionUrl;
+if(!type||!key||!endpoint||!csrf){trigger.disabled=true;trigger.title='ابتدا محتوا را ذخیره کنید';return;}
+const dialog=document.createElement('dialog');dialog.className='revision-history-dialog';
+const heading=document.createElement('h2');heading.textContent='تاریخچه تغییرات';
+const close=document.createElement('button');close.type='button';close.className='revision-history-close';close.textContent='×';close.setAttribute('aria-label','بستن');
+const status=document.createElement('p');status.className='revision-history-status';status.setAttribute('role','status');
+const list=document.createElement('div');list.className='revision-history-list';
+dialog.append(close,heading,status,list);document.body.append(dialog);
+const dateLabel=value=>{const date=new Date(value);if(Number.isNaN(date.getTime()))return value;return new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}).format(date);};
+const load=async()=>{status.textContent='در حال دریافت تاریخچه…';list.replaceChildren();try{const url=new URL(endpoint,window.location.href);url.searchParams.set('type',type);url.searchParams.set('key',key);const response=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});const data=await response.json();if(!response.ok||data.ok!==true)throw new Error(data.message||'دریافت تاریخچه ناموفق بود.');if(!Array.isArray(data.items)||data.items.length===0){status.textContent='هنوز نسخه قبلی ذخیره‌شده‌ای وجود ندارد.';return;}status.textContent='حداکثر چهار نسخه قبلی نگهداری می‌شود.';data.items.forEach(item=>{const row=document.createElement('article');row.className='revision-history-item';const details=document.createElement('div');const title=document.createElement('strong');title.textContent=item.title||'نسخه ذخیره‌شده';const time=document.createElement('time');time.textContent=dateLabel(item.created_at);details.append(title,time);const restore=document.createElement('button');restore.type='button';restore.textContent='بازگردانی';restore.addEventListener('click',async()=>{if(!window.confirm('نسخه انتخاب‌شده جایگزین محتوای فعلی شود؟ نسخه فعلی نیز برای بازگشت دوباره نگهداری می‌شود.'))return;restore.disabled=true;status.textContent='در حال بازگردانی نسخه…';try{const body=new URLSearchParams({csrf,type,key,revision_id:item.revision_id});const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','Accept':'application/json'},body});const result=await response.json();if(!response.ok||result.ok!==true)throw new Error(result.message||'بازگردانی انجام نشد.');window.location.reload();}catch(error){status.textContent=error instanceof Error?error.message:'بازگردانی انجام نشد.';restore.disabled=false;}});row.append(details,restore);list.append(row);});}catch(error){status.textContent=error instanceof Error?error.message:'تاریخچه بارگذاری نشد.';}};
+trigger.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();load();});
+close.addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+})();
