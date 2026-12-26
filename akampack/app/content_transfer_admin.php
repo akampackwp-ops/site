@@ -331,6 +331,24 @@ function cms_admin_transfer_import_slug(PDO $pdo, string $type, string $publicId
     } while (true);
 }
 
+/** Build a validated, destination-resolved preview without writing content or metadata. */
+function cms_admin_transfer_preview_content(PDO $pdo, string $type, string $publicId, string $json): array
+{
+    $validated = cms_content_transfer_validate_json($json, $type);
+    if (!$validated['ok']) throw new CmsContentTransferImportValidationException($validated['errors']);
+    $current = cms_content_repository_find($pdo, $publicId);
+    if (!is_array($current) || ($current['content_type'] ?? null) !== $type) throw new InvalidArgumentException('محتوای مقصد پیدا نشد.');
+    if (!in_array($current['status'], ['draft','published'], true)) throw new InvalidArgumentException('محتوای بایگانی‌شده از این مسیر قابل جایگزینی نیست.');
+    $payload = cms_admin_transfer_to_array($validated['envelope']->content);
+    $document = cms_admin_transfer_resolve_document($pdo, $payload['document']);
+    $categories = $type === 'article' ? cms_admin_transfer_resolve_categories($pdo, $payload['categories']) : [];
+    $metadata = $payload['metadata'];
+    $metadata['slug'] = cms_admin_transfer_import_slug($pdo, $type, $publicId, (string) $metadata['slug']);
+    $metadata['content_type'] = $type;
+    $metadata['category_ids'] = $categories;
+    return ['metadata' => $metadata, 'document' => $document, 'category_ids' => $categories];
+}
+
 /** Apply a page/article envelope using the existing guarded content repository update path. */
 function cms_admin_transfer_apply_content(PDO $pdo, int $actorId, string $type, string $publicId, string $json): void
 {
