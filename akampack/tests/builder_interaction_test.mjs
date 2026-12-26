@@ -87,7 +87,7 @@ for (const marker of [
   'unifiedMoveDownButton?.addEventListener',
   'unifiedDuplicateButton?.addEventListener',
   "sectionOperation(data.sections,'duplicate',owner.index)",
-  "sectionOperation(data.sections,'remove',owner.index)",
+  "sectionOperation(data.sections,'remove',current.index)",
   "sectionOperation(data.sections,'move',from,to)",
   "unifiedBackgroundMediaButton.textContent=section?.type==='html'?'تصویر/ویدئوی پس‌زمینه':'تصویر/ویدئوی محتوای سکشن'",
   "confirmInBuilder('سکشن انتخاب‌شده حذف شود؟'", "!window.confirm(",
