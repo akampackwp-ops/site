@@ -343,9 +343,9 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <meta name="twitter:card" content="<?= $escape($twitterCard) ?>">
 <?php if ($ogImageUrl !== ''): ?><meta name="twitter:image" content="<?= $escape($ogImageUrl) ?>"><?php endif; ?>
 <base href="<?= $escape($themeBase) ?>">
-<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=global-isolated-3')) ?>">
+<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=faq-indicator-instant-1-20261226')) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
-<?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=process-gallery-smooth-1-20261226')) ?>"><?php endif; ?>
+<?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=faq-indicator-instant-1-20261226')) ?>"><?php endif; ?>
 <?php if ($loadContentRendererCss): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/public.css?v=menu-template-1')) ?>">
 
