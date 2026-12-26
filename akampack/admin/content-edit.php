@@ -170,6 +170,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $selectedCategoryIds[] = (int) $categoryId;
         }
     }
+    if ($item['content_type'] === 'article' && $formStatus === 'published' && $selectedCategoryIds === []) {
+        $defaultCategoryId = cms_content_default_article_category_id($pdo);
+        if ($defaultCategoryId === null) {
+            $error = 'برای انتشار مقاله بدون دسته‌بندی، ابتدا در مدیریت دسته‌بندی‌ها یک دسته پیش‌فرض تعیین کنید.';
+        } else {
+            $selectedCategoryIds = [$defaultCategoryId];
+        }
+    }
     foreach (array_keys($values) as $key) {
         $value = $_POST[$key] ?? '';
         if (!is_string($value)) {
