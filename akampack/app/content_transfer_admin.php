@@ -346,7 +346,7 @@ function cms_admin_transfer_preview_content(PDO $pdo, string $type, string $publ
     $metadata['slug'] = cms_admin_transfer_import_slug($pdo, $type, $publicId, (string) $metadata['slug']);
     $metadata['content_type'] = $type;
     $metadata['category_ids'] = $categories;
-    return ['metadata' => $metadata, 'document' => $document, 'category_ids' => $categories];
+    return ['metadata' => $metadata, 'document' => $document, 'category_ids' => $categories, 'html' => cms_content_render_document($document)];
 }
 
 /** Apply a page/article envelope using the existing guarded content repository update path. */
