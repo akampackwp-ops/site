@@ -51,8 +51,10 @@ try{
     $tampered=substr($page['cursor'],0,-1).(str_ends_with($page['cursor'],'0')?'1':'0');
     $assert($throws(static fn()=>cms_site_sync_cursor_decode($tampered,'content',$apiKey['key_hash'])),'cursor tampering is rejected');
     cms_site_sync_record_change($pdo,'content','01ARZ3NDEKTSV4RRFFQ69G5FAW','deleted',7);
-    $next=cms_site_sync_collection_page($pdo,$apiKey,'content',$page['cursor'],10);
-    $assert(count($next['items'])===1&&$next['items'][0]['id']==='01ARZ3NDEKTSV4RRFFQ69G5FAW','cursor returns only later changes');
+    $stable=cms_site_sync_collection_page($pdo,$apiKey,'content',$page['cursor'],10);
+    $assert($stable['items']===[]&&$stable['complete']===true,'existing cursor remains pinned to its original snapshot');
+    $fresh=cms_site_sync_collection_page($pdo,$apiKey,'content',null,10);
+    $assert(count($fresh['items'])===2&&$fresh['cursor']!==$page['cursor'],'a new snapshot includes later changes');
     $assert($throws(static fn()=>cms_site_sync_collection_page($pdo,$apiKey,'content',null,101)),'page size is bounded');
 
     $revisionA=cms_site_sync_record_revision('content','item-1','active',['title'=>'A']);
