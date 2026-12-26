@@ -4,7 +4,6 @@
   const button = document.querySelector('[data-content-transfer]');
   if (!button) return;
 
-  const body = document.body;
   const form = document.querySelector('main form[data-ajax-save], #menu-html-form, #footer-form');
   if (!form) return;
 
@@ -45,7 +44,6 @@
   apply.type = 'button';
   apply.textContent = 'بررسی و اعمال';
   apply.disabled = true;
-  apply.title = 'اعمال امن در مرحله سوم تکمیل می‌شود.';
   actions.append(copy, apply, close);
   dialog.append(heading, paste, status, actions);
   document.body.append(dialog);
@@ -79,7 +77,7 @@
 
   copy.addEventListener('click', async () => {
     const { type, csrf, id } = getFields();
-    if (!type || !csrf || (type !== 'footer' && (!id || id === '0'))) {
+    if (!type || !csrf || ((type === 'page' || type === 'article' || type === 'menu') && (!id || id === '0'))) {
       status.textContent = 'ابتدا این محتوا را ذخیره کنید.';
       status.dataset.state = 'error';
       return;
@@ -99,7 +97,8 @@
         body: new URLSearchParams({
           csrf,
           content_type: type,
-          public_id: id
+          public_id: type === 'page' || type === 'article' ? id : '',
+          menu_id: type === 'menu' ? id : ''
         }).toString()
       });
       if (!response.ok) {
@@ -137,9 +136,55 @@
     }
   });
 
+  apply.addEventListener('click', async () => {
+    const { type, csrf, id } = getFields();
+    const json = paste.value.trim();
+    if (!json || !type || !csrf || ((type === 'page' || type === 'article' || type === 'menu') && (!id || id === '0'))) return;
+    if (json.length > 5242880) {
+      status.textContent = 'حجم کد از پنج مگابایت بیشتر است.';
+      status.dataset.state = 'error';
+      return;
+    }
+    apply.disabled = true;
+    copy.disabled = true;
+    status.textContent = 'در حال اعتبارسنجی و اعمال…';
+    try {
+      const headers = {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'X-Kaveh-Operation': 'apply',
+        'X-Kaveh-Type': type,
+        'X-CSRF-Token': csrf
+      };
+      if (type === 'page' || type === 'article') headers['X-Kaveh-Public-Id'] = id;
+      if (type === 'menu') headers['X-Kaveh-Menu-Id'] = id;
+      const response = await fetch(button.dataset.transferUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers,
+        body: json
+      });
+      const message = await response.text();
+      if (!response.ok) {
+        status.textContent = message || 'کد انتقال معتبر نیست؛ محتوای قبلی بدون تغییر باقی ماند.';
+        status.dataset.state = 'error';
+        return;
+      }
+      status.textContent = message || 'کد با موفقیت اعمال شد.';
+      status.dataset.state = 'success';
+      window.setTimeout(() => window.location.reload(), 700);
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.';
+      status.dataset.state = 'error';
+    } finally {
+      apply.disabled = paste.value.trim() === '';
+      copy.disabled = false;
+    }
+  });
+
   paste.addEventListener('input', () => {
     apply.disabled = paste.value.trim() === '';
-    status.textContent = paste.value.trim() ? 'کد دریافت شد؛ اعتبارسنجی و اعمال در مرحله بعد فعال می‌شود.' : 'کد JSON را برای اصلاح در ChatGPT کپی کنید؛ سپس نسخه اصلاح‌شده را اینجا پیست کنید.';
+    status.textContent = paste.value.trim() ? 'کد آماده بررسی است.' : 'کد JSON را برای اصلاح در ChatGPT کپی کنید؛ سپس نسخه اصلاح‌شده را اینجا پیست کنید.';
     delete status.dataset.state;
   });
 })();
