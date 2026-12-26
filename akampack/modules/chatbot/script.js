@@ -11,6 +11,28 @@
     const input = form?.querySelector('[name="question"]');
     if (!endpoint || !launcher || !panel || !close || !body || !form || !input) return;
     root.dataset.chatInitialized = '1';
+
+    // Keep the launcher video on its first frame for three seconds before every play.
+    const launcherVideo = launcher.querySelector('video');
+    if (launcherVideo) {
+      launcherVideo.removeAttribute('autoplay');
+      launcherVideo.removeAttribute('loop');
+      launcherVideo.muted = true;
+      launcherVideo.playsInline = true;
+      let launcherVideoTimer = 0;
+      const pauseThenPlayLauncherVideo = () => {
+        window.clearTimeout(launcherVideoTimer);
+        launcherVideo.pause();
+        try { launcherVideo.currentTime = 0; } catch (_) {}
+        launcherVideoTimer = window.setTimeout(() => {
+          const playback = launcherVideo.play();
+          if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+        }, 3000);
+      };
+      launcherVideo.addEventListener('ended', pauseThenPlayLauncherVideo);
+      if (launcherVideo.readyState >= 1) pauseThenPlayLauncherVideo();
+      else launcherVideo.addEventListener('loadedmetadata', pauseThenPlayLauncherVideo, {once:true});
+    }
     const storage = 'kaveh_chat_history_v1';
     const getStore = name => { try { return window[name]; } catch (_) { return null; } };
     const localStore = getStore('localStorage'), sessionStore = getStore('sessionStorage');
