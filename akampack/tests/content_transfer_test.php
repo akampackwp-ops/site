@@ -72,6 +72,24 @@ unset($missingHtmlPayload['content']['html']);
 $missingHtml = cms_content_transfer_validate_json(json_encode($missingHtmlPayload, JSON_UNESCAPED_UNICODE), 'page');
 $assert(!$missingHtml['ok'] && in_array('schema.required', array_column($missingHtml['errors'], 'code'), true), 'missing payload field rejected');
 
+$missingMetadataPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+unset($missingMetadataPayload['content']['metadata']);
+$missingMetadata = cms_content_transfer_validate_json(json_encode($missingMetadataPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$missingMetadata['ok'] && in_array('schema.type', array_column($missingMetadata['errors'], 'code'), true), 'missing metadata rejected without unsafe property access');
+
+$badSlugPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$badSlugPayload['content']['metadata']['slug'] = '../private';
+$badSlug = cms_content_transfer_validate_json(json_encode($badSlugPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$badSlug['ok'] && in_array('schema.unsupported_value', array_column($badSlug['errors'], 'code'), true), 'unsafe slug rejected');
+
+$duplicateCategoriesPayload = json_decode($envelope('article'), true, 32, JSON_THROW_ON_ERROR);
+$duplicateCategoriesPayload['content']['categories'] = [
+    ['name' => 'دسته', 'slug' => 'category', 'description' => ''],
+    ['name' => 'دسته دیگر', 'slug' => 'category', 'description' => ''],
+];
+$duplicateCategories = cms_content_transfer_validate_json(json_encode($duplicateCategoriesPayload, JSON_UNESCAPED_UNICODE), 'article');
+$assert(!$duplicateCategories['ok'] && in_array('category.duplicate', array_column($duplicateCategories['errors'], 'code'), true), 'duplicate article category slug rejected');
+
 $badRobotsPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
 $badRobotsPayload['content']['metadata']['robots'] = 'follow';
 $badRobots = cms_content_transfer_validate_json(json_encode($badRobotsPayload, JSON_UNESCAPED_UNICODE), 'page');
