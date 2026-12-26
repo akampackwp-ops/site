@@ -198,5 +198,6 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
             error_log('Multilingual settings refresh queue failed: ' . $exception->getMessage());
         }
     }
+    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'site', 'settings', 'active', $actorId);
     return cms_settings_repository_get($pdo);
 }
