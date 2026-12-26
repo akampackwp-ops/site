@@ -17,6 +17,12 @@ $assert(cms_public_html_rebase_legacy_paths('<a href="/akampack/about">x</a><img
 $assert(cms_public_html_rebase_legacy_paths('<a href="https://example.com/akampack/about">x</a><a href="#contact">c</a>', '') === '<a href="https://example.com/akampack/about">x</a><a href="#contact">c</a>', 'external URLs and fragments are not rewritten');
 $previewPaths = '<a href="/akampack/about">about</a><img src="/akampack/media/a.webp"><video poster="/akampack/media/poster.webp" data-video-src="/akampack/media/movie.mp4"><source src="/akampack/media/movie.mp4"></video><div data-src="/akampack/media/lazy.webp" style="background-image:url(\'/akampack/media/bg.webp\')"></div>';
 $assert(cms_public_html_rebase_legacy_paths($previewPaths, '') === '<a href="/about">about</a><img src="/media/a.webp"><video poster="/media/poster.webp" data-video-src="/media/movie.mp4"><source src="/media/movie.mp4"></video><div data-src="/media/lazy.webp" style="background-image:url(\'/media/bg.webp\')"></div>', 'all supported media and CSS URL attributes are rebased for root installs');
+$featuredImageScript = file_get_contents(dirname(__DIR__) . '/admin/assets/featured-image.js');
+$assert(is_string($featuredImageScript)
+    && str_contains($featuredImageScript, 'const canonicalMediaUrl=item=>')
+    && str_contains($featuredImageScript, 'field.dataset.cmsBase')
+    && str_contains($featuredImageScript, 'canonicalMediaUrl(item)||validMediaUrl(item.url)'),
+    'featured image controls render legacy IDs with the current installation base');
 $builderScript = file_get_contents(dirname(__DIR__) . '/admin/assets/builder.js');
 $assert(is_string($builderScript)
     && str_contains($builderScript, 'const rebasePreviewMarkup=raw=>')
