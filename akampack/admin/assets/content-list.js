@@ -11,6 +11,8 @@
     if (!cell) return;
     let button = cell.querySelector('button.content-status-action');
     if (button) button.remove();
+    cell.classList.toggle('content-status-published', label === 'منتشرشده');
+    cell.classList.toggle('content-status-draft', label === 'پیش‌نویس');
     cell.textContent = label + ' ';
     if (action === 'publish' || action === 'unpublish') {
       button = document.createElement('button');
@@ -49,6 +51,8 @@
     form.dataset.pending = '1';
     button.disabled = true;
     window.cmsAdminSaveState?.(button, 'saving');
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
       const data = new FormData(form);
       if (button.name) data.set(button.name, button.value);
@@ -57,7 +61,8 @@
         body: data,
         credentials: 'same-origin',
         cache: 'no-store',
-        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        signal: controller.signal
       });
       let result;
       try { result = await response.json(); }
@@ -71,8 +76,10 @@
         if (button.dataset.saveState === 'success') window.cmsAdminSaveState?.(button, 'idle');
       }, 3000);
     } catch (error) {
-      window.cmsAdminSaveState?.(button, 'error', error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.');
+      const message = error?.name === 'AbortError' ? 'پاسخ سرور بیش از ۲۰ ثانیه طول کشید؛ وضعیت عملیات را با تازه‌سازی فهرست بررسی کن.' : (error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.');
+      window.cmsAdminSaveState?.(button, 'error', message);
     } finally {
+      window.clearTimeout(timeout);
       button.disabled = false;
       delete form.dataset.pending;
     }
@@ -117,8 +124,11 @@
     });
     const statusCell = row.querySelector('td:nth-child(3)');
     if (statusCell) {
+      statusCell.classList.remove('content-status-published');
+      statusCell.classList.add('content-status-draft');
       statusCell.textContent = 'پیش‌نویس ';
-      for (const [action, label] of [['publish', 'انتشار'], ['archive', 'بایگانی']]) {
+      const isPage = form.querySelector('[name="content_type"]')?.value === 'page';
+      for (const [action, label] of (isPage ? [] : [['publish', 'انتشار'], ['archive', 'بایگانی']])) {
         const actionButton = document.createElement('button');
         actionButton.type = 'submit';
         actionButton.className = 'content-status-action';
