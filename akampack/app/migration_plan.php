@@ -1563,7 +1563,7 @@ function cms_migration_default_article_category_schema_state(PDO $pdo): string
     $columnPresent = count($column) === 1
         && in_array(strtolower((string) $column[0]['COLUMN_TYPE']), ['bigint unsigned', 'bigint(20) unsigned'], true)
         && strtoupper((string) $column[0]['IS_NULLABLE']) === 'YES'
-        && $column[0]['COLUMN_DEFAULT'] === null
+        && cms_migration_default_matches($column[0]['COLUMN_DEFAULT'] ?? null, null)
         && (string) $column[0]['EXTRA'] === '';
     $indexPresent = count($index) === 1
         && (int) $index[0]['NON_UNIQUE'] === 1
