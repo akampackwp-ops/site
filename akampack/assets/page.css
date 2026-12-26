@@ -408,6 +408,7 @@ main .actions>*,main .card,main .container{min-inline-size:0}
 .table.compare .data-table.compare tbody th{background:#f2f5f7;color:#244b67;min-width:180px;border-bottom:1px solid #cedbe5;border-inline-end:1px solid #dce5eb}
 .table.compare .data-table.compare thead th.pe{background:#0759a4}
 .table.compare .data-table.compare td,.table.compare .data-table.compare th{border-inline-start:1px solid #dce5eb}
+.table.compare .data-table.compare{border-inline-start:1px solid #dce6ed;border-inline-end:1px solid #dce6ed}
 @media (max-width:560px){
 :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table{min-width:600px;font-size:11px}
 :is(.table.compare,.table.spec,.text-table,.table.wide) .data-table td,:is(.table.compare,.table.spec,.text-table,.table.wide) .data-table th{padding:12px}
