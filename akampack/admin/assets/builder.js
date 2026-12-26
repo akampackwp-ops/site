@@ -752,7 +752,7 @@ const installUnifiedSectionTools=doc=>{
   };
 
   const codePopover=doc.createElement('div');codePopover.setAttribute('data-builder-ui','');codePopover.setAttribute('data-builder-code-popover','');codePopover.hidden=true;
-  const codeArea=doc.createElement('textarea');codeArea.className='builder-code-input';codeArea.setAttribute('aria-label','کد HTML سکشن');codeArea.spellcheck=false;codeArea.dir='ltr';codeArea.autocapitalize='off';codeArea.autocomplete='off';codeArea.wrap='off';
+  const codeArea=doc.createElement('textarea');codeArea.className='builder-code-input';codeArea.setAttribute('aria-label','کد HTML سکشن');codeArea.spellcheck=false;codeArea.dir='ltr';codeArea.autocapitalize='off';codeArea.autocomplete='off';codeArea.wrap='off';codeArea.style.cssText='display:block;box-sizing:border-box;width:100%;height:420px;min-height:420px;max-height:420px;resize:none;overflow-x:auto;overflow-y:scroll;padding:8px;border:0!important;border-radius:4px;background:#fafbfc;color:#233b49;font:8px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left;tab-size:2;outline:none!important;box-shadow:none!important;-webkit-appearance:none;appearance:none;';codeArea.addEventListener('focus',()=>{codeArea.style.setProperty('outline','none','important');codeArea.style.setProperty('border','0','important');codeArea.style.setProperty('box-shadow','none','important');});
   codePopover.append(codeArea);
   let originalCodeValue='';
   const closeCodePopover=()=>{
