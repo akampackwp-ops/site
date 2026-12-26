@@ -32,5 +32,5 @@ $assert(!str_contains($assetGate, "\$item['content_type'] === 'article'")
     && str_contains($index, "\$isPageContent = is_array(\$item) && (\$item['content_type'] ?? '') === 'page';")
     && str_contains($assetGate, '$loadPageAssets = $isPageContent || $hasBuilderMenuOrFooter;'),
     'ordinary article routes do not independently enable page-only theme assets');
-$assert(str_contains($builder, "page.css?v=process-gallery-smooth-1-20261226"), 'shared page, menu and footer builder preview loads page-only section styles');
+$assert(str_contains($builder, "page.css?v=page-sections-2"), 'shared page, menu and footer builder preview loads page-only section styles');
 echo 'Theme asset scope tests passed: ' . $assertions . " assertions\n";
