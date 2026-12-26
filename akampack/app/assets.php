@@ -50,6 +50,32 @@ function cms_theme_base_url(): string
 }
 
 /**
+ * Rebase legacy absolute URLs that were saved while the CMS lived at /akampack.
+ * Only same-site URL attributes are touched; external URLs, fragments, text,
+ * markup structure and all other HTML bytes remain unchanged.
+ */
+function cms_public_html_rebase_legacy_paths(string $html, ?string $basePath = null): string
+{
+    $basePath = $basePath ?? (defined('CMS_BASE_PATH') ? (string) CMS_BASE_PATH : '');
+    $basePath = '/' . trim(str_replace('\\\\', '/', $basePath), '/');
+    if ($basePath === '/') $basePath = '';
+
+    $result = preg_replace_callback(
+        '~(?P<prefix>\\b(?:href|src|poster|action|data-src)\\s*=\\s*)(?P<quote>["\\\\x27])/akampack(?=[/?#])~i',
+        static fn (array $matches): string => $matches['prefix'] . $matches['quote'] . $basePath,
+        $html
+    );
+
+    $result = preg_replace_callback(
+        '~(?P<prefix>url\\(\\s*["\\\\x27]?)/akampack(?=[/?#])~i',
+        static fn (array $matches): string => $matches['prefix'] . $basePath,
+        is_string($result) ? $result : $html
+    );
+
+    return is_string($result) ? $result : $html;
+}
+
+/**
  * Refresh local CSS/JavaScript references inside generated HTML.
  * This also updates already-published documents when the CMS release changes.
  */
@@ -91,7 +117,8 @@ function cms_asset_version_html(string $html): string
             }
             unset($query['v']);
             $query['v'] = $assetVersion;
-            $url = $parts['path'] . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+            $urlPath = rtrim((string) CMS_BASE_PATH, '/') . '/assets/' . $assetTail;
+            $url = $urlPath . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
             return $matches['prefix'] . $matches['quote']
                 . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                 . $matches['quote'];
