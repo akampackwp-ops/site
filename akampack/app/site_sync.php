@@ -79,12 +79,12 @@ function cms_site_sync_peer_config_save(string $peerUrl,string $apiKey,string $p
 }
 
 /** Issue a site-scoped API key. The plaintext is returned once and never stored. */
-function cms_site_sync_api_key_create(PDO $pdo,int $actorId,string $label,array $scopes=['read','write','media:read','media:write'],?string $expiresAt=null): array
+function cms_site_sync_api_key_create(PDO $pdo,int $actorId,string $label,array $scopes=['read','write','media:read'],?string $expiresAt=null): array
 {
     if($actorId<1||$pdo->inTransaction())throw new InvalidArgumentException('کاربر یا وضعیت پایگاه داده معتبر نیست.');
     $label=trim($label);
     if($label===''||strlen($label)>120||preg_match('//u',$label)!==1)throw new InvalidArgumentException('برای کلید API یک نام معتبر وارد کن.');
-    $allowed=['read','write','media:read','media:write'];
+    $allowed=['read','write','media:read'];
     $scopes=array_values(array_unique($scopes));
     if($scopes===[]||array_diff($scopes,$allowed)!==[])throw new InvalidArgumentException('سطح دسترسی کلید API معتبر نیست.');
     if($expiresAt!==null){
@@ -122,7 +122,7 @@ function cms_site_sync_api_key_authenticate(PDO $pdo,string $authorization): ?ar
     if(!is_array($row)||$row['revoked_at']!==null||($row['expires_at']!==null&&strtotime((string)$row['expires_at'])<=time())
         ||!hash_equals((string)$row['key_hash'],$hash))return null;
     $scopes=json_decode((string)$row['scopes_json'],true);
-    if(!is_array($scopes)||array_diff($scopes,['read','write','media:read','media:write'])!==[])return null;
+    if(!is_array($scopes)||array_diff($scopes,['read','write','media:read'])!==[])return null;
     $pdo->prepare('UPDATE site_sync_api_keys SET last_used_at=UTC_TIMESTAMP() WHERE id=:id')->execute(['id'=>$row['id']]);
     $row['scopes']=$scopes;return $row;
 }
@@ -247,7 +247,7 @@ function cms_site_sync_collection_page(PDO $pdo,array $apiKey,string $collection
         'hasMore'=>$hasMore,'complete'=>!$hasMore,'items'=>$items];
 }
 
-function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,string $id,array $data): void
+function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,string $id,array $data,array &$jsonChanges): void
 {
     $actorId=(int)($apiKey['created_by']??0);
     if($actorId<1){$actorId=(int)$pdo->query("SELECT id FROM users WHERE status='active' ORDER BY id LIMIT 1")->fetchColumn();}
@@ -275,9 +275,10 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
             ||!in_array($data['status']??null,['draft','published','scheduled'],true)
             ||!is_array($data['content']??null)||!is_array($data['category_slugs']??[]))throw new InvalidArgumentException('ساختار محتوا برای همگام‌سازی معتبر نیست.');
         $type=$data['content_type'];$old=cms_site_sync_record_data($pdo,'content',$id);
-        $sourceHash=null;
-        if($old!==null){$source=cms_content_json_load($type,$id);$sourceHash=$source['hash'];}
-        cms_content_json_save($type,$id,$data['content'],$sourceHash);
+        $sourceHash=null;$oldContent=null;
+        if($old!==null){if(($old['content_type']??null)!==$type)throw new RuntimeException('نوع محتوای موجود با نوع محتوای ارسالی متفاوت است.');$source=cms_content_json_load($type,$id);$sourceHash=$source['hash'];$oldContent=$source['document']['content'];}
+        $savedSource=cms_content_json_save($type,$id,$data['content'],$sourceHash);
+        $jsonChanges[]=$old===null?['type'=>$type,'id'=>$id,'created'=>true,'hash'=>$savedSource['hash']]:['type'=>$type,'id'=>$id,'created'=>false,'content'=>$oldContent];
         $fields=['slug'=>$data['slug'],'title'=>$data['title'],'excerpt'=>$data['excerpt']??null,'status'=>$data['status'],
             'published_at'=>$data['published_at']??null,'seo_keyword'=>$data['seo_keyword']??null,'seo_title'=>$data['seo_title']??null,
             'seo_description'=>$data['seo_description']??null,'robots'=>$data['robots']??'index,follow'];
@@ -387,7 +388,7 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
             if(!is_array($response))throw new RuntimeException('پاسخ ذخیره‌شده عملیات معتبر نیست.');
             $response['replayed']=true;return $response;
         }
-        $items=$payload['items'];
+        $items=$payload['items'];$jsonChanges=[];
         $order=['categories'=>0,'content'=>1,'menus'=>2,'site'=>3,'media'=>4];
         usort($items,static fn($a,$b)=>($order[$a['collection']??'media']??9)<=>($order[$b['collection']??'media']??9));
         $results=[];
@@ -404,7 +405,7 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
             if($currentRevision!==($item['expectedRevision']??null))throw new RuntimeException('تعارض نسخه: یکی از رکوردهای مقصد از زمان بررسی تغییر کرده است.');
             $revision=cms_site_sync_record_revision($collection,$id,'active',$item['data']);
             if(!hash_equals($revision,$item['revision']))throw new InvalidArgumentException('اثر انگشت رکورد ارسالی معتبر نیست.');
-            cms_site_sync_apply_record($pdo,$apiKey,$collection,$id,$item['data']);
+            cms_site_sync_apply_record($pdo,$apiKey,$collection,$id,$item['data'],$jsonChanges);
             cms_site_sync_record_change($pdo,$collection,$id,'active',(int)$apiKey['created_by']);
             $results[]=['collection'=>$collection,'id'=>$id,'revision'=>$revision,'state'=>'active'];
         }
@@ -412,7 +413,16 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
         $pdo->prepare('INSERT INTO site_sync_idempotency(api_key_id,idempotency_key,payload_hash,response_json) VALUES(:id,:key,:hash,:response)')
             ->execute(['id'=>$apiKey['id'],'key'=>$idempotencyKey,'hash'=>$payloadHash,'response'=>json_encode($response,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)]);
         $pdo->commit();return $response;
-    }catch(Throwable $exception){if($pdo->inTransaction())$pdo->rollBack();throw $exception;}
+    }catch(Throwable $exception){
+        if($pdo->inTransaction())$pdo->rollBack();
+        foreach(array_reverse($jsonChanges) as $change){
+            try{
+                if($change['created']??false)cms_content_json_discard_created($change['type'],$change['id'],$change['hash']);
+                else{$current=cms_content_json_load($change['type'],$change['id']);cms_content_json_save($change['type'],$change['id'],$change['content'],$current['hash']);}
+            }catch(Throwable $restore){error_log('Kaveh site sync JSON rollback failed: '.get_class($restore));}
+        }
+        throw $exception;
+    }
 }
 
 function cms_site_sync_capabilities(): array
@@ -423,7 +433,7 @@ function cms_site_sync_capabilities(): array
             ['name'=>'categories','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['slug','name','description']],
             ['name'=>'menus','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['name','slug','status','custom_html','template_key','overlay_enabled','sticky_enabled','items']],
             ['name'=>'site','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['site_name','site_tagline','homepage_page_public_id','blog_homepage_page_public_id','favicon_media_public_id','default_article_category_slug']],
-            ['name'=>'media','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['public_id','original_name','mime_type','file_size','width','height','alt_text','sha256']],
+            ['name'=>'media','mode'=>'pull-only','supportsDelete'=>false,'readableFields'=>['public_id','original_name','mime_type','file_size','width','height','alt_text','sha256']],
         ]];
 }
 
