@@ -370,6 +370,7 @@ try {
         ['019_navigation_appearance', 'site_menus', 'createdSiteMenusTable'],
         ['020_media_original_filenames', 'media_items', 'createdMediaItemsTable'],
         ['021_add_content_robots', 'content_items', 'createdContentItemsTable'],
+        ['022_add_media_content_sha256', 'media_items', 'createdMediaItemsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -401,6 +402,10 @@ try {
         }
         if ($version === '020_media_original_filenames') {
             // Mark before ALTER so a partially applied statement is cleaned up safely.
+            $createdMediaItemsTable = true;
+        }
+        if ($version === '022_add_media_content_sha256') {
+            // Mark before ALTER so a partially applied digest migration is cleaned up safely.
             $createdMediaItemsTable = true;
         }
         $pdo->exec($migrationSql);
