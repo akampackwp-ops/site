@@ -314,12 +314,14 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/menu-save.js?v=menu-ajax-1-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=transfer-json-guard-1-20261226')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/revision-history.css?v=1')) ?>">
 </head>
 <body class="page-editor footer-builder-page menu-builder-page">
 <header class="page-workbar editor-workbar menu-topbar">
 <div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><div class="menu-display-controls"><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="overlay_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="overlay_enabled" value="1"<?= is_array($selected) && !empty($selected['overlay_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>پوششی</span></label><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="sticky_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="sticky_enabled" value="1"<?= is_array($selected) && !empty($selected['sticky_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>چسبان</span></label><?php if (!$navigationAppearanceReady): ?><span class="menu-migration-hint" title="از پوشه akampack دستور php bin/migrate.php --apply را اجرا کنید.">برای فعال‌شدن تنظیمات نمایش، بروزرسانی ساختار دیتابیس لازم است.</span><?php endif; ?></div></div>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions">
+<button type="button" class="page-tool-icon" data-revision-history data-revision-type="menu" data-revision-url="<?= cms_escape(CMS_BASE_PATH . '/admin/revisions.php') ?>" aria-label="تاریخچه تغییرات" title="تاریخچه تغییرات"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
 <button type="button" class="page-tool-icon" data-content-transfer data-transfer-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" data-transfer-type="menu" aria-label="انتقال محتوا" title="انتقال محتوا"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11m-4-4 4 4-4 4"/><path d="M16 17H5m4-4-4 4 4 4"/></svg></button><a class="page-tool-icon editor-close" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" data-editor-close aria-label="بستن" title="بستن">×</a>
 <button type="submit" form="menu-html-form" class="primary page-publish menu-update-button" data-menu-update data-save-indicator>بروزرسانی</button>
 </div>
@@ -345,5 +347,6 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 </section>
 </main>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/editor-close.js?v=editor-close-1-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/revision-history.js?v=1')) ?>" defer></script>
 </body>
 </html>
