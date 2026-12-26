@@ -216,7 +216,7 @@ $assert(count($articleExportDecoded->content->categories) === 2
 $assert(cms_content_transfer_validate_json($articleExportJson, 'article')['ok'], 'generated article export passes the full transfer validator');
 
 $badExportItem = [
-    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'bad-page',
+    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'bad-page', 'excerpt' => '',
     'source_document' => ['content' => ['title' => 'برگه', 'sections' => [['type' => 'html', 'html' => '<img src="/media/private.webp">']]]],
 ];
 try {
@@ -226,6 +226,21 @@ try {
     $assert(($exception->errors[0]['code'] ?? '') === 'media.html_embedded_unsupported'
         && ($exception->errors[0]['path'] ?? '') === 'content.document.sections[0].html', 'export reports the exact custom HTML media path');
 }
+
+$badMetadataItem = [
+    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'bad-meta', 'excerpt' => null,
+    'source_document' => ['content' => ['title' => 'برگه', 'sections' => []]],
+];
+try {
+    cms_content_transfer_build_envelope($exportPdo, $badMetadataItem, $exportTime);
+    $assert(false, 'export rejects malformed source metadata rather than silently dropping it');
+} catch (CmsContentTransferExportException $exception) {
+    $assert(($exception->errors[0]['path'] ?? '') === 'content.metadata.excerpt', 'export reports malformed metadata at its exact JSON path');
+}
+
+$exportSource = file_get_contents(dirname(__DIR__) . '/app/content_transfer.php');
+$assert(str_contains($exportSource, "'/__kaveh-transfer-media/'")
+    && str_contains($exportSource, "unset($renderDocument['template_assets'])"), 'HTML snapshot uses portable media placeholders and excludes installation-specific injected scripts');
 
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
