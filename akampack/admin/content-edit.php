@@ -306,7 +306,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php else: ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <?php endif; ?>
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=duplicate-date-edit-20261226')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=date-parts-layout-20261226')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=editor-featured-image-larger-20261226')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
 <?php if ($item['content_type'] === 'article'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.css?rev=article-rich-10-20261222')) ?>"><?php endif; ?>
@@ -352,7 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-actions page-publication-actions">
 <div class="page-date-control" data-jalali-picker>
 <input type="hidden" name="published_at" value="<?= cms_escape($publishedAtLocal) ?>">
-<button type="button" class="page-date-trigger" data-calendar-open aria-expanded="false"><span class="page-date-current" data-current-date><?= cms_escape($publishedAtDisplay) ?></span></button>
+<button type="button" class="page-date-trigger" data-calendar-open aria-expanded="false"><span class="page-date-current" data-current-date><span data-date-part><?= cms_escape($publishedAtParts[1] ?? $publishedAtLocal) ?></span><?php if (isset($publishedAtParts[2])): ?><span class="page-date-separator" aria-hidden="true">|</span><span data-time-part><?= cms_escape($publishedAtParts[2]) ?></span><?php endif; ?></span></button>
 <div class="jalali-calendar" data-calendar hidden>
 <div class="calendar-current"><span>تاریخ انتخاب‌شده</span><strong data-calendar-current><?= cms_escape($publishedAtLocal) ?></strong></div>
 <div class="calendar-heading"><button type="button" data-month-prev aria-label="ماه قبل">‹</button><strong data-month-label></strong><button type="button" data-month-next aria-label="ماه بعد">›</button></div>
