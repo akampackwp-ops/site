@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - "akampack/modules/google_reports/**"
+      - "akampack/modules/multilingual/**"
+      - "akampack/app/order_chatgpt_automation.php"
+      - "akampack/tests/order_chatgpt_recovery_test.php"
       - "akampack/app/order_chatgpt.php"
       - "akampack/app/github.php"
       - "akampack/bin/install-workers-task.ps1"
@@ -35,8 +38,21 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: curl, gd, openssl, pdo_mysql
+          extensions: curl, gd, openssl, pdo_mysql, pdo_sqlite
           coverage: none
+      - name: Check multilingual order and translation PHP syntax
+        run: |
+          php -l akampack/app/order_chatgpt.php
+          php -l akampack/app/order_chatgpt_automation.php
+          php -l akampack/modules/multilingual/order-chatgpt.php
+          php -l akampack/modules/multilingual/translation_service.php
+          php -l akampack/modules/multilingual/tests/module_test.php
+          php -l akampack/modules/multilingual/tests/translation_contract_test.php
+          php -l akampack/tests/order_chatgpt_recovery_test.php
+      - name: Test multilingual module schema and service contracts
+        run: |
+          php akampack/modules/multilingual/tests/module_test.php
+          php akampack/modules/multilingual/tests/translation_contract_test.php
       - name: Test Google Reports module isolation and regression cases
         run: php akampack/modules/google_reports/tests/module_test.php
       - name: Test Google Reports delivery validation and behavior
