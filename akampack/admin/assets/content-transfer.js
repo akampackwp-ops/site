@@ -7,9 +7,14 @@
   const form = document.querySelector('main form[data-ajax-save], #menu-html-form, #footer-form');
   if (!form) return;
 
-  const dialog = document.createElement('dialog');
-  dialog.className = 'content-transfer-dialog';
-  dialog.setAttribute('aria-labelledby', 'content-transfer-title');
+  const host = document.createElement('span');
+  host.className = 'editor-tool-panel-host';
+  button.parentNode.insertBefore(host, button);
+  host.append(button);
+  const panel = document.createElement('section');
+  panel.className = 'content-transfer-panel';
+  panel.hidden = true;
+  panel.setAttribute('aria-labelledby', 'content-transfer-title');
 
   const heading = document.createElement('h2');
   heading.id = 'content-transfer-title';
@@ -23,13 +28,6 @@
   paste.spellcheck = false;
   paste.autocapitalize = 'off';
   paste.dir = 'ltr';
-
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'content-transfer-close';
-  close.setAttribute('aria-label', 'بستن پنجره');
-  close.title = 'بستن';
-  close.textContent = '×';
 
   const status = document.createElement('p');
   status.className = 'content-transfer-status';
@@ -55,8 +53,8 @@
   apply.textContent = 'پیش‌نمایش موقت';
   apply.disabled = true;
   actions.append(copy, apply);
-  dialog.append(close, heading, paste, status, actions);
-  document.body.append(dialog);
+  panel.append(heading, paste, status, actions);
+  host.append(panel);
 
   const getFields = () => {
     const type = button.dataset.transferType || form.querySelector('[name="content_type"]')?.value || '';
@@ -76,14 +74,12 @@
     paste.value = '';
     status.textContent = '';
     delete status.dataset.state;
-    if (!dialog.open) dialog.showModal();
-    paste.focus();
+    const opening = panel.hidden;
+    document.querySelectorAll('.editor-tool-panel-host > [class$="-panel"]:not([hidden])').forEach((openPanel) => { openPanel.hidden = true; });
+    panel.hidden = !opening;
+    if (!panel.hidden) paste.focus();
   });
 
-  close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
 
   copy.addEventListener('click', async () => {
     const { type, csrf, id } = getFields();
