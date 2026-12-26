@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 
 $registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
-if (count($registeredMigrations) !== 21
+if (count($registeredMigrations) !== 22
     || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
     || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")
     || ($registeredMigrations[9]['version'] ?? null) !== '010_create_site_menus'
@@ -36,7 +36,10 @@ if (count($registeredMigrations) !== 21
     || ($registeredMigrations[19]['version'] ?? null) !== '020_media_original_filenames'
     || !str_contains($registeredMigrations[19]['sql'], 'MODIFY stored_name VARCHAR(255) NOT NULL')
     || ($registeredMigrations[20]['version'] ?? null) !== '021_add_content_robots'
-    || !str_contains($registeredMigrations[20]['sql'], 'ADD COLUMN robots VARCHAR(30) NULL DEFAULT NULL')) {
+    || !str_contains($registeredMigrations[20]['sql'], 'ADD COLUMN robots VARCHAR(30) NULL DEFAULT NULL')
+    || ($registeredMigrations[21]['version'] ?? null) !== '022_add_media_content_sha256'
+    || !str_contains($registeredMigrations[21]['sql'], 'ADD COLUMN content_sha256 CHAR(64) NULL DEFAULT NULL')
+    || !str_contains($registeredMigrations[21]['sql'], 'ADD KEY media_items_content_sha256_index')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
@@ -70,7 +73,7 @@ if (!is_string($runnerSource) || !is_string($planSource)
     || !str_contains($runnerSource, 'information_schema.STATISTICS')
     || !str_contains($planSource, 'function cms_migration_navigation_appearance_index_state(')
     || !str_contains($planSource, 'function cms_migration_navigation_appearance_foreign_key_state(')
-    || !str_contains($runnerSource, 'through 021;')
+    || !str_contains($runnerSource, 'through 022;')
     || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
     || !str_contains($runnerSource, 'cms_migration_media_original_filename_database_state($pdo)')
     || !str_contains($runnerSource, 'Migration 020 ran but its exact stored_name schema postcondition could not be verified')
@@ -90,6 +93,7 @@ if (!is_string($runnerSource) || !is_string($planSource)
     throw new RuntimeException('Migration runner must safely apply the reviewed content and media schema upgrades.');
 }
 
+$mediaDigestMigrationSql = $registeredMigrations[21]['sql'] ?? '';
 $profileMigrationSql = $registeredMigrations[14]['sql'] ?? '';
 $builderMigrationSql = $registeredMigrations[15]['sql'] ?? '';
 $homepageMigrationSql = $registeredMigrations[16]['sql'] ?? '';
@@ -98,7 +102,11 @@ $countStatements = static function (string $sql): int {
     $parts = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($sql));
     return is_array($parts) ? count(array_filter($parts, static fn (string $part): bool => trim($part) !== '')) : 0;
 };
-if ($countStatements($profileMigrationSql) !== 1
+if ($countStatements($mediaDigestMigrationSql) !== 1
+    || !str_contains($runnerSource, '$mediaContentSha256Migration')
+    || !str_contains($runnerSource, 'cms_migration_media_content_sha256_database_state($pdo)')
+    || !str_contains($runnerSource, 'through 022;')
+    || $countStatements($profileMigrationSql) !== 1
     || !str_contains($profileMigrationSql, 'ADD COLUMN first_name')
     || !str_contains($profileMigrationSql, 'ADD COLUMN last_name')
     || !str_contains($runnerSource, "\$migration['version'] === \$userProfileNamesMigration && \$userProfileNamesState === 'missing'")
