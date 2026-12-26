@@ -330,6 +330,27 @@ $assert(str_contains($repository, "\$idPaths[\$id][] = \$path . '.id'")
     && str_contains($repository, 'مسیر داده:'), 'missing media validation reports the exact content field path');
 
 
+$sourceMediaExportStart = strpos($repository, 'function cms_media_repository_export_transfer_media_row');
+$sourceMediaExportEnd = strpos($repository, '/** Export media referenced by its source-local public identifier', $sourceMediaExportStart === false ? 0 : $sourceMediaExportStart);
+$sourceMediaExportSource = $sourceMediaExportStart !== false && $sourceMediaExportEnd !== false
+    ? substr($repository, $sourceMediaExportStart, $sourceMediaExportEnd - $sourceMediaExportStart) : '';
+$assert($sourceMediaExportSource !== '' && str_contains($sourceMediaExportSource, 'cms_media_resolve_stored_file($storedName)')
+    && str_contains($sourceMediaExportSource, 'hash_update_stream($context, $handle)')
+    && str_contains($sourceMediaExportSource, 'finfo(FILEINFO_MIME_TYPE)')
+    && str_contains($sourceMediaExportSource, 'content_sha256'), 'source export verifies the actual media bytes, MIME, size and any stored digest');
+$assert(!str_contains($sourceMediaExportSource, 'UPDATE media_items')
+    && !str_contains($sourceMediaExportSource, 'copy(')
+    && !str_contains($sourceMediaExportSource, 'rename(')
+    && !str_contains($sourceMediaExportSource, 'unlink(')
+    && !str_contains($sourceMediaExportSource, 'cms_media_repository_publicize_item'), 'source media export is read-only and does not migrate legacy media files');
+$sourceUrlExportStart = strpos($repository, 'function cms_media_repository_export_transfer_media_from_url');
+$sourceUrlExportEnd = strpos($repository, '/** Fetch one media record', $sourceUrlExportStart === false ? 0 : $sourceUrlExportStart);
+$sourceUrlExportSource = $sourceUrlExportStart !== false && $sourceUrlExportEnd !== false
+    ? substr($repository, $sourceUrlExportStart, $sourceUrlExportEnd - $sourceUrlExportStart) : '';
+$assert($sourceUrlExportSource !== '' && str_contains($sourceUrlExportSource, 'media.external_not_portable')
+    && str_contains($sourceUrlExportSource, 'WHERE stored_name = :stored_name')
+    && str_contains($sourceUrlExportSource, 'WHERE public_id = :public_id'), 'source media URL resolver accepts only local registered media and rejects external URLs');
+
 $transferResolverStart = strpos($repository, 'function cms_media_repository_resolve_transfer_media');
 $transferResolverEnd = strpos($repository, '/** Fetch one media record', $transferResolverStart === false ? 0 : $transferResolverStart);
 $transferResolverSource = $transferResolverStart !== false && $transferResolverEnd !== false
