@@ -1103,9 +1103,10 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     throw new RuntimeException('فایل هم‌نام در GitHub متعلق به همین سفارش یا وضعیت معتبر نیست؛ از بازنویسی آن جلوگیری شد.');
                 }
                 if ($updateExisting) {
+                    $remoteDelivery = cms_order_chatgpt_github_read_if_exists((string) ($package['expected_delivery_path'] ?? ''));
                     if (($existingRemote['bundle_sha256'] ?? '') === ($package['bundle_sha256'] ?? '')) {
                         $acceptedQueueStatus = $remoteQueueStatus;
-                    } elseif (!in_array($remoteQueueStatus, ['pending', 'needs_revision', 'failed'], true)) {
+                    } elseif ($remoteDelivery !== null || !in_array($remoteQueueStatus, ['pending', 'needs_revision', 'failed'], true)) {
                         // Never mutate work that has already started or completed.
                         // Preserve that remote record and enqueue the latest revision under a new ID.
                         $newOrderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
