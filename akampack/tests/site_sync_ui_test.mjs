@@ -6,6 +6,7 @@ const settings = read('admin/settings.php');
 const client = read('admin/assets/site-sync.js');
 const styles = read('admin/assets/site-sync.css');
 const service = read('app/site_sync.php');
+const mediaService = read('app/site_sync_media.php');
 const media = read('app/site_sync_media.php');
 const api = read('api/site-sync-v1.php');
 const migration = read('database/migrations/025_site_sync_bridge.sql');
