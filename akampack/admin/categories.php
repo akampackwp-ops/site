@@ -51,6 +51,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $fields = [
         'save' => ['csrf', 'action', 'category_id', 'name', 'slug', 'description'],
         'delete' => ['csrf', 'action', 'category_id'],
+        'set_default' => ['csrf', 'action', 'default_category_id'],
     ];
     if (!is_string($action) || !isset($fields[$action])
         || array_diff(array_keys($_POST), $fields[$action]) !== []) {
@@ -60,6 +61,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     try {
         $categoryId = null;
+        if ($action === 'set_default') {
+            $rawDefault = $_POST['default_category_id'] ?? '';
+            if (!is_string($rawDefault) || ($rawDefault !== '' && preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $rawDefault) !== 1)) {
+                throw new InvalidArgumentException('دسته پیش‌فرض معتبر نیست.');
+            }
+            $defaultId = $rawDefault === '' ? null : (int) $rawDefault;
+            cms_content_default_article_category_set($pdo, (int) $actor['id'], $defaultId);
+            cms_security_audit_log('content_default_article_category_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, $defaultId === null ? null : 'category:' . $defaultId);
+            if ($isAjax) cms_admin_json_response(true, 'دسته پیش‌فرض ذخیره شد.');
+            header('Location: ' . CMS_BASE_PATH . '/admin/categories.php?saved=1', true, 303);
+            exit;
+        }
         if ($action === 'save') {
             $rawId = $_POST['category_id'] ?? '';
             if (!is_string($rawId) || ($rawId !== '' && preg_match('/\\A[1-9][0-9]{0,18}\\z/D', $rawId) !== 1)) {
@@ -100,6 +113,7 @@ if ($isAjax) {
     cms_admin_json_response(false, 'درخواست دسته‌بندی کامل نشد.', 500);
 }
 $categories = cms_content_category_list($pdo);
+$defaultArticleCategoryId = cms_content_default_article_category_id($pdo);
 $editingId = filter_var($_GET['edit'] ?? 0, FILTER_VALIDATE_INT);
 $editingId = is_int($editingId) && $editingId > 0 ? $editingId : 0;
 $editing = null;
@@ -146,6 +160,18 @@ $adminTitle = 'دسته‌بندی مقالات';
 <label class="field">نشانی دسته‌بندی<input name="slug" maxlength="190" dir="auto" placeholder="در صورت خالی بودن، خودکار ساخته می‌شود" value="<?= cms_escape((string) ($editing['slug'] ?? '')) ?>"></label>
 <label class="field">توضیحات<textarea name="description" maxlength="5000"><?= cms_escape((string) ($editing['description'] ?? '')) ?></textarea></label>
 <div class="form-actions"><button class="primary" type="submit" data-save-indicator><?= $editing ? 'ذخیره تغییرات' : 'ایجاد دسته‌بندی' ?></button><?php if ($editing): ?><a class="secondary" href="<?= cms_escape(CMS_BASE_PATH . '/admin/categories.php') ?>">انصراف</a><?php endif; ?></div>
+</form>
+<form method="post" class="category-default-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="set_default">
+<label class="field">دسته‌بندی پیش‌فرض مقالات
+<select name="default_category_id" required>
+<option value="">انتخاب دسته پیش‌فرض</option>
+<?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>"<?= $defaultArticleCategoryId === (int) $category['id'] ? ' selected' : '' ?>><?= cms_escape((string) $category['name']) ?></option><?php endforeach; ?>
+</select>
+</label>
+<p class="category-form-help">اگر هنگام انتشار مقاله هیچ دسته‌ای انتخاب نشده باشد، این دسته به‌صورت خودکار برای مقاله ثبت می‌شود.</p>
+<button class="primary" type="submit" data-save-indicator <?= $categories === [] ? 'disabled' : '' ?>>ذخیره دسته پیش‌فرض</button>
 </form>
 <div class="table-wrap category-table-wrap">
 <table><thead><tr><th>نام</th><th>نشانی</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>
