@@ -8,7 +8,9 @@ const keyField=type==='menu'?'menu_id':'public_id';
 let key=type==='footer'?'site':(form.querySelector('[name="'+keyField+'"]')?.value||'');
 const csrf=form.querySelector('[name="csrf"]')?.value||'';
 const endpoint=trigger.dataset.revisionUrl;
-if(!type||!endpoint||!csrf){trigger.disabled=true;trigger.title='تاریخچه در دسترس نیست';return;}\nif(!key){trigger.disabled=true;trigger.title='ابتدا محتوا را ذخیره کنید';}\ndocument.addEventListener('cms:content-saved',event=>{if(type==='page'||type==='article'){key=event.detail?.publicId||key;trigger.disabled=!key;trigger.title=key?'تاریخچه تغییرات':'ابتدا محتوا را ذخیره کنید';}});
+if(!type||!endpoint||!csrf){trigger.disabled=true;trigger.title='تاریخچه در دسترس نیست';return;}
+if(!key){trigger.disabled=true;trigger.title='ابتدا محتوا را ذخیره کنید';}
+document.addEventListener('cms:content-saved',event=>{if(type==='page'||type==='article'){key=event.detail?.publicId||key;trigger.disabled=!key;trigger.title=key?'تاریخچه تغییرات':'ابتدا محتوا را ذخیره کنید';}});
 const dialog=document.createElement('dialog');dialog.className='revision-history-dialog';
 const heading=document.createElement('h2');heading.textContent='تاریخچه تغییرات';
 const close=document.createElement('button');close.type='button';close.className='revision-history-close';close.textContent='×';close.setAttribute('aria-label','بستن');
