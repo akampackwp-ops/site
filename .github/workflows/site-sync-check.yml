@@ -17,12 +17,6 @@ on:
       - "akampack/api/site-sync-v1.php"
       - "akampack/database/migrations/025_site_sync_bridge.sql"
       - "akampack/.htaccess"
-      - "akampack/app/content_repository.php"
-      - "akampack/app/menu_repository.php"
-      - "akampack/app/settings_repository.php"
-      - "akampack/app/media_repository.php"
-      - "akampack/api/site-sync-v1.php"
-      - "akampack/database/migrations/025_site_sync_bridge.sql"
       - "akampack/admin/settings.php"
       - "akampack/admin/assets/site-sync.*"
       - "akampack/tests/site_sync*"
@@ -31,6 +25,7 @@ on:
     branches: [main]
     paths:
       - "akampack/app/site_sync.php"
+      - "akampack/app/site_sync_media.php"
       - "akampack/app/migration_plan.php"
       - "akampack/app/bootstrap.php"
       - "akampack/app/content_repository.php"
@@ -41,6 +36,7 @@ on:
       - "akampack/api/site-sync.php"
       - "akampack/api/site-sync-v1.php"
       - "akampack/database/migrations/025_site_sync_bridge.sql"
+      - "akampack/.htaccess"
       - "akampack/admin/settings.php"
       - "akampack/admin/assets/site-sync.*"
       - "akampack/tests/site_sync*"
@@ -56,7 +52,7 @@ concurrency:
 
 jobs:
   site-sync:
-    name: Site sync security, cursor, migration and UI contracts
+    name: Site sync security, cursors, media and UI contracts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -81,7 +77,6 @@ jobs:
           php -l akampack/app/settings_repository.php
           php -l akampack/bin/migrate.php
           php -l akampack/api/site-sync.php
-          php -l akampack/api/site-sync-v1.php
           php -l akampack/api/site-sync-v1.php
           php -l akampack/admin/settings.php
           php -l akampack/tests/site_sync_test.php
