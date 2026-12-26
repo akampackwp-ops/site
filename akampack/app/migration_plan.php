@@ -33,6 +33,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '019_navigation_appearance',
         '020_media_original_filenames',
         '021_add_content_robots',
+        '022_add_media_content_sha256',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -768,6 +769,45 @@ function cms_migration_navigation_appearance_foreign_key_state(array $rows): str
     return 'present';
 }
 
+
+/** Classify the nullable media content digest column introduced by migration 022. */
+function cms_migration_media_content_sha256_column_state(?array $column): string
+{
+    if ($column === null) return 'missing';
+    if (strtolower((string)($column['COLUMN_TYPE'] ?? '')) !== 'char(64)'
+        || ($column['IS_NULLABLE'] ?? null) !== 'YES'
+        || !cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
+        || strtolower((string)($column['EXTRA'] ?? '')) !== '') return 'inconsistent';
+    return 'present';
+}
+
+/** Classify the non-unique digest lookup index introduced by migration 022. */
+function cms_migration_media_content_sha256_index_state(array $rows): string
+{
+    if ($rows === []) return 'missing';
+    if (count($rows) !== 1) return 'inconsistent';
+    $row = $rows[0];
+    return ($row['INDEX_NAME'] ?? null) === 'media_items_content_sha256_index'
+        && (int)($row['NON_UNIQUE'] ?? 0) === 1
+        && (int)($row['SEQ_IN_INDEX'] ?? 0) === 1
+        && ($row['COLUMN_NAME'] ?? null) === 'content_sha256'
+        && strtoupper((string)($row['INDEX_TYPE'] ?? '')) === 'BTREE'
+        ? 'present' : 'inconsistent';
+}
+
+/** Read the complete migration 022 postcondition without modifying the schema. */
+function cms_migration_media_content_sha256_database_state(PDO $pdo): string
+{
+    $column = $pdo->query("SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+        FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'media_items' AND COLUMN_NAME = 'content_sha256'")->fetch(PDO::FETCH_ASSOC);
+    if ($column === false) return 'missing';
+    if (!is_array($column) || cms_migration_media_content_sha256_column_state($column) !== 'present') return 'inconsistent';
+    $rows = $pdo->query("SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+        FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'media_items' AND INDEX_NAME = 'media_items_content_sha256_index'")->fetchAll(PDO::FETCH_ASSOC);
+    return is_array($rows) && cms_migration_media_content_sha256_index_state($rows) === 'present' ? 'present' : 'inconsistent';
+}
 
 /** Classify the stored_name column introduced by migration 020. */
 function cms_migration_media_original_filename_column_state(?array $column): string
