@@ -355,6 +355,9 @@ function cms_content_transfer_export_document(PDO $pdo, array $document): array
                     $pdo, $url, $altText, $role, $basePath . '.' . $field
                 );
             }
+            if (($section['type'] ?? null) === 'html' && is_string($section['html'] ?? null)) {
+                cms_content_transfer_validate_html_media($pdo, $section['html'], $basePath . '.html');
+            }
             $document['sections'][$index] = $section;
         }
     }
