@@ -82,3 +82,27 @@
 3. PASS فقط وقتی ثبت می‌شود که فرمان‌های تست واقعاً اجرا شده باشند و گزارش کامل همان اجرا موفق باشد.
 4. شکست راه‌اندازی Runner از شکست تست‌های برنامه جدا ثبت شود.
 5. فایل‌های گزارش و لاگ خام در پوشه گزارش‌های آزمون نگهداری شوند؛ این سند فقط خلاصه و شناسه اجرای آن‌ها را نگه می‌دارد.
+
+## ۱۴۰۵/۱۰/۰۶ — اجرای یکپارچه آزمون‌ها روی commitهای نهایی
+
+### Windows tests — commit `29fcf6f9`
+
+- PHP lint: **۲۱۷/۲۱۷ موفق**
+- PHP tests: **۵۳/۵۳ موفق**
+- Node syntax: **۳۷/۳۷ موفق**
+- Node tests: **۶/۶ موفق**
+- Run: [52026767535](https://github.com/akampackwp-ops/site/actions/runs/52026767535)
+- نتیجه: تمام بررسی‌های این workflow موفق شدند.
+
+### MariaDB و آزمون‌های گسترش‌یافته — commit `df3fe241`
+
+- MariaDB 10.11: موفق؛ اجرای ارتقا از schema پایه، ثبت ۲۵ migration، بررسی checksumها، اجرای مجدد و بازیابی history پس از قطع شبیه‌سازی‌شده.
+- MariaDB 11.4: موفق؛ همان مجموعه بررسی‌ها.
+- Run: [52026927112](https://github.com/akampackwp-ops/site/actions/runs/52026927112)
+- SEO editor/package، sitemap و locale، public UI، builder/editor JavaScript و آزمون‌های مرورگر Firefox و WebKit: همه Jobها موفق.
+- Run: [52026927135](https://github.com/akampackwp-ops/site/actions/runs/52026927135)
+- قالب در Chromium، Firefox و WebKit: **۹ ترکیب صفحه/مرورگر موفق**؛ sitemap audit شامل ۱۹ تست موفق.
+- Run: [52026927107](https://github.com/akampackwp-ops/site/actions/runs/52026927107)
+
+**جمع‌بندی:** آزمون‌های فوق در SHAهای ذکرشده موفق‌اند. چون اجرای Windows روی `29fcf6f9` و سه اجرای دیگر روی `df3fe241` انجام شده‌اند، این گزارش آن‌ها را یک اجرای واحد روی یک SHA معرفی نمی‌کند. تست زنده XAMPP، خطای HTTP 503، backup/restore واقعی و اتصال سرویس‌های خارجی همچنان با این نتایج تأیید نشده‌اند.
+
