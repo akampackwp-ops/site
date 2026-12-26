@@ -1079,3 +1079,18 @@ body:is(.page-editor,.article-editor) .page-image-popover .featured-image-add{
   box-sizing:border-box;
   text-align:center;
 }
+
+
+/* Ensure the SEO panel has the same pointer triangle as the other toolbar popovers. */
+body:is(.page-editor,.article-editor) .page-seo-popover::before{
+  content:"";
+  position:absolute;
+  top:-8px;
+  left:50%;
+  width:14px;
+  height:14px;
+  border-top:1px solid #e0e8eb;
+  border-left:1px solid #e0e8eb;
+  background:#fff;
+  transform:translateX(-50%) rotate(45deg);
+}
