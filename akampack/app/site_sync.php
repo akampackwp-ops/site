@@ -217,9 +217,18 @@ function cms_site_sync_record_data(PDO $pdo,string $collection,string $recordId)
     return null;
 }
 
+function cms_site_sync_canonicalize(mixed $value): mixed
+{
+    if(!is_array($value))return $value;
+    if(array_is_list($value))return array_map('cms_site_sync_canonicalize',$value);
+    ksort($value,SORT_STRING);
+    foreach($value as &$child)$child=cms_site_sync_canonicalize($child);
+    unset($child);return $value;
+}
+
 function cms_site_sync_record_revision(string $collection,string $recordId,string $state,?array $data): string
 {
-    return hash('sha256',json_encode(['collection'=>$collection,'id'=>$recordId,'state'=>$state,'data'=>$data??[]],
+    return hash('sha256',json_encode(cms_site_sync_canonicalize(['collection'=>$collection,'id'=>$recordId,'state'=>$state,'data'=>$data??[]]),
         JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
 }
 
@@ -453,7 +462,11 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
             $revision=cms_site_sync_record_revision($collection,$id,'active',$item['data']);
             if(!hash_equals($revision,$item['revision']))throw new InvalidArgumentException('اثر انگشت رکورد ارسالی معتبر نیست.');
             cms_site_sync_apply_record($pdo,$apiKey,$collection,$id,$item['data'],$jsonChanges);
-            cms_site_sync_record_change($pdo,$collection,$id,'active',(int)$apiKey['created_by']);
+            $stored=cms_site_sync_record_data($pdo,$collection,$id);
+            if(!is_array($stored)||!hash_equals($revision,cms_site_sync_record_revision($collection,$id,'active',$stored))) {
+                throw new RuntimeException('داده ذخیره‌شده با نسخه ارسالی یکسان نیست؛ تراکنش لغو شد.');
+            }
+            cms_site_sync_record_change($pdo,$collection,$id,'active',isset($apiKey['created_by'])?(int)$apiKey['created_by']:null);
             $results[]=['collection'=>$collection,'id'=>$id,'revision'=>$revision,'state'=>'active'];
         }
         $response=['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'atomic'=>true,'batchId'=>$payload['batchId'],'applied'=>count($results),'items'=>$results,'replayed'=>false];
