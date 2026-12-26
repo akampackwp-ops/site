@@ -710,7 +710,7 @@ function cms_content_transfer_validate_json(string $json, string $expectedType):
     $validated = cms_content_transfer_validate_json($json, $type);
     if (!$validated['ok']) {
         $errors = $validated['errors'];
-        throw new CmsContentTransferExportException($errors, 'محتوای مبدأ با قالب انتقال نسخه اول سازگار نیست: ' . cms_content_transfer_error_report($errors, (int) ($validated['additional_errors'] ?? 0)));
+        throw new CmsContentTransferExportException($errors, cms_content_transfer_export_error_report($errors));
     }
     return $json;
 }
