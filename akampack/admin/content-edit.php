@@ -108,7 +108,7 @@ $values = [
 ];
 $publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
 $publishedAtDisplay = preg_match('/^(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2})$/', $publishedAtLocal, $publishedAtParts) === 1
-    ? $publishedAtParts[2] . '  |  ' . $publishedAtParts[1]
+    ? $publishedAtParts[1] . '  |  ' . $publishedAtParts[2]
     : $publishedAtLocal;
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
@@ -306,7 +306,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php else: ?>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <?php endif; ?>
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=seo-audit-3-20261221')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/content.css?v=duplicate-date-edit-20261226')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=editor-close-position-3-20261226')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
 <?php if ($item['content_type'] === 'article'): ?><link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/article-editor.css?rev=article-rich-10-20261222')) ?>"><?php endif; ?>
