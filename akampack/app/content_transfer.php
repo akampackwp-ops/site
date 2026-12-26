@@ -197,8 +197,6 @@ function cms_content_transfer_validate_document(stdClass $document, array &$erro
             cms_content_transfer_check_keys($section, ['type','html'], ['type','html'], $p, $errors);
             if (!is_string($section->html ?? null) || $section->html === '' || strlen($section->html) > 1_048_576 || preg_match('//u', is_string($section->html ?? null) ? $section->html : '') !== 1)
                 $errors[] = cms_content_transfer_issue('html.invalid_source', $p . '.html', 'HTML باید UTF-8 معتبر، غیرخالی و حداکثر یک مگابایت باشد.', 'HTML اصلی را بدون تغییر ساختاری اصلاح کنید.');
-            elseif (preg_match('/<(?:img|video|audio|source|picture|image|iframe)\\b|url\\s*\\(/i', $section->html) === 1)
-                $errors[] = cms_content_transfer_issue('media.html_embedded_unsupported', $p . '.html', 'رسانه داخل HTML سفارشی بدون تغییر HTML قابل تبدیل به شناسه قابل‌حمل نیست.', 'رسانه را در بخش تصویری یا ویدئویی سازنده محتوا قرار دهید؛ HTML اصلی تغییر داده نمی‌شود.');
             continue;
         }
         $limits = ['eyebrow'=>120,'heading'=>360,'body'=>20000,'image_alt'=>500,'image_caption'=>1000];
@@ -230,6 +228,82 @@ function cms_content_transfer_validate_document(stdClass $document, array &$erro
             }
             if (property_exists($section, 'columns') && !in_array($section->columns, [2,3,4], true)) $errors[] = cms_content_transfer_issue('schema.unsupported_value', $p . '.columns', 'تعداد ستون پشتیبانی نمی‌شود.', 'از ۲، ۳ یا ۴ استفاده کنید.');
         } elseif (property_exists($section, 'items') || property_exists($section, 'columns')) $errors[] = cms_content_transfer_issue('schema.unknown_key', $p . '.items', 'تنظیمات کارت فقط برای بخش cards مجاز است.', 'فیلدهای کارت را حذف کنید.');
+    }
+}
+
+/**
+ * Find local media references in custom HTML without modifying a single HTML byte.
+ * These references are validated against the current installation because the transfer
+ * workflow is an edit/restore round-trip on the same site, not a cross-install package.
+ *
+ * @return array<int,array{url:string,role:string}>
+ */
+function cms_content_transfer_html_media_references(string $html): array
+{
+    $references = [];
+    if (preg_match_all('~<(img|video|source|image)\\b([^>]*)>~is', $html, $tags, PREG_SET_ORDER) !== false) {
+        foreach ($tags as $tagMatch) {
+            $tag = strtolower($tagMatch[1]);
+            $attributes = $tagMatch[2];
+            if (preg_match_all('~\\b(src|poster|srcset)\\s*=\\s*(?:"([^"]*)"|\\'([^\\']*)\\'|([^\\s>]+))~i', $attributes, $matches, PREG_SET_ORDER) === false) {
+                continue;
+            }
+            foreach ($matches as $match) {
+                $attribute = strtolower($match[1]);
+                $value = $match[2] !== '' ? $match[2] : ($match[3] !== '' ? $match[3] : ($match[4] ?? ''));
+                $urls = $attribute === 'srcset'
+                    ? array_map(static fn (string $candidate): string => (string) (preg_split('/\\s+/', trim($candidate), 2)[0] ?? ''), explode(',', $value))
+                    : [$value];
+                foreach ($urls as $url) {
+                    $url = trim($url);
+                    if ($url === '') continue;
+                    $role = $attribute === 'poster' ? 'video_poster'
+                        : ($tag === 'video' ? 'video' : ($tag === 'source' ? 'source' : 'section_image'));
+                    $references[] = ['url' => $url, 'role' => $role];
+                }
+            }
+        }
+    }
+    if (preg_match_all('~\\burl\\(\\s*(?:"([^"]*)"|\\'([^\\']*)\\'|([^)]*))\\s*\\)~i', $html, $cssMatches, PREG_SET_ORDER) !== false) {
+        foreach ($cssMatches as $match) {
+            $url = trim($match[1] !== '' ? $match[1] : ($match[2] !== '' ? $match[2] : ($match[3] ?? '')));
+            if ($url !== '') $references[] = ['url' => $url, 'role' => 'section_image'];
+        }
+    }
+    $unique = [];
+    foreach ($references as $reference) {
+        $key = $reference['role'] . "\\0" . $reference['url'];
+        $unique[$key] = $reference;
+    }
+    return array_values($unique);
+}
+
+/**
+ * Verify local image/video URLs embedded in custom HTML against the current media library.
+ * External URLs and unrelated page routes are retained verbatim and are not fetched.
+ */
+function cms_content_transfer_validate_html_media(PDO $pdo, string $html, string $jsonPath): void
+{
+    $base = rtrim((string) CMS_BASE_PATH, '/');
+    foreach (cms_content_transfer_html_media_references($html) as $reference) {
+        $url = html_entity_decode($reference['url'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($url === '' || str_starts_with($url, '//') || str_starts_with(strtolower($url), 'data:')) continue;
+        try { $parts = parse_url($url); } catch (ValueError) { $parts = false; }
+        if (!is_array($parts) || isset($parts['scheme']) || isset($parts['host']) || isset($parts['user']) || isset($parts['pass'])) continue;
+        $path = (string) ($parts['path'] ?? '');
+        if ($path !== $base . '/media.php' && !str_starts_with($path, $base . '/media/')) continue;
+
+        $role = $reference['role'];
+        if ($role === 'source') {
+            try {
+                cms_media_repository_export_transfer_media_from_url($pdo, $url, '', 'section_image', $jsonPath);
+            } catch (CmsMediaTransferResolutionException $exception) {
+                if ($exception->errorCode !== 'media.role_mismatch') throw $exception;
+                cms_media_repository_export_transfer_media_from_url($pdo, $url, '', 'video', $jsonPath);
+            }
+            continue;
+        }
+        cms_media_repository_export_transfer_media_from_url($pdo, $url, '', $role, $jsonPath);
     }
 }
 
