@@ -93,7 +93,6 @@ try {
 $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_public_html_rebase_legacy_paths(cms_content_render_sanitize_html($footerMenu['custom_html'], true)) : '';
     $menuDisplayClass = is_array($primaryMenu) && !empty($primaryMenu['overlay_enabled']) ? ' menu-overlay' : (is_array($primaryMenu) && !empty($primaryMenu['sticky_enabled']) ? ' menu-sticky' : '');
     $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
-    $themeBase = cms_theme_base_url();
     $pageSlug = $_GET['page'] ?? null;
     $articleSlug = $_GET['article'] ?? null;
     if (($pageSlug !== null && !is_string($pageSlug))
@@ -343,7 +342,6 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <?php if ($ogImageUrl !== ''): ?><meta property="og:image" content="<?= $escape($ogImageUrl) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $escape($twitterCard) ?>">
 <?php if ($ogImageUrl !== ''): ?><meta name="twitter:image" content="<?= $escape($ogImageUrl) ?>"><?php endif; ?>
-<base href="<?= $escape($themeBase) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=faq-indicator-instant-1-20261226')) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
 <?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=faq-indicator-instant-1-20261226')) ?>"><?php endif; ?>
