@@ -568,14 +568,13 @@ function cms_site_sync_apply_direction(PDO $pdo,int $actorId,string $direction,a
     if(!in_array($direction,['send','receive'],true)||$selection===[]||count($selection)>CMS_SITE_SYNC_MAX_BATCH)throw new InvalidArgumentException('انتخاب یا جهت انتقال معتبر نیست.');
     $changes=cms_site_sync_compare($pdo);$indexed=[];
     foreach($changes as $change)$indexed[$change['collection'].':'.$change['id']]=$change;
-    $items=[];$seen=[];
+    $items=[];$mediaResults=[];$seen=[];$localKey=null;
     foreach($selection as $selected){
         if(!is_array($selected)||!is_string($selected['collection']??null)||!is_string($selected['id']??null))throw new InvalidArgumentException('یکی از انتخاب‌های انتقال معتبر نیست.');
         $key=$selected['collection'].':'.$selected['id'];
         if(isset($seen[$key])||!isset($indexed[$key]))throw new InvalidArgumentException('یکی از موارد انتخاب‌شده تغییر کرده یا دیگر در فهرست نیست؛ دوباره بررسی کن.');
         $seen[$key]=true;$change=$indexed[$key];
-        if($change['state']==='delete-conflict')throw new RuntimeException('تعارض حذف و ویرایش فعلاً فقط قابل بررسی است و حذف خودکار انجام نمی‌شود.');
-        if($change['collection']==='media')throw new RuntimeException('انتقال فایل رسانه در این نسخه هنوز به مسیر انتقال باینری امن متصل نشده است.');
+        if($change['state']==='delete-conflict')throw new RuntimeException('تعارض حذف و ویرایش فقط قابل بررسی است و حذف خودکار انجام نمی‌شود.');
         $local=$change['local'];$remote=$change['remote'];
         $localRevision=is_array($local)?(string)$local['revision']:null;
         $remoteRevision=is_array($remote)?(string)$remote['revision']:null;
@@ -583,19 +582,41 @@ function cms_site_sync_apply_direction(PDO $pdo,int $actorId,string $direction,a
         $source=$direction==='send'?$local:$remote;$target=$direction==='send'?$remote:$local;
         if(!is_array($source)||($source['state']??null)!=='active')throw new InvalidArgumentException('منبع انتخاب‌شده رکورد فعال ندارد.');
         if(is_array($target)&&($target['state']??null)==='deleted')throw new RuntimeException('مقصد دارای نشانگر حذف است؛ بازنویسی آن نیازمند تصمیم جداگانه است.');
+        if($change['collection']==='media'){
+            if($direction==='send'){
+                $media=cms_site_sync_local_media_read($pdo,$change['id']);
+                if(!hash_equals((string)$source['data']['sha256'],(string)$media['metadata']['sha256']))throw new RuntimeException('رسانه لوکال پس از مقایسه تغییر کرده است؛ دوباره بررسی کن.');
+                $expected=is_array($target)&&is_array($target['data']??null)?(string)($target['data']['sha256']??''):null;
+                $mediaResults[]=cms_site_sync_http_media_request('PUT',$change['id'],$media['bytes'],$media['metadata'],$expected);
+            }else{
+                $bytes=cms_site_sync_http_media_request('GET',$change['id']);
+                if(!is_string($bytes)||strlen($bytes)!==(int)($source['data']['file_size']??-1)
+                    ||!hash_equals((string)$source['data']['sha256'],hash('sha256',$bytes)))throw new RuntimeException('فایل رسانه دریافتی با نسخه بررسی‌شده یکسان نیست.');
+                if($localKey===null)$localKey=cms_site_sync_local_api_key($pdo,$actorId);
+                $metadata=['sha256'=>$source['data']['sha256'],'mime'=>$source['data']['mime_type'],'name'=>$source['data']['original_name'],
+                    'alt'=>$source['data']['alt_text']??'','width'=>$source['data']['width']??null,'height'=>$source['data']['height']??null];
+                if(is_array($target))$metadata['expected_sha256']=$target['data']['sha256']??'';
+                $mediaResults[]=cms_site_sync_media_upload($pdo,$localKey,$change['id'],$bytes,$metadata);
+            }
+            continue;
+        }
         $items[]=['collection'=>$change['collection'],'id'=>$change['id'],'state'=>'active',
             'revision'=>$source['revision'],'expectedRevision'=>is_array($target)?$target['revision']:null,'data'=>$source['data']];
     }
-    $payload=['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'batchId'=>bin2hex(random_bytes(16)),'items'=>$items];
-    $idempotencyKey=bin2hex(random_bytes(32));
-    if($direction==='send'){
-        $result=cms_site_sync_http_request('POST','apply',[],$payload,null,$idempotencyKey);
-    }else{
-        $localKey=cms_site_sync_local_api_key($pdo,$actorId);
-        $result=cms_site_sync_apply_batch($pdo,$localKey,$payload,$idempotencyKey);
+    $batchResult=['applied'=>0,'items'=>[],'media'=>count($mediaResults)];
+    if($items!==[]){
+        $payload=['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'batchId'=>bin2hex(random_bytes(16)),'items'=>$items];
+        $idempotencyKey=bin2hex(random_bytes(32));
+        if($direction==='send')$batchResult=cms_site_sync_http_request('POST','apply',[],$payload,null,$idempotencyKey);
+        else{
+            if($localKey===null)$localKey=cms_site_sync_local_api_key($pdo,$actorId);
+            $batchResult=cms_site_sync_apply_batch($pdo,$localKey,$payload,$idempotencyKey);
+        }
     }
-    cms_site_sync_history_append($direction==='send'?'send':'receive',count($items),'success');
-    return $result;
+    $applied=(int)($batchResult['applied']??count($items))+count($mediaResults);
+    cms_site_sync_history_append($direction,count($selection),'success');
+    return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'atomic'=>$items===[]||($batchResult['atomic']??false),
+        'applied'=>$applied,'items'=>$batchResult['items']??[],'media'=>$mediaResults];
 }
 
 function cms_site_sync_capabilities(): array
