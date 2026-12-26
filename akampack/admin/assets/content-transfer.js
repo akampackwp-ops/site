@@ -76,8 +76,8 @@
     const width = Math.min(390, window.innerWidth - 28);
     panel.classList.add('is-toolbar-positioned');
     panel.style.width = width + 'px';
-    panel.style.left = Math.max(14, Math.min(window.innerWidth - width - 14, rect.left + rect.width / 2 - width / 2)) + 'px';
-    panel.style.top = (rect.bottom + 10) + 'px';
+    panel.style.setProperty('left', Math.max(14, Math.min(window.innerWidth - width - 14, rect.left + rect.width / 2 - width / 2)) + 'px', 'important');
+    panel.style.setProperty('top', (rect.bottom + 10) + 'px', 'important');
     panel.style.setProperty('--popover-arrow-left', Math.max(12, Math.min(width - 12, rect.left + rect.width / 2 - parseFloat(panel.style.left))) + 'px');
   };
   button.addEventListener('click', () => {
