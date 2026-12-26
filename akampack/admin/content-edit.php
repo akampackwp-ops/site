@@ -463,7 +463,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/page-slug.js?v=page-slug-auto-persist-4-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=section-insert-removed-1-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=toolbar-remove-next-to-drag-1-20261226')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/featured-image.js?v=featured-image-1-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/jalali-picker.js?v=date-trigger-format-1-20261226')) ?>" defer></script>
 <?php else: ?>
