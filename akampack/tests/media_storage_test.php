@@ -29,6 +29,14 @@ $assert(cms_media_public_id_is_valid('01J8Z8G4H2Q7M5R6S9T0V1W2X3'), '26-characte
 $assert(!cms_media_public_id_is_valid('../file'), 'path strings are rejected as media identifiers');
 $assert(strlen(cms_media_new_public_id()) === 26, 'media identifier generator returns 26 characters');
 $assert(preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', cms_media_new_public_id()) === 1, 'generated identifier uses the canonical alphabet');
+
+$transferSchemaPdo = new PDO('sqlite::memory:');
+$transferSchemaPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$transferSchemaPdo->exec('CREATE TABLE media_items (id INTEGER PRIMARY KEY, public_id TEXT, stored_name TEXT, original_name TEXT, mime_type TEXT, file_size INTEGER)');
+$assert(cms_media_repository_transfer_has_digest_column($transferSchemaPdo) === false, 'portable media export detects installations before migration 022 without querying the missing digest column');
+$transferSchemaPdo->exec('ALTER TABLE media_items ADD COLUMN content_sha256 CHAR(64) NULL DEFAULT NULL');
+$assert(cms_media_repository_transfer_has_digest_column($transferSchemaPdo) === true, 'portable media export detects the optional digest column after migration 022');
+
 $assert(cms_media_alt_text_validate('  توضیح تصویر  ') === 'توضیح تصویر', 'alternative text is trimmed');
 $assert(cms_media_alt_text_validate(str_repeat('x', 500)) === str_repeat('x', 500), '500-byte alternative text is accepted');
 $assert($throws(static fn () => cms_media_alt_text_validate(str_repeat('x', 501))), 'alternative text above 500 bytes is rejected');
