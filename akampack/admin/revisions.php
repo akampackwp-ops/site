@@ -48,7 +48,7 @@ try {
             'title'=>(string)$current['title'],'slug'=>(string)$current['slug'],'excerpt'=>(string)($current['excerpt']??''),
             'seo_keyword'=>(string)($current['seo_keyword']??''),'seo_title'=>(string)($current['seo_title']??''),
             'seo_description'=>(string)($current['seo_description']??''),'robots'=>$current['robots']??null,
-            'category_ids'=>cms_content_category_ids_for_item($pdo,(int)$current['id']),
+            'category_ids'=>$type === 'article' ? cms_content_category_ids_for_item($pdo,(int)$current['id']) : [],
             'document'=>$current['source_document']['content'],'status'=>(string)$current['status'],
             'published_at'=>(string)($current['published_at']??''),
         ];
