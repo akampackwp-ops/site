@@ -1106,17 +1106,28 @@ function cms_migration_media_column_state(
     ];
 
     $hasVisibility = false;
+    $hasContentSha256 = false;
     foreach ($columns as $column) {
-        if (($column['COLUMN_NAME'] ?? null) === 'visibility') {
+        $columnName = $column['COLUMN_NAME'] ?? null;
+        if ($columnName === 'visibility') {
             $hasVisibility = true;
-            break;
+        } elseif ($columnName === 'content_sha256') {
+            $hasContentSha256 = true;
         }
     }
-    if (count($columns) !== count($expected) - ($hasVisibility ? 0 : 1)) {
+    $expectedColumnCount = count($expected)
+        - ($hasVisibility ? 0 : 1)
+        + ($hasContentSha256 ? 1 : 0);
+    if (count($columns) !== $expectedColumnCount) {
         return 'inconsistent';
     }
     if (!$hasVisibility) {
         unset($expected['visibility']);
+    }
+    if ($hasContentSha256) {
+        // Migration 022 adds this optional column; its dedicated checker
+        // separately verifies the lookup index and exact postcondition.
+        $expected['content_sha256'] = ['char(64)', 'YES', null, ''];
     }
     foreach ($columns as $column) {
         $name = $column['COLUMN_NAME'] ?? null;
