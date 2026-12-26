@@ -1,0 +1,118 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/content_transfer.php';
+
+$tests = 0;
+$assert = static function (bool $condition, string $label) use (&$tests): void {
+    $tests++;
+    if (!$condition) {
+        throw new RuntimeException('Content transfer test failed: ' . $label);
+    }
+};
+$envelope = static function (string $type = 'page', array $overrides = []): string {
+    $metadata = [
+        'title' => 'صفحه آزمایشی',
+        'slug' => 'test-page',
+        'excerpt' => '',
+        'seo_keyword' => 'آزمایش',
+        'seo_title' => 'عنوان سئو',
+        'seo_description' => 'توضیحات',
+        'robots' => null,
+    ];
+    $payload = [
+        'metadata' => $metadata,
+        'document' => ['title' => 'صفحه آزمایشی', 'sections' => []],
+        'html' => '<main>متن آزمایشی</main>',
+    ];
+    if ($type === 'article') {
+        $payload['metadata']['published_at'] = null;
+        $payload['categories'] = [];
+    }
+    $root = [
+        'format' => CMS_CONTENT_TRANSFER_FORMAT,
+        'format_version' => CMS_CONTENT_TRANSFER_VERSION,
+        'content_type' => $type,
+        'exported_at' => '2026-12-26T10:00:00+03:30',
+        'content' => $payload,
+    ];
+    foreach ($overrides as $key => $value) {
+        if ($key === 'content') $root['content'] = $value;
+        else $root[$key] = $value;
+    }
+    return json_encode($root, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+};
+
+$page = cms_content_transfer_validate_json($envelope(), 'page');
+$assert($page['ok'] === true && $page['errors'] === [], 'valid page envelope accepted');
+$assert($page['envelope'] instanceof stdClass, 'validated envelope remains a JSON object');
+$assert($page['envelope']->content->document->sections === [], 'empty sections remain a JSON array');
+
+$article = cms_content_transfer_validate_json($envelope('article'), 'article');
+$assert($article['ok'] === true, 'valid article envelope with empty categories accepted');
+$assert($article['envelope']->content->categories === [], 'empty category list preserved');
+
+$wrongType = cms_content_transfer_validate_json($envelope('article'), 'page');
+$assert(!$wrongType['ok'] && $wrongType['errors'][0]['code'] === 'envelope.content_type', 'destination type mismatch rejected');
+
+$badFormat = cms_content_transfer_validate_json($envelope('page', ['format' => 'other']), 'page');
+$assert(!$badFormat['ok'] && in_array('envelope.format', array_column($badFormat['errors'], 'code'), true), 'unknown format rejected');
+
+$badVersion = cms_content_transfer_validate_json($envelope('page', ['format_version' => '1']), 'page');
+$assert(!$badVersion['ok'] && in_array('envelope.version', array_column($badVersion['errors'], 'code'), true), 'string version rejected');
+
+$badTimestamp = cms_content_transfer_validate_json($envelope('page', ['exported_at' => '2026-02-31T10:00:00+03:30']), 'page');
+$assert(!$badTimestamp['ok'] && in_array('envelope.timestamp', array_column($badTimestamp['errors'], 'code'), true), 'overflow timestamp rejected');
+
+$unknownRoot = cms_content_transfer_validate_json($envelope('page', ['unexpected' => true]), 'page');
+$assert(!$unknownRoot['ok'] && in_array('schema.unknown_key', array_column($unknownRoot['errors'], 'code'), true), 'unknown envelope key rejected');
+
+$missingHtmlPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+unset($missingHtmlPayload['content']['html']);
+$missingHtml = cms_content_transfer_validate_json(json_encode($missingHtmlPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$missingHtml['ok'] && in_array('schema.required', array_column($missingHtml['errors'], 'code'), true), 'missing payload field rejected');
+
+$badRobotsPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$badRobotsPayload['content']['metadata']['robots'] = 'follow';
+$badRobots = cms_content_transfer_validate_json(json_encode($badRobotsPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$badRobots['ok'] && in_array('schema.unsupported_value', array_column($badRobots['errors'], 'code'), true), 'unsupported robots value rejected');
+
+$badSectionsPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$badSectionsPayload['content']['document']['sections'] = array_fill(0, 51, ['type' => 'text']);
+$badSections = cms_content_transfer_validate_json(json_encode($badSectionsPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$badSections['ok'] && in_array('schema.limit', array_column($badSections['errors'], 'code'), true), 'more than fifty sections rejected');
+
+$badHtmlPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$badHtmlPayload['content']['document']['sections'] = [['type' => 'html', 'html' => '']];
+$badHtml = cms_content_transfer_validate_json(json_encode($badHtmlPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$badHtml['ok'] && in_array('html.invalid_source', array_column($badHtml['errors'], 'code'), true), 'empty raw HTML section rejected');
+
+$badCategoryPayload = json_decode($envelope('article'), true, 32, JSON_THROW_ON_ERROR);
+$badCategoryPayload['content']['categories'] = [['name' => 'دسته']];
+$badCategory = cms_content_transfer_validate_json(json_encode($badCategoryPayload, JSON_UNESCAPED_UNICODE), 'article');
+$assert(!$badCategory['ok'] && in_array('schema.required', array_column($badCategory['errors'], 'code'), true), 'incomplete category descriptor rejected');
+
+$tagsPayload = json_decode($envelope('article'), true, 32, JSON_THROW_ON_ERROR);
+$tagsPayload['content']['tags'] = [];
+$tags = cms_content_transfer_validate_json(json_encode($tagsPayload, JSON_UNESCAPED_UNICODE), 'article');
+$assert(!$tags['ok'] && in_array('schema.unknown_key', array_column($tags['errors'], 'code'), true), 'unsupported article tags rejected');
+
+$rootArray = cms_content_transfer_validate_json('[]', 'page');
+$assert(!$rootArray['ok'] && $rootArray['errors'][0]['code'] === 'json.root_type', 'array root rejected');
+
+$malformed = cms_content_transfer_validate_json('{"format":', 'page');
+$assert(!$malformed['ok'] && $malformed['errors'][0]['code'] === 'json.malformed', 'malformed JSON rejected');
+
+$invalidUtf8 = cms_content_transfer_validate_json("{\"bad\":\"\xFF\"}", 'page');
+$assert(!$invalidUtf8['ok'] && $invalidUtf8['errors'][0]['code'] === 'json.invalid_utf8', 'invalid UTF-8 rejected');
+
+$tooLarge = cms_content_transfer_validate_json(str_repeat(' ', CMS_CONTENT_TRANSFER_MAX_BYTES + 1), 'page');
+$assert(!$tooLarge['ok'] && $tooLarge['errors'][0]['code'] === 'upload.too_large', 'oversized input rejected before decoding');
+
+$empty = cms_content_transfer_validate_json('', 'page');
+$assert(!$empty['ok'] && $empty['errors'][0]['code'] === 'upload.missing', 'empty input rejected');
+
+$report = cms_content_transfer_error_report([cms_content_transfer_issue('schema.type', 'content.document', 'ساختار معتبر نیست.', 'سند را اصلاح کنید.')]);
+$assert(str_contains($report, 'مسیر فایل: content.document') && str_contains($report, 'محتوای قبلی بدون تغییر باقی ماند'), 'Persian copyable report includes path and no-change guarantee');
+
+echo 'Content transfer tests: ' . $tests . ' passed.' . PHP_EOL;
