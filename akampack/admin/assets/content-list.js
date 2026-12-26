@@ -78,6 +78,88 @@
     }
   };
 
+
+  const appendDuplicateRow = (sourceRow, copy, form) => {
+    if (!sourceRow || !copy || typeof copy.public_id !== 'string' || typeof copy.source_hash !== 'string') {
+      throw new Error('اطلاعات برگه کپی‌شده کامل نیست؛ فهرست را تازه‌سازی کن.');
+    }
+    const row = sourceRow.cloneNode(true);
+    const id = copy.public_id;
+    const statusFormId = 'content-status-' + id.slice(0, 20);
+    row.dataset.statusForm = statusFormId;
+
+    const checkbox = row.querySelector('[data-select-item]');
+    if (checkbox) {
+      checkbox.value = id;
+      checkbox.checked = false;
+      checkbox.setAttribute('aria-label', 'انتخاب ' + copy.title);
+    }
+    const hashInput = row.querySelector('input[name^="source_hash["]');
+    if (hashInput) {
+      hashInput.name = 'source_hash[' + id + ']';
+      hashInput.value = copy.source_hash;
+    }
+
+    const titleLink = row.querySelector('.content-title-edit');
+    if (titleLink) {
+      titleLink.textContent = copy.title;
+      titleLink.href = form.dataset.editBase + '?id=' + encodeURIComponent(id);
+    }
+    row.querySelectorAll('.content-duplicate-button,.content-delete-button').forEach(button => {
+      button.value = id;
+      if (button.classList.contains('content-duplicate-button')) {
+        button.setAttribute('aria-label', 'تکثیر ' + copy.title);
+        button.title = 'تکثیر';
+      } else {
+        button.setAttribute('aria-label', 'حذف ' + copy.title);
+      }
+    });
+    const statusCell = row.querySelector('td:nth-child(3)');
+    if (statusCell) {
+      statusCell.textContent = 'پیش‌نویس ';
+      for (const [action, label] of [['publish', 'انتشار'], ['archive', 'بایگانی']]) {
+        const actionButton = document.createElement('button');
+        actionButton.type = 'submit';
+        actionButton.className = 'content-status-action';
+        actionButton.name = 'action';
+        actionButton.value = action;
+        actionButton.textContent = label;
+        actionButton.setAttribute('form', statusFormId);
+        statusCell.append(actionButton);
+      }
+    }
+    const dateCell = row.querySelector('.content-date');
+    if (dateCell) dateCell.textContent = copy.datetime || '';
+
+    const statusForm = document.createElement('form');
+    statusForm.id = statusFormId;
+    statusForm.method = 'post';
+    statusForm.action = form.dataset.statusAction;
+    statusForm.hidden = true;
+    statusForm.dataset.contentStatusForm = '';
+    for (const [name, value] of [
+      ['csrf', form.querySelector('[name="csrf"]')?.value || ''],
+      ['public_id', id],
+      ['content_type', form.querySelector('[name="content_type"]')?.value || 'page'],
+      ['expected_hash', copy.source_hash]
+    ]) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      statusForm.append(input);
+    }
+    document.body.append(statusForm);
+    sourceRow.after(row);
+
+    const summary = document.querySelector('.content-summary-total strong');
+    if (summary) {
+      const count = Number(toLatin(summary.textContent.trim())) || 0;
+      summary.textContent = number(count + 1);
+    }
+    return row;
+  };
+
   document.addEventListener('submit', event => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
@@ -86,6 +168,20 @@
     if (form === bulkForm) {
       if (!button) return;
       const isSingleDelete = button.name === 'delete_one';
+      const isDuplicate = button.name === 'duplicate_one';
+      if (isDuplicate) {
+        event.preventDefault();
+        const sourceRow = button.closest('tr');
+        const title = sourceRow?.querySelector('.content-title-edit')?.textContent?.trim() || 'این مورد';
+        if (!sourceRow) return;
+        button.dataset.saveIndicator = '';
+        send(form, button, result => {
+          const copy = Array.isArray(result.copies) ? result.copies[0] : null;
+          appendDuplicateRow(sourceRow, copy, form);
+          window.cmsAdminSaveState?.(button, 'success');
+        });
+        return;
+      }
       if (isSingleDelete) {
         const title = button.closest('tr')?.querySelector('.content-title-edit')?.textContent?.trim() || 'این مورد';
         if (!window.confirm('«' + title + '» برای همیشه حذف شود؟')) {
