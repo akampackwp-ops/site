@@ -404,10 +404,14 @@ function cms_site_sync_remote_request(string $action, string $body = '', ?string
 function cms_site_sync_history_append(string $action,int $items,string $result): void
 {
     if(!in_array($action,['scan','send','receive','configure'],true)||!in_array($result,['success','failed'],true)||$items<0||$items>CMS_SITE_SYNC_MAX_ITEMS)return;
-    $workspace=cms_site_sync_workspace(); $path=$workspace['history'].DIRECTORY_SEPARATOR.gmdate('Y-m').'.jsonl';
-    if(is_link($path))return;
-    $line=json_encode(['at'=>gmdate(DATE_ATOM),'action'=>$action,'items'=>$items,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
-    if(is_string($line))@file_put_contents($path,$line."\n",FILE_APPEND|LOCK_EX);
+    try {
+        $workspace=cms_site_sync_workspace(); $path=$workspace['history'].DIRECTORY_SEPARATOR.gmdate('Y-m').'.jsonl';
+        if(is_link($path))return;
+        $line=json_encode(['at'=>gmdate(DATE_ATOM),'action'=>$action,'items'=>$items,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+        if(is_string($line))@file_put_contents($path,$line."\n",FILE_APPEND|LOCK_EX);
+    } catch(Throwable $exception) {
+        error_log('Kaveh site sync history could not be written: '.get_class($exception));
+    }
 }
 
 
@@ -445,7 +449,10 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
             $existingMedia = null;
             if(is_array($old)) {
                 $known = (string)($old['content_sha256'] ?? '');
-                $oldPath = $dirs['public_files'] . DIRECTORY_SEPARATOR . (string)$old['stored_name'];
+                $oldStored = (string)$old['stored_name'];
+                if ($oldStored === '' || basename($oldStored) !== $oldStored || str_contains($oldStored,'..') || str_contains($oldStored,'/') || str_contains($oldStored,'\\')) throw new RuntimeException('مسیر رسانه فعلی در مقصد معتبر نیست.');
+                $oldPath = $dirs['public_files'] . DIRECTORY_SEPARATOR . $oldStored;
+                if (realpath(dirname($oldPath)) !== realpath($dirs['public_files'])) throw new RuntimeException('مسیر رسانه فعلی از پوشه مجاز خارج شده است.');
                 if ($known === '' && !is_link($oldPath) && is_file($oldPath)) $known = (string)hash_file('sha256',$oldPath);
                 if($known !== '' && hash_equals($known,(string)$item['sha256'])) continue;
                 if(!$allowOverwrite) throw new RuntimeException('رسانه متفاوت است؛ جایگزینی آن را صریحاً تأیید کنید.');
