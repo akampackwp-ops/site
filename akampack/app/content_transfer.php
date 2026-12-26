@@ -197,7 +197,7 @@ function cms_content_transfer_validate_document(stdClass $document, array &$erro
             cms_content_transfer_check_keys($section, ['type','html'], ['type','html'], $p, $errors);
             if (!is_string($section->html ?? null) || $section->html === '' || strlen($section->html) > 1_048_576 || preg_match('//u', is_string($section->html ?? null) ? $section->html : '') !== 1)
                 $errors[] = cms_content_transfer_issue('html.invalid_source', $p . '.html', 'HTML باید UTF-8 معتبر، غیرخالی و حداکثر یک مگابایت باشد.', 'HTML اصلی را بدون تغییر ساختاری اصلاح کنید.');
-            elseif (preg_match('/<(?:img|video|audio|source|picture)\\b|\\b(?:src|poster)\\s*=|url\\s*\\(/i', $section->html) === 1)
+            elseif (preg_match('/<(?:img|video|audio|source|picture|image|iframe)\\b|url\\s*\\(/i', $section->html) === 1)
                 $errors[] = cms_content_transfer_issue('media.html_embedded_unsupported', $p . '.html', 'رسانه داخل HTML سفارشی بدون تغییر HTML قابل تبدیل به شناسه قابل‌حمل نیست.', 'رسانه را در بخش تصویری یا ویدئویی سازنده محتوا قرار دهید؛ HTML اصلی تغییر داده نمی‌شود.');
             continue;
         }
