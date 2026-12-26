@@ -362,7 +362,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $publishStart=strpos($orderSource,'function cms_order_chatgpt_publish_queued(');
     $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
-    $assert(str_contains($publishSource,'$outboxIdentity =')&&substr_count($publishSource,'cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)')===2,'publisher cleanup checks the captured outbox identity after remote operations');
+    $assert(str_contains($publishSource,'$outboxIdentity =')&&substr_count($publishSource,'cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)')===3,'publisher cleanup checks the captured outbox identity after remote operations');
     $assert(str_contains($publishSource,'$publishLock = null;')&&str_contains($publishSource,"'/locks/' . \$module . '-' . \$orderId . '.lock'")&&str_contains($publishSource,'finally {')&&str_contains($publishSource,'LOCK_UN'),'outbox publishing holds the same per-order lock through GitHub and local reconciliation');
     $updateStart=strpos($orderSource,'function cms_order_chatgpt_update_local_order(');
     $updateEnd=strpos($orderSource,'function cms_order_chatgpt_update_local_order_unlocked(',max(0,(int)$updateStart));
