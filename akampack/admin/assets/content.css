@@ -815,3 +815,11 @@ body.pages-list:not(.articles-list) .pages-filter-topline>.pages-filter-actions>
 .content-delete-cell .content-duplicate-button:hover{color:#57606a!important}
 .content-delete-cell .content-duplicate-button svg{width:17px!important;height:17px!important;color:inherit!important}
 .content-delete-cell .content-duplicate-button:focus-visible{outline:2px solid var(--admin-accent-link)!important;outline-offset:2px!important}
+
+
+/* Align duplicate action with the neighboring eye icon. */
+.content-delete-cell .content-duplicate-button{transform:translateY(-2px)!important}
+
+/* Keep publication date and time visually separated in every content list/editor. */
+.content-date{direction:rtl}
+.page-date-current{direction:rtl!important}
