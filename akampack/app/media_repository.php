@@ -642,6 +642,7 @@ function cms_media_repository_backfill_content_sha256(PDO $pdo, int $actorId, in
 
     $result = ['scanned' => 0, 'updated' => 0, 'failed' => 0, 'next_cursor' => $afterId, 'remaining' => $hasMore];
     $bytes = 0;
+    $budgetStopped = false;
     $byteBudget = 52_428_800;
     $digests = [];
     foreach ($rows as $row) {
@@ -653,7 +654,7 @@ function cms_media_repository_backfill_content_sha256(PDO $pdo, int $actorId, in
             continue;
         }
         if ($bytes > 0 && $bytes + $size > $byteBudget) {
-            $result['remaining'] = true;
+            $budgetStopped = true;
             break;
         }
         $result['scanned']++;
@@ -710,7 +711,7 @@ function cms_media_repository_backfill_content_sha256(PDO $pdo, int $actorId, in
             throw $exception;
         }
     }
-    if ($hasMore || count($rows) === $limit) $result['remaining'] = true;
+    if ($hasMore || $budgetStopped) $result['remaining'] = true;
     return $result;
 }
 
