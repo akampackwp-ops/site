@@ -131,7 +131,7 @@ function cms_content_transfer_validate_payload(stdClass $payload, string $type, 
         : ['metadata', 'document', 'html', 'categories'];
     cms_content_transfer_check_keys($payload, $required, $required, 'content', $errors);
 
-    if (!$payload->metadata instanceof stdClass) {
+    if (!(($payload->metadata ?? null) instanceof stdClass)) {
         $errors[] = cms_content_transfer_issue('schema.type', 'content.metadata', 'اطلاعات metadata باید یک شیء JSON باشد.', 'ساختار metadata را به شکل شیء JSON اصلاح کنید.');
     } else {
         $metaRequired = $type === 'article'
@@ -146,6 +146,15 @@ function cms_content_transfer_validate_payload(stdClass $payload, string $type, 
                 $errors[] = cms_content_transfer_issue('schema.limit', 'content.metadata.' . $field, 'نوع یا طول این فیلد با محدودیت قالب سازگار نیست.', 'مقدار فیلد را اصلاح و در محدوده مجاز نگه دارید.');
             }
         }
+        if (property_exists($payload->metadata, 'title')
+            && (!is_string($payload->metadata->title) || trim($payload->metadata->title) === '')) {
+            $errors[] = cms_content_transfer_issue('schema.limit', 'content.metadata.title', 'عنوان محتوا نمی‌تواند خالی باشد.', 'عنوان برگه یا مقاله را وارد کنید.');
+        }
+        if (property_exists($payload->metadata, 'slug')
+            && (!is_string($payload->metadata->slug)
+                || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $payload->metadata->slug) !== 1)) {
+            $errors[] = cms_content_transfer_issue('schema.unsupported_value', 'content.metadata.slug', 'ساختار نشانی یکتا (slug) معتبر نیست.', 'از حروف و اعداد و خط تیره بین واژه‌ها استفاده کنید.');
+        }
         if (property_exists($payload->metadata, 'robots')
             && $payload->metadata->robots !== null
             && !in_array($payload->metadata->robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
@@ -158,7 +167,7 @@ function cms_content_transfer_validate_payload(stdClass $payload, string $type, 
         }
     }
 
-    if (!$payload->document instanceof stdClass || cms_content_transfer_object_keys($payload->document) === []) {
+    if (!(($payload->document ?? null) instanceof stdClass) || cms_content_transfer_object_keys($payload->document) === []) {
         $errors[] = cms_content_transfer_issue('schema.type', 'content.document', 'سند محتوا باید یک شیء JSON غیرخالی باشد.', 'سند ساختاریافته محتوا را بدون تبدیل به آرایه یا متن ارسال کنید.');
     } else {
         if (property_exists($payload->document, 'sections')) {
@@ -183,9 +192,10 @@ function cms_content_transfer_validate_payload(stdClass $payload, string $type, 
     }
 
     if ($type === 'article') {
-        if (!is_array($payload->categories) || !array_is_list($payload->categories)) {
+        if (!is_array($payload->categories ?? null) || !array_is_list($payload->categories)) {
             $errors[] = cms_content_transfer_issue('schema.type', 'content.categories', 'دسته‌بندی‌های مقاله باید آرایه JSON باشند.', 'categories را به شکل آرایه ارسال کنید؛ برای خالی بودن از آرایه خالی استفاده کنید.');
         } else {
+            $seenCategorySlugs = [];
             foreach ($payload->categories as $index => $category) {
                 $path = 'content.categories[' . $index . ']';
                 if (!$category instanceof stdClass) {
@@ -197,6 +207,18 @@ function cms_content_transfer_validate_payload(stdClass $payload, string $type, 
                     if (property_exists($category, $field) && !is_string($category->{$field})) {
                         $errors[] = cms_content_transfer_issue('schema.type', $path . '.' . $field, 'مقدار این فیلد باید متن باشد.', 'مقدار را به رشته UTF-8 تبدیل کنید.');
                     }
+                }
+                if (is_string($category->name ?? null) && trim($category->name) === '') {
+                    $errors[] = cms_content_transfer_issue('schema.limit', $path . '.name', 'نام دسته‌بندی نمی‌تواند خالی باشد.', 'نام دقیق دسته‌بندی را وارد کنید.');
+                }
+                if (is_string($category->slug ?? null)) {
+                    if (preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $category->slug) !== 1) {
+                        $errors[] = cms_content_transfer_issue('schema.unsupported_value', $path . '.slug', 'ساختار slug دسته‌بندی معتبر نیست.', 'slug معتبر با حروف، اعداد و خط تیره وارد کنید.');
+                    }
+                    if (isset($seenCategorySlugs[$category->slug])) {
+                        $errors[] = cms_content_transfer_issue('category.duplicate', $path . '.slug', 'این دسته‌بندی در فایل تکرار شده است.', 'هر دسته‌بندی را فقط یک‌بار در فایل قرار دهید.');
+                    }
+                    $seenCategorySlugs[$category->slug] = true;
                 }
             }
         }
