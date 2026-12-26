@@ -567,6 +567,10 @@ $runBootstrapFixture = static function (string $case) use ($bootstrapFixtureBase
     }
     if (!copy(dirname(__DIR__) . '/app/bootstrap.php', $app . '/app/bootstrap.php')
         || !copy(dirname(__DIR__) . '/app/installation_preflight.php', $app . '/app/installation_preflight.php')
+        || !copy(dirname(__DIR__) . '/app/site_sync.php', $app . '/app/site_sync.php')
+        || !copy(dirname(__DIR__) . '/app/site_sync_media.php', $app . '/app/site_sync_media.php')
+        || !copy(dirname(__DIR__) . '/app/media_storage.php', $app . '/app/media_storage.php')
+        || !copy(dirname(__DIR__) . '/app/media_repository.php', $app . '/app/media_repository.php')
         || file_put_contents($brand . '/README.md', "# Fixture brand knowledge\n") === false) {
         throw new RuntimeException('Could not prepare bootstrap fixture files.');
     }
