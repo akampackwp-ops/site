@@ -212,6 +212,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!$isAjax) throw new InvalidArgumentException('این عملیات باید از طریق پنل همگام‌سازی اجرا شود.');
             if (function_exists('set_time_limit')) @set_time_limit(0);
             if ($action === 'scan_site_sync_peer') {
+                cms_site_sync_stage_cleanup();
                 $remoteZip = cms_site_sync_remote_request('snapshot');
                 if (strlen($remoteZip) < 1 || strlen($remoteZip) > CMS_SITE_SYNC_MAX_BODY) throw new RuntimeException('بسته سایت مقابل خالی یا بیش از حد بزرگ است.');
                 $workspace = cms_site_sync_workspace();
