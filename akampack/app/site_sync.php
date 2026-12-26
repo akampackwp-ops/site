@@ -390,7 +390,9 @@ function cms_site_sync_package_inspect(string $path): array
         }
         $manifest=json_decode($manifestRaw,true,16,JSON_THROW_ON_ERROR); $data=json_decode($json,true,64,JSON_THROW_ON_ERROR);
         if (!is_array($manifest)||($manifest['format']??null)!=='kaveh-site-sync'||($manifest['schema']??null)!==CMS_SITE_SYNC_SCHEMA
-            ||!is_array($data)||($data['schema']??null)!==CMS_SITE_SYNC_SCHEMA||!hash_equals((string)($manifest['data_sha256']??''),hash('sha256',$json))) throw new InvalidArgumentException('نسخه یا صحت بسته معتبر نیست.');
+            ||!is_bool($manifest['overwrite']??null)||!is_array($manifest['selection']??null)||count($manifest['selection'])>CMS_SITE_SYNC_MAX_ITEMS
+            ||!is_string($manifest['source_site_id']??null)||!is_array($data)||($data['schema']??null)!==CMS_SITE_SYNC_SCHEMA
+            ||!is_string($data['site_id']??null)||!hash_equals((string)($manifest['data_sha256']??''),hash('sha256',$json))) throw new InvalidArgumentException('نسخه یا صحت بسته معتبر نیست.');
         foreach(['categories','content','menus','media','site'] as $type) if(!is_array($data[$type]??null)||count($data[$type])>CMS_SITE_SYNC_MAX_ITEMS) throw new InvalidArgumentException('ساختار داده‌های بسته معتبر نیست.');
         foreach($data['media'] as $id=>$item) {
             if(!is_string($id)||preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D',$id)!==1||!is_array($item)||($item['public_id']??null)!==$id
@@ -414,18 +416,26 @@ function cms_site_sync_remote_request(string $action, string $body = '', ?string
     $config=cms_site_sync_config_read();
     if(!$config['configured']) throw new RuntimeException('اتصال سایت مقابل تنظیم نشده است.');
     if(!function_exists('curl_init')) throw new RuntimeException('افزونه cURL برای اتصال امن در دسترس نیست.');
+    if (strlen($body) > CMS_SITE_SYNC_MAX_BODY) throw new InvalidArgumentException('حجم اطلاعات ارسالی بیش از حد مجاز است.');
     $timestamp=(string)time(); $nonce=bin2hex(random_bytes(16));
     $signature=cms_site_sync_signature($config['shared_secret'],$timestamp,$nonce,$body);
     $url=$config['peer_url'].'/api/site-sync.php';
+    $scheme=strtolower((string)parse_url($url,PHP_URL_SCHEME));
+    $protocols=$scheme==='https'?CURLPROTO_HTTPS:CURLPROTO_HTTP;
     $ch=curl_init($url);
     if($ch===false) throw new RuntimeException('ساخت اتصال سایت مقابل ناموفق بود.');
     $headers=['X-Kaveh-Sync-Time: '.$timestamp,'X-Kaveh-Sync-Nonce: '.$nonce,'X-Kaveh-Sync-Signature: '.$signature,'X-Kaveh-Sync-Action: '.$action,'Content-Type: application/octet-stream'];
-    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>true,
+    $response='';
+    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>false,
+        CURLOPT_WRITEFUNCTION=>static function($handle,string $chunk) use (&$response): int {
+            if (strlen($response)+strlen($chunk)>CMS_SITE_SYNC_MAX_BODY) return 0;
+            $response.=$chunk;
+            return strlen($chunk);
+        },
         CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>180,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,
-        CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS | (str_starts_with($url,'http://localhost')||str_starts_with($url,'http://127.0.0.1')?CURLPROTO_HTTP:0),
-        CURLOPT_MAXFILESIZE=>CMS_SITE_SYNC_MAX_BODY]);
-    $response=curl_exec($ch); $status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE); $error=curl_error($ch); curl_close($ch);
-    if(!is_string($response)||$status<200||$status>=300) throw new RuntimeException('ارتباط با سایت مقابل ناموفق بود (HTTP '.$status.'). '.substr((string)$error,0,180));
+        CURLOPT_PROTOCOLS=>$protocols,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXFILESIZE=>CMS_SITE_SYNC_MAX_BODY]);
+    $ok=curl_exec($ch); $status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE); $error=curl_error($ch); curl_close($ch);
+    if($ok!==true||$status<200||$status>=300) throw new RuntimeException('ارتباط با سایت مقابل ناموفق بود (HTTP '.$status.'). '.substr((string)$error,0,180));
     return $response;
 }
 
