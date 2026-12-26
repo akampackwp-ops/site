@@ -487,15 +487,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (($_POST['remove_favicon'] ?? '') === '1') {
                     $_POST['favicon_media_public_id'] = '';
                 } else {
-                    $faviconUpload = $_FILES['favicon_file'] ?? null;
-                    if (is_array($faviconUpload) && (int) ($faviconUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                        if ((int) ($faviconUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_string($faviconUpload['tmp_name'] ?? null) || !is_uploaded_file($faviconUpload['tmp_name'])) throw new InvalidArgumentException('بارگذاری فایکون کامل نشد؛ دوباره فایل را انتخاب کن.');
-                        $faviconMime = (new finfo(FILEINFO_MIME_TYPE))->file($faviconUpload['tmp_name']);
-                        if (!in_array($faviconMime, ['image/png', 'image/jpeg', 'image/webp'], true)) throw new InvalidArgumentException('فایکون باید تصویر PNG، JPEG یا WebP باشد.');
-                        if ((int) ($faviconUpload['size'] ?? 0) > 2 * 1024 * 1024) throw new InvalidArgumentException('حجم فایکون نباید بیشتر از ۲ مگابایت باشد.');
+                    $faviconPublicId = is_string($_POST['favicon_media_public_id'] ?? null)
+                        ? trim($_POST['favicon_media_public_id'])
+                        : '';
+                    if ($faviconPublicId !== '') {
                         cms_require_permission('media.manage');
-                        $faviconMedia = cms_media_repository_create($pdo, (int) $actor['id'], $faviconUpload, '');
-                        $_POST['favicon_media_public_id'] = (string) $faviconMedia['public_id'];
+                        $faviconMedia = cms_media_repository_find($pdo, $faviconPublicId);
+                        if (!is_array($faviconMedia)
+                            || !in_array((string) ($faviconMedia['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) {
+                            throw new InvalidArgumentException('فایل انتخاب‌شده از کتابخانه رسانه، تصویر PNG، JPEG یا WebP معتبر نیست.');
+                        }
                     }
                 }
             }
@@ -665,7 +666,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css?v=favicon-square-upload-20261226')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css?v=favicon-media-picker-20261226')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=5-20261223')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=site-favicon-1-20261226')) ?>" defer></script>
@@ -753,11 +754,19 @@ if (($settings['updated_at'] ?? null) === null) {
 <h2>فایکون مرورگر</h2>
 <div class="favicon-settings-control">
 <div class="favicon-upload-wrap">
-<label class="favicon-dropzone" aria-label="انتخاب تصویر فایکون">
+<button type="button" class="favicon-dropzone" aria-label="انتخاب فایکون از کتابخانه رسانه">
 <?php if ($faviconPreviewUrl !== ''): ?><img class="favicon-dropzone-image" src="<?= cms_escape($faviconPreviewUrl) ?>" alt="فایکون فعلی سایت"><?php else: ?><span class="favicon-dropzone-plus" aria-hidden="true">+</span><?php endif; ?>
-<input type="file" name="favicon_file" accept="image/png,image/jpeg,image/webp" aria-label="انتخاب تصویر فایکون">
-</label>
+</button>
 <button type="button" class="favicon-delete-button" aria-label="حذف فایکون فعلی" title="حذف فایکون" <?= $faviconPreviewUrl === '' ? 'hidden' : '' ?>>×</button>
+</div>
+<div class="favicon-picker-dialog" hidden role="dialog" aria-modal="true" aria-label="انتخاب فایکون از کتابخانه رسانه">
+<div class="favicon-picker-panel">
+<header><strong>انتخاب فایکون از کتابخانه رسانه</strong><button type="button" class="favicon-picker-close" aria-label="بستن">×</button></header>
+<input type="search" class="favicon-picker-search" maxlength="200" placeholder="جست‌وجوی تصویر…" aria-label="جست‌وجوی تصویر">
+<p class="favicon-picker-status" role="status">در حال دریافت تصاویر…</p>
+<div class="favicon-picker-grid"></div>
+<button type="button" class="favicon-picker-more" hidden>تصاویر بیشتر</button>
+</div>
 </div>
 <input type="checkbox" name="remove_favicon" value="1" class="favicon-remove-state" tabindex="-1" aria-hidden="true">
 <input type="hidden" name="favicon_media_public_id" value="<?= cms_escape((string) ($settings['favicon_media_public_id'] ?? '')) ?>">
@@ -1018,43 +1027,81 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
   const form = document.querySelector('.settings-tab-panel[data-settings-panel="general"] .settings-form');
   const zone = form?.querySelector('.favicon-dropzone');
   if (!zone) return;
-  const file = zone.querySelector('input[type="file"]');
+  const mediaId = form.querySelector('input[name="favicon_media_public_id"]');
   const remove = form.querySelector('input[name="remove_favicon"]');
   const deleteButton = form.querySelector('.favicon-delete-button');
+  const dialog = form.querySelector('.favicon-picker-dialog');
+  const search = dialog.querySelector('.favicon-picker-search');
+  const status = dialog.querySelector('.favicon-picker-status');
+  const grid = dialog.querySelector('.favicon-picker-grid');
+  const more = dialog.querySelector('.favicon-picker-more');
+  let page = 1, totalPages = 1, term = '', loading = false;
   const render = (src) => {
     let img = zone.querySelector('.favicon-dropzone-image');
     let plus = zone.querySelector('.favicon-dropzone-plus');
     if (src) {
-      if (!img) {
-        img = document.createElement('img');
-        img.className = 'favicon-dropzone-image';
-        img.alt = 'پیش‌نمایش فایکون';
-        zone.appendChild(img);
-      }
+      if (!img) { img = document.createElement('img'); img.className = 'favicon-dropzone-image'; img.alt = 'پیش‌نمایش فایکون'; zone.appendChild(img); }
       img.src = src;
       if (plus) plus.remove();
       deleteButton.hidden = false;
     } else {
       if (img) img.remove();
-      if (!plus) {
-        plus = document.createElement('span');
-        plus.className = 'favicon-dropzone-plus';
-        plus.setAttribute('aria-hidden', 'true');
-        plus.textContent = '+';
-        zone.appendChild(plus);
-      }
+      if (!plus) { plus = document.createElement('span'); plus.className = 'favicon-dropzone-plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+'; zone.appendChild(plus); }
       deleteButton.hidden = true;
     }
   };
-  file?.addEventListener('change', () => {
-    const selected = file.files?.[0];
-    if (!selected) return;
-    remove.checked = false;
-    render(URL.createObjectURL(selected));
+  const safeUrl = value => {
+    if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') || value.startsWith('//')) return '';
+    try { const url = new URL(value, location.href); return url.origin === location.origin ? url.href : ''; } catch (_) { return ''; }
+  };
+  const load = async reset => {
+    if (loading) return;
+    loading = true;
+    if (reset) { page = 1; grid.replaceChildren(); }
+    status.textContent = 'در حال دریافت تصاویر…';
+    try {
+      const url = new URL('media-picker.php', location.href);
+      url.searchParams.set('mime_type', 'image');
+      url.searchParams.set('page', String(page));
+      if (term) url.searchParams.set('search', term);
+      const response = await fetch(url.href, {credentials: 'same-origin', headers: {Accept: 'application/json'}});
+      if (!response.ok) throw new Error('دریافت کتابخانه رسانه انجام نشد.');
+      const result = await response.json();
+      if (!Array.isArray(result.items)) throw new Error('پاسخ کتابخانه رسانه معتبر نیست.');
+      totalPages = Number(result.total_pages) || 1;
+      result.items.forEach(item => {
+        const src = safeUrl(item.media_url);
+        if (!src || !['image/png', 'image/jpeg', 'image/webp'].includes(String(item.mime_type || ''))) return;
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'favicon-picker-item';
+        const image = document.createElement('img'); image.src = src; image.alt = ''; image.loading = 'lazy';
+        const label = document.createElement('span'); label.textContent = String(item.name || 'تصویر');
+        button.append(image, label);
+        button.addEventListener('click', () => {
+          mediaId.value = String(item.id);
+          remove.checked = false;
+          render(src);
+          dialog.hidden = true;
+        });
+        grid.append(button);
+      });
+      status.textContent = result.total ? String(result.total) + ' تصویر در کتابخانه موجود است.' : 'تصویری پیدا نشد.';
+      more.hidden = page >= totalPages;
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'خطا در دریافت تصاویر.';
+      more.hidden = true;
+    } finally { loading = false; }
+  };
+  zone.addEventListener('click', () => { dialog.hidden = false; load(true); search.focus(); });
+  dialog.querySelector('.favicon-picker-close').addEventListener('click', () => { dialog.hidden = true; });
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.hidden = true; });
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); term = search.value.trim(); load(true); }
   });
-  deleteButton?.addEventListener('click', () => {
+  more.addEventListener('click', () => { if (page < totalPages) { page++; load(false); } });
+  deleteButton.addEventListener('click', () => {
+    mediaId.value = '';
     remove.checked = true;
-    file.value = '';
     render('');
   });
 })();
