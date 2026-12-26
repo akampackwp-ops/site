@@ -1,5 +1,8 @@
 # الزامات امنیتی
 
+> **وضعیت سند:** موارد safeStorage، IPC و مرزهای Electron مربوط به طرح دسکتاپ قدیمی‌اند. الزامات امنیتی نسخه فعلی PHP/API شامل Bearer key، scope، HTTPS، revision، cursor و انتقال رسانه در [CMS_INTEGRATION.md](./CMS_INTEGRATION.md) ثبت شده است.
+
+
 ## مرزهای برنامه
 - Renderer به Node.js یا filesystem/network API خام دسترسی ندارد.
 - فقط IPCهای allowlist شده با اعتبارسنجی ورودی مجازند.
