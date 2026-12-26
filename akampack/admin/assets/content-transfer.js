@@ -174,11 +174,11 @@
     }
     apply.disabled = true;
     copy.disabled = true;
-    status.textContent = 'در حال اعتبارسنجی و اعمال…';
+    status.textContent = 'در حال اعتبارسنجی و آماده‌سازی پیش‌نمایش…';
     try {
       const headers = {
         'Content-Type': 'application/json; charset=UTF-8',
-        'X-Kaveh-Operation': 'apply',
+        'X-Kaveh-Operation': 'preview',
         'X-Kaveh-Type': type,
         'X-CSRF-Token': csrf
       };
@@ -197,9 +197,58 @@
         status.dataset.state = 'error';
         return;
       }
-      status.textContent = message || 'کد با موفقیت اعمال شد.';
+      let result;
+      try { result = JSON.parse(message); } catch (_) { throw new Error('پاسخ پیش‌نمایش معتبر نیست.'); }
+      if (!result || result.ok !== true || !result.preview) throw new Error(result?.report || 'پیش‌نمایش معتبر نیست.');
+      const preview = result.preview;
+      if (type === 'page' || type === 'article') {
+        const metadata = preview.metadata || {};
+        const source = form.querySelector('[name="source_json"]');
+        if (!source || !preview.document || typeof preview.document !== 'object') throw new Error('ساختار محتوای پیش‌نمایش کامل نیست.');
+        source.value = JSON.stringify(preview.document);
+        for (const key of ['title','slug','seo_keyword','seo_title','seo_description']) {
+          const field = form.querySelector('[name="' + key + '"]');
+          if (field && typeof metadata[key] === 'string') {
+            field.value = metadata[key];
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+        form.querySelectorAll('[name="category_ids[]"]').forEach((field) => {
+          field.checked = Array.isArray(preview.category_ids) && preview.category_ids.includes(Number(field.value));
+        });
+        const rich = form.querySelector('[data-rich-editor]');
+        const htmlSource = form.querySelector('[data-html-source]');
+        if (rich && htmlSource) {
+          const html = typeof preview.document.body === 'string' ? preview.document.body : '';
+          htmlSource.value = html;
+          rich.innerHTML = html;
+          rich.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        source.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        const content = preview.content || {};
+        const html = type === 'footer' ? content.html : content.custom_html;
+        if (typeof html === 'string') {
+          const htmlSource = form.querySelector('[data-html-source]');
+          const htmlField = form.querySelector('[name="footer_html"],[name="custom_html"],[data-menu-html]');
+          if (htmlSource) { htmlSource.value = html; htmlSource.dispatchEvent(new Event('input', { bubbles: true })); }
+          if (htmlField) { htmlField.value = html; htmlField.dispatchEvent(new Event('input', { bubbles: true })); }
+        }
+        if (type === 'menu' && content.metadata) {
+          for (const key of ['name','slug']) {
+            const field = form.querySelector('[name="' + key + '"]');
+            if (field && typeof content.metadata[key] === 'string') field.value = content.metadata[key];
+          }
+        }
+        if (type === 'footer' && typeof content.footer_menu_slug === 'string') {
+          const field = form.querySelector('[name="footer_menu_slug"]');
+          if (field) field.value = content.footer_menu_slug;
+        }
+      }
+      paste.value = '';
+      apply.disabled = true;
+      status.textContent = 'پیش‌نمایش در ویرایشگر قرار گرفت؛ هنوز ذخیره نشده است. با رفرش صفحه، نسخه ذخیره‌شده قبلی برمی‌گردد.';
       status.dataset.state = 'success';
-      window.setTimeout(() => window.location.reload(), 700);
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.';
       status.dataset.state = 'error';
