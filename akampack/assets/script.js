@@ -1,16 +1,82 @@
 (() => {
 
-/* FAQ accordions: opening one answer closes the other answers in the same list. */
+/* FAQ accordions: animate answers and keep each list single-open. */
+const faqPanelAnimations = new WeakMap();
+
+const getFaqAnswerPanel = (details, summary) => {
+  let panel = details.querySelector(':scope > .faq-answer-motion');
+  if (panel) return panel;
+  panel = document.createElement('div');
+  panel.className = 'faq-answer-motion';
+  [...details.childNodes].forEach(node => {
+    if (node !== summary) panel.append(node);
+  });
+  details.append(panel);
+  return panel;
+};
+
+const animateFaqAnswer = (details, summary, opening) => {
+  const panel = getFaqAnswerPanel(details, summary);
+  faqPanelAnimations.get(panel)?.cancel();
+
+  if (opening) details.open = true;
+
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion || typeof panel.animate !== 'function') {
+    if (!opening) details.open = false;
+    panel.style.removeProperty('height');
+    panel.style.removeProperty('opacity');
+    panel.style.removeProperty('overflow');
+    return;
+  }
+
+  const startHeight = opening ? 0 : panel.getBoundingClientRect().height;
+  const endHeight = opening ? panel.scrollHeight : 0;
+  panel.style.overflow = 'hidden';
+  panel.style.height = `${startHeight}px`;
+  panel.style.opacity = opening ? '0' : '1';
+
+  const animation = panel.animate(
+    [
+      { height: `${startHeight}px`, opacity: opening ? 0 : 1 },
+      { height: `${endHeight}px`, opacity: opening ? 1 : 0 }
+    ],
+    { duration: 260, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'forwards' }
+  );
+  faqPanelAnimations.set(panel, animation);
+  animation.onfinish = () => {
+    if (faqPanelAnimations.get(panel) !== animation) return;
+    if (!opening) details.open = false;
+    panel.style.removeProperty('height');
+    panel.style.removeProperty('opacity');
+    panel.style.removeProperty('overflow');
+    faqPanelAnimations.delete(panel);
+  };
+};
+
 document.addEventListener('click', event => {
-  const summary = event.target instanceof Element ? event.target.closest('.faq-list details > summary') : null;
+  const summary = event.target instanceof Element
+    ? event.target.closest('.faq-list details > summary')
+    : null;
   if (!summary) return;
+
   const current = summary.parentElement;
   const list = summary.closest('.faq-list');
-  if (!(current instanceof HTMLDetailsElement) || !list || current.open) return;
+  if (!(current instanceof HTMLDetailsElement) || !list) return;
+
+  event.preventDefault();
+  if (current.open) {
+    animateFaqAnswer(current, summary, false);
+    return;
+  }
+
   list.querySelectorAll(':scope > details[open]').forEach(item => {
-    if (item !== current) item.open = false;
+    if (item === current) return;
+    const itemSummary = item.querySelector(':scope > summary');
+    if (itemSummary) animateFaqAnswer(item, itemSummary, false);
   });
-});
+  animateFaqAnswer(current, summary, true);
+}, true);
 
 
 document.documentElement.classList.add('js');
