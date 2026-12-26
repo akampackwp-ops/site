@@ -8,6 +8,7 @@ require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/menu_repository.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
+require_once dirname(__DIR__) . '/app/content_revisions.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -78,9 +79,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'menus.manage')) {
             throw new RuntimeException('Menu-management permission was revoked.');
         }
+        $revisionMenuId = filter_var($_POST['menu_id'] ?? 0, FILTER_VALIDATE_INT);
+        $revisionBefore = is_int($revisionMenuId) && $revisionMenuId > 0
+            ? cms_menu_repository_find($pdo, $revisionMenuId) : null;
         if ($action === 'create_menu') {
             $id = cms_menu_repository_create($pdo, $_POST['name'] ?? null, $_POST['slug'] ?? null);
             $pdo->commit();
+            if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
+                cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
+            }
             cms_security_audit_log('menu_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id, true, 303);
             exit;
@@ -92,6 +99,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('منوی موردنظر پیدا نشد.');
             }
             $pdo->commit();
+            if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
+                cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
+            }
             cms_security_audit_log('menu_status_changed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id . ':' . (string) $status);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&updated=1', true, 303);
             exit;
@@ -111,6 +121,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $_POST['link_type'] ?? 'static', $_POST['content_id'] ?? null
             );
             $pdo->commit();
+            if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
+                cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
+            }
             cms_security_audit_log('menu_item_created', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id . ':item:' . (string) $itemId);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&item_added=1', true, 303);
             exit;
@@ -126,6 +139,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('پیوند موردنظر پیدا نشد یا تغییرات آن ذخیره نشد.');
             }
             $pdo->commit();
+            if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
+                cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
+            }
             cms_security_audit_log('menu_item_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id . ':item:' . (string) $itemId);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&item_updated=1', true, 303);
             exit;
@@ -140,6 +156,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('پیوند موردنظر پیدا نشد.');
             }
             $pdo->commit();
+            if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
+                cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
+            }
             cms_security_audit_log('menu_item_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id . ':item:' . (string) $itemId);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&item_deleted=1', true, 303);
             exit;
@@ -165,6 +184,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('منوی موردنظر پیدا نشد.');
             }
             $pdo->commit();
+            if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
+                cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
+            }
             cms_security_audit_log('menu_appearance_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&appearance_saved=1', true, 303);
             exit;
@@ -201,6 +223,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 cms_menu_repository_notify_multilingual($pdo);
             }
             $pdo->commit();
+            if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
+                cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
+            }
             cms_security_audit_log('menu_html_and_appearance_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null, 'menu:' . (string) $id);
             if ($isAjaxRequest) cms_admin_json_response(true, 'منو ذخیره شد.', 200, ['menu_id' => $id, 'redirect' => CMS_BASE_PATH . '/admin/menus.php?id=' . $id]);
             header('Location: ' . CMS_BASE_PATH . '/admin/menus.php?id=' . $id . '&html_saved=1', true, 303);
