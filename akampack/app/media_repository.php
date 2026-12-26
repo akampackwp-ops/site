@@ -138,7 +138,7 @@ function cms_media_repository_replace(PDO $pdo,int $actorId,string $publicId,arr
         if(!$commitAttempted){try{cms_media_delete_stored_file($stored['stored_name']);}catch(Throwable $cleanup){error_log('Media sync rollback cleanup failed: '.$cleanup->getMessage());}}
         throw $exception;
     }
-    if($oldStored!==''&&$oldStored!==$stored['stored_name'])cms_media_delete_stored_file($oldStored);
+    if($oldStored!==''&&$oldStored!==$stored['stored_name']){try{cms_media_delete_stored_file($oldStored);}catch(Throwable $cleanup){error_log('Old media file cleanup after sync replacement failed: '.$cleanup->getMessage());}}
     return ['public_id'=>$publicId,'content_sha256'=>$stored['content_sha256'],'mime_type'=>$stored['mime_type'],'file_size'=>$stored['file_size'],'width'=>$stored['width'],'height'=>$stored['height'],'alt_text'=>$altText,'unchanged'=>false];
 }
 
