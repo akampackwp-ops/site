@@ -1003,3 +1003,23 @@ body:is(.page-editor,.article-editor) .page-image-popover .featured-image-previe
 body:is(.page-editor,.article-editor) .page-image-popover .featured-image-add{
   font-size:42px;
 }
+
+
+/* Full-screen editor close control: icon only, without a button frame. */
+.editor-close.page-tool-icon,
+.editor-close.page-tool-icon:hover,
+.editor-close.page-tool-icon:focus-visible{
+  width:32px;
+  height:32px;
+  padding:0;
+  border:0!important;
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#52656d;
+  font-size:29px;
+  font-weight:400;
+  line-height:1;
+  text-decoration:none;
+}
+.editor-close.page-tool-icon:hover{color:#202f35;}
