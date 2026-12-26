@@ -479,7 +479,7 @@ function cms_site_sync_collect_local_items(PDO $pdo): array
     foreach(['content','categories','menus','media','site'] as $collection){
         $cursor=null;$pages=0;
         do{
-            $page=cms_site_sync_collection_page($pdo,$apiKey,$collection,$cursor,CMS_SITE_SYNC_MAX_PAGE);
+            $page=cms_site_sync_collection_page($pdo,$apiKey,$collection,$cursor,20);
             foreach($page['items'] as $item)$all[$collection][(string)$item['id']]=$item;
             $cursor=$page['cursor'];$pages++;
             if($pages>1000)throw new RuntimeException('تعداد صفحه‌های تغییرات لوکال بیش از حد مجاز است.');
@@ -494,7 +494,7 @@ function cms_site_sync_collect_remote_items(): array
     foreach(['content','categories','menus','media','site'] as $collection){
         $cursor=null;$pages=0;
         do{
-            $query=['limit'=>CMS_SITE_SYNC_MAX_PAGE];if($cursor!==null)$query['cursor']=$cursor;
+            $query=['limit'=>20];if($cursor!==null)$query['cursor']=$cursor;
             $page=cms_site_sync_http_request('GET','collections/'.$collection.'/changes',$query);
             if(($page['collection']??null)!==$collection||!is_array($page['items']??null)||!is_bool($page['hasMore']??null))throw new RuntimeException('صفحه تغییرات سایت مقابل معتبر نیست.');
             foreach($page['items'] as $item){if(!is_array($item)||!is_string($item['id']??null))throw new RuntimeException('رکورد دریافتی سایت مقابل معتبر نیست.');$all[$collection][$item['id']]=$item;}
@@ -530,6 +530,41 @@ function cms_site_sync_compare(PDO $pdo): array
     usort($changes,static fn($a,$b)=>[$a['collection'],$a['label'],$a['id']]<=>[$b['collection'],$b['label'],$b['id']]);
     if(count($changes)>5000)throw new RuntimeException('تعداد تغییرات برای یک مرحله بیش از حد مجاز است؛ ابتدا داده‌ها را در چند بخش همگام‌سازی کنید.');
     return $changes;
+}
+
+function cms_site_sync_apply_direction(PDO $pdo,int $actorId,string $direction,array $selection): array
+{
+    if(!in_array($direction,['send','receive'],true)||$selection===[]||count($selection)>CMS_SITE_SYNC_MAX_BATCH)throw new InvalidArgumentException('انتخاب یا جهت انتقال معتبر نیست.');
+    $changes=cms_site_sync_compare($pdo);$indexed=[];
+    foreach($changes as $change)$indexed[$change['collection'].':'.$change['id']]=$change;
+    $items=[];$seen=[];
+    foreach($selection as $selected){
+        if(!is_array($selected)||!is_string($selected['collection']??null)||!is_string($selected['id']??null))throw new InvalidArgumentException('یکی از انتخاب‌های انتقال معتبر نیست.');
+        $key=$selected['collection'].':'.$selected['id'];
+        if(isset($seen[$key])||!isset($indexed[$key]))throw new InvalidArgumentException('یکی از موارد انتخاب‌شده تغییر کرده یا دیگر در فهرست نیست؛ دوباره بررسی کن.');
+        $seen[$key]=true;$change=$indexed[$key];
+        if($change['state']==='delete-conflict')throw new RuntimeException('تعارض حذف و ویرایش فعلاً فقط قابل بررسی است و حذف خودکار انجام نمی‌شود.');
+        if($change['collection']==='media')throw new RuntimeException('انتقال فایل رسانه در این نسخه هنوز به مسیر انتقال باینری امن متصل نشده است.');
+        $local=$change['local'];$remote=$change['remote'];
+        $localRevision=is_array($local)?(string)$local['revision']:null;
+        $remoteRevision=is_array($remote)?(string)$remote['revision']:null;
+        if(($selected['localRevision']??null)!==$localRevision||($selected['remoteRevision']??null)!==$remoteRevision)throw new RuntimeException('یکی از رکوردها از زمان بررسی تغییر کرده است؛ دوباره تفاوت‌ها را بررسی کن.');
+        $source=$direction==='send'?$local:$remote;$target=$direction==='send'?$remote:$local;
+        if(!is_array($source)||($source['state']??null)!=='active')throw new InvalidArgumentException('منبع انتخاب‌شده رکورد فعال ندارد.');
+        if(is_array($target)&&($target['state']??null)==='deleted')throw new RuntimeException('مقصد دارای نشانگر حذف است؛ بازنویسی آن نیازمند تصمیم جداگانه است.');
+        $items[]=['collection'=>$change['collection'],'id'=>$change['id'],'state'=>'active',
+            'revision'=>$source['revision'],'expectedRevision'=>is_array($target)?$target['revision']:null,'data'=>$source['data']];
+    }
+    $payload=['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'batchId'=>bin2hex(random_bytes(16)),'items'=>$items];
+    $idempotencyKey=bin2hex(random_bytes(32));
+    if($direction==='send'){
+        $result=cms_site_sync_http_request('POST','apply',[],$payload,null,$idempotencyKey);
+    }else{
+        $localKey=cms_site_sync_local_api_key($pdo,$actorId);
+        $result=cms_site_sync_apply_batch($pdo,$localKey,$payload,$idempotencyKey);
+    }
+    cms_site_sync_history_append($direction==='send'?'send':'receive',count($items),'success');
+    return $result;
 }
 
 function cms_site_sync_capabilities(): array
