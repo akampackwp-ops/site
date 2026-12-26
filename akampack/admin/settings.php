@@ -709,7 +709,9 @@ $siteSyncConfig = cms_site_sync_peer_config_read();
 $siteSyncApiKeys = cms_site_sync_api_keys_list($pdo);
 $siteSyncNotice = is_string($_SESSION['site_sync_notice'] ?? null) ? (string) $_SESSION['site_sync_notice'] : '';
 $siteSyncError = is_string($_SESSION['site_sync_error'] ?? null) ? (string) $_SESSION['site_sync_error'] : '';
-unset($_SESSION['site_sync_notice'], $_SESSION['site_sync_error']);
+$siteSyncKeyOnce = is_string($_SESSION['site_sync_key_once'] ?? null) ? (string) $_SESSION['site_sync_key_once'] : '';
+$siteSyncKeyLabelOnce = is_string($_SESSION['site_sync_key_label_once'] ?? null) ? (string) $_SESSION['site_sync_key_label_once'] : '';
+unset($_SESSION['site_sync_notice'], $_SESSION['site_sync_error'], $_SESSION['site_sync_key_once'], $_SESSION['site_sync_key_label_once']);
 $activeSettingsTab = ($postedAction === 'save') ? 'general' : (($multilingualEnabled && in_array($postedAction, ['save_languages'], true)) ? 'languages' : (in_array($postedAction, ['toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'disconnect_openai', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, ['create_update_release', 'import_update_release'], true)
