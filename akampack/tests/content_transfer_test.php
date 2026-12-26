@@ -238,7 +238,7 @@ try {
     $assert(($exception->errors[0]['path'] ?? '') === 'content.metadata.excerpt', 'export reports malformed metadata at its exact JSON path');
 }
 
-$exportSource = file_get_contents(dirname(__DIR__) . '/app/content_transfer.php');
+$exportSource = file_get_contents(dirname(__DIR__) . '/app/content_transfer_export.php');
 $assert(str_contains($exportSource, "'/__kaveh-transfer-media/'")
     && str_contains($exportSource, 'unset($renderDocument'), 'HTML snapshot uses portable media placeholders and excludes installation-specific injected scripts');
 
