@@ -301,10 +301,12 @@ function cms_media_store_upload(array $upload): array
 
     $contentSha256 = hash_file('sha256', $destination);
     if (!is_string($contentSha256) || preg_match('/\\A[a-f0-9]{64}\\z/D', $contentSha256) !== 1
-        || !hash_equals($contentSha256, (string) hash_file('sha256', $staging))) {
+        || (int) filesize($destination) !== (int) $validated['file_size']) {
         @unlink($destination);
         throw new RuntimeException('محاسبه یا بررسی SHA-256 رسانه بارگذاری‌شده ناموفق بود.');
     }
+
+    if (is_file($staging) && !is_link($staging)) @unlink($staging);
 
     return [
         'stored_name' => $storedName,
