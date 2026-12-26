@@ -15,6 +15,13 @@ if ($method !== 'POST') {
     header('Content-Type: text/plain; charset=utf-8');
     exit('برای دریافت فایل خروجی، درخواست POST لازم است.');
 }
+$requestContentType = strtolower(trim(explode(';', (string) ($_SERVER['CONTENT_TYPE'] ?? ''), 2)[0]));
+if ($requestContentType !== 'application/x-www-form-urlencoded' || $_FILES !== []) {
+    http_response_code(415);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('نوع بدنه درخواست خروجی معتبر نیست؛ ارسال فایل مجاز نیست.');
+}
+
 if ($_GET !== []) {
     http_response_code(400);
     header('Content-Type: text/plain; charset=utf-8');
