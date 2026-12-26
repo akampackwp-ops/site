@@ -91,3 +91,23 @@ Implemented on `main`:
 - Added regression assertions for the four icon surfaces, compact dialog, clipboard copy, and absence of file uploads/browser persistence.
 
 No existing authored page, article, menu, or footer HTML was rewritten by this UI change.
+
+
+## Stage 3 implementation — copy, validate and apply
+
+Implemented:
+- The shared endpoint now copies page/article, menu and footer envelopes in memory. The JSON is returned without a file attachment or server-side file.
+- The same endpoint accepts raw JSON in an `application/json` request for Apply; no multipart upload or temporary transfer file is used.
+- Page/article Apply reuses the strict v1 validator, exact category descriptors, physical SHA-256 media resolver and the existing guarded content repository update. Destination status/publication date are retained; archived targets are rejected.
+- Menu export converts database item IDs into portable item references and dynamic page links into exact page-slug descriptors. Apply resolves destination published pages, reconstructs the parent tree, replaces the selected menu's complete item set and transferable appearance/custom HTML, while preserving the destination menu's publication status and global primary-menu setting.
+- Footer export/import is restricted to `footer_html` and optional `footer_menu_slug`. A footer menu must resolve to a published destination menu. No unrelated settings are written.
+- Menu and footer HTML is accepted only when the destination sanitizer leaves it byte-identical; unsafe or rewriting HTML is rejected rather than silently altered. Embedded media in menu/footer custom HTML is rejected so source-install URLs cannot leak or be fetched.
+- Permission and CSRF are checked server-side; content updates use the existing optimistic source-hash path and menu/footer updates use database transactions and permission locks.
+- All failures return a Persian report and do not intentionally leave a partial update. No import/export files or browser storage are created.
+
+Important compatibility behavior:
+- Category descriptors and media descriptors must resolve exactly in the destination; this feature does not create categories, download media, or copy media bytes.
+- Menu and footer custom HTML containing embedded images/video/CSS `url()` is rejected with a path-specific report. Move such media into the supported media library/content structures before transferring.
+- Menu identity/status and global primary-menu selection are not replaced. Footer transfer does not change footer template or other site settings.
+
+Regression coverage now includes strict menu/footer envelopes, portable parent references, missing-parent rejection, four-surface endpoint wiring, exact media resolution, and the compact copy/paste UI.
