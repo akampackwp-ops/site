@@ -142,7 +142,7 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
     }
     $faviconReady = cms_settings_repository_favicon_ready($pdo);
     if ($faviconId !== '' && !$faviconReady) {
-        throw new RuntimeException('ابتدا مهاجرت پایگاه داده 023_add_site_favicon را اجرا کن.');
+        throw new InvalidArgumentException('برای فعال‌کردن فایکون، ابتدا مهاجرت پایگاه داده 023_add_site_favicon را اجرا کن.');
     }
     $settings['favicon_media_public_id'] = $faviconId !== '' ? $faviconId : null;
     $settings['homepage_page_id'] = cms_settings_page_selection($pdo, $input['homepage_page_id'] ?? '', 'صفحه اصلی دامنه');
