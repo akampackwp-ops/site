@@ -59,13 +59,14 @@ function cms_media_repository_create(PDO $pdo, int $authorId, array $upload, str
         }
         $statement = $pdo->prepare(
             'INSERT INTO media_items
-                (public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, created_by)
+                (public_id, stored_name, content_sha256, original_name, mime_type, file_size, width, height, alt_text, created_by)
              VALUES
-                (:public_id, :stored_name, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
+                (:public_id, :stored_name, :content_sha256, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
         );
         $statement->execute([
             'public_id' => $publicId,
             'stored_name' => $stored['stored_name'],
+            'content_sha256' => $stored['content_sha256'],
             'original_name' => $stored['original_name'],
             'mime_type' => $stored['mime_type'],
             'file_size' => $stored['file_size'],
@@ -269,13 +270,14 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
                 $publicId = cms_media_new_public_id();
                 $insert = $pdo->prepare(
                     'INSERT INTO media_items
-                        (public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, created_by)
+                        (public_id, stored_name, content_sha256, original_name, mime_type, file_size, width, height, alt_text, created_by)
                      VALUES
-                        (:public_id, :stored_name, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
+                        (:public_id, :stored_name, :content_sha256, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
                 );
                 $insert->execute([
                     'public_id' => $publicId,
                     'stored_name' => $hash,
+                    'content_sha256' => $hash,
                     'original_name' => $originalName,
                     'mime_type' => $mime,
                     'file_size' => $size,
@@ -490,6 +492,7 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                 $insert->execute([
                     'public_id' => cms_media_new_public_id(),
                     'stored_name' => $entry,
+                    'content_sha256' => $finalHash,
                     'original_name' => $originalName,
                     'mime_type' => $mime,
                     'file_size' => $size,
