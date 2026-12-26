@@ -84,7 +84,12 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
     $featuredImage = $report['featured_image'] ?? false;
     if (!is_bool($featuredImage)) throw new InvalidArgumentException('وضعیت تصویر شاخص معتبر نیست.');
     if ($contentType === 'page') {
-        $allowedPageCodes = ['keyword_missing', 'seo_title_missing', 'seo_title_length', 'meta_description_missing', 'meta_description_length', 'title_alignment', 'keyword_seo_title', 'keyword_meta_description', 'featured_image_missing', 'image_alt_missing'];
+        $allowedPageCodes = [
+            'keyword_missing', 'seo_title_missing', 'seo_title_length', 'meta_description_missing', 'meta_description_length',
+            'title_alignment', 'slug_alignment', 'keyword_page_title_alignment', 'keyword_seo_title_alignment', 'keyword_meta_alignment',
+            'featured_image_missing', 'featured_image_alt_missing', 'featured_image_alt_alignment', 'featured_image_alt_quality',
+            'featured_image_alt_generic', 'featured_image_alt_redundant', 'featured_image_alt_stuffing',
+        ];
         foreach ($findings as $finding) {
             if (!in_array($finding['code'], $allowedPageCodes, true)) {
                 throw new InvalidArgumentException('گزارش برگه شامل معیارهای مخصوص مقاله است.');
