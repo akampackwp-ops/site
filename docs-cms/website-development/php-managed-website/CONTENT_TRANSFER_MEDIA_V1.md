@@ -28,7 +28,7 @@ The descriptor must not contain source database IDs, public IDs, source URLs, st
 
 ## Source-side export verification
 
-Implemented in `app/media_repository.php` and `app/content_transfer.php`:
+Implemented in `app/media_repository.php`, `app/content_transfer.php`, and `app/content_transfer_export.php`:
 
 - `cms_media_repository_export_transfer_media_row()` verifies a raw media row without calling `cms_media_repository_publicize_item()`. This is important because publicizing legacy files can migrate them; export must remain read-only.
 - `cms_media_repository_export_transfer_media()` resolves featured-image references by local `public_id`.
