@@ -369,19 +369,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 </div>
 </details>
-<details class="page-tool" data-content-import>
-<summary class="page-tool-icon" aria-label="درون‌ریزی فایل" title="درون‌ریزی"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></summary>
-<div class="page-tool-popover content-import-popover">
-<section aria-label="انتخاب فایل درون‌ریزی">
-<strong>انتخاب فایل انتقال</strong>
-<p class="content-import-hint">فایل JSON برگه یا مقاله را انتخاب کنید. در این مرحله فقط ساختار اولیه بررسی می‌شود و هیچ محتوایی تغییر نمی‌کند.</p>
-<label class="content-import-file-label">فایل JSON<input type="file" data-content-import-file accept=".json,application/json"></label>
-<p class="content-import-file-name" data-content-import-name aria-live="polite">فایلی انتخاب نشده است.</p>
-<p class="content-import-status" data-content-import-status role="status" aria-live="polite">منتظر انتخاب فایل</p>
-</section>
-</div>
-</details>
-<button type="button" class="page-tool-icon" data-content-export data-export-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" aria-label="دریافت خروجی برگه" title="دریافت خروجی"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg></button>
+<button type="button" class="page-tool-icon" data-content-transfer data-transfer-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" aria-label="انتقال محتوا" title="انتقال محتوا"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11m-4-4 4 4-4 4"/><path d="M16 17H5m4-4-4 4 4 4"/></svg></button>
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/pages.php') ?>" aria-label="بازگشت به برگه‌ها" title="بازگشت">←</a>
 </div>
 <div class="page-mode" role="group" aria-label="حالت ویرایش">
@@ -457,19 +445,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </section>
 </div>
 </details>
-<details class="page-tool" data-content-import>
-<summary class="page-tool-icon" aria-label="درون‌ریزی فایل" title="درون‌ریزی"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></summary>
-<div class="page-tool-popover content-import-popover">
-<section aria-label="انتخاب فایل درون‌ریزی">
-<strong>انتخاب فایل انتقال</strong>
-<p class="content-import-hint">فایل JSON برگه یا مقاله را انتخاب کنید. در این مرحله فقط ساختار اولیه بررسی می‌شود و هیچ محتوایی تغییر نمی‌کند.</p>
-<label class="content-import-file-label">فایل JSON<input type="file" data-content-import-file accept=".json,application/json"></label>
-<p class="content-import-file-name" data-content-import-name aria-live="polite">فایلی انتخاب نشده است.</p>
-<p class="content-import-status" data-content-import-status role="status" aria-live="polite">منتظر انتخاب فایل</p>
-</section>
-</div>
-</details>
-<button type="button" class="page-tool-icon" data-content-export data-export-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" aria-label="دریافت خروجی مقاله" title="دریافت خروجی"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg></button>
+<button type="button" class="page-tool-icon" data-content-transfer data-transfer-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" aria-label="انتقال محتوا" title="انتقال محتوا"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11m-4-4 4 4-4 4"/><path d="M16 17H5m4-4-4 4 4 4"/></svg></button>
 <a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/articles.php') ?>" aria-label="بازگشت به مقاله‌ها" title="بازگشت">←</a>
 </div>
 <div class="page-mode article-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
@@ -514,7 +490,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 </section>
 </main>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=export-download-1-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=compact-transfer-dialog-1-20261226')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=content-ajax-live-preview-5-20261224')) ?>" defer></script>
 </body>
