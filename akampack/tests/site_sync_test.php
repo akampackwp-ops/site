@@ -53,10 +53,11 @@ try {
     $config = cms_site_sync_config_read($private);
     $assert($config['configured'] === true && $config['peer_name'] === 'Online site', 'peer connection settings round-trip');
     $assert(hash_equals($secret, $config['shared_secret']), 'shared secret is stored without changing its value');
-    $assert(cms_site_sync_request_authenticate($secret, (string)time(), str_repeat('a',32),
-        cms_site_sync_signature($secret,(string)time(),str_repeat('a',32),'payload'), 'payload', $private), 'valid signed request is accepted once');
-    $assert(!cms_site_sync_request_authenticate($secret, (string)time(), str_repeat('a',32),
-        cms_site_sync_signature($secret,(string)time(),str_repeat('a',32),'payload'), 'payload', $private), 'replayed nonce is rejected');
+    $validTimestamp = (string) time();
+    $validNonce = str_repeat('a',32);
+    $validSignature = cms_site_sync_signature($secret,$validTimestamp,$validNonce,'payload');
+    $assert(cms_site_sync_request_authenticate($secret,$validTimestamp,$validNonce,$validSignature,'payload',$private), 'valid signed request is accepted once');
+    $assert(!cms_site_sync_request_authenticate($secret,$validTimestamp,$validNonce,$validSignature,'payload',$private), 'replayed nonce is rejected');
     $assert(!cms_site_sync_request_authenticate($secret, (string)time(), str_repeat('b',32),
         cms_site_sync_signature($secret,(string)time(),str_repeat('b',32),'tampered'), 'payload', $private), 'body tampering invalidates the HMAC');
     $assert(!cms_site_sync_request_authenticate($secret, (string)(time()-900), str_repeat('c',32),
