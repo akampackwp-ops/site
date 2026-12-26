@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/content_transfer.php';
 require_once dirname(__DIR__) . '/app/content_transfer_export.php';
+require_once dirname(__DIR__) . '/app/content_transfer_admin.php';
 
 $tests = 0;
 $assert = static function (bool $condition, string $label) use (&$tests): void {
@@ -301,6 +302,38 @@ $assert(is_string($exportScriptSource)
     && !str_contains($exportScriptSource, 'new FormData(')
     && !str_contains($exportScriptSource, 'localStorage')
     && !str_contains($exportScriptSource, 'sessionStorage'), 'copy request is bounded and does not upload files or persist transfer JSON');
+$footerAdminEnvelope = json_encode([
+    'format' => 'kaveh-admin-transfer', 'format_version' => 1, 'content_type' => 'footer',
+    'exported_at' => '2026-12-26T10:00:00+03:30',
+    'content' => ['html' => '<footer><p>پاورقی</p></footer>', 'footer_menu_slug' => null],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$footerAdminValidation = cms_admin_transfer_validate_admin_json($footerAdminEnvelope, 'footer');
+$assert($footerAdminValidation['ok'], 'valid footer transfer envelope is accepted');
+$badFooterAdmin = cms_admin_transfer_validate_admin_json(str_replace('footer_menu_slug', 'unknown_key', $footerAdminEnvelope), 'footer');
+$assert(!$badFooterAdmin['ok'] && in_array('schema.unknown_key', array_column($badFooterAdmin['errors'], 'code'), true), 'unknown footer transfer fields are rejected');
+
+$menuAdminEnvelope = json_encode([
+    'format' => 'kaveh-admin-transfer', 'format_version' => 1, 'content_type' => 'menu',
+    'exported_at' => '2026-12-26T10:00:00+03:30',
+    'content' => [
+        'metadata' => ['name' => 'منوی آزمایشی', 'slug' => 'test-menu', 'status' => 'published'],
+        'items' => [
+            ['ref' => 'item-1', 'parent_ref' => null, 'title' => 'خانه', 'link' => ['kind' => 'static', 'url' => '/'], 'target' => '_self', 'status' => 'active', 'sort_order' => 10],
+            ['ref' => 'item-2', 'parent_ref' => 'item-1', 'title' => 'درباره', 'link' => ['kind' => 'page', 'slug' => 'about'], 'target' => '_self', 'status' => 'active', 'sort_order' => 20],
+        ],
+        'custom_html' => '<ul><li>خانه</li></ul>',
+        'appearance' => ['template_key' => 'classic', 'overlay_enabled' => false, 'sticky_enabled' => false],
+    ],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$menuAdminValidation = cms_admin_transfer_validate_admin_json($menuAdminEnvelope, 'menu');
+$assert($menuAdminValidation['ok'], 'valid menu transfer envelope with portable parent references is accepted');
+$badMenuAdmin = json_decode($menuAdminEnvelope, true, 32, JSON_THROW_ON_ERROR);
+$badMenuAdmin['content']['items'][1]['parent_ref'] = 'missing-parent';
+$badMenuValidation = cms_admin_transfer_validate_admin_json(json_encode($badMenuAdmin, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'menu');
+$assert(!$badMenuValidation['ok'] && in_array('menu.parent_missing', array_column($badMenuValidation['errors'], 'code'), true), 'missing menu parent reference is rejected');
+$wrongTargetMenu = cms_admin_transfer_validate_admin_json($menuAdminEnvelope, 'footer');
+$assert(!$wrongTargetMenu['ok'], 'menu transfer cannot be applied to footer target');
+
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
 
