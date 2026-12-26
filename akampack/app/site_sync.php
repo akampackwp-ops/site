@@ -488,6 +488,18 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
     throw new InvalidArgumentException('این مجموعه برای اعمال داده پشتیبانی نمی‌شود.');
 }
 
+function cms_site_sync_api_key_lock(PDO $pdo,array $apiKey,string $scope): void
+{
+    $keyId=(int)($apiKey['id']??0);
+    if($keyId<1||!$pdo->inTransaction())throw new RuntimeException('کلید API برای اعمال تغییرات معتبر نیست.');
+    $q=$pdo->prepare('SELECT key_hash,scopes_json,revoked_at,expires_at FROM site_sync_api_keys WHERE id=:id LIMIT 1 FOR UPDATE');
+    $q->execute(['id'=>$keyId]);$row=$q->fetch(PDO::FETCH_ASSOC);
+    if(!is_array($row)||$row['revoked_at']!==null||($row['expires_at']!==null&&strtotime((string)$row['expires_at'].' UTC')<=time())
+        ||!hash_equals((string)$row['key_hash'],(string)($apiKey['key_hash']??'')))throw new RuntimeException('کلید API در حین عملیات لغو یا منقضی شده است.');
+    $scopes=json_decode((string)$row['scopes_json'],true);
+    if(!is_array($scopes)||!in_array($scope,$scopes,true))throw new RuntimeException('سطح دسترسی کلید API در حین عملیات تغییر کرده است.');
+}
+
 function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string $idempotencyKey): array
 {
     cms_site_sync_scope_require($apiKey,'write');
@@ -502,8 +514,7 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
     $jsonChanges=[];
     $pdo->beginTransaction();
     try{
-        $lock=$pdo->prepare('SELECT id FROM site_sync_api_keys WHERE id=:id AND revoked_at IS NULL FOR UPDATE');$lock->execute(['id'=>$apiKey['id']]);
-        if($lock->fetchColumn()===false)throw new RuntimeException('کلید API حین عملیات لغو شده است.');
+        cms_site_sync_api_key_lock($pdo,$apiKey,'write');
         $actorId=(int)($apiKey['created_by']??0);
         if($actorId<1||!function_exists('cms_authorization_lock_permission')
             ||!cms_authorization_lock_permission($pdo,$actorId,'settings.manage'))throw new RuntimeException('مجوز مدیریت تنظیمات برای این کلید لغو شده است.');
@@ -710,6 +721,7 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
     $newPath=$dirs['public_files'].DIRECTORY_SEPARATOR.$newName;$oldPath=null;$created=false;$tmpPath=null;$commitAttempted=false;
     try{
         $pdo->beginTransaction();
+        cms_site_sync_api_key_lock($pdo,$apiKey,'media:write');
         if(!function_exists('cms_authorization_lock_permission')||!cms_authorization_lock_permission($pdo,$actorId,'media.manage'))throw new RuntimeException('مجوز مدیریت رسانه برای این کلید لغو شده است.');
         $q=$pdo->prepare('SELECT id,stored_name,content_sha256,original_name,mime_type,file_size,width,height,alt_text FROM media_items WHERE public_id=:id LIMIT 1 FOR UPDATE');$q->execute(['id'=>$publicId]);$old=$q->fetch(PDO::FETCH_ASSOC);
         if(is_array($old)){
