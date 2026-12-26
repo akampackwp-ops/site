@@ -96,7 +96,7 @@ try {
             ||!is_int($upload['size']??null)||$upload['error']!==UPLOAD_ERR_OK) {
             $send(422,['error'=>'invalid_media_upload','message'=>'فایل رسانه بارگذاری نشده یا معتبر نیست.']);
         }
-        $publicId=$match[1];$q=$pdo->prepare('SELECT content_sha256 FROM media_items WHERE public_id=:id LIMIT 1');$q->execute(['id'=>$publicId]);$currentHash=$q->fetchColumn();
+        $publicId=$match[1];$currentMedia=cms_site_sync_record_data($pdo,'media',$publicId);$currentHash=is_array($currentMedia)?(string)$currentMedia['sha256']:false;
         $ifMatch=(string)($_SERVER['HTTP_IF_MATCH']??'');$ifNoneMatch=(string)($_SERVER['HTTP_IF_NONE_MATCH']??'');
         $altText=is_string($_POST['alt_text']??null)?$_POST['alt_text']:'';
         $actorId=(int)($apiKey['created_by']??0);
@@ -106,10 +106,8 @@ try {
             $result=cms_media_repository_create($pdo,$actorId,$upload,$altText,$publicId);
         }else{
             $ifMatch=trim($ifMatch,'"');
-            if($ifMatch===''||!preg_match('/\A[a-f0-9]{64}\z/D',$ifMatch)||$ifNoneMatch!=='*') {
-                if($ifNoneMatch!=='')$send(412,['error'=>'media_precondition','message'=>'شرط نسخه رسانه معتبر نیست.']);
-                $send(428,['error'=>'media_precondition_required','message'=>'برای جایگزینی رسانه، If-Match الزامی است.']);
-            }
+            if($ifNoneMatch!=='')$send(412,['error'=>'media_precondition','message'=>'شرط نسخه رسانه معتبر نیست.']);
+            if($ifMatch===''||!preg_match('/\A[a-f0-9]{64}\z/D',$ifMatch))$send(428,['error'=>'media_precondition_required','message'=>'برای جایگزینی رسانه، If-Match الزامی است.']);
             if(!hash_equals((string)$currentHash,$ifMatch))$send(412,['error'=>'media_precondition','message'=>'رسانه مقصد از زمان بررسی تغییر کرده است.']);
             $result=cms_media_repository_replace($pdo,$actorId,$publicId,$upload,$altText,$ifMatch);
         }
