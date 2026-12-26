@@ -788,6 +788,11 @@ function cms_media_repository_resolve_transfer_media(PDO $pdo, stdClass $descrip
     if (!is_string($role) || !in_array($role, ['featured_image', 'section_image', 'video', 'video_poster'], true)) {
         throw new CmsMediaTransferResolutionException('media.role_invalid', $jsonPath . '.role', 'نقش رسانه پشتیبانی نمی‌شود.');
     }
+    $isImageRole = in_array($role, ['featured_image', 'section_image', 'video_poster'], true);
+    if (($isImageRole && !str_starts_with($mime, 'image/'))
+        || ($role === 'video' && !str_starts_with($mime, 'video/'))) {
+        throw new CmsMediaTransferResolutionException('media.role_mismatch', $jsonPath . '.role', 'نقش رسانه با نوع فایل انتخاب‌شده سازگار نیست.');
+    }
 
     $query = $pdo->prepare(
         'SELECT id, public_id, stored_name, mime_type, file_size, content_sha256
