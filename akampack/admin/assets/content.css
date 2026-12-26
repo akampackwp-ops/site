@@ -847,3 +847,20 @@ body.page-editor .page-date-control .page-date-current{
   unicode-bidi:isolate!important;
   white-space:pre!important;
 }
+
+
+/* Render publication date and time as separate bidi-isolated items. */
+body:is(.page-editor,.article-editor) .page-date-control .page-date-current{
+  display:inline-flex!important;
+  align-items:center;
+  flex-direction:row;
+  direction:ltr!important;
+  unicode-bidi:isolate!important;
+  gap:12px!important;
+  white-space:nowrap!important;
+}
+body:is(.page-editor,.article-editor) .page-date-control .page-date-separator{
+  display:inline-block;
+  direction:ltr;
+  unicode-bidi:isolate;
+}
