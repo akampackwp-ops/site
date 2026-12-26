@@ -63,13 +63,6 @@
       const remoteState = item.remote?.state === 'active' ? 'موجود در سایت مقابل' : item.remote?.state === 'deleted' ? 'حذف‌شده در سایت مقابل' : 'در سایت مقابل موجود نیست';
       details.textContent = localState + ' · ' + remoteState;
       main.append(name, meta, details);
-      if (item.collection === 'media') {
-        const warning = document.createElement('small');
-        warning.textContent = 'انتقال باینری رسانه هنوز فعال نشده است';
-        warning.className = 'site-sync-unavailable';
-        main.append(warning);
-        check.disabled = true;
-      }
       if (item.state === 'delete-conflict') check.disabled = true;
       row.append(check, main);
       list.append(row);
