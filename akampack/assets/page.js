@@ -8,6 +8,7 @@ const getFaqAnswerPanel = (details, summary) => {
   if (panel) return panel;
   panel = document.createElement('div');
   panel.className = 'faq-answer-motion';
+  panel.style.display = 'flow-root';
   [...details.childNodes].forEach(node => {
     if (node !== summary) panel.append(node);
   });
@@ -38,7 +39,12 @@ const animateFaqAnswer = (details, summary, opening) => {
   }
 
   const startHeight = opening ? 0 : panel.getBoundingClientRect().height;
-  const endHeight = opening ? panel.scrollHeight : 0;
+  let endHeight = 0;
+  if (opening) {
+    panel.style.height = 'auto';
+    endHeight = panel.getBoundingClientRect().height;
+    panel.style.height = '0px';
+  }
   panel.style.overflow = 'hidden';
   panel.style.height = `${startHeight}px`;
   panel.style.opacity = opening ? '0' : '1';
