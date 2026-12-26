@@ -259,10 +259,16 @@ function cms_content_admin_decode_source(mixed $source): array
             || preg_match('//u', $featured['alt_text']) !== 1) {
             throw new InvalidArgumentException('Featured image metadata is invalid.');
         }
-        $expectedUrl = rtrim(defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '', '/') . '/media.php?id=' . rawurlencode($featured['id']);
-        if ($featured['url'] !== $expectedUrl) {
+        $basePath = rtrim(defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '', '/');
+        $expectedUrl = $basePath . '/media.php?id=' . rawurlencode($featured['id']);
+        // Older content may still carry the former /akampack installation prefix.
+        // Accept only that exact legacy route, then canonicalize it in memory so
+        // the next successful save persists the current installation URL.
+        $legacyUrl = $basePath === '' ? '/akampack' . $expectedUrl : '';
+        if ($featured['url'] !== $expectedUrl && ($legacyUrl === '' || $featured['url'] !== $legacyUrl)) {
             throw new InvalidArgumentException('Featured image URL does not match its media identifier.');
         }
+        $document['featured_image']['url'] = $expectedUrl;
     }
 
     if (array_key_exists('sections', $document)
