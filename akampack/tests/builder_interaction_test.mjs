@@ -1,5 +1,3 @@
-assert.ok(builder.includes("[data-builder-tool][data-action=code]>span{font-size:22px;transform:translateY(-2px)}") && builder.includes("icon.textContent=glyph;button.append(icon)"), 'only the code glyph is larger and raised inside its unchanged square button');
-assert.ok(builder.includes('[data-builder-tool][data-action=remove]>span{transform:translateY(-2px)}') && !builder.includes('[data-builder-tool][data-action=remove]{transform:'), 'only the remove glyph is raised; its square button stays in place');
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -15,6 +13,9 @@ const save = read('akampack/admin/assets/content-save.js');
 const slug = read('akampack/admin/assets/page-slug.js');
 const workspace = read('akampack/admin/assets/editor-workspace.css');
 const home = read('theme/home.html');
+
+assert.ok(builder.includes("[data-builder-tool][data-action=code]>span{font-size:22px;transform:translateY(-2px)}") && builder.includes("icon.textContent=glyph;button.append(icon)"), 'only the code glyph is larger and raised inside its unchanged square button');
+assert.ok(builder.includes('[data-builder-tool][data-action=remove]>span{transform:translateY(-2px)}') && !builder.includes('[data-builder-tool][data-action=remove]{transform:'), 'only the remove glyph is raised; its square button stays in place');
 
 for (const marker of [
   'const sectionKeys=new WeakMap()',
@@ -155,10 +156,10 @@ assert.ok(builder.includes('if(sequence!==requestSequence)return;') && builder.i
 assert.ok(builder.includes("card.classList.remove('is-selected')") && builder.includes("card.setAttribute('aria-pressed','false')") && builder.includes('if(multiple&&selectedItems.delete(item.id)){deselectedIds.add(item.id);') && builder.includes("confirm.textContent=selectedItems.size?'تأیید '+selectedItems.size+' تصویر':'حذف همه تصاویر'"), 'unavailable media previews must be removed from multi-selection and reflected in the confirmation count');
 assert.ok(builder.includes("'حذف همه تصاویر'") && builder.includes('for(let index=sliderImages.length-1;index>=items.length;index--)') && builder.includes('parent.append(template)') && builder.includes("node?.remove()"), 'gallery selection must support removing existing images and variable item counts');
 assert.ok(builder.includes("const isVideoElement=element.matches('video')") && builder.includes("mimeType:(isSlider||isInlineImage&&!allowVideo)?'image':''") && builder.includes('imagePickerForDocument(image,activeDoc,save,true)') && builder.includes("else if(isVideoElement)"), 'unified media picker must allow image and video replacement for video elements');
-assert.ok(page.includes("builder.js?v=toolbar-code-third-1-20261226"), 'page editor must load the current unified-only builder asset');
+assert.ok(page.includes("builder.js?v=save-warning-sync-20261226"), 'page editor must load the current unified-only builder asset');
 assert.ok(article.includes("content_type") && !article.includes('visual-preview.js') && !article.includes('builder.js'), 'article editor must remain isolated from the visual page builder');
 assert.ok(menus.includes('visual-preview.js') && footer.includes('visual-preview.js'), 'menu and footer editors must use the shared preview document engine');
-assert.ok(footer.includes('builder.js?v=toolbar-code-third-1-20261226') && footer.includes('data-content-builder data-builder-raw-html') && footer.includes('data-unified-preview-frame'), 'footer editor must use the same live visual builder and unified preview as the menu editor');
+assert.ok(footer.includes('builder.js?v=save-warning-sync-20261226') && footer.includes('data-content-builder data-builder-raw-html') && footer.includes('data-unified-preview-frame'), 'footer editor must use the same live visual builder and unified preview as the menu editor');
 assert.ok(footer.includes('data-mode-visual') && footer.includes('data-mode-code') && footer.includes('data-menu-html') && footer.includes('name="footer_html"'), 'footer editor must retain visual/code modes and submit sanitized HTML through its existing field');
 assert.ok(footer.includes('footer-save.js?v=footer-builder-parity-1-20261223') && footer.includes('name="csrf"'), 'footer editor must preserve CSRF protection and AJAX save feedback');
 
