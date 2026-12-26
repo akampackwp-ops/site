@@ -253,3 +253,49 @@ if (!defined('CMS_SKIP_MODULE_BOOT') || CMS_SKIP_MODULE_BOOT !== true) {
         }
     }
 }
+
+
+// Multilingual order automation is a bounded, CMS-native after-response task.
+// It advances durable local events without requiring the CLI worker, Task Scheduler,
+// or a manual visit to the GitHub orders page.
+if (PHP_SAPI !== 'cli' && !defined('CMS_ORDER_CHATGPT_REQUEST_AUTOMATION_REGISTERED')) {
+    define('CMS_ORDER_CHATGPT_REQUEST_AUTOMATION_REGISTERED', true);
+    register_shutdown_function(static function () use ($config): void {
+        if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true
+            || !function_exists('cms_module_state_read')
+            || !function_exists('cms_module_manifest')) {
+            return;
+        }
+        try {
+            $moduleState = cms_module_state_read();
+            $manifest = cms_module_manifest('multilingual');
+            if (($moduleState['multilingual']['status'] ?? '') !== 'active'
+                || !is_string($moduleState['multilingual']['version'] ?? null)
+                || !is_string($manifest['version'] ?? null)
+                || !hash_equals((string) $manifest['version'], (string) $moduleState['multilingual']['version'])) {
+                return;
+            }
+
+            ignore_user_abort(true);
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                @session_write_close();
+            }
+            if (function_exists('fastcgi_finish_request')) {
+                @fastcgi_finish_request();
+            } else {
+                while (ob_get_level() > 0) {
+                    if (!@ob_end_flush()) break;
+                }
+                @flush();
+            }
+
+            // Keep each request's background work small and independent of page rendering.
+            if (function_exists('set_time_limit')) @set_time_limit(8);
+            require_once __DIR__ . '/content_repository.php';
+            require_once __DIR__ . '/order_chatgpt_automation.php';
+            cms_order_chatgpt_process_auto_events(cms_db($config), 5);
+        } catch (Throwable $error) {
+            error_log('Kaveh multilingual request automation failed: ' . get_class($error) . ' / ' . substr($error->getMessage(), 0, 500));
+        }
+    });
+}
