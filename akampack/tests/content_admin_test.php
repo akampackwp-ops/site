@@ -59,6 +59,16 @@ $featuredSource = json_encode([
     'sections' => [],
 ], JSON_THROW_ON_ERROR);
 $featuredDocument = cms_content_admin_decode_source($featuredSource);
+$legacyFeaturedSource = json_encode([
+    'featured_image' => ['id' => $featuredId, 'url' => '/akampack/media.php?id=' . $featuredId, 'alt_text' => 'تصویر شاخص'],
+    'sections' => [],
+], JSON_THROW_ON_ERROR);
+$legacyFeaturedDocument = cms_content_admin_decode_source($legacyFeaturedSource);
+$assert($legacyFeaturedDocument['featured_image']['url'] === $featuredUrl, 'legacy /akampack featured image URL is accepted and canonicalized for a root installation');
+$throws(static fn () => cms_content_admin_decode_source(json_encode([
+    'featured_image' => ['id' => $featuredId, 'url' => '/other/media.php?id=' . $featuredId, 'alt_text' => 'تصویر شاخص'],
+    'sections' => [],
+], JSON_THROW_ON_ERROR)), 'featured image rejects unrelated path prefixes');
 $mediaPdo = new PDO('sqlite::memory:');
 $mediaPdo->exec("CREATE TABLE media_items (public_id TEXT PRIMARY KEY, stored_name TEXT NOT NULL DEFAULT '', mime_type TEXT NOT NULL)");
 $mediaInsert = $mediaPdo->prepare('INSERT INTO media_items (public_id, mime_type) VALUES (:id, :mime)');
