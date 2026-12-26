@@ -193,6 +193,7 @@ foreach (array_keys($uniqueIds) as $id) {
                 'public_id' => (string) $copy['public_id'],
                 'title' => (string) $copy['title'],
                 'source_hash' => (string) $copy['source_hash'],
+                'status_form_id' => 'content-status-' . substr(hash('sha256', (string) $copy['public_id']), 0, 20),
                 'updated_at' => (string) ($createdRow['updated_at'] ?? ''),
             ];
         } elseif ($action === 'delete') {
@@ -254,6 +255,7 @@ if ($isAjax) {
                 'public_id' => $copy['public_id'],
                 'title' => $copy['title'],
                 'source_hash' => $copy['source_hash'],
+                'status_form_id' => $copy['status_form_id'],
                 'datetime' => cms_content_admin_tehran_datetime($copy['updated_at']),
             ];
         }, $createdCopies);
