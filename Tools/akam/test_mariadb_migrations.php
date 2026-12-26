@@ -151,11 +151,11 @@ try {
     [$applyExit, $applyOut, $applyErr] = $runMigration(['--apply']);
     $assert($applyExit === 0, 'all 24 migrations apply on MariaDB: ' . $applyErr);
     $assert(str_contains($applyOut, 'Migration run completed.'), 'runner confirms successful schema application');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
-        'all 21 migrations are recorded exactly once');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 24,
+        'all 24 migrations are recorded exactly once');
 
     $history = $pdo->query('SELECT version, checksum FROM schema_migrations ORDER BY version')->fetchAll(PDO::FETCH_ASSOC);
-    $assert(count($manifest) === 21 && count($history) === 21, 'code manifest and MariaDB history have matching lengths');
+    $assert(count($manifest) === 24 && count($history) === 24, 'code manifest and MariaDB history have matching lengths');
     foreach ($manifest as $index => $migration) {
         $assert(($history[$index]['version'] ?? null) === $migration['version']
             && hash_equals($migration['checksum'], (string) ($history[$index]['checksum'] ?? '')),
