@@ -788,3 +788,5 @@ body.pages-list:not(.articles-list) .pages-filter-topline>.pages-filter-actions>
 .pages-list .content-duplicate-button{width:32px;height:32px;border-radius:6px;color:#687783;box-shadow:none}
 .pages-list .content-duplicate-button:hover,.pages-list .content-duplicate-button:focus-visible{background:#f0edf8;color:#6045a5}
 .pages-list .content-duplicate-button svg{width:16px;height:16px}
+
+.pages-list .content-delete-heading,.pages-list .content-delete-cell{width:124px;white-space:nowrap}
