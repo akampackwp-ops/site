@@ -320,11 +320,13 @@ $transferEndpointSource = is_string($exportEndpointSource) ? $exportEndpointSour
 $assert(is_string($editorSource)
     && str_contains($editorSource, "'excerpt', 'robots', 'source_json'")
     && str_contains($editorSource, 'name="excerpt"')
-    && str_contains($editorSource, 'name="robots"')
+    && str_contains($editorSource, 'name="transfer_robots"')
+    && !str_contains($editorSource, 'name="robots"')
     && str_contains($editorSource, "'excerpt' => \$values['excerpt']")
-    && str_contains($editorSource, "'robots' => \$values['robots'] !== '' ? \$values['robots'] : null"), 'content editor submits the transferred excerpt and robots metadata instead of retaining or clearing destination values');
+    && str_contains($editorSource, "'robots' => \$values['transfer_robots'] !== '' ? \$values['transfer_robots'] : null"), 'content editor submits the transferred excerpt and robots metadata instead of retaining or clearing destination values');
 $assert(is_string($exportScriptSource)
     && str_contains($exportScriptSource, "['title','slug','excerpt','seo_keyword','seo_title','seo_description','robots']")
+    && str_contains($exportScriptSource, "key === 'robots' ? 'transfer_robots' : key")
     && str_contains($exportScriptSource, "key === 'robots' && metadata[key] === null")
     && str_contains($exportScriptSource, 'preview.published_at_local'), 'transfer preview restores exported metadata and supports clearing inherited robots');
 $assert(str_contains($exportEndpointSource, 'cms_content_admin_tehran_datetime_input($publishedAt)'), 'article transfer preview converts exported UTC publication time to Tehran-local Jalali input');
