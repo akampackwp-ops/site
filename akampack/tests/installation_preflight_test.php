@@ -627,7 +627,7 @@ try {
         && ($validBootstrapData['installed'] ?? false) === true
         && ($validBootstrapData['site_id'] ?? null) === '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10'
         && ($validBootstrapData['installation_id'] ?? null) === '8a5b3e92-4d7c-4f9b-8e23-7c6d5b4a3f21',
-        'real bootstrap accepts valid site and installation identities and publishes runtime constants');
+        'real bootstrap accepts valid site and installation identities and publishes runtime constants (' . json_encode($validBootstrap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ')');
     $assert($copiedBootstrap['exit'] === 0 && is_array($copiedBootstrapData)
         && ($copiedBootstrapData['installed'] ?? false) === true
         && ($copiedBootstrapData['site_id'] ?? null) === '9b6c4f03-5e8d-4a0c-9f34-8d7e6c5b4a32'
