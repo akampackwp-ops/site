@@ -42,6 +42,7 @@ try{selected=parse(hidden.value);}catch{const now=new Date();const j=g2j(now.get
 viewYear=selected[0];viewMonth=selected[1];
 const monthLength=(y,m)=>m<=6?31:m<=11?30:(()=>{try{j2g(y+1,1,1);const a=j2g(y,m,1),b=j2g(y+1,1,1);return Math.round((Date.UTC(...[b[0],b[1]-1,b[2]])-Date.UTC(a[0],a[1]-1,a[2]))/86400000);}catch{return 29;}})();
 const format=a=>persian(String(a[0]).padStart(4,'0')+'/'+String(a[1]).padStart(2,'0')+'/'+String(a[2]).padStart(2,'0')+' '+String(a[3]).padStart(2,'0')+':'+String(a[4]).padStart(2,'0'));
+const formatTrigger=a=>persian(String(a[3]).padStart(2,'0')+':'+String(a[4]).padStart(2,'0'))+'  |  '+persian(String(a[0]).padStart(4,'0')+'/'+String(a[1]).padStart(2,'0')+'/'+String(a[2]).padStart(2,'0'));
 function render(){
  monthLabel.textContent=persian(viewYear+'/'+String(viewMonth).padStart(2,'0'));
  const [gy,gm,gd]=j2g(viewYear,viewMonth,1);const weekday=(new Date(Date.UTC(gy,gm-1,gd)).getUTCDay()+1)%7;
@@ -62,7 +63,7 @@ root.querySelector('[data-calendar-cancel]')?.addEventListener('click',close);
 root.querySelector('[data-calendar-apply]')?.addEventListener('click',()=>{
  const t=timeInput.value.match(/^(\d{2}):(\d{2})$/);if(!t)return;
  selected[3]=Number(t[1]);selected[4]=Number(t[2]);
- hidden.value=format(selected);visibleDate.textContent=hidden.value;currentLabel.textContent=hidden.value;close();
+ hidden.value=format(selected);visibleDate.textContent=formatTrigger(selected);currentLabel.textContent=hidden.value;close();
 });
 document.addEventListener('pointerdown',event=>{if(!root.contains(event.target)&&!popup.hidden)close();});
 })();
