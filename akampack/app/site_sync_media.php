@@ -117,7 +117,9 @@ function cms_site_sync_media_upload_file(PDO $pdo,array $apiKey,string $publicId
         $pdo->beginTransaction();
         cms_site_sync_api_key_lock($pdo,$apiKey,'media:write');
         if(!function_exists('cms_authorization_lock_permission')||!cms_authorization_lock_permission($pdo,$actorId,'media.manage'))throw new RuntimeException('مجوز مدیریت رسانه برای این کلید لغو شده است.');
-        $q=$pdo->prepare('SELECT id,stored_name,content_sha256,original_name,mime_type,file_size,width,height,alt_text FROM media_items WHERE public_id=:id LIMIT 1 FOR UPDATE');$q->execute(['id'=>$publicId]);$old=$q->fetch(PDO::FETCH_ASSOC);
+        $sql='SELECT id,stored_name,content_sha256,original_name,mime_type,file_size,width,height,alt_text FROM media_items WHERE public_id=:id LIMIT 1';
+        if($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)!=='sqlite')$sql.=' FOR UPDATE';
+        $q=$pdo->prepare($sql);$q->execute(['id'=>$publicId]);$old=$q->fetch(PDO::FETCH_ASSOC);
         if(is_array($old)){
             $oldStored=(string)$old['stored_name'];
             if($oldStored===''||basename($oldStored)!==$oldStored||str_contains($oldStored,'..')||str_contains($oldStored,'/')||str_contains($oldStored,'\\'))throw new RuntimeException('مسیر رسانه مقصد معتبر نیست.');
