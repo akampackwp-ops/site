@@ -98,8 +98,7 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
             if($oldHash==='')$oldHash=(string)hash_file('sha256',$oldPath);
             $expected=strtolower((string)($headers['expected_sha256']??''));
             if($oldHash!==''&&hash_equals($oldHash,$hash)){
-                $metadataDiffers=(string)$old['stored_name']===$newName
-                    ||(string)($old['content_sha256']??'')!==$hash;
+                $metadataDiffers=(string)($old['content_sha256']??'')!==$hash;
                 $currentMeta=$pdo->prepare('SELECT original_name,mime_type,file_size,width,height,alt_text FROM media_items WHERE id=:id');
                 $currentMeta->execute(['id'=>$old['id']]);$meta=$currentMeta->fetch(PDO::FETCH_ASSOC)?:[];
                 $metadataDiffers=$metadataDiffers
