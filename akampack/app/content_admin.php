@@ -96,7 +96,7 @@ function cms_content_admin_tehran_datetime(mixed $value): string
             (int) $date->format('n'),
             (int) $date->format('j')
         );
-        $formatted = sprintf('%04d/%02d/%02d · %s', $year, $month, $day, $date->format('H:i'));
+        $formatted = sprintf('%04d/%02d/%02d  |  %s', $year, $month, $day, $date->format('H:i'));
         return strtr($formatted, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
     } catch (Throwable) {
         return '—';
