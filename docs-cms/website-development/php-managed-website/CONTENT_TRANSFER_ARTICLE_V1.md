@@ -81,3 +81,8 @@ Before writing, validate the entire envelope, metadata, document, HTML represent
 - There is no independent tag model in the inspected content repository/schema contract.
 
 This specification does not claim that export/import endpoints or media digest resolution are implemented.
+
+
+## Implemented source export assembly
+
+The article export builder reads the integrity-checked repository item and its complete category relation. Category descriptors are emitted in deterministic category-ID order with exact name, slug, and description values. Stored UTC publication time is represented as an explicit ISO 8601 UTC value; it does not cause a draft to be published. The complete document, body-only HTML snapshot, and all required media descriptors are assembled into the v1 envelope and validated before the JSON string is returned. The process is read-only and stores no export file.
