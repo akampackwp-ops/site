@@ -115,10 +115,11 @@ try {
     $mediaContentSha256Migration = '022_add_media_content_sha256';
     $siteFaviconMigration = '023_add_site_favicon';
     $defaultArticleCategoryMigration = '024_default_article_category';
+    $siteSyncBridgeMigration = '025_site_sync_bridge';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration, $siteFaviconMigration, $defaultArticleCategoryMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration, $siteFaviconMigration, $defaultArticleCategoryMigration, $siteSyncBridgeMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
@@ -220,6 +221,14 @@ try {
     $faviconSchemaState = cms_migration_site_favicon_schema_state($pdo);
     $siteFaviconIsRecorded = in_array($siteFaviconMigration, $plan['applied'], true);
     $defaultArticleCategoryState = cms_migration_default_article_category_schema_state($pdo);
+    $siteSyncBridgeState = cms_migration_site_sync_bridge_database_state($pdo);
+    $siteSyncBridgeIsRecorded = in_array($siteSyncBridgeMigration, $plan['applied'], true);
+    if ($siteSyncBridgeState === 'inconsistent'
+        || ($siteSyncBridgeIsRecorded && $siteSyncBridgeState !== 'present')) {
+        throw new RuntimeException('The site sync bridge tables do not match migration 025.');
+    }
+
+
     $defaultArticleCategoryIsRecorded = in_array($defaultArticleCategoryMigration, $plan['applied'], true);
     if ($defaultArticleCategoryState === 'inconsistent' || $defaultArticleCategoryState === 'partial') {
         throw new RuntimeException('Migration 024 default article category schema is partial or inconsistent; no automatic DDL was attempted.');
@@ -565,6 +574,26 @@ try {
                     }
                 }
             }
+
+            } elseif ($migration['version'] === $siteSyncBridgeMigration) {
+                $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
+                $statements = is_array($statements)
+                    ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                    : [];
+                if (count($statements) !== 4
+                    || preg_match('/\\ACREATE TABLE IF NOT EXISTS site_sync_api_keys\\s*\\(/i', trim($statements[0])) !== 1
+                    || preg_match('/\\ACREATE TABLE IF NOT EXISTS site_sync_changes\\s*\\(/i', trim($statements[1])) !== 1
+                    || preg_match('/\\ACREATE TABLE IF NOT EXISTS site_sync_idempotency\\s*\\(/i', trim($statements[2])) !== 1
+                    || preg_match('/\\AINSERT INTO site_sync_changes\\s*\\(/i', trim($statements[3])) !== 1) {
+                    throw new RuntimeException('Migration 025 does not contain its four reviewed bridge statements.');
+                }
+                if ($siteSyncBridgeState !== 'present') {
+                    foreach ($statements as $statement) $pdo->exec(trim($statement));
+                }
+                $siteSyncBridgeState = cms_migration_site_sync_bridge_database_state($pdo);
+                if ($siteSyncBridgeState !== 'present') {
+                    throw new RuntimeException('Migration 025 ran but its exact bridge schema postcondition could not be verified; history was not recorded.');
+                }
 
             // Existing exact schema is accepted only as a crash-recovery
             // postcondition; no destructive or corrective DDL is attempted.
