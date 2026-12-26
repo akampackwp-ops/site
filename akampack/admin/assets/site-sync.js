@@ -95,6 +95,11 @@
       setStatus(direction === 'send' ? 'مورد فعالی برای ارسال انتخاب نشده است.' : 'مورد فعالی برای دریافت انتخاب نشده است.', true);
       return;
     }
+    if (allowed.length > 25) { setStatus('در هر مرحله حداکثر ۲۵ رکورد را انتخاب کن.', true); return; }
+    if (allowed.some(item => item.collection === 'media') && allowed.length > 1) {
+      setStatus('برای حفظ یکپارچگی، فایل رسانه را جداگانه و هر بار فقط یک مورد همگام‌سازی کن.', true);
+      return;
+    }
     const payload = allowed.map(item => ({
       collection: item.collection,
       id: item.id,
