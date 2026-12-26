@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document defines how page/article transfer files identify media independently of an installation's database IDs, public IDs, base URL, and stored filename. It does not implement Import or Export.
+This document defines how page/article transfer files identify media independently of an installation's database IDs, public IDs, base URL, and stored filename. Stage 12 implements the read-only source-side descriptor builder. Full file/envelope download and Import are separate later stages.
 
 ## Findings from the current implementation
 
@@ -24,9 +24,18 @@ Every referenced image or video is represented by a strict descriptor:
 - `alt_text`: accessible text associated with the media reference.
 - `role`: one of `featured_image`, `section_image`, `video`, or `video_poster`.
 
-The descriptor must not contain source database IDs, public IDs, source URLs, storage paths, or installation identifiers. The source URL may be retained separately only as a display hint and must never be used for resolution or fetched by the importer.
+The descriptor must not contain source database IDs, public IDs, source URLs, storage paths, or installation identifiers. The source URL is used only by the source-side exporter to locate the already-registered local media row; it is never emitted in the descriptor and never fetched.
 
 ## Source-side export verification
+
+Implemented in `app/media_repository.php` and `app/content_transfer.php`:
+
+- `cms_media_repository_export_transfer_media_row()` verifies a raw media row without calling `cms_media_repository_publicize_item()`. This is important because publicizing legacy files can migrate them; export must remain read-only.
+- `cms_media_repository_export_transfer_media()` resolves featured-image references by local `public_id`.
+- `cms_media_repository_export_transfer_media_from_url()` accepts only local `/media/<stored_name>` and `/media.php?id=<public_id>` references already registered in this installation. Remote absolute URLs and unregistered paths fail closed.
+- `cms_content_transfer_export_document()` copies the document and replaces the featured-image and builder-section media references with descriptors. It preserves unrelated fields and the raw HTML string.
+
+The verification sequence is:
 
 1. Resolve the media record by its local public ID using the media repository.
 2. Resolve its stored file using `cms_media_resolve_stored_file()`; do not concatenate user-controlled paths.
@@ -51,6 +60,8 @@ Add a nullable `content_sha256 CHAR(64)` field with a non-unique lookup index to
 - Duplicate bytes are allowed; therefore the digest index must not be unique.
 - When resolving, query by digest, then filter by exact MIME and size, then verify the physical file hash. Zero matches means `media.not_found`; multiple verified matches are equivalent only if their bytes match, and the resolver must select a deterministic existing media record without creating or copying a duplicate.
 - The resolver must have bounded database work and must not scan the public media directory or hash the entire library per import.
+
+Custom HTML sections are preserved byte-for-byte. Because rewriting URLs inside user HTML would violate that guarantee, HTML sections containing media elements, `src`/`poster` attributes, or CSS `url(...)` references are rejected with `media.html_embedded_unsupported`; users must place transferable media in supported builder media fields instead.
 
 ## Import behavior
 
