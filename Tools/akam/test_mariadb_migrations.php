@@ -143,13 +143,13 @@ try {
     [$planExit, $planOut, $planErr] = $runMigration();
     $assert($planExit === 0, 'read-only upgrade plan succeeds against the installed 001-005 base schema: ' . $planErr);
     $assert(str_contains($planOut, 'Applied migrations: 5')
-        && str_contains($planOut, 'Pending migrations: 16'),
-        'upgrade plan distinguishes the five installer-owned migrations from 16 supported upgrades');
+        && str_contains($planOut, 'Pending migrations: 19'),
+        'upgrade plan distinguishes the five installer-owned migrations from 19 supported upgrades');
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 5,
         'read-only upgrade plan does not change the five existing history rows');
 
     [$applyExit, $applyOut, $applyErr] = $runMigration(['--apply']);
-    $assert($applyExit === 0, 'all 21 migrations apply on MariaDB: ' . $applyErr);
+    $assert($applyExit === 0, 'all 24 migrations apply on MariaDB: ' . $applyErr);
     $assert(str_contains($applyOut, 'Migration run completed.'), 'runner confirms successful schema application');
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
         'all 21 migrations are recorded exactly once');
