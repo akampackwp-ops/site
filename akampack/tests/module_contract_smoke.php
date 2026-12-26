@@ -510,6 +510,12 @@ $assert(in_array('source_metadata_sha256', $seoDeliverySchema['properties']['seo
 $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
 $assert(str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event') && str_contains($seoOrders, 'seo-delivery-'), 'A successfully imported SEO delivery enqueues a retryable translation event for the central worker');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
+$bootstrapSource = (string) file_get_contents($root . '/app/bootstrap.php');
+$assert(str_contains($bootstrapSource, 'CMS_ORDER_CHATGPT_REQUEST_AUTOMATION_REGISTERED')
+    && str_contains($bootstrapSource, 'register_shutdown_function(static function () use ($config)')
+    && str_contains($bootstrapSource, 'cms_order_chatgpt_process_auto_events(cms_db($config), 5)')
+    && str_contains($bootstrapSource, 'fastcgi_finish_request'),
+    'multilingual content events advance automatically after normal CMS responses in a bounded batch without a CLI worker or manual GitHub action');
 $assert(str_contains($githubOrders, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 5)')
     && str_contains($githubOrders, 'order_chatgpt_automation.php'),
     'Manual GitHub send action processes a bounded content automation batch without requiring the CLI worker');
