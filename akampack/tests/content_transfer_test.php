@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/content_transfer.php';
-require_once dirname(__DIR__) . '/app/content_renderer.php';
+require_once dirname(__DIR__) . '/app/content_transfer_export.php';
 
 $tests = 0;
 $assert = static function (bool $condition, string $label) use (&$tests): void {
