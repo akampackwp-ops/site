@@ -1,4 +1,18 @@
 (() => {
+
+/* FAQ accordions: opening one answer closes the other answers in the same list. */
+document.addEventListener('click', event => {
+  const summary = event.target instanceof Element ? event.target.closest('.faq-list details > summary') : null;
+  if (!summary) return;
+  const current = summary.parentElement;
+  const list = summary.closest('.faq-list');
+  if (!(current instanceof HTMLDetailsElement) || !list || current.open) return;
+  list.querySelectorAll(':scope > details[open]').forEach(item => {
+    if (item !== current) item.open = false;
+  });
+});
+
+
 /* Page-only interactions. Loaded only for published pages. */
 /* Keep lightboxes operational even if the global site script fails to initialize. */
 const pageDialogFocus = new WeakMap();
