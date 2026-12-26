@@ -1,0 +1,471 @@
+<main>
+  <article class="public-content"><section class="product-hero"><div class="hero-inner reveal visible"><div class="product-intro"><span class="eyebrow">معرفی محصول آکام‌پک</span><h1>فیلم<span> شیرینگ</span></h1><p>تولید فیلم شیرینگ PE در ابعاد و ضخامت سفارشی، با مواد اولیه باکیفیت و قابلیت چاپ اختصاصی؛ مناسب بسته‌بندی صنایع غذایی، دارویی و صنعتی. آکام‌پک با ارائه مشاوره تخصصی، محصول را متناسب با نوع کالا و دستگاه بسته‌بندی تولید می‌کند.</p><div class="hero-actions">
+<a class="button primary" href="#" data-chatbot-open="">مشاوره برای انتخاب رول <b>↗</b></a>
+<a class="text-link" href="#">مشاهده مشخصات فنی <span>↓</span></a>
+</div>
+<div class="hero-note"><span>ساختار مواد</span><b>LDPE / LLDPE</b></div></div>
+<div class="hero-visual"><div class="visual" data-slider="">
+<div class="process-slides" data-slider-slides="">
+<img src="/akampack/media/2.webp" alt="فیلم شیرینگ آکام‌پک" class="">
+<img src="/akampack/media/2-1.webp" alt="بسته‌بندی شیرینگ نوشابه زمزم توسط آکام پک" class="is-active">
+<img src="/akampack/media/2-2.webp" alt="بسته‌بندی شیرینگ دوغ آلیس توسط آکام پک">
+</div>
+<div class="process-nav"><div class="process-dots" data-slider-dots=""><button type="button" class="slider-dot" data-slide-index="0"></button><button type="button" class="slider-dot is-active" data-slide-index="1"></button><button type="button" class="slider-dot" data-slide-index="2"></button></div></div>
+</div><div class="hero-rail"><span>انعطاف‌پذیری و مقاومت بالا</span><i></i><b>۰۱</b></div></div></div></section><section class="ribbon"><div class="ribbon-inner">
+<article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z M4 7.5l8 4.6 8-4.6M12 12.1V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></i><div><b>تنوع مواد اولیه</b><small>متناسب با نوع بسته‌بندی</small></div></article>
+<article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 18h16M7 4v4m5-4v2m5-2v4M7 16v4m5-2v2m5-4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></i><div><b>ابعاد سفارشی</b><small>عرض و ضخامت متناسب با نیاز</small></div></article>
+<article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5M6 17H4V9h16v8h-2M7 14h10v6H7zM8 12h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></svg></i><div><b>چاپ اختصاصی</b><small>هماهنگ با سفارش مشتری</small></div></article>
+<article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 3V8l6 4V5h6v16H3Z M7 16h2m4 0h2m4 0h1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></svg></i><div><b>کاربرد صنعتی</b><small>برای بسته‌بندی گروهی و حمل</small></div></article>
+</div></section><section class="story"><div class="story-body wrap reveal"><div class="story-text"><div class="story-title"><span>01</span><h2>فیلم شیرینگ چیست؟</h2></div><p>فیلم شیرینگ یا Shrink Film نوعی پوشش پلیمری حرارت‌پذیر است. برخلاف فیلم استرچ که با کشش دور بار پیچیده می‌شود، این فیلم ابتدا شل دور کالا یا مجموعه‌ای از کالاها قرار می‌گیرد و سپس با عبور از تونل یا کابین حرارتی جمع می‌شود و به شکل بسته می‌چسبد.
+
+نتیجه، لایه‌ای دوم و محافظ است که در برابر گردوغبار، رطوبت و دستکاری از محصول محافظت می‌کند و ظاهری مرتب به بسته می‌دهد. به همین دلیل شیرینگ حرارتی در گروه‌بندی قوطی، بطری، پک آب معدنی و کالاهای صنعتی بسیار پرکاربرد است.
+</p></div><img src="/akampack/media/sh1.webp" alt="رول‌های فیلم شیرینگ آکام‌پک"></div></section><section class="cards format back-light">
+<div class="wrap reveal">
+
+<div class="heading wide">
+<span class="eyebrow">انواع فیلم شیرینگ</span>
+<h2>انواع فیلم شیرینگ بر اساس جنس</h2>
+<p>فیلم‌های شیرینگ از مواد اولیه مختلفی تولید می‌شوند که هرکدام ویژگی‌ها و کاربردهای متفاوتی در بسته‌بندی دارند.</p>
+</div>
+
+<div class="format-grid">
+<article>
+<span class="format-mark">PVC</span>
+<div>
+<h3>فیلم شیرینگ PVC</h3>
+<p>با شفافیت بالا، برای بسته‌بندی محصولات سبک و فروشگاهی مانند لوازم آرایشی، جعبه‌ها و کالاهای تبلیغاتی مناسب است. حساسیت به دما و دشواری نسبی در بازیافت، از محدودیت‌های آن به شمار می‌روند.</p>
+<small>شفافیت بالا / محصولات سبک</small>
+</div>
+</article>
+<article>
+<span class="format-mark">POF</span>
+<div>
+<h3>فیلم شیرینگ POF</h3>
+<p>دارای شفافیت، براقیت و انعطاف‌پذیری مناسب برای بسته‌بندی‌های نمایشی و خرده‌فروشی. در کاربردهای غذایی، استفاده از گرید مناسب و تأییدیه تماس با مواد غذایی اهمیت دارد.</p>
+<small>ظاهر شفاف و براق / بسته‌بندی فروشگاهی</small>
+</div>
+</article>
+</div>
+</div>
+</section><section class="split-media"><div class="wrap reveal"><figure><img src="/akampack/media/sh5.webp" alt="شیرینگ حرارتی چگونه کار می‌کند"></figure><div><span class="eyebrow">مکانیسم عملکرد فیلم</span><h2>شیرینگ حرارتی چگونه کار می‌کند؟
+</h2><p>خاصیت جمع‌شوندگی در مرحله تولید ایجاد می‌شود. فیلم شیرینگ تحت کشش کنترل‌شده قرار می‌گیرد و ساختار مولکولی آن در یک یا دو جهت جهت‌دهی و با سرد شدن تثبیت می‌شود. با قرار گرفتن مجدد در معرض حرارت مناسب، تنش ذخیره‌شده آزاد شده و زنجیره‌های پلیمری به حالت کم‌تنش‌تر بازمی‌گردند؛ در نتیجه فیلم جمع شده و به محصول می‌چسبد.</p><p>در خط تولید، بسته پس از پوشش با فیلم وارد تونل شیرینگ می‌شود. هوای گرم با دمای کنترل‌شده، فیلم را به‌طور یکنواخت جمع می‌کند. هماهنگی دما، سرعت خط و ضخامت فیلم برای جلوگیری از پارگی یا جمع‌شدن ناقص ضروری است.
+</p></div></div></section><section class="split-list back-light">
+<div class="wrap split reveal">
+<div>
+<span class="eyebrow">انواع مواد اولیه</span>
+<h2>انواع پلی‌اتیلن در فیلم شیرینگ PE</h2>
+<p>فیلم پلی‌اتیلن بر اساس نوع مواد اولیه و ویژگی‌های موردنیاز، در سه گروه اصلی LLDPE، LDPE و HDPE تولید می‌شود. این مواد از نظر انعطاف‌پذیری، استحکام، مقاومت کششی و قابلیت فرآوری تفاوت دارند و ترکیب مناسب آن‌ها در کیفیت و عملکرد نهایی فیلم نقش مهمی دارد.</p>
+</div>
+<div class="eco-points">
+<article><b>۱</b><span>LLDPE؛ مقاومت کششی بالا، انعطاف‌پذیری و دوام مناسب</span></article>
+<article><b>۲</b><span>LDPE؛ انعطاف‌پذیری خوب و قابلیت فرآوری آسان</span></article>
+<article><b>۳</b><span>HDPE؛ استحکام و سفتی بیشتر در ساختار مواد</span></article>
+</div>
+</div>
+</section><section class="table compare"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">مقایسه مواد</span><h2>فیلم شیرینگ پلی‌ اتیلن
+</h2><p>فیلم شیرینگ PE مقاومت کششی و پارگی بالا دارد و می‌توان آن را در ضخامت‌های زیاد تولید کرد. همین ویژگی‌ها آن را به گزینه اصلی بسته‌های چندتایی بطری و قوطی، پک آب معدنی و محصولات صنعتی و سنگین تبدیل کرده است. شفافیت PE معمولاً کمتر از POF و PVC است، اما در ازای آن استحکام بیشتری دارد.
+
+</p></div><div class="table-wrap"><table class="data-table compare"><thead><tr><th scope="col">ویژگی</th><th scope="col">PVC</th><th scope="col">POF</th><th scope="col" class="pe">PE</th></tr></thead><tbody><tr><th scope="row">شفافیت</th><td>بالا</td><td>بسیار بالا</td><td>متوسط</td></tr><tr><th scope="row">مقاومت پارگی</th><td>متوسط</td><td>بالا</td><td>بسیار بالا</td></tr><tr><th scope="row">ضخامت رایج</th><td>۱۵ تا ۳۰ میکرون</td><td>۱۲ تا ۲۵ میکرون</td><td>۵۰ تا ۱۵۰ میکرون</td></tr><tr><th scope="row">قابلیت چاپ</th><td>خوب</td><td>عالی</td><td>خوب</td></tr><tr><th scope="row">کاربرد اصلی</th><td>محصولات سبک و فروشگاهی</td><td>بسته‌بندی نمایشی و خرده‌فروشی</td><td>بسته‌بندی صنعتی، سنگین و چندتایی</td></tr></tbody></table></div>
+
+</div></section><section class="table spec back-light"><div class="wrap reveal">
+
+<div class="heading wide"><span class="eyebrow">بسته‌بندی مطمئن و یکپارچه</span><h2>مشخصات فنی فیلم شیرینگ
+</h2><p>فیلم شیرینگ آکام‌پک برای بسته‌بندی و محافظت از محصولات با حرارت، در مشخصات مختلف و به‌صورت سفارشی تولید می‌شود. امکان چاپ رنگی نیز آن را برای بسته‌بندی صنعتی و برندینگ مناسب می‌کند.
+</p></div>
+
+
+<div class="table-wrap specs-wrap"><table class="data-table spec-table">
+<thead><tr><th scope="col">مشخصات فنی</th><th scope="col">مقدار استاندارد</th><th scope="col">مشخصات فنی</th><th scope="col">مقدار استاندارد</th></tr></thead>
+<tbody>
+<tr><td><strong>نوع فیلم</strong></td><td>فیلم شیرینگ حرارتی</td><td><strong>دمای شیرینگ</strong></td><td>معمولاً ۱۵۰ تا ۲۰۰ درجه سانتی‌گراد</td></tr>
+<tr><td><strong>جنس</strong></td><td>پلی‌اتیلن (PE) از نوع LDPE و LLDPE</td><td><strong>مقاومت کششی و پارگی</strong></td><td>بالا، متناسب با ضخامت و فرمولاسیون</td></tr>
+<tr><td><strong>ضخامت</strong></td><td>۵۰ تا ۱۵۰ میکرون (۲۰۰ تا ۶۰۰ گیج)</td><td><strong>رنگ</strong></td><td>شفاف و رنگی</td></tr>
+<tr><td><strong>عرض رول</strong></td><td>سفارشی، متناسب با ابعاد بسته و دستگاه</td><td><strong>چاپ</strong></td><td>چندرنگ با طرح اختصاصی؛ فلکسو و هلیوگراور</td></tr>
+<tr><td><strong>فرم رول</strong></td><td>ساده (روده‌ای)، بغل‌باز، تک‌لا</td><td><strong>واحد فروش</strong></td><td>کیلوگرم</td></tr>
+<tr><td><strong>جهت جمع‌شوندگی</strong></td><td>طولی و عرضی؛ قابل تنظیم بر اساس کاربرد</td><td><strong>سفارش</strong></td><td>عمده و سفارشی؛ عرض، ضخامت، متراژ و وزن دلخواه</td></tr>
+</tbody>
+</table></div>
+</div>
+</section><section class="content-block text-list benefits">
+<div class="wrap reveal">
+    
+<div class="heading wide">
+<span class="eyebrow">مزایای استفاده از فیلم شیرینگ</span>
+<h2>مزایای استفاده از فیلم شیرینگ</h2>
+<p class="buying-intro">فیلم شیرینگ با جمع‌شدن دور محصول، علاوه بر ایجاد بسته‌بندی منظم، به محافظت و نگهداری بهتر کالا در زمان انبارداری و حمل‌ونقل کمک می‌کند.</p>
+</div>  
+    
+<div>
+<ul class="buying-list">
+<li><strong>محافظت در برابر رطوبت و گردوغبار:</strong><span>از محصول در برابر آلودگی، رطوبت و عوامل محیطی محافظت می‌کند.</span></li>
+<li><strong>افزایش زیبایی بسته‌بندی:</strong><span>شفافیت فیلم، محصول را بهتر نمایش می‌دهد و ظاهر بسته‌بندی را حرفه‌ای‌تر می‌کند.</span></li>
+<li><strong>جلوگیری از جابه‌جایی محصول:</strong><span>جمع‌شدن فیلم پیرامون کالا به یکپارچگی و پایداری بسته کمک می‌کند.</span></li>
+<li><strong>امکان چاپ اختصاصی:</strong><span>چاپ طرح، نشان تجاری و اطلاعات محصول برای بسته‌بندی اختصاصی امکان‌پذیر است.</span></li>
+<li><strong>کمک به حفظ کیفیت محصول:</strong><span>پوشش شیرینگ از تماس مستقیم محصول با گردوغبار و آلودگی‌های محیطی می‌کاهد.</span></li>
+<li><strong>بسته‌بندی تکی و گروهی:</strong><span>از محصولات کوچک تا پک‌های چندتایی و بسته‌های صنعتی قابل استفاده است.</span></li>
+</ul>
+</div>
+
+</div>
+</section><section class="content-block media back-light">
+<div class="wrap reveal">
+<div class="section-text">
+<span class="eyebrow">فرایند تولید و عملکرد</span>
+<h2>فیلم شیرینگ چگونه تولید می‌شود؟</h2>
+<p>فیلم شیرینگ در فرایند تولید تحت کشش کنترل‌شده قرار می‌گیرد و در ساختار آن تنش ذخیره می‌شود. با اعمال حرارت، این تنش آزاد شده و فیلم جمع می‌شود تا به شکل محصول درآید.</p>
+<p>در بسته‌بندی صنعتی، رول پس از قرارگیری دور محصول وارد تونل حرارتی می‌شود. تنظیم دما و سرعت خط، جمع‌شوندگی یکنواخت و کیفیت بسته‌بندی را تضمین می‌کند. برخلاف فیلم استرچ که با کشش و پیچش عمل می‌کند، شیرینگ با حرارت جمع می‌شود.</p>
+</div>
+<div class="gallery-visual">
+<img src="/akampack/media/ceo2.webp" alt="بازدید مدیر مجموعه از تجهیزات و مسیر عبور فیلم در خط تولید">
+<img src="/akampack/media/59.webp" alt="رول فیلم شیرینگ آکام‌پک">
+</div>
+</div>
+</section><section class="chips">
+<div class="wrap reveal mobile-tight">
+<div class="heading wide">
+<span class="eyebrow">فرم‌های عرضه</span>
+<h2>فرم‌های مختلف رول فیلم شیرینگ</h2>
+<p>رول‌های شیرینگ متناسب با نوع دستگاه بسته‌بندی و شیوه مصرف، در چند فرم تولید می‌شوند. انتخاب فرم مناسب، عملکرد صحیح دستگاه را تضمین کرده و از اتلاف فیلم جلوگیری می‌کند.</p>
+</div>
+<div class="price-chips">
+<b>رول ساده</b>
+<b>رول روده‌ای</b>
+<b>رول تک‌لا</b>
+<b>رول دولا</b>
+<b>رول بغل‌باز</b>
+<b>رول پاکت</b>
+</div>
+</div>
+</section><section class="metrics back-light">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">کاربردهای صنعتی</span>
+<h2>کاربرد فیلم شیرینگ در صنایع</h2>
+<p>تنوع فیلم‌های شیرینگ از نظر ضخامت، جنس و شفافیت، آن را به گزینه‌ای مناسب برای صنایع مختلف تبدیل کرده است. انتخاب نوع فیلم به ویژگی محصول، الزامات بهداشتی، شرایط حمل‌ونقل و ظاهر بسته‌بندی بستگی دارد.
+</p>
+</div>
+<div class="fact-grid grid cols4 gap12 stack600">
+<article><small>صنایع غذایی و نوشیدنی</small><b>آب معدنی و محصولات غذایی</b><span>گروه‌بندی بطری و قوطی و بسته‌های چندتایی</span></article>
+<article><small>صنایع دارویی</small><b>دارویی و بهداشتی</b><span>بسته‌بندی ثانویه و گروه‌بندی محصولات.</span></article>
+<article><small>صنایع خودروسازی</small><b>قطعات خودرو</b><span>محافظت از قطعات در برابر گردوغبار و رطوبت.</span></article>
+<article><small>صنایع شیمیایی</small><b>پتروشیمی، رنگ و شوینده</b><span>بسته‌بندی گروهی ظروف و پالت‌های سنگین.</span></article>
+<article><small>کالاهای مصرفی</small><b>لوازم خانگی و مبلمان</b><span>حفاظت از محصولات، سرامیک و اسباب‌بازی در انبار و حمل‌ونقل.</span></article>
+<article><small>صنایع چاپ و فروش</small><b>کتاب و محصولات چاپی</b><span>شیرینگ ساده یا شیرینگ چاپی با برندینگ.</span></article>
+<article><small>توزیع و لجستیک</small><b>شرکت‌های پخش</b><span>گروه‌بندی محصولات و آماده‌سازی سریع بسته‌ها برای حمل.</span></article>
+<article><small>بسته‌بندی صنعتی</small><b>تجهیزات و ماشین‌آلات</b><span>پوشش و محافظت از قطعات بزرگ در زمان جابه‌جایی.</span></article>
+</div>
+
+</div>
+</section><section class="content-block text-list">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">سفارش از آکام‌پک</span>
+<h2>خرید فیلم شیرینگ از آکام‌پک</h2>
+<p class="buying-intro">آکام‌پک با تمرکز بر تولید انواع نایلون شیرینگ و محصولات بسته‌بندی صنعتی، امکان سفارش فیلم شیرینگ متناسب با نیاز هر کسب‌وکار را فراهم کرده است.</p>
+</div>
+<ul class="buying-list">
+<li><strong>تولید در عرض و ضخامت سفارشی:</strong><span>رول شیرینگ متناسب با ابعاد محصول و مشخصات خط بسته‌بندی.</span></li>
+<li><strong>چاپ اختصاصی روی نایلون شیرینگ:</strong><span>امکان درج طرح و نشان تجاری متناسب با سفارش.</span></li>
+<li><strong>رول برای کاربردهای متنوع:</strong><span>ارائه فیلم شیرینگ برای مصارف صنعتی و غذایی.</span></li>
+<li><strong>مشاوره انتخاب فیلم شیرینگ PE:</strong><span>راهنمایی برای انتخاب مشخصات مناسب بر اساس نوع محصول و دستگاه.</span></li>
+<li><strong>مناسب برای بسته‌بندی‌های گوناگون:</strong><span>قابل استفاده در بسته‌بندی سبک، صنعتی و کشاورزی.</span></li>
+<li><strong>تأمین محصولات مکمل:</strong><span>عرضه انواع <a href="/akampack/stretch-sillage-film/">فیلم استرچ سیلاژ</a> و پوشش‌های بسته‌بندی حرارتی.</span></li>
+</ul>
+</div>
+</section><section class="table wide back-light"><div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">راهنمای مقایسه</span>
+<h2>تفاوت فیلم شیرینگ و استرچ چیست؟</h2>
+<p>هر دو فیلم برای یکپارچه‌سازی و محافظت از بار به کار می‌روند، اما شیوه عملکردشان متفاوت است. فیلم شیرینگ با حرارت جمع می‌شود، در حالی که فیلم استرچ با کشش و پیچیده شدن دور بار، بدون نیاز به حرارت، آن را ثابت نگه می‌دارد.</p>
+</div>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr><th scope="col">ویژگی</th><th scope="col">فیلم شیرینگ</th><th scope="col">فیلم استرچ</th></tr>
+</thead>
+<tbody>
+<tr><td>نحوه بسته‌بندی</td><td>جمع شدن در اثر حرارت</td><td>کشیده و پیچیده شدن</td></tr>
+<tr><td>نیاز به حرارت</td><td>دارد</td><td>ندارد</td></tr>
+<tr><td>کاربرد رایج</td><td>بسته‌بندی تکی و گروهی محصولات</td><td>تثبیت بار و پالت</td></tr>
+<tr><td>ظاهر بسته</td><td>یکپارچه و متناسب با شکل محصول</td><td>چند لایه پیچیده‌شده</td></tr>
+<tr><td>تجهیزات</td><td>تونل، کابین یا تفنگ حرارتی</td><td>دستی یا دستگاه استرچ</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section><section class="content-block text-list">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">راهنمای انتخاب فیلم شیرینگ</span>
+<h2>نکات مهم هنگام خرید فیلم شیرینگ</h2>
+<p class="buying-intro">انتخاب فیلم شیرینگ مناسب تنها به انتخاب متریال آن (PVC، POF یا PE) محدود نمی‌شود. در بسته‌بندی صنعتی، مشخصات فنی فیلم تأثیر مستقیمی بر کیفیت بسته‌بندی، سرعت تولید، میزان مصرف فیلم و ایمنی محصول در زمان حمل‌ونقل و انبارداری دارد. به همین دلیل، پیش از خرید لازم است چند پارامتر مهم فنی را بررسی کنید تا فیلم انتخاب‌شده، با نوع محصول و تجهیزات بسته‌بندی شما کاملاً سازگار باشد.</p>
+</div>
+<ul class="buying-list hide-orphan">
+<li><strong>جنس:</strong><span>PE، POF یا PVC را متناسب با محصول تعیین کنید.</span></li>
+<li><strong>ضخامت و عرض رول:</strong><span>با وزن، ابعاد بسته و دستگاه سازگار باشد؛ عرض نامناسب پرت فیلم را زیاد می‌کند.</span></li>
+<li><strong>نیروی انقباض (Shrink Force):</strong><span>برای کالاهای سنگین و صلب بالاتر، برای کالاهای حساس مثل نان و میوه پایین‌تر انتخاب شود.</span></li>
+<li><strong>جهت انقباض:</strong><span>فیلم دومحوره (Bi-Axial) در طول و عرض یکنواخت جمع می‌شود؛ فیلم جهت‌دار در یک جهت بیشتر.</span></li>
+<li><strong>درصد جمع‌شوندگی آزاد (Free Shrink):</strong><span>برای کالاهای نامنظم و گوشه‌دار اهمیت بیشتری دارد.</span></li>
+<li><strong>مقاومت پارگی و سوراخ‌شدگی:</strong><span>این دو با هم فرق دارند و هر دو باید متناسب با محصول بررسی شوند.</span></li>
+<li><strong>MVTR، Anti-Fog و مانع بو:</strong><span>برای محصولات غذایی، دارویی و حساس به رطوبت.</span></li>
+<li><strong>قابلیت چاپ و رنگ:</strong><span>اگر برند یا اطلاعات محصول روی فیلم درج می‌شود، پیش از سفارش هماهنگ شود.</span></li>
+<li><strong>سازگاری با دستگاه:</strong><span>دما، سرعت و نوع تونل یا کابین باید با فیلم همخوانی داشته باشد.</span></li>
+</ul>
+</div>
+</section><section class="text-block back-light"><div class="wrap reveal">
+<div class="layer-info">
+<span class="eyebrow">ایمنی و الزامات زیست‌محیطی</span>
+<h2>استانداردهای ایمنی فیلم شیرینگ</h2>
+<p>انتخاب فیلم شیرینگ مناسب، علاوه بر ویژگی‌های فنی، به رعایت استانداردهای ایمنی و الزامات زیست‌محیطی نیز بستگی دارد. برای بسته‌بندی مواد غذایی و دارویی، باید از فیلم‌هایی با گرید مناسب و تأییدیه‌های معتبر تماس با مواد غذایی استفاده شود. فیلم‌های POF به دلیل شفافیت، انعطاف‌پذیری و ظاهر مناسب، کاربرد گسترده‌ای در این حوزه دارند.</p>
+<p>از نظر زیست‌محیطی، فیلم‌های PE و POF در صورت تفکیک و جمع‌آوری صحیح، قابلیت بازیافت دارند. در مقابل، بازیافت PVC به دلیل ساختار کلردار آن پیچیدگی بیشتری دارد. در نهایت، بررسی جنس فیلم، ضخامت، کاربرد و الزامات ایمنی به انتخاب محصولی متناسب با نیاز خط بسته‌بندی کمک می‌کند.</p>
+
+</div>
+</div>
+</section><section class="text-table">
+<div class="wrap text-table-inner reveal">
+<div>
+<span class="eyebrow">واحدهای ضخامت</span>
+<h2>واحد گیج در فیلم شیرینگ</h2>
+<p>ضخامت فیلم شیرینگ با دو واحد میکرون و گیج (Gauge) بیان می‌شود. رابطه آن‌ها ساده است: هر ۱۰۰ گیج برابر ۱ میل و حدود ۲۵٫۴ میکرون است.</p>
+</div>
+<div class="table-wrap">
+<table class="data-table">
+<thead><tr><th scope="col">نوع فیلم</th><th scope="col">محدوده رایج گیج</th><th scope="col">معادل تقریبی</th></tr></thead>
+<tbody><tr><td>POF</td><td>۴۵ تا ۱۰۰ گیج</td><td>حدود ۱۲ تا ۲۵ میکرون</td></tr><tr><td>PVC</td><td>۶۰ تا ۱۲۰ گیج</td><td>حدود ۱۵ تا ۳۰ میکرون</td></tr><tr><td>PE</td><td>۲۰۰ تا ۶۰۰ گیج</td><td>حدود ۵۰ تا ۱۵۰ میکرون</td></tr></tbody>
+</table>
+</div>
+</div>
+</section><section class="cards price back-light"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">قیمت‌گذاری</span><h2>قیمت فیلم شیرینگ به چه عواملی بستگی دارد؟</h2><p>قیمت نایلون شیرینگ عدد ثابتی نیست و به شرایط بازار مواد اولیه پتروشیمی و مشخصات سفارش وابسته است. فروش فیلم شیرینگ بر مبنای کیلوگرم انجام می‌شود و عوامل زیر در قیمت نهایی اثر دارند:</p></div><div class="price-cards">
+<article><b>۰۱</b><h3>جنس و گرید مواد اولیه</h3><p>نوع مواد و کیفیت ترکیب آن‌ها.</p></article>
+<article><b>۰۲</b><h3>ضخامت فیلم</h3><p>ضخامت موردنیاز و میزان مصرف مواد.</p></article>
+<article><b>۰۳</b><h3>عرض و ابعاد رول</h3><p>عرض، طول و اندازه رول سفارشی.</p></article>
+<article><b>۰۴</b><h3>وزن و حجم سفارش</h3><p>مقدار سفارش و تعداد رول‌ها.</p></article>
+<article><b>۰۵</b><h3>شفاف یا رنگی بودن</h3><p>رنگ، شفافیت و ظاهر نهایی فیلم.</p></article>
+<article><b>۰۶</b><h3>افزودنی‌های موردنیاز</h3><p>افزودنی‌ها برای بهبود عملکرد فیلم.</p></article>
+</div>
+<div class="price-cta"><div>
+<strong>قیمت واقعی را با مشخصات فنی بسنجید</strong><p>هنگام مقایسه قیمت، مشخصات فنی را هم مقایسه کنید. فیلم ارزان‌تر با ضخامت یا استحکام کمتر ممکن است مصرف و ضایعات بیشتری ایجاد کند و در عمل گران‌تر تمام شود.
+
+</p></div><a href="/akampack/contact-us/">درخواست بررسی سفارش ←</a></div></div></section><section class="faq">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">پرسش‌های متداول</span>
+<h2>پاسخ به پرسش‌های شما درباره فیلم شیرینگ</h2>
+</div>
+<div class="faq-list">
+<details open="">
+<summary>فیلم شیرینگ برای چه محصولاتی مناسب است؟</summary>
+<p>فیلم شیرینگ برای بسته‌بندی انواع محصولات غذایی، نوشیدنی، دارویی، آرایشی، قطعات صنعتی، لوازم خانگی و پک‌های چندتایی کاربرد دارد. نوع فیلم (PE، POF یا PVC) با توجه به وزن، ابعاد و کاربرد محصول انتخاب می‌شود.</p>
+</details>
+<details>
+<summary>تفاوت فیلم شیرینگ PE، POF و PVC چیست؟</summary>
+<p>فیلم PE برای بسته‌بندی‌های صنعتی و محصولات سنگین، POF برای محصولات غذایی و بسته‌بندی‌های شفاف و بهداشتی، و PVC بیشتر برای کالاهای سبک و فروشگاهی استفاده می‌شود.</p>
+</details>
+<details>
+<summary>آیا امکان چاپ اختصاصی روی فیلم شیرینگ وجود دارد؟</summary>
+<p>بله. امکان تولید فیلم شیرینگ چاپی با طرح، لوگو و اطلاعات اختصاصی برند، متناسب با نیاز مشتری وجود دارد. چاپ اختصاصی علاوه بر محافظت از محصول، به برندسازی و افزایش جذابیت بسته‌بندی کمک می‌کند.</p>
+</details>
+<details>
+<summary>چگونه ضخامت مناسب فیلم شیرینگ را انتخاب کنیم؟</summary>
+<p>ضخامت مناسب به عواملی مانند وزن محصول، ابعاد بسته، نوع دستگاه شیرینگ، شرایط حمل‌ونقل و میزان مقاومت موردنیاز بستگی دارد. کارشناسان آکام‌پک با بررسی این موارد، ضخامت مناسب هر کاربرد را پیشنهاد می‌کنند.</p>
+</details>
+<details>
+<summary> آیا آکام‌پک امکان تولید فیلم شیرینگ در ابعاد سفارشی را دارد؟ </summary>
+<p>بله. آکام‌پک به‌عنوان تولیدکننده فیلم شیرینگ، امکان تولید رول‌ها را در عرض، ضخامت، متراژ و مشخصات فنی سفارشی متناسب با خطوط بسته‌بندی و نیاز صنایع مختلف فراهم کرده است.
+
+</p>
+</details>
+</div>
+</div>
+</section></article>
+</main>
+
+
+
+
+
+
+
+
+
+
+<main>
+  <article class="public-content"><section id="top" class="product-hero"><div class="hero-inner reveal visible"><div class="product-intro"><span class="eyebrow">معرفی محصول آکام‌پک</span><h1>فیلم <span>استرچ</span></h1><p>فیلم استرچ آکام‌پک پوششی کشسان و مقاوم برای بسته‌بندی و تثبیت کالا روی پالت است. این محصول با چسبندگی مناسب، از کالاها در برابر گردوغبار و جابه‌جایی هنگام حمل‌ونقل و انبارداری محافظت می‌کند. در انواع دستی و ماشینی، شفاف و رنگی و متناسب با نیاز صنایع تولید می‌شود.</p><div class="hero-actions"><a class="button primary" href="#" data-chatbot-open="">مشاوره برای انتخاب رول <b>↗</b></a><a class="text-link" href="#">مشاهده مشخصات فنی <span>↓</span></a></div><div class="hero-note"><span>تنوع تولید</span><b>دستی، ماشینی، شفاف و رنگی</b></div></div><div class="hero-visual"><div class="visual" data-slider=""><div class="process-slides" data-slider-slides=""><img src="/akampack/media/4.webp" alt="فیلم استرچ آکام‌پک" class=""><img src="/akampack/media/ceo11.webp" alt="بازدید مدیرعامل مجموعه آکام‌پک از کارخانه" class="is-active"><img src="/akampack/media/ceo12.webp" alt="قائم‌مقام مجموعه آکام‌پک"></div><div class="process-nav"><div class="process-dots" data-slider-dots=""><button type="button" class="slider-dot" data-slide-index="0"></button><button type="button" class="slider-dot is-active" data-slide-index="1"></button><button type="button" class="slider-dot" data-slide-index="2"></button></div></div></div><div class="hero-rail"><span>کشش برای تثبیت و مهار بار</span><i></i><b>۰3</b></div></div></div></section><section class="ribbon"><div class="ribbon-inner"><article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.6 8-4.6M12 12.1V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></i><div><b>ضخامت و ابعاد متنوع</b><small>قابل انتخاب برای هر کاربرد</small></div></article><article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 19h16M7 3v4m5-4v4m5-4v4M7 17v4m5-4v4m5-4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></i><div><b>دو روش مصرف</b><small>دستی و ماشینی</small></div></article><article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></i><div><b>شفاف و رنگی</b><small>رنگ‌های استاندارد و سفارشی</small></div></article><article><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z" fill="none" stroke="currentColor" stroke-width="1.8"></path><path d="M12 7v10M8 12h8" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></i><div><b>فرمولاسیون تخصصی</b><small>امکان افزودنی‌های ویژه</small></div></article></div></section><section class="story"><div class="story-body wrap reveal visible"><div class="story-text"><div class="story-title"><span>03</span><h2>فیلم استرچ چیست؟</h2></div><p>فیلم استرچ یا Stretch Film نوعی پوشش پلیمری کشسان و انعطاف‌پذیر است که برای بسته‌بندی و تثبیت کالا استفاده می‌شود. این فیلم با کشیده‌شدن و پیچیده‌شدن دور محصول یا پالت، از جابه‌جایی، گردوغبار و آسیب‌های سطحی هنگام حمل‌ونقل و انبارداری جلوگیری می‌کند. فیلم استرچ در انواع دستی و ماشینی و مدل‌های شفاف و رنگی تولید می‌شود و در بسته‌بندی محصولات صنعتی و کالاهای پالت‌شده کاربرد دارد.</p></div><img src="/akampack/media/sh2-2.webp" alt="فیلم استرچ آکام‌پک"></div></section><section class="cards format back-light">
+<div class="wrap reveal visible">
+
+<div class="heading wide">
+<span class="eyebrow">انواع فیلم استرچ</span>
+<h2>انواع فیلم استرچ بر اساس کاربرد</h2>
+<p>فیلم‌های استرچ با توجه به روش بسته‌بندی و نوع مصرف، در مدل‌های مختلفی تولید می‌شوند که هرکدام برای کاربردهای مشخصی مناسب هستند.</p>
+</div>
+
+<div class="format-grid">
+<article>
+<span class="format-mark">H</span>
+<div>
+<h3>فیلم استرچ دستی</h3>
+<p>برای بسته‌بندی و تثبیت کالاها با استفاده از نیروی دست طراحی شده است. انعطاف‌پذیری و سهولت استفاده، آن را برای انبارها، فروشگاه‌ها و بسته‌بندی‌های با حجم کم و متوسط مناسب می‌کند.</p>
+<small>استفاده آسان / بسته‌بندی دستی</small>
+</div>
+</article>
+<article>
+<span class="format-mark">M</span>
+<div>
+<h3>فیلم استرچ ماشینی</h3>
+<p>برای استفاده در دستگاه‌های بسته‌بندی و خطوط تولید طراحی شده است. مقاومت و کشش مناسب آن، امکان بسته‌بندی یکنواخت و سریع پالت‌ها را در حجم بالا فراهم می‌کند.</p>
+<small>سرعت بالا / بسته‌بندی صنعتی</small>
+</div>
+</article>
+</div>
+</div>
+</section><section class="facts back-light" id="specifications"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">مشخصات فنی</span><h2>مشخصات فنی فیلم استرچ آکام‌پک</h2><p>فیلم استرچ آکام‌پک با مواد اولیه LLDPE و ساختار پنج‌لایه تولید می‌شود. ضخامت، عرض و متراژ رول، میزان چسبندگی و رنگ بر اساس نوع کالا، وزن پالت و دستگاه بسته‌بندی قابل انتخاب است؛ کارشناسان آکام‌پک مشخصات مناسب هر کاربرد را بررسی و پیشنهاد می‌کنند.</p></div><div class="fact-grid grid cols4 gap12 stack600"><article><small>مواد اولیه</small><b>LLDPE</b><span>پلی‌اتیلن سبک خطی</span></article><article><small>ساختار</small><b>۵ لایه</b><span>برای استحکام و چسبندگی یکنواخت</span></article><article><small>میزان کشش</small><b>بیش از ۲۵۰٪</b><span>متناسب با نوع فیلم و کاربرد</span></article><article><small>چسبندگی</small><b>قابل تنظیم</b><span>برای تثبیت مناسب لایه‌های فیلم</span></article><article><small>ضخامت</small><b>متنوع و سفارشی</b><span>بر اساس نوع کالا و وزن پالت</span></article><article><small>عرض و متراژ رول</small><b>قابل انتخاب</b><span>متناسب با دستگاه و خط بسته‌بندی</span></article><article><small>رنگ‌های استاندارد</small><b>۴ رنگ</b><span>مشکی، سفید، آبی و سبز</span></article><article><small>رنگ سفارشی</small><b>قابل تولید</b><span>هماهنگ با رنگ سازمانی یا کدگذاری انبار</span></article></div></div></section><section class="swatches back-light"><div class="wrap reveal visible"><div class="heading wide"><span class="eyebrow">طیف رنگ استرچ
+</span><h2>رنگ‌های استاندارد و سفارشی آکام‌پک
+</h2><p>استرچ رنگی آکام‌پک در رنگ‌های استاندارد مشکی، سفید، آبی و سبز تولید می‌شود. امکان تولید رنگ سفارشی مطابق رنگ سازمانی برند یا سیستم کدگذاری انبار نیز وجود دارد.
+
+</p></div><div class="swatches"><article class="swatch"><span class="chip black"></span><div class="swatch-info"><h3>مشکی</h3><p>پنهان‌سازی محتویات و حفظ محرمانگی
+
+</p></div></article><article class="swatch"><span class="chip white"></span><div class="swatch-info"><h3>سفید</h3><p>ظاهر مرتب و یکدست پالت
+
+</p></div></article><article class="swatch"><span class="chip blue"></span><div class="swatch-info"><h3>آبی</h3><p>تفکیک سفارش‌ها و دسته‌بندی‌ها</p></div></article><article class="swatch"><span class="chip green"></span><div class="swatch-info"><h3>سبز</h3><p>کدگذاری انبار و خطوط تولید
+
+</p></div></article><article class="swatch"><span class="chip red"></span><div class="swatch-info"><h3>قرمز</h3><p>نشانه‌گذاری سریع و تفکیک داخلی</p></div></article><article class="swatch"><span class="chip custom"></span><div class="swatch-info"><h3>سفارشی</h3><p>هماهنگ با هویت بصری برند یا کدگذاری</p></div></article></div><p class="palette-note">نمایش رنگ روی صفحه‌نمایش ممکن است با رنگ واقعی فیلم تفاوت داشته باشد؛ تأیید نهایی رنگ باید بر اساس نمونه فیزیکی انجام شود.</p></div></section><section class="appearance"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">افزودنی و شرایط محیطی</span><h2>محافظت از فیلم استرچ در برابر نور خورشید</h2><p>برای نگهداری طولانی‌مدت پالت‌ها در فضای باز، افزودنی مقاوم در برابر UV به حفظ رنگ و استحکام فیلم کمک می‌کند.</p></div><div class="sample-grid grid cols3 gap16 stackmid"><article><span class="sample clear"></span><h3>استرچ شفاف</h3><p>برای مشاهده محتویات پالت و کنترل بصری کالا در بسته‌بندی و انبارداری.</p></article><article><span class="sample tint"></span><h3>استرچ رنگی</h3><p>برای کدگذاری، تفکیک محموله و کاهش دید مستقیم به محتویات کالا.</p></article><article><span class="sample print"></span><h3>افزودنی مقاوم در برابر UV</h3><p>برای پالت‌هایی که مدت طولانی در فضای باز و زیر نور خورشید نگهداری می‌شوند.</p></article></div><p class="note">نیاز به افزودنی UV باید هنگام ثبت سفارش و با توجه به مدت و شرایط نگهداری محموله مشخص شود.</p></div></section><section class="cards type back-light"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">انواع فیلم استرچ</span><h2>انتخاب نوع رول بر اساس روش بسته‌بندی</h2><p>آکام‌پک فیلم استرچ را در انواع دستی، ماشینی، صنعتی و رنگی تولید می‌کند. انتخاب نوع مناسب به تعداد پالت‌ها، وزن و شکل بار، نوع دستگاه و شرایط حمل‌ونقل بستگی دارد.</p></div><div class="type-grid grid cols4 gap12 stacksmall"><article class="type-card"><div class="type-number">۰۱</div><figure class="type-image"><img src="/akampack/media/st4.webp" alt="فیلم استرچ دستی"></figure><h3>فیلم استرچ دستی</h3><p>با دسته یا غلتک دستی دور پالت پیچیده می‌شود و برای کارگاه‌ها، انبارهای کوچک و تعداد پالت محدود مناسب است؛ بدون نیاز به دستگاه پالت‌پیچ.</p></article><article class="type-card dark"><div class="type-number">۰۲</div><figure class="type-image"><img src="/akampack/media/st3.webp" alt="فیلم استرچ ماشینی"></figure><h3>فیلم استرچ ماشینی</h3><p>برای دستگاه‌های پالت‌پیچ اتوماتیک و نیمه‌اتوماتیک تولید می‌شود. پیش‌کشش و پیچش یکنواخت دستگاه می‌تواند مصرف فیلم به‌ازای هر پالت را کاهش دهد.</p></article><article class="type-card"><div class="type-number">۰۳</div><figure class="type-image"><img src="/akampack/media/st2-2.webp" alt="فیلم استرچ صنعتی"></figure><h3>فیلم استرچ صنعتی</h3><p>برای نگهداری بارهای سنگین، پالت‌های حجیم و شرایط دشوار حمل‌ونقل استفاده می‌شود. مقاومت کششی و استحکام پارگی باید متناسب با وزن و شکل بار انتخاب شود.</p></article><article class="type-card"><div class="type-number">۰۴</div><figure class="type-image"><img src="/akampack/media/st1-2.webp" alt="فیلم استرچ رنگی و شفاف"></figure><h3>فیلم استرچ رنگی و شفاف</h3><p>هر دو نوع برای ثابت نگه‌داشتن بار روی پالت استفاده می‌شوند. شفاف برای مشاهده محتویات و کنترل موجودی مناسب است؛ رنگی برای تفکیک سفارش‌ها، کدگذاری و پنهان‌کردن محتویات کاربرد دارد.</p></article></div></div></section><section class="table spec">
+<div class="wrap reveal visible">
+
+<div class="heading wide">
+<span class="eyebrow">انتخاب ضخامت مناسب</span>
+<h2>ضخامت‌های فیلم استرچ و کاربرد آن</h2>
+<p>انتخاب ضخامت مناسب فیلم استرچ بر کیفیت بسته‌بندی، میزان مصرف و استحکام بار تأثیر مستقیم دارد. ضخامت فیلم با توجه به وزن کالا، نوع بسته‌بندی و شرایط حمل‌ونقل انتخاب می‌شود.</p>
+</div>
+
+<div class="table-wrap specs-wrap">
+<table class="data-table spec-table">
+<thead>
+<tr>
+<th scope="col">ضخامت (میکرون)</th>
+<th scope="col">نوع مصرف</th>
+<th scope="col">ویژگی‌ها</th>
+<th scope="col">کاربردهای رایج</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>۸ تا ۱۲</strong></td>
+<td>سبک</td>
+<td>کشش بالا، مصرف کم</td>
+<td>بسته‌بندی کارتن سبک، اقلام فروشگاهی و محصولات کم‌وزن</td>
+</tr>
+<tr>
+<td><strong>۱۵ تا ۱۷</strong></td>
+<td>نیمه‌سبک</td>
+<td>تعادل بین مصرف و مقاومت</td>
+<td>انبارداری عمومی و بسته‌بندی کارتن‌های متوسط</td>
+</tr>
+<tr>
+<td><strong>۲۰ تا ۲۳</strong></td>
+<td>متوسط</td>
+<td>مقاومت مناسب در برابر پارگی</td>
+<td>پالت‌های صنعتی سبک تا متوسط و خطوط تولید</td>
+</tr>
+<tr>
+<td><strong>۲۵ تا ۳۰</strong></td>
+<td>سنگین</td>
+<td>استحکام بالا و نگهداری قوی بار</td>
+<td>بارهای سنگین، حمل‌ونقل طولانی و صادرات</td>
+</tr>
+<tr>
+<td><strong>۳۰ به بالا</strong></td>
+<td>بسیار سنگین</td>
+<td>بیشترین مقاومت و فیکس‌کنندگی</td>
+<td>بارهای حجیم، محصولات صنعتی سنگین و شرایط سخت حمل</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</div>
+</section><section class="cards tiles back-light"><div class="wrap material-inner reveal"><div class="heading wide"><span class="eyebrow">مواد اولیه و ساختار</span><h2>ساختار پنج‌لایه و مواد اولیه فیلم استرچ</h2><p>فیلم استرچ آکام‌پک از پلی‌اتیلن سبک خطی (LLDPE) و با فناوری پنج‌لایه تولید می‌شود. ترکیب مواد اولیه، چسب و افزودنی‌های موردنیاز در کنار تنظیم دقیق لایه‌ها، بر کشسانی، چسبندگی، شفافیت و مقاومت فیلم اثر می‌گذارد.</p></div><div class="material-grid grid cols4 gap12 stacksmall"><article class="material-card featured"><b>۰۱</b><h3>مواد اولیه LLDPE</h3><p>پلی‌اتیلن سبک خطی، پایه اصلی فیلم استرچ است و در ایجاد کشسانی و عملکرد مکانیکی محصول نقش دارد.</p></article><article class="material-card"><b>۰۲</b><h3>ساختار پنج‌لایه</h3><p>ساختار ۵ Layer به یکنواختی ضخامت، استحکام و چسبندگی لایه‌ها کمک می‌کند.</p></article><article class="material-card"><b>۰۳</b><h3>چسبندگی و کشسانی</h3><p>میزان چسبندگی و قدرت کشش با توجه به نوع فیلم و کاربرد تنظیم می‌شود تا لایه‌ها بار را به‌خوبی تثبیت کنند.</p></article><article class="material-card"><b>۰۴</b><h3>افزودنی‌های تخصصی</h3><p>با توجه به نیاز کاربرد، امکان بررسی افزودنی‌هایی برای بهبود مقاومت در برابر سوراخ‌شدگی، ماندگاری، کشش یا شفافیت وجود دارد.</p></article></div></div></section><section class="directions"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">روش صحیح بسته‌بندی</span><h2>چگونه بار را با فیلم استرچ مهار کنیم؟</h2><p>کیفیت بسته‌بندی فقط به رول فیلم وابسته نیست؛ آماده‌سازی بار، نقطه شروع پیچش، میزان هم‌پوشانی و کشش یکنواخت نیز بر نتیجه اثر دارند.</p></div><div class="direction-grid grid cols3 gap16 stackmid"><article><span>۰۱</span><h3>آماده‌سازی پالت</h3><p>چیدمان را پایدار کنید، لبه‌های تیز یا بیرون‌زدگی‌های آسیب‌زا را بررسی کنید و مطمئن شوید بار روی پالت تعادل مناسبی دارد.</p></article><article><span>۰۲</span><h3>اتصال ابتدای فیلم</h3><p>ابتدای رول را به نقطه‌ای مطمئن در بخش پایینی بار یا پالت متصل کنید تا پیچش از پایه شروع شود.</p></article><article><span>۰۳</span><h3>پیچش یکنواخت</h3><p>فیلم را با کشش کنترل‌شده و هم‌پوشانی منظم دور بار بپیچید؛ از کشش بیش از حد که می‌تواند به کالا یا فیلم آسیب بزند پرهیز کنید.</p></article><article><span>۰۴</span><h3>تقویت بخش‌های حساس</h3><p>در صورت نیاز، بخش پایینی، گوشه‌ها و نقاطی را که احتمال لغزش دارند با الگوی پیچش مناسب تقویت کنید.</p></article><article><span>۰۵</span><h3>تکمیل پوشش</h3><p>پیچش را تا ارتفاع موردنیاز ادامه دهید و در پایان، انتهای فیلم را به لایه زیرین بچسبانید یا به روش ایمن تثبیت کنید.</p></article><article><span>۰۶</span><h3>کنترل نهایی</h3><p>پایداری بار، پوشش گوشه‌ها، شل‌نبودن لایه‌ها و امکان جابه‌جایی ایمن پالت را پیش از انتقال بررسی کنید.</p></article></div></div></section><section class="content text-section back-light"><div class="wrap reveal"><div class="section-text"><span class="eyebrow">حوزه‌های مصرف</span><h2>کاربرد فیلم استرچ شفاف و رنگی در صنایع مختلف</h2><p>فیلم استرچ برای تثبیت کارتن‌ها، جعبه‌ها و قطعات روی پالت و آماده‌سازی آن‌ها برای انبارداری و حمل‌ونقل در صنایع غذایی، تولیدی، لوازم خانگی و مراکز توزیع استفاده می‌شود. نوع دستی یا ماشینی و ویژگی‌هایی مانند رنگ یا افزودنی UV با توجه به نوع کالا و شرایط نگهداری انتخاب می‌شوند.</p></div><div class="pictures"><figure><img src="/akampack/media/ceo5.webp" alt="بازدید قائم‌مقام آکام‌پک از کارخانه"></figure><figure><img src="/akampack/media/22.webp" alt="کارخانه تولید فیلم استرچ آکام‌پک"></figure></div></div></section><section class="cards compact" id="pricing"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">قیمت و عوامل سفارش</span><h2>چه عواملی قیمت فیلم استرچ را تعیین می‌کنند؟</h2><p>قیمت فیلم استرچ به مشخصات فنی، نوع مواد اولیه و کاربرد بسته‌بندی بستگی دارد. برای استعلام دقیق باید نوع فیلم و مشخصات رول موردنیاز بررسی شود.</p></div><div class="factor-grid grid cols4 gap12 stacksmall"><article><b>۰۱</b><h3>ضخامت فیلم</h3><p>ضخامت موردنیاز با توجه به نوع کالا، وزن پالت و مقاومت مورد انتظار.</p></article><article><b>۰۲</b><h3>وزن و ابعاد رول</h3><p>عرض، متراژ و وزن رول متناسب با دستگاه یا روش مصرف.</p></article><article><b>۰۳</b><h3>مواد اولیه و ویژگی‌ها</h3><p>گرید مواد اولیه، میزان کشش، چسبندگی و ویژگی‌های فنی فیلم.</p></article><article><b>۰۴</b><h3>رنگ و حجم سفارش</h3><p>شفاف یا رنگی بودن، رنگ سفارشی و تعداد رول یا حجم سفارش.</p></article></div></div></section><section class="table wide back-light">
+<div class="wrap reveal visible">
+<div class="heading wide">
+<span class="eyebrow">راهنمای انتخاب محصول</span>
+<h2>انتخاب فیلم استرچ متناسب با نوع بار</h2>
+<p>برای انتخاب فیلم استرچ مناسب، تنها وزن کالا اهمیت ندارد. شکل بار، میزان لبه‌های تیز، شرایط جابه‌جایی و مدت‌زمان نگهداری نیز در انتخاب ضخامت و ویژگی‌های فیلم مؤثر هستند. توجه به این عوامل به تثبیت بهتر بار و کاهش مصرف غیرضروری فیلم کمک می‌کند.</p>
+</div>
+<div class="table-wrap">
+<table class="data-table">
+<thead>
+<tr>
+<th scope="col">نوع بار</th>
+<th scope="col">ویژگی موردنیاز فیلم</th>
+<th scope="col">نکته در انتخاب</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>کالاهای سبک و کوچک</td><td>انعطاف‌پذیری و چسبندگی مناسب</td><td>جلوگیری از جابه‌جایی بسته‌ها</td></tr>
+<tr><td>کارتن‌های چندتایی</td><td>کشش مناسب و نگهداری یکنواخت</td><td>تثبیت مجموعه کارتن‌ها روی پالت</td></tr>
+<tr><td>بارهای سنگین</td><td>استحکام کششی و مقاومت در برابر پارگی</td><td>توجه به وزن و پایداری بار</td></tr>
+<tr><td>بارهای دارای گوشه تیز</td><td>مقاومت مناسب در برابر سوراخ‌شدگی</td><td>استفاده از محافظ گوشه در صورت نیاز</td></tr>
+<tr><td>بارهای نامنظم</td><td>انعطاف‌پذیری و قابلیت انطباق با شکل بار</td><td>پوشش مناسب قسمت‌های مختلف پالت</td></tr>
+<tr><td>بارهای انبارش طولانی‌مدت</td><td>چسبندگی و حفظ استحکام بسته‌بندی</td><td>توجه به شرایط محیط نگهداری</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section><section class="table compare">
+<div class="wrap reveal visible">
+<div class="heading wide">
+<span class="eyebrow">مقایسه انواع فیلم</span>
+<h2>تفاوت فیلم استرچ دستی و ماشینی</h2>
+<p>فیلم استرچ دستی و ماشینی هر دو برای تثبیت و محافظت از کالا استفاده می‌شوند، اما از نظر روش مصرف، میزان کشش و سرعت بسته‌بندی تفاوت دارند. انتخاب نوع مناسب به حجم بسته‌بندی، وزن بار و تجهیزات موجود بستگی دارد.</p>
+</div>
+<div class="table-wrap">
+<table class="data-table compare">
+<thead>
+<tr>
+<th scope="col">ویژگی</th>
+<th scope="col">استرچ دستی</th>
+<th scope="col" class="pe">استرچ ماشینی</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">روش استفاده</th><td>پیچیدن دستی به دور کالا یا پالت</td><td>استفاده با دستگاه استرچ پالت</td></tr>
+<tr><th scope="row">سرعت بسته‌بندی</th><td>وابسته به نیروی انسانی</td><td>مناسب بسته‌بندی سریع و پیوسته</td></tr>
+<tr><th scope="row">میزان کشش</th><td>وابسته به مهارت اپراتور</td><td>قابل تنظیم بر اساس دستگاه و نوع فیلم</td></tr>
+<tr><th scope="row">یکنواختی بسته‌بندی</th><td>متأثر از نحوه پیچیدن فیلم</td><td>قابل کنترل با تنظیمات دستگاه</td></tr>
+<tr><th scope="row">کاربرد رایج</th><td>انبارها و بسته‌بندی با حجم محدود</td><td>خطوط تولید و انبارهای پرتردد</td></tr>
+<tr><th scope="row">تجهیزات موردنیاز</th><td>رول‌گیر دستی یا استفاده مستقیم</td><td>دستگاه استرچ پالت</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section><section class="cards matrix back-light">
+<div class="wrap reveal">
+<div class="heading wide">
+<span class="eyebrow">راهنمای سفارش</span>
+<h2>نکات مهم پیش از سفارش فیلم استرچ</h2>
+<p>برای انتخاب رول مناسب، علاوه بر نوع کالا باید روش بسته‌بندی، ظرفیت مصرف و شرایط نگهداری محموله مشخص باشد. بررسی این موارد به انتخاب دقیق‌تر مشخصات رول و جلوگیری از مصرف نامتناسب فیلم کمک می‌کند.</p>
+</div>
+<div class="matrix-grid grid cols4 gap12 stack">
+<article>
+<span>۰۱</span>
+<h3>روش مصرف و دستگاه</h3>
+<p>مشخص کنید بسته‌بندی با نیروی دست انجام می‌شود یا دستگاه پالت‌پیچ دارید. عرض، وزن و مشخصات رول باید با روش مصرف و قابلیت دستگاه سازگار باشد.</p>
+</article>
+<article>
+<span>۰۲</span>
+<h3>حجم مصرف روزانه</h3>
+<p>تعداد پالت‌ها و میزان مصرف روزانه را در نظر بگیرید. حجم عملیات به انتخاب نوع رول، برنامه تأمین و صرفه اقتصادی سفارش کمک می‌کند.</p>
+</article>
+<article>
+<span>۰۳</span>
+<h3>شرایط نگهداری محموله</h3>
+<p>مدت انبارداری، قرارگیری در فضای باز و احتمال تابش مستقیم آفتاب را مشخص کنید تا در صورت نیاز، ویژگی‌هایی مانند افزودنی مقاوم در برابر UV بررسی شود.</p>
+</article>
+<article>
+<span>۰۴</span>
+<h3>مشخصات سفارش</h3>
+<p>ضخامت، عرض، متراژ یا وزن رول، رنگ و تعداد موردنیاز را مشخص کنید تا امکان تولید و قیمت‌گذاری متناسب با نیازتان بررسی شود.</p>
+</article>
+</div>
+</div>
+</section><section class="faq"><div class="wrap reveal"><div class="heading wide"><span class="eyebrow">پرسش‌های متداول</span><h2>پاسخ به پرسش‌های شما درباره فیلم استرچ</h2></div><div class="faq-list"><details open=""><summary>فیلم استرچ چیست و چه کاربردی دارد؟</summary><p>فیلم استرچ پوششی پلیمری و کشسان است که برای تثبیت کالا و پالت در انبارداری و حمل‌ونقل استفاده می‌شود.</p></details><details><summary>فیلم استرچ آکام‌پک در چه ضخامت‌هایی عرضه می‌شود؟</summary><p>ضخامت‌های قابل سفارش از ۲۰ تا ۵۰ میکرون است و انتخاب آن به وزن بار و شرایط بسته‌بندی بستگی دارد.</p></details><details><summary>تفاوت فیلم استرچ دستی و ماشینی چیست؟</summary><p>نوع دستی با نیروی اپراتور و نوع ماشینی با دستگاه استرچ‌پیچ استفاده می‌شود. مشخصات رول باید با روش مصرف هماهنگ باشد.</p></details><details><summary>تفاوت فیلم استرچ رنگی و شفاف چیست؟</summary><p>استرچ شفاف برای مشاهده محتویات پالت و نوع رنگی برای تفکیک محموله‌ها، شناسایی کالا و کاهش دید مستقیم به محتویات کاربرد دارد.</p></details><details><summary>آیا فیلم استرچ برای نگهداری در فضای باز مناسب است؟</summary><p>برای نگهداری طولانی‌مدت زیر تابش مستقیم آفتاب، باید افزودنی مقاوم در برابر UV به‌صورت جداگانه بررسی و در سفارش مشخص شود.</p></details><details><summary>برای استعلام قیمت و ثبت سفارش چه اطلاعاتی لازم است؟</summary><p>ضخامت، عرض، وزن یا متراژ رول، نوع مصرف، رنگ، مقدار سفارش و محل تحویل را اعلام کنید تا قیمت و امکان تولید بررسی شود.</p></details></div></div></section></article>
+</main>
