@@ -21,7 +21,9 @@ $builderScript = file_get_contents(dirname(__DIR__) . '/admin/assets/builder.js'
 $assert(is_string($builderScript)
     && str_contains($builderScript, 'const rebasePreviewMarkup=raw=>')
     && str_contains($builderScript, 'const previewBody=rebasePreviewMarkup(body)')
-    && str_contains($builderScript, 'body:previewBody'),
+    && str_contains($builderScript, 'body:previewBody')
+    && str_contains($builderScript, 'const featuredMediaUrl=id=>')
+    && str_contains($builderScript, 'url:featuredMediaUrl(item.id)'),
     'the visual page-builder iframe rebases saved legacy paths without modifying source JSON');
 $previewEndpoint = file_get_contents(dirname(__DIR__) . '/admin/content-preview.php');
 $assert(is_string($previewEndpoint)
