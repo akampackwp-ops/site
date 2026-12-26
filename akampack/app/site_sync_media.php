@@ -73,6 +73,8 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
     $extension=match($mime){'image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','video/mp4'=>'mp4','video/webm'=>'webm',default=>throw new InvalidArgumentException('نوع رسانه پشتیبانی نمی‌شود.')};
     $limit=str_starts_with($mime,'image/')?CMS_MEDIA_MAX_BYTES:CMS_MEDIA_MAX_VIDEO_BYTES;
     if(strlen($bytes)>$limit||(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)!==$mime)throw new InvalidArgumentException('نوع یا حجم رسانه معتبر نیست.');
+    if(($mime==='video/mp4'&&(strlen($bytes)<12||substr($bytes,4,4)!=='ftyp'))
+        ||($mime==='video/webm'&&!str_starts_with($bytes,"\x1A\x45\xDF\xA3")))throw new InvalidArgumentException('امضای محتوای ویدئو معتبر نیست.');
     $name=cms_media_original_name((string)($headers['name']??('media.'.$extension)));
     $alt=cms_media_alt_text_validate((string)($headers['alt']??''));
     $width=isset($headers['width'])?filter_var($headers['width'],FILTER_VALIDATE_INT):null;
