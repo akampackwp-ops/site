@@ -85,7 +85,7 @@
     }
     const row = sourceRow.cloneNode(true);
     const id = copy.public_id;
-    const statusFormId = 'content-status-' + id.slice(0, 20);
+    const statusFormId = typeof copy.status_form_id === 'string' ? copy.status_form_id : '';
     row.dataset.statusForm = statusFormId;
 
     const checkbox = row.querySelector('[data-select-item]');
@@ -106,6 +106,7 @@
       titleLink.href = form.dataset.editBase + '?id=' + encodeURIComponent(id);
     }
     row.querySelectorAll('.content-duplicate-button,.content-delete-button').forEach(button => {
+      button.disabled = false;
       button.value = id;
       if (button.classList.contains('content-duplicate-button')) {
         button.setAttribute('aria-label', 'تکثیر ' + copy.title);
