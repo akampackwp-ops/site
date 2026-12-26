@@ -289,7 +289,7 @@ function cms_migration_settings_schema_state(PDO $pdo): string
          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'"
     )->fetchAll(PDO::FETCH_ASSOC);
     if (!is_array($columns) || count($columns) < count($expected)
-        || count($columns) > count($expected) + 6) {
+        || count($columns) > count($expected) + 7) {
         return 'inconsistent';
     }
     // Reviewed later migrations 012, 016, 017 and 019 extend this table.
@@ -299,6 +299,7 @@ function cms_migration_settings_schema_state(PDO $pdo): string
         'homepage_page_id' => 'bigint unsigned',
         'blog_homepage_page_id' => 'bigint unsigned',
         'footer_template_key' => 'varchar(24)', 'footer_menu_slug' => 'varchar(64)',
+        'default_article_category_id' => 'bigint unsigned',
     ];
     foreach ($columns as $column) {
         $name = $column['COLUMN_NAME'] ?? '';
