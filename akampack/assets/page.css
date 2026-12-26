@@ -603,14 +603,14 @@ section.metrics{padding:28px 0}}
 .cards.compact p,.rows p{font-size:13px;line-height:2.25}
 .cards.matrix .heading{max-width:760px;margin-bottom:24px}
 .cards.matrix .matrix-grid article{background:#fff;padding:22px 18px;min-height:190px}
-.cards.compact .factor-grid b,.cards.matrix .matrix-grid article>span{font-size:22px;color:#8eafc4}
+.cards.compact .factor-grid b,.cards.matrix .matrix-grid article>span{font-size:22px;color: #75a9ca;}
 .cards.matrix .matrix-grid h3{margin:5px 0}
 .cards.compact,.content{padding:60px 0}
-.cards.compact{margin:0;width:100%;overflow:hidden;background:#fff;color:#173b57}
+.cards.compact{/* margin:0; *//* width:100%; *//* overflow:hidden; *//* background:#fff; *//* color:#173b57; */}
 .appearance .wrap,.cards.compact .wrap,.content .wrap,.directions .wrap,.eco .wrap,.facts .wrap,.light-wrap,.paper-wrap,.rows .wrap{width:min(1240px,calc(100% - 48px));margin:auto}
 .content figure,.rows{margin:0;overflow:hidden}
 .cards.compact p{color:#647b8d;margin:0 0 12px}
-.cards.compact .factor-grid article{padding:20px 16px;border:1px solid #d8e2e9}
+.cards.compact .factor-grid article{padding:20px 16px;border:1px solid #d8e2e9;background: #fff;}
 .cards.compact .factor-grid h3{margin:6px 0}
 .content figure{background:#eaf0f4}
 .content .wrap{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
