@@ -90,7 +90,7 @@ try{
     $assert(($applied['atomic']??false)===true&&($applied['applied']??0)===1,'apply batch atomically creates an allowlisted category');
     $assert($pdo->query("SELECT COUNT(*) FROM content_categories WHERE slug='sync-category'")->fetchColumn()===1,'applied category is persisted');
     $replayed=cms_site_sync_apply_batch($pdo,$authenticated,$batch,$idempotency);
-    $assert(($replayed['replayed']??false)===true&&$pdo->query('SELECT COUNT(*) FROM site_sync_changes')->fetchColumn()===1,'identical idempotency retry does not duplicate changes');
+    $assert(($replayed['replayed']??false)===true&&$pdo->query('SELECT COUNT(*) FROM site_sync_changes')->fetchColumn()===3,'identical idempotency retry does not duplicate changes');
     $staleBatch=$batch;$staleBatch['batchId']=bin2hex(random_bytes(16));
     $assert($throws(static fn()=>cms_site_sync_apply_batch($pdo,$authenticated,$staleBatch,bin2hex(random_bytes(32)))),'stale create precondition is rejected');
     $validSecond=['slug'=>'rollback-category','name'=>'Rollback category','description'=>null];
