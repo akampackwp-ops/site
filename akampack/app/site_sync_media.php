@@ -10,7 +10,7 @@ function cms_site_sync_local_media_read(PDO $pdo,string $publicId): array
     if(!cms_media_public_id_is_valid($publicId))throw new InvalidArgumentException('شناسه رسانه معتبر نیست.');
     $q=$pdo->prepare('SELECT stored_name,original_name,mime_type,file_size,width,height,alt_text,content_sha256 FROM media_items WHERE public_id=:id LIMIT 1');
     $q->execute(['id'=>$publicId]);$row=$q->fetch(PDO::FETCH_ASSOC);
-    if(!is_array($row))throw new InvalidArgumentException('رسانه لوکال پیدا نشد.');
+    if(!is_array($row))throw new RuntimeException('رسانه لوکال پیدا نشد.');
     $stored=(string)$row['stored_name'];
     if($stored===''||basename($stored)!==$stored||str_contains($stored,'..')||str_contains($stored,'/')||str_contains($stored,'\\'))throw new RuntimeException('مسیر رسانه لوکال معتبر نیست.');
     $dirs=cms_media_storage_directories();$file=$dirs['public_files'].DIRECTORY_SEPARATOR.$stored;
@@ -23,16 +23,16 @@ function cms_site_sync_local_media_read(PDO $pdo,string $publicId): array
         'alt'=>$row['alt_text']??'','width'=>$row['width'],'height'=>$row['height']]];
 }
 
-/** Stream a media file through the versioned API; no binary is embedded in JSON. */
-function cms_site_sync_http_media_request(string $method,string $publicId,?string $bytes=null,array $metadata=[],?string $expectedSha256=null): array|string
+/** Transfer a media file through the versioned API with DNS pinning and no redirects. */
+function cms_site_sync_http_media_request(string $method,string $publicId,?string $bytes=null,array $metadata=[],?string $expectedSha256=null,?string $expectedRevision=null): array|string
 {
     $config=cms_site_sync_peer_config_read();
     if(!$config['configured'])throw new RuntimeException('اتصال سایت مقابل تنظیم نشده است.');
     if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL برای انتقال رسانه در دسترس نیست.');
-    if(!preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D',$publicId))throw new InvalidArgumentException('شناسه رسانه معتبر نیست.');
+    if(!cms_media_public_id_is_valid($publicId))throw new InvalidArgumentException('شناسه رسانه معتبر نیست.');
     $url=$config['peer_url'].'/api/site-sync/v1/media/'.$publicId;
     $resolvedAddresses=cms_site_sync_peer_resolve($config['peer_url']);
-    $headers=['Authorization: Bearer '.$config['api_key'],'Accept: application/octet-stream'];
+    $headers=['Authorization: Bearer '.$config['api_key'],'Accept'=>'application/octet-stream'];
     if($method==='PUT'){
         if(!is_string($bytes)||$bytes===''||strlen($bytes)>CMS_MEDIA_MAX_VIDEO_BYTES)throw new InvalidArgumentException('حجم رسانه برای انتقال معتبر نیست.');
         $headers=['Authorization: Bearer '.$config['api_key'],'Accept: application/json','Content-Type: application/octet-stream',
@@ -42,7 +42,8 @@ function cms_site_sync_http_media_request(string $method,string $publicId,?strin
         if(isset($metadata['width']))$headers[]='X-Media-Width: '.(string)$metadata['width'];
         if(isset($metadata['height']))$headers[]='X-Media-Height: '.(string)$metadata['height'];
         if($expectedSha256!==null)$headers[]='X-Media-Expected-Sha256: '.$expectedSha256;
-    }
+        if($expectedRevision!==null)$headers[]='X-Media-Expected-Revision: '.$expectedRevision;
+    }elseif($method!=='GET')throw new InvalidArgumentException('روش انتقال رسانه معتبر نیست.');
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت اتصال رسانه ناموفق بود.');
     $options=[CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,
         CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>180,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,
@@ -63,7 +64,7 @@ function cms_site_sync_http_media_request(string $method,string $publicId,?strin
     return $decoded;
 }
 
-/** Store a media binary using a hash precondition; retain the previous file until SQL commits. */
+/** Store an authenticated binary with a full-record revision precondition. */
 function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,string $bytes,array $headers): array
 {
     cms_site_sync_scope_require($apiKey,'media:write');
@@ -90,56 +91,66 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
     }
     $actorId=(int)($apiKey['created_by']??0);if($actorId<1)throw new RuntimeException('کاربر مالک کلید API دیگر معتبر نیست.');
     $dirs=cms_media_storage_directories();$newName='s'.strtolower($publicId).'-'.substr(bin2hex(random_bytes(8)),0,16).'.'.$extension;
-    $newPath=$dirs['public_files'].DIRECTORY_SEPARATOR.$newName;$oldPath=null;$created=false;
+    $newPath=$dirs['public_files'].DIRECTORY_SEPARATOR.$newName;$oldPath=null;$created=false;$tmpPath=null;$commitAttempted=false;
     try{
         $pdo->beginTransaction();
-        if(function_exists('cms_authorization_lock_permission')&&!cms_authorization_lock_permission($pdo,$actorId,'media.manage'))throw new RuntimeException('مجوز مدیریت رسانه برای این کلید لغو شده است.');
-        $q=$pdo->prepare('SELECT id,stored_name,content_sha256 FROM media_items WHERE public_id=:id LIMIT 1 FOR UPDATE');$q->execute(['id'=>$publicId]);$old=$q->fetch(PDO::FETCH_ASSOC);
+        cms_site_sync_api_key_lock($pdo,$apiKey,'media:write');
+        if(!function_exists('cms_authorization_lock_permission')||!cms_authorization_lock_permission($pdo,$actorId,'media.manage'))throw new RuntimeException('مجوز مدیریت رسانه برای این کلید لغو شده است.');
+        $q=$pdo->prepare('SELECT id,stored_name,content_sha256,original_name,mime_type,file_size,width,height,alt_text FROM media_items WHERE public_id=:id LIMIT 1 FOR UPDATE');
+        $q->execute(['id'=>$publicId]);$old=$q->fetch(PDO::FETCH_ASSOC);
         if(is_array($old)){
             $oldStored=(string)$old['stored_name'];
             if($oldStored===''||basename($oldStored)!==$oldStored||str_contains($oldStored,'..')||str_contains($oldStored,'/')||str_contains($oldStored,'\\'))throw new RuntimeException('مسیر رسانه مقصد معتبر نیست.');
             $oldPath=$dirs['public_files'].DIRECTORY_SEPARATOR.$oldStored;
             if(is_link($oldPath)||!is_file($oldPath)||realpath(dirname($oldPath))!==realpath($dirs['public_files']))throw new RuntimeException('فایل رسانه مقصد امن یا در دسترس نیست.');
-            $storedHash=(string)($old['content_sha256']??'');
-            $oldHash=(string)hash_file('sha256',$oldPath);
+            $oldHash=(string)hash_file('sha256',$oldPath);$storedHash=(string)($old['content_sha256']??'');
             if($oldHash===''||($storedHash!==''&&!hash_equals($storedHash,$oldHash)))throw new RuntimeException('SHA-256 فایل رسانه مقصد با رکورد دیتابیس یکسان نیست.');
+            $sameFile=hash_equals($oldHash,$hash);
+            $sameMetadata=(string)$old['original_name']===$name&&(string)$old['mime_type']===$mime
+                &&(int)$old['file_size']===strlen($bytes)&&($old['width']===null?$width===null:(int)$old['width']===$width)
+                &&($old['height']===null?$height===null:(int)$old['height']===$height)&&(string)$old['alt_text']===$alt;
+            if($sameFile&&$sameMetadata){$pdo->commit();return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>true];}
+            $currentData=cms_site_sync_record_data($pdo,'media',$publicId);
+            $currentRevision=is_array($currentData)?cms_site_sync_record_revision('media',$publicId,'active',$currentData):'';
+            $expectedRevision=strtolower((string)($headers['expected_revision']??''));
+            if($expectedRevision===''||$currentRevision===''||!hash_equals($currentRevision,$expectedRevision))throw new CmsSiteSyncConflictException('فراداده یا فایل رسانه مقصد پس از مقایسه تغییر کرده است؛ دوباره مقایسه کن.');
             $expected=strtolower((string)($headers['expected_sha256']??''));
-            if($oldHash!==''&&hash_equals($oldHash,$hash)){
-                $metadataDiffers=(string)($old['content_sha256']??'')!==$hash;
-                $currentMeta=$pdo->prepare('SELECT original_name,mime_type,file_size,width,height,alt_text FROM media_items WHERE id=:id');
-                $currentMeta->execute(['id'=>$old['id']]);$meta=$currentMeta->fetch(PDO::FETCH_ASSOC)?:[];
-                $metadataDiffers=$metadataDiffers
-                    ||(string)($meta['original_name']??'')!==$name||(string)($meta['mime_type']??'')!==$mime
-                    ||(int)($meta['file_size']??0)!==strlen($bytes)||($meta['width']??null)!=$width
-                    ||($meta['height']??null)!=$height||(string)($meta['alt_text']??'')!==$alt;
-                if(!$metadataDiffers){$pdo->commit();return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>true];}
-                if($expected===''||!hash_equals($oldHash,$expected))throw new CmsSiteSyncConflictException('فراداده رسانه مقصد از زمان بررسی تغییر کرده است؛ دوباره مقایسه کن.');
-                $pdo->prepare('UPDATE media_items SET original_name=:name,mime_type=:mime,file_size=:size,width=:width,height=:height,alt_text=:alt,content_sha256=:hash WHERE id=:id')
-                    ->execute(['name'=>$name,'mime'=>$mime,'size'=>strlen($bytes),'width'=>$width,'height'=>$height,'alt'=>$alt,'hash'=>$hash,'id'=>$old['id']]);
-                cms_site_sync_record_change($pdo,'media',$publicId,'active',$actorId);
-                $pdo->commit();
-                return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>false,'metadataOnly'=>true];
+            if($expected===''||!hash_equals($oldHash,$expected))throw new CmsSiteSyncConflictException('نسخه باینری رسانه مقصد پس از مقایسه تغییر کرده است؛ دوباره مقایسه کن.');
+            if($sameFile){
+                $pdo->prepare('UPDATE media_items SET original_name=:name,mime_type=:mime,file_size=:size,width=:width,height=:height,alt_text=:alt WHERE id=:id')
+                    ->execute(['name'=>$name,'mime'=>$mime,'size'=>strlen($bytes),'width'=>$width,'height'=>$height,'alt'=>$alt,'id'=>$old['id']]);
+                cms_site_sync_record_change($pdo,'media',$publicId,'active',$actorId);$pdo->commit();
+                return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'metadata_updated'=>true];
             }
-            if($expected===''||$oldHash===''||!hash_equals($oldHash,$expected))throw new CmsSiteSyncConflictException('رسانه مقصد از زمان بررسی تغییر کرده است؛ دوباره مقایسه کن.');
+        }elseif((($headers['expected_sha256']??null)!==null&&$headers['expected_sha256']!=='')
+            ||(($headers['expected_revision']??null)!==null&&$headers['expected_revision']!=='')){
+            throw new CmsSiteSyncConflictException('رسانه مقصد پس از بررسی ایجاد شده است؛ دوباره مقایسه کن.');
         }
-        if(file_exists($newPath)||is_link($newPath)||file_put_contents($newPath,$bytes,LOCK_EX)!==strlen($bytes))throw new RuntimeException('ذخیره فایل رسانه ناموفق بود.');
-        $created=true;if(PHP_OS_FAMILY!=='Windows')@chmod($newPath,0644);
+        $tmpPath=$dirs['temporary'].DIRECTORY_SEPARATOR.'sync-'.bin2hex(random_bytes(16)).'.tmp';
+        if(file_put_contents($tmpPath,$bytes,LOCK_EX)!==strlen($bytes)||is_link($tmpPath)||(new finfo(FILEINFO_MIME_TYPE))->file($tmpPath)!==$mime)throw new RuntimeException('ذخیره موقت رسانه همگام‌شده ناموفق بود.');
+        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($tmpPath,0600))throw new RuntimeException('تنظیم مجوز فایل موقت رسانه ناموفق بود.');
+        if(file_exists($newPath)||is_link($newPath)||!@rename($tmpPath,$newPath))throw new RuntimeException('انتقال فایل رسانه به پوشه مقصد ناموفق بود.');
+        $tmpPath=null;$created=true;
+        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($newPath,0644))throw new RuntimeException('تنظیم مجوز فایل رسانه عمومی ناموفق بود.');
+        if((int)filesize($newPath)!==strlen($bytes)||!hash_equals($hash,(string)hash_file('sha256',$newPath)))throw new RuntimeException('بررسی فایل رسانه پس از انتقال ناموفق بود.');
         if(is_array($old)){
-            $pdo->prepare('UPDATE media_items SET stored_name=:stored,original_name=:name,mime_type=:mime,file_size=:size,width=:width,height=:height,alt_text=:alt,content_sha256=:hash WHERE id=:id')
-                ->execute(['stored'=>$newName,'name'=>$name,'mime'=>$mime,'size'=>strlen($bytes),'width'=>$width,'height'=>$height,'alt'=>$alt,'hash'=>$hash,'id'=>$old['id']]);
+            $pdo->prepare('UPDATE media_items SET stored_name=:stored,content_sha256=:hash,original_name=:name,mime_type=:mime,file_size=:size,width=:width,height=:height,alt_text=:alt WHERE id=:id')
+                ->execute(['stored'=>$newName,'hash'=>$hash,'name'=>$name,'mime'=>$mime,'size'=>strlen($bytes),'width'=>$width,'height'=>$height,'alt'=>$alt,'id'=>$old['id']]);
         }else{
-            $pdo->prepare('INSERT INTO media_items(public_id,stored_name,original_name,mime_type,file_size,width,height,alt_text,content_sha256,created_by) VALUES(:id,:stored,:name,:mime,:size,:width,:height,:alt,:hash,:actor)')
-                ->execute(['id'=>$publicId,'stored'=>$newName,'name'=>$name,'mime'=>$mime,'size'=>strlen($bytes),'width'=>$width,'height'=>$height,'alt'=>$alt,'hash'=>$hash,'actor'=>$actorId]);
+            $pdo->prepare('INSERT INTO media_items(public_id,stored_name,content_sha256,original_name,mime_type,file_size,width,height,alt_text,created_by) VALUES(:id,:stored,:hash,:name,:mime,:size,:width,:height,:alt,:actor)')
+                ->execute(['id'=>$publicId,'stored'=>$newName,'hash'=>$hash,'name'=>$name,'mime'=>$mime,'size'=>strlen($bytes),'width'=>$width,'height'=>$height,'alt'=>$alt,'actor'=>$actorId]);
         }
         cms_site_sync_record_change($pdo,'media',$publicId,'active',$actorId);
-        $pdo->commit();
-        if(is_string($oldPath)&&is_file($oldPath)&&!is_link($oldPath))@unlink($oldPath);
-        return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>false];
+        $commitAttempted=true;$pdo->commit();
     }catch(Throwable $exception){
         if($pdo->inTransaction())$pdo->rollBack();
-        if($created&&is_file($newPath)&&!is_link($newPath))@unlink($newPath);
+        if(is_string($tmpPath)&&is_file($tmpPath)&&!is_link($tmpPath))@unlink($tmpPath);
+        if($created&&!$commitAttempted&&is_file($newPath)&&!is_link($newPath))@unlink($newPath);
+        if($created&&$commitAttempted)error_log('Kaveh site sync media commit needs reconciliation for '.$publicId);
         throw $exception;
     }
+    if(is_string($oldPath)&&$oldPath!==''&&is_file($oldPath)&&!is_link($oldPath)){try{@unlink($oldPath);}catch(Throwable $cleanup){error_log('Old sync media cleanup failed: '.$cleanup->getMessage());}}
+    return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'mime'=>$mime,'file_size'=>strlen($bytes),'unchanged'=>false];
 }
 
 /** Move a selected media item in either direction after the compare revisions are revalidated. */
@@ -148,10 +159,11 @@ function cms_site_sync_media_transfer(PDO $pdo,int $actorId,string $direction,st
     $sourceData=$source['data']??null;$targetData=$target['data']??null;
     if(!is_array($sourceData)||!is_string($sourceData['sha256']??null))throw new RuntimeException('فراداده فایل منبع معتبر نیست.');
     $expected=is_array($targetData)?(string)($targetData['sha256']??''):'';$expected=$expected!==''?$expected:null;
+    $expectedRevision=is_array($target)?(string)$target['revision']:null;
     if($direction==='send'){
         $media=cms_site_sync_local_media_read($pdo,$publicId);
         if(!hash_equals((string)$sourceData['sha256'],(string)$media['metadata']['sha256']))throw new RuntimeException('رسانه لوکال پس از مقایسه تغییر کرده است؛ دوباره بررسی کن.');
-        return cms_site_sync_http_media_request('PUT',$publicId,$media['bytes'],$media['metadata'],$expected);
+        return cms_site_sync_http_media_request('PUT',$publicId,$media['bytes'],$media['metadata'],$expected,$expectedRevision);
     }
     $bytes=cms_site_sync_http_media_request('GET',$publicId);
     if(!is_string($bytes)||strlen($bytes)!==(int)($sourceData['file_size']??-1)||!hash_equals((string)$sourceData['sha256'],hash('sha256',$bytes)))throw new RuntimeException('فایل رسانه دریافتی با نسخه بررسی‌شده یکسان نیست.');
@@ -159,5 +171,6 @@ function cms_site_sync_media_transfer(PDO $pdo,int $actorId,string $direction,st
     $headers=['sha256'=>$sourceData['sha256'],'mime'=>$sourceData['mime_type'],'name'=>$sourceData['original_name'],
         'alt'=>$sourceData['alt_text']??'','width'=>$sourceData['width']??null,'height'=>$sourceData['height']??null];
     if($expected!==null)$headers['expected_sha256']=$expected;
+    if($expectedRevision!==null)$headers['expected_revision']=$expectedRevision;
     return cms_site_sync_media_upload($pdo,$localKey,$publicId,$bytes,$headers);
 }
