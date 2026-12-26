@@ -29,6 +29,9 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Versioned, Bearer-authenticated site synchronization API.
+  RewriteRule ^api/site-sync/v1/?(.*)$ api/site-sync-v1.php?route=$1 [QSA,END]
+
   # Public SEO endpoints are generated from the current published content.
   RewriteRule ^robots\.txt$ robots.php [END]
   RewriteRule ^sitemap_index\.xml$ sitemap.php?map=index [END]
