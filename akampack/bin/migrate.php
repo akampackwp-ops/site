@@ -593,6 +593,7 @@ try {
                 if ($siteSyncBridgeState !== 'present') {
                     throw new RuntimeException('Migration 025 ran but its exact bridge schema postcondition could not be verified; history was not recorded.');
                 }
+            }
 
             // Existing exact schema is accepted only as a crash-recovery
             // postcondition; no destructive or corrective DDL is attempted.
