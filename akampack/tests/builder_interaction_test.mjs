@@ -86,8 +86,10 @@ for (const marker of [
   "sectionOperation(data.sections,'remove',owner.index)",
   "sectionOperation(data.sections,'move',from,to)",
   "unifiedBackgroundMediaButton.textContent=section?.type==='html'?'تصویر/ویدئوی پس‌زمینه':'تصویر/ویدئوی محتوای سکشن'",
-  "!confirm('سکشن انتخاب‌شده حذف شود؟')",
+  "confirmInBuilder('سکشن انتخاب‌شده حذف شود؟'", "!window.confirm(",
   'unifiedRemoveButton?.addEventListener',
+  'const confirmInBuilder=(message,onConfirm)=>',
+  'builder-confirm-layer',
   'unifiedAddButtons.forEach',
 
   "section.type==='html'?unifiedRoots(doc,owner).map(node=>node.matches('video')?node:node.querySelector('video')).find(Boolean):null",
