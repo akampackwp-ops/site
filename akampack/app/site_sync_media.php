@@ -31,6 +31,7 @@ function cms_site_sync_http_media_request(string $method,string $publicId,?strin
     if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL برای انتقال رسانه در دسترس نیست.');
     if(!preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D',$publicId))throw new InvalidArgumentException('شناسه رسانه معتبر نیست.');
     $url=$config['peer_url'].'/api/site-sync/v1/media/'.$publicId;
+    $resolvedAddresses=cms_site_sync_peer_resolve($config['peer_url']);
     $headers=['Authorization: Bearer '.$config['api_key'],'Accept: application/octet-stream'];
     if($method==='PUT'){
         if(!is_string($bytes)||$bytes===''||strlen($bytes)>CMS_MEDIA_MAX_VIDEO_BYTES)throw new InvalidArgumentException('حجم رسانه برای انتقال معتبر نیست.');
@@ -48,6 +49,7 @@ function cms_site_sync_http_media_request(string $method,string $publicId,?strin
         CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>CMS_MEDIA_MAX_VIDEO_BYTES];
     if($method==='PUT'){$options[CURLOPT_CUSTOMREQUEST]='PUT';$options[CURLOPT_POSTFIELDS]=$bytes;}
     else{$options[CURLOPT_HTTPGET]=true;}
+    if($resolvedAddresses!==[])$options[CURLOPT_RESOLVE]=$resolvedAddresses;
     curl_setopt_array($ch,$options);
     $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$type=strtolower(trim(explode(';',(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE))[0]));$error=curl_error($ch);curl_close($ch);
     if(!is_string($response)||$status<200||$status>=300)throw new RuntimeException('انتقال فایل رسانه ناموفق بود (HTTP '.$status.'). '.substr((string)$error,0,120));
