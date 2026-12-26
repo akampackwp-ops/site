@@ -376,6 +376,7 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
         throw new InvalidArgumentException('ساختار دسته همگام‌سازی معتبر نیست.');
     }
     $payloadHash=hash('sha256',json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+    $jsonChanges=[];
     $pdo->beginTransaction();
     try{
         $lock=$pdo->prepare('SELECT id FROM site_sync_api_keys WHERE id=:id AND revoked_at IS NULL FOR UPDATE');$lock->execute(['id'=>$apiKey['id']]);
@@ -388,7 +389,7 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
             if(!is_array($response))throw new RuntimeException('پاسخ ذخیره‌شده عملیات معتبر نیست.');
             $response['replayed']=true;return $response;
         }
-        $items=$payload['items'];$jsonChanges=[];
+        $items=$payload['items'];
         $order=['categories'=>0,'content'=>1,'menus'=>2,'site'=>3,'media'=>4];
         usort($items,static fn($a,$b)=>($order[$a['collection']??'media']??9)<=>($order[$b['collection']??'media']??9));
         $results=[];
@@ -418,7 +419,8 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
         foreach(array_reverse($jsonChanges) as $change){
             try{
                 if($change['created']??false)cms_content_json_discard_created($change['type'],$change['id'],$change['hash']);
-                else{$current=cms_content_json_load($change['type'],$change['id']);cms_content_json_save($change['type'],$change['id'],$change['content'],$current['hash']);}
+                else{$current=cms_content_json_load($change['type'],$change['id']);$restored=cms_content_json_save($change['type'],$change['id'],$change['content'],$current['hash']);
+                    $pdo->beginTransaction();$update=$pdo->prepare('UPDATE content_items SET source_hash=:hash WHERE public_id=:id');$update->execute(['hash'=>$restored['hash'],'id'=>$change['id']]);$pdo->commit();}
             }catch(Throwable $restore){error_log('Kaveh site sync JSON rollback failed: '.get_class($restore));}
         }
         throw $exception;
