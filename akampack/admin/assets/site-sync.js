@@ -96,6 +96,7 @@
       const counts = result.result?.counts || {};
       const total = Object.values(counts).reduce((sum, value) => sum + (Number(value) || 0), 0);
       setStatus(label + ' انجام شد؛ ' + new Intl.NumberFormat('fa-IR').format(total) + ' مورد پردازش شد.');
+      busy = false;
       await scan();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'انتقال اطلاعات ناموفق بود.', true);
