@@ -233,6 +233,31 @@ try {
             ? 'present' : 'inconsistent'
     );
     $siteFaviconIsRecorded = in_array($siteFaviconMigration, $plan['applied'], true);
+    $defaultArticleCategoryState = cms_migration_default_article_category_schema_state($pdo);
+    $defaultArticleCategoryIsRecorded = in_array($defaultArticleCategoryMigration, $plan['applied'], true);
+    if ($defaultArticleCategoryState === 'inconsistent' || $defaultArticleCategoryState === 'partial') {
+        throw new RuntimeException('Migration 024 default article category schema is partial or inconsistent; no automatic DDL was attempted.');
+    }
+    if ($defaultArticleCategoryIsRecorded && $defaultArticleCategoryState === 'missing' && $apply) {
+        $defaultArticleCategorySql = null;
+        foreach ($manifest as $registeredMigration) {
+            if ($registeredMigration['version'] === $defaultArticleCategoryMigration) {
+                $defaultArticleCategorySql = $registeredMigration['sql'];
+                break;
+            }
+        }
+        if (!is_string($defaultArticleCategorySql)) {
+            throw new RuntimeException('Registered migration 024 SQL is unavailable for safe recovery.');
+        }
+        $pdo->exec($defaultArticleCategorySql);
+        $defaultArticleCategoryState = cms_migration_default_article_category_schema_state($pdo);
+        if ($defaultArticleCategoryState !== 'present') {
+            throw new RuntimeException('Migration 024 recovery did not reach its exact schema postcondition.');
+        }
+    }
+    if ($defaultArticleCategoryIsRecorded && $defaultArticleCategoryState === 'missing' && !$apply) {
+        fwrite(STDOUT, "Migration 024 is recorded but its schema is missing; use --apply to repair it.\\n");
+    }
     if ($faviconSchemaState === 'inconsistent'
         || ($siteFaviconIsRecorded && $faviconSchemaState !== 'present')) {
         throw new RuntimeException('The site_settings.favicon_media_public_id column does not match migration 023.');
@@ -483,6 +508,12 @@ try {
                     && (string) $faviconColumnRows[0]['EXTRA'] === '' ? 'present' : 'inconsistent';
                 if ($faviconSchemaState !== 'present') {
                     throw new RuntimeException('Migration 023 ran but its exact favicon column postcondition could not be verified; history was not recorded.');
+                }
+            } elseif ($migration['version'] === $defaultArticleCategoryMigration) {
+                if ($defaultArticleCategoryState === 'missing') $pdo->exec($migration['sql']);
+                $defaultArticleCategoryState = cms_migration_default_article_category_schema_state($pdo);
+                if ($defaultArticleCategoryState !== 'present') {
+                    throw new RuntimeException('Migration 024 ran but its exact default article category schema postcondition could not be verified; history was not recorded.');
                 }
             } elseif ($migration['version'] === $mediaContentSha256Migration) {
                 if ($mediaContentSha256State !== 'present') $pdo->exec($migration['sql']);
