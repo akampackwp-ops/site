@@ -16,10 +16,6 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     exit('روش درخواست مجاز نیست.');
 }
 $actor = cms_require_permission('content.manage');
-if (cms_integration_module_package_present('content_studio')) {
-    http_response_code(403);
-    exit('صف انتشار شبکه‌های اجتماعی فقط روی سایت آنلاین مقصد فعال است.');
-}
 $allowedQueryKeys = ['page', 'q', 'status', 'channel'];
 foreach (array_keys($_GET) as $queryKey) {
     if (!is_string($queryKey) || !in_array($queryKey, $allowedQueryKeys, true)) {
