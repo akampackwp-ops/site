@@ -90,7 +90,7 @@ for (const marker of [
   "sectionOperation(data.sections,'remove',current.index)",
   "sectionOperation(data.sections,'move',from,to)",
   "unifiedBackgroundMediaButton.textContent=section?.type==='html'?'تصویر/ویدئوی پس‌زمینه':'تصویر/ویدئوی محتوای سکشن'",
-  "confirmInBuilder('سکشن انتخاب‌شده حذف شود؟'", "!window.confirm(",
+  "confirmInBuilder('سکشن انتخاب‌شده حذف شود؟'",
   'unifiedRemoveButton?.addEventListener',
   'const confirmInBuilder=(message,onConfirm)=>',
   'builder-confirm-layer',
@@ -104,6 +104,7 @@ for (const marker of [
   'iconPicker(vector,activeDoc,save)',
   'linkPicker(anchor,',
 ]) assert.ok(builder.includes(marker), 'Missing current builder lifecycle contract: ' + marker);
+assert.ok(!builder.includes('window.confirm('), 'builder must use the accessible custom confirmation dialog instead of native browser confirmation');
 
 for (const marker of [
   'const createSectionRegistry=()=>',
