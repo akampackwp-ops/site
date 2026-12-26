@@ -397,9 +397,16 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
         $replaceable = null;
         foreach ($existingOrders as $existingOrder) {
             $existingId = (string) ($existingOrder['order_id'] ?? '');
+            $existingStatus = (string) ($existingOrder['status'] ?? '');
             if ($existingId === '' || isset($usedExistingOrderIds[$existingId])
                 || ($existingOrder['content_id'] ?? '') !== $contentId
-                || !in_array(($existingOrder['status'] ?? ''), ['queued', 'send_failed', 'pending', 'needs_revision'], true)) {
+                || !in_array($existingStatus, ['queued', 'send_failed', 'pending', 'needs_revision'], true)
+                || (in_array($existingStatus, ['queued', 'send_failed'], true) && empty($existingOrder['local_outbox']))) {
+                continue;
+            }
+            $existingDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $existingId);
+            if (is_link($existingDeliveryPath) || is_file($existingDeliveryPath)) {
+                // A returned delivery must be validated/imported before its request can be replaced.
                 continue;
             }
             if ((int) ($existingOrder['chunk_index'] ?? 1) === $index + 1) {
