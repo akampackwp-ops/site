@@ -59,3 +59,18 @@ The importer must never change global navigation, header, footer, theme settings
 ## Compatibility policy
 
 Version 1 is strict: unsupported format identifiers, versions, top-level keys, content types, and unknown type-specific fields are rejected rather than silently ignored. A future incompatible schema requires a new integer `format_version` and an explicit migration/compatibility implementation.
+
+
+## Source export builder
+
+The source-side builder is `cms_content_transfer_build_envelope(PDO $pdo, array $repositoryItem, ?DateTimeImmutable $exportedAt = null)`. Its input must be a content item already loaded and integrity-checked by the content repository. It returns the complete, pretty-printed UTF-8 JSON string in memory; it does not write a file or modify SQL, private JSON, media records, or source content.
+
+The builder:
+- maps only the documented metadata fields and preserves null/empty SEO semantics;
+- exports article categories as exact `name`, `slug`, and `description` descriptors in deterministic category-ID order;
+- converts the stored UTC article publication time to an explicit ISO 8601 UTC timestamp without changing publication status;
+- preserves the complete source document, replacing only supported structured media references with portable SHA-256 descriptors;
+- renders the body-only HTML review snapshot from the original document, but substitutes `/__kaveh-transfer-media/<sha256>` placeholders for structured media URLs so source-local paths do not leak into the export; template-injected site scripts are excluded from this snapshot;
+- validates the completed JSON with the same strict v1 validator before returning it.
+
+A source record or rendered output that cannot be represented without data loss is rejected with a stable error code and exact JSON path. Export errors have a separate Persian copyable report and explicitly state that site content was not changed.
