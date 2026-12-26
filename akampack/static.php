@@ -638,6 +638,7 @@ if ($canServe) {
         $adminTools .= '</div></details>';
         $html = preg_replace_callback('~<body\\b[^>]*>~i', static fn(array $m): string => $m[0] . $adminTools, $html, 1) ?? $html;
     }
+    $html = cms_public_html_rebase_legacy_paths($html);
     $html = cms_asset_version_html($html);
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
