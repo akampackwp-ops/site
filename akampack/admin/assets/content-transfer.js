@@ -216,11 +216,18 @@
         const source = form.querySelector('[name="source_json"]');
         if (!source || !preview.document || typeof preview.document !== 'object') throw new Error('ساختار محتوای پیش‌نمایش کامل نیست.');
         source.value = JSON.stringify(preview.document);
-        for (const key of ['title','slug','seo_keyword','seo_title','seo_description']) {
+        for (const key of ['title','slug','excerpt','seo_keyword','seo_title','seo_description','robots']) {
           const field = form.querySelector('[name="' + key + '"]');
           if (field && typeof metadata[key] === 'string') {
             field.value = metadata[key];
             field.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+        if (type === 'article') {
+          const publicationDate = form.querySelector('[name="published_at"]');
+          if (publicationDate && typeof preview.published_at_local === 'string') {
+            publicationDate.value = preview.published_at_local;
+            publicationDate.dispatchEvent(new Event('input', { bubbles: true }));
           }
         }
         form.querySelectorAll('[name="category_ids[]"]').forEach((field) => {
