@@ -1460,7 +1460,7 @@ try {
     $pdo->exec("DELETE FROM schema_migrations WHERE version IN ('023_site_favicon', '024_default_article_category', '025_site_sync_bridge')");
     [$recoveryExit, $recoveryOut, $recoveryErr] = $runMigration(['--apply']);
     $assert($recoveryExit === 0, 'runner recovers exact pre-existing 023/024/025 schemas after interrupted history writes: ' . $recoveryErr);
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 25,
         'crash-recovery run restores the three missing final history rows');
 
     $validChecksum = (string) $pdo->query(
@@ -1473,7 +1473,7 @@ try {
     [$tamperExit, $tamperOut, $tamperErr] = $runMigration(['--apply']);
     $assert($tamperExit !== 0 && str_contains($tamperErr, 'checksum does not match'),
         'edited historical migration checksum is rejected before schema changes');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 21,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 25,
         'checksum rejection leaves migration history untouched');
     $restore = $pdo->prepare(
         "UPDATE schema_migrations SET checksum = :checksum WHERE version = '020_media_original_filenames'"
