@@ -1,0 +1,90 @@
+# Portable Media Identity for Content Transfer — Version 1
+
+## Scope
+
+This document defines how page/article transfer files identify media independently of an installation's database IDs, public IDs, base URL, and stored filename. It does not implement Import or Export.
+
+## Findings from the current implementation
+
+- Media records are stored in `media_items`; current repository lookup is `cms_media_repository_find(PDO, public_id)`.
+- The current upload path stores a public filename and records `mime_type` and `file_size`.
+- The media repository resolves a record's stored file through `cms_media_resolve_stored_file()`, which checks approved storage roots and rejects symlinks.
+- `cms_media_public_url()` derives a URL from the destination installation's `CMS_BASE_PATH`; that URL is not portable.
+- Legacy media import paths can store SHA-256 as `stored_name`, but ordinary uploaded media use a filename. Therefore `stored_name` is not a stable digest field and must not be interpreted as one.
+- The media table has no dedicated SHA-256 field or indexed digest lookup. Searching every same-size/same-MIME file and hashing it during every content import would have unbounded work as the library grows.
+
+## Transfer descriptor
+
+Every referenced image or video is represented by a strict descriptor:
+
+- `sha256`: lowercase 64-character SHA-256 of the exact media bytes.
+- `mime_type`: exact verified MIME type; v1 allows JPEG, PNG, WebP, MP4, and WebM.
+- `byte_size`: positive integer matching the file's actual size.
+- `filename`: original display filename only; never used as a path or identity.
+- `alt_text`: accessible text associated with the media reference.
+- `role`: one of `featured_image`, `section_image`, `video`, or `video_poster`.
+
+The descriptor must not contain source database IDs, public IDs, source URLs, storage paths, or installation identifiers. The source URL may be retained separately only as a display hint and must never be used for resolution or fetched by the importer.
+
+## Source-side export verification
+
+1. Resolve the media record by its local public ID using the media repository.
+2. Resolve its stored file using `cms_media_resolve_stored_file()`; do not concatenate user-controlled paths.
+3. Open and inspect the resolved regular file; verify actual byte size and MIME against the media row.
+4. Calculate SHA-256 from the exact file bytes.
+5. Emit only the portable descriptor. If any check fails, reject the entire export with the precise content JSON path.
+6. Never silently omit a missing image/video and never substitute a different media item.
+
+## Destination-side resolution
+
+The destination must match all three identity fields: SHA-256, MIME type, and byte size. Filename and alt text are not identity fields.
+
+A media item is a match only after its current file has been independently resolved and re-verified. A database row whose metadata claims a digest is insufficient if the underlying file no longer matches.
+
+### Required indexed digest
+
+Add a nullable `content_sha256 CHAR(64)` field with a non-unique lookup index to `media_items` in a forward migration. It is an index, not a trusted proof: every match is re-hashed before use.
+
+- New uploads calculate SHA-256 from the verified staging file and store it with the media row.
+- Existing records are backfilled in bounded batches through the existing media maintenance/scanning pattern; the process must verify regular-file identity, MIME, and byte size before writing the digest.
+- A missing or unreadable legacy file remains unresolved; it is not assigned a digest.
+- Duplicate bytes are allowed; therefore the digest index must not be unique.
+- When resolving, query by digest, then filter by exact MIME and size, then verify the physical file hash. Zero matches means `media.not_found`; multiple verified matches are equivalent only if their bytes match, and the resolver must select a deterministic existing media record without creating or copying a duplicate.
+- The resolver must have bounded database work and must not scan the public media directory or hash the entire library per import.
+
+## Import behavior
+
+- Resolve every media descriptor before any content write begins.
+- Replace source media identifiers/URLs in the in-memory document with the resolved destination media identifiers/URLs only after every descriptor has a unique, verified destination match.
+- Preserve alt text from the transfer descriptor as part of the imported content reference; do not overwrite the destination media library's global alt text.
+- If any one descriptor is missing, mismatched, unreadable, or ambiguous, reject the whole import. Do not write content metadata, SQL relations, or private JSON.
+- Import never uploads, copies, moves, renames, or deletes media files. Media must already exist in the destination library.
+- No import file, descriptor, or temporary copy is persisted.
+
+## Limits and safety
+
+- Media descriptors are bounded by the overall 5 MiB transfer JSON limit and the existing content node/depth limits.
+- SHA-256 must match `[a-f0-9]{64}`.
+- MIME must be one of the explicit v1 allowlist values.
+- Byte size must be a positive integer no greater than the existing media type-specific upload limit (10 MiB for images; 100 MiB for video).
+- Never fetch a remote source URL during import; this avoids SSRF and hidden network dependencies.
+- Errors use stable codes and exact JSON paths, including `media.not_found`, `media.digest_mismatch`, `media.mime_mismatch`, `media.size_mismatch`, and `media.ambiguous`.
+
+## Test requirements
+
+- Same bytes under different filenames resolve successfully.
+- Same filename with different bytes does not resolve.
+- Same digest but mismatched MIME or size is rejected.
+- Corrupt or missing physical files are not accepted based on database metadata.
+- Symlinked files and path traversal are rejected.
+- A missing item among several descriptors rejects the entire operation.
+- Legacy media with no digest remains unresolved until safely backfilled.
+- Resolver work remains bounded and uses the digest index.
+- Export emits no source public ID, source URL, or source storage path.
+
+## Explicit non-goals
+
+- Automatically importing media files from the transfer file.
+- Downloading media from source URLs.
+- Rewriting or sanitizing user HTML as a side effect of media resolution.
+- Deleting or changing destination media library entries.
