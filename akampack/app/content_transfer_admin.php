@@ -154,6 +154,7 @@ function cms_admin_transfer_validate_admin_json(string $json, string $type): arr
         if ($root instanceof stdClass) {
             $nodes = 0;
             cms_content_transfer_walk($root, chr(36), 0, $nodes, $errors);
+            cms_content_transfer_check_keys($root, ['format','format_version','content_type','exported_at','content'], ['format','format_version','content_type','exported_at','content'], chr(36), $errors);
             if (($root->format ?? null) !== 'kaveh-admin-transfer' || ($root->format_version ?? null) !== 1 || ($root->content_type ?? null) !== $type || !cms_content_transfer_timestamp_is_valid($root->exported_at ?? null)) {
                 $errors[] = cms_content_transfer_issue('envelope.invalid', '$', 'قالب یا نوع کد انتقال با بخش مقصد سازگار نیست.', 'کد مخصوص همین بخش را از نصب مبدأ دریافت کنید.');
             }
