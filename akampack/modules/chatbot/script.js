@@ -30,8 +30,8 @@
         }, 3000);
       };
       launcherVideo.addEventListener('ended', pauseThenPlayLauncherVideo);
-      if (launcherVideo.readyState >= 1) pauseThenPlayLauncherVideo();
-      else launcherVideo.addEventListener('loadedmetadata', pauseThenPlayLauncherVideo, {once:true});
+      if (launcherVideo.readyState >= 2) pauseThenPlayLauncherVideo();
+      else launcherVideo.addEventListener('loadeddata', pauseThenPlayLauncherVideo, {once:true});
     }
     const storage = 'kaveh_chat_history_v1';
     const getStore = name => { try { return window[name]; } catch (_) { return null; } };
