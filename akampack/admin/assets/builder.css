@@ -61,7 +61,7 @@
 /* Page canvas: the authoring surface follows the public page, not admin cards. */
 .builder{margin:22px 0;padding:0;background:transparent;border:0;border-radius:0}
 .builder-outline{display:none!important}
-.builder-status{display:block!important;margin:0 0 14px;padding:9px 12px;border:1px solid #e4ebef;border-radius:8px;background:#f8fafb;color:#617783;font-size:11px;line-height:1.9}
+.builder-status{display:none!important}
 .builder-canvas{display:flex;flex-direction:column;gap:0;overflow:visible}
 .builder-section{display:block;position:relative;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;overflow:visible}
 .builder-section.palette-muted,.builder-section.palette-dark{background:transparent;color:inherit}
@@ -107,7 +107,7 @@
 
 
 /* Show builder validation errors beside the editor actions. */
-.builder-status.is-error{display:block!important;margin:10px 0 16px;padding:10px 13px;border:1px solid #e5b7b7;border-radius:8px;background:#fff4f4;color:#8b3434;font-size:12px;line-height:1.9}
+.builder-status.is-error{display:none!important}
 
 /* Match each iframe height to its actual section; do not create artificial gaps. */
 .builder-html-preview{min-height:0!important;height:1px}
