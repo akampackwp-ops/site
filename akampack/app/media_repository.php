@@ -485,9 +485,9 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                 }
                 $insert = $pdo->prepare(
                     'INSERT INTO media_items
-                        (public_id, stored_name, original_name, mime_type, file_size, width, height, alt_text, created_by)
+                        (public_id, stored_name, content_sha256, original_name, mime_type, file_size, width, height, alt_text, created_by)
                      VALUES
-                        (:public_id, :stored_name, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
+                        (:public_id, :stored_name, :content_sha256, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
                 );
                 $insert->execute([
                     'public_id' => cms_media_new_public_id(),
