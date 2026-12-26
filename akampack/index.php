@@ -80,17 +80,17 @@ try {
         ? $primaryMenu['custom_html'] : '';
     $customMenuHasSwitcherToken = str_contains($customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}');
     $customMenuHtml = trim($customMenuRawHtml) !== ''
-        ? cms_content_render_sanitize_html($customMenuRawHtml, true) : '';
+        ? cms_public_html_rebase_legacy_paths(cms_content_render_sanitize_html($customMenuRawHtml, true)) : '';
     if ($customMenuHasSwitcherToken) {
         $customMenuHtml = str_contains($customMenuHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')
             ? str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $customMenuHtml)
             : $customMenuHtml . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
     }
     $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
-        ? cms_content_render_sanitize_html($settings['footer_html'], true) : '';
+        ? cms_public_html_rebase_legacy_paths(cms_content_render_sanitize_html($settings['footer_html'], true)) : '';
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
-$footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html'], true) : '';
+$footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_public_html_rebase_legacy_paths(cms_content_render_sanitize_html($footerMenu['custom_html'], true)) : '';
     $menuDisplayClass = is_array($primaryMenu) && !empty($primaryMenu['overlay_enabled']) ? ' menu-overlay' : (is_array($primaryMenu) && !empty($primaryMenu['sticky_enabled']) ? ' menu-sticky' : '');
     $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
     $themeBase = cms_theme_base_url();
@@ -300,6 +300,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
     $rendered = is_array($item)
         ? cms_content_render_document($item['source_document']['content'])
         : '';
+    $rendered = cms_public_html_rebase_legacy_paths($rendered);
 
     $published = [];
     if (!is_array($item)) {
