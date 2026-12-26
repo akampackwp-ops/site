@@ -299,8 +299,16 @@ function cms_media_store_upload(array $upload): array
         fclose($lock);
     }
 
+    $contentSha256 = hash_file('sha256', $destination);
+    if (!is_string($contentSha256) || preg_match('/\\A[a-f0-9]{64}\\z/D', $contentSha256) !== 1
+        || !hash_equals($contentSha256, (string) hash_file('sha256', $staging))) {
+        @unlink($destination);
+        throw new RuntimeException('محاسبه یا بررسی SHA-256 رسانه بارگذاری‌شده ناموفق بود.');
+    }
+
     return [
         'stored_name' => $storedName,
+        'content_sha256' => $contentSha256,
         'original_name' => $original,
         'mime_type' => (string) $validated['mime_type'],
         'file_size' => (int) $validated['file_size'],
