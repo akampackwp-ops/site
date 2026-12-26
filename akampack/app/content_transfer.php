@@ -115,6 +115,14 @@ function cms_content_transfer_check_keys(stdClass $object, array $required, arra
     }
 }
 
+/** Count Unicode code points without requiring mbstring. */
+function cms_content_transfer_unicode_length(string $value): int
+{
+    if (function_exists('mb_strlen')) return mb_strlen($value, 'UTF-8');
+    $count = preg_match_all('/./us', $value);
+    return $count === false ? PHP_INT_MAX : $count;
+}
+
 /** Validate the type-specific payload's outer structure and metadata bounds. */
 function cms_content_transfer_validate_payload(stdClass $payload, string $type, array &$errors): void
 {
@@ -134,7 +142,7 @@ function cms_content_transfer_validate_payload(stdClass $payload, string $type, 
         foreach ($limits as $field => $limit) {
             if (!property_exists($payload->metadata, $field)) continue;
             $value = $payload->metadata->{$field};
-            if (!is_string($value) || ($field === 'excerpt' ? strlen($value) > $limit : (preg_match('//u', $value) !== 1 || mb_strlen($value, 'UTF-8') > $limit))) {
+            if (!is_string($value) || ($field === 'excerpt' ? strlen($value) > $limit : (preg_match('//u', $value) !== 1 || cms_content_transfer_unicode_length($value) > $limit))) {
                 $errors[] = cms_content_transfer_issue('schema.limit', 'content.metadata.' . $field, 'نوع یا طول این فیلد با محدودیت قالب سازگار نیست.', 'مقدار فیلد را اصلاح و در محدوده مجاز نگه دارید.');
             }
         }
