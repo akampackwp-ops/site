@@ -835,3 +835,7 @@ body.pages-list:not(.articles-list) .pages-filter-topline>.pages-filter-actions>
 /* Content status colors: published green, drafts neutral gray. */
 body.pages-list:not(.articles-list) .content-status-published{color:#23834b;font-weight:600}
 body.pages-list:not(.articles-list) .content-status-draft{color:#68737d;font-weight:500}
+
+/* Keep the duplicate icon hidden while its spinner or success check is visible. */
+.pages-list .content-duplicate-button[data-save-state="saving"]>svg,
+.pages-list .content-duplicate-button[data-save-state="success"]>svg{visibility:hidden;}
