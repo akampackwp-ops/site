@@ -85,7 +85,7 @@ try {
         $inspected = cms_site_sync_package_data($zipPath);
         $assert($inspected['manifest']['format']==='kaveh-site-sync', 'valid sync ZIP manifest is accepted');
         $assert(isset($inspected['data']['media'][$mediaId]), 'media metadata and binary hash are validated');
-        $filteredPath = cms_site_sync_package_filter($zipPath, ['site:settings']);
+        $filteredPath = cms_site_sync_package_filter($zipPath, ['site:settings'], false, $private);
         try {
             $filtered = cms_site_sync_package_data($filteredPath);
             $assert(isset($filtered['data']['site']['settings']['site_name']), 'selected site settings are retained in a filtered package');
