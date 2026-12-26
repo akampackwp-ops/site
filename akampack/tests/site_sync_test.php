@@ -38,6 +38,8 @@ try{
     $assert(is_string($stored)&&hash_equals($stored,hash('sha256',$key['secret'])),'only a SHA-256 hash is persisted');
     $assert(!hash_equals((string)$stored,$key['secret']),'plaintext API key is not stored');
     $assert($key['scopes']===['read','write','media:read','media:write'],'default key scopes include bidirectional media access');
+    $authenticated=cms_site_sync_api_key_authenticate($pdo,'Bearer '.$key['secret']);
+    $assert(is_array($authenticated)&&$authenticated['key_id']===$key['key_id'],'valid Bearer API key authenticates');
     $assert($throws(static fn()=>cms_site_sync_api_key_create($pdo,7,'Bad scope',['admin'])),'unknown API scopes are rejected');
 
     cms_site_sync_record_change($pdo,'content','01ARZ3NDEKTSV4RRFFQ69G5FAV','deleted',7);
@@ -68,6 +70,8 @@ try{
     $assert($revisionA===cms_site_sync_record_revision('content','item-1','active',['title'=>'A']),'revision hashes remain stable for repeated data');
     $assert(array_column($caps['collections'],'name')===['content','categories','menus','site','media'],'only approved site-data collections are exposed');
     $assert(count(array_filter($caps['collections'],static fn($item)=>$item['supportsDelete']===false))===5,'automatic destructive synchronization is disabled for all collections');
+    $assert(cms_site_sync_api_key_revoke($pdo,$key['id'],7),'API key can be revoked');
+    $assert(cms_site_sync_api_key_authenticate($pdo,'Bearer '.$key['secret'])===null,'revoked API key is rejected immediately');
 }finally{
     $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($private,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::CHILD_FIRST);
     foreach($iterator as $entry){if($entry->isDir()&&!$entry->isLink())@rmdir($entry->getPathname());else@unlink($entry->getPathname());}
