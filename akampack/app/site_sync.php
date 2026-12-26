@@ -561,9 +561,9 @@ function cms_site_sync_collect_local_items(PDO $pdo): array
 {
     $apiKey=['scopes'=>['read'],'key_hash'=>hash('sha256','kaveh-local-sync-snapshot')];$all=[];
     foreach(['content','categories','menus','media','site'] as $collection){
-        $cursor=null;$pages=0;
+        $cursor=null;$pages=0;$limit=match($collection){'content'=>1,'menus'=>5,'media'=>20,'categories'=>50,default=>1};
         do{
-            $page=cms_site_sync_collection_page($pdo,$apiKey,$collection,$cursor,20);
+            $page=cms_site_sync_collection_page($pdo,$apiKey,$collection,$cursor,$limit);
             foreach($page['items'] as $item)$all[$collection][(string)$item['id']]=$item;
             $cursor=$page['cursor'];$pages++;
             if($pages>1000)throw new RuntimeException('تعداد صفحه‌های تغییرات لوکال بیش از حد مجاز است.');
@@ -607,9 +607,9 @@ function cms_site_sync_compare(PDO $pdo): array
             if($leftState===$rightState&&$leftState==='deleted')continue;
             if($leftState===$rightState&&$leftState==='active'&&hash_equals((string)$left['revision'],(string)$right['revision']))continue;
             $state='different';
-            if($leftState==='missing')$state='only-remote';
+            if($leftState==='deleted'||$rightState==='deleted')$state='delete-conflict';
+            elseif($leftState==='missing')$state='only-remote';
             elseif($rightState==='missing')$state='only-local';
-            elseif($leftState==='deleted'||$rightState==='deleted')$state='delete-conflict';
             $data=is_array($left['data']??null)?$left['data']:(is_array($right['data']??null)?$right['data']:[]);
             $label=(string)($data['title']??$data['name']??$data['original_name']??($collection==='site'?'تنظیمات سایت':$id));
             $changes[]=['collection'=>$collection,'id'=>(string)$id,'state'=>$state,'label'=>mb_substr($label,0,160,'UTF-8'),
