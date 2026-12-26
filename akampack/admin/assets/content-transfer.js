@@ -25,27 +25,31 @@
   paste.autocapitalize = 'off';
   paste.dir = 'ltr';
 
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'content-transfer-close';
+  close.setAttribute('aria-label', 'بستن پنجره');
+  close.title = 'بستن';
+  close.textContent = '×';
+
   const status = document.createElement('p');
   status.className = 'content-transfer-status';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
-  status.textContent = 'کد JSON را برای اصلاح در ChatGPT کپی کنید؛ سپس نسخه اصلاح‌شده را اینجا پیست کنید.';
 
   const actions = document.createElement('div');
   actions.className = 'content-transfer-actions';
   const copy = document.createElement('button');
   copy.type = 'button';
-  copy.className = 'primary';
+  copy.className = 'transfer-button transfer-copy';
   copy.textContent = 'کپی JSON محتوای فعلی';
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.textContent = 'بستن';
   const apply = document.createElement('button');
   apply.type = 'button';
+  apply.className = 'transfer-button transfer-apply';
   apply.textContent = 'بررسی و اعمال';
   apply.disabled = true;
-  actions.append(copy, apply, close);
-  dialog.append(heading, paste, status, actions);
+  actions.append(copy, apply);
+  dialog.append(close, heading, paste, status, actions);
   document.body.append(dialog);
 
   const getFields = () => {
@@ -64,7 +68,7 @@
 
   button.addEventListener('click', () => {
     paste.value = '';
-    status.textContent = 'کد JSON را برای اصلاح در ChatGPT کپی کنید؛ سپس نسخه اصلاح‌شده را اینجا پیست کنید.';
+    status.textContent = '';
     delete status.dataset.state;
     if (!dialog.open) dialog.showModal();
     paste.focus();
@@ -184,7 +188,7 @@
 
   paste.addEventListener('input', () => {
     apply.disabled = paste.value.trim() === '';
-    status.textContent = paste.value.trim() ? 'کد آماده بررسی است.' : 'کد JSON را برای اصلاح در ChatGPT کپی کنید؛ سپس نسخه اصلاح‌شده را اینجا پیست کنید.';
+    status.textContent = paste.value.trim() ? 'کد آماده بررسی است.' : '';
     delete status.dataset.state;
   });
 })();
