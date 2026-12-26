@@ -122,3 +122,12 @@ Both page and article editors now render the same icon-only download control in 
 The shared `admin/assets/content-transfer.js` sends only the CSRF token, content type, and public ID to the dedicated endpoint using same-origin POST. On success it validates that the response is a non-empty JSON blob and triggers a browser download using the server-provided ASCII filename. The blob URL is revoked after download initiation. No import file or export copy is stored by the CMS.
 
 On failure, the server's Persian diagnostic report is displayed in a selectable dialog with a copy action. The existing editor document structure, page-builder HTML, article HTML, SEO controls, and featured-image controls are not rewritten by this integration.
+
+
+## Stage 16: import file selection and local preflight
+
+Both page and article editors now include an icon-only import tool in the existing `.page-workbar-main`. It accepts a local `.json` file and performs an early browser-side check only: file size (maximum 5 MiB), JSON parsing, exact envelope keys, format identifier/version, editor content type, ISO timestamp shape, payload keys, and basic metadata/document/HTML/category types.
+
+Rejected files show a Persian diagnostic report with JSON paths and suggested actions. A passing file is identified in the tool as having a valid *initial structure only*. This is not the authoritative schema, media, category, HTML/document consistency, or destination validation; those checks remain mandatory on the server in a later stage.
+
+The selected browser `File` object is held only in the page's in-memory JavaScript closure for the subsequent import stage. This stage does not upload the file, create a temporary or persistent copy, call the import endpoint, or change any content. The user can select a different file after a rejection.
