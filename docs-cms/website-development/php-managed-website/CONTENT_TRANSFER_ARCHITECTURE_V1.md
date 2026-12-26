@@ -1,6 +1,6 @@
 # Kaveh Content Transfer — Execution Architecture v1
 
-This is the implementation architecture for the page/article transfer feature. It is based on the current shared editor and content repository. It is a design contract, not a claim that the routes or UI exist yet.
+This is the implementation architecture for the page/article transfer feature. It is based on the current shared editor and content repository. It describes the complete architecture. The source-side envelope builder and its tests are now implemented; HTTP routes and UI are still future stages.
 
 ## Existing code boundaries verified
 
@@ -45,7 +45,9 @@ Add `admin/content-transfer.php` as a separate endpoint, not as extra actions in
 
 ### 4. Transfer service
 
-Add `app/content_transfer.php`, loaded by the endpoint:
+`app/content_transfer.php` now contains the in-memory validator, portable media conversion, Persian export diagnostics, and `cms_content_transfer_build_envelope()`. The builder accepts a repository-loaded item, emits the canonical v1 JSON string, adds deterministic article category descriptors, renders body-only HTML with non-source media placeholders, and validates the final output before returning it. It does not write an export file or mutate site data.
+
+Remaining service work includes loading the item through the repository in the HTTP endpoint, import planning, and destination resolution. The service is loaded by the endpoint:
 - Keep envelope parsing, schema validation, HTML consistency, category/media resolution, and portable serialization in pure/helper functions that can be unit tested without HTTP.
 - Export reads only the selected item's existing verified source and metadata. Article export additionally reads its current category descriptors.
 - Import validates the complete envelope and every destination dependency before calling any write method.
