@@ -80,6 +80,8 @@ function cms_site_sync_config_save(string $peerUrl, string $peerName, string $se
     $url = cms_site_sync_peer_url_validate($peerUrl);
     $peerName = trim($peerName);
     if (strlen($peerName) > 120 || preg_match('//u', $peerName) !== 1) throw new InvalidArgumentException('نام سایت مقابل معتبر نیست.');
+    if ($url === '') throw new InvalidArgumentException('آدرس سایت مقابل را وارد کنید.');
+    $secret = strtolower($secret);
     if (preg_match('/\A[a-f0-9]{64,128}\z/D', $secret) !== 1) throw new InvalidArgumentException('کلید مشترک باید ۶۴ تا ۱۲۸ نویسه hex باشد.');
     $workspace = cms_site_sync_workspace($privateRoot);
     $payload = json_encode(['peer_url' => $url, 'peer_name' => $peerName, 'shared_secret' => $secret],
@@ -135,7 +137,7 @@ function cms_site_sync_diff(array $local, array $remote): array
             $record['source_document'] = ['content' => $record['source_document']['content'] ?? []];
         }
         if ($type === 'menus' && is_array($record['items'] ?? null)) {
-            foreach ($record['items'] as &$item) unset($item['key'], $item['parent_key']);
+            foreach ($record['items'] as &$item) unset($item['key']);
             unset($item);
         }
         return $record;
@@ -228,7 +230,7 @@ function cms_site_sync_snapshot(PDO $pdo): array
                     $contentPublicId = $lookup->fetchColumn() ?: null;
                 }
                 $parent = !empty($item['parent_id']) ? (string) $item['parent_id'] : null;
-                $menu['items'][] = ['key' => (string) $item['id'], 'parent_key' => $parent,
+                $menu['items'][] = ['key' => (string) array_search((int) $item['id'], array_keys($idMap), true), 'parent_key' => $parent === null ? null : (string) array_search((int) $item['parent_id'], array_keys($idMap), true),
                     'title' => $item['title'], 'link_type' => $item['link_type'] ?? 'static', 'url' => $item['url'],
                     'content_public_id' => $contentPublicId, 'target' => $item['target'], 'status' => $item['status'],
                     'sort_order' => (int) $item['sort_order']];
@@ -239,9 +241,9 @@ function cms_site_sync_snapshot(PDO $pdo): array
     }
     try {
         $settingsColumns = $pdo->query('SHOW COLUMNS FROM site_settings')->fetchAll(PDO::FETCH_COLUMN);
-        $safe = ['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug'];
+        $safe = ['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug','favicon_media_public_id'];
         $safe = array_values(array_intersect($safe, $settingsColumns));
-        if ($safe !== []) $snapshot['site'] = $pdo->query('SELECT ' . implode(',', $safe) . ' FROM site_settings WHERE id=1')->fetch() ?: [];
+        if ($safe !== []) { $siteRow = $pdo->query('SELECT ' . implode(',', $safe) . ' FROM site_settings WHERE id=1')->fetch() ?: []; $snapshot['site'] = ['settings' => $siteRow]; }
     } catch (Throwable) {}
     $mediaDirs = cms_media_storage_directories();
     $mediaColumns = [];
@@ -294,7 +296,7 @@ function cms_site_sync_package_create(PDO $pdo, array $selection = [], bool $all
         }
         $manifest = ['format'=>'kaveh-site-sync','schema'=>CMS_SITE_SYNC_SCHEMA,'source_site_id'=>$snapshot['site_id'],
             'created_at'=>gmdate(DATE_ATOM),'selection'=>array_keys($selected),'overwrite'=>$allowOverwrite,'data_sha256'=>hash('sha256',$json),
-            'counts'=>array_map('count',['categories'=>$snapshot['categories'],'content'=>$snapshot['content'],'menus'=>$snapshot['menus'],'media'=>$snapshot['media']])];
+            'counts'=>array_map('count',['categories'=>$snapshot['categories'],'content'=>$snapshot['content'],'menus'=>$snapshot['menus'],'media'=>$snapshot['media'],'site'=>$snapshot['site']])];
         $manifestJson = json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         if (!$zip->addFromString('manifest.json',$manifestJson) || !$zip->close()) throw new RuntimeException('نهایی‌سازی بسته ناموفق بود.');
     } catch (Throwable $e) { $zip->close(); @unlink($path); throw $e; }
@@ -490,7 +492,7 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
         if($data['site']!==[]){
             if(!$allowOverwrite)throw new RuntimeException('تنظیمات سایت در مقصد متفاوت است؛ جایگزینی را صریحاً تأیید کنید.');
             $safe=['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug'];
-            $values=array_intersect_key($data['site'],array_flip(array_intersect($safe,$cols('site_settings'))));
+            $values=array_intersect_key($siteValues,array_flip(array_intersect($safe,$cols('site_settings'))));
             if($values!==[]){$set=array_keys($values);$pdo->prepare('UPDATE site_settings SET '.implode(',',array_map(static fn($k)=>$k.'=:'.$k,$set)).' WHERE id=1')->execute($values);$counts['site']=1;}
         }
         $pdo->commit();$zip->close();cms_site_sync_history_append('receive',array_sum($counts),'success');return ['counts'=>$counts,'total'=>array_sum($counts)];
