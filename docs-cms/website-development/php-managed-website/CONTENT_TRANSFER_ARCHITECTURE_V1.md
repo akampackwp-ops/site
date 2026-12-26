@@ -104,3 +104,12 @@ Add a dedicated repository-level import operation (for example `cms_content_repo
 - Successful import replaces only the selected item fields and article category set while preserving author, status, published date, other content, and global settings.
 - Simulated failures at source write, SQL metadata update, category sync, and commit boundary prove that no partial state is exposed and that compensation/reconciliation behaves safely.
 - UI tests verify the icon-only toolbar placement, browser download, file input reset, safe text rendering, copyable error report, and editor reload after import.
+
+
+## Stage 14: direct export endpoint
+
+The authenticated admin endpoint is `admin/content-transfer.php`. It accepts POST only, rejects query-string parameters and unexpected form fields, requires `content.manage`, validates the session CSRF token, and accepts only a valid public content ID plus an explicit `page` or `article` type.
+
+The endpoint loads the item through `cms_content_repository_find()`, which verifies the canonical private JSON path and source hash before export. A type mismatch or missing item is rejected. It then calls `cms_content_transfer_build_envelope()` and streams the already-validated JSON as an attachment with a fixed ASCII filename based on the content type and public ID.
+
+Responses are private/no-store. A validation rejection returns the Persian copyable export report with HTTP 422; a source/storage failure returns a generic Persian report and logs internal diagnostics server-side. The endpoint does not accept uploads and does not create temporary, public, private, or database copies of the export.
