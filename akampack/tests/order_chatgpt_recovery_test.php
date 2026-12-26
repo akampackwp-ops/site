@@ -416,7 +416,7 @@ try {
         $translationThirdPackage,
         ['title' => 'Translation revision three', 'instructions' => 'Translate the latest revision only.']
     );
-    $translationThirdPublish = cms_order_chatgpt_publish_queued(50, ['multilingual/' . $translationOrderId]);
+    $translationThirdPublish = cms_order_chatgpt_publish_queued(50);
     $translationSupersededLocal = cms_order_chatgpt_json_read($translationLocalPath);
     $replacementOrderId = (string) ($translationSupersededLocal['superseded_by'] ?? '');
     $replacementLocalPath = $replacementOrderId !== ''
