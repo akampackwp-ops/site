@@ -276,6 +276,19 @@ $assert(is_string($exportScriptSource)
     && str_contains($exportScriptSource, 'navigator.clipboard.writeText')
     && str_contains($exportScriptSource, 'dialog.showModal()'), 'export control follows saved content IDs and exposes a copyable error report');
 
+$assert(is_string($editorSource)
+    && substr_count($editorSource, 'data-content-import') === 4
+    && str_contains($editorSource, 'accept=".json,application/json"'), 'page and article editors expose an icon-only JSON file selector');
+$assert(is_string($exportScriptSource)
+    && str_contains($exportScriptSource, 'file.size > 5242880')
+    && str_contains($exportScriptSource, "const raw = await file.text()")
+    && str_contains($exportScriptSource, 'parsed = JSON.parse(raw)')
+    && str_contains($exportScriptSource, 'kaveh-content-transfer')
+    && str_contains($exportScriptSource, 'parsed.content_type !== typeField.value'), 'browser preflight checks size, JSON envelope, format, and editor content type');
+$assert(is_string($exportScriptSource)
+    && str_contains($exportScriptSource, 'selectedImportFile = file')
+    && str_contains($exportScriptSource, 'هیچ داده‌ای ارسال یا ذخیره نشده')
+    && !str_contains($exportScriptSource, 'new FormData('), 'preflight keeps the selected File in memory and performs no upload or persistence');
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
 
