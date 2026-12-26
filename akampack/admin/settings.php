@@ -706,6 +706,7 @@ $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 
 $updateState = cms_update_current_version();
 $updateReleases = cms_update_release_list();
 $siteSyncConfig = cms_site_sync_peer_config_read();
+$siteSyncReady = cms_site_sync_schema_available($pdo);
 $siteSyncApiKeys = cms_site_sync_api_keys_list($pdo);
 $siteSyncNotice = is_string($_SESSION['site_sync_notice'] ?? null) ? (string) $_SESSION['site_sync_notice'] : '';
 $siteSyncError = is_string($_SESSION['site_sync_error'] ?? null) ? (string) $_SESSION['site_sync_error'] : '';
@@ -1092,6 +1093,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <header><div><p class="eyebrow">همگام‌سازی کنترل‌شده دو نصب Kaveh</p><h2>همگام‌سازی سایت</h2><p class="hint">دو نصب را با کلیدهای API مستقل متصل کن؛ تغییرات را مقایسه کن و فقط رکوردهای انتخاب‌شده را در هر جهت اعمال کن. رمزها، کاربران و تنظیمات محرمانه نصب منتقل نمی‌شوند.</p></div></header>
 <?php if ($siteSyncNotice !== ''): ?><p class="notice success" role="status"><?= cms_escape($siteSyncNotice) ?></p><?php endif; ?>
 <?php if ($siteSyncError !== ''): ?><p class="notice error" role="alert"><?= cms_escape($siteSyncError) ?></p><?php endif; ?>
+<?php if (!$siteSyncReady): ?><p class="notice warning" role="status">برای فعال‌سازی API همگام‌سازی، ابتدا مهاجرت دیتابیس ۰۲۵ را اجرا کن. تا آن زمان عملیات عادی CMS بدون تغییر کار می‌کند.</p><?php endif; ?>
 <?php if ($siteSyncKeyOnce !== ''): ?>
 <section class="site-sync-key-once" role="status">
 <strong>کلید جدید «<?= cms_escape($siteSyncKeyLabelOnce) ?>» — فقط همین یک‌بار نمایش داده می‌شود</strong>
@@ -1109,7 +1111,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <label><input type="checkbox" name="key_scopes[]" value="write" checked> اعمال تغییرات انتخاب‌شده</label>
 <label><input type="checkbox" name="key_scopes[]" value="media:read" checked> دریافت فایل‌های رسانه</label>
 </div>
-<footer><button type="submit">ساخت کلید API</button></footer>
+<footer><button type="submit" <?= $siteSyncReady ? '' : 'disabled' ?>>ساخت کلید API</button></footer>
 </form>
 <?php if ($siteSyncApiKeys !== []): ?>
 <div class="site-sync-api-keys">
@@ -1143,7 +1145,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <?php endif; ?>
 </section>
 <section class="site-sync-workspace">
-<div class="site-sync-section-head"><div><h3>مقایسه تغییرات</h3><p>ابتدا تغییرات هر دو نصب و نسخه رکوردها دریافت می‌شود. انتقال فقط پس از انتخاب و تأیید انجام خواهد شد.</p></div><button type="button" data-site-sync-scan <?= $siteSyncConfig['configured'] ? '' : 'disabled' ?>>بررسی تفاوت‌ها</button></div>
+<div class="site-sync-section-head"><div><h3>مقایسه تغییرات</h3><p>ابتدا تغییرات هر دو نصب و نسخه رکوردها دریافت می‌شود. انتقال فقط پس از انتخاب و تأیید انجام خواهد شد.</p></div><button type="button" data-site-sync-scan <?= $siteSyncConfig['configured'] && $siteSyncReady ? '' : 'disabled' ?>>بررسی تفاوت‌ها</button></div>
 <p class="site-sync-status" data-site-sync-status role="status">برای شروع، اتصال سایت مقابل را ذخیره و آزمایش کن.</p>
 <div class="site-sync-review" data-site-sync-review hidden>
 <div class="site-sync-review-head"><strong data-site-sync-summary>تغییرات پیدا شده</strong><span class="site-sync-review-note">هیچ موردی از پیش انتخاب نشده است.</span></div>
