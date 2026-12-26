@@ -12,6 +12,7 @@ require_once dirname(__DIR__) . '/app/system_status.php';
 require_once dirname(__DIR__) . '/app/version.php';
 require_once dirname(__DIR__) . '/app/system_updates.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
+require_once dirname(__DIR__) . '/app/media_repository.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/site_maintenance.php';
 require_once dirname(__DIR__) . '/app/module_manager.php';
@@ -100,6 +101,15 @@ if ($contentStudioAvailable) {
 $pdo = cms_auth_db();
 $systemStatus = cms_system_status($pdo);
 $publishedPages = cms_settings_repository_published_pages($pdo);
+$faviconItem = null;
+$faviconPreviewUrl = '';
+if (is_string($settings['favicon_media_public_id'] ?? null) && $settings['favicon_media_public_id'] !== '') {
+    try {
+        $faviconItem = cms_media_repository_find($pdo, $settings['favicon_media_public_id']);
+        if (is_array($faviconItem) && in_array((string) ($faviconItem['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) $faviconPreviewUrl = cms_media_public_url($faviconItem);
+        else $faviconItem = null;
+    } catch (Throwable $exception) { error_log('Site favicon preview could not be loaded: ' . get_class($exception)); }
+}
 $error = is_string($_SESSION['github_connection_error'] ?? null) ? (string)$_SESSION['github_connection_error'] : '';
 $notice = is_string($_SESSION['google_reports_notice'] ?? null) ? (string)$_SESSION['google_reports_notice'] : '';
 $socialProducerTokenOnce = is_string($_SESSION['social_producer_token_once'] ?? null) ? (string)$_SESSION['social_producer_token_once'] : '';
@@ -499,10 +509,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     } else {
         try {
-            $pdo->beginTransaction();
-            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) {
-                throw new RuntimeException('Settings-management permission was revoked.');
+            if ($action === 'save') {
+                if (($_POST['remove_favicon'] ?? '') === '1') {
+                    $_POST['favicon_media_public_id'] = '';
+                } else {
+                    $faviconUpload = $_FILES['favicon_file'] ?? null;
+                    if (is_array($faviconUpload) && (int) ($faviconUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                        if ((int) ($faviconUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_string($faviconUpload['tmp_name'] ?? null) || !is_uploaded_file($faviconUpload['tmp_name'])) throw new InvalidArgumentException('بارگذاری فایکون کامل نشد؛ دوباره فایل را انتخاب کن.');
+                        $faviconMime = (new finfo(FILEINFO_MIME_TYPE))->file($faviconUpload['tmp_name']);
+                        if (!in_array($faviconMime, ['image/png', 'image/jpeg', 'image/webp'], true)) throw new InvalidArgumentException('فایکون باید تصویر PNG، JPEG یا WebP باشد.');
+                        if ((int) ($faviconUpload['size'] ?? 0) > 2 * 1024 * 1024) throw new InvalidArgumentException('حجم فایکون نباید بیشتر از ۲ مگابایت باشد.');
+                        cms_require_permission('media.manage');
+                        $faviconMedia = cms_media_repository_create($pdo, (int) $actor['id'], $faviconUpload, '');
+                        $_POST['favicon_media_public_id'] = (string) $faviconMedia['public_id'];
+                    }
+                }
             }
+            $pdo->beginTransaction();
+            if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) throw new RuntimeException('Settings-management permission was revoked.');
             $settings = cms_settings_repository_update($pdo, $_POST, (int) $actor['id']);
             $pdo->commit();
             if ($multilingualEnabled) {
@@ -524,7 +548,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($pdo->inTransaction()) { $pdo->rollBack(); }
             $error = $exception->getMessage();
             $ajaxStatus = 422;
-            $submitted = array_intersect_key($_POST, array_flip(['site_name', 'site_tagline', 'homepage_page_id', 'blog_homepage_page_id']));
+            $submitted = array_intersect_key($_POST, array_flip(['site_name', 'site_tagline', 'homepage_page_id', 'blog_homepage_page_id', 'favicon_media_public_id']));
             $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
             $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
         } catch (Throwable $exception) {
@@ -636,13 +660,13 @@ if ($multilingualEnabled) {
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
 $updateState = cms_update_current_version();
 $updateReleases = cms_update_release_list();
-$activeSettingsTab = ($multilingualEnabled && in_array($postedAction, ['save_languages', 'save_translation_robots'], true)) ? 'languages' : (in_array($postedAction, ['toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'disconnect_openai', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
+$activeSettingsTab = ($postedAction === 'save') ? 'general' : (($multilingualEnabled && in_array($postedAction, ['save_languages', 'save_translation_robots'], true)) ? 'languages' : (in_array($postedAction, ['toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'disconnect_openai', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, ['create_update_release', 'import_update_release'], true)
         ? 'updates'
         : (in_array($postedAction, $maintenanceActions, true)
         ? 'maintenance'
-        : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages', 'updates'], true) ? (string) $_GET['tab'] : 'status'))));
+        : (in_array($_GET['tab'] ?? '', ['status', 'general', 'connections', 'maintenance', 'languages', 'updates'], true) ? (string) $_GET['tab'] : 'status')))));
 if (!$multilingualEnabled && ($_GET['tab'] ?? '') === 'languages') $activeSettingsTab = 'status';
 $socialConnections = [];
 if ($activeSettingsTab === 'connections' && !$contentStudioInstalled) {
@@ -727,7 +751,7 @@ if (($settings['updated_at'] ?? null) === null) {
 </section>
 </section>
 <div class="settings-tab-panel" data-settings-panel="general" <?= $activeSettingsTab === 'general' ? '' : 'hidden' ?>>
-<form method="post" class="panel settings-form">
+<form method="post" enctype="multipart/form-data" class="panel settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save">
 <section>
@@ -736,6 +760,21 @@ if (($settings['updated_at'] ?? null) === null) {
 <div class="fields">
 <label>نام سایت<input name="site_name" maxlength="160" value="<?= cms_escape((string) $settings['site_name']) ?>" required></label>
 <label>شعار یا توضیح کوتاه<input name="site_tagline" maxlength="240" value="<?= cms_escape((string) $settings['site_tagline']) ?>"></label>
+</div>
+</section>
+
+<section class="favicon-settings-section">
+<h2>فایکون مرورگر</h2>
+<p class="hint">تصویر کوچکی که کنار عنوان سایت در تب مرورگر نمایش داده می‌شود. فایل PNG، JPEG یا WebP با حجم حداکثر ۲ مگابایت انتخاب کن.</p>
+<div class="favicon-settings-control">
+<div class="favicon-preview" aria-label="پیش‌نمایش فایکون">
+<?php if ($faviconPreviewUrl !== ''): ?><img src="<?= cms_escape($faviconPreviewUrl) ?>" alt="فایکون فعلی سایت"><?php else: ?><span>آیکون</span><?php endif; ?>
+</div>
+<div class="favicon-settings-fields">
+<label>انتخاب تصویر فایکون<input type="file" name="favicon_file" accept="image/png,image/jpeg,image/webp"></label>
+<input type="hidden" name="favicon_media_public_id" value="<?= cms_escape((string) ($settings['favicon_media_public_id'] ?? '')) ?>">
+<?php if ($faviconPreviewUrl !== ''): ?><label class="favicon-remove"><input type="checkbox" name="remove_favicon" value="1"> حذف فایکون فعلی</label><?php endif; ?>
+</div>
 </div>
 </section>
 
