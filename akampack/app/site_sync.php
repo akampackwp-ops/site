@@ -129,6 +129,17 @@ function cms_site_sync_request_authenticate(string $secret, string $timestamp, s
 /** Build a safe, deterministic list of changes. Missing items are never deleted automatically. */
 function cms_site_sync_diff(array $local, array $remote): array
 {
+    $normalize = static function (string $type, array $record): array {
+        unset($record['created_at'], $record['updated_at'], $record['stored_name'], $record['archive_path']);
+        if ($type === 'content' && is_array($record['source_document'] ?? null)) {
+            $record['source_document'] = ['content' => $record['source_document']['content'] ?? []];
+        }
+        if ($type === 'menus' && is_array($record['items'] ?? null)) {
+            foreach ($record['items'] as &$item) unset($item['key'], $item['parent_key']);
+            unset($item);
+        }
+        return $record;
+    };
     $types = ['categories', 'content', 'menus', 'media', 'site'];
     $changes = [];
     foreach ($types as $type) {
@@ -138,9 +149,9 @@ function cms_site_sync_diff(array $local, array $remote): array
             foreach ($records as $key => $record) {
                 if (!is_string($key) || !is_array($record)) continue;
                 $other = $side === 'local' ? $right : $left;
-                $hash = hash('sha256', json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+                $hash = hash('sha256', json_encode($normalize($type, $record), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
                 $otherHash = isset($other[$key]) && is_array($other[$key])
-                    ? hash('sha256', json_encode($other[$key], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) : null;
+                    ? hash('sha256', json_encode($normalize($type, $other[$key]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) : null;
                 if ($otherHash === $hash) continue;
                 $changes[] = ['type' => $type, 'key' => $key, 'side' => $side,
                     'state' => $otherHash === null ? 'only-' . $side : 'different',
@@ -254,7 +265,7 @@ function cms_site_sync_snapshot(PDO $pdo): array
 }
 
 
-function cms_site_sync_package_create(PDO $pdo, array $selection = []): array
+function cms_site_sync_package_create(PDO $pdo, array $selection = [], bool $allowOverwrite = false): array
 {
     if (!class_exists(ZipArchive::class)) throw new RuntimeException('افزونه ZIP در دسترس نیست.');
     if (count($selection) > CMS_SITE_SYNC_MAX_ITEMS) throw new InvalidArgumentException('تعداد موارد انتخاب‌شده بیش از حد مجاز است.');
@@ -282,7 +293,7 @@ function cms_site_sync_package_create(PDO $pdo, array $selection = []): array
             if (is_link($source) || !is_file($source) || !$zip->addFile($source, 'media/' . $item['public_id'] . '.bin')) throw new RuntimeException('افزودن رسانه به بسته ناموفق بود.');
         }
         $manifest = ['format'=>'kaveh-site-sync','schema'=>CMS_SITE_SYNC_SCHEMA,'source_site_id'=>$snapshot['site_id'],
-            'created_at'=>gmdate(DATE_ATOM),'selection'=>array_keys($selected),'data_sha256'=>hash('sha256',$json),
+            'created_at'=>gmdate(DATE_ATOM),'selection'=>array_keys($selected),'overwrite'=>$allowOverwrite,'data_sha256'=>hash('sha256',$json),
             'counts'=>array_map('count',['categories'=>$snapshot['categories'],'content'=>$snapshot['content'],'menus'=>$snapshot['menus'],'media'=>$snapshot['media']])];
         $manifestJson = json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         if (!$zip->addFromString('manifest.json',$manifestJson) || !$zip->close()) throw new RuntimeException('نهایی‌سازی بسته ناموفق بود.');
@@ -421,8 +432,8 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
                 $source=cms_content_json_load($type,(string)$publicId);
                 if(!hash_equals((string)$source['hash'],(string)$old['source_hash']))throw new RuntimeException('فایل محتوای مقصد با دیتابیس همگام نیست؛ ابتدا آن را تعمیر کنید.');
                 $incomingHash=hash('sha256',json_encode($doc,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
-                if(!hash_equals((string)$old['source_hash'],$incomingHash)&&!$allowOverwrite)throw new RuntimeException('تعارض محتوا وجود دارد؛ جایگزینی را صریحاً تأیید کنید.');
-                if(!hash_equals((string)$old['source_hash'],$incomingHash)){
+                if($source['document']['content']!==$doc['content']&&!$allowOverwrite)throw new RuntimeException('تعارض محتوا وجود دارد؛ جایگزینی را صریحاً تأیید کنید.');
+                if($source['document']['content']!==$doc['content']){
                     $saved=cms_content_json_save($type,(string)$publicId,$doc['content'],$source['hash']);
                     $updatedSources[]=['type'=>$type,'id'=>(string)$publicId,'content'=>$source['document']['content']];
                 }else $saved=['hash'=>$source['hash'],'relative_path'=>$source['relative_path']];
@@ -490,4 +501,25 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
         foreach($createdFiles as $file)if(is_file($file)&&!is_link($file))@unlink($file);
         $zip->close();cms_site_sync_history_append('receive',array_sum($counts),'failed');throw $e;
     }
+}
+
+
+function cms_site_sync_package_filter(string $sourcePath, array $selection, bool $allowOverwrite = false): string
+{
+    $source=cms_site_sync_package_inspect($sourcePath);$data=$source['data'];$zip=$source['zip'];$selected=[];
+    foreach($selection as $key){if(!is_string($key)||preg_match('/\A(categories|content|menus|media|site):[A-Za-z0-9._-]{1,190}\z/D',$key)!==1)throw new InvalidArgumentException('انتخاب موارد دریافت معتبر نیست.');$selected[$key]=true;}
+    foreach(['categories','content','menus','media'] as $type)foreach(array_keys($data[$type]) as $key)if(!isset($selected[$type.':'.$key]))unset($data[$type][$key]);
+    if(!isset($selected['site:settings']))$data['site']=[];
+    $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    $workspace=cms_site_sync_workspace();$path=$workspace['staging'].DIRECTORY_SEPARATOR.'selected-'.bin2hex(random_bytes(16)).'.zip';
+    $out=new ZipArchive();if($out->open($path,ZipArchive::CREATE|ZipArchive::EXCL)!==true){$zip->close();throw new RuntimeException('ساخت بسته انتخابی ناموفق بود.');}
+    try{
+        $out->addFromString('data.json',$json);
+        foreach($data['media'] as $id=>$item){$bytes=$zip->getFromName((string)$item['archive_path']);if(!is_string($bytes)||!$out->addFromString('media/'.$id.'.bin',$bytes))throw new RuntimeException('کپی رسانه انتخابی ناموفق بود.');}
+        $manifest=$source['manifest'];$manifest['selection']=array_keys($selected);$manifest['overwrite']=$allowOverwrite;$manifest['data_sha256']=hash('sha256',$json);
+        $out->addFromString('manifest.json',json_encode($manifest,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+        if(!$out->close())throw new RuntimeException('ثبت بسته انتخابی ناموفق بود.');
+    }catch(Throwable $e){$out->close();@unlink($path);$zip->close();throw $e;}
+    $zip->close();if(filesize($path)>CMS_SITE_SYNC_MAX_BODY){@unlink($path);throw new RuntimeException('حجم بسته انتخابی بیش از حد مجاز است.');}
+    return $path;
 }
