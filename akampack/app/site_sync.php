@@ -247,6 +247,20 @@ function cms_site_sync_collection_page(PDO $pdo,array $apiKey,string $collection
         'hasMore'=>$hasMore,'complete'=>!$hasMore,'items'=>$items];
 }
 
+function cms_site_sync_table_columns(PDO $pdo,string $table): array
+{
+    if(preg_match('/\A[a-z_]+\z/D',$table)!==1)return [];
+    return $pdo->query('SHOW COLUMNS FROM '.$table)->fetchAll(PDO::FETCH_COLUMN);
+}
+
+function cms_site_sync_insert_row(PDO $pdo,string $table,array $row): void
+{
+    if($row===[]||preg_match('/\A[a-z_]+\z/D',$table)!==1)throw new InvalidArgumentException('رکورد همگام‌سازی معتبر نیست.');
+    foreach(array_keys($row) as $column)if(preg_match('/\A[a-z_]+\z/D',$column)!==1)throw new InvalidArgumentException('ستون همگام‌سازی معتبر نیست.');
+    $columns=array_keys($row);
+    $pdo->prepare('INSERT INTO '.$table.'('.implode(',',$columns).') VALUES(:'.implode(',:',$columns).')')->execute($row);
+}
+
 function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,string $id,array $data,array &$jsonChanges): void
 {
     $actorId=(int)($apiKey['created_by']??0);
