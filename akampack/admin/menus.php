@@ -276,7 +276,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <title>مدیریت منو</title>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css?v=visual-editor-tokens-2-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=transfer-dialog-polish-1-20261226')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=editor-close-1-20261226')) ?>">
 
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/menus.css?v=menu-display-icons-3-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=save-width-2-20261223')) ?>">
@@ -295,7 +295,7 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 <div class="page-intro"><div class="page-intro-copy"><h1><?= is_array($selected) ? cms_escape((string) $selected['name']) : 'مدیریت منو' ?></h1></div><div class="menu-display-controls"><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="overlay_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="overlay_enabled" value="1"<?= is_array($selected) && !empty($selected['overlay_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>پوششی</span></label><label class="menu-display-option"><input type="hidden" form="menu-html-form" name="sticky_enabled" value="0"<?= !$navigationAppearanceReady ? ' disabled' : '' ?>><input type="checkbox" form="menu-html-form" name="sticky_enabled" value="1"<?= is_array($selected) && !empty($selected['sticky_enabled']) ? ' checked' : '' ?><?= !$navigationAppearanceReady ? ' disabled' : '' ?>><span>چسبان</span></label><?php if (!$navigationAppearanceReady): ?><span class="menu-migration-hint" title="از پوشه akampack دستور php bin/migrate.php --apply را اجرا کنید.">برای فعال‌شدن تنظیمات نمایش، بروزرسانی ساختار دیتابیس لازم است.</span><?php endif; ?></div></div>
 <div class="page-workbar-tools">
 <div class="page-workbar-actions">
-<button type="button" class="page-tool-icon" data-content-transfer data-transfer-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" data-transfer-type="menu" aria-label="انتقال محتوا" title="انتقال محتوا"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11m-4-4 4 4-4 4"/><path d="M16 17H5m4-4-4 4 4 4"/></svg></button><a class="page-tool-icon" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" aria-label="بازگشت" title="بازگشت">←</a>
+<button type="button" class="page-tool-icon" data-content-transfer data-transfer-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" data-transfer-type="menu" aria-label="انتقال محتوا" title="انتقال محتوا"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11m-4-4 4 4-4 4"/><path d="M16 17H5m4-4-4 4 4 4"/></svg></button><a class="page-tool-icon editor-close" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" data-editor-close aria-label="بستن" title="بستن">×</a>
 <button type="submit" form="menu-html-form" class="primary page-publish menu-update-button" data-menu-update data-save-indicator>بروزرسانی</button>
 </div>
 <div class="page-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
@@ -319,5 +319,6 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 </form>
 </section>
 </main>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/editor-close.js?v=editor-close-1-20261226')) ?>" defer></script>
 </body>
 </html>
