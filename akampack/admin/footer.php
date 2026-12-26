@@ -162,7 +162,7 @@ if ($isAjax) {
 <title>ویرایش فوتر</title>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/visual-editor-base.css?v=visual-editor-tokens-2-20261221')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=save-width-1-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-editor.css?v=compact-transfer-apply-2-20261226')) ?>">
 
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/footer-builder.css?v=footer-builder-menu-parity-3-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/builder.css?v=footer-builder-parity-1-20261223')) ?>">
@@ -173,7 +173,7 @@ if ($isAjax) {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=footer-builder-library-2-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/footer-save.js?v=footer-builder-parity-1-20261223')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=compact-transfer-dialog-1-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=compact-transfer-apply-2-20261226')) ?>" defer></script>
 </head>
 <body class="page-editor footer-builder-page menu-builder-page">
 <header class="page-workbar editor-workbar">
