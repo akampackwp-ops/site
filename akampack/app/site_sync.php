@@ -367,6 +367,24 @@ function cms_site_sync_package_inspect(string $path): array
         if ($zip->numFiles<2 || $zip->numFiles>CMS_SITE_SYNC_MAX_ITEMS+2) throw new InvalidArgumentException('تعداد فایل‌های بسته مجاز نیست.');
         $manifestRaw=$zip->getFromName('manifest.json'); $json=$zip->getFromName('data.json');
         if (!is_string($manifestRaw)||!is_string($json)||strlen($json)>CMS_SITE_SYNC_MAX_BODY) throw new InvalidArgumentException('ساختار بسته ناقص است.');
+        $uncompressedTotal = strlen($manifestRaw) + strlen($json);
+        for ($entryIndex = 0; $entryIndex < $zip->numFiles; $entryIndex++) {
+            $entryStat = $zip->statIndex($entryIndex);
+            if (!is_array($entryStat) || !is_string($entryStat['name'] ?? null)) throw new InvalidArgumentException('فهرست فایل‌های بسته معتبر نیست.');
+            $entryName = $entryStat['name'];
+            if (!in_array($entryName, ['manifest.json','data.json'], true)
+                && preg_match('#\\Amedia/[0-9A-HJKMNP-TV-Z]{26}\\.bin\\z#D', $entryName) !== 1) {
+                throw new InvalidArgumentException('بسته شامل مسیر یا فایل غیرمجاز است.');
+            }
+            if ((int) ($entryStat['size'] ?? -1) < 0 || (int) ($entryStat['size'] ?? 0) > 104857600) {
+                throw new InvalidArgumentException('حجم فایل داخل بسته مجاز نیست.');
+            }
+            $uncompressedTotal += (int) $entryStat['size'];
+            if ($uncompressedTotal > 157286400) throw new InvalidArgumentException('حجم بازشده بسته بیش از ۱۵۰ مگابایت است.');
+        }
+        if ($zip->locateName('manifest.json') === false || $zip->locateName('data.json') === false) {
+            throw new InvalidArgumentException('فایل‌های اصلی بسته پیدا نشدند.');
+        }
         $manifest=json_decode($manifestRaw,true,16,JSON_THROW_ON_ERROR); $data=json_decode($json,true,64,JSON_THROW_ON_ERROR);
         if (!is_array($manifest)||($manifest['format']??null)!=='kaveh-site-sync'||($manifest['schema']??null)!==CMS_SITE_SYNC_SCHEMA
             ||!is_array($data)||($data['schema']??null)!==CMS_SITE_SYNC_SCHEMA||!hash_equals((string)($manifest['data_sha256']??''),hash('sha256',$json))) throw new InvalidArgumentException('نسخه یا صحت بسته معتبر نیست.');
@@ -455,7 +473,6 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
             $q=$pdo->prepare('SELECT '.$mediaSelect.' FROM media_items WHERE public_id=:id LIMIT 1'); $q->execute(['id'=>$publicId]); $old=$q->fetch();
             $existingMedia = null;
             if(is_array($old)) {
-                $known = (string)($old['content_sha256'] ?? ''); // Database hash is advisory; the stored file is always re-hashed.
                 $oldStored = (string)$old['stored_name'];
                 if ($oldStored === '' || basename($oldStored) !== $oldStored || str_contains($oldStored,'..') || str_contains($oldStored,'/') || str_contains($oldStored,'\\')) throw new RuntimeException('مسیر رسانه فعلی در مقصد معتبر نیست.');
                 $oldPath = $dirs['public_files'] . DIRECTORY_SEPARATOR . $oldStored;
@@ -626,4 +643,20 @@ function cms_site_sync_package_filter(string $sourcePath, array $selection, bool
     }catch(Throwable $e){$out->close();@unlink($path);$zip->close();throw $e;}
     $zip->close();if(filesize($path)>CMS_SITE_SYNC_MAX_BODY){@unlink($path);throw new RuntimeException('حجم بسته انتخابی بیش از حد مجاز است.');}
     return $path;
+}
+
+
+/** Remove abandoned private staging ZIPs after a bounded retention period. */
+function cms_site_sync_stage_cleanup(?int $now = null): int
+{
+    $workspace = cms_site_sync_workspace();
+    $now ??= time();
+    $removed = 0;
+    foreach (glob($workspace['staging'] . DIRECTORY_SEPARATOR . '*.zip') ?: [] as $path) {
+        if (is_link($path) || !is_file($path) || realpath(dirname($path)) !== $workspace['staging']) continue;
+        $modified = @filemtime($path);
+        if (!is_int($modified) || $modified > $now || ($now - $modified) < 86400) continue;
+        if (@unlink($path)) $removed++;
+    }
+    return $removed;
 }
