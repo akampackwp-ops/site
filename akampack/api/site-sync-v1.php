@@ -71,6 +71,8 @@ try {
         $send(200,$result);
     }
     $send(404,['error'=>'not_found','message'=>'مسیر API همگام‌سازی پیدا نشد.']);
+} catch (CmsSiteSyncConflictException $exception) {
+    $send(409,['error'=>'revision_conflict','message'=>$exception->getMessage()]);
 } catch (InvalidArgumentException $exception) {
     $send(422,['error'=>'invalid_request','message'=>$exception->getMessage()]);
 } catch (Throwable $exception) {
