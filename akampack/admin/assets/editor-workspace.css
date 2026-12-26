@@ -145,3 +145,12 @@ body.page-editor .page-workbar-actions .page-date-control .jalali-calendar .cale
 body.page-editor .page-workbar-actions .page-date-control .jalali-calendar .calendar-actions button{min-height:32px;padding:7px 12px;border:1px solid #dce4e8;border-radius:7px;background:#f7f9fa;color:#52636e;font:inherit;font-size:11px}
 body.page-editor .page-workbar-actions .page-date-control .jalali-calendar .calendar-actions [data-calendar-apply]{border-color:#234b60;background:#234b60;color:#fff}
 @media(max-width:650px){body.page-editor .page-workbar-actions .page-date-control .jalali-calendar{right:auto;left:0}}
+
+
+/* Keep a clearly separated date | time presentation in the editor toolbar. */
+body.page-editor .page-workbar-actions .page-date-control .page-date-current{
+  direction:ltr!important;
+  unicode-bidi:isolate;
+  white-space:pre!important;
+  letter-spacing:0;
+}
