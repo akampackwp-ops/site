@@ -140,6 +140,33 @@ function cms_content_transfer_media_url_is_safe(string $url): bool
         && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']);
 }
 
+/** Validate the strict, installation-independent media descriptor used in transfer files. */
+function cms_content_transfer_validate_media_descriptor(stdClass $media, string $expectedRole, string $path, array &$errors): void
+{
+    cms_content_transfer_check_keys($media, ['sha256','mime_type','byte_size','filename','alt_text','role'],
+        ['sha256','mime_type','byte_size','filename','alt_text','role'], $path, $errors);
+    if (!is_string($media->sha256 ?? null) || preg_match('/\\A[a-f0-9]{64}\\z/D', $media->sha256) !== 1)
+        $errors[] = cms_content_transfer_issue('media.digest_invalid', $path . '.sha256', 'هش SHA-256 رسانه معتبر نیست.', 'هش را از فایل واقعی رسانه تولید کنید.');
+    $mime = $media->mime_type ?? null;
+    $limits = ['image/jpeg'=>10_485_760,'image/png'=>10_485_760,'image/webp'=>10_485_760,'video/mp4'=>104_857_600,'video/webm'=>104_857_600];
+    if (!is_string($mime) || !isset($limits[$mime]))
+        $errors[] = cms_content_transfer_issue('media.mime_invalid', $path . '.mime_type', 'نوع MIME رسانه پشتیبانی نمی‌شود.', 'از JPEG، PNG، WebP، MP4 یا WebM استفاده کنید.');
+    if (!is_int($media->byte_size ?? null) || $media->byte_size < 1 || (isset($limits[$mime]) && $media->byte_size > $limits[$mime]))
+        $errors[] = cms_content_transfer_issue('media.size_invalid', $path . '.byte_size', 'اندازه رسانه معتبر یا در محدوده مجاز نیست.', 'اندازه واقعی فایل را بررسی کنید.');
+    if (!is_string($media->filename ?? null) || $media->filename === '' || strlen($media->filename) > 255
+        || preg_match('//u', is_string($media->filename ?? null) ? $media->filename : '') !== 1
+        || preg_match('/[\\x00-\\x1f\\x7f\\\\\\/]/u', is_string($media->filename ?? null) ? $media->filename : '') === 1
+        || in_array($media->filename ?? null, ['.','..'], true))
+        $errors[] = cms_content_transfer_issue('media.filename_invalid', $path . '.filename', 'نام نمایشی رسانه معتبر نیست.', 'نام فایل را بدون مسیر پوشه وارد کنید.');
+    if (!is_string($media->alt_text ?? null) || preg_match('//u', is_string($media->alt_text ?? null) ? $media->alt_text : '') !== 1 || strlen($media->alt_text ?? '') > 500)
+        $errors[] = cms_content_transfer_issue('media.alt_invalid', $path . '.alt_text', 'متن جایگزین رسانه معتبر نیست.', 'متن جایگزین را تا ۵۰۰ بایت نگه دارید.');
+    if (($media->role ?? null) !== $expectedRole)
+        $errors[] = cms_content_transfer_issue('media.role_mismatch', $path . '.role', 'نقش رسانه با محل استفاده آن یکسان نیست.', 'نقش رسانه را مطابق محل استفاده تنظیم کنید.');
+    if (is_string($mime) && (($expectedRole === 'video' && !str_starts_with($mime, 'video/'))
+        || (in_array($expectedRole, ['featured_image','section_image','video_poster'], true) && !str_starts_with($mime, 'image/'))))
+        $errors[] = cms_content_transfer_issue('media.role_mismatch', $path . '.mime_type', 'نوع فایل با نقش رسانه سازگار نیست.', 'برای تصویر، فایل تصویری و برای ویدئو، فایل ویدئویی انتخاب کنید.');
+}
+
 /** Validate the complete current builder schema while preserving every accepted value verbatim. */
 function cms_content_transfer_validate_document(stdClass $document, array &$errors): void
 {
@@ -151,52 +178,58 @@ function cms_content_transfer_validate_document(stdClass $document, array &$erro
     if (property_exists($document, 'template_assets') && $document->template_assets !== null && $document->template_assets !== 'akampack-home')
         $errors[] = cms_content_transfer_issue('schema.unsupported_value','content.document.template_assets','دارایی قالب ناشناخته قابل انتقال نیست.','دارایی وابسته به قالب مبدأ را حذف کنید.');
 
-    if (property_exists($document,'featured_image') && $document->featured_image !== null) {
-        $image=$document->featured_image;
-        if (!$image instanceof stdClass) $errors[]=cms_content_transfer_issue('schema.type','content.document.featured_image','تصویر شاخص باید شیء یا null باشد.','ساختار تصویر شاخص را اصلاح کنید.');
-        else {
-            cms_content_transfer_check_keys($image,['id','url','alt_text'],['id','url','alt_text'],'content.document.featured_image',$errors);
-            if (!is_string($image->id??null) || $image->id==='' || strlen($image->id)>128) $errors[]=cms_content_transfer_issue('schema.type','content.document.featured_image.id','شناسه رسانه تصویر شاخص معتبر نیست.','شناسه رسانه را اصلاح کنید.');
-            if (!is_string($image->url??null) || !cms_content_transfer_media_url_is_safe($image->url)) $errors[]=cms_content_transfer_issue('media.url_invalid','content.document.featured_image.url','نشانی تصویر شاخص امن یا معتبر نیست.','نشانی رسانه را بررسی کنید.');
-            if (!is_string($image->alt_text??null) || preg_match('//u',$image->alt_text)!==1 || strlen($image->alt_text)>500) $errors[]=cms_content_transfer_issue('schema.limit','content.document.featured_image.alt_text','متن جایگزین باید UTF-8 و حداکثر ۵۰۰ بایت باشد.','متن جایگزین را اصلاح کنید.');
+    if (property_exists($document, 'featured_image') && $document->featured_image !== null) {
+        if (!$document->featured_image instanceof stdClass) {
+            $errors[] = cms_content_transfer_issue('schema.type', 'content.document.featured_image', 'تصویر شاخص باید شناسه قابل‌حمل رسانه باشد.', 'ساختار تصویر شاخص را با Descriptor نسخه اول جایگزین کنید.');
+        } else {
+            cms_content_transfer_validate_media_descriptor($document->featured_image, 'featured_image', 'content.document.featured_image', $errors);
         }
     }
-    if (!property_exists($document,'sections') || !is_array($document->sections) || !array_is_list($document->sections)) return;
-    $types=['hero','text','image_text','cards','html'];
-    $keys=['type','eyebrow','heading','body','image_url','image_alt','image_caption','video_url','video_poster','image_position','palette','items','columns','html'];
-    foreach ($document->sections as $i=>$section) {
-        $p='content.document.sections['.$i.']';
-        if (!$section instanceof stdClass) { $errors[]=cms_content_transfer_issue('schema.type',$p,'هر بخش باید یک شیء JSON باشد.','ساختار بخش را اصلاح کنید.'); continue; }
-        if (!is_string($section->type??null) || !in_array($section->type,$types,true)) { $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.type','نوع بخش پشتیبانی نمی‌شود.','از hero، text، image_text، cards یا html استفاده کنید.'); continue; }
-        cms_content_transfer_check_keys($section,['type'],$keys,$p,$errors);
-        if ($section->type==='html') {
-            cms_content_transfer_check_keys($section,['type','html'],['type','html'],$p,$errors);
-            if (!is_string($section->html??null) || $section->html==='' || strlen($section->html)>1_048_576 || preg_match('//u',is_string($section->html??null)?$section->html:'')!==1)
-                $errors[]=cms_content_transfer_issue('html.invalid_source',$p.'.html','HTML باید UTF-8 معتبر، غیرخالی و حداکثر یک مگابایت باشد.','HTML اصلی را بدون تغییر ساختاری اصلاح کنید.');
+    if (!property_exists($document, 'sections') || !is_array($document->sections) || !array_is_list($document->sections)) return;
+    $types = ['hero', 'text', 'image_text', 'cards', 'html'];
+    $keys = ['type','eyebrow','heading','body','image_url','image_alt','image_caption','video_url','video_poster','image_position','palette','items','columns','html'];
+    foreach ($document->sections as $i => $section) {
+        $p = 'content.document.sections[' . $i . ']';
+        if (!$section instanceof stdClass) { $errors[] = cms_content_transfer_issue('schema.type', $p, 'هر بخش باید یک شیء JSON باشد.', 'ساختار بخش را اصلاح کنید.'); continue; }
+        if (!is_string($section->type ?? null) || !in_array($section->type, $types, true)) { $errors[] = cms_content_transfer_issue('schema.unsupported_value', $p . '.type', 'نوع بخش پشتیبانی نمی‌شود.', 'از hero، text، image_text، cards یا html استفاده کنید.'); continue; }
+        cms_content_transfer_check_keys($section, ['type'], $keys, $p, $errors);
+        if ($section->type === 'html') {
+            cms_content_transfer_check_keys($section, ['type','html'], ['type','html'], $p, $errors);
+            if (!is_string($section->html ?? null) || $section->html === '' || strlen($section->html) > 1_048_576 || preg_match('//u', is_string($section->html ?? null) ? $section->html : '') !== 1)
+                $errors[] = cms_content_transfer_issue('html.invalid_source', $p . '.html', 'HTML باید UTF-8 معتبر، غیرخالی و حداکثر یک مگابایت باشد.', 'HTML اصلی را بدون تغییر ساختاری اصلاح کنید.');
+            elseif (preg_match('/<(?:img|video|audio|source|picture)\\b|\\b(?:src|poster)\\s*=|url\\s*\\(/i', $section->html) === 1)
+                $errors[] = cms_content_transfer_issue('media.html_embedded_unsupported', $p . '.html', 'رسانه داخل HTML سفارشی بدون تغییر HTML قابل تبدیل به شناسه قابل‌حمل نیست.', 'رسانه را در بخش تصویری یا ویدئویی سازنده محتوا قرار دهید؛ HTML اصلی تغییر داده نمی‌شود.');
             continue;
         }
-        $limits=['eyebrow'=>120,'heading'=>360,'body'=>20000,'image_url'=>2048,'image_alt'=>500,'image_caption'=>1000,'video_url'=>2048,'video_poster'=>2048];
-        foreach($limits as $field=>$limit) if(property_exists($section,$field) && (!is_string($section->{$field}) || preg_match('//u',$section->{$field})!==1 || strlen($section->{$field})>$limit))
-            $errors[]=cms_content_transfer_issue('schema.limit',$p.'.'.$field,'نوع یا اندازه فیلد با محدودیت سازنده محتوا سازگار نیست.','مقدار فیلد را اصلاح کنید.');
-        foreach(['image_url','video_url','video_poster'] as $field) if(is_string($section->{$field}??null) && $section->{$field}!=='' && !cms_content_transfer_media_url_is_safe($section->{$field}))
-            $errors[]=cms_content_transfer_issue('media.url_invalid',$p.'.'.$field,'نشانی رسانه امن یا معتبر نیست.','از مسیر داخلی یا HTTPS معتبر استفاده کنید.');
-        if(!in_array($section->type,['hero','image_text'],true)) foreach(['image_url','video_url','video_poster','image_caption'] as $field)
-            if(is_string($section->{$field}??null) && $section->{$field}!=='') $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.'.$field,'این نوع بخش از فیلد رسانه پشتیبانی نمی‌کند.','فیلد رسانه را حذف کنید.');
-        if(($section->video_poster??'')!=='' && ($section->video_url??'')==='') $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.video_poster','کاور بدون ویدئو مجاز نیست.','ویدئو را مشخص کنید یا کاور را حذف کنید.');
-        if(($section->image_caption??'')!=='' && ($section->type!=='image_text' || ($section->image_url??'')==='')) $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.image_caption','زیرنویس فقط برای تصویر بخش تصویر و متن مجاز است.','تصویر را اضافه یا زیرنویس را حذف کنید.');
-        if(property_exists($section,'palette') && !in_array($section->palette,['light','muted','dark'],true)) $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.palette','رنگ زمینه پشتیبانی نمی‌شود.','از light، muted یا dark استفاده کنید.');
-        if(property_exists($section,'image_position') && !in_array($section->image_position,['left','right'],true)) $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.image_position','جایگاه تصویر پشتیبانی نمی‌شود.','از left یا right استفاده کنید.');
-        if($section->type==='cards') {
-            if(!is_array($section->items??null)||!array_is_list($section->items)||count($section->items)<1||count($section->items)>6) $errors[]=cms_content_transfer_issue('schema.limit',$p.'.items','بخش کارت‌ها باید بین یک تا شش کارت داشته باشد.','تعداد کارت‌ها را اصلاح کنید.');
-            else foreach($section->items as $n=>$item) {
-                $ip=$p.'.items['.$n.']';
-                if(!$item instanceof stdClass) {$errors[]=cms_content_transfer_issue('schema.type',$ip,'هر کارت باید شیء JSON باشد.','کارت را با title و body ارسال کنید.');continue;}
-                cms_content_transfer_check_keys($item,['title','body'],['title','body'],$ip,$errors);
-                foreach(['title'=>240,'body'=>3000] as $field=>$limit) if(!is_string($item->{$field}??null)||preg_match('//u',is_string($item->{$field}??null)?$item->{$field}:'')!==1||strlen($item->{$field}??'')>$limit)
-                    $errors[]=cms_content_transfer_issue('schema.limit',$ip.'.'.$field,'متن کارت نامعتبر یا بیش از حد مجاز است.','متن کارت را اصلاح کنید.');
+        $limits = ['eyebrow'=>120,'heading'=>360,'body'=>20000,'image_alt'=>500,'image_caption'=>1000];
+        foreach ($limits as $field => $limit) if (property_exists($section, $field) && (!is_string($section->{$field}) || preg_match('//u', $section->{$field}) !== 1 || strlen($section->{$field}) > $limit))
+            $errors[] = cms_content_transfer_issue('schema.limit', $p . '.' . $field, 'نوع یا اندازه فیلد با محدودیت سازنده محتوا سازگار نیست.', 'مقدار فیلد را اصلاح کنید.');
+        foreach (['image_url' => 'section_image', 'video_url' => 'video', 'video_poster' => 'video_poster'] as $field => $role) {
+            $value = $section->{$field} ?? '';
+            if ($value === '') continue;
+            if (!$value instanceof stdClass) {
+                $errors[] = cms_content_transfer_issue('media.descriptor_required', $p . '.' . $field, 'رسانه باید با شناسه قابل‌حمل SHA-256 مشخص شود.', 'فایل خروجی را با قالب انتقال نسخه اول تولید کنید.');
+            } else {
+                cms_content_transfer_validate_media_descriptor($value, $role, $p . '.' . $field, $errors);
             }
-            if(property_exists($section,'columns')&&!in_array($section->columns,[2,3,4],true)) $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.columns','تعداد ستون پشتیبانی نمی‌شود.','از ۲، ۳ یا ۴ استفاده کنید.');
-        } elseif(property_exists($section,'items')||property_exists($section,'columns')) $errors[]=cms_content_transfer_issue('schema.unknown_key',$p.'.items','تنظیمات کارت فقط برای بخش cards مجاز است.','فیلدهای کارت را حذف کنید.');
+        }
+        if (!in_array($section->type, ['hero','image_text'], true)) foreach (['image_url','video_url','video_poster','image_caption'] as $field)
+            if (($section->{$field} ?? '') !== '') $errors[] = cms_content_transfer_issue('schema.unsupported_value', $p . '.' . $field, 'این نوع بخش از فیلد رسانه پشتیبانی نمی‌کند.', 'فیلد رسانه را حذف کنید.');
+        if (($section->video_poster ?? '') !== '' && ($section->video_url ?? '') === '') $errors[] = cms_content_transfer_issue('schema.unsupported_value', $p . '.video_poster', 'کاور بدون ویدئو مجاز نیست.', 'ویدئو را مشخص کنید یا کاور را حذف کنید.');
+        if (($section->image_caption ?? '') !== '' && ($section->type !== 'image_text' || ($section->image_url ?? '') === '')) $errors[] = cms_content_transfer_issue('schema.unsupported_value', $p . '.image_caption', 'زیرنویس فقط برای تصویر بخش تصویر و متن مجاز است.', 'تصویر را اضافه یا زیرنویس را حذف کنید.');
+        if (property_exists($section, 'palette') && !in_array($section->palette, ['light','muted','dark'], true)) $errors[] = cms_content_transfer_issue('schema.unsupported_value', $p . '.palette', 'رنگ زمینه پشتیبانی نمی‌شود.', 'از light، muted یا dark استفاده کنید.');
+        if (property_exists($section, 'image_position') && !in_array($section->image_position, ['left','right'], true)) $errors[] = cms_content_transfer_issue('schema.unsupported_value', $p . '.image_position', 'جایگاه تصویر پشتیبانی نمی‌شود.', 'از left یا right استفاده کنید.');
+        if ($section->type === 'cards') {
+            if (!is_array($section->items ?? null) || !array_is_list($section->items) || count($section->items) < 1 || count($section->items) > 6) $errors[] = cms_content_transfer_issue('schema.limit', $p . '.items', 'بخش کارت‌ها باید بین یک تا شش کارت داشته باشد.', 'تعداد کارت‌ها را اصلاح کنید.');
+            else foreach ($section->items as $n => $item) {
+                $ip = $p . '.items[' . $n . ']';
+                if (!$item instanceof stdClass) { $errors[] = cms_content_transfer_issue('schema.type', $ip, 'هر کارت باید شیء JSON باشد.', 'کارت را با title و body ارسال کنید.'); continue; }
+                cms_content_transfer_check_keys($item, ['title','body'], ['title','body'], $ip, $errors);
+                foreach (['title'=>240,'body'=>3000] as $field=>$limit) if (!is_string($item->{$field} ?? null) || preg_match('//u', is_string($item->{$field} ?? null) ? $item->{$field} : '') !== 1 || strlen($item->{$field} ?? '') > $limit)
+                    $errors[] = cms_content_transfer_issue('schema.limit', $ip . '.' . $field, 'متن کارت نامعتبر یا بیش از حد مجاز است.', 'متن کارت را اصلاح کنید.');
+            }
+            if (property_exists($section, 'columns') && !in_array($section->columns, [2,3,4], true)) $errors[] = cms_content_transfer_issue('schema.unsupported_value', $p . '.columns', 'تعداد ستون پشتیبانی نمی‌شود.', 'از ۲، ۳ یا ۴ استفاده کنید.');
+        } elseif (property_exists($section, 'items') || property_exists($section, 'columns')) $errors[] = cms_content_transfer_issue('schema.unknown_key', $p . '.items', 'تنظیمات کارت فقط برای بخش cards مجاز است.', 'فیلدهای کارت را حذف کنید.');
     }
 }
 
