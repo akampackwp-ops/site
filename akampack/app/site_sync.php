@@ -454,13 +454,18 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
             $mime=(string)($item['mime_type']??'');
             $ext=match($mime){'image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','video/mp4'=>'mp4','video/webm'=>'webm',default=>throw new InvalidArgumentException('نوع رسانه پشتیبانی نمی‌شود.')};
             $bytes=$zip->getFromName((string)$item['archive_path']);
-            if(!is_string($bytes)||strlen($bytes)!==(int)$item['file_size']||!hash_equals((string)$item['sha256'],hash('sha256',$bytes))||(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)!==$mime) throw new InvalidArgumentException('فایل رسانه اعتبارسنجی نشد.');
+            $maxBytes = str_starts_with($mime, 'image/') ? CMS_MEDIA_MAX_BYTES : CMS_MEDIA_MAX_VIDEO_BYTES;
+            if(!is_string($bytes)||strlen($bytes)!==(int)$item['file_size']||strlen($bytes)>$maxBytes
+                ||!hash_equals((string)$item['sha256'],hash('sha256',$bytes))
+                ||(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)!==$mime) throw new InvalidArgumentException('فایل رسانه اعتبارسنجی نشد.');
+            $originalName = cms_media_original_name($item['original_name'] ?? null);
+            if (strlen((string)($item['alt_text'] ?? '')) > CMS_MEDIA_ALT_MAX_BYTES) throw new InvalidArgumentException('متن جایگزین رسانه بیش از حد مجاز است.');
             $stored='s'.strtolower($publicId).'.'.$ext; $destination=$dirs['public_files'].DIRECTORY_SEPARATOR.$stored;
             if(file_exists($destination)||is_link($destination)) throw new RuntimeException('نام فایل مقصد رسانه از قبل وجود دارد.');
             $createdFiles[]=$destination;
             if(file_put_contents($destination,$bytes,LOCK_EX)!==strlen($bytes)) throw new RuntimeException('ذخیره فایل رسانه در مقصد ناموفق بود.');
             if(PHP_OS_FAMILY!=='Windows') @chmod($destination,0644);
-            $row=['public_id'=>$publicId,'stored_name'=>$stored,'original_name'=>(string)$item['original_name'],'mime_type'=>$mime,
+            $row=['public_id'=>$publicId,'stored_name'=>$stored,'original_name'=>$originalName,'mime_type'=>$mime,
                 'file_size'=>(int)$item['file_size'],'width'=>$item['width']??null,'height'=>$item['height']??null,
                 'alt_text'=>(string)($item['alt_text']??''),'created_by'=>$actorId];
             if(in_array('content_sha256',$cols('media_items'),true))$row['content_sha256']=$item['sha256'];
@@ -560,13 +565,17 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
             }
             if($values!==[]){$set=array_keys($values);$pdo->prepare('UPDATE site_settings SET '.implode(',',array_map(static fn($k)=>$k.'=:'.$k,$set)).' WHERE id=1')->execute($values);$counts['site']=1;}
         }
-        $pdo->commit();$zip->close();cms_site_sync_history_append('receive',array_sum($counts),'success');return ['counts'=>$counts,'total'=>array_sum($counts)];
+        $pdo->commit();$zip->close();
+        try { cms_site_sync_history_append('receive',array_sum($counts),'success'); } catch(Throwable $historyError) { error_log('Site sync history append failed: '.get_class($historyError)); }
+        return ['counts'=>$counts,'total'=>array_sum($counts)];
     }catch(Throwable $e){
         if($pdo->inTransaction())$pdo->rollBack();
         foreach(array_reverse($updatedSources) as $s){try{$now=cms_content_json_load($s['type'],$s['id']);cms_content_json_save($s['type'],$s['id'],$s['content'],$now['hash']);}catch(Throwable $restore){error_log('Kaveh sync source rollback failed: '.get_class($restore));}}
         foreach($createdSources as $s){try{cms_content_json_discard_created($s['type'],$s['id'],$s['hash']);}catch(Throwable $restore){error_log('Kaveh sync source cleanup failed: '.get_class($restore));}}
         foreach($createdFiles as $file)if(is_file($file)&&!is_link($file))@unlink($file);
-        $zip->close();cms_site_sync_history_append('receive',array_sum($counts),'failed');throw $e;
+        $zip->close();
+        try { cms_site_sync_history_append('receive',array_sum($counts),'failed'); } catch(Throwable $historyError) { error_log('Site sync history append failed: '.get_class($historyError)); }
+        throw $e;
     }
 }
 
