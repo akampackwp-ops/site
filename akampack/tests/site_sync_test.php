@@ -37,7 +37,7 @@ try{
     $stored=$pdo->query('SELECT key_hash FROM site_sync_api_keys')->fetchColumn();
     $assert(is_string($stored)&&hash_equals($stored,hash('sha256',$key['secret'])),'only a SHA-256 hash is persisted');
     $assert(!hash_equals((string)$stored,$key['secret']),'plaintext API key is not stored');
-    $assert($key['scopes']===['read','write','media:read'],'default key scopes expose only implemented media access');
+    $assert($key['scopes']===['read','write','media:read','media:write'],'default key scopes include bidirectional media access');
     $assert($throws(static fn()=>cms_site_sync_api_key_create($pdo,7,'Bad scope',['admin'])),'unknown API scopes are rejected');
 
     cms_site_sync_record_change($pdo,'content','01ARZ3NDEKTSV4RRFFQ69G5FAV','deleted',7);
