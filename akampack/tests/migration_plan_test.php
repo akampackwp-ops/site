@@ -107,7 +107,7 @@ $countStatements = static function (string $sql): int {
 if ($countStatements($mediaDigestMigrationSql) !== 1
     || !str_contains($runnerSource, '$mediaContentSha256Migration')
     || !str_contains($runnerSource, 'cms_migration_media_content_sha256_database_state($pdo)')
-    || !str_contains($runnerSource, 'through 022;')
+    || !str_contains($runnerSource, 'through 023;')
     || $countStatements($profileMigrationSql) !== 1
     || !str_contains($profileMigrationSql, 'ADD COLUMN first_name')
     || !str_contains($profileMigrationSql, 'ADD COLUMN last_name')
