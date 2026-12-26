@@ -1094,3 +1094,12 @@ body:is(.page-editor,.article-editor) .page-seo-popover::before{
   background:#fff;
   transform:translateX(-50%) rotate(45deg);
 }
+
+/* Remove decorative pointer triangles from all editor toolbar popovers. */
+body:is(.page-editor,.article-editor) .page-slug-popover::before,
+body:is(.page-editor,.article-editor) .page-tool-popover::before,
+body:is(.page-editor,.article-editor) .editor-tool-panel-host>.page-tool-popover::before{
+ display:none!important;
+ content:none!important;
+ border:0!important;
+}
