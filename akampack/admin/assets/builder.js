@@ -953,13 +953,22 @@ source.form.addEventListener('submit',event=>{
  }
 });
 if(!sourceInvalid){source.value=JSON.stringify(data,null,2);lastSyncedValue=source.value;}
-let formSubmitting=false,formDirty=false;
-const initialSavedValue=source.value;
-source.form.addEventListener('input',event=>{if(event.target!==source)formDirty=true;});
-source.form.addEventListener('change',event=>{if(event.target!==source)formDirty=true;});
+let formSubmitting=false,formDirty=false,formRevision=0;
+let initialSavedValue=source.value;
+const markFormDirty=event=>{if(event.target===source)return;formDirty=true;formRevision++;};
+source.form.addEventListener('input',markFormDirty);
+source.form.addEventListener('change',markFormDirty);
+source.form.addEventListener('submit',()=>{source.form.dataset.builderRevision=String(formRevision);},{capture:true});
+document.addEventListener('cms:content-saved',event=>{
+ const savedRevision=event.detail?.builderRevision;
+ if(typeof savedRevision!=='string'||savedRevision!==String(formRevision))return;
+ if(syncTimer){clearTimeout(syncTimer);syncTimer=0;}
+ initialSavedValue=source.value;
+ formDirty=false;
+});
 window.addEventListener('beforeunload',event=>{
  if(formSubmitting)return;
- if(formDirty||syncTimer||sourceInvalid||source.value!==initialSavedValue){event.preventDefault();event.returnValue='';}
+ if(formDirty||syncTimer||syncFailed||sourceInvalid||source.value!==initialSavedValue){event.preventDefault();event.returnValue='';}
 });
 const htmlFromSections=()=>{
  let hasPrimaryHeading=false;
