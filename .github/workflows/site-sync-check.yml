@@ -13,6 +13,9 @@ on:
       - "akampack/app/media_repository.php"
       - "akampack/app/settings_repository.php"
       - "akampack/bin/migrate.php"
+      - "akampack/install/index.php"
+      - "akampack/tests/migration_plan_test.php"
+      - "akampack/tests/installation_preflight_test.php"
       - "akampack/api/site-sync.php"
       - "akampack/api/site-sync-v1.php"
       - "akampack/database/migrations/025_site_sync_bridge.sql"
@@ -76,10 +79,17 @@ jobs:
           php -l akampack/app/media_repository.php
           php -l akampack/app/settings_repository.php
           php -l akampack/bin/migrate.php
+          php -l akampack/install/index.php
+          php -l akampack/tests/migration_plan_test.php
+          php -l akampack/tests/installation_preflight_test.php
           php -l akampack/api/site-sync.php
           php -l akampack/api/site-sync-v1.php
           php -l akampack/admin/settings.php
           php -l akampack/tests/site_sync_test.php
+      - name: Migration plan and fresh-install preflight tests
+        run: |
+          php akampack/tests/migration_plan_test.php
+          php akampack/tests/installation_preflight_test.php
       - name: Site sync API key, cursor and tombstone tests
         run: php akampack/tests/site_sync_test.php
       - name: Site sync browser script syntax
