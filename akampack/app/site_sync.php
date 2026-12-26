@@ -204,7 +204,7 @@ function cms_site_sync_record_data(PDO $pdo,string $collection,string $recordId)
     }
     if($collection==='site'&&$recordId==='settings'){
         $cols=$pdo->query('SHOW COLUMNS FROM site_settings')->fetchAll(PDO::FETCH_COLUMN);
-        $safe=['site_name','site_tagline','homepage_page_id','blog_homepage_page_id','favicon_media_public_id','default_article_category_id'];
+        $safe=['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug','homepage_page_id','blog_homepage_page_id','favicon_media_public_id','default_article_category_id'];
         $safe=array_values(array_intersect($safe,$cols));$row=$safe===[]?[]:($pdo->query('SELECT '.implode(',',$safe).' FROM site_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC)?:[]);
         foreach(['homepage_page_id'=>'homepage_page_public_id','blog_homepage_page_id'=>'blog_homepage_page_public_id'] as $idCol=>$publicCol){
             $id=$row[$idCol]??null;unset($row[$idCol]);$row[$publicCol]=null;
@@ -587,7 +587,7 @@ function cms_site_sync_capabilities(): array
             ['name'=>'content','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['content_type','slug','title','excerpt','status','published_at','seo_keyword','seo_title','seo_description','robots','content','category_slugs']],
             ['name'=>'categories','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['slug','name','description']],
             ['name'=>'menus','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['name','slug','status','custom_html','template_key','overlay_enabled','sticky_enabled','items']],
-            ['name'=>'site','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['site_name','site_tagline','homepage_page_public_id','blog_homepage_page_public_id','favicon_media_public_id','default_article_category_slug']],
+            ['name'=>'site','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug','homepage_page_public_id','blog_homepage_page_public_id','favicon_media_public_id','default_article_category_slug']],
             ['name'=>'media','mode'=>'pull-only','supportsDelete'=>false,'readableFields'=>['public_id','original_name','mime_type','file_size','width','height','alt_text','sha256']],
         ]];
 }
