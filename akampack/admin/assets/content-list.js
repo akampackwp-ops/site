@@ -114,6 +114,11 @@
     }
     row.querySelectorAll('.content-duplicate-button,.content-delete-button').forEach(button => {
       button.disabled = false;
+      button.removeAttribute('data-save-indicator');
+      button.removeAttribute('data-save-state');
+      button.classList.remove('is-saving', 'is-saved', 'has-save-error');
+      button.querySelector(':scope > .save-indicator')?.remove();
+      button.removeAttribute('aria-label');
       button.value = id;
       if (button.classList.contains('content-duplicate-button')) {
         button.setAttribute('aria-label', 'تکثیر ' + copy.title);
