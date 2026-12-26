@@ -84,6 +84,10 @@ try {
             $save->execute(['html'=>$html]);
         }
         $pdo->commit();
+        if (function_exists('cms_multilingual_queue_shared_refresh')) {
+            try { cms_multilingual_queue_shared_refresh($pdo); }
+            catch (Throwable $queueException) { error_log('Multilingual footer revision refresh queue failed.'); }
+        }
         cms_content_revisions_push('footer','site',$currentSnapshot);
     } else {
         $menuId = filter_var($key,FILTER_VALIDATE_INT);
