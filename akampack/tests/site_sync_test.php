@@ -12,6 +12,9 @@ $assert($throws(static fn()=>cms_site_sync_peer_url_validate('http://example.com
 $assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://user:pass@example.com')),'credentials in peer URL are rejected');
 $assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://example.com/path')),'peer URL path is rejected');
 $assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://example.com/?key=x')),'query strings are rejected');
+$assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://localhost')),'localhost is rejected as a peer');
+$assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://127.0.0.1')),'loopback IPs are rejected as peers');
+$assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://10.0.0.1')),'private IPs are rejected as peers');
 $assert(cms_site_sync_path_within('/srv/private/site-sync/staging','/srv/private'),'private path containment accepts children');
 $assert(!cms_site_sync_path_within('/srv/private-other/file','/srv/private'),'private path containment rejects prefix lookalikes');
 
