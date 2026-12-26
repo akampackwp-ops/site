@@ -189,6 +189,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     if (in_array($action, ['create_site_sync_api_key','revoke_site_sync_api_key','save_site_sync_peer','disconnect_site_sync_peer','test_site_sync_peer','scan_site_sync_peer','send_site_sync_changes','receive_site_sync_changes'], true)) {
         try {
+            if (in_array($action, ['create_site_sync_api_key','revoke_site_sync_api_key','test_site_sync_peer','scan_site_sync_peer','send_site_sync_changes','receive_site_sync_changes'], true)
+                && !cms_site_sync_schema_available($pdo)) {
+                throw new RuntimeException('ابتدا مهاجرت دیتابیس ۰۲۵ را اجرا کن؛ سپس همگام‌سازی فعال می‌شود.');
+            }
             if ($action === 'create_site_sync_api_key') {
                 $label = is_string($_POST['key_label'] ?? null) ? trim($_POST['key_label']) : '';
                 $scopes = $_POST['key_scopes'] ?? ['read','write','media:read','media:write'];
@@ -1142,7 +1146,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <footer><button type="submit">ذخیره اتصال</button></footer>
 </form>
 <?php if ($siteSyncConfig['configured']): ?>
-<div class="site-sync-connection-actions"><button type="button" data-site-sync-test>آزمایش اتصال</button>
+<div class="site-sync-connection-actions"><button type="button" data-site-sync-test <?= $siteSyncReady ? '' : 'disabled' ?>>آزمایش اتصال</button>
 <form method="post" data-confirm-message="اتصال سایت مقابل حذف شود؟"><input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="disconnect_site_sync_peer"><button type="submit" class="danger-button">قطع اتصال</button></form></div>
 <?php endif; ?>
 </section>
