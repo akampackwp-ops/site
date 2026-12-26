@@ -955,6 +955,8 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
             'target_locales' => is_array($package['target_locales'] ?? null) ? $package['target_locales'] : [],
             'pending_count' => max(0, (int) ($package['pending_count'] ?? 0)),
             'bundle_sha256' => (string) ($package['bundle_sha256'] ?? ''),
+            'chunk_index' => max(1, (int) ($package['chunk_index'] ?? 1)),
+            'chunk_count' => max(1, (int) ($package['chunk_count'] ?? 1)),
             'task_title' => (string) ($package['task']['title'] ?? ''),
             'send_attempts' => 0,
             'send_error' => '',
