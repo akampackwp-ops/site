@@ -177,7 +177,7 @@ $assert(str_contains($transferSource, 'cms_content_transfer_validate_html_media'
     && str_contains($transferSource, 'custom HTML') && str_contains($transferSource, 'HTML source and all non-media fields remain untouched'), 'custom HTML media is verified against the current site while its original markup remains unchanged');
 $mediaRepositorySource = file_get_contents(dirname(__DIR__) . '/app/media_repository.php');
 $assert(str_contains($mediaRepositorySource, "'media.role_mismatch', \$jsonPath . '.mime_type'")
-    && str_contains($mediaRepositorySource, "if (\$exception->errorCode !== 'media.role_mismatch') throw \$exception;"),
+    && str_contains($transferSource, "if (\$exception->errorCode !== 'media.role_mismatch') throw \$exception;"),
     'custom HTML source elements can distinguish video MIME role mismatch and retry validation as video');
 
 $exportPdo = new PDO('sqlite::memory:');
