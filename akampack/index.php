@@ -45,9 +45,18 @@ try {
         exit;
     }
     require_once __DIR__ . '/app/menu_repository.php';
+    require_once __DIR__ . '/app/media_repository.php';
 
     $pdo = cms_db($config);
     $settings = cms_settings_repository_get($pdo);
+    $faviconItem = null;
+    $faviconUrl = '';
+    if (is_string($settings['favicon_media_public_id'] ?? null) && $settings['favicon_media_public_id'] !== '') {
+        try {
+            $faviconItem = cms_media_repository_find($pdo, $settings['favicon_media_public_id']);
+            if (is_array($faviconItem) && in_array((string) ($faviconItem['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) $faviconUrl = cms_media_public_url($faviconItem);
+        } catch (Throwable $faviconException) { error_log('Public favicon could not be resolved: ' . get_class($faviconException)); }
+    }
     try {
         $seoSettings = cms_seo_settings_get();
     } catch (Throwable $seoException) {
@@ -321,6 +330,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $escape($pageTitle) ?></title>
+<?php if ($faviconUrl !== '' && is_array($faviconItem)): ?><link rel="icon" href="<?= $escape($faviconUrl) ?>" type="<?= $escape((string) $faviconItem['mime_type']) ?>"><?php endif; ?>
 <?php if ($description !== ''): ?><meta name="description" content="<?= $escape($description) ?>"><?php endif; ?>
 <meta name="robots" content="<?= $escape($robotsDirective) ?>">
 <?php if ($canonicalUrl !== ''): ?><link rel="canonical" href="<?= $escape($canonicalUrl) ?>"><?php endif; ?>
