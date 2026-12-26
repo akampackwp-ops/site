@@ -99,3 +99,10 @@ Custom HTML sections are preserved byte-for-byte. Because rewriting URLs inside 
 - Downloading media from source URLs.
 - Rewriting or sanitizing user HTML as a side effect of media resolution.
 - Deleting or changing destination media library entries.
+
+
+## Portable HTML snapshot references
+
+The rendered `content.html` snapshot is produced from the source document before transfer, but structured section media URLs are replaced in that snapshot with local-looking, non-fetchable review placeholders of the form `/__kaveh-transfer-media/<sha256>`. The actual media identity and metadata live only in the corresponding structured document descriptor. These placeholders are not source URLs, destination URLs, or import instructions; the importer must resolve the descriptor and restore the destination's own URL.
+
+The export builder does not rewrite user-authored HTML. If an HTML section embeds media, the entire export is rejected with the exact section HTML path rather than leaking source URLs or modifying the HTML.
