@@ -764,13 +764,31 @@ const installUnifiedSectionTools=doc=>{
   const drag=makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن'),code=makeButton('code','‹›','ویرایش کد سکشن'),background=makeButton('background','◐','تنظیم پس‌زمینه سکشن'),duplicate=makeButton('duplicate','▣','تکثیر سکشن'),remove=makeButton('remove','×','حذف سکشن');
   const popover=doc.createElement('div');popover.setAttribute('data-builder-ui','');popover.setAttribute('data-builder-popover','');popover.hidden=true;
   const palette=[['none','زمینه سفید'],['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']];
-  palette.forEach(([variant,label])=>{const button=doc.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;applyUnifiedPalette(variant);popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(button);});
+  const selectedBackground=()=>{
+   const current=sectionRegistry.get(key,data.sections);if(!current)return null;
+   if(current.section.type!=='html')return current.section.palette==='dark'?'dark':current.section.palette==='muted'?'muted':'light';
+   const target=unifiedBackgroundTarget(doc,current);if(!target)return 'none';
+   if(target.classList.contains('back-dark')||target.classList.contains('background-dark'))return 'dark';
+   if(target.classList.contains('back-dark2')||target.classList.contains('back-muted')||target.classList.contains('background-dark2'))return 'muted';
+   if(target.classList.contains('back-light')||target.classList.contains('background-light'))return 'light';
+   if(target.classList.contains('cms-section-media-background')||target.classList.contains('cms-video-background')||target.classList.contains('cms-image-background')||target.querySelector(':scope > .cms-section-background__media,:scope > video.cms-video-background__media,:scope > .hero-media'))return 'media';
+   return 'none';
+  };
+  const paletteButtons=[];
+  palette.forEach(([variant,label])=>{const button=doc.createElement('button');button.type='button';button.dataset.backgroundVariant=variant;button.textContent=label;button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;applyUnifiedPalette(variant);popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});paletteButtons.push([variant,button]);popover.append(button);});
   const media=doc.createElement('button');media.type='button';media.textContent='تصویر/ویدئوی پس‌زمینه';media.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;openUnifiedBackgroundMedia();popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(media);
+  const refreshBackgroundSelection=()=>{
+   const active=selectedBackground();
+   paletteButtons.forEach(([variant,button])=>{const isSelected=active===variant;button.textContent=palette.find(item=>item[0]===variant)[1]+(isSelected?' ✓':'');button.classList.toggle('is-selected',isSelected);button.setAttribute('aria-pressed',String(isSelected));});
+   const isMedia=active==='media';media.textContent='تصویر/ویدئوی پس‌زمینه'+(isMedia?' ✓':'');media.classList.toggle('is-selected',isMedia);media.setAttribute('aria-pressed',String(isMedia));
+  };
+
   toolbar.append(drag,code,remove,background,duplicate,popover);region.append(toolbar);
   code.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sectionCodeEditor(key,region);});
   background.addEventListener('click',event=>{
    event.preventDefault();event.stopPropagation();
    const open=popover.hidden;
+   if(open)refreshBackgroundSelection();
    popover.hidden=!open;background.setAttribute('aria-expanded',String(open));toolbar.classList.toggle('is-open',open);
    if(open){
     const rect=background.getBoundingClientRect(),viewWidth=doc.documentElement.clientWidth,viewHeight=doc.documentElement.clientHeight;
