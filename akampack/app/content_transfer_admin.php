@@ -305,6 +305,26 @@ function cms_admin_transfer_apply_admin(PDO $pdo, int $actorId, string $type, in
     } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
 }
 
+/**
+ * Keep a newly-created destination item's own slug when the imported source slug
+ * already belongs to another item. Same-item restore keeps the original slug.
+ */
+function cms_admin_transfer_import_slug(PDO $pdo, string $type, string $publicId, string $importedSlug, string $destinationSlug): string
+{
+    $statement = $pdo->prepare(
+        'SELECT public_id FROM content_items
+         WHERE content_type = :content_type AND slug = :slug
+           AND public_id <> :public_id
+         LIMIT 1'
+    );
+    $statement->execute([
+        'content_type' => $type,
+        'slug' => $importedSlug,
+        'public_id' => $publicId,
+    ]);
+    return is_string($statement->fetchColumn()) ? $destinationSlug : $importedSlug;
+}
+
 /** Apply a page/article envelope using the existing guarded content repository update path. */
 function cms_admin_transfer_apply_content(PDO $pdo, int $actorId, string $type, string $publicId, string $json): void
 {
@@ -317,6 +337,9 @@ function cms_admin_transfer_apply_content(PDO $pdo, int $actorId, string $type, 
     $document = cms_admin_transfer_resolve_document($pdo, $payload['document']);
     $categories = $type === 'article' ? cms_admin_transfer_resolve_categories($pdo, $payload['categories']) : [];
     $metadata = $payload['metadata'];
+    $metadata['slug'] = cms_admin_transfer_import_slug(
+        $pdo, $type, $publicId, (string) $metadata['slug'], (string) $current['slug']
+    );
     $metadata['content_type'] = $type;
     $metadata['category_ids'] = $categories;
     $publishedAt = $current['status'] === 'published' && is_string($current['published_at'] ?? null) ? (string) $current['published_at'] : '';
