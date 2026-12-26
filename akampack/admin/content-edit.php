@@ -493,7 +493,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 </section>
 </main>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=transfer-checkmark-1-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=transfer-json-guard-1-20261226')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=content-ajax-live-preview-5-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/editor-close.js?v=editor-close-1-20261226')) ?>" defer></script>
