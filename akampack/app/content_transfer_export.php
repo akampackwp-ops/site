@@ -61,7 +61,7 @@ function cms_content_transfer_build_envelope(
             $fail('source.metadata_invalid', 'content.metadata.' . $field, 'اطلاعات اصلی محتوا معتبر نیست.', 'اطلاعات محتوا را در ویرایشگر بررسی کنید.');
         }
     }
-    if (!is_string($item['excerpt'] ?? null)) {
+    if (($item['excerpt'] ?? null) !== null && !is_string($item['excerpt'])) {
         $fail('source.metadata_invalid', 'content.metadata.excerpt', 'خلاصه ذخیره‌شده محتوا معتبر نیست.', 'خلاصه را در ویرایشگر بررسی کنید.');
     }
     foreach (['seo_keyword','seo_title','seo_description'] as $field) {
@@ -76,7 +76,7 @@ function cms_content_transfer_build_envelope(
     $metadata = [
         'title' => $item['title'],
         'slug' => $item['slug'],
-        'excerpt' => $item['excerpt'],
+        'excerpt' => is_string($item['excerpt'] ?? null) ? $item['excerpt'] : '',
         'seo_keyword' => is_string($item['seo_keyword'] ?? null) ? $item['seo_keyword'] : '',
         'seo_title' => is_string($item['seo_title'] ?? null) ? $item['seo_title'] : '',
         'seo_description' => is_string($item['seo_description'] ?? null) ? $item['seo_description'] : '',
