@@ -547,7 +547,7 @@ const imagePickerForDocument=(element,activeDoc,onSave,allowVideo=false)=>{
 const unifiedPreviewButton=root.querySelector('[data-unified-preview]');
 const unifiedPreviewContainer=root.querySelector('[data-unified-preview-container]');
 const unifiedPreviewFrame=root.querySelector('[data-unified-preview-frame]');
-let unifiedPreviewOpen=true,unifiedHeightObserver=null,stopUnifiedInput=null,stopUnifiedClicks=null,pendingUnifiedFocusKey='';
+let unifiedPreviewOpen=true,unifiedHeightObserver=null,stopUnifiedInput=null,stopUnifiedPaste=null,stopUnifiedClicks=null,pendingUnifiedFocusKey='';
 const syncUnifiedSection=(activeDoc,owner)=>{
  if(!activeDoc||!owner?.section)return false;
  const section=owner.section,region=window.CMSVisualPreview.sectionRoot(activeDoc,owner.key);
@@ -860,7 +860,7 @@ const installUnifiedSectionTools=doc=>{
  });
 };
 unifiedPreviewFrame?.addEventListener('load',()=>{
- unifiedHeightObserver?.dispose();unifiedHeightObserver=null;stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;
+ unifiedHeightObserver?.dispose();unifiedHeightObserver=null;stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedPaste?.();stopUnifiedPaste=null;stopUnifiedClicks?.();stopUnifiedClicks=null;
  const doc=unifiedPreviewFrame.contentDocument;
  if(!doc)return;
  installUnifiedSectionTools(doc);
@@ -868,6 +868,28 @@ unifiedPreviewFrame?.addEventListener('load',()=>{
  unifiedHeightObserver=window.CMSVisualPreview.observeHeight(unifiedPreviewFrame,doc);
  doc.body.contentEditable='true';doc.body.spellcheck=true;
  stopUnifiedClicks=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'click',activeDoc=>event=>handleUnifiedPreviewClick(activeDoc,event),true);
+ stopUnifiedPaste=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'paste',activeDoc=>event=>{
+  const target=event.target&&event.target.nodeType===1?event.target:event.target?.parentElement;
+  const editable=target?.closest('.content-section__heading,.content-section__eyebrow,.content-section__copy,.content-section__card h3,.content-section__card p');
+  if(!editable||editable.closest('[data-builder-ui]'))return;
+  const owner=sectionRegistry.resolve(activeDoc,editable);
+  if(!owner||owner.section.type==='html')return;
+  const plain=event.clipboardData?.getData('text/plain');
+  if(typeof plain!=='string')return;
+  const selection=activeDoc.getSelection?.();
+  if(!selection?.rangeCount)return;
+  const range=selection.getRangeAt(0);
+  if(!editable.contains(range.commonAncestorContainer))return;
+  event.preventDefault();
+  range.deleteContents();
+  const fragment=activeDoc.createDocumentFragment();
+  const lines=plain.replace(/\\r\\n?/g,'\\n').split('\\n');
+  lines.forEach((line,index)=>{if(index)fragment.append(activeDoc.createElement('br'));if(line)fragment.append(activeDoc.createTextNode(line));});
+  const last=fragment.lastChild;
+  range.insertNode(fragment);
+  if(last){range.setStartAfter(last);range.collapse(true);selection.removeAllRanges();selection.addRange(range);}
+  editable.dispatchEvent(new activeDoc.defaultView.Event('input',{bubbles:true}));
+ },true);
  stopUnifiedInput=window.CMSVisualPreview.bindDocumentEvent(unifiedPreviewFrame,'input',activeDoc=>event=>{
   const target=event.target&&event.target.nodeType===1?event.target:null;
   if(!target||target.closest('[data-builder-ui]'))return;
@@ -907,7 +929,7 @@ const setUnifiedPreview=enabled=>{
  if(unifiedPreviewOpen){
   updateUnifiedPreview();refreshUnifiedTools();
  }
- else{refreshUnifiedTools();stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedClicks?.();stopUnifiedClicks=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
+ else{refreshUnifiedTools();stopUnifiedInput?.();stopUnifiedInput=null;stopUnifiedPaste?.();stopUnifiedPaste=null;stopUnifiedClicks?.();stopUnifiedClicks=null;unifiedHeightObserver?.dispose();unifiedHeightObserver=null;render();}
 };
 unifiedPreviewButton?.addEventListener('click',()=>setUnifiedPreview(!unifiedPreviewOpen));
 const render=()=>{
