@@ -961,7 +961,8 @@ source.form.addEventListener('change',markFormDirty);
 source.form.addEventListener('submit',()=>{source.form.dataset.builderRevision=String(formRevision);},{capture:true});
 document.addEventListener('cms:content-saved',event=>{
  const savedRevision=event.detail?.builderRevision;
- if(typeof savedRevision!=='string'||savedRevision!==String(formRevision))return;
+ const savedSourceJson=event.detail?.sourceJson;
+ if(typeof savedRevision!=='string'||savedRevision!==String(formRevision)||typeof savedSourceJson!=='string'||source.value!==savedSourceJson)return;
  if(syncTimer){clearTimeout(syncTimer);syncTimer=0;}
  initialSavedValue=source.value;
  formDirty=false;
