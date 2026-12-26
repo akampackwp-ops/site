@@ -74,6 +74,10 @@ function cms_admin_transfer_export_menu(PDO $pdo, int $menuId): string
     if (!is_array($menu)) throw new RuntimeException('Menu was not found.');
     $idsToRefs = [];
     foreach ($menu['items'] as $index => $item) $idsToRefs[(string) $item['id']] = 'item-' . ($index + 1);
+    $menuHtml = (string) ($menu['custom_html'] ?? '');
+    if (preg_match('/<(?:img|video|audio|source|picture|iframe)\\b|url\\s*\\(/i', $menuHtml) === 1) {
+        throw new CmsMediaTransferResolutionException('media.html_embedded_unsupported', 'content.custom_html', 'HTML سفارشی منو رسانه جاسازی‌شده دارد و برای جلوگیری از انتقال نشانی نصب مبدأ پذیرفته نشد.');
+    }
     $items = [];
     foreach ($menu['items'] as $item) {
         $parentId = $item['parent_id'] ?? null;
@@ -98,7 +102,7 @@ function cms_admin_transfer_export_menu(PDO $pdo, int $menuId): string
     $payload = [
         'metadata' => ['name' => (string) $menu['name'], 'slug' => (string) $menu['slug'], 'status' => (string) $menu['status']],
         'items' => $items,
-        'custom_html' => (string) ($menu['custom_html'] ?? ''),
+        'custom_html' => $menuHtml,
         'appearance' => [
             'template_key' => (string) ($menu['template_key'] ?? 'classic'),
             'overlay_enabled' => (bool) ($menu['overlay_enabled'] ?? false),
@@ -119,8 +123,12 @@ function cms_admin_transfer_export_footer(PDO $pdo): string
     $row = $pdo->query($ready
         ? 'SELECT footer_html, footer_menu_slug FROM site_settings WHERE id = 1'
         : 'SELECT footer_html FROM site_settings WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
+    $footerHtml = is_array($row) && is_string($row['footer_html'] ?? null) ? $row['footer_html'] : '';
+    if (preg_match('/<(?:img|video|audio|source|picture|iframe)\\b|url\\s*\\(/i', $footerHtml) === 1) {
+        throw new CmsMediaTransferResolutionException('media.html_embedded_unsupported', 'content.html', 'HTML فوتر رسانه جاسازی‌شده دارد و برای جلوگیری از انتقال نشانی نصب مبدأ پذیرفته نشد.');
+    }
     $payload = [
-        'html' => is_array($row) && is_string($row['footer_html'] ?? null) ? $row['footer_html'] : '',
+        'html' => $footerHtml,
         'footer_menu_slug' => $ready && is_array($row) && is_string($row['footer_menu_slug'] ?? null) ? $row['footer_menu_slug'] : null,
     ];
     return json_encode([
@@ -191,6 +199,7 @@ function cms_admin_transfer_apply_admin(PDO $pdo, int $actorId, string $type, in
         if (!$ready && $slug !== null && $slug !== '') throw new CmsMediaTransferResolutionException('footer.schema_unavailable', 'content.footer_menu_slug', 'ساختار انتخاب منوی فوتر در این نصب فعال نیست.');
         if ($slug !== null && $slug !== '' && cms_menu_repository_find_published_by_slug($pdo, $slug) === null) throw new CmsMediaTransferResolutionException('footer.menu_not_found', 'content.footer_menu_slug', 'منوی منتشرشده مقصد با این شناسه پیدا نشد.');
         if (!class_exists(DOMDocument::class)) throw new RuntimeException('PHP DOM extension is required.');
+        if (preg_match('/<(?:img|video|audio|source|picture|iframe)\\b|url\\s*\\(/i', $html) === 1) throw new CmsMediaTransferResolutionException('media.html_embedded_unsupported', 'content.html', 'HTML فوتر رسانه جاسازی‌شده دارد و رسانه باید جداگانه در مقصد موجود باشد.');
         $clean = cms_content_render_sanitize_html($html, true);
         if (!hash_equals($html, $clean)) throw new CmsMediaTransferResolutionException('footer.html_policy', 'content.html', 'HTML انتقالی با قواعد امنیتی مقصد سازگار نیست و برای حفظ دقیق آن پذیرفته نشد.');
         $pdo->beginTransaction();
@@ -218,6 +227,7 @@ function cms_admin_transfer_apply_admin(PDO $pdo, int $actorId, string $type, in
     if (!is_array($menu)) throw new InvalidArgumentException('منوی مقصد پیدا نشد.');
     $html = $payload->custom_html;
     if (!class_exists(DOMDocument::class)) throw new RuntimeException('PHP DOM extension is required.');
+    if (preg_match('/<(?:img|video|audio|source|picture|iframe)\\b|url\\s*\\(/i', $html) === 1) throw new CmsMediaTransferResolutionException('media.html_embedded_unsupported', 'content.custom_html', 'HTML منو رسانه جاسازی‌شده دارد و رسانه باید جداگانه در مقصد موجود باشد.');
     $clean = cms_content_render_sanitize_html($html, true);
     if (!hash_equals($html, $clean)) throw new CmsMediaTransferResolutionException('menu.html_policy', 'content.custom_html', 'HTML انتقالی با قواعد امنیتی مقصد سازگار نیست و برای حفظ دقیق آن پذیرفته نشد.');
      $name = cms_menu_name_validate($payload->metadata->name);
