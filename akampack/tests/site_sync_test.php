@@ -3,115 +3,67 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/site_sync.php';
 
-$checks = 0;
-$assert = static function (bool $condition, string $label) use (&$checks): void {
-    $checks++;
-    if (!$condition) throw new RuntimeException('Site sync test failed: ' . $label);
-};
-$throws = static function (callable $callback): bool {
-    try { $callback(); return false; } catch (Throwable) { return true; }
-};
+$checks=0;
+$assert=static function(bool $condition,string $label)use(&$checks):void{$checks++;if(!$condition)throw new RuntimeException('Site sync test failed: '.$label);};
+$throws=static function(callable $fn):bool{try{$fn();return false;}catch(Throwable){return true;}};
 
-$assert(cms_site_sync_peer_url_validate('https://example.com/cms') === 'https://example.com/cms', 'HTTPS peer URL with a base path is accepted');
-$assert(cms_site_sync_peer_url_validate('http://localhost:8080/akampack') === 'http://localhost:8080/akampack', 'HTTP is allowed for localhost development');
-$assert($throws(static fn () => cms_site_sync_peer_url_validate('http://example.com')), 'plain HTTP to a remote host is rejected');
-$assert($throws(static fn () => cms_site_sync_peer_url_validate('https://user:pass@example.com')), 'credentials embedded in peer URL are rejected');
-$assert($throws(static fn () => cms_site_sync_peer_url_validate('https://example.com/?token=x')), 'query strings in peer URL are rejected');
-$assert($throws(static fn () => cms_site_sync_peer_url_validate('https://example.com/api/site-sync.php')), 'API endpoint path cannot be configured as peer root');
-$assert(cms_site_sync_path_within('/srv/private/site-sync/history', '/srv/private'), 'private workspace containment accepts a child path');
-$assert(!cms_site_sync_path_within('/srv/private-other/file', '/srv/private'), 'private workspace containment rejects prefix lookalikes');
+$assert(cms_site_sync_peer_url_validate('https://example.com')==='https://example.com','HTTPS peer origin is accepted');
+$assert($throws(static fn()=>cms_site_sync_peer_url_validate('http://example.com')),'remote HTTP is rejected');
+$assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://user:pass@example.com')),'credentials in peer URL are rejected');
+$assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://example.com/path')),'peer URL path is rejected');
+$assert($throws(static fn()=>cms_site_sync_peer_url_validate('https://example.com/?key=x')),'query strings are rejected');
+$assert(cms_site_sync_path_within('/srv/private/site-sync/staging','/srv/private'),'private path containment accepts children');
+$assert(!cms_site_sync_path_within('/srv/private-other/file','/srv/private'),'private path containment rejects prefix lookalikes');
 
-$local = [
-    'categories' => ['film' => ['slug'=>'film','name'=>'Film']],
-    'content' => ['01ARZ3NDEKTSV4RRFFQ69G5FAV' => [
-        'title'=>'Local title','source_document'=>['revision'=>2,'updated_at'=>'2026-01-01T00:00:00+00:00','content'=>['sections'=>[['text'=>'same']]]]
-    ]],
-    'menus' => [], 'media' => ['01ARZ3NDEKTSV4RRFFQ69G5FAW'=>['public_id'=>'01ARZ3NDEKTSV4RRFFQ69G5FAW','stored_name'=>'local.webp','archive_path'=>'media/a.bin','sha256'=>str_repeat('a',64)]],
-    'site' => ['settings'=>['site_name'=>'A']]
-];
-$remote = $local;
-$remote['content']['01ARZ3NDEKTSV4RRFFQ69G5FAV']['source_document']['revision'] = 7;
-$remote['content']['01ARZ3NDEKTSV4RRFFQ69G5FAV']['source_document']['updated_at'] = '2026-02-01T00:00:00+00:00';
-$remote['media']['01ARZ3NDEKTSV4RRFFQ69G5FAW']['stored_name'] = 'host-unique.webp';
-$remote['media']['01ARZ3NDEKTSV4RRFFQ69G5FAW']['archive_path'] = 'media/other.bin';
-$assert(cms_site_sync_diff($local, $remote) === [], 'storage names and content revision metadata do not create false differences');
-$remote['site']['settings']['site_name'] = 'B';
-$remote['categories']['shrink'] = ['slug'=>'shrink','name'=>'Shrink'];
-$changes = cms_site_sync_diff($local, $remote);
-$assert(count($changes) === 3, 'diff lists both sides of a conflict and one remote-only category');
-$assert(count(array_filter($changes, static fn($item) => $item['state'] === 'different')) === 2, 'different records are marked as explicit conflicts');
-$assert(count(array_filter($changes, static fn($item) => $item['state'] === 'only-remote')) === 1, 'remote-only records are identified without proposing deletion');
-$assert(count(array_filter($changes, static fn($item) => $item['type'] === 'site')) === 2, 'site settings are compared as one stable object');
+$private=sys_get_temp_dir().DIRECTORY_SEPARATOR.'kaveh-sync-v1-'.bin2hex(random_bytes(8));
+if(!mkdir($private,0700,true))throw new RuntimeException('Could not create temporary private root.');
+try{
+    $workspace=cms_site_sync_workspace($private);
+    $assert(is_dir($workspace['staging'])&&is_dir($workspace['history']),'private workspace directories are created');
+    $secret='ssk_'.rtrim(strtr(base64_encode(random_bytes(32)),'+/','-_'),'=');
+    cms_site_sync_peer_config_save('https://example.com',$secret,'Online host',$private);
+    $config=cms_site_sync_peer_config_read($private);
+    $assert($config['configured']===true&&$config['peer_name']==='Online host','peer configuration round-trips');
+    $assert(hash_equals($secret,$config['api_key']),'Bearer API key is preserved in private config');
+    $assert(!str_contains(file_get_contents($workspace['peer']),'shared_secret'),'legacy shared-secret format is not stored');
 
-$private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-site-sync-' . bin2hex(random_bytes(8));
-if (!mkdir($private, 0700, true)) throw new RuntimeException('Could not create site sync test workspace.');
-try {
-    $workspace = cms_site_sync_workspace($private);
-    $assert(is_dir($workspace['staging']) && is_dir($workspace['history']), 'private workspace and staging directories are created');
-    $secret = bin2hex(random_bytes(32));
-    cms_site_sync_config_save('https://example.com/kaveh', 'Online site', $secret, $private);
-    $config = cms_site_sync_config_read($private);
-    $assert($config['configured'] === true && $config['peer_name'] === 'Online site', 'peer connection settings round-trip');
-    $assert(hash_equals($secret, $config['shared_secret']), 'shared secret is stored without changing its value');
-    $validTimestamp = (string) time();
-    $validNonce = str_repeat('a',32);
-    $validSignature = cms_site_sync_signature($secret,$validTimestamp,$validNonce,'payload');
-    $assert(cms_site_sync_request_authenticate($secret,$validTimestamp,$validNonce,$validSignature,'payload',$private), 'valid signed request is accepted once');
-    $assert(!cms_site_sync_request_authenticate($secret,$validTimestamp,$validNonce,$validSignature,'payload',$private), 'replayed nonce is rejected');
-    $assert(!cms_site_sync_request_authenticate($secret, (string)time(), str_repeat('b',32),
-        cms_site_sync_signature($secret,(string)time(),str_repeat('b',32),'tampered'), 'payload', $private), 'body tampering invalidates the HMAC');
-    $assert(!cms_site_sync_request_authenticate($secret, (string)(time()-900), str_repeat('c',32),
-        cms_site_sync_signature($secret,(string)(time()-900),str_repeat('c',32),'payload'), 'payload', $private), 'stale signed requests are rejected');
+    $pdo=new PDO('sqlite::memory:');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('CREATE TABLE site_sync_api_keys (id INTEGER PRIMARY KEY AUTOINCREMENT,key_id TEXT,key_hash TEXT,label TEXT,scopes_json TEXT,created_by INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP,last_used_at TEXT,expires_at TEXT,revoked_at TEXT)');
+    $key=cms_site_sync_api_key_create($pdo,7,'Local bridge');
+    $assert(preg_match('/\Assk_[A-Za-z0-9_-]{43}\z/D',$key['secret'])===1,'API key has the expected one-time secret format');
+    $stored=$pdo->query('SELECT key_hash FROM site_sync_api_keys')->fetchColumn();
+    $assert(is_string($stored)&&hash_equals($stored,hash('sha256',$key['secret'])),'only a SHA-256 hash is persisted');
+    $assert(!hash_equals((string)$stored,$key['secret']),'plaintext API key is not stored');
+    $assert($key['scopes']===['read','write','media:read','media:write'],'default key scopes are explicit');
+    $assert($throws(static fn()=>cms_site_sync_api_key_create($pdo,7,'Bad scope',['admin'])),'unknown API scopes are rejected');
 
-    if (class_exists(ZipArchive::class)) {
-        $mediaBytes = 'test-media-bytes';
-        $mediaId = '01ARZ3NDEKTSV4RRFFQ69G5FAX';
-        $data = ['schema'=>CMS_SITE_SYNC_SCHEMA,'site_id'=>'test-site','created_at'=>gmdate(DATE_ATOM),
-            'categories'=>['test-category'=>['slug'=>'test-category','name'=>'Test category','description'=>null]],'content'=>[],'menus'=>[],
-            'media'=>[$mediaId=>['public_id'=>$mediaId,'stored_name'=>'test.webp','original_name'=>'test.webp',
-                'mime_type'=>'image/webp','file_size'=>strlen($mediaBytes),'width'=>1,'height'=>1,'alt_text'=>'',
-                'sha256'=>hash('sha256',$mediaBytes),'archive_path'=>'media/'.$mediaId.'.bin']],
-            'site'=>['settings'=>['site_name'=>'Test','favicon_media_public_id'=>$mediaId,'default_article_category_slug'=>'test-category']]];
-        $json = json_encode($data, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-        $manifest = ['format'=>'kaveh-site-sync','schema'=>CMS_SITE_SYNC_SCHEMA,'source_site_id'=>'test-site',
-            'created_at'=>gmdate(DATE_ATOM),'selection'=>[],'overwrite'=>false,'data_sha256'=>hash('sha256',$json)];
-        $zipPath = $workspace['staging'].DIRECTORY_SEPARATOR.'fixture.zip';
-        $zip = new ZipArchive();
-        if ($zip->open($zipPath,ZipArchive::CREATE|ZipArchive::OVERWRITE)!==true) throw new RuntimeException('Could not create ZIP fixture.');
-        $zip->addFromString('manifest.json',json_encode($manifest,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
-        $zip->addFromString('data.json',$json);
-        $zip->addFromString('media/'.$mediaId.'.bin',$mediaBytes);
-        $zip->close();
-        $inspected = cms_site_sync_package_data($zipPath);
-        $assert($inspected['manifest']['format']==='kaveh-site-sync', 'valid sync ZIP manifest is accepted');
-        $assert(isset($inspected['data']['media'][$mediaId]), 'media metadata and binary hash are validated');
-        $filteredPath = cms_site_sync_package_filter($zipPath, ['site:settings'], false, $private);
-        try {
-            $filtered = cms_site_sync_package_data($filteredPath);
-            $assert(isset($filtered['data']['site']['settings']['site_name']), 'selected site settings are retained in a filtered package');
-            $assert(isset($filtered['data']['media'][$mediaId]), 'favicon media is included as a selected settings dependency');
-            $assert(isset($filtered['data']['categories']['test-category']), 'default article category is included as a selected settings dependency');
-        } finally { if (is_file($filteredPath)) @unlink($filteredPath); }
-        $badPath = $workspace['staging'].DIRECTORY_SEPARATOR.'bad.zip';
-        $badZip = new ZipArchive(); $badZip->open($badPath,ZipArchive::CREATE|ZipArchive::OVERWRITE);
-        $manifest['data_sha256']=str_repeat('0',64);
-        $badZip->addFromString('manifest.json',json_encode($manifest));
-        $badZip->addFromString('data.json',$json);
-        $badZip->addFromString('media/'.$mediaId.'.bin',$mediaBytes);
-        $badZip->close();
-        $assert($throws(static fn () => cms_site_sync_package_inspect($badPath)), 'tampered package data hash is rejected');
-        $manifest['data_sha256']=hash('sha256',$json);
-        $unsafePath = $workspace['staging'].DIRECTORY_SEPARATOR.'unsafe-entry.zip';
-        $unsafeZip = new ZipArchive(); $unsafeZip->open($unsafePath,ZipArchive::CREATE|ZipArchive::OVERWRITE);
-        $unsafeZip->addFromString('manifest.json',json_encode($manifest));
-        $unsafeZip->addFromString('data.json',$json);
-        $unsafeZip->addFromString('../outside.txt','not allowed');
-        $unsafeZip->close();
-        $assert($throws(static fn () => cms_site_sync_package_inspect($unsafePath)), 'archive traversal and unexpected entries are rejected');
-    }
-} finally {
-    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($private, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
-    foreach ($iterator as $entry) { if ($entry->isDir() && !$entry->isLink()) @rmdir($entry->getPathname()); else @unlink($entry->getPathname()); }
+    $pdo->exec('CREATE TABLE site_sync_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT NOT NULL,record_id TEXT NOT NULL,state TEXT NOT NULL,changed_at TEXT DEFAULT CURRENT_TIMESTAMP,actor_id INTEGER)');
+    cms_site_sync_record_change($pdo,'content','01ARZ3NDEKTSV4RRFFQ69G5FAV','deleted',7);
+    $apiKey=['key_hash'=>str_repeat('a',64),'scopes'=>['read']];
+    $page=cms_site_sync_collection_page($pdo,$apiKey,'content',null,10);
+    $assert(count($page['items'])===1&&$page['items'][0]['state']==='deleted','change feed emits logical tombstones');
+    $assert($page['complete']===true&&$page['items'][0]['data']===[],'tombstones carry no content payload');
+    $cursor=cms_site_sync_cursor_decode($page['cursor'],'content',$apiKey['key_hash']);
+    $assert($cursor['after']===1&&$cursor['snapshot']===1,'opaque cursor advances to a stable snapshot');
+    $assert($throws(static fn()=>cms_site_sync_cursor_decode($page['cursor'],'menus',$apiKey['key_hash'])),'cursor cannot be reused for another collection');
+    $tampered=substr($page['cursor'],0,-1).(str_ends_with($page['cursor'],'0')?'1':'0');
+    $assert($throws(static fn()=>cms_site_sync_cursor_decode($tampered,'content',$apiKey['key_hash'])),'cursor tampering is rejected');
+    cms_site_sync_record_change($pdo,'content','01ARZ3NDEKTSV4RRFFQ69G5FAW','deleted',7);
+    $next=cms_site_sync_collection_page($pdo,$apiKey,'content',$page['cursor'],10);
+    $assert(count($next['items'])===1&&$next['items'][0]['id']==='01ARZ3NDEKTSV4RRFFQ69G5FAW','cursor returns only later changes');
+    $assert($throws(static fn()=>cms_site_sync_collection_page($pdo,$apiKey,'content',null,101)),'page size is bounded');
+
+    $revisionA=cms_site_sync_record_revision('content','item-1','active',['title'=>'A']);
+    $revisionB=cms_site_sync_record_revision('content','item-1','active',['title'=>'B']);
+    $assert($revisionA!==$revisionB&&$revisionA===cms_site_sync_record_revision('content','item-1','active',['title'=>'A']),'record revisions are deterministic opaque hashes');
+    $caps=cms_site_sync_capabilities();
+    $assert($caps['apiVersion']==='1.0'&&$caps['maxJsonBytes']===5242880,'versioned API capabilities are published');
+    $assert(array_column($caps['collections'],'name')===['content','categories','menus','site','media'],'only approved site-data collections are exposed');
+    $assert(count(array_filter($caps['collections'],static fn($item)=>$item['supportsDelete']===false))===5,'automatic destructive synchronization is disabled for all collections');
+}finally{
+    $iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($private,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::CHILD_FIRST);
+    foreach($iterator as $entry){if($entry->isDir()&&!$entry->isLink())@rmdir($entry->getPathname());else@unlink($entry->getPathname());}
     @rmdir($private);
 }
-echo 'Site sync tests passed: ' . $checks . ' assertions.' . PHP_EOL;
+echo 'Site sync v1 tests passed: '.$checks.' assertions.'.PHP_EOL;
