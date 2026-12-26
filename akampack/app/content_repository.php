@@ -264,6 +264,10 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
         $categoryLock = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id' . $lockSuffix);
         $categoryLock->execute(['id' => $categoryId]);
         if (!$categoryLock->fetchColumn()) throw new InvalidArgumentException('Category was not found.');
+        $defaultCategory = cms_content_default_article_category_id($pdo);
+        if ($defaultCategory === $categoryId) {
+            throw new RuntimeException('این دسته‌بندی به‌عنوان دسته پیش‌فرض مقالات انتخاب شده است؛ ابتدا دسته پیش‌فرض دیگری تعیین کنید.');
+        }
         $usage = $pdo->prepare('SELECT COUNT(*) FROM content_item_categories WHERE category_id = :id');
         $usage->execute(['id' => $categoryId]);
         if ((int) $usage->fetchColumn() > 0) {
@@ -284,6 +288,51 @@ function cms_content_category_delete(PDO $pdo, int $actorId, int $categoryId): v
         if (function_exists('cms_multilingual_queue_archive_rebuilds')) {
             cms_multilingual_queue_archive_rebuilds($pdo);
         }
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $exception;
+    }
+}
+
+/** Read the installation-wide default article category, if configured. */
+function cms_content_default_article_category_id(PDO $pdo): ?int
+{
+    $value = $pdo->query('SELECT default_article_category_id FROM site_settings WHERE id = 1')->fetchColumn();
+    return $value === false || $value === null || (int) $value < 1 ? null : (int) $value;
+}
+
+/** Save the one default article category; NULL clears the selection. */
+function cms_content_default_article_category_set(PDO $pdo, int $actorId, ?int $categoryId): void
+{
+    if ($actorId < 1 || ($categoryId !== null && $categoryId < 1) || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('Default article category selection is invalid.');
+    }
+    $pdo->beginTransaction();
+    try {
+        if (!function_exists('cms_authorization_lock_permission')
+            || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
+            throw new RuntimeException('Content-management permission was revoked.');
+        }
+        if ($categoryId !== null) {
+            $check = $pdo->prepare('SELECT id FROM content_categories WHERE id = :id FOR UPDATE');
+            $check->execute(['id' => $categoryId]);
+            if ($check->fetchColumn() === false) throw new InvalidArgumentException('دسته‌بندی پیش‌فرض انتخاب‌شده وجود ندارد.');
+        }
+        $statement = $pdo->prepare(
+            'INSERT INTO site_settings (id, site_name, site_tagline, default_article_category_id, updated_by)
+             SELECT 1, COALESCE((SELECT site_name FROM site_settings WHERE id = 1), :site_name),
+                    COALESCE((SELECT site_tagline FROM site_settings WHERE id = 1), :site_tagline),
+                    :category_id, :updated_by
+             ON DUPLICATE KEY UPDATE default_article_category_id = VALUES(default_article_category_id),
+                                     updated_by = VALUES(updated_by)'
+        );
+        $statement->execute([
+            'site_name' => 'وب‌سایت شما',
+            'site_tagline' => '',
+            'category_id' => $categoryId,
+            'updated_by' => $actorId,
+        ]);
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
