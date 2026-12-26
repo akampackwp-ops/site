@@ -790,3 +790,28 @@ body.pages-list:not(.articles-list) .pages-filter-topline>.pages-filter-actions>
 .pages-list .content-duplicate-button svg{width:16px;height:16px}
 
 .pages-list .content-delete-heading,.pages-list .content-delete-cell{width:124px;white-space:nowrap}
+
+
+/* Duplicate action: icon-only neutral gray, matching the view (eye) control. */
+.content-delete-cell .content-duplicate-button,
+.content-delete-cell .content-duplicate-button:hover,
+.content-delete-cell .content-duplicate-button:active{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:34px!important;
+  height:34px!important;
+  margin-inline:0 7px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#8c959f!important;
+  vertical-align:middle!important;
+}
+.content-delete-cell .content-duplicate-button:hover{color:#57606a!important}
+.content-delete-cell .content-duplicate-button svg{width:17px!important;height:17px!important;color:inherit!important}
+.content-delete-cell .content-duplicate-button:focus-visible{outline:2px solid var(--admin-accent-link)!important;outline-offset:2px!important}
