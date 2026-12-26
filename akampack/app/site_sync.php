@@ -95,13 +95,13 @@ function cms_site_sync_schema_available(PDO $pdo): bool
     return $available;
 }
 
-function cms_site_sync_api_key_create(PDO $pdo,int $actorId,string $label,array $scopes=['read','write','media:read'],?string $expiresAt=null): array
+function cms_site_sync_api_key_create(PDO $pdo,int $actorId,string $label,array $scopes=['read','write','media:read','media:write'],?string $expiresAt=null): array
 {
     if(!cms_site_sync_schema_available($pdo))throw new RuntimeException('برای فعال‌سازی همگام‌سازی، ابتدا مهاجرت دیتابیس ۰۲۵ را اجرا کن.');
     if($actorId<1||$pdo->inTransaction())throw new InvalidArgumentException('کاربر یا وضعیت پایگاه داده معتبر نیست.');
     $label=trim($label);
     if($label===''||strlen($label)>120||preg_match('//u',$label)!==1)throw new InvalidArgumentException('برای کلید API یک نام معتبر وارد کن.');
-    $allowed=['read','write','media:read'];
+    $allowed=['read','write','media:read','media:write'];
     $scopes=array_values(array_unique($scopes));
     if($scopes===[]||array_diff($scopes,$allowed)!==[])throw new InvalidArgumentException('سطح دسترسی کلید API معتبر نیست.');
     if($expiresAt!==null){
@@ -139,7 +139,7 @@ function cms_site_sync_api_key_authenticate(PDO $pdo,string $authorization): ?ar
     if(!is_array($row)||$row['revoked_at']!==null||($row['expires_at']!==null&&strtotime((string)$row['expires_at'])<=time())
         ||!hash_equals((string)$row['key_hash'],$hash))return null;
     $scopes=json_decode((string)$row['scopes_json'],true);
-    if(!is_array($scopes)||array_diff($scopes,['read','write','media:read'])!==[])return null;
+    if(!is_array($scopes)||array_diff($scopes,['read','write','media:read','media:write'])!==[])return null;
     $pdo->prepare('UPDATE site_sync_api_keys SET last_used_at=CURRENT_TIMESTAMP WHERE id=:id')->execute(['id'=>$row['id']]);
     $row['scopes']=$scopes;return $row;
 }
@@ -155,7 +155,7 @@ function cms_site_sync_local_api_key(PDO $pdo,int $actorId): array
         $existing=cms_site_sync_api_key_authenticate($pdo,'Bearer '.$secret);
         if(is_array($existing)&&in_array('read',$existing['scopes'],true)&&in_array('write',$existing['scopes'],true))return $existing;
     }
-    $created=cms_site_sync_api_key_create($pdo,$actorId,'__local_sync__',['read','write','media:read']);
+    $created=cms_site_sync_api_key_create($pdo,$actorId,'__local_sync__',['read','write','media:read','media:write']);
     $json=json_encode(['secret'=>$created['secret']],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     $tmp=$path.'.tmp-'.bin2hex(random_bytes(8));
     if(file_put_contents($tmp,$json,LOCK_EX)!==strlen($json)){@unlink($tmp);throw new RuntimeException('ذخیره کلید داخلی همگام‌سازی ناموفق بود.');}
@@ -606,7 +606,7 @@ function cms_site_sync_capabilities(): array
             ['name'=>'categories','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['slug','name','description']],
             ['name'=>'menus','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['name','slug','status','custom_html','template_key','overlay_enabled','sticky_enabled','items']],
             ['name'=>'site','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug','homepage_page_public_id','blog_homepage_page_public_id','favicon_media_public_id','default_article_category_slug']],
-            ['name'=>'media','mode'=>'pull-only','supportsDelete'=>false,'readableFields'=>['public_id','original_name','mime_type','file_size','width','height','alt_text','sha256']],
+            ['name'=>'media','mode'=>'bidirectional','supportsDelete'=>false,'readableFields'=>['public_id','original_name','mime_type','file_size','width','height','alt_text','sha256']],
         ]];
 }
 
