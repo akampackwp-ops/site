@@ -97,6 +97,13 @@ $tagsPayload['content']['tags'] = [];
 $tags = cms_content_transfer_validate_json(json_encode($tagsPayload, JSON_UNESCAPED_UNICODE), 'article');
 $assert(!$tags['ok'] && in_array('schema.unknown_key', array_column($tags['errors'], 'code'), true), 'unsupported article tags rejected');
 
+$nullRoot = cms_content_transfer_validate_json('null', 'page');
+$assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
+
+$deepJson = str_repeat('[', 34) . '0' . str_repeat(']', 34);
+$deep = cms_content_transfer_validate_json($deepJson, 'page');
+$assert(!$deep['ok'] && $deep['errors'][0]['code'] === 'json.depth_limit', 'excessive JSON depth reported distinctly');
+
 $rootArray = cms_content_transfer_validate_json('[]', 'page');
 $assert(!$rootArray['ok'] && $rootArray['errors'][0]['code'] === 'json.root_type', 'array root rejected');
 
