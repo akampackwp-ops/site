@@ -440,6 +440,10 @@ $assert(str_contains($installerSource, '$databaseLockAcquired = false;') && str_
 $assert(str_contains($migrationRunnerSource, "GET_LOCK('cms_schema_migrations', 10)") && str_contains($migrationRunnerSource, "RELEASE_LOCK('cms_schema_migrations')"), 'CLI migration runner shares the installer database lock');
 $assert(str_contains($installerSource, "['019_navigation_appearance', 'site_menus', 'createdSiteMenusTable']"), 'fresh installer registers migration 019');
 $assert(str_contains($installerSource, "['020_media_original_filenames', 'media_items', 'createdMediaItemsTable']"), 'fresh installer registers migration 020');
+$assert(str_contains($installerSource, "['022_add_media_content_sha256', 'media_items', 'createdMediaItemsTable']"), 'fresh installer registers migration 022');
+$mediaDigestMigrationGuard = strpos($installerSource, "if (\$version === '022_add_media_content_sha256')");
+$assert($mediaDigestMigrationGuard !== false && $migrationExecution !== false && $mediaDigestMigrationGuard < $migrationExecution
+    && str_contains(substr($installerSource, $mediaDigestMigrationGuard, $migrationExecution - $mediaDigestMigrationGuard), '$createdMediaItemsTable = true;'), 'migration 022 marks media_items for cleanup before ALTER');
 $installerMigrationVersions = [];
 foreach (cms_migration_load_manifest(dirname(__DIR__)) as $migration) {
     if ($migration['version'] === '001_create_users') {
