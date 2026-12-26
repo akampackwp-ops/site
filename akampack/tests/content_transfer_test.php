@@ -251,6 +251,17 @@ try {
     $assert(($exception->errors[0]['path'] ?? '') === 'content.metadata.excerpt', 'export reports malformed metadata at its exact JSON path');
 }
 
+$slugPdo = new PDO('sqlite::memory:');
+$slugPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$slugPdo->exec('CREATE TABLE content_items (public_id TEXT PRIMARY KEY, content_type TEXT NOT NULL, slug TEXT NOT NULL UNIQUE)');
+$slugPdo->exec("INSERT INTO content_items (public_id, content_type, slug) VALUES ('source-page', 'page', 'shared-slug'), ('target-page', 'page', 'new-page')");
+$assert(cms_admin_transfer_import_slug($slugPdo, 'page', 'target-page', 'shared-slug', 'new-page') === 'new-page',
+    'import into a new item preserves its destination slug when the source slug is already occupied');
+$assert(cms_admin_transfer_import_slug($slugPdo, 'page', 'source-page', 'shared-slug', 'shared-slug') === 'shared-slug',
+    'same-item restore retains its original slug');
+$assert(cms_admin_transfer_import_slug($slugPdo, 'page', 'target-page', 'available-slug', 'new-page') === 'available-slug',
+    'import keeps the source slug when it is available');
+
 $exportSource = file_get_contents(dirname(__DIR__) . '/app/content_transfer_export.php');
 $assert(str_contains($exportSource, "'/__kaveh-transfer-media/'")
     && str_contains($exportSource, 'unset($renderDocument'), 'HTML snapshot uses portable media placeholders and excludes installation-specific injected scripts');
