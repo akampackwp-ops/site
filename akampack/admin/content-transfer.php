@@ -81,6 +81,9 @@ if ($operation === 'copy') {
         header('Cache-Control: no-store, private, no-cache, must-revalidate, max-age=0');
         header('Pragma: no-cache'); header('X-Content-Type-Options: nosniff');
         echo $output; exit;
+    } catch (CmsMediaTransferResolutionException $e) {
+        http_response_code(422); header('Content-Type: text/plain; charset=utf-8');
+        echo cms_content_transfer_error_report([cms_content_transfer_issue($e->errorCode, $e->jsonPath, $e->getMessage(), 'وابستگی رسانه‌ای را از HTML سفارشی جدا کنید و دوباره تلاش کنید.')]); exit;
     } catch (CmsContentTransferExportException $e) {
         http_response_code(422); header('Content-Type: text/plain; charset=utf-8');
         echo cms_content_transfer_error_report($e->errors); exit;
