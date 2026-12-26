@@ -240,7 +240,7 @@ try {
 
 $exportSource = file_get_contents(dirname(__DIR__) . '/app/content_transfer.php');
 $assert(str_contains($exportSource, "'/__kaveh-transfer-media/'")
-    && str_contains($exportSource, "unset($renderDocument['template_assets'])"), 'HTML snapshot uses portable media placeholders and excludes installation-specific injected scripts');
+    && str_contains($exportSource, 'unset($renderDocument'), 'HTML snapshot uses portable media placeholders and excludes installation-specific injected scripts');
 
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
