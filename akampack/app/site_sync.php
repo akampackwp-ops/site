@@ -367,11 +367,14 @@ function cms_site_sync_package_inspect(string $path): array
         if ($zip->numFiles<2 || $zip->numFiles>CMS_SITE_SYNC_MAX_ITEMS+2) throw new InvalidArgumentException('تعداد فایل‌های بسته مجاز نیست.');
         $manifestRaw=$zip->getFromName('manifest.json'); $json=$zip->getFromName('data.json');
         if (!is_string($manifestRaw)||!is_string($json)||strlen($json)>CMS_SITE_SYNC_MAX_BODY) throw new InvalidArgumentException('ساختار بسته ناقص است.');
-        $uncompressedTotal = strlen($manifestRaw) + strlen($json);
+        $uncompressedTotal = 0;
+        $seenEntries = [];
         for ($entryIndex = 0; $entryIndex < $zip->numFiles; $entryIndex++) {
             $entryStat = $zip->statIndex($entryIndex);
             if (!is_array($entryStat) || !is_string($entryStat['name'] ?? null)) throw new InvalidArgumentException('فهرست فایل‌های بسته معتبر نیست.');
             $entryName = $entryStat['name'];
+            if (isset($seenEntries[$entryName])) throw new InvalidArgumentException('نام فایل تکراری در بسته وجود دارد.');
+            $seenEntries[$entryName] = true;
             if (!in_array($entryName, ['manifest.json','data.json'], true)
                 && preg_match('#\\Amedia/[0-9A-HJKMNP-TV-Z]{26}\\.bin\\z#D', $entryName) !== 1) {
                 throw new InvalidArgumentException('بسته شامل مسیر یا فایل غیرمجاز است.');
@@ -382,7 +385,7 @@ function cms_site_sync_package_inspect(string $path): array
             $uncompressedTotal += (int) $entryStat['size'];
             if ($uncompressedTotal > 157286400) throw new InvalidArgumentException('حجم بازشده بسته بیش از ۱۵۰ مگابایت است.');
         }
-        if ($zip->locateName('manifest.json') === false || $zip->locateName('data.json') === false) {
+        if (!isset($seenEntries['manifest.json'], $seenEntries['data.json'])) {
             throw new InvalidArgumentException('فایل‌های اصلی بسته پیدا نشدند.');
         }
         $manifest=json_decode($manifestRaw,true,16,JSON_THROW_ON_ERROR); $data=json_decode($json,true,64,JSON_THROW_ON_ERROR);
