@@ -8,11 +8,11 @@
   if (!form) return;
 
   const host = document.createElement('span');
-  host.className = 'editor-tool-panel-host';
+  host.className = 'page-tool editor-tool-panel-host';
   button.parentNode.insertBefore(host, button);
   host.append(button);
   const panel = document.createElement('section');
-  panel.className = 'content-transfer-panel';
+  panel.className = 'page-tool-popover content-transfer-panel';
   panel.hidden = true;
   panel.setAttribute('aria-labelledby', 'content-transfer-title');
 
