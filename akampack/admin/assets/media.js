@@ -143,7 +143,7 @@
             let hasMore = false;
             let nextCursor = '';
             try {
-                const cursorField = scanForm.querySelector('input[name="cursor"]');
+                let cursorField = scanForm.querySelector('input[name="cursor"]');
                 let previousCursor = cursorField?.value || '';
                 do {
                     const result = await sendAjax(scanForm, button);
@@ -159,11 +159,11 @@
                         }
                         if (cursorField) cursorField.value = nextCursor;
                         else {
-                            const field = document.createElement('input');
-                            field.type = 'hidden';
-                            field.name = 'cursor';
-                            field.value = nextCursor;
-                            scanForm.append(field);
+                            cursorField = document.createElement('input');
+                            cursorField.type = 'hidden';
+                            cursorField.name = 'cursor';
+                            cursorField.value = nextCursor;
+                            scanForm.append(cursorField);
                         }
                         previousCursor = nextCursor;
                         button.textContent = 'اسکن ' + batches + '…';
