@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/app/installation_preflight.php';
 require_once dirname(__DIR__) . '/app/site_sync.php';
 require_once dirname(__DIR__) . '/app/site_sync_media.php';
 
@@ -24,6 +25,7 @@ $private=sys_get_temp_dir().DIRECTORY_SEPARATOR.'kaveh-sync-v1-'.bin2hex(random_
 if(!mkdir($private,0700,true))throw new RuntimeException('Could not create temporary private root.');
 try{
     $workspace=cms_site_sync_workspace($private);
+    if(!defined('CMS_PRIVATE_PATH'))define('CMS_PRIVATE_PATH',$private);
     $assert(is_dir($workspace['staging'])&&is_dir($workspace['history']),'private workspace directories are created');
     $secret='ssk_'.rtrim(strtr(base64_encode(random_bytes(32)),'+/','-_'),'=');
     cms_site_sync_peer_config_save('https://example.com',$secret,'Online host',$private);
@@ -46,6 +48,7 @@ try{
     $pdo->exec('CREATE TABLE site_sync_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT NOT NULL,record_id TEXT NOT NULL,state TEXT NOT NULL,changed_at TEXT DEFAULT CURRENT_TIMESTAMP,actor_id INTEGER)');
     $pdo->exec('CREATE TABLE site_sync_idempotency (id INTEGER PRIMARY KEY AUTOINCREMENT,api_key_id INTEGER,idempotency_key TEXT,payload_hash TEXT,response_json TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)');
     $pdo->exec('CREATE TABLE content_categories (id INTEGER PRIMARY KEY AUTOINCREMENT,slug TEXT UNIQUE NOT NULL,name TEXT NOT NULL,description TEXT NULL)');
+    $pdo->exec('CREATE TABLE media_items (id INTEGER PRIMARY KEY AUTOINCREMENT,public_id TEXT UNIQUE NOT NULL,stored_name TEXT NOT NULL,content_sha256 TEXT NOT NULL,original_name TEXT NOT NULL,mime_type TEXT NOT NULL,file_size INTEGER NOT NULL,width INTEGER NULL,height INTEGER NULL,alt_text TEXT NULL,created_by INTEGER NOT NULL)');
     $key=cms_site_sync_api_key_create($pdo,7,'Local bridge');
     $assert(preg_match('/\Assk_[A-Za-z0-9_-]{43}\z/D',$key['secret'])===1,'API key has the expected one-time secret format');
     $stored=$pdo->query('SELECT key_hash FROM site_sync_api_keys')->fetchColumn();
@@ -55,6 +58,27 @@ try{
     $authenticated=cms_site_sync_api_key_authenticate($pdo,'Bearer '.$key['secret']);
     $assert(is_array($authenticated)&&$authenticated['key_id']===$key['key_id'],'valid Bearer API key authenticates');
     $assert($throws(static fn()=>cms_site_sync_api_key_create($pdo,7,'Bad scope',['admin'])),'unknown API scopes are rejected');
+
+    $png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=',true);
+    if(!is_string($png)||$png==='')throw new RuntimeException('Could not create media fixture bytes.');
+    $mediaId='01ARZ3NDEKTSV4RRFFQ69G5FAZ';
+    $mediaPath=$workspace['staging'].DIRECTORY_SEPARATOR.'media-fixture.png';
+    file_put_contents($mediaPath,$png,LOCK_EX);
+    $mediaHash=hash('sha256',$png);
+    $mediaHeaders=['sha256'=>$mediaHash,'mime'=>'image/png','name'=>'fixture.png','alt'=>'Fixture image'];
+    $mediaCreated=cms_site_sync_media_upload_file($pdo,$authenticated,$mediaId,$mediaPath,$mediaHeaders);
+    $assert(($mediaCreated['sha256']??null)===$mediaHash,'binary media is stored after SHA-256 verification');
+    $mediaRecord=cms_site_sync_record_data($pdo,'media',$mediaId);
+    $assert(is_array($mediaRecord)&&$mediaRecord['alt_text']==='Fixture image','media metadata and stable public ID are persisted');
+    $mediaRevision=cms_site_sync_record_revision('media',$mediaId,'active',$mediaRecord);
+    $mediaHeaders['expected_sha256']=$mediaHash;$mediaHeaders['expected_revision']=$mediaRevision;$mediaHeaders['alt']='Updated fixture alt';
+    $mediaUpdated=cms_site_sync_media_upload_file($pdo,$authenticated,$mediaId,$mediaPath,$mediaHeaders);
+    $assert(($mediaUpdated['metadataOnly']??false)===true,'media metadata-only changes use revision preconditions');
+    $mediaRecord2=cms_site_sync_record_data($pdo,'media',$mediaId);
+    $assert($mediaRecord2['alt_text']==='Updated fixture alt','media alt text updates without rewriting identical binary');
+    $staleMediaHeaders=$mediaHeaders;$staleMediaHeaders['alt']='Stale update';
+    $assert($throws(static fn()=>cms_site_sync_media_upload_file($pdo,$authenticated,$mediaId,$mediaPath,$staleMediaHeaders)),'stale media record revision is rejected');
+    @unlink($mediaPath);
 
     $categoryData=['slug'=>'sync-category','name'=>'Sync category','description'=>null];
     $categoryRevision=cms_site_sync_record_revision('categories','sync-category','active',$categoryData);
