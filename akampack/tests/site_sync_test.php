@@ -100,6 +100,7 @@ try {
         $badZip->addFromString('media/'.$mediaId.'.bin',$mediaBytes);
         $badZip->close();
         $assert($throws(static fn () => cms_site_sync_package_inspect($badPath)), 'tampered package data hash is rejected');
+        $manifest['data_sha256']=hash('sha256',$json);
         $unsafePath = $workspace['staging'].DIRECTORY_SEPARATOR.'unsafe-entry.zip';
         $unsafeZip = new ZipArchive(); $unsafeZip->open($unsafePath,ZipArchive::CREATE|ZipArchive::OVERWRITE);
         $unsafeZip->addFromString('manifest.json',json_encode($manifest));
