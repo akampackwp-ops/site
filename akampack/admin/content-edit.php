@@ -9,6 +9,7 @@ require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/seo.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/admin_ajax.php';
+require_once dirname(__DIR__) . '/app/content_revisions.php';
 
 $isAjax = cms_admin_is_ajax_request() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 
@@ -237,6 +238,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
             $updated = cms_content_repository_update($pdo, (int) $actor['id'], $id, (string) $postedHash, $metadata, $document, $formStatus, $publishedAtUtc);
+            cms_content_revisions_push($item['content_type'], $id, [
+                'title' => (string) $item['title'],
+                'slug' => (string) $item['slug'],
+                'excerpt' => (string) ($item['excerpt'] ?? ''),
+                'seo_keyword' => (string) ($item['seo_keyword'] ?? ''),
+                'seo_title' => (string) ($item['seo_title'] ?? ''),
+                'seo_description' => (string) ($item['seo_description'] ?? ''),
+                'robots' => $item['robots'] ?? null,
+                'category_ids' => $selectedCategoryIds,
+                'document' => $item['source_document']['content'],
+                'status' => (string) $item['status'],
+                'published_at' => (string) ($item['published_at'] ?? ''),
+            ]);
             $event = $formStatus === 'published'
                 ? ($item['status'] === 'published' ? 'content_published_updated' : 'content_published')
                 : ($item['status'] === 'published' ? 'content_status_changed_to_draft' : 'content_draft_updated');
