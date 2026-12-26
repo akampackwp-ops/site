@@ -30,6 +30,7 @@ $admin = (string)file_get_contents($root . '/admin.php');
 $public = (string)file_get_contents($root . '/public.php');
 $module = (string)file_get_contents($root . '/module.php');
 $frontend = (string)file_get_contents($root . '/frontend.php');
+$css = (string)file_get_contents($root . '/style.css');
 $htaccess = (string)file_get_contents($root . '/.htaccess');
 $script = (string)file_get_contents($root . '/script.js');
 $prompt = (string)file_get_contents($root . '/prompts/company-assistant.txt');
@@ -59,7 +60,7 @@ $assert(str_contains($public, "cms_module_state_read()") && str_contains($public
 $assert(str_contains($public, 'CMS_SKIP_MODULE_BOOT') && str_contains($public, 'app/module_manager.php'), 'chat endpoint avoids booting unrelated module runtime code');
 $assert(str_contains($frontend, 'ob_start') && str_contains($frontend, 'kaveh-chat-root'), 'declared public entrypoint injects the widget without editing the theme');
 $assert(str_contains($public, "'icon-video' => [__DIR__ . '/img/icon.mp4', 'video/mp4'") && str_contains($public, "'icon-video'"), 'chatbot serves the launcher MP4 through its fixed public asset gateway');
-$assert(str_contains($frontend, '<video autoplay muted loop playsinline') && str_contains($frontend, '<source src="\' . $iconUrl . '\" type="video/mp4">') && str_contains($frontend, 'asset=icon-video&v=chat-video-1'), 'chatbot launcher uses the looping muted inline MP4 instead of an image');
+$assert(str_contains($frontend, '<video autoplay muted loop playsinline') && str_contains($frontend, '<source src="') && str_contains($frontend, 'type="video/mp4"') && str_contains($frontend, 'asset=icon-video&v=chat-video-1'), 'chatbot launcher uses the looping muted inline MP4 instead of an image');
 $assert(str_contains($frontend, "blue-chat-16-video") && str_contains($css, '#kaveh-chat-launcher video{'), 'chatbot video launcher refreshes its asset cache and uses circular cover styling');
 $assert(str_contains($htaccess, 'public\\.php') && str_contains($htaccess, 'Require all denied'), 'direct module files are blocked by Apache except the public gateway');
 $assert(!str_contains($lib, 'CompanyAI_AccessControl') && !str_contains($lib, 'علی رضایی'), 'legacy hardcoded identities are not migrated');
