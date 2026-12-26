@@ -263,13 +263,14 @@ function cms_site_sync_insert_row(PDO $pdo,string $table,array $row): void
 
 function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,string $id,array $data,array &$jsonChanges): void
 {
+    require_once __DIR__.'/content_repository.php';
     $actorId=(int)($apiKey['created_by']??0);
     if($actorId<1){$actorId=(int)$pdo->query("SELECT id FROM users WHERE status='active' ORDER BY id LIMIT 1")->fetchColumn();}
     if($actorId<1)throw new RuntimeException('کاربر مدیریتی فعال برای ثبت تغییر پیدا نشد.');
 
     if($collection==='categories'){
         $allowed=['slug','name','description'];
-        if(array_diff(array_keys($data),$allowed)!==[]||($data['slug']??null)!==$id
+        if(array_diff(array_keys($data),$allowed)!==[]||($data['slug']??null)!==$id||!cms_content_slug_is_valid($id)
             ||!is_string($data['name']??null)||trim($data['name'])===''||strlen($data['name'])>255
             ||(!is_string($data['description']??null)&&($data['description']??null)!==null))throw new InvalidArgumentException('ساختار دسته‌بندی همگام‌سازی معتبر نیست.');
         $q=$pdo->prepare('SELECT id FROM content_categories WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$id]);$existing=$q->fetchColumn();
@@ -312,7 +313,7 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
         if($contentId<1)throw new RuntimeException('ثبت شناسه محتوای همگام‌شده ناموفق بود.');
         $pdo->prepare('DELETE FROM content_item_categories WHERE content_item_id=:id')->execute(['id'=>$contentId]);
         foreach($data['category_slugs']??[] as $slug){
-            if(!is_string($slug)||preg_match('/\A[a-z0-9][a-z0-9-]{0,189}\z/D',$slug)!==1)throw new InvalidArgumentException('شناسه دسته‌بندی محتوا معتبر نیست.');
+            if(!is_string($slug)||!cms_content_slug_is_valid($slug))throw new InvalidArgumentException('شناسه دسته‌بندی محتوا معتبر نیست.');
             $q=$pdo->prepare('SELECT id FROM content_categories WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$slug]);$categoryId=$q->fetchColumn();
             if($categoryId===false)throw new RuntimeException('دسته‌بندی وابسته پیش از محتوا باید همگام‌سازی شود.');
             $pdo->prepare('INSERT INTO content_item_categories(content_item_id,category_id) VALUES(:content,:category)')
@@ -322,9 +323,10 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
     }
 
     if($collection==='menus'){
+        require_once __DIR__.'/menu_repository.php';
         $allowed=['name','slug','status','custom_html','template_key','overlay_enabled','sticky_enabled','items'];
-        if(array_diff(array_keys($data),$allowed)!==[]||($data['slug']??null)!==$id||!is_string($data['name']??null)
-            ||trim($data['name'])===''||!in_array($data['status']??null,['draft','published'],true)
+        if(array_diff(array_keys($data),$allowed)!==[]||($data['slug']??null)!==$id||cms_menu_slug_validate($id)!==$id
+            ||!is_string($data['name']??null)||cms_menu_name_validate($data['name'])!==$data['name']||!in_array($data['status']??null,['draft','published'],true)
             ||!is_array($data['items']??null)||count($data['items'])>500)throw new InvalidArgumentException('ساختار منو برای همگام‌سازی معتبر نیست.');
         $q=$pdo->prepare('SELECT id FROM site_menus WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$id]);$menuId=$q->fetchColumn();
         $fields=['name'=>$data['name'],'slug'=>$id,'status'=>$data['status']];
@@ -339,13 +341,21 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
             foreach($pending as $item){
                 if(!is_array($item)||!is_string($item['key']??null)||$item['key']===''||!is_string($item['title']??null))throw new InvalidArgumentException('آیتم منو معتبر نیست.');
                 $parent=$item['parent_key']??null;if($parent!==null&&!isset($mapped[(string)$parent])){$next[]=$item;continue;}
-                $contentId=null;if(is_string($item['content_public_id']??null)&&$item['content_public_id']!==''){
-                    $q=$pdo->prepare('SELECT id FROM content_items WHERE public_id=:id');$q->execute(['id'=>$item['content_public_id']]);$contentId=$q->fetchColumn();
-                    if($contentId===false)throw new RuntimeException('محتوای وابسته به منو پیدا نشد.');
+                $linkType=$item['link_type']??'static';$contentId=null;$url=(string)($item['url']??'');
+                if(!in_array($linkType,['static','dynamic'],true))throw new InvalidArgumentException('نوع پیوند منو معتبر نیست.');
+                if($linkType==='dynamic'){
+                    $publicId=$item['content_public_id']??null;if(!is_string($publicId)||$publicId==='')throw new InvalidArgumentException('شناسه برگه پیوند پویا معتبر نیست.');
+                    $q=$pdo->prepare("SELECT id,slug FROM content_items WHERE public_id=:id AND content_type='page' AND status='published'");$q->execute(['id'=>$publicId]);$page=$q->fetch(PDO::FETCH_ASSOC);
+                    if(!is_array($page))throw new RuntimeException('برگه منتشرشده وابسته به منو پیدا نشد.');
+                    $contentId=(int)$page['id'];$url='/page/'.rawurlencode((string)$page['slug']).'/';
+                }else{
+                    if(($item['content_public_id']??null)!==null&&($item['content_public_id']??'')!=='')throw new InvalidArgumentException('پیوند ثابت نباید شناسه محتوا داشته باشد.');
+                    $url=cms_menu_url_validate($url);
                 }
-                $row=['menu_id'=>(int)$menuId,'parent_id'=>$parent===null?null:$mapped[(string)$parent],'title'=>$item['title'],
-                    'link_type'=>$item['link_type']??'static','url'=>$item['url']??'','content_id'=>$contentId,
-                    'target'=>$item['target']??'_self','status'=>$item['status']??'active','sort_order'=>(int)($item['sort_order']??0)];
+                $target=$item['target']??'_self';$itemStatus=$item['status']??'active';
+                if(!in_array($target,['_self','_blank'],true)||!in_array($itemStatus,['active','disabled'],true))throw new InvalidArgumentException('وضعیت یا مقصد پیوند منو معتبر نیست.');
+                $row=['menu_id'=>(int)$menuId,'parent_id'=>$parent===null?null:$mapped[(string)$parent],'title'=>cms_menu_name_validate($item['title']),
+                    'link_type'=>$linkType,'url'=>$url,'content_id'=>$contentId,'target'=>$target,'status'=>$itemStatus,'sort_order'=>(int)($item['sort_order']??0)];
                 cms_site_sync_insert_row($pdo,'site_menu_items',array_intersect_key($row,array_flip(cms_site_sync_table_columns($pdo,'site_menu_items'))));
                 $mapped[$item['key']]=(int)$pdo->lastInsertId();
             }
