@@ -790,7 +790,7 @@ const installUnifiedSectionTools=doc=>{
    selected=current.index;codePopover.hidden=false;code.setAttribute('aria-expanded','true');toolbar.classList.add('is-open');
    originalCodeValue=codeArea.value;positionCodePopover();codeArea.focus();codeArea.setSelectionRange(0,0);
   };
-  toolbar.append(drag,code,remove,background,duplicate,popover,codePopover);region.append(toolbar);
+  toolbar.append(drag,remove,code,background,duplicate,popover,codePopover);region.append(toolbar);
   code.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(codePopover.hidden)openCodePopover();else closeCodePopover();});
   codeArea.addEventListener('dblclick',event=>{event.preventDefault();codeArea.select();});
   doc.addEventListener('pointerdown',event=>{
