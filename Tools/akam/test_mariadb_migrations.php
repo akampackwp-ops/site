@@ -15,6 +15,7 @@ $user = getenv('MARIADB_USER') ?: 'root';
 $password = getenv('MARIADB_PASSWORD') ?: 'root';
 $private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-mariadb-migration-' . bin2hex(random_bytes(8));
 if (!defined('CMS_PRIVATE_PATH')) define('CMS_PRIVATE_PATH', $private);
+if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '');
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
     $checks++;
