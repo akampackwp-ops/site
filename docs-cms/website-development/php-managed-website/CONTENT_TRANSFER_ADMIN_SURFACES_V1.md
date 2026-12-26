@@ -76,3 +76,18 @@ Footer payload keys: `html`, `footer_menu_slug`. Use null/empty string when the 
 2. **Shared compact copy/paste dialog** — one icon and lazy dialog for page, article, menu, footer; copy action returns current JSON directly to clipboard. No full JSON preview, no file chooser.
 3. **Strict import/apply services** — page/article reuse existing v1 validator and guarded repository boundary; menu/footer add strict schemas, exact dependency resolution, full validation before transaction, atomic replacement.
 4. **Regression and Actions** — focused PHP tests, JS syntax/UI checks, full PHP/Windows/expanded UI+SEO workflows; fix every failing check and verify all latest runs are green on main.
+
+
+## Stage 2 implementation — compact shared dialog
+
+Implemented on `main`:
+- Replaced the two page/article file-based controls with one icon-only transfer control per editor.
+- Added the same icon to the menu and footer workbars.
+- Added one shared deferred script to all four editor surfaces.
+- The script creates the dialog only when the icon is clicked. Its only input is a one-row, fixed-height paste field; it does not render the JSON value.
+- Page/article copy currently requests the existing v1 JSON endpoint in memory and writes the response directly to the clipboard. It does not create a download or store JSON in browser storage.
+- Menu/footer controls and the shared dialog are present; their serialization endpoint and Apply action are completed in Stage 3. Apply remains deliberately disabled until the server-side atomic import exists.
+- Removed the prior file chooser and local file-preflight workflow.
+- Added regression assertions for the four icon surfaces, compact dialog, clipboard copy, and absence of file uploads/browser persistence.
+
+No existing authored page, article, menu, or footer HTML was rewritten by this UI change.
