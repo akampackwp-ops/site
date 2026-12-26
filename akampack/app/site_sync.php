@@ -84,9 +84,13 @@ function cms_site_sync_schema_available(PDO $pdo): bool
     static $available = null;
     if ($available !== null) return $available;
     try {
-        $schema=(string)$pdo->query('SELECT DATABASE()')->fetchColumn();
-        $q=$pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=:schema AND TABLE_NAME IN ('site_sync_api_keys','site_sync_changes','site_sync_idempotency') AND TABLE_TYPE='BASE TABLE'");
-        $q->execute(['schema'=>$schema]);$available=(int)$q->fetchColumn()===3;
+        if($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='sqlite'){
+            $available=(int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('site_sync_api_keys','site_sync_changes','site_sync_idempotency')")->fetchColumn()===3;
+        }else{
+            $schema=(string)$pdo->query('SELECT DATABASE()')->fetchColumn();
+            $q=$pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=:schema AND TABLE_NAME IN ('site_sync_api_keys','site_sync_changes','site_sync_idempotency') AND TABLE_TYPE='BASE TABLE'");
+            $q->execute(['schema'=>$schema]);$available=(int)$q->fetchColumn()===3;
+        }
     } catch(Throwable) {$available=false;}
     return $available;
 }
