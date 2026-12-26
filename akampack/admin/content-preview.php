@@ -74,6 +74,7 @@ if ($method === 'POST') {
         try {
             $fragmentDocument = cms_content_admin_decode_source($fragmentSource);
             $fragmentHtml = cms_content_render_document($fragmentDocument);
+            $fragmentHtml = cms_public_html_rebase_legacy_paths($fragmentHtml);
         } catch (LengthException $exception) {
             http_response_code(413);
             exit('حجم خروجی پیش‌نمایش بیش از حد مجاز است.');
@@ -155,6 +156,7 @@ if ($method === 'POST') {
         $document = cms_content_admin_decode_source($sourceText);
         $document['title'] = $title;
         $body = cms_content_render_document($document);
+        $body = cms_public_html_rebase_legacy_paths($body);
     } catch (LengthException $exception) {
         http_response_code(413);
         exit('حجم خروجی پیش‌نمایش بیش از حد مجاز است.');
@@ -187,6 +189,7 @@ if ($method === 'POST') {
     $seoDescription = (string) ($item['seo_description'] ?? $description);
     try {
         $body = cms_content_render_document($item['source_document']['content']);
+        $body = cms_public_html_rebase_legacy_paths($body);
     } catch (LengthException $exception) {
         http_response_code(413);
         exit('حجم خروجی پیش‌نمایش بیش از حد مجاز است.');
