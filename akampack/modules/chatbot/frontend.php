@@ -14,16 +14,16 @@ try {
 $endpointPath = (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/modules/chatbot/public.php';
 $title = htmlspecialchars((string)($config['title'] ?? 'پشتیبانی آنلاین'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $endpoint = htmlspecialchars($endpointPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$widgetVersion = 'blue-chat-15';
+$widgetVersion = 'blue-chat-16-video';
 $styleUrl = htmlspecialchars($endpointPath . '?asset=css&v=' . rawurlencode($widgetVersion), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$iconUrl = htmlspecialchars($endpointPath . '?asset=icon&v=chat-icon-4', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$iconUrl = htmlspecialchars($endpointPath . '?asset=icon-video&v=chat-video-1', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=' . rawurlencode($widgetVersion), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 ob_start(static function (string $html) use ($endpoint, $styleUrl, $iconUrl, $scriptUrl, $title, $widgetVersion): string {
     if (http_response_code() >= 400) return $html;
     $styleLink = '<link rel="stylesheet" href="' . $styleUrl . '">';
     $widget = '<div id="kaveh-chat-root" data-endpoint="' . $endpoint . '" data-version="' . htmlspecialchars($widgetVersion, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
-        . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی" aria-controls="kaveh-chat" aria-expanded="false"><img src="' . $iconUrl . '" alt=""></button>'
+        . '<button type="button" id="kaveh-chat-launcher" aria-label="گفتگو با پشتیبانی" aria-controls="kaveh-chat" aria-expanded="false"><video autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="' . $iconUrl . '" type="video/mp4"></video></button>'
         . '<section id="kaveh-chat" class="closed" role="dialog" aria-modal="false" aria-label="پشتیبانی آنلاین">'
         . '<header id="kaveh-chat-header"><strong>' . $title . '</strong><button type="button" id="kaveh-chat-close" aria-label="بستن">×</button></header>'
          . '<div id="kaveh-chat-body" aria-live="polite"><div class="kaveh-chat-message bot">چطور می‌تونم کمکتون کنم؟ 😊</div></div>'
