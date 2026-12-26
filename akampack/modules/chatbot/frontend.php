@@ -14,7 +14,7 @@ try {
 $endpointPath = (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/modules/chatbot/public.php';
 $title = htmlspecialchars((string)($config['title'] ?? 'پشتیبانی آنلاین'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $endpoint = htmlspecialchars($endpointPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$widgetVersion = 'blue-chat-17-video-pause3';
+$widgetVersion = 'blue-chat-18-video-pause2';
 $styleUrl = htmlspecialchars($endpointPath . '?asset=css&v=' . rawurlencode($widgetVersion), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $iconUrl = htmlspecialchars($endpointPath . '?asset=icon-video&v=chat-video-1', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $scriptUrl = htmlspecialchars($endpointPath . '?asset=js&v=' . rawurlencode($widgetVersion), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
