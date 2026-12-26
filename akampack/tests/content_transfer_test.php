@@ -219,17 +219,13 @@ $assert(count($articleExportDecoded->content->categories) === 2
     && $articleExportDecoded->content->categories[1]->description === '', 'article export includes portable category descriptors in deterministic order');
 $assert(cms_content_transfer_validate_json($articleExportJson, 'article')['ok'], 'generated article export passes the full transfer validator');
 
-$badExportItem = [
-    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'bad-page', 'excerpt' => '',
-    'source_document' => ['content' => ['title' => 'برگه', 'sections' => [['type' => 'html', 'html' => '<img src="/media/private.webp">']]]],
-];
-try {
-    cms_content_transfer_build_envelope($exportPdo, $badExportItem, $exportTime);
-    $assert(false, 'export rejects custom HTML with embedded media instead of leaking a source URL');
-} catch (CmsContentTransferExportException $exception) {
-    $assert(($exception->errors[0]['code'] ?? '') === 'media.html_embedded_unsupported'
-        && ($exception->errors[0]['path'] ?? '') === 'content.document.sections[0].html', 'export reports the exact custom HTML media path');
-}
+$customHtmlExport = cms_content_transfer_build_envelope($exportPdo, [
+    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'custom-html-media', 'excerpt' => '',
+    'source_document' => ['content' => ['title' => 'برگه', 'sections' => [['type' => 'html', 'html' => '<img src="https://cdn.example.com/photo.webp" alt="تصویر">']]]],
+], $exportTime);
+$customHtmlExportDecoded = json_decode($customHtmlExport, false, 32, JSON_THROW_ON_ERROR);
+$assert($customHtmlExportDecoded->content->document->sections[0]->html === '<img src="https://cdn.example.com/photo.webp" alt="تصویر">'
+    && cms_content_transfer_validate_json($customHtmlExport, 'page')['ok'], 'export keeps custom HTML with external media byte-for-byte unchanged');
 
 $nullExcerptItem = [
     'content_type' => 'page', 'title' => 'برگه', 'slug' => 'empty-excerpt', 'excerpt' => null,
