@@ -68,3 +68,32 @@
 .site-sync-capabilities li{display:flex;gap:7px;align-items:center;padding:7px 10px;border:1px solid #e3ebe5;border-radius:7px;background:#fff}
 .site-sync-capabilities li b{font-size:11px;color:#294653}
 .site-sync-capabilities li small{font-size:10px;color:#718078}
+
+
+/* Versioned API key management and compare workflow. */
+.site-sync-scope-list{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:#526773;font-size:11px}
+.site-sync-scope-list label{display:flex;align-items:center;gap:6px}
+.site-sync-api-keys{display:grid;gap:8px}
+.site-sync-api-key-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border:1px solid #e4eaed;border-radius:8px;background:#fff}
+.site-sync-api-key-row>div{display:grid;gap:4px;min-width:0}
+.site-sync-api-key-row strong{font-size:12px;color:#294653}
+.site-sync-api-key-row small{font-size:10px;color:#71808a;overflow-wrap:anywhere}
+.site-sync-api-key-row form{flex:0 0 auto}
+.site-sync-api-key-row button,.site-sync-connection-actions button,.site-sync-key-once button{min-height:34px;padding:7px 12px;border:1px solid #dce4e8;border-radius:7px;background:#f7f9fa;color:#52636e;font:inherit;font-size:11px;cursor:pointer}
+.site-sync-api-key-row .danger-button,.site-sync-connection-actions .danger-button{border-color:#efcaca;background:#fff7f7;color:#a33}
+.site-sync-key-once{display:grid;gap:10px;padding:16px;border:1px solid #dce4e8;border-radius:9px;background:#f8fafb}
+.site-sync-key-once>strong{font-size:13px;color:#294653}
+.site-sync-key-once p{margin:0;color:#71808a;font-size:11px;line-height:1.8}
+.site-sync-key-once>div{display:flex;gap:8px;align-items:center}
+.site-sync-key-once input{flex:1;min-width:0;padding:10px 12px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#243b49;font:12px monospace}
+.site-sync-connection-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.site-sync-connection-actions form{margin:0}
+.site-sync-change{align-items:flex-start}
+.site-sync-change input{margin-top:3px}
+.site-sync-change-main{gap:5px}
+.site-sync-change-main small{line-height:1.7}
+.site-sync-change-main .site-sync-unavailable{color:#9a6329}
+.site-sync-change[data-state="delete-conflict"]{border-color:#e8caca;background:#fffafa}
+.site-sync-review-note{color:#71808a;font-size:11px}
+.site-sync-config-form .site-sync-scope-list{grid-column:1/-1}
+@media(max-width:700px){.site-sync-api-key-row{align-items:flex-start;flex-direction:column}.site-sync-key-once>div{align-items:stretch;flex-direction:column}.site-sync-connection-actions{justify-content:flex-start}}
