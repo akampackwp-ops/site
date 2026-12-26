@@ -164,3 +164,15 @@
 .connection-indicator{display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:#d94848;box-shadow:0 0 0 3px rgba(217,72,72,.10)}
 .connection-indicator.is-connected{background:#239b62;box-shadow:0 0 0 3px rgba(35,155,98,.12)}
 .settings-social-card-head .connection-indicator{margin-inline-start:auto}
+
+
+/* Site favicon setting */
+.favicon-settings-control{display:flex;align-items:center;gap:18px;margin-top:16px}
+.favicon-preview{display:grid;place-items:center;width:76px;height:76px;flex:0 0 76px;border:1px solid #e1e8ec;border-radius:10px;background:#f8fafb;color:#82919a;font-size:10px;overflow:hidden}
+.favicon-preview img{display:block;width:48px;height:48px;object-fit:contain}
+.favicon-settings-fields{display:grid;gap:12px;min-width:0;flex:1}
+.favicon-settings-fields>label:first-child{display:grid;gap:7px;color:#425763;font-size:12px}
+.favicon-settings-fields input[type=file]{width:100%;max-width:440px;padding:9px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#243b49;font:inherit}
+.favicon-settings-fields .favicon-remove{display:flex;align-items:center;gap:8px;color:#8b5555;font-size:11px}
+.favicon-remove input{width:15px;height:15px;margin:0}
+@media(max-width:520px){.favicon-settings-control{align-items:flex-start;flex-direction:column}}
