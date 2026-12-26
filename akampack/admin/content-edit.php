@@ -105,6 +105,9 @@ $values = [
     'seo_description' => (string) ($item['seo_description'] ?? ''),
 ];
 $publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
+$publishedAtDisplay = preg_match('/^(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2})$/', $publishedAtLocal, $publishedAtParts) === 1
+    ? $publishedAtParts[2] . '  |  ' . $publishedAtParts[1]
+    : $publishedAtLocal;
 $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
@@ -325,7 +328,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="page-workbar-actions page-publication-actions">
 <div class="page-date-control" data-jalali-picker>
 <input type="hidden" name="published_at" value="<?= cms_escape($publishedAtLocal) ?>">
-<button type="button" class="page-date-trigger" data-calendar-open aria-expanded="false">تاریخ انتشار <span class="page-date-current" data-current-date><?= cms_escape($publishedAtLocal) ?></span></button>
+<button type="button" class="page-date-trigger" data-calendar-open aria-expanded="false"><span class="page-date-current" data-current-date><?= cms_escape($publishedAtDisplay) ?></span></button>
 <div class="jalali-calendar" data-calendar hidden>
 <div class="calendar-current"><span>تاریخ انتخاب‌شده</span><strong data-calendar-current><?= cms_escape($publishedAtLocal) ?></strong></div>
 <div class="calendar-heading"><button type="button" data-month-prev aria-label="ماه قبل">‹</button><strong data-month-label></strong><button type="button" data-month-next aria-label="ماه بعد">›</button></div>
