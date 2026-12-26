@@ -715,50 +715,12 @@ const updateUnifiedPreview=()=>{
  const assetBase=(root.dataset.cmsBase||'').replace(/\/$/,'')+'/assets/';
  const overlayPreview=root.hasAttribute('data-builder-raw-html')&&!!document.querySelector('.menu-display-option input[type="checkbox"][name="overlay_enabled"]:checked');
  const previewBackground=overlayPreview?'html,body{background:#454b50!important}[data-builder-tools-root]:has(header.overlay){position:static!important}':'';
- const head=importedStyles+'<style>'+previewBackground+'html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}.product-hero{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}img,svg{cursor:pointer!important}[data-builder-tools-root]{touch-action:pan-y}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}[data-builder-tools-root]{position:relative!important}[data-builder-tools]{position:absolute;top:12px;inset-inline-start:12px;z-index:2147483000;display:flex;align-items:flex-start;gap:6px;direction:ltr;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}[data-builder-tools-root]:hover>[data-builder-tools],[data-builder-tools-root]:focus-within>[data-builder-tools],[data-builder-tools-root].is-builder-selected>[data-builder-tools],[data-builder-tools].is-open{opacity:1;visibility:visible;pointer-events:auto}[data-builder-tool]{touch-action:none;user-select:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(85,112,124,.35);border-radius:8px;background:rgba(255,255,255,.96);color:#294653;font:600 19px/1 sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(20,40,50,.12)}[data-builder-tool]:hover,[data-builder-tool][aria-expanded=true]{border-color:#5b9b91;background:#eaf5f2;color:#245e58}[data-builder-tool][data-action=remove]:hover{border-color:#d88f8f;background:#fff0f0;color:#a33b3b}[data-builder-tool][data-action=remove]{transform:translateY(-1px)}[data-builder-popover]{position:absolute;top:40px;inset-inline-start:38px;z-index:1;display:grid;gap:5px;min-width:116px;width:max-content;padding:6px;border:1px solid #dce5e8;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(20,40,50,.16);direction:rtl}[data-builder-popover][hidden]{display:none!important}[data-builder-popover] button{min-height:30px;padding:5px 6px;border:1px solid #e4eaec;border-radius:6px;background:#f8fafb;color:#34535f;font:12px sans-serif;text-align:center;cursor:pointer}[data-builder-popover] button[aria-label^="افزودن تصویر"]{width:30px;min-width:30px;justify-self:center;font-size:20px;font-weight:500;line-height:1;padding:2px}[data-builder-popover] button:hover{background:#edf6f3;border-color:#c4ddd7}[data-builder-popover] button.is-selected{background:#e5f3ee;border-color:#4b9b83;color:#205d4b;font-weight:700}[data-builder-popover] button.is-selected::after{content:"✓";float:left;margin-inline-start:10px;color:#267b60;font-weight:800}[data-action=drag]{cursor:grab!important}[data-action=drag]:active{cursor:grabbing!important}[data-builder-tools-root].is-builder-drag-source{opacity:.16!important;outline:2px dashed #438b80!important;outline-offset:-4px!important}[data-builder-tools-root][data-builder-drop-position=before]::before,[data-builder-tools-root][data-builder-drop-position=after]::after{content:"";position:absolute;inset-inline:0;height:4px;margin:0;border-radius:8px;background:#267d70;box-shadow:0 0 0 3px rgba(38,125,112,.16);pointer-events:none;z-index:2147482000}[data-builder-tools-root][data-builder-drop-position=before]::before{top:0;transform:translateY(-50%)}[data-builder-tools-root][data-builder-drop-position=after]::after{bottom:0;transform:translateY(50%)}</style>';
+ const head=importedStyles+'<style>'+previewBackground+'html,body{margin:0!important;padding:0!important;min-height:0!important}body{overflow:hidden!important}.product-hero{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}img,svg{cursor:pointer!important}[data-builder-tools-root]{touch-action:pan-y}@media (min-width:851px){.hero.top{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}}[data-builder-tools-root]{position:relative!important}[data-builder-tools]{position:absolute;top:12px;inset-inline-start:12px;z-index:2147483000;display:flex;align-items:flex-start;gap:6px;direction:ltr;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}[data-builder-tools-root]:hover>[data-builder-tools],[data-builder-tools-root]:focus-within>[data-builder-tools],[data-builder-tools-root].is-builder-selected>[data-builder-tools],[data-builder-tools].is-open{opacity:1;visibility:visible;pointer-events:auto}[data-builder-tool]{touch-action:none;user-select:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(85,112,124,.35);border-radius:8px;background:rgba(255,255,255,.96);color:#294653;font:600 19px/1 sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(20,40,50,.12)}[data-builder-tool]:hover,[data-builder-tool][aria-expanded=true]{border-color:#5b9b91;background:#eaf5f2;color:#245e58}[data-builder-tool][data-action=remove]:hover{border-color:#d88f8f;background:#fff0f0;color:#a33b3b}[data-builder-tool][data-action=remove]{transform:translateY(-1px)}[data-builder-popover]{position:absolute;top:40px;inset-inline-start:38px;z-index:1;display:grid;gap:5px;min-width:116px;width:max-content;padding:6px;border:1px solid #dce5e8;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(20,40,50,.16);direction:rtl}[data-builder-popover][hidden]{display:none!important}[data-builder-popover] button{min-height:30px;padding:5px 6px;border:1px solid #e4eaec;border-radius:6px;background:#f8fafb;color:#34535f;font:12px sans-serif;text-align:center;cursor:pointer}[data-builder-popover] button[aria-label^="افزودن تصویر"]{width:30px;min-width:30px;justify-self:center;font-size:20px;font-weight:500;line-height:1;padding:2px}[data-builder-popover] button:hover{background:#edf6f3;border-color:#c4ddd7}[data-builder-popover] button.is-selected{background:#e5f3ee;border-color:#4b9b83;color:#205d4b;font-weight:700}[data-action=drag]{cursor:grab!important}[data-action=drag]:active{cursor:grabbing!important}[data-builder-tools-root].is-builder-drag-source{opacity:.16!important;outline:2px dashed #438b80!important;outline-offset:-4px!important}[data-builder-tools-root][data-builder-drop-position=before]::before,[data-builder-tools-root][data-builder-drop-position=after]::after{content:"";position:absolute;inset-inline:0;height:4px;margin:0;border-radius:8px;background:#267d70;box-shadow:0 0 0 3px rgba(38,125,112,.16);pointer-events:none;z-index:2147482000}[data-builder-tools-root][data-builder-drop-position=before]::before{top:0;transform:translateY(-50%)}[data-builder-tools-root][data-builder-drop-position=after]::after{bottom:0;transform:translateY(50%)}</style>';
  unifiedPreviewFrame.srcdoc=window.CMSVisualPreview.document({base,styles:[assetBase+'typography.css',assetBase+'style.css?v=global-page-split-2',assetBase+'rtl.css',assetBase+'page.css?v=page-sections-2',assetBase+'content-renderer.css?v=video-3'],head,body});
 };
 root.addEventListener('builder:preview-tail-change',updateUnifiedPreview);
 const overlayPreviewControl=document.querySelector('.menu-display-option input[type="checkbox"][name="overlay_enabled"]');
 if(root.hasAttribute('data-builder-raw-html')&&overlayPreviewControl)overlayPreviewControl.addEventListener('change',updateUnifiedPreview);
-const sectionCodeEditor=(()=>{
- const dialog=el('dialog','builder-code-dialog'),heading=el('h2','','ویرایش کد سکشن'),hint=el('p','builder-code-hint','کد HTML همین سکشن را ویرایش کنید.'),area=el('textarea','builder-code-input'),actions=el('div','builder-code-actions'),cancel=el('button','builder-code-cancel','انصراف'),save=el('button','builder-code-save','اعمال تغییرات');
- heading.id='builder-code-title';dialog.setAttribute('aria-labelledby',heading.id);area.setAttribute('aria-label','کد HTML سکشن');area.spellcheck=false;area.dir='ltr';area.autocapitalize='off';area.autocomplete='off';area.wrap='off';cancel.type='button';save.type='button';
- actions.append(cancel,save);dialog.append(heading,hint,area,actions);document.body.append(dialog);
- let activeKey='';
- const close=()=>{if(dialog.open)dialog.close();activeKey='';};
- cancel.addEventListener('click',close);
- dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
- document.addEventListener('pointerdown',event=>{
-  if(!dialog.open)return;
-  const rect=dialog.getBoundingClientRect();
-  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
- },true);
- save.addEventListener('click',()=>{
-  const current=sectionRegistry.get(activeKey,data.sections),value=area.value;
-  if(!current){status.textContent='سکشن انتخاب‌شده دیگر در دسترس نیست.';close();return;}
-  if(!value.trim()){status.textContent='کد سکشن نمی‌تواند خالی باشد.';return;}
-  if(utf8Bytes(value)>maxSourceBytes){status.textContent='حجم کد سکشن از پنج مگابایت بیشتر است.';return;}
-  const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+value+'</body></html>','text/html');
-  if(parsed.querySelector('parsererror')||!parsed.body.children.length){status.textContent='ساختار HTML سکشن معتبر نیست.';return;}
-  data.sections[current.index]={type:'html',html:value};selected=current.index;
-  try{sync();close();render();status.textContent='کد سکشن ذخیره شد.';}catch(error){status.textContent=error instanceof Error?error.message:'ذخیره کد سکشن انجام نشد.';}
- });
- return (key,region)=>{
-  const current=sectionRegistry.get(key,data.sections);if(!current)return;
-  activeKey=key;
-  if(current.section.type==='html'&&typeof current.section.html==='string')area.value=current.section.html;
-  else{
-   const clone=region.cloneNode(true);
-   clone.querySelectorAll('[data-builder-ui],[data-builder-tools]').forEach(node=>node.remove());
-   clone.querySelectorAll('[data-builder-tools-root],[data-section-key]').forEach(node=>{node.removeAttribute('data-builder-tools-root');node.removeAttribute('data-section-key');});
-   clone.removeAttribute('data-builder-tools-root');clone.removeAttribute('data-section-key');
-   area.value=clone.outerHTML;
-  }
-  selected=current.index;hint.textContent='کد HTML سکشن '+(current.index+1)+' را ویرایش کنید. با اعمال تغییرات، این سکشن به HTML سفارشی تبدیل می‌شود.';
-  if(!dialog.open)dialog.showModal();area.focus();
- };
-})();
 const installUnifiedSectionTools=doc=>{
  const roots=Array.from(doc.querySelectorAll('[data-section-key]')).filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName)),seen=new Set();
  roots.forEach(region=>{
@@ -785,15 +747,62 @@ const installUnifiedSectionTools=doc=>{
   const media=doc.createElement('button');media.type='button';media.textContent='+';media.title='افزودن تصویر یا ویدئوی پس‌زمینه';media.setAttribute('aria-label','افزودن تصویر یا ویدئوی پس‌زمینه');media.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;openUnifiedBackgroundMedia();popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(media);
   const refreshBackgroundSelection=()=>{
    const active=selectedBackground();
-   paletteButtons.forEach(([variant,button])=>{const isSelected=active===variant;button.textContent=palette.find(item=>item[0]===variant)[1]+(isSelected&&variant!=='none'?' ✓':'');button.classList.toggle('is-selected',isSelected);button.setAttribute('aria-pressed',String(isSelected));});
+   paletteButtons.forEach(([variant,button])=>{const isSelected=active===variant;button.textContent=palette.find(item=>item[0]===variant)[1];button.classList.toggle('is-selected',isSelected);button.setAttribute('aria-pressed',String(isSelected));});
    const isMedia=active==='media';media.textContent='+';media.classList.remove('is-selected');media.setAttribute('aria-pressed','false');
   };
 
-  toolbar.append(drag,code,remove,background,duplicate,popover);region.append(toolbar);
-  code.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sectionCodeEditor(key,region);});
+  const codePopover=doc.createElement('div');codePopover.setAttribute('data-builder-ui','');codePopover.setAttribute('data-builder-code-popover','');codePopover.hidden=true;
+  const codeArea=doc.createElement('textarea');codeArea.className='builder-code-input';codeArea.setAttribute('aria-label','کد HTML سکشن');codeArea.spellcheck=false;codeArea.dir='ltr';codeArea.autocapitalize='off';codeArea.autocomplete='off';codeArea.wrap='off';
+  const codeActions=doc.createElement('div');codeActions.className='builder-code-actions';
+  const codeCopy=doc.createElement('button');codeCopy.type='button';codeCopy.textContent='کپی کد';
+  const codeApply=doc.createElement('button');codeApply.type='button';codeApply.className='builder-code-save';codeApply.textContent='اعمال تغییرات';
+  const codeClose=doc.createElement('button');codeClose.type='button';codeClose.textContent='بستن';
+  codeActions.append(codeCopy,codeApply,codeClose);codePopover.append(codeArea,codeActions);
+  const closeCodePopover=()=>{codePopover.hidden=true;code.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');};
+  const positionCodePopover=()=>{
+   const rect=code.getBoundingClientRect(),viewWidth=doc.documentElement.clientWidth,viewHeight=doc.documentElement.clientHeight;
+   codePopover.style.position='fixed';codePopover.style.right='auto';codePopover.style.bottom='auto';codePopover.style.transform='none';codePopover.style.margin='0';codePopover.style.zIndex='2147483000';
+   codePopover.style.width='min(520px, calc(100vw - 16px))';codePopover.style.maxWidth='calc(100vw - 16px)';
+   codePopover.style.top=Math.max(8,Math.min(rect.bottom+8,viewHeight-220))+'px';codePopover.style.left='8px';
+   const panelRect=codePopover.getBoundingClientRect();
+   codePopover.style.left=Math.max(8,Math.min(rect.left+rect.width/2-panelRect.width/2,viewWidth-panelRect.width-8))+'px';
+  };
+  const openCodePopover=()=>{
+   const current=sectionRegistry.get(key,data.sections);if(!current)return;
+   if(current.section.type==='html'&&typeof current.section.html==='string')codeArea.value=current.section.html;
+   else{
+    const clone=region.cloneNode(true);
+    clone.querySelectorAll('[data-builder-ui],[data-builder-tools]').forEach(node=>node.remove());
+    clone.querySelectorAll('[data-builder-tools-root],[data-section-key]').forEach(node=>{node.removeAttribute('data-builder-tools-root');node.removeAttribute('data-section-key');});
+    clone.removeAttribute('data-builder-tools-root');clone.removeAttribute('data-section-key');
+    codeArea.value=clone.outerHTML;
+   }
+   selected=current.index;codePopover.hidden=false;code.setAttribute('aria-expanded','true');toolbar.classList.add('is-open');
+   positionCodePopover();codeArea.focus();codeArea.setSelectionRange(0,0);
+  };
+  toolbar.append(drag,code,remove,background,duplicate,popover,codePopover);region.append(toolbar);
+  code.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(codePopover.hidden)openCodePopover();else closeCodePopover();});
+  codeClose.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();closeCodePopover();});
+  codeCopy.addEventListener('click',async event=>{
+   event.preventDefault();event.stopPropagation();codeArea.focus();codeArea.select();
+   try{const clipboard=doc.defaultView?.navigator?.clipboard;if(clipboard?.writeText)await clipboard.writeText(codeArea.value);else if(!doc.execCommand('copy'))throw new Error('copy unavailable');codeCopy.textContent='کپی شد';}
+   catch(_){try{if(doc.execCommand('copy'))codeCopy.textContent='کپی شد';else codeCopy.textContent='کپی نشد';}catch(__){codeCopy.textContent='کپی نشد';}}
+  });
+  codeApply.addEventListener('click',event=>{
+   event.preventDefault();event.stopPropagation();
+   const current=sectionRegistry.get(key,data.sections),value=codeArea.value;
+   if(!current){status.textContent='سکشن انتخاب‌شده دیگر در دسترس نیست.';closeCodePopover();return;}
+   if(!value.trim()){status.textContent='کد سکشن نمی‌تواند خالی باشد.';return;}
+   if(utf8Bytes(value)>maxSourceBytes){status.textContent='حجم کد سکشن از پنج مگابایت بیشتر است.';return;}
+   const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+value+'</body></html>','text/html');
+   if(parsed.querySelector('parsererror')||!parsed.body.children.length){status.textContent='ساختار HTML سکشن معتبر نیست.';return;}
+   data.sections[current.index]={type:'html',html:value};selected=current.index;
+   try{sync();closeCodePopover();render();status.textContent='کد سکشن ذخیره شد.';}catch(error){status.textContent=error instanceof Error?error.message:'ذخیره کد سکشن انجام نشد.';}
+  });
   doc.addEventListener('pointerdown',event=>{
-   if(popover.hidden||popover.contains(event.target)||background===event.target||background.contains(event.target))return;
-   popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');
+   if(!popover.hidden&&!popover.contains(event.target)&&event.target!==background&&!background.contains(event.target)){popover.hidden=true;background.setAttribute('aria-expanded','false');}
+   if(!codePopover.hidden&&!codePopover.contains(event.target)&&event.target!==code&&!code.contains(event.target)){closeCodePopover();}
+   if(popover.hidden&&codePopover.hidden)toolbar.classList.remove('is-open');
   },true);
   background.addEventListener('click',event=>{
    event.preventDefault();event.stopPropagation();
