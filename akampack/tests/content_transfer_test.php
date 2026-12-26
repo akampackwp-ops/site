@@ -248,7 +248,7 @@ $exportEndpointSource = is_file($exportEndpointPath) ? file_get_contents($export
 $adminTransferPath = dirname(__DIR__) . '/app/content_transfer_admin.php';
 $adminTransferSource = is_file($adminTransferPath) ? file_get_contents($adminTransferPath) : '';
 $assert(is_string($exportEndpointSource)
-    && str_contains($exportEndpointSource, "cms_require_permission(in_array($type")
+    && str_contains($exportEndpointSource, 'cms_require_permission(in_array($type')
     && str_contains($exportEndpointSource, 'cms_csrf_valid($csrf)')
     && str_contains($exportEndpointSource, "in_array($type, ['page','article','menu','footer'], true)")
     && str_contains($exportEndpointSource, '$_FILES !== []')
