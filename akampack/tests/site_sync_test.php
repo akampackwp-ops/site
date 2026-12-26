@@ -35,7 +35,7 @@ try{
     $stored=$pdo->query('SELECT key_hash FROM site_sync_api_keys')->fetchColumn();
     $assert(is_string($stored)&&hash_equals($stored,hash('sha256',$key['secret'])),'only a SHA-256 hash is persisted');
     $assert(!hash_equals((string)$stored,$key['secret']),'plaintext API key is not stored');
-    $assert($key['scopes']===['read','write','media:read','media:write'],'default key scopes are explicit');
+    $assert($key['scopes']===['read','write','media:read'],'default key scopes expose only implemented media access');
     $assert($throws(static fn()=>cms_site_sync_api_key_create($pdo,7,'Bad scope',['admin'])),'unknown API scopes are rejected');
 
     $pdo->exec('CREATE TABLE site_sync_changes (seq INTEGER PRIMARY KEY AUTOINCREMENT,collection TEXT NOT NULL,record_id TEXT NOT NULL,state TEXT NOT NULL,changed_at TEXT DEFAULT CURRENT_TIMESTAMP,actor_id INTEGER)');
@@ -59,6 +59,10 @@ try{
     $assert($revisionA!==$revisionB&&$revisionA===cms_site_sync_record_revision('content','item-1','active',['title'=>'A']),'record revisions are deterministic opaque hashes');
     $caps=cms_site_sync_capabilities();
     $assert($caps['apiVersion']==='1.0'&&$caps['maxJsonBytes']===5242880,'versioned API capabilities are published');
+    $mediaMode=array_values(array_filter($caps['collections'],static fn($item)=>$item['name']==='media'))[0]['mode']??'';
+    $assert($mediaMode==='pull-only','media writes are not advertised before binary upload support exists');
+    $assert(function_exists('cms_site_sync_apply_batch')&&function_exists('cms_site_sync_apply_direction'),'versioned batch apply and UI orchestration are available');
+    $assert($revisionA===cms_site_sync_record_revision('content','item-1','active',['title'=>'A']),'revision hashes remain stable for repeated data');
     $assert(array_column($caps['collections'],'name')===['content','categories','menus','site','media'],'only approved site-data collections are exposed');
     $assert(count(array_filter($caps['collections'],static fn($item)=>$item['supportsDelete']===false))===5,'automatic destructive synchronization is disabled for all collections');
 }finally{
