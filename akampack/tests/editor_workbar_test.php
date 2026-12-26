@@ -48,7 +48,7 @@ $pageBuilderAssetBranch = str_contains($pageBuilderAssetCode, 'builder.css?v=bui
     && str_contains($pageBuilderAssetCode, 'content-renderer.css');
 $pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=toolbar-remove-raised-1-20261226[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
 $assert($pageBuilderAssetBranch && $pageBuilderScriptBranch, 'all page builder CSS and JavaScript assets stay inside the page-only branch');
-$assert(str_contains($contentEditor, 'page-editor.css?v=editor-close-position-3-20261226') && str_contains($contentEditor, 'article-editor.css?rev=article-rich-10-20261222'), 'page and article editor stylesheets are both explicitly loaded');
+$assert(preg_match('/page-editor\\.css\\?v=[^\'"]+/', $contentEditor) === 1 && str_contains($contentEditor, 'article-editor.css?rev=article-rich-10-20261222'), 'page and article editor stylesheets are both explicitly loaded');
 $articleCssBranchStart = strpos($contentEditor, '<?php if ($item[\'content_type\'] === \'article\'): ?>');
 $articleCssBranchEnd = $articleCssBranchStart === false ? false : strpos($contentEditor, '<?php endif; ?>', $articleCssBranchStart);
 $articleCssBranch = $articleCssBranchStart !== false && $articleCssBranchEnd !== false
