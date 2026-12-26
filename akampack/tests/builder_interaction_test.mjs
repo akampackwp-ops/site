@@ -70,7 +70,7 @@ for (const marker of [
   "nearest={element:candidate,owner,after}",
   "dropIndex=Math.max(0,Math.min(data.sections.length-1,hit.owner.index+(after?1:0)))",
   "doc.addEventListener('wheel',scrollWhileDragging,{capture:true,passive:false})",
-  "view.scrollBy({top:event.deltaY,left:event.deltaX||0,behavior:'auto'})",
+  "pageView.scrollBy({top,left,behavior:'auto'})", "event.deltaMode===1?16:event.deltaMode===2", "doc.addEventListener('wheel',scrollWhileDragging,{capture:true,passive:false})",
   "moveDrag(event);const destination=dropIndex",
   "makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن')",
   "makeButton('background','◐','تنظیم پس‌زمینه سکشن')",
