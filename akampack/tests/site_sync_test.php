@@ -25,6 +25,7 @@ if (!function_exists('cms_authorization_lock_permission')) {
         return $statement->fetchColumn() !== false;
     }
 }
+require_once dirname(__DIR__) . '/app/installation_preflight.php';
 require_once dirname(__DIR__) . '/app/site_sync.php';
 require_once dirname(__DIR__) . '/app/media_repository.php';
 require_once dirname(__DIR__) . '/app/site_sync_media.php';
