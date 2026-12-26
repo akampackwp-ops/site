@@ -55,7 +55,9 @@ $permissionAt = is_int($beginAt) ? strpos($page, "cms_authorization_lock_permiss
 $writeAt = strpos($page, 'cms_settings_repository_update($pdo, $_POST, (int) $actor[\'id\'])');
 $commitAt = is_int($writeAt) ? strpos($page, '$pdo->commit();', $writeAt) : false;
 $assert(is_string($authorization) && str_contains($authorization, 'function cms_authorization_lock_permission'), 'shared transaction-scoped permission guard exists');
-$assert(str_contains($authorization, 'if ($userId < 1 || !$pdo->inTransaction()') && preg_match('/LIMIT 1\\s+FOR UPDATE/', $authorization) === 1, 'permission guard requires a transaction and performs a locking read');
+$assert(str_contains($authorization, 'if ($userId < 1 || !$pdo->inTransaction()')
+    && str_contains($authorization, "if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite')") 
+    && preg_match('/LIMIT 1[\s\S]*?FOR UPDATE/', $authorization) === 1, 'permission guard requires a transaction and uses a row lock on supported production databases while remaining SQLite-testable');
 $assert(is_int($beginAt) && is_int($permissionAt) && is_int($writeAt) && is_int($commitAt)
     && $beginAt < $permissionAt && $permissionAt < $writeAt && $writeAt < $commitAt, 'settings permission is revalidated and locked before the settings write commits');
 $assert(str_contains($page, "throw new RuntimeException('Settings-management permission was revoked.')"), 'revoked settings permission aborts the transaction');
