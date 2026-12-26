@@ -806,7 +806,8 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
     $alt=cms_media_alt_text_validate((string)($headers['alt']??''));
     $width=isset($headers['width'])?filter_var($headers['width'],FILTER_VALIDATE_INT):null;
     $height=isset($headers['height'])?filter_var($headers['height'],FILTER_VALIDATE_INT):null;
-    if(($width!==null&&($width===false||$width<1||$width>100000))||($height!==null&&($height===false||$height<1||$height>100000)))throw new InvalidArgumentException('ابعاد رسانه معتبر نیست.');
+    if(($width!==null&&($width===false||$width<1||$width>CMS_MEDIA_MAX_DIMENSION))||($height!==null&&($height===false||$height<1||$height>CMS_MEDIA_MAX_DIMENSION))
+        ||($width!==null&&$height!==null&&$width*$height>CMS_MEDIA_MAX_PIXELS))throw new InvalidArgumentException('ابعاد رسانه معتبر نیست.');
     $actorId=(int)($apiKey['created_by']??0);if($actorId<1)throw new RuntimeException('کاربر مالک کلید API دیگر معتبر نیست.');
     $dirs=cms_media_storage_directories();$newName='s'.strtolower($publicId).'-'.substr(bin2hex(random_bytes(8)),0,16).'.'.$ext;
     $newPath=$dirs['public_files'].DIRECTORY_SEPARATOR.$newName;$oldPath=null;$created=false;
