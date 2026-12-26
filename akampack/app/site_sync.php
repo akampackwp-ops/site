@@ -894,6 +894,7 @@ function cms_site_sync_http_request(string $method,string $route,array $query=[]
     $config=$peerConfig===null?cms_site_sync_peer_config_read():json_decode($peerConfig,true);
     if(!is_array($config)||!is_string($config['peer_url']??null)||!is_string($config['api_key']??null))throw new RuntimeException('اتصال سایت مقابل تنظیم نشده است.');
     $url=cms_site_sync_peer_url_validate($config['peer_url']).'/api/site-sync/v1/'.ltrim($route,'/');
+    $resolvedAddresses=cms_site_sync_peer_resolve($config['peer_url']);
     if($query!==[])$url.='?'.http_build_query($query,'','&',PHP_QUERY_RFC3986);
     if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL برای اتصال امن در دسترس نیست.');
     $body=$payload===null?'':json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
@@ -905,6 +906,7 @@ function cms_site_sync_http_request(string $method,string $route,array $query=[]
         CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>CMS_SITE_SYNC_MAX_JSON_BYTES];
     if($method==='GET')$options[CURLOPT_HTTPGET]=true;
     else{$options[CURLOPT_CUSTOMREQUEST]=$method;$options[CURLOPT_POSTFIELDS]=$body;}
+    if($resolvedAddresses!==[])$options[CURLOPT_RESOLVE]=$resolvedAddresses;
     curl_setopt_array($ch,$options);
     $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$type=(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE);$error=curl_error($ch);curl_close($ch);
     if(!is_string($response)||strlen($response)>CMS_SITE_SYNC_MAX_JSON_BYTES||$status<200||$status>=300||!str_starts_with(strtolower($type),'application/json')){
