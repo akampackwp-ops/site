@@ -396,6 +396,10 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
     || !str_contains($installerSource, "['017_site_homepage_pages', 'site_settings', 'createdSiteSettingsTable']")
     || !str_contains($installerSource, "['018_create_content_categories', 'content_categories', 'createdContentCategoriesTable']")
     || !str_contains($installerSource, "['024_default_article_category', 'site_settings', 'createdSiteSettingsTable']")
+    || !str_contains($installerSource, "['025_site_sync_bridge', 'site_sync_api_keys', 'createdSiteSyncApiKeysTable']")
+    || !str_contains($installerSource, "'site_sync_idempotency' => \$createdSiteSyncIdempotencyTable")
+    || !str_contains($installerSource, "'site_sync_changes' => \$createdSiteSyncChangesTable")
+    || !str_contains($installerSource, "'site_sync_api_keys' => \$createdSiteSyncApiKeysTable")
     || !str_contains($installerSource, "'media_items' => \$createdMediaItemsTable")
     || !str_contains($installerSource, '${$createdFlag} = true;')
     || !str_contains($installerSource, '$createdSiteSettingsTable')
@@ -406,11 +410,12 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
 
 $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
 if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
-    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '024_default_article_category'
-    || ($mediaManifest[count($mediaManifest) - 2]['version'] ?? null) !== '023_add_site_favicon'
-    || ($mediaManifest[count($mediaManifest) - 3]['version'] ?? null) !== '022_add_media_content_sha256'
-    || ($mediaManifest[count($mediaManifest) - 4]['version'] ?? null) !== '021_add_content_robots'
-    || ($mediaManifest[count($mediaManifest) - 5]['version'] ?? null) !== '020_media_original_filenames') {
+    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '025_site_sync_bridge'
+    || ($mediaManifest[count($mediaManifest) - 2]['version'] ?? null) !== '024_default_article_category'
+    || ($mediaManifest[count($mediaManifest) - 3]['version'] ?? null) !== '023_add_site_favicon'
+    || ($mediaManifest[count($mediaManifest) - 4]['version'] ?? null) !== '022_add_media_content_sha256'
+    || ($mediaManifest[count($mediaManifest) - 5]['version'] ?? null) !== '021_add_content_robots'
+    || ($mediaManifest[count($mediaManifest) - 6]['version'] ?? null) !== '020_media_original_filenames') {
     throw new RuntimeException('Media migration 008 or primary menu migration 012 is missing from the explicit registry.');
 }
 
