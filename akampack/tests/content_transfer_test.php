@@ -10,6 +10,10 @@ $assert = static function (bool $condition, string $label) use (&$tests): void {
         throw new RuntimeException('Content transfer test failed: ' . $label);
     }
 };
+$mediaDescriptor = static fn (string $role = 'section_image', string $alt = 'تصویر'): array => [
+    'sha256' => str_repeat('a', 64), 'mime_type' => $role === 'video' ? 'video/mp4' : 'image/webp',
+    'byte_size' => 1024, 'filename' => 'sample.webp', 'alt_text' => $alt, 'role' => $role,
+];
 $envelope = static function (string $type = 'page', array $overrides = []): string {
     $metadata = [
         'title' => 'صفحه آزمایشی',
@@ -107,9 +111,9 @@ $assert(!$badHtml['ok'] && in_array('html.invalid_source', array_column($badHtml
 
 
 $richDocumentPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
-$richDocumentPayload['content']['document']['featured_image'] = ['id' => 'media-1', 'url' => '/media/featured.webp', 'alt_text' => 'تصویر شاخص'];
+$richDocumentPayload['content']['document']['featured_image'] = $mediaDescriptor('featured_image', 'تصویر شاخص');
 $richDocumentPayload['content']['document']['sections'] = [
-    ['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'عنوان', 'body' => 'متن', 'image_url' => '/media/hero.webp', 'image_alt' => 'تصویر', 'image_caption' => '', 'video_url' => '', 'video_poster' => '', 'image_position' => 'right', 'palette' => 'dark'],
+    ['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'عنوان', 'body' => 'متن', 'image_url' => $mediaDescriptor('section_image', 'تصویر'), 'image_alt' => 'تصویر', 'image_caption' => '', 'video_url' => '', 'video_poster' => '', 'image_position' => 'right', 'palette' => 'dark'],
     ['type' => 'cards', 'heading' => 'ویژگی‌ها', 'items' => [['title' => 'کیفیت', 'body' => 'متن کارت']], 'columns' => 3],
     ['type' => 'html', 'html' => '<section class="custom"><p>HTML اصلی</p></section>'],
 ];
@@ -129,12 +133,22 @@ $assert(!$unknownSectionType['ok'] && in_array('schema.unsupported_value', array
 $unsafeMediaPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
 $unsafeMediaPayload['content']['document']['sections'] = [['type' => 'image_text', 'image_url' => '/media/%252e%252e/private.webp']];
 $unsafeMedia = cms_content_transfer_validate_json(json_encode($unsafeMediaPayload, JSON_UNESCAPED_UNICODE), 'page');
-$assert(!$unsafeMedia['ok'] && in_array('media.url_invalid', array_column($unsafeMedia['errors'], 'code'), true), 'multiply encoded local media traversal rejected');
+$assert(!$unsafeMedia['ok'] && in_array('media.descriptor_required', array_column($unsafeMedia['errors'], 'code'), true), 'raw source media URLs are rejected in portable transfer files');
 
 $badFeaturedPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
-$badFeaturedPayload['content']['document']['featured_image'] = ['id' => 'x', 'url' => 'javascript:alert(1)', 'alt_text' => ''];
+$badFeaturedPayload['content']['document']['featured_image'] = ['sha256' => 'invalid', 'mime_type' => 'image/webp', 'byte_size' => 10, 'filename' => 'x.webp', 'alt_text' => '', 'role' => 'featured_image'];
 $badFeatured = cms_content_transfer_validate_json(json_encode($badFeaturedPayload, JSON_UNESCAPED_UNICODE), 'page');
-$assert(!$badFeatured['ok'] && in_array('media.url_invalid', array_column($badFeatured['errors'], 'code'), true), 'unsafe featured image URL rejected');
+$assert(!$badFeatured['ok'] && in_array('media.digest_invalid', array_column($badFeatured['errors'], 'code'), true), 'invalid featured media digest rejected');
+
+$badRolePayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$badRolePayload['content']['document']['sections'] = [['type' => 'image_text', 'image_url' => $mediaDescriptor('video')]];
+$badRole = cms_content_transfer_validate_json(json_encode($badRolePayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$badRole['ok'] && in_array('media.role_mismatch', array_column($badRole['errors'], 'code'), true), 'section image rejects a video descriptor');
+
+$htmlMediaPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$htmlMediaPayload['content']['document']['sections'] = [['type' => 'html', 'html' => '<img src="/media/photo.webp">']];
+$htmlMedia = cms_content_transfer_validate_json(json_encode($htmlMediaPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$htmlMedia['ok'] && in_array('media.html_embedded_unsupported', array_column($htmlMedia['errors'], 'code'), true), 'HTML media is rejected without rewriting the original HTML');
 
 $badCategoryPayload = json_decode($envelope('article'), true, 32, JSON_THROW_ON_ERROR);
 $badCategoryPayload['content']['categories'] = [['name' => 'دسته']];
