@@ -79,8 +79,21 @@ function cms_site_sync_peer_config_save(string $peerUrl,string $apiKey,string $p
 }
 
 /** Issue a site-scoped API key. The plaintext is returned once and never stored. */
+function cms_site_sync_schema_available(PDO $pdo): bool
+{
+    static $available = null;
+    if ($available !== null) return $available;
+    try {
+        $schema=(string)$pdo->query('SELECT DATABASE()')->fetchColumn();
+        $q=$pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=:schema AND TABLE_NAME IN ('site_sync_api_keys','site_sync_changes','site_sync_idempotency') AND TABLE_TYPE='BASE TABLE'");
+        $q->execute(['schema'=>$schema]);$available=(int)$q->fetchColumn()===3;
+    } catch(Throwable) {$available=false;}
+    return $available;
+}
+
 function cms_site_sync_api_key_create(PDO $pdo,int $actorId,string $label,array $scopes=['read','write','media:read'],?string $expiresAt=null): array
 {
+    if(!cms_site_sync_schema_available($pdo))throw new RuntimeException('برای فعال‌سازی همگام‌سازی، ابتدا مهاجرت دیتابیس ۰۲۵ را اجرا کن.');
     if($actorId<1||$pdo->inTransaction())throw new InvalidArgumentException('کاربر یا وضعیت پایگاه داده معتبر نیست.');
     $label=trim($label);
     if($label===''||strlen($label)>120||preg_match('//u',$label)!==1)throw new InvalidArgumentException('برای کلید API یک نام معتبر وارد کن.');
@@ -158,7 +171,8 @@ function cms_site_sync_record_change(PDO $pdo,string $collection,string $recordI
 {
     $allowed=['content','categories','menus','media','site'];
     if(!in_array($collection,$allowed,true)||$recordId===''||strlen($recordId)>190
-        ||preg_match('//u',$recordId)!==1||!in_array($state,['active','deleted'],true))return;
+        ||preg_match('//u',$recordId)!==1||!in_array($state,['active','deleted'],true)
+        ||!cms_site_sync_schema_available($pdo))return;
     $q=$pdo->prepare('INSERT INTO site_sync_changes(collection,record_id,state,actor_id) VALUES(:collection,:record,:state,:actor)');
     $q->execute(['collection'=>$collection,'record'=>$recordId,'state'=>$state,'actor'=>$actorId]);
 }
