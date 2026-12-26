@@ -15,6 +15,18 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
 $assert(cms_public_html_rebase_legacy_paths('<a href="/akampack/about">x</a><img src="/akampack/media/a.webp">', '') === '<a href="/about">x</a><img src="/media/a.webp">', 'legacy public URLs are rebased for a root installation without changing HTML structure');
 $assert(cms_public_html_rebase_legacy_paths('<a href="/akampack/about">x</a><img src="/akampack/media/a.webp">', '/cms') === '<a href="/cms/about">x</a><img src="/cms/media/a.webp">', 'legacy public URLs are rebased for a nested installation');
 $assert(cms_public_html_rebase_legacy_paths('<a href="https://example.com/akampack/about">x</a><a href="#contact">c</a>', '') === '<a href="https://example.com/akampack/about">x</a><a href="#contact">c</a>', 'external URLs and fragments are not rewritten');
+$previewPaths = '<a href="/akampack/about">about</a><img src="/akampack/media/a.webp"><video poster="/akampack/media/poster.webp"><source src="/akampack/media/movie.mp4"></video><div data-src="/akampack/media/lazy.webp" style="background-image:url(\'/akampack/media/bg.webp\')"></div>';
+$assert(cms_public_html_rebase_legacy_paths($previewPaths, '') === '<a href="/about">about</a><img src="/media/a.webp"><video poster="/media/poster.webp"><source src="/media/movie.mp4"></video><div data-src="/media/lazy.webp" style="background-image:url(\'/media/bg.webp\')"></div>', 'all supported media and CSS URL attributes are rebased for root installs');
+$builderScript = file_get_contents(dirname(__DIR__) . '/admin/assets/builder.js');
+$assert(is_string($builderScript)
+    && str_contains($builderScript, 'const rebasePreviewMarkup=raw=>')
+    && str_contains($builderScript, 'const previewBody=rebasePreviewMarkup(body)')
+    && str_contains($builderScript, 'body:previewBody'),
+    'the visual page-builder iframe rebases saved legacy paths without modifying source JSON');
+$previewEndpoint = file_get_contents(dirname(__DIR__) . '/admin/content-preview.php');
+$assert(is_string($previewEndpoint)
+    && substr_count($previewEndpoint, 'cms_public_html_rebase_legacy_paths(') === 3,
+    'private full-page and fragment previews rebase legacy paths');
 $assert(cms_asset_url('/admin/assets/admin.css') === '/akampack/admin/assets/admin.css?v=' . CMS_VERSION, 'CSS URL uses central release version');
 $assert(cms_asset_url('/admin/assets/builder.js') === '/akampack/admin/assets/builder.js?v=' . CMS_VERSION, 'JavaScript URL uses central release version');
 $assert(cms_asset_url('/admin/assets/media.js?v=old-token') === '/akampack/admin/assets/media.js?v=old-token', 'explicit per-file cache version is preserved');
