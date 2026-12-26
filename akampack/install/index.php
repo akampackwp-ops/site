@@ -371,6 +371,7 @@ try {
         ['020_media_original_filenames', 'media_items', 'createdMediaItemsTable'],
         ['021_add_content_robots', 'content_items', 'createdContentItemsTable'],
         ['022_add_media_content_sha256', 'media_items', 'createdMediaItemsTable'],
+        ['023_add_site_favicon', 'site_settings', 'createdSiteSettingsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -407,6 +408,10 @@ try {
         if ($version === '022_add_media_content_sha256') {
             // Mark before ALTER so a partially applied digest migration is cleaned up safely.
             $createdMediaItemsTable = true;
+        }
+        if ($version === '023_add_site_favicon') {
+            // Mark before ALTER so a partially applied favicon migration is cleaned up safely.
+            $createdSiteSettingsTable = true;
         }
         $pdo->exec($migrationSql);
         ${$createdFlag} = true;
