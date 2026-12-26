@@ -195,3 +195,18 @@
 .favicon-picker-item span{overflow:hidden;color:#526773;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
 .favicon-picker-more{justify-self:center;padding:8px 14px;border:1px solid #d5dfe4;border-radius:7px;background:#f7fafb;color:#365362;font:inherit;font-size:11px;cursor:pointer}
 @media(max-width:520px){.favicon-picker-dialog{padding:10px}.favicon-picker-panel{padding:14px}.favicon-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Per-translation robots controls in multilingual settings. */
+.translation-robots-panel{display:grid;gap:14px;margin-top:18px;padding:18px;border:1px solid #e1e8ec;border-radius:11px;background:#fff}
+.translation-robots-panel>header{display:grid;gap:5px}
+.translation-robots-panel h3{margin:0;color:#263f4b;font-size:14px}
+.translation-robots-panel .hint{margin:0;color:#71808a;font-size:11px;line-height:1.8}
+.translation-robots-list{display:grid;gap:9px}
+.translation-robots-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,220px) auto;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #edf0f2}
+.translation-robots-form>div{display:grid;gap:4px;min-width:0}
+.translation-robots-form small{color:#71808a;font-size:10px;overflow-wrap:anywhere}
+.translation-robots-form label{display:grid;gap:4px;color:#526773;font-size:11px}
+.translation-robots-form select{min-width:0;padding:8px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#294653;font:inherit;font-size:11px}
+.translation-robots-form button{padding:8px 13px;border:1px solid #244b60;border-radius:7px;background:#244b60;color:#fff;font:inherit;font-size:11px;cursor:pointer}
+@media(max-width:650px){.translation-robots-form{grid-template-columns:1fr 1fr}.translation-robots-form>div{grid-column:1/-1}.translation-robots-form button{justify-self:start}}
