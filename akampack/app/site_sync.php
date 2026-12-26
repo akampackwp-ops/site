@@ -134,9 +134,10 @@ function cms_site_sync_api_key_authenticate(PDO $pdo,string $authorization): ?ar
 {
     if(preg_match('/\ABearer (ssk_[A-Za-z0-9_-]{43})\z/D',$authorization,$match)!==1)return null;
     $hash=hash('sha256',$match[1]);
-    $q=$pdo->prepare('SELECT id,key_id,key_hash,label,scopes_json,created_by,expires_at,revoked_at FROM site_sync_api_keys WHERE key_hash=:hash LIMIT 1');
+    $q=$pdo->prepare('SELECT k.id,k.key_id,k.key_hash,k.label,k.scopes_json,k.created_by,k.expires_at,k.revoked_at,u.status AS owner_status
+        FROM site_sync_api_keys k LEFT JOIN users u ON u.id=k.created_by WHERE k.key_hash=:hash LIMIT 1');
     $q->execute(['hash'=>$hash]);$row=$q->fetch(PDO::FETCH_ASSOC);
-    if(!is_array($row)||$row['revoked_at']!==null||($row['expires_at']!==null&&strtotime((string)$row['expires_at'])<=time())
+    if(!is_array($row)||$row['revoked_at']!==null||$row['owner_status']!=='active'||($row['expires_at']!==null&&strtotime((string)$row['expires_at'])<=time())
         ||!hash_equals((string)$row['key_hash'],$hash))return null;
     $scopes=json_decode((string)$row['scopes_json'],true);
     if(!is_array($scopes)||array_diff($scopes,['read','write','media:read','media:write'])!==[])return null;
@@ -502,6 +503,9 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
     try{
         $lock=$pdo->prepare('SELECT id FROM site_sync_api_keys WHERE id=:id AND revoked_at IS NULL FOR UPDATE');$lock->execute(['id'=>$apiKey['id']]);
         if($lock->fetchColumn()===false)throw new RuntimeException('کلید API حین عملیات لغو شده است.');
+        $actorId=(int)($apiKey['created_by']??0);
+        if($actorId<1||!function_exists('cms_authorization_lock_permission')
+            ||!cms_authorization_lock_permission($pdo,$actorId,'settings.manage'))throw new RuntimeException('مجوز مدیریت تنظیمات برای این کلید لغو شده است.');
         $existing=$pdo->prepare('SELECT payload_hash,response_json FROM site_sync_idempotency WHERE api_key_id=:id AND idempotency_key=:key LIMIT 1');
         $existing->execute(['id'=>$apiKey['id'],'key'=>$idempotencyKey]);$prior=$existing->fetch(PDO::FETCH_ASSOC);
         if(is_array($prior)){
