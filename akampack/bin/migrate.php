@@ -121,7 +121,7 @@ try {
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 022; a pending migration beyond the reviewed 022 path requires a separately reviewed upgrade path through 023.'
+                'This runner supports only explicitly reviewed migration paths through 023; a pending migration beyond the reviewed 023 path requires a separately reviewed upgrade path.'
             );
         }
     }
