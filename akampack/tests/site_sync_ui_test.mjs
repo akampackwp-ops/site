@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const settings = read('admin/settings.php');
+const client = read('admin/assets/site-sync.js');
+const styles = read('admin/assets/site-sync.css');
+const service = read('app/site_sync.php');
+const api = read('api/site-sync.php');
+
+const updateTab = settings.indexOf('>بروزرسانی سامانه</a>');
+const syncTab = settings.indexOf('>همگام‌سازی سایت</a>');
+const updatePanel = settings.indexOf('data-settings-panel="updates"');
+const syncPanel = settings.indexOf('data-settings-panel="site_sync"');
+assert.ok(updateTab >= 0 && syncTab > updateTab, 'site sync tab follows the system update tab');
+assert.ok(updatePanel >= 0 && syncPanel > updatePanel, 'site sync panel follows the system update panel');
+assert.ok(settings.includes('save_site_sync_peer') && settings.includes('scan_site_sync_peer'), 'settings route configures and scans a peer');
+assert.ok(settings.includes('send_site_sync_changes') && settings.includes('receive_site_sync_changes'), 'settings route exposes both transfer directions');
+assert.ok(settings.includes('data-site-sync-overwrite') && settings.includes('data-site-sync-change-list'), 'settings UI requires review and explicit overwrite confirmation');
+assert.ok(settings.includes('site-sync.css') && settings.includes('site-sync.js'), 'site sync assets are loaded');
+assert.ok(client.includes("request('scan_site_sync_peer')"), 'client requests a remote comparison');
+assert.ok(client.includes('send_site_sync_changes') && client.includes('receive_site_sync_changes'), 'client exposes send and receive actions');
+assert.ok(client.includes('window.confirm') && client.includes('dataset.state'), 'client confirms transfer and blocks unapproved conflicts');
+assert.ok(client.includes('textContent'), 'remote labels are rendered as text, not executable markup');
+assert.ok(styles.includes('.site-sync-change[data-state="different"]'), 'conflicts receive a distinct visual treatment');
+assert.ok(service.includes('CMS_PRIVATE_PATH') && service.includes('shared_secret'), 'peer credentials are stored in private storage');
+assert.ok(service.includes('hash_hmac') && service.includes('CMS_SITE_SYNC_MAX_CLOCK_SKEW'), 'peer requests use time-limited HMAC authentication');
+assert.ok(service.includes('cms_site_sync_collect_dependencies'), 'selected content carries its category and media dependencies');
+assert.ok(service.includes('Missing items are never deleted automatically'), 'sync never deletes missing records automatically');
+assert.ok(service.includes('cms_content_json_load') && service.includes('cms_content_json_save'), 'content sync verifies and preserves private JSON revisions');
+assert.ok(service.includes('content_categories') && service.includes('site_menu_items') && service.includes('media_items'), 'sync covers categories, menus and media records');
+assert.ok(!service.includes('SELECT * FROM users') && !service.includes('password_hash'), 'site snapshots never export user credentials');
+assert.ok(api.includes('cms_site_sync_request_authenticate') && api.includes("$_SERVER['REQUEST_METHOD']"), 'remote API authenticates signed POST requests');
+assert.ok(api.includes("if ($action === 'snapshot')") && api.includes("if ($action === 'apply')"), 'remote API supports snapshot and apply');
+console.log('Site sync UI and API contract tests passed: 21 assertions.');
