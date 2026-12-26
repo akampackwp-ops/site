@@ -379,9 +379,19 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
         $chunkKey = $baseKey . ':' . ($index + 1);
         $matchingOrder = null;
         foreach ($existingOrders as $existingOrder) {
+            $matchingId = (string) ($existingOrder['order_id'] ?? '');
+            $matchingStatus = (string) ($existingOrder['status'] ?? '');
+            $matchingIsUnfinished = in_array($matchingStatus, ['pending', 'needs_revision'], true)
+                || (in_array($matchingStatus, ['queued', 'send_failed'], true) && !empty($existingOrder['local_outbox']));
+            $matchingDeliveryPath = $matchingId !== ''
+                ? cms_order_chatgpt_local_path('deliveries', 'multilingual', $matchingId)
+                : '';
             if (($existingOrder['automation_key'] ?? '') === $chunkKey
                 && ($existingOrder['content_id'] ?? '') === $contentId
-                && ($existingOrder['status'] ?? '') !== 'superseded') {
+                && $matchingIsUnfinished
+                && $matchingDeliveryPath !== ''
+                && !is_link($matchingDeliveryPath)
+                && !is_file($matchingDeliveryPath)) {
                 $matchingOrder = $existingOrder;
                 break;
             }
