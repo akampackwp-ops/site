@@ -277,7 +277,7 @@ $assert(is_string($exportScriptSource)
     && str_contains($exportScriptSource, 'dialog.showModal()'), 'export control follows saved content IDs and exposes a copyable error report');
 
 $assert(is_string($editorSource)
-    && substr_count($editorSource, 'data-content-import') === 4
+    && substr_count($editorSource, 'data-content-import') === 8
     && str_contains($editorSource, 'accept=".json,application/json"'), 'page and article editors expose an icon-only JSON file selector');
 $assert(is_string($exportScriptSource)
     && str_contains($exportScriptSource, 'file.size > 5242880')
