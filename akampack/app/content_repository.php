@@ -319,20 +319,14 @@ function cms_content_default_article_category_set(PDO $pdo, int $actorId, ?int $
             $check->execute(['id' => $categoryId]);
             if ($check->fetchColumn() === false) throw new InvalidArgumentException('دسته‌بندی پیش‌فرض انتخاب‌شده وجود ندارد.');
         }
+        $exists = $pdo->query('SELECT id FROM site_settings WHERE id = 1 FOR UPDATE')->fetchColumn();
+        if ($exists === false) {
+            throw new RuntimeException('تنظیمات سایت در دسترس نیست؛ ابتدا تنظیمات عمومی را ذخیره کنید.');
+        }
         $statement = $pdo->prepare(
-            'INSERT INTO site_settings (id, site_name, site_tagline, default_article_category_id, updated_by)
-             SELECT 1, COALESCE((SELECT site_name FROM site_settings WHERE id = 1), :site_name),
-                    COALESCE((SELECT site_tagline FROM site_settings WHERE id = 1), :site_tagline),
-                    :category_id, :updated_by
-             ON DUPLICATE KEY UPDATE default_article_category_id = VALUES(default_article_category_id),
-                                     updated_by = VALUES(updated_by)'
+            'UPDATE site_settings SET default_article_category_id = :category_id, updated_by = :updated_by WHERE id = 1'
         );
-        $statement->execute([
-            'site_name' => 'وب‌سایت شما',
-            'site_tagline' => '',
-            'category_id' => $categoryId,
-            'updated_by' => $actorId,
-        ]);
+        $statement->execute(['category_id' => $categoryId, 'updated_by' => $actorId]);
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
