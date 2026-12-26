@@ -279,7 +279,7 @@ $assert(is_string($exportEndpointSource)
     && str_contains($exportEndpointSource, 'cms_csrf_valid($csrf)')
     && str_contains($exportEndpointSource, "in_array(\$type, ['page','article','menu','footer'], true)")
     && str_contains($exportEndpointSource, '$_FILES !== []')
-    && str_contains($exportEndpointSource, "['copy','apply']"), 'shared endpoint enforces permission, CSRF, all four surface types, and rejects file bodies');
+    && str_contains($exportEndpointSource, "['copy','preview']"), 'shared endpoint enforces permission, CSRF, all four surface types, and rejects file bodies');
 $assert(is_string($exportEndpointSource)
     && str_contains($exportEndpointSource, 'cms_admin_transfer_export_menu($pdo, $menuId)')
     && str_contains($exportEndpointSource, 'cms_admin_transfer_export_footer($pdo)')
@@ -309,7 +309,7 @@ $menuEditorSource = file_get_contents(dirname(__DIR__) . '/admin/menus.php');
 $footerEditorSource = file_get_contents(dirname(__DIR__) . '/admin/footer.php');
 $assert(is_string($editorSource)
     && substr_count($editorSource, 'data-content-transfer') === 2
-    && str_contains($editorSource, 'content-transfer.js?v=transfer-buttons-half-1-20261226')
+    && str_contains($editorSource, 'content-transfer.js?v=transfer-preview-no-save-2-20261226')
     && !str_contains($editorSource, 'data-content-import-file')
     && !str_contains($editorSource, 'data-content-export'), 'page and article editors expose one compact transfer icon and no file chooser or separate export button');
 $assert(is_string($menuEditorSource) && str_contains($menuEditorSource, 'data-content-transfer')
@@ -325,9 +325,10 @@ $assert(is_string($exportScriptSource)
 $assert(is_string($exportScriptSource)
     && str_contains($exportScriptSource, "method: 'POST'")
     && str_contains($exportScriptSource, "cache: 'no-store'")
-    && str_contains($exportScriptSource, "'X-Kaveh-Operation': 'apply'")
+    && str_contains($exportScriptSource, "'X-Kaveh-Operation': 'preview'")
     && str_contains($exportScriptSource, 'body: json')
-    && str_contains($exportScriptSource, 'window.location.reload()')
+    && str_contains($exportScriptSource, 'هنوز ذخیره نشده است')
+     && !str_contains($exportScriptSource, 'window.location.reload()')
     && str_contains($exportScriptSource, '5242880')
     && !str_contains($exportScriptSource, 'new FormData(')
     && !str_contains($exportScriptSource, 'localStorage')
