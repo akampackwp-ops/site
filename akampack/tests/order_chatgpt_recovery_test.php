@@ -435,7 +435,15 @@ try {
         && ($replacementLocal['source_hash'] ?? '') === hash('sha256', 'translation-revision-three')
         && ($replacementRemote['bundle']['content_packages'][0]['source']['title'] ?? '') === 'Translation revision three'
         && ($remoteFiles[$translationRemotePath] ?? '') !== '',
-        'an in-progress remote translation is preserved and the latest source revision is published as a new order');
+        'an in-progress remote translation is preserved and the latest source revision is published as a new order: ' . json_encode([
+            'published' => $translationThirdPublish['published'] ?? [],
+            'failed' => $translationThirdPublish['failed'] ?? [],
+            'old_status' => $translationSupersededLocal['status'] ?? null,
+            'superseded_by' => $replacementOrderId,
+            'new_local' => $replacementLocal,
+            'new_remote' => $replacementRemote,
+            'old_remote' => $translationRemoteProcessing,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
     $translationCompleted = cms_order_chatgpt_mark_completed('multilingual', $replacementOrderId, ['integration_test' => true]);
     $completedUpdateRejected = false;
