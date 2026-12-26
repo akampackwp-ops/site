@@ -30,6 +30,8 @@ assert.ok(client.includes("check.checked = false"), 'no records are preselected 
 assert.ok(styles.includes('.site-sync-api-key-row') && styles.includes('.site-sync-key-once'), 'key list and one-time key display are styled');
 assert.ok(service.includes('key_hash') && service.includes('hash(\'sha256\',$secret)'), 'only API key hashes are stored');
 assert.ok(service.includes('cms_site_sync_cursor_decode') && service.includes('cms_site_sync_record_revision'), 'change feeds use signed cursors and opaque revisions');
+assert.ok(service.includes('cms_site_sync_peer_resolve') && service.includes('CURLOPT_RESOLVE'), 'outbound connections pin validated public DNS results');
+assert.ok(service.includes('FILTER_FLAG_NO_PRIV_RANGE') && service.includes('localhost'), 'private and loopback sync destinations are rejected');
 assert.ok(service.includes('cms_site_sync_apply_batch') && service.includes('site_sync_idempotency'), 'batch apply is atomic and idempotent');
 assert.ok(service.includes('cms_site_sync_apply_direction') && service.includes('expectedRevision'), 'UI transfer checks reviewed revisions before applying');
 assert.ok(service.includes('cms_site_sync_local_api_key') && service.includes('local-api-key.json'), 'local apply uses a private internal API identity');
