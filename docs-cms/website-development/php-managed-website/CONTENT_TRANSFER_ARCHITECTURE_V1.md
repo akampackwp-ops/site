@@ -113,3 +113,12 @@ The authenticated admin endpoint is `admin/content-transfer.php`. It accepts POS
 The endpoint loads the item through `cms_content_repository_find()`, which verifies the canonical private JSON path and source hash before export. A type mismatch or missing item is rejected. It then calls `cms_content_transfer_build_envelope()` and streams the already-validated JSON as an attachment with a fixed ASCII filename based on the content type and public ID.
 
 Responses are private/no-store. A validation rejection returns the Persian copyable export report with HTTP 422; a source/storage failure returns a generic Persian report and logs internal diagnostics server-side. The endpoint does not accept uploads and does not create temporary, public, private, or database copies of the export.
+
+
+## Stage 15: editor toolbar and browser download
+
+Both page and article editors now render the same icon-only download control in the existing `.page-workbar-main`, beside the established SEO and featured-image tools. The control is disabled until the current content has a valid persisted public ID; after the existing `cms:content-saved` event updates the ID, it becomes available.
+
+The shared `admin/assets/content-transfer.js` sends only the CSRF token, content type, and public ID to the dedicated endpoint using same-origin POST. On success it validates that the response is a non-empty JSON blob and triggers a browser download using the server-provided ASCII filename. The blob URL is revoked after download initiation. No import file or export copy is stored by the CMS.
+
+On failure, the server's Persian diagnostic report is displayed in a selectable dialog with a copy action. The existing editor document structure, page-builder HTML, article HTML, SEO controls, and featured-image controls are not rewritten by this integration.
