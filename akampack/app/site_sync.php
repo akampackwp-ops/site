@@ -281,10 +281,10 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
     }
 
     if($collection==='content'){
-        require_once __DIR__.'/content_json.php';
+        require_once __DIR__.'/content_repository.php';
         $allowed=['content_type','slug','title','excerpt','status','published_at','seo_keyword','seo_title','seo_description','robots','content','category_slugs'];
         if(array_diff(array_keys($data),$allowed)!==[]||!in_array($data['content_type']??null,['page','article'],true)
-            ||!is_string($data['slug']??null)||preg_match('/\A[a-z0-9][a-z0-9-]{0,189}\z/D',$data['slug'])!==1
+            ||!is_string($data['slug']??null)||!cms_content_slug_is_valid($data['slug'])
             ||!is_string($data['title']??null)||trim($data['title'])===''||strlen($data['title'])>1000
             ||!in_array($data['status']??null,['draft','published','scheduled'],true)
             ||!is_array($data['content']??null)||!is_array($data['category_slugs']??[]))throw new InvalidArgumentException('ساختار محتوا برای همگام‌سازی معتبر نیست.');
@@ -324,7 +324,7 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
     if($collection==='menus'){
         $allowed=['name','slug','status','custom_html','template_key','overlay_enabled','sticky_enabled','items'];
         if(array_diff(array_keys($data),$allowed)!==[]||($data['slug']??null)!==$id||!is_string($data['name']??null)
-            ||trim($data['name'])===''||!in_array($data['status']??null,['active','inactive','draft'],true)
+            ||trim($data['name'])===''||!in_array($data['status']??null,['draft','published'],true)
             ||!is_array($data['items']??null)||count($data['items'])>500)throw new InvalidArgumentException('ساختار منو برای همگام‌سازی معتبر نیست.');
         $q=$pdo->prepare('SELECT id FROM site_menus WHERE slug=:slug LIMIT 1');$q->execute(['slug'=>$id]);$menuId=$q->fetchColumn();
         $fields=['name'=>$data['name'],'slug'=>$id,'status'=>$data['status']];
