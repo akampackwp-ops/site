@@ -191,7 +191,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         try {
             if ($action === 'create_site_sync_api_key') {
                 $label = is_string($_POST['key_label'] ?? null) ? trim($_POST['key_label']) : '';
-                $scopes = $_POST['key_scopes'] ?? ['read','write','media:read'];
+                $scopes = $_POST['key_scopes'] ?? ['read','write','media:read','media:write'];
                 if (!is_array($scopes)) throw new InvalidArgumentException('سطح دسترسی کلید معتبر نیست.');
                 $created = cms_site_sync_api_key_create($pdo, (int) $actor['id'], $label, array_values($scopes));
                 $_SESSION['site_sync_key_once'] = $created['secret'];
@@ -1110,6 +1110,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <label><input type="checkbox" name="key_scopes[]" value="read" checked> خواندن و مقایسه</label>
 <label><input type="checkbox" name="key_scopes[]" value="write" checked> اعمال تغییرات انتخاب‌شده</label>
 <label><input type="checkbox" name="key_scopes[]" value="media:read" checked> دریافت فایل‌های رسانه</label>
+<label><input type="checkbox" name="key_scopes[]" value="media:write" checked> ارسال و جایگزینی فایل‌های رسانه</label>
 <label><input type="checkbox" name="key_scopes[]" value="media:write" checked> ارسال و جایگزینی کنترل‌شده رسانه</label>
 </div>
 <footer><button type="submit" <?= $siteSyncReady ? '' : 'disabled' ?>>ساخت کلید API</button></footer>
