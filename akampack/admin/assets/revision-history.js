@@ -11,8 +11,8 @@ const endpoint=trigger.dataset.revisionUrl;
 if(!type||!endpoint||!csrf){trigger.disabled=true;trigger.title='تاریخچه در دسترس نیست';return;}
 if(!key){trigger.disabled=true;trigger.title='ابتدا محتوا را ذخیره کنید';}
 document.addEventListener('cms:content-saved',event=>{if(type==='page'||type==='article'){key=event.detail?.publicId||key;trigger.disabled=!key;trigger.title=key?'تاریخچه تغییرات':'ابتدا محتوا را ذخیره کنید';}});
-const host=document.createElement('span');host.className='editor-tool-panel-host';trigger.parentNode.insertBefore(host,trigger);host.append(trigger);
-const panel=document.createElement('section');panel.className='revision-history-panel';panel.hidden=true;
+const host=document.createElement('span');host.className='page-tool editor-tool-panel-host';trigger.parentNode.insertBefore(host,trigger);host.append(trigger);
+const panel=document.createElement('section');panel.className='page-tool-popover revision-history-panel';panel.hidden=true;
 const heading=document.createElement('h2');heading.textContent='تاریخچه تغییرات';
 const status=document.createElement('p');status.className='revision-history-status';status.setAttribute('role','status');
 const list=document.createElement('div');list.className='revision-history-list';
