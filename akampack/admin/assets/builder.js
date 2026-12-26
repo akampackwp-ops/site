@@ -632,17 +632,20 @@ const clearUnifiedBackground=target=>{
 const applyUnifiedPalette=variant=>{
  const owner=unifiedOwner(),section=owner?.section,doc=unifiedPreviewFrame?.contentDocument;if(!owner||!section||!doc)return;
  if(section.type!=='html'){
-  section.palette=variant;
-  const region=window.CMSVisualPreview.sectionRoot(doc,owner.key);if(region){region.classList.remove('content-section--light','content-section--muted','content-section--dark');region.classList.add('content-section--'+variant);}
+  const palette=variant==='none'?'light':variant;
+  section.palette=palette;
+  const region=window.CMSVisualPreview.sectionRoot(doc,owner.key);if(region){region.classList.remove('content-section--light','content-section--muted','content-section--dark');region.classList.add('content-section--'+palette);}
  }else{
   const target=unifiedBackgroundTarget(doc,owner);if(!target)return;
   clearUnifiedBackground(target);
-  target.classList.remove('back-light','back-dark','back-dark2','background-light','background-dark','background-dark2');target.classList.add(variant==='dark'?'back-dark':variant==='muted'?'back-dark2':'back-light');
+  target.classList.remove('back-light','back-dark','back-dark2','back-muted','back-white','background-light','background-dark','background-dark2','cms-section-media-background','cms-video-background','cms-image-background');
+  ['background','background-color','background-image','background-size','background-position'].forEach(property=>target.style.removeProperty(property));
+  if(variant!=='none')target.classList.add(variant==='dark'?'back-dark':variant==='muted'?'back-dark2':'back-light');
   const html=window.CMSVisualPreview.serializeSection(unifiedPreviewFrame,owner.key,{removeAttributes:['data-builder-tools-root'],removeSelectors:['[data-builder-ui]']});
   if(typeof html!=='string'||utf8Bytes(html)>1048576){status.textContent='حجم کد این سکشن از یک مگابایت بیشتر است.';return;}
   section.html=html;
  }
- scheduleSync();status.textContent='زمینه سکشن انتخاب‌شده تغییر کرد.';
+ scheduleSync();status.textContent=variant==='none'?'زمینه سفید اعمال شد و کلاس‌های زمینه حذف شدند.':'زمینه سکشن انتخاب‌شده تغییر کرد.';
 };
 const openUnifiedBackgroundMedia=()=>{
  const owner=unifiedOwner(),section=owner?.section,doc=unifiedPreviewFrame?.contentDocument;if(!owner||!section||!doc)return;
@@ -760,12 +763,25 @@ const installUnifiedSectionTools=doc=>{
   const makeButton=(action,glyph,label)=>{const button=doc.createElement('button');button.type='button';button.textContent=glyph;button.setAttribute('data-builder-tool','');button.setAttribute('data-action',action);button.setAttribute('aria-label',label);button.title=label;button.tabIndex=0;return button;};
   const drag=makeButton('drag','⠿','گرفتن و جابه‌جایی سکشن'),code=makeButton('code','‹›','ویرایش کد سکشن'),background=makeButton('background','◐','تنظیم پس‌زمینه سکشن'),duplicate=makeButton('duplicate','▣','تکثیر سکشن'),remove=makeButton('remove','×','حذف سکشن');
   const popover=doc.createElement('div');popover.setAttribute('data-builder-ui','');popover.setAttribute('data-builder-popover','');popover.hidden=true;
-  const palette=[['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']];
+  const palette=[['none','زمینه سفید'],['dark','زمینه تیره'],['muted','زمینه ملایم'],['light','زمینه روشن']];
   palette.forEach(([variant,label])=>{const button=doc.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;applyUnifiedPalette(variant);popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(button);});
   const media=doc.createElement('button');media.type='button';media.textContent='تصویر/ویدئوی پس‌زمینه';media.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;selected=current.index;openUnifiedBackgroundMedia();popover.hidden=true;background.setAttribute('aria-expanded','false');toolbar.classList.remove('is-open');});popover.append(media);
   toolbar.append(drag,code,remove,background,duplicate,popover);region.append(toolbar);
   code.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sectionCodeEditor(key,region);});
-  background.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const open=popover.hidden;popover.hidden=!open;background.setAttribute('aria-expanded',String(open));toolbar.classList.toggle('is-open',open);});
+  background.addEventListener('click',event=>{
+   event.preventDefault();event.stopPropagation();
+   const open=popover.hidden;
+   popover.hidden=!open;background.setAttribute('aria-expanded',String(open));toolbar.classList.toggle('is-open',open);
+   if(open){
+    const rect=background.getBoundingClientRect(),viewWidth=doc.documentElement.clientWidth,viewHeight=doc.documentElement.clientHeight;
+    popover.style.position='fixed';popover.style.right='auto';popover.style.bottom='auto';popover.style.transform='none';popover.style.margin='0';popover.style.zIndex='2147483000';
+    popover.style.maxWidth='calc(100vw - 16px)';popover.style.maxHeight='min(70vh, 360px)';popover.style.overflowY='auto';
+    popover.style.top=Math.max(8,Math.min(rect.bottom+8,viewHeight-48))+'px';popover.style.left='8px';
+    const menuRect=popover.getBoundingClientRect();
+    const left=Math.max(8,Math.min(rect.left+rect.width/2-menuRect.width/2,viewWidth-menuRect.width-8));
+    popover.style.left=left+'px';
+   }
+  });
   
   duplicate.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||data.sections.length>=50)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن تکثیر شد.';});
   remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||!confirm('سکشن انتخاب‌شده حذف شود؟'))return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن حذف شد.';});
