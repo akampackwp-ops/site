@@ -31,7 +31,7 @@ function cms_site_sync_http_media_request(string $method,string $publicId,?strin
     if(!function_exists('curl_init'))throw new RuntimeException('افزونه cURL برای انتقال رسانه در دسترس نیست.');
     if(!preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D',$publicId))throw new InvalidArgumentException('شناسه رسانه معتبر نیست.');
     $url=$config['peer_url'].'/api/site-sync/v1/media/'.$publicId;
-    $headers=['Authorization: Bearer '.$config['api_key'],'Accept'=>'application/octet-stream'];
+    $headers=['Authorization: Bearer '.$config['api_key'],'Accept: application/octet-stream'];
     if($method==='PUT'){
         if(!is_string($bytes)||$bytes===''||strlen($bytes)>CMS_MEDIA_MAX_VIDEO_BYTES)throw new InvalidArgumentException('حجم رسانه برای انتقال معتبر نیست.');
         $headers=['Authorization: Bearer '.$config['api_key'],'Accept: application/json','Content-Type: application/octet-stream',
@@ -93,12 +93,12 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
             $oldStored=(string)$old['stored_name'];
             if($oldStored===''||basename($oldStored)!==$oldStored||str_contains($oldStored,'..')||str_contains($oldStored,'/')||str_contains($oldStored,'\\'))throw new RuntimeException('مسیر رسانه مقصد معتبر نیست.');
             $oldPath=$dirs['public_files'].DIRECTORY_SEPARATOR.$oldStored;
+            if(is_link($oldPath)||!is_file($oldPath)||realpath(dirname($oldPath))!==realpath($dirs['public_files']))throw new RuntimeException('فایل رسانه مقصد امن یا در دسترس نیست.');
             $oldHash=(string)($old['content_sha256']??'');
-            if($oldHash===''&&!is_link($oldPath)&&is_file($oldPath))$oldHash=(string)hash_file('sha256',$oldPath);
+            if($oldHash==='' )$oldHash=(string)hash_file('sha256',$oldPath);
             if($oldHash!==''&&hash_equals($oldHash,$hash)){$pdo->commit();return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>true];}
             $expected=strtolower((string)($headers['expected_sha256']??''));
             if($expected===''||$oldHash===''||!hash_equals($oldHash,$expected))throw new CmsSiteSyncConflictException('رسانه مقصد از زمان بررسی تغییر کرده است؛ دوباره مقایسه کن.');
-            if(is_link($oldPath)||!is_file($oldPath)||realpath(dirname($oldPath))!==realpath($dirs['public_files']))throw new RuntimeException('فایل رسانه مقصد امن یا در دسترس نیست.');
         }
         if(file_exists($newPath)||is_link($newPath)||file_put_contents($newPath,$bytes,LOCK_EX)!==strlen($bytes))throw new RuntimeException('ذخیره فایل رسانه ناموفق بود.');
         $created=true;if(PHP_OS_FAMILY!=='Windows')@chmod($newPath,0644);
