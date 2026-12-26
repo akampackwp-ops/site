@@ -79,6 +79,7 @@
     panel.hidden = !opening;
     if (!panel.hidden) paste.focus();
   });
+  document.addEventListener('click', (event) => { if (!host.contains(event.target)) panel.hidden = true; });
 
 
   copy.addEventListener('click', async () => {
