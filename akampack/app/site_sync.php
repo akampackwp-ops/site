@@ -252,3 +252,101 @@ function cms_site_sync_snapshot(PDO $pdo): array
     }
     return $snapshot;
 }
+
+
+function cms_site_sync_package_create(PDO $pdo, array $selection = []): array
+{
+    if (!class_exists(ZipArchive::class)) throw new RuntimeException('افزونه ZIP در دسترس نیست.');
+    if (count($selection) > CMS_SITE_SYNC_MAX_ITEMS) throw new InvalidArgumentException('تعداد موارد انتخاب‌شده بیش از حد مجاز است.');
+    $selected = [];
+    foreach ($selection as $key) {
+        if (!is_string($key) || preg_match('/\A(categories|content|menus|media|site):[A-Za-z0-9._-]{1,190}\z/D', $key) !== 1) throw new InvalidArgumentException('فهرست انتخاب همگام‌سازی معتبر نیست.');
+        $selected[$key] = true;
+    }
+    $snapshot = cms_site_sync_snapshot($pdo);
+    if ($selected !== []) {
+        foreach (['categories','content','menus','media'] as $type) foreach (array_keys($snapshot[$type]) as $key) if (!isset($selected[$type . ':' . $key])) unset($snapshot[$type][$key]);
+        if (!isset($selected['site:settings'])) $snapshot['site'] = [];
+    }
+    $workspace = cms_site_sync_workspace();
+    $path = $workspace['staging'] . DIRECTORY_SEPARATOR . 'snapshot-' . bin2hex(random_bytes(16)) . '.zip';
+    $json = json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (strlen($json) > CMS_SITE_SYNC_MAX_BODY) throw new RuntimeException('حجم اطلاعات همگام‌سازی بیش از ۵۰ مگابایت است.');
+    $zip = new ZipArchive();
+    if ($zip->open($path, ZipArchive::CREATE | ZipArchive::EXCL) !== true) throw new RuntimeException('ساخت بسته همگام‌سازی ممکن نیست.');
+    try {
+        if (!$zip->addFromString('data.json', $json)) throw new RuntimeException('افزودن اطلاعات به بسته ناموفق بود.');
+        $dirs = cms_media_storage_directories();
+        foreach ($snapshot['media'] as $item) {
+            $source = $dirs['public_files'] . DIRECTORY_SEPARATOR . (string)$item['stored_name'];
+            if (is_link($source) || !is_file($source) || !$zip->addFile($source, 'media/' . $item['public_id'] . '.bin')) throw new RuntimeException('افزودن رسانه به بسته ناموفق بود.');
+        }
+        $manifest = ['format'=>'kaveh-site-sync','schema'=>CMS_SITE_SYNC_SCHEMA,'source_site_id'=>$snapshot['site_id'],
+            'created_at'=>gmdate(DATE_ATOM),'selection'=>array_keys($selected),'data_sha256'=>hash('sha256',$json),
+            'counts'=>array_map('count',['categories'=>$snapshot['categories'],'content'=>$snapshot['content'],'menus'=>$snapshot['menus'],'media'=>$snapshot['media']])];
+        $manifestJson = json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        if (!$zip->addFromString('manifest.json',$manifestJson) || !$zip->close()) throw new RuntimeException('نهایی‌سازی بسته ناموفق بود.');
+    } catch (Throwable $e) { $zip->close(); @unlink($path); throw $e; }
+    clearstatcache(true,$path);
+    if (!is_file($path) || is_link($path) || filesize($path)>CMS_SITE_SYNC_MAX_BODY) { @unlink($path); throw new RuntimeException('حجم ZIP از سقف ۵۰ مگابایت بیشتر است.'); }
+    return ['path'=>$path,'size'=>(int)filesize($path),'manifest'=>$manifest];
+}
+
+function cms_site_sync_package_inspect(string $path): array
+{
+    if (!class_exists(ZipArchive::class) || is_link($path) || !is_file($path) || filesize($path)<1 || filesize($path)>CMS_SITE_SYNC_MAX_BODY) throw new InvalidArgumentException('بسته همگام‌سازی معتبر نیست.');
+    $zip = new ZipArchive();
+    if ($zip->open($path,ZipArchive::RDONLY)!==true) throw new InvalidArgumentException('فایل ZIP قابل خواندن نیست.');
+    try {
+        if ($zip->numFiles<2 || $zip->numFiles>CMS_SITE_SYNC_MAX_ITEMS+2) throw new InvalidArgumentException('تعداد فایل‌های بسته مجاز نیست.');
+        $manifestRaw=$zip->getFromName('manifest.json'); $json=$zip->getFromName('data.json');
+        if (!is_string($manifestRaw)||!is_string($json)||strlen($json)>CMS_SITE_SYNC_MAX_BODY) throw new InvalidArgumentException('ساختار بسته ناقص است.');
+        $manifest=json_decode($manifestRaw,true,16,JSON_THROW_ON_ERROR); $data=json_decode($json,true,64,JSON_THROW_ON_ERROR);
+        if (!is_array($manifest)||($manifest['format']??null)!=='kaveh-site-sync'||($manifest['schema']??null)!==CMS_SITE_SYNC_SCHEMA
+            ||!is_array($data)||($data['schema']??null)!==CMS_SITE_SYNC_SCHEMA||!hash_equals((string)($manifest['data_sha256']??''),hash('sha256',$json))) throw new InvalidArgumentException('نسخه یا صحت بسته معتبر نیست.');
+        foreach(['categories','content','menus','media','site'] as $type) if(!is_array($data[$type]??null)||count($data[$type])>CMS_SITE_SYNC_MAX_ITEMS) throw new InvalidArgumentException('ساختار داده‌های بسته معتبر نیست.');
+        foreach($data['media'] as $id=>$item) {
+            if(!is_string($id)||preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D',$id)!==1||!is_array($item)||($item['public_id']??null)!==$id
+                ||($item['archive_path']??null)!=='media/'.$id.'.bin'||preg_match('/\A[a-f0-9]{64}\z/D',(string)($item['sha256']??''))!==1) throw new InvalidArgumentException('مشخصات رسانه معتبر نیست.');
+            $stat=$zip->statName($item['archive_path']);
+            if(!is_array($stat)||(int)($stat['size']??0)!==(int)($item['file_size']??-1)||(int)$stat['size']>104857600) throw new InvalidArgumentException('حجم رسانه معتبر نیست.');
+            $bytes=$zip->getFromName($item['archive_path']);
+            if(!is_string($bytes)||!hash_equals($item['sha256'],hash('sha256',$bytes))) throw new InvalidArgumentException('صحت فایل رسانه تأیید نشد.');
+        }
+        return ['manifest'=>$manifest,'data'=>$data,'zip'=>$zip];
+    } catch(Throwable $e) { $zip->close(); throw $e; }
+}
+
+function cms_site_sync_package_data(string $path): array
+{
+    $result=cms_site_sync_package_inspect($path); $result['zip']->close(); unset($result['zip']); return $result;
+}
+
+function cms_site_sync_remote_request(string $action, string $body = '', ?string $destination = null): string
+{
+    $config=cms_site_sync_config_read();
+    if(!$config['configured']) throw new RuntimeException('اتصال سایت مقابل تنظیم نشده است.');
+    if(!function_exists('curl_init')) throw new RuntimeException('افزونه cURL برای اتصال امن در دسترس نیست.');
+    $timestamp=(string)time(); $nonce=bin2hex(random_bytes(16));
+    $signature=cms_site_sync_signature($config['shared_secret'],$timestamp,$nonce,$body);
+    $url=$config['peer_url'].'/api/site-sync.php';
+    $ch=curl_init($url);
+    if($ch===false) throw new RuntimeException('ساخت اتصال سایت مقابل ناموفق بود.');
+    $headers=['X-Kaveh-Sync-Time: '.$timestamp,'X-Kaveh-Sync-Nonce: '.$nonce,'X-Kaveh-Sync-Signature: '.$signature,'X-Kaveh-Sync-Action: '.$action,'Content-Type: application/octet-stream'];
+    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>true,
+        CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>180,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,
+        CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS | (str_starts_with($url,'http://localhost')||str_starts_with($url,'http://127.0.0.1')?CURLPROTO_HTTP:0),
+        CURLOPT_MAXFILESIZE=>CMS_SITE_SYNC_MAX_BODY]);
+    $response=curl_exec($ch); $status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE); $error=curl_error($ch); curl_close($ch);
+    if(!is_string($response)||$status<200||$status>=300) throw new RuntimeException('ارتباط با سایت مقابل ناموفق بود (HTTP '.$status.'). '.substr((string)$error,0,180));
+    return $response;
+}
+
+function cms_site_sync_history_append(string $action,int $items,string $result): void
+{
+    if(!in_array($action,['scan','send','receive','configure'],true)||!in_array($result,['success','failed'],true)||$items<0||$items>CMS_SITE_SYNC_MAX_ITEMS)return;
+    $workspace=cms_site_sync_workspace(); $path=$workspace['history'].DIRECTORY_SEPARATOR.gmdate('Y-m').'.jsonl';
+    if(is_link($path))return;
+    $line=json_encode(['at'=>gmdate(DATE_ATOM),'action'=>$action,'items'=>$items,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+    if(is_string($line))@file_put_contents($path,$line."\n",FILE_APPEND|LOCK_EX);
+}
