@@ -1,0 +1,57 @@
+name: Kaveh site synchronization checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "akampack/app/site_sync.php"
+      - "akampack/api/site-sync.php"
+      - "akampack/admin/settings.php"
+      - "akampack/admin/assets/site-sync.*"
+      - "akampack/tests/site_sync*"
+      - ".github/workflows/site-sync-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "akampack/app/site_sync.php"
+      - "akampack/api/site-sync.php"
+      - "akampack/admin/settings.php"
+      - "akampack/admin/assets/site-sync.*"
+      - "akampack/tests/site_sync*"
+      - ".github/workflows/site-sync-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-sync-check-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-sync:
+    name: Site sync security, package and UI contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: curl, mbstring, pdo_mysql, fileinfo, zip
+          coverage: none
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: PHP syntax
+        run: |
+          php -l akampack/app/site_sync.php
+          php -l akampack/api/site-sync.php
+          php -l akampack/admin/settings.php
+          php -l akampack/tests/site_sync_test.php
+      - name: Site sync security and package tests
+        run: php akampack/tests/site_sync_test.php
+      - name: Site sync browser script syntax
+        run: node --check akampack/admin/assets/site-sync.js
+      - name: Site sync UI and API contract tests
+        run: node akampack/tests/site_sync_ui_test.mjs
