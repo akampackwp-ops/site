@@ -121,6 +121,17 @@ if ($countStatements($mediaDigestMigrationSql) !== 1
     throw new RuntimeException('Migrations 015-017 and 020 must retain reviewed atomic statement boundaries and safe retry checks.');
 }
 
+$digestColumnPresent = ['COLUMN_TYPE' => 'char(64)', 'IS_NULLABLE' => 'YES', 'COLUMN_DEFAULT' => null, 'EXTRA' => ''];
+$digestIndexPresent = [['INDEX_NAME' => 'media_items_content_sha256_index', 'NON_UNIQUE' => 1, 'SEQ_IN_INDEX' => 1, 'COLUMN_NAME' => 'content_sha256', 'INDEX_TYPE' => 'BTREE']];
+if (cms_migration_media_content_sha256_column_state(null) !== 'missing'
+    || cms_migration_media_content_sha256_column_state($digestColumnPresent) !== 'present'
+    || cms_migration_media_content_sha256_column_state(array_merge($digestColumnPresent, ['COLUMN_TYPE' => 'varchar(64)'])) !== 'inconsistent'
+    || cms_migration_media_content_sha256_index_state([]) !== 'missing'
+    || cms_migration_media_content_sha256_index_state($digestIndexPresent) !== 'present'
+    || cms_migration_media_content_sha256_index_state([array_merge($digestIndexPresent[0], ['NON_UNIQUE' => 0])]) !== 'inconsistent') {
+    throw new RuntimeException('Media SHA-256 migration schema-state checks failed.');
+}
+
 $makeMigration = static function (string $version, string $sql): array {
     return ['version' => $version, 'checksum' => hash('sha256', $sql), 'sql' => $sql];
 };
