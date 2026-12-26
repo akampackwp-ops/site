@@ -387,6 +387,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ajaxStatus = $exception instanceof InvalidArgumentException ? 422 : 500;
             error_log('Social connection settings action failed: ' . get_class($exception));
         }
+    } elseif ($action === 'save_translation_robots') {
+        try {
+            $moduleState = cms_module_state_read();
+            if (($moduleState['multilingual']['status'] ?? null) !== 'active') throw new RuntimeException('ماژول چندزبانه فعال نیست.');
+            cms_require_permission('settings.manage');
+            require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+            $sourceId = is_string($_POST['source_content_id'] ?? null) ? trim($_POST['source_content_id']) : '';
+            $locale = is_string($_POST['locale'] ?? null) ? trim($_POST['locale']) : '';
+            $robotsValue = is_string($_POST['robots'] ?? null) ? $_POST['robots'] : '';
+            if ($robotsValue !== '' && !in_array($robotsValue, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) throw new InvalidArgumentException('مقدار robots ترجمه معتبر نیست.');
+            cms_multilingual_save_entry_robots($pdo, $sourceId, $locale, $robotsValue === '' ? null : $robotsValue);
+            $notice = 'تنظیم robots ترجمه ذخیره شد و خروجی عمومی آن بازسازی شد.';
+            cms_security_audit_log('multilingual_translation_robots_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } catch (InvalidArgumentException $exception) {
+            $error = $exception->getMessage();
+            $ajaxStatus = 422;
+        } catch (Throwable $exception) {
+            error_log('Multilingual translation robots update failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
+            $error = 'ذخیره تنظیم robots ترجمه انجام نشد.';
+            $ajaxStatus = 500;
+        }
     } elseif ($action === 'save_languages') {
         try {
             $moduleState = cms_module_state_read();
@@ -645,7 +666,7 @@ if ($isAjax && in_array($action ?? '', ['create_backup', 'optimize_database', 'p
     }
     cms_admin_json_response(true, $maintenanceNotice !== '' ? $maintenanceNotice : 'عملیات نگهداری انجام شد.', 200, $extra);
 }
-if ($isAjax && in_array($action ?? '', ['save', 'toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
+if ($isAjax && in_array($action ?? '', ['save', 'save_translation_robots', 'toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'save_languages', 'save_cloudflare', 'test_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)) {
     $extra = [];
     if (in_array($action ?? '', ['toggle_cloudflare_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare'], true) && isset($cloudflareStatus) && is_array($cloudflareStatus)) {
         $extra['cloudflare_status'] = [
@@ -691,6 +712,7 @@ $languageCatalog = [
     'tr' => ['native_name' => 'ترکی'],
 ];
 $languageOptions = [];
+$translationRobotsEntries = [];
 $maintenanceModules = array_values(array_filter(
     cms_modules_catalog(),
     static fn (array $item): bool => ($item['status'] ?? '') !== 'invalid'
@@ -700,6 +722,16 @@ $maintenanceModules = array_values(array_filter(
 if ($multilingualEnabled) {
     require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
+    $translationRobotsQuery = $pdo->query(
+        "SELECT e.source_content_id, e.locale, e.title AS translation_title, e.status, e.robots,
+                c.title AS source_title, c.content_type, l.native_name
+         FROM mod_multilingual_entries e
+         INNER JOIN content_items c ON c.public_id = e.source_content_id
+         INNER JOIN mod_multilingual_languages l ON l.locale = e.locale
+         WHERE l.is_enabled = 1 AND l.is_source = 0
+         ORDER BY c.title ASC, l.native_name ASC, e.locale ASC"
+    );
+    $translationRobotsEntries = $translationRobotsQuery->fetchAll(PDO::FETCH_ASSOC);
 }
 $activeLanguageCount = count(array_filter(
     array_keys($languageCatalog),
@@ -717,7 +749,7 @@ $siteSyncError = is_string($_SESSION['site_sync_error'] ?? null) ? (string) $_SE
 $siteSyncKeyOnce = is_string($_SESSION['site_sync_key_once'] ?? null) ? (string) $_SESSION['site_sync_key_once'] : '';
 $siteSyncKeyLabelOnce = is_string($_SESSION['site_sync_key_label_once'] ?? null) ? (string) $_SESSION['site_sync_key_label_once'] : '';
 unset($_SESSION['site_sync_notice'], $_SESSION['site_sync_error'], $_SESSION['site_sync_key_once'], $_SESSION['site_sync_key_label_once']);
-$activeSettingsTab = ($postedAction === 'save') ? 'general' : (($multilingualEnabled && in_array($postedAction, ['save_languages'], true)) ? 'languages' : (in_array($postedAction, ['toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'disconnect_openai', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
+$activeSettingsTab = ($postedAction === 'save') ? 'general' : (($multilingualEnabled && in_array($postedAction, ['save_languages', 'save_translation_robots'], true)) ? 'languages' : (in_array($postedAction, ['toggle_cloudflare_connection', 'toggle_openai_connection', 'save_cloudflare', 'test_cloudflare', 'disconnect_cloudflare', 'save_openai', 'test_openai', 'disconnect_openai', 'test_cloudflare', 'disconnect_cloudflare', 'save_social_connections', 'refresh_instagram_accounts', 'save_social_destination', 'test_social_destination', 'disconnect_social_destination'], true)
     ? 'connections'
     : (in_array($postedAction, ['create_update_release', 'import_update_release'], true)
         ? 'updates'
@@ -891,6 +923,29 @@ if (($settings['updated_at'] ?? null) === null) {
 <footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit" data-save-indicator>ذخیره زبان‌ها</button></footer>
 </form>
 </div>
+<?php if ($translationRobotsEntries !== []): ?>
+<section class="translation-robots-panel">
+<header><h3>قابلیت نمایه‌سازی ترجمه‌ها</h3><p class="hint">برای هر ترجمه می‌توانی robots مستقل تعیین کنی؛ گزینهٔ «پیروی از زبان» از تنظیم پیش‌فرض همان زبان استفاده می‌کند.</p></header>
+<div class="translation-robots-list">
+<?php foreach ($translationRobotsEntries as $translationRobotsEntry): ?>
+<form method="post" class="translation-robots-form">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="action" value="save_translation_robots">
+<input type="hidden" name="source_content_id" value="<?= cms_escape((string) $translationRobotsEntry['source_content_id']) ?>">
+<input type="hidden" name="locale" value="<?= cms_escape((string) $translationRobotsEntry['locale']) ?>">
+<div><strong><?= cms_escape((string) $translationRobotsEntry['source_title']) ?></strong><small><?= cms_escape((string) $translationRobotsEntry['native_name']) ?> · <?= cms_escape((string) $translationRobotsEntry['translation_title']) ?> · <?= cms_escape((string) $translationRobotsEntry['status']) ?></small></div>
+<label>robots<select name="robots">
+<option value="" <?= $translationRobotsEntry['robots'] === null ? 'selected' : '' ?>>پیروی از زبان</option>
+<?php foreach (['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'] as $robotsOption): ?>
+<option value="<?= cms_escape($robotsOption) ?>" <?= $translationRobotsEntry['robots'] === $robotsOption ? 'selected' : '' ?>><?= cms_escape($robotsOption) ?></option>
+<?php endforeach; ?>
+</select></label>
+<button type="submit" data-save-indicator>ذخیره</button>
+</form>
+<?php endforeach; ?>
+</div>
+</section>
+<?php endif; ?>
 </section>
 <?php endif; ?>
 <section class="settings-tab-panel" data-settings-panel="connections" <?= $activeSettingsTab === 'connections' ? '' : 'hidden' ?>>
@@ -1115,7 +1170,6 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <label><input type="checkbox" name="key_scopes[]" value="write" checked> اعمال تغییرات انتخاب‌شده</label>
 <label><input type="checkbox" name="key_scopes[]" value="media:read" checked> دریافت فایل‌های رسانه</label>
 <label><input type="checkbox" name="key_scopes[]" value="media:write" checked> ارسال و جایگزینی فایل‌های رسانه</label>
-<label><input type="checkbox" name="key_scopes[]" value="media:write" checked> ارسال و جایگزینی کنترل‌شده رسانه</label>
 </div>
 <footer><button type="submit" <?= $siteSyncReady ? '' : 'disabled' ?>>ساخت کلید API</button></footer>
 </form>
