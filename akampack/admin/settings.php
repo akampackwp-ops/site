@@ -765,13 +765,13 @@ if (($settings['updated_at'] ?? null) === null) {
 
 <section class="favicon-settings-section">
 <h2>فایکون مرورگر</h2>
-<p class="hint">تصویر کوچکی که کنار عنوان سایت در تب مرورگر نمایش داده می‌شود. فایل PNG، JPEG یا WebP با حجم حداکثر ۲ مگابایت انتخاب کن.</p>
+<p class="hint" id="favicon-upload-help">تصویر کوچکی که کنار عنوان سایت در تب مرورگر نمایش داده می‌شود. فایل PNG، JPEG یا WebP با حجم حداکثر ۲ مگابایت انتخاب کن.</p>
 <div class="favicon-settings-control">
 <div class="favicon-preview" aria-label="پیش‌نمایش فایکون">
 <?php if ($faviconPreviewUrl !== ''): ?><img src="<?= cms_escape($faviconPreviewUrl) ?>" alt="فایکون فعلی سایت"><?php else: ?><span>آیکون</span><?php endif; ?>
 </div>
 <div class="favicon-settings-fields">
-<label>انتخاب تصویر فایکون<input type="file" name="favicon_file" accept="image/png,image/jpeg,image/webp"></label>
+<label>انتخاب تصویر فایکون<input type="file" name="favicon_file" accept="image/png,image/jpeg,image/webp" aria-describedby="favicon-upload-help"></label>
 <input type="hidden" name="favicon_media_public_id" value="<?= cms_escape((string) ($settings['favicon_media_public_id'] ?? '')) ?>">
 <?php if ($faviconPreviewUrl !== ''): ?><label class="favicon-remove"><input type="checkbox" name="remove_favicon" value="1"> حذف فایکون فعلی</label><?php endif; ?>
 </div>
