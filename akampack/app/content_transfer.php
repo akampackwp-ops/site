@@ -123,6 +123,83 @@ function cms_content_transfer_unicode_length(string $value): int
     return $count === false ? PHP_INT_MAX : $count;
 }
 
+function cms_content_transfer_media_url_is_safe(string $url): bool
+{
+    if ($url === '' || strlen($url) > 2048 || preg_match('/[\x00-\x20\x7f\\\\]/', $url) === 1) return false;
+    if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!is_string($path) || $path === '' || preg_match('/%(?![0-9a-f]{2})/i', $path) === 1) return false;
+        $decoded = $path;
+        for ($i = 0; $i < 8; $i++) { $next = rawurldecode($decoded); if ($next === $decoded) break; $decoded = $next; }
+        if (rawurldecode($decoded) !== $decoded || preg_match('/[\x00-\x1f\x7f\\\\]/', $decoded) === 1 || preg_match('//u', $decoded) !== 1) return false;
+        foreach (explode('/', $decoded) as $segment) if ($segment === '.' || $segment === '..') return false;
+        return true;
+    }
+    try { $parts = parse_url($url); } catch (ValueError) { return false; }
+    return is_array($parts) && strtolower((string)($parts['scheme'] ?? '')) === 'https'
+        && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass']);
+}
+
+/** Validate the complete current builder schema while preserving every accepted value verbatim. */
+function cms_content_transfer_validate_document(stdClass $document, array &$errors): void
+{
+    cms_content_transfer_check_keys($document, [], ['title','body','sections','featured_image','template_assets'], 'content.document', $errors);
+    if (property_exists($document, 'title') && (!is_string($document->title) || preg_match('//u',$document->title)!==1 || cms_content_transfer_unicode_length($document->title)>360))
+        $errors[] = cms_content_transfer_issue('schema.limit','content.document.title','عنوان سند باید متن UTF-8 و حداکثر ۳۶۰ نویسه باشد.','عنوان سند را اصلاح کنید.');
+    if (property_exists($document, 'body') && (!is_string($document->body) || preg_match('//u',$document->body)!==1 || strlen($document->body)>CMS_CONTENT_TRANSFER_MAX_BYTES))
+        $errors[] = cms_content_transfer_issue('schema.limit','content.document.body','متن قدیمی سند باید UTF-8 معتبر و حداکثر پنج مگابایت باشد.','متن سند را اصلاح کنید.');
+    if (property_exists($document, 'template_assets') && $document->template_assets !== null && $document->template_assets !== 'akampack-home')
+        $errors[] = cms_content_transfer_issue('schema.unsupported_value','content.document.template_assets','دارایی قالب ناشناخته قابل انتقال نیست.','دارایی وابسته به قالب مبدأ را حذف کنید.');
+
+    if (property_exists($document,'featured_image') && $document->featured_image !== null) {
+        $image=$document->featured_image;
+        if (!$image instanceof stdClass) $errors[]=cms_content_transfer_issue('schema.type','content.document.featured_image','تصویر شاخص باید شیء یا null باشد.','ساختار تصویر شاخص را اصلاح کنید.');
+        else {
+            cms_content_transfer_check_keys($image,['id','url','alt_text'],['id','url','alt_text'],'content.document.featured_image',$errors);
+            if (!is_string($image->id??null) || $image->id==='' || strlen($image->id)>128) $errors[]=cms_content_transfer_issue('schema.type','content.document.featured_image.id','شناسه رسانه تصویر شاخص معتبر نیست.','شناسه رسانه را اصلاح کنید.');
+            if (!is_string($image->url??null) || !cms_content_transfer_media_url_is_safe($image->url)) $errors[]=cms_content_transfer_issue('media.url_invalid','content.document.featured_image.url','نشانی تصویر شاخص امن یا معتبر نیست.','نشانی رسانه را بررسی کنید.');
+            if (!is_string($image->alt_text??null) || preg_match('//u',$image->alt_text)!==1 || strlen($image->alt_text)>500) $errors[]=cms_content_transfer_issue('schema.limit','content.document.featured_image.alt_text','متن جایگزین باید UTF-8 و حداکثر ۵۰۰ بایت باشد.','متن جایگزین را اصلاح کنید.');
+        }
+    }
+    if (!property_exists($document,'sections') || !is_array($document->sections) || !array_is_list($document->sections)) return;
+    $types=['hero','text','image_text','cards','html'];
+    $keys=['type','eyebrow','heading','body','image_url','image_alt','image_caption','video_url','video_poster','image_position','palette','items','columns','html'];
+    foreach ($document->sections as $i=>$section) {
+        $p='content.document.sections['.$i.']';
+        if (!$section instanceof stdClass) { $errors[]=cms_content_transfer_issue('schema.type',$p,'هر بخش باید یک شیء JSON باشد.','ساختار بخش را اصلاح کنید.'); continue; }
+        if (!is_string($section->type??null) || !in_array($section->type,$types,true)) { $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.type','نوع بخش پشتیبانی نمی‌شود.','از hero، text، image_text، cards یا html استفاده کنید.'); continue; }
+        cms_content_transfer_check_keys($section,['type'],$keys,$p,$errors);
+        if ($section->type==='html') {
+            cms_content_transfer_check_keys($section,['type','html'],['type','html'],$p,$errors);
+            if (!is_string($section->html??null) || $section->html==='' || strlen($section->html)>1_048_576 || preg_match('//u',is_string($section->html??null)?$section->html:'')!==1)
+                $errors[]=cms_content_transfer_issue('html.invalid_source',$p.'.html','HTML باید UTF-8 معتبر، غیرخالی و حداکثر یک مگابایت باشد.','HTML اصلی را بدون تغییر ساختاری اصلاح کنید.');
+            continue;
+        }
+        $limits=['eyebrow'=>120,'heading'=>360,'body'=>20000,'image_url'=>2048,'image_alt'=>500,'image_caption'=>1000,'video_url'=>2048,'video_poster'=>2048];
+        foreach($limits as $field=>$limit) if(property_exists($section,$field) && (!is_string($section->{$field}) || preg_match('//u',$section->{$field})!==1 || strlen($section->{$field})>$limit))
+            $errors[]=cms_content_transfer_issue('schema.limit',$p.'.'.$field,'نوع یا اندازه فیلد با محدودیت سازنده محتوا سازگار نیست.','مقدار فیلد را اصلاح کنید.');
+        foreach(['image_url','video_url','video_poster'] as $field) if(is_string($section->{$field}??null) && $section->{$field}!=='' && !cms_content_transfer_media_url_is_safe($section->{$field}))
+            $errors[]=cms_content_transfer_issue('media.url_invalid',$p.'.'.$field,'نشانی رسانه امن یا معتبر نیست.','از مسیر داخلی یا HTTPS معتبر استفاده کنید.');
+        if(!in_array($section->type,['hero','image_text'],true)) foreach(['image_url','video_url','video_poster','image_caption'] as $field)
+            if(is_string($section->{$field}??null) && $section->{$field}!=='') $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.'.$field,'این نوع بخش از فیلد رسانه پشتیبانی نمی‌کند.','فیلد رسانه را حذف کنید.');
+        if(($section->video_poster??'')!=='' && ($section->video_url??'')==='') $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.video_poster','کاور بدون ویدئو مجاز نیست.','ویدئو را مشخص کنید یا کاور را حذف کنید.');
+        if(($section->image_caption??'')!=='' && ($section->type!=='image_text' || ($section->image_url??'')==='')) $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.image_caption','زیرنویس فقط برای تصویر بخش تصویر و متن مجاز است.','تصویر را اضافه یا زیرنویس را حذف کنید.');
+        if(property_exists($section,'palette') && !in_array($section->palette,['light','muted','dark'],true)) $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.palette','رنگ زمینه پشتیبانی نمی‌شود.','از light، muted یا dark استفاده کنید.');
+        if(property_exists($section,'image_position') && !in_array($section->image_position,['left','right'],true)) $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.image_position','جایگاه تصویر پشتیبانی نمی‌شود.','از left یا right استفاده کنید.');
+        if($section->type==='cards') {
+            if(!is_array($section->items??null)||!array_is_list($section->items)||count($section->items)<1||count($section->items)>6) $errors[]=cms_content_transfer_issue('schema.limit',$p.'.items','بخش کارت‌ها باید بین یک تا شش کارت داشته باشد.','تعداد کارت‌ها را اصلاح کنید.');
+            else foreach($section->items as $n=>$item) {
+                $ip=$p.'.items['.$n.']';
+                if(!$item instanceof stdClass) {$errors[]=cms_content_transfer_issue('schema.type',$ip,'هر کارت باید شیء JSON باشد.','کارت را با title و body ارسال کنید.');continue;}
+                cms_content_transfer_check_keys($item,['title','body'],['title','body'],$ip,$errors);
+                foreach(['title'=>240,'body'=>3000] as $field=>$limit) if(!is_string($item->{$field}??null)||preg_match('//u',is_string($item->{$field}??null)?$item->{$field}:'')!==1||strlen($item->{$field}??'')>$limit)
+                    $errors[]=cms_content_transfer_issue('schema.limit',$ip.'.'.$field,'متن کارت نامعتبر یا بیش از حد مجاز است.','متن کارت را اصلاح کنید.');
+            }
+            if(property_exists($section,'columns')&&!in_array($section->columns,[2,3,4],true)) $errors[]=cms_content_transfer_issue('schema.unsupported_value',$p.'.columns','تعداد ستون پشتیبانی نمی‌شود.','از ۲، ۳ یا ۴ استفاده کنید.');
+        } elseif(property_exists($section,'items')||property_exists($section,'columns')) $errors[]=cms_content_transfer_issue('schema.unknown_key',$p.'.items','تنظیمات کارت فقط برای بخش cards مجاز است.','فیلدهای کارت را حذف کنید.');
+    }
+}
+
 /** Validate the type-specific payload's outer structure and metadata bounds. */
 function cms_content_transfer_validate_payload(stdClass $payload, string $type, array &$errors): void
 {
@@ -170,6 +247,7 @@ function cms_content_transfer_validate_payload(stdClass $payload, string $type, 
     if (!(($payload->document ?? null) instanceof stdClass) || cms_content_transfer_object_keys($payload->document) === []) {
         $errors[] = cms_content_transfer_issue('schema.type', 'content.document', 'سند محتوا باید یک شیء JSON غیرخالی باشد.', 'سند ساختاریافته محتوا را بدون تبدیل به آرایه یا متن ارسال کنید.');
     } else {
+        cms_content_transfer_validate_document($payload->document, $errors);
         if (property_exists($payload->document, 'sections')) {
             if (!is_array($payload->document->sections) || !array_is_list($payload->document->sections)) {
                 $errors[] = cms_content_transfer_issue('schema.type', 'content.document.sections', 'فهرست بخش‌ها باید آرایه مرتب JSON باشد.', 'sections را به شکل آرایه مرتب ارسال کنید.');
