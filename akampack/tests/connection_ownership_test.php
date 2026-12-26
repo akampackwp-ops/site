@@ -112,9 +112,10 @@ $assert(str_contains($contentStudioSocial, 'function content_studio_social_enabl
 $assert(str_contains($coreSocialWorker, 'cms_social_send_platform(')
     && str_contains($coreSocialWorker, 'kaveh-social:'),
     'core Social worker owns provider delivery and idempotency');
-$assert(str_contains($socialAdmin, 'cms_integration_module_package_present(\'content_studio\')')
-    && str_contains($socialAdmin, 'صف انتشار شبکه‌های اجتماعی فقط روی سایت آنلاین مقصد'),
-    'the Social queue admin page is disabled on local producer installations');
+$assert(!str_contains($socialAdmin, 'cms_integration_module_package_present(\'content_studio\')')
+    && str_contains($socialAdmin, 'صف انتشار سوشال')
+    && str_contains($socialAdmin, 'cms_social_queue_items()'),
+    'the Social queue admin page remains available on local producer installations');
 $assert(str_contains($google, 'admin/modules.php?module=google_reports&oauth_callback=1')
     && str_contains($googleAlias, 'OAuth-only compatibility route'),
     'Google OAuth keeps its registered callback URL without restoring a module manager page');
