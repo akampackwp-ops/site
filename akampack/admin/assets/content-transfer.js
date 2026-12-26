@@ -70,16 +70,28 @@
     status.dataset.state = 'error';
   };
 
+  const positionPanel = () => {
+    if (panel.hidden) return;
+    const rect = button.getBoundingClientRect();
+    const width = Math.min(390, window.innerWidth - 28);
+    panel.classList.add('is-toolbar-positioned');
+    panel.style.width = width + 'px';
+    panel.style.left = Math.max(14, Math.min(window.innerWidth - width - 14, rect.left + rect.width / 2 - width / 2)) + 'px';
+    panel.style.top = (rect.bottom + 10) + 'px';
+    panel.style.setProperty('--popover-arrow-left', Math.max(12, Math.min(width - 12, rect.left + rect.width / 2 - parseFloat(panel.style.left))) + 'px');
+  };
   button.addEventListener('click', () => {
     paste.value = '';
     status.textContent = '';
     delete status.dataset.state;
     const opening = panel.hidden;
-    document.querySelectorAll('.editor-tool-panel-host > [class$="-panel"]:not([hidden])').forEach((openPanel) => { openPanel.hidden = true; });
+    document.querySelectorAll('.editor-tool-panel-host > [class$="-panel"]:not([hidden])').forEach((openPanel) => { openPanel.hidden = true; openPanel.classList.remove('is-toolbar-positioned'); });
     panel.hidden = !opening;
-    if (!panel.hidden) paste.focus();
+    if (!panel.hidden) { positionPanel(); paste.focus(); }
   });
-  document.addEventListener('click', (event) => { if (!host.contains(event.target)) panel.hidden = true; });
+  window.addEventListener('resize', positionPanel);
+  window.addEventListener('scroll', positionPanel, true);
+  document.addEventListener('click', (event) => { if (!host.contains(event.target)) { panel.hidden = true; panel.classList.remove('is-toolbar-positioned'); } });
 
 
   copy.addEventListener('click', async () => {
