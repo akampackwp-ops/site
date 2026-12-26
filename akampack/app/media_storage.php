@@ -37,7 +37,7 @@ function cms_media_original_name(mixed $name): string
 }
 
 /** Validate an actual PHP upload, not a client-supplied MIME type or extension. */
-function cms_media_validate_upload(array $file): array
+function cms_media_validate_upload(array $file, bool $trustedLocalFile = false): array
 {
     $required = ['name', 'tmp_name', 'error', 'size'];
     foreach ($required as $key) {
@@ -45,10 +45,21 @@ function cms_media_validate_upload(array $file): array
             throw new InvalidArgumentException('ساختار بارگذاری فایل معتبر نیست.');
         }
     }
-    if (!is_string($file['tmp_name']) || !is_int($file['error'])
+    $temporaryPath = $file['tmp_name'] ?? null;
+    $trusted = false;
+    if ($trustedLocalFile && is_string($temporaryPath) && defined('CMS_PRIVATE_PATH')) {
+        $trustedRoot = realpath(CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'site-sync' . DIRECTORY_SEPARATOR . 'staging');
+        $fileReal = realpath($temporaryPath);
+        $fileInfo = is_string($temporaryPath) ? @lstat($temporaryPath) : false;
+        $trusted = $trustedRoot !== false && $fileReal !== false
+            && str_starts_with($fileReal, $trustedRoot . DIRECTORY_SEPARATOR)
+            && is_array($fileInfo) && (($fileInfo['mode'] & 0170000) === 0100000)
+            && !is_link($temporaryPath);
+    }
+    if (!is_string($temporaryPath) || !is_int($file['error'])
         || !is_int($file['size']) || $file['error'] !== UPLOAD_ERR_OK
         || $file['size'] < 1 || $file['size'] > CMS_MEDIA_MAX_VIDEO_BYTES
-        || !is_uploaded_file($file['tmp_name'])) {
+        || (!$trusted && !is_uploaded_file($temporaryPath))) {
         throw new InvalidArgumentException('بارگذاری فایل ناموفق است یا حجم آن مجاز نیست.');
     }
 
@@ -201,9 +212,9 @@ function cms_media_storage_directories(): array
 }
 
 /** Move a verified upload into the public media directory with its original filename. */
-function cms_media_store_upload(array $upload): array
+function cms_media_store_upload(array $upload, bool $trustedLocalFile = false): array
 {
-    $validated = cms_media_validate_upload($upload);
+    $validated = cms_media_validate_upload($upload, $trustedLocalFile);
     $directories = cms_media_storage_directories();
     $temporaryPath = $validated['temporary_path'] ?? null;
     if (!is_string($temporaryPath) || !is_uploaded_file($temporaryPath)
@@ -254,7 +265,7 @@ function cms_media_store_upload(array $upload): array
         }
         $storedName = $candidate;
         $destination = $directories['public_files'] . DIRECTORY_SEPARATOR . $storedName;
-        if (!move_uploaded_file($temporaryPath, $staging)) {
+        if ($trustedLocalFile ? !@copy($temporaryPath, $staging) : !move_uploaded_file($temporaryPath, $staging)) {
             throw new RuntimeException('انتقال فایل به فضای موقت رسانه انجام نشد.');
         }
         if (PHP_OS_FAMILY !== 'Windows' && !@chmod($staging, 0600)) {
