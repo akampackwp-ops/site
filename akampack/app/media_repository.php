@@ -616,6 +616,104 @@ function cms_media_repository_publicize_item(PDO $pdo, array $item): array
     }
 }
 
+/**
+ * Backfill missing media SHA-256 values in a bounded, resumable batch.
+ * Files are hashed before the short SQL transaction; conditional updates prevent stale metadata writes.
+ *
+ * @return array{scanned:int,updated:int,failed:int,next_cursor:int,remaining:bool}
+ */
+function cms_media_repository_backfill_content_sha256(PDO $pdo, int $actorId, int $limit = 20, int $afterId = 0): array
+{
+    if ($actorId < 1 || $pdo->inTransaction() || $limit < 1 || $limit > 20 || $afterId < 0) {
+        throw new InvalidArgumentException('پارامترهای تکمیل هش رسانه معتبر نیستند.');
+    }
+    $query = $pdo->prepare(
+        'SELECT id, stored_name, mime_type, file_size
+         FROM media_items
+         WHERE content_sha256 IS NULL AND id > :after_id
+         ORDER BY id ASC LIMIT :limit'
+    );
+    $query->bindValue(':after_id', $afterId, PDO::PARAM_INT);
+    $query->bindValue(':limit', $limit + 1, PDO::PARAM_INT);
+    $query->execute();
+    $rows = $query->fetchAll(PDO::FETCH_ASSOC);
+    $hasMore = count($rows) > $limit;
+    if ($hasMore) array_pop($rows);
+
+    $result = ['scanned' => 0, 'updated' => 0, 'failed' => 0, 'next_cursor' => $afterId, 'remaining' => $hasMore];
+    $bytes = 0;
+    $byteBudget = 52_428_800;
+    $digests = [];
+    foreach ($rows as $row) {
+        $id = (int) ($row['id'] ?? 0);
+        $size = (int) ($row['file_size'] ?? 0);
+        if ($id < 1 || $size < 1 || $size > CMS_MEDIA_MAX_VIDEO_BYTES) {
+            $result['failed']++;
+            if ($id > 0) $result['next_cursor'] = $id;
+            continue;
+        }
+        if ($bytes > 0 && $bytes + $size > $byteBudget) {
+            $result['remaining'] = true;
+            break;
+        }
+        $result['scanned']++;
+        $result['next_cursor'] = $id;
+        $bytes += $size;
+        try {
+            $storedName = (string) ($row['stored_name'] ?? '');
+            $mime = (string) ($row['mime_type'] ?? '');
+            if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'], true)) {
+                throw new RuntimeException('نوع رسانه پشتیبانی نمی‌شود.');
+            }
+            $path = cms_media_resolve_stored_file($storedName);
+            clearstatcache(true, $path);
+            $info = @lstat($path);
+            if (!is_array($info) || (($info['mode'] & 0170000) !== 0100000)
+                || is_link($path) || (int) $info['size'] !== $size
+                || (new finfo(FILEINFO_MIME_TYPE))->file($path) !== $mime) {
+                throw new RuntimeException('فایل واقعی با مشخصات ثبت‌شده رسانه مطابقت ندارد.');
+            }
+            $digest = hash_file('sha256', $path);
+            if (!is_string($digest) || preg_match('/\\A[a-f0-9]{64}\\z/D', $digest) !== 1) {
+                throw new RuntimeException('محاسبه SHA-256 رسانه ناموفق بود.');
+            }
+            $digests[] = ['id' => $id, 'stored_name' => $storedName, 'mime_type' => $mime, 'file_size' => $size, 'digest' => $digest];
+        } catch (Throwable $exception) {
+            $result['failed']++;
+            error_log('Media SHA-256 backfill failed for media id ' . $id . ': ' . $exception->getMessage());
+        }
+    }
+
+    if ($digests !== []) {
+        $pdo->beginTransaction();
+        try {
+            if (!function_exists('cms_authorization_lock_permission')
+                || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
+                throw new RuntimeException('مجوز مدیریت رسانه برای تکمیل هش لغو شده است.');
+            }
+            $update = $pdo->prepare(
+                'UPDATE media_items SET content_sha256 = :digest
+                 WHERE id = :id AND stored_name = :stored_name AND mime_type = :mime_type
+                   AND file_size = :file_size AND content_sha256 IS NULL'
+            );
+            foreach ($digests as $item) {
+                $update->execute([
+                    'digest' => $item['digest'], 'id' => $item['id'],
+                    'stored_name' => $item['stored_name'], 'mime_type' => $item['mime_type'],
+                    'file_size' => $item['file_size'],
+                ]);
+                if ($update->rowCount() === 1) $result['updated']++;
+            }
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
+        }
+    }
+    if ($hasMore || count($rows) === $limit) $result['remaining'] = true;
+    return $result;
+}
+
 /** Return a direct, readable URL for public media, retaining the legacy route until migrated. */
 function cms_media_public_url(array $item): string
 {
