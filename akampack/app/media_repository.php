@@ -874,6 +874,161 @@ function cms_media_repository_resolve_transfer_media(PDO $pdo, stdClass $descrip
     ];
 }
 
+/**
+ * Verify a source media row without invoking publicize_item (which may migrate legacy files).
+ * Export is strictly read-only: it never changes the media row or physical file.
+ */
+function cms_media_repository_export_transfer_media_row(
+    PDO $pdo,
+    array $item,
+    string $altText,
+    string $role,
+    string $jsonPath
+): array {
+    $id = (string) ($item['public_id'] ?? '');
+    $storedName = (string) ($item['stored_name'] ?? '');
+    $mime = (string) ($item['mime_type'] ?? '');
+    $size = (int) ($item['file_size'] ?? 0);
+    $filename = (string) ($item['original_name'] ?? '');
+    $limits = [
+        'image/jpeg' => CMS_MEDIA_MAX_BYTES, 'image/png' => CMS_MEDIA_MAX_BYTES,
+        'image/webp' => CMS_MEDIA_MAX_BYTES, 'video/mp4' => CMS_MEDIA_MAX_VIDEO_BYTES,
+        'video/webm' => CMS_MEDIA_MAX_VIDEO_BYTES,
+    ];
+    $imageRole = in_array($role, ['featured_image', 'section_image', 'video_poster'], true);
+    if (!cms_media_public_id_is_valid($id) || !isset($limits[$mime]) || $size < 1 || $size > $limits[$mime]
+        || !in_array($role, ['featured_image', 'section_image', 'video', 'video_poster'], true)
+        || ($imageRole && !str_starts_with($mime, 'image/'))
+        || ($role === 'video' && !str_starts_with($mime, 'video/'))) {
+        throw new CmsMediaTransferResolutionException('media.source_metadata_invalid', $jsonPath, 'مشخصات ثبت‌شده رسانه مبدأ برای انتقال معتبر نیست.');
+    }
+    if (!is_string($altText) || strlen($altText) > 500 || preg_match('//u', $altText) !== 1) {
+        throw new CmsMediaTransferResolutionException('media.alt_invalid', $jsonPath . '.alt_text', 'متن جایگزین رسانه معتبر نیست.');
+    }
+    try {
+        $filename = cms_media_original_name($filename);
+        if ($filename === '' || strlen($filename) > 255 || preg_match('//u', $filename) !== 1
+            || preg_match('/[\\x00-\\x1f\\x7f\\\\\\/]/u', $filename) === 1) {
+            throw new InvalidArgumentException('Invalid display filename.');
+        }
+        $path = cms_media_resolve_stored_file($storedName);
+        clearstatcache(true, $path);
+        $before = @lstat($path);
+        if (!is_array($before) || (($before['mode'] & 0170000) !== 0100000) || is_link($path)
+            || (int) $before['size'] !== $size || (new finfo(FILEINFO_MIME_TYPE))->file($path) !== $mime) {
+            throw new RuntimeException('Source media file does not match its database metadata.');
+        }
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) throw new RuntimeException('Source media file cannot be opened.');
+        try {
+            $opened = fstat($handle);
+            if (!is_array($opened) || (($opened['mode'] & 0170000) !== 0100000)
+                || (int) $opened['size'] !== $size
+                || (int) $opened['ino'] !== (int) $before['ino']
+                || (int) $opened['dev'] !== (int) $before['dev']) {
+                throw new RuntimeException('Source media file changed while opening.');
+            }
+            $context = hash_init('sha256');
+            $readBytes = hash_update_stream($context, $handle);
+            $digest = hash_final($context);
+            $after = fstat($handle);
+            if ($readBytes !== $size || !is_array($after)
+                || (int) $after['ino'] !== (int) $opened['ino']
+                || (int) $after['dev'] !== (int) $opened['dev']
+                || (int) $after['size'] !== $size) {
+                throw new RuntimeException('Source media file changed while hashing.');
+            }
+        } finally {
+            fclose($handle);
+        }
+        $recordedDigest = $item['content_sha256'] ?? null;
+        if ($recordedDigest !== null && (!is_string($recordedDigest)
+            || preg_match('/\\A[a-f0-9]{64}\\z/D', $recordedDigest) !== 1
+            || !hash_equals($recordedDigest, $digest))) {
+            throw new RuntimeException('Source media digest does not match the stored digest.');
+        }
+    } catch (Throwable $exception) {
+        throw new CmsMediaTransferResolutionException('media.source_unreadable', $jsonPath, 'رسانه مبدأ خراب، مفقود یا ناسازگار است و امکان خروجی‌گیری امن ندارد.');
+    }
+    return [
+        'sha256' => $digest, 'mime_type' => $mime, 'byte_size' => $size,
+        'filename' => $filename, 'alt_text' => $altText, 'role' => $role,
+    ];
+}
+
+/** Export media referenced by its source-local public identifier, without publicizing legacy files. */
+function cms_media_repository_export_transfer_media(
+    PDO $pdo,
+    string $publicId,
+    string $altText,
+    string $role,
+    string $jsonPath
+): array {
+    if (!cms_media_public_id_is_valid($publicId)) {
+        throw new CmsMediaTransferResolutionException('media.source_id_invalid', $jsonPath, 'شناسه رسانه مبدأ معتبر نیست.');
+    }
+    $query = $pdo->prepare(
+        'SELECT id, public_id, stored_name, original_name, mime_type, file_size, content_sha256
+         FROM media_items WHERE public_id = :public_id LIMIT 1'
+    );
+    $query->execute(['public_id' => $publicId]);
+    $item = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($item)) {
+        throw new CmsMediaTransferResolutionException('media.source_not_found', $jsonPath, 'رسانه ارجاع‌شده در کتابخانه مبدأ پیدا نشد.');
+    }
+    return cms_media_repository_export_transfer_media_row($pdo, $item, $altText, $role, $jsonPath);
+}
+
+/** Resolve only first-party CMS media URLs to their existing source media row. */
+function cms_media_repository_export_transfer_media_from_url(
+    PDO $pdo,
+    string $url,
+    string $altText,
+    string $role,
+    string $jsonPath
+): array {
+    if ($url === '' || strlen($url) > 2048) {
+        throw new CmsMediaTransferResolutionException('media.source_url_invalid', $jsonPath, 'نشانی رسانه مبدأ معتبر نیست.');
+    }
+    try { $parts = parse_url($url); } catch (ValueError) { $parts = false; }
+    if (!is_array($parts) || isset($parts['scheme']) || isset($parts['host']) || isset($parts['user'])
+        || isset($parts['pass']) || isset($parts['fragment'])) {
+        throw new CmsMediaTransferResolutionException('media.external_not_portable', $jsonPath, 'رسانه خارجی یا نشانی غیرمحلی بدون دریافت فایل قابل انتقال نیست.');
+    }
+    $base = rtrim((string) CMS_BASE_PATH, '/');
+    $mediaPhpPath = $base . '/media.php';
+    $path = (string) ($parts['path'] ?? '');
+    if ($path === $mediaPhpPath) {
+        $queryString = (string) ($parts['query'] ?? '');
+        if (preg_match('/\\Aid=([0-9A-HJKMNP-TV-Z]{26})\\z/D', $queryString, $match) !== 1) {
+            throw new CmsMediaTransferResolutionException('media.source_url_invalid', $jsonPath, 'شناسه مسیر رسانه مبدأ معتبر نیست.');
+        }
+        return cms_media_repository_export_transfer_media($pdo, $match[1], $altText, $role, $jsonPath);
+    }
+    $prefix = $base . '/media/';
+    if (!str_starts_with($path, $prefix) || isset($parts['query'])) {
+        throw new CmsMediaTransferResolutionException('media.source_url_invalid', $jsonPath, 'نشانی رسانه به کتابخانه محلی این نصب تعلق ندارد.');
+    }
+    $encodedName = substr($path, strlen($prefix));
+    if ($encodedName === '' || str_contains($encodedName, '/') || preg_match('/%(?![0-9a-f]{2})/i', $encodedName) === 1) {
+        throw new CmsMediaTransferResolutionException('media.source_url_invalid', $jsonPath, 'مسیر فایل رسانه مبدأ معتبر نیست.');
+    }
+    $storedName = rawurldecode($encodedName);
+    if (rawurlencode($storedName) !== $encodedName) {
+        throw new CmsMediaTransferResolutionException('media.source_url_invalid', $jsonPath, 'کدگذاری نام فایل رسانه مبدأ استاندارد نیست.');
+    }
+    $query = $pdo->prepare(
+        'SELECT id, public_id, stored_name, original_name, mime_type, file_size, content_sha256
+         FROM media_items WHERE stored_name = :stored_name LIMIT 1'
+    );
+    $query->execute(['stored_name' => $storedName]);
+    $item = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($item)) {
+        throw new CmsMediaTransferResolutionException('media.source_not_found', $jsonPath, 'فایل ارجاع‌شده در کتابخانه رسانه مبدأ ثبت نشده است.');
+    }
+    return cms_media_repository_export_transfer_media_row($pdo, $item, $altText, $role, $jsonPath);
+}
+
 /** Fetch one media record using its public identifier. */
 function cms_media_repository_find(PDO $pdo, string $publicId): ?array
 {
