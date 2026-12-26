@@ -242,6 +242,20 @@ $exportSource = file_get_contents(dirname(__DIR__) . '/app/content_transfer_expo
 $assert(str_contains($exportSource, "'/__kaveh-transfer-media/'")
     && str_contains($exportSource, 'unset($renderDocument'), 'HTML snapshot uses portable media placeholders and excludes installation-specific injected scripts');
 
+$exportEndpointPath = dirname(__DIR__) . '/admin/content-transfer.php';
+$assert(is_file($exportEndpointPath), 'dedicated admin export endpoint exists');
+$exportEndpointSource = is_file($exportEndpointPath) ? file_get_contents($exportEndpointPath) : '';
+$assert(is_string($exportEndpointSource)
+    && str_contains($exportEndpointSource, "cms_require_permission('content.manage')")
+    && str_contains($exportEndpointSource, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)')
+    && str_contains($exportEndpointSource, "cms_content_repository_find($pdo, $publicId)"), 'export endpoint enforces permission, CSRF, and repository integrity lookup');
+$assert(is_string($exportEndpointSource)
+    && str_contains($exportEndpointSource, "header('Content-Disposition: attachment;")
+    && str_contains($exportEndpointSource, "header('Cache-Control: no-store")
+    && str_contains($exportEndpointSource, 'cms_content_transfer_build_envelope($pdo, $item)')
+    && !str_contains($exportEndpointSource, 'move_uploaded_file(')
+    && !str_contains($exportEndpointSource, 'file_put_contents('), 'export endpoint streams the validated JSON without writing transfer files');
+
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
 
