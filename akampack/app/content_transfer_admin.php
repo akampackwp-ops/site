@@ -158,14 +158,14 @@ function cms_admin_transfer_validate_admin_json(string $json, string $type): arr
                 $errors[] = cms_content_transfer_issue('envelope.invalid', '$', 'قالب یا نوع کد انتقال با بخش مقصد سازگار نیست.', 'کد مخصوص همین بخش را از نصب مبدأ دریافت کنید.');
             }
             $payload = $root->content ?? null;
-            if (!$payload instanceof stdClass) $errors[] = cms_content_transfer_issue('schema.type', 'content', 'بخش content باید شیء JSON باشد.', 'ساختار content را اصلاح کنید.');
+            if (!(($payload ?? null) instanceof stdClass)) $errors[] = cms_content_transfer_issue('schema.type', 'content', 'بخش content باید شیء JSON باشد.', 'ساختار content را اصلاح کنید.');
             elseif ($type === 'footer') {
                 cms_content_transfer_check_keys($payload, ['html','footer_menu_slug'], ['html','footer_menu_slug'], 'content', $errors);
                 if (!is_string($payload->html ?? null) || strlen($payload->html) > 524288 || preg_match('//u', is_string($payload->html ?? null) ? $payload->html : '') !== 1) $errors[] = cms_content_transfer_issue('footer.html_invalid', 'content.html', 'HTML فوتر باید متن UTF-8 و حداکثر ۵۱۲ کیلوبایت باشد.', 'HTML فوتر را اصلاح کنید.');
                 if (($payload->footer_menu_slug ?? null) !== null && (!is_string($payload->footer_menu_slug) || preg_match('/\A[a-z][a-z0-9_-]{2,63}\z/D', $payload->footer_menu_slug) !== 1)) $errors[] = cms_content_transfer_issue('footer.menu_invalid', 'content.footer_menu_slug', 'شناسه منوی فوتر معتبر نیست.', 'شناسه منوی منتشرشده را بررسی کنید.');
             } else {
                 cms_content_transfer_check_keys($payload, ['metadata','items','custom_html','appearance'], ['metadata','items','custom_html','appearance'], 'content', $errors);
-                if (!(($payload->metadata ?? null) instanceof stdClass) || !(($payload->appearance ?? null) instanceof stdClass) || !is_array($payload->items) || !array_is_list($payload->items) || count($payload->items) > 500 || !is_string($payload->custom_html ?? null) || strlen($payload->custom_html) > 524288) {
+                if (!(($payload->metadata ?? null) instanceof stdClass) || !(($payload->appearance ?? null) instanceof stdClass) || !is_array($payload->items ?? null) || !array_is_list($payload->items ?? []) || count($payload->items ?? []) > 500 || !is_string($payload->custom_html ?? null) || strlen($payload->custom_html) > 524288) {
                     $errors[] = cms_content_transfer_issue('menu.payload_invalid', 'content', 'ساختار منو یا تعداد پیوندها معتبر نیست.', 'قالب منو را مطابق نسخه اول اصلاح کنید.');
                 } else {
                     cms_content_transfer_check_keys($payload->metadata, ['name','slug','status'], ['name','slug','status'], 'content.metadata', $errors);
@@ -174,7 +174,7 @@ function cms_admin_transfer_validate_admin_json(string $json, string $type): arr
                     $seen = [];
                     foreach ($payload->items as $i => $item) {
                         $path = 'content.items[' . $i . ']';
-                        if (!$item instanceof stdClass) { $errors[] = cms_content_transfer_issue('schema.type', $path, 'پیوند منو باید شیء JSON باشد.', 'ساختار پیوند را اصلاح کنید.'); continue; }
+                        if (!($item instanceof stdClass)) { $errors[] = cms_content_transfer_issue('schema.type', $path, 'پیوند منو باید شیء JSON باشد.', 'ساختار پیوند را اصلاح کنید.'); continue; }
                         cms_content_transfer_check_keys($item, ['ref','parent_ref','title','link','target','status','sort_order'], ['ref','parent_ref','title','link','target','status','sort_order'], $path, $errors);
                         if (!is_string($item->ref ?? null) || preg_match('/\Aitem-[1-9][0-9]{0,2}\z/D', $item->ref) !== 1 || isset($seen[$item->ref])) $errors[] = cms_content_transfer_issue('menu.item_ref_invalid', $path . '.ref', 'شناسه داخلی پیوند تکراری یا نامعتبر است.', 'شناسه‌های item را یکتا کنید.');
                         else $seen[$item->ref] = $item;
@@ -185,10 +185,149 @@ function cms_admin_transfer_validate_admin_json(string $json, string $type): arr
                             else $errors[] = cms_content_transfer_issue('menu.link_kind_invalid', $path . '.link.kind', 'نوع پیوند پشتیبانی نمی‌شود.', 'از static یا page استفاده کنید.');
                         }
                     }
-                    foreach ($payload->items as $i => $item) if ($item instanceof stdClass && $item->parent_ref !== null && (!is_string($item->parent_ref) || !isset($seen[$item->parent_ref]))) $errors[] = cms_content_transfer_issue('menu.parent_missing', 'content.items[' . $i . '].parent_ref', 'والد پیوند در فایل وجود ندارد.', 'parent_ref را به ref موجود متصل کنید.');
+                    foreach ($payload->items as $i => $item) if ($item instanceof stdClass && ($item->parent_ref ?? null) !== null && (!is_string($item->parent_ref) || !isset($seen[$item->parent_ref]))) $errors[] = cms_content_transfer_issue('menu.parent_missing', 'content.items[' . $i . '].parent_ref', 'والد پیوند در فایل وجود ندارد.', 'parent_ref را به ref موجود متصل کنید.');
                 }
             }
-        } elseif ($root === null && $errors === []) $errors[] = cms_content_transfer_issue('json.root_type', '$', 'ریشه JSON باید شیء باشد.', 'کد کامل JSON را وارد کنید.');
+        } elseif ($errors === []) $errors[] = cms_content_transfer_issue('json.root_type', '
+    }
+    return ['ok' => $errors === [], 'root' => $errors === [] ? $root : null, 'errors' => $errors, 'report' => $errors === [] ? '' : cms_content_transfer_error_report($errors)];
+}
+
+/** Apply one validated admin-surface envelope atomically to the selected menu or footer. */
+function cms_admin_transfer_apply_admin(PDO $pdo, int $actorId, string $type, int $targetId, stdClass $root): void
+{
+    $payload = $root->content;
+    if ($type === 'footer') {
+        $html = $payload->html;
+        $slug = $payload->footer_menu_slug;
+        $ready = cms_settings_repository_navigation_appearance_ready($pdo);
+        if (!$ready && $slug !== null && $slug !== '') throw new CmsMediaTransferResolutionException('footer.schema_unavailable', 'content.footer_menu_slug', 'ساختار انتخاب منوی فوتر در این نصب فعال نیست.');
+        if ($slug !== null && $slug !== '' && cms_menu_repository_find_published_by_slug($pdo, $slug) === null) throw new CmsMediaTransferResolutionException('footer.menu_not_found', 'content.footer_menu_slug', 'منوی منتشرشده مقصد با این شناسه پیدا نشد.');
+        if (!class_exists(DOMDocument::class)) throw new RuntimeException('PHP DOM extension is required.');
+        if (preg_match('/<(?:img|video|audio|source|picture|iframe)\\b|url\\s*\\(/i', $html) === 1) throw new CmsMediaTransferResolutionException('media.html_embedded_unsupported', 'content.html', 'HTML فوتر رسانه جاسازی‌شده دارد و رسانه باید جداگانه در مقصد موجود باشد.');
+        $clean = cms_content_render_sanitize_html($html, true);
+        if (!hash_equals($html, $clean)) throw new CmsMediaTransferResolutionException('footer.html_policy', 'content.html', 'HTML انتقالی با قواعد امنیتی مقصد سازگار نیست و برای حفظ دقیق آن پذیرفته نشد.');
+        $pdo->beginTransaction();
+        try {
+            if (!cms_authorization_lock_permission($pdo, $actorId, 'menus.manage')) throw new RuntimeException('Permission was revoked.');
+            cms_media_repository_lock_content_references($pdo, ['next_source' => ['footer_html' => $html]]);
+            if ($ready) {
+                $statement = $pdo->prepare('UPDATE site_settings SET footer_html = :html, footer_menu_slug = :slug WHERE id = 1');
+                $statement->execute(['html' => $html, 'slug' => $slug]);
+            } else {
+                $statement = $pdo->prepare('UPDATE site_settings SET footer_html = :html WHERE id = 1');
+                $statement->execute(['html' => $html]);
+            }
+            if ($statement->rowCount() < 1) {
+                $exists = $pdo->query('SELECT 1 FROM site_settings WHERE id = 1')->fetchColumn();
+                if ($exists === false) throw new RuntimeException('Site settings row is missing.');
+            }
+            $pdo->commit();
+        } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
+        return;
+    }
+
+    if ($targetId < 1) throw new InvalidArgumentException('شناسه منوی مقصد معتبر نیست.');
+    $menu = cms_menu_repository_find($pdo, $targetId);
+    if (!is_array($menu)) throw new InvalidArgumentException('منوی مقصد پیدا نشد.');
+    $html = $payload->custom_html;
+    if (!class_exists(DOMDocument::class)) throw new RuntimeException('PHP DOM extension is required.');
+    if (preg_match('/<(?:img|video|audio|source|picture|iframe)\\b|url\\s*\\(/i', $html) === 1) throw new CmsMediaTransferResolutionException('media.html_embedded_unsupported', 'content.custom_html', 'HTML منو رسانه جاسازی‌شده دارد و رسانه باید جداگانه در مقصد موجود باشد.');
+    $clean = cms_content_render_sanitize_html($html, true);
+    if (!hash_equals($html, $clean)) throw new CmsMediaTransferResolutionException('menu.html_policy', 'content.custom_html', 'HTML انتقالی با قواعد امنیتی مقصد سازگار نیست و برای حفظ دقیق آن پذیرفته نشد.');
+     $name = cms_menu_name_validate($payload->metadata->name);
+    if (cms_content_transfer_unicode_length($name) > 120) throw new InvalidArgumentException('نام منو بیش از ۱۲۰ نویسه است.');
+    $slug = cms_menu_slug_validate($payload->metadata->slug);
+    if (strlen($payload->appearance->template_key) > 24 || preg_match('/\\A[a-z0-9_-]+\\z/D', $payload->appearance->template_key) !== 1) throw new InvalidArgumentException('قالب منو معتبر نیست.');
+    $appearanceReady = cms_menu_repository_appearance_ready($pdo);
+    if (!$appearanceReady && ($payload->appearance->overlay_enabled || $payload->appearance->sticky_enabled || $payload->appearance->template_key !== 'classic')) throw new CmsMediaTransferResolutionException('menu.appearance_unavailable', 'content.appearance', 'تنظیمات نمایشی انتقالی در ساختار دیتابیس مقصد فعال نیست.');
+    if ($payload->appearance->overlay_enabled && $payload->appearance->sticky_enabled) throw new InvalidArgumentException('حالت پوششی و چسبان هم‌زمان مجاز نیست.');
+    $pdo->beginTransaction();
+    try {
+        if (!cms_authorization_lock_permission($pdo, $actorId, 'menus.manage')) throw new RuntimeException('Permission was revoked.');
+        $lock = $pdo->prepare('SELECT id FROM site_menus WHERE id = :id FOR UPDATE');
+        $lock->execute(['id' => $targetId]);
+        if (!$lock->fetchColumn()) throw new RuntimeException('Menu target changed.');
+        $duplicate = $pdo->prepare('SELECT id FROM site_menus WHERE slug = :slug AND id <> :id LIMIT 1');
+        $duplicate->execute(['slug' => $slug, 'id' => $targetId]);
+        if ($duplicate->fetchColumn() !== false) throw new CmsMediaTransferResolutionException('menu.slug_conflict', 'content.metadata.slug', 'شناسه منو در مقصد قبلاً استفاده شده است.');
+        $pdo->prepare('UPDATE site_menus SET name = :name, slug = :slug, custom_html = :html WHERE id = :id')->execute(['name' => $name, 'slug' => $slug, 'html' => $html, 'id' => $targetId]);
+        if ($appearanceReady) {
+            $pdo->prepare('UPDATE site_menus SET template_key = :template, overlay_enabled = :overlay, sticky_enabled = :sticky WHERE id = :id')->execute([
+                'template' => $payload->appearance->template_key, 'overlay' => (int) $payload->appearance->overlay_enabled,
+                'sticky' => (int) $payload->appearance->sticky_enabled, 'id' => $targetId,
+            ]);
+        }
+        $pdo->prepare('DELETE FROM site_menu_items WHERE menu_id = :id')->execute(['id' => $targetId]);
+        $refs = [];
+        $pending = cms_admin_transfer_to_array($payload->items);
+        for ($depth = 0; $depth < 3 && $pending !== []; $depth++) {
+            $next = [];
+            foreach ($pending as $item) {
+                $parentRef = $item['parent_ref'];
+                if ($parentRef !== null && !isset($refs[$parentRef])) { $next[] = $item; continue; }
+                $link = $item['link'];
+                if ($link['kind'] === 'page') {
+                    $page = $pdo->prepare("SELECT id, slug FROM content_items WHERE content_type = 'page' AND status = 'published' AND slug = :slug LIMIT 2");
+                    $page->execute(['slug' => $link['slug']]);
+                    $matches = $page->fetchAll(PDO::FETCH_ASSOC);
+                    if (count($matches) !== 1) throw new CmsMediaTransferResolutionException('menu.page_not_found', 'content.items.' . $item['ref'] . '.link.slug', 'برگه منتشرشده مقصد با این slug پیدا نشد یا یکتا نیست.');
+                    $linkType = 'dynamic'; $contentId = (int) $matches[0]['id']; $url = '/page/' . rawurlencode($matches[0]['slug']) . '/';
+                } else { $linkType = 'static'; $contentId = null; $url = cms_menu_url_validate($link['url']); }
+                $parentId = $parentRef === null ? null : $refs[$parentRef];
+                if ($parentRef !== null) {
+                    $depthQuery = $pdo->prepare('SELECT parent_id FROM site_menu_items WHERE id = :id AND menu_id = :menu');
+                    $depthQuery->execute(['id' => $parentId, 'menu' => $targetId]);
+                    $parent = $depthQuery->fetchColumn();
+                    $level = 2;
+                    while ($parent !== false && $parent !== null) {
+                        $depthQuery->execute(['id' => (int) $parent, 'menu' => $targetId]);
+                        $parent = $depthQuery->fetchColumn(); $level++;
+                    }
+                    if ($level > 3) throw new CmsMediaTransferResolutionException('menu.depth_limit', 'content.items.' . $item['ref'] . '.parent_ref', 'عمق منو از سه سطح بیشتر است.');
+                }
+                $insert = $pdo->prepare('INSERT INTO site_menu_items (menu_id,parent_id,title,link_type,content_id,url,target,status,sort_order) VALUES (:menu,:parent,:title,:kind,:content,:url,:target,:status,:sort)');
+                $itemTitle = cms_menu_name_validate($item['title']);
+                if (cms_content_transfer_unicode_length($itemTitle) > 120) throw new InvalidArgumentException('عنوان پیوند منو بیش از ۱۲۰ نویسه است.');
+                $insert->execute(['menu'=>$targetId,'parent'=>$parentId,'title'=>$itemTitle,'kind'=>$linkType,'content'=>$contentId,'url'=>$url,'target'=>$item['target'],'status'=>$item['status'],'sort'=>$item['sort_order']]);
+                $refs[$item['ref']] = (int) $pdo->lastInsertId();
+            }
+            $pending = $next;
+        }
+        if ($pending !== []) throw new CmsMediaTransferResolutionException('menu.parent_cycle', 'content.items', 'ساختار والدهای منو چرخه‌ای یا عمیق‌تر از حد مجاز است.');
+        cms_media_repository_lock_content_references($pdo, ['next_source' => ['custom_html' => $html]]);
+        cms_menu_repository_notify_multilingual($pdo);
+        $pdo->commit();
+    } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
+}
+
+/** Apply a page/article envelope using the existing guarded content repository update path. */
+function cms_admin_transfer_apply_content(PDO $pdo, int $actorId, string $type, string $publicId, string $json): void
+{
+    $validated = cms_content_transfer_validate_json($json, $type);
+    if (!$validated['ok']) throw new CmsContentTransferImportValidationException($validated['errors']);
+    $current = cms_content_repository_find($pdo, $publicId);
+    if (!is_array($current) || ($current['content_type'] ?? null) !== $type) throw new InvalidArgumentException('محتوای مقصد پیدا نشد.');
+    if (!in_array($current['status'], ['draft','published'], true)) throw new InvalidArgumentException('محتوای بایگانی‌شده از این مسیر قابل جایگزینی نیست.');
+    $payload = cms_admin_transfer_to_array($validated['envelope']->content);
+    $document = cms_admin_transfer_resolve_document($pdo, $payload['document']);
+    $categories = $type === 'article' ? cms_admin_transfer_resolve_categories($pdo, $payload['categories']) : [];
+    $metadata = $payload['metadata'];
+    $metadata['content_type'] = $type;
+    $metadata['category_ids'] = $categories;
+    $publishedAt = $current['status'] === 'published' && is_string($current['published_at'] ?? null) ? (string) $current['published_at'] : '';
+    cms_content_repository_update(
+        $pdo, $actorId, $publicId, (string) $current['source_hash'], $metadata, $document,
+        (string) $current['status'], $publishedAt
+    );
+}
+
+/** Stable exception carrying already-safe validation issues for the HTTP endpoint. */
+class CmsContentTransferImportValidationException extends RuntimeException
+{
+    public function __construct(public readonly array $errors) { parent::__construct('Transfer validation failed.'); }
+}
+, 'ریشه JSON باید شیء باشد.', 'کد کامل JSON را وارد کنید.');
     }
     return ['ok' => $errors === [], 'root' => $errors === [] ? $root : null, 'errors' => $errors, 'report' => $errors === [] ? '' : cms_content_transfer_error_report($errors)];
 }
