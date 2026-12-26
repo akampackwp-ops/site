@@ -330,7 +330,7 @@ main .actions>*,main .card,main .container{min-inline-size:0}
 .split-media{padding:42px 0}
 .split-media figure{height:245px}}
 .gallery-visual,.gallery-visual img{height:auto;min-height:0;min-width:0;align-self:stretch}
-.cards.matrix p,.content p,.content-block p{font-size:13px;line-height:2.25;color:#62798c;margin:0 0 12px}
+.cards.matrix p,.content p,.content-block p{/* font-size:13px; *//* line-height:2.25; *//* color:#62798c; *//* margin:0 0 12px; */}
 .content .eyebrow,.content-block .eyebrow{display:block;color:#0872bd;font-size:10px;margin-bottom:8px}
 .media .wrap{display:flex!important;flex-direction:row-reverse;align-items:stretch;gap:40px}
 .media .section-text{flex:1 1 0;order:initial;min-width:0;max-width:none}
@@ -1105,7 +1105,7 @@ main .industries .cardgrid.card-style1{grid-template-columns:repeat(2,minmax(0,1
 .leadership-mark b{font-size:22px}
 .leadership-mark i{height:80px;width:1px;background:#45657b;margin:12px}
 .leadership-mark small{font-size:7px;writing-mode:vertical-rl;direction:ltr;color:#85b9de}
-.section-text p{color:#53647a}
+.section-text p{/* color:#53647a; */}
 .lead{font-size:18px}
 .section-text h2{margin-bottom:9px}
 .people-grid{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center}
