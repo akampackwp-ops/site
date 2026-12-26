@@ -182,6 +182,10 @@
           document.querySelectorAll('input[name="csrf"]').forEach((field) => { field.value = result.csrf; });
         }
         window.cmsAdminSaveState?.(submitter, 'success');
+        if (form.querySelector('input[type="file"][name="favicon_file"]')) {
+          window.location.reload();
+          return;
+        }
         window.setTimeout(() => {
           if (submitter.dataset.saveState === 'success') window.cmsAdminSaveState?.(submitter, 'idle');
         }, 3200);
