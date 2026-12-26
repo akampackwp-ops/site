@@ -318,7 +318,7 @@ $assert(is_string($menuEditorSource) && str_contains($menuEditorSource, 'data-co
     && str_contains($footerEditorSource, 'data-transfer-type="footer"'), 'menu and footer editors expose the same transfer icon');
 $transferEndpointSource = is_string($exportEndpointSource) ? $exportEndpointSource : '';
 $assert(is_string($editorSource)
-    && str_contains($editorSource, "'excerpt', 'robots', 'source_json'")
+    && str_contains($editorSource, "'excerpt', 'transfer_robots', 'source_json'")
     && str_contains($editorSource, 'name="excerpt"')
     && str_contains($editorSource, 'name="transfer_robots"')
     && !str_contains($editorSource, 'name="robots"')
