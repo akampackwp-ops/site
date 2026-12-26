@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 require_once dirname(__DIR__) . '/app/installation_preflight.php';
+require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 $configFile = dirname(__DIR__) . '/config.php';
 
@@ -272,6 +273,9 @@ $createdContentCategoriesTable = false;
 $createdMediaItemsTable = false;
 $createdSiteMenusTable = false;
 $createdSiteSettingsTable = false;
+$createdSiteSyncApiKeysTable = false;
+$createdSiteSyncChangesTable = false;
+$createdSiteSyncIdempotencyTable = false;
 $createdMigrationsTable = false;
 $configActivated = false;
 $temporaryConfig = null;
@@ -373,6 +377,7 @@ try {
         ['022_add_media_content_sha256', 'media_items', 'createdMediaItemsTable'],
         ['023_add_site_favicon', 'site_settings', 'createdSiteSettingsTable'],
         ['024_default_article_category', 'site_settings', 'createdSiteSettingsTable'],
+        ['025_site_sync_bridge', 'site_sync_api_keys', 'createdSiteSyncApiKeysTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -414,7 +419,29 @@ try {
             // Mark before ALTER so a failed settings-column migration is cleaned up safely.
             $createdSiteSettingsTable = true;
         }
-        $pdo->exec($migrationSql);
+        if ($version === '025_site_sync_bridge') {
+            // The bridge migration creates three related tables; mark all before DDL for safe cleanup.
+            $createdSiteSyncApiKeysTable = true;
+            $createdSiteSyncChangesTable = true;
+            $createdSiteSyncIdempotencyTable = true;
+            $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migrationSql));
+            $statements = is_array($statements)
+                ? array_values(array_filter($statements, static fn (string $sql): bool => trim($sql) !== ''))
+                : [];
+            if (count($statements) !== 4
+                || preg_match('/\\ACREATE TABLE IF NOT EXISTS site_sync_api_keys\\s*\\(/i', trim($statements[0])) !== 1
+                || preg_match('/\\ACREATE TABLE IF NOT EXISTS site_sync_changes\\s*\\(/i', trim($statements[1])) !== 1
+                || preg_match('/\\ACREATE TABLE IF NOT EXISTS site_sync_idempotency\\s*\\(/i', trim($statements[2])) !== 1
+                || preg_match('/\\AINSERT INTO site_sync_changes\\s*\\(/i', trim($statements[3])) !== 1) {
+                throw new RuntimeException('Site synchronization migration statements failed review.');
+            }
+            foreach ($statements as $statement) $pdo->exec(trim($statement));
+            if (cms_migration_site_sync_bridge_database_state($pdo) !== 'present') {
+                throw new RuntimeException('Site synchronization schema verification failed.');
+            }
+        } else {
+            $pdo->exec($migrationSql);
+        }
         ${$createdFlag} = true;
         $migrationRecord->execute([
             'version' => $version,
@@ -682,6 +709,9 @@ try {
                 }
             }
             foreach ([
+                'site_sync_idempotency' => $createdSiteSyncIdempotencyTable,
+                'site_sync_changes' => $createdSiteSyncChangesTable,
+                'site_sync_api_keys' => $createdSiteSyncApiKeysTable,
                 'media_items' => $createdMediaItemsTable,
                 'content_items' => $createdContentItemsTable,
                 'user_roles' => $createdUserRolesTable,
