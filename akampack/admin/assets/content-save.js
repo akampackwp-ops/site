@@ -54,6 +54,7 @@
 
     try {
       const body = new FormData(form);
+      const builderRevision = form.dataset.builderRevision || '';
       if (submitter.name) body.set(submitter.name, submitter.value);
 
       const response = await fetch(form.action || window.location.href, {
@@ -90,7 +91,7 @@
 
       idField.value = result.public_id;
       hashField.value = result.source_hash;
-      document.dispatchEvent(new CustomEvent('cms:content-saved', { detail: { publicId: result.public_id, status: result.status } }));
+      document.dispatchEvent(new CustomEvent('cms:content-saved', { detail: { publicId: result.public_id, status: result.status, builderRevision } }));
 
       const publishButton = form.querySelector('button[name="target_status"][value="published"]');
       if (publishButton && publishButton.firstChild) {
