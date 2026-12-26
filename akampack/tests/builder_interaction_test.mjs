@@ -119,7 +119,7 @@ assert.ok(page.includes('data-unified-preview-container') && page.includes('data
 assert.ok(!page.includes('builder-preview-controls') && !page.includes('data-builder-canvas'), 'legacy canvas and top preview controls must be removed from page editor markup');
 assert.ok(save.includes('status: result.status') && slug.includes("detail.status === 'published'") && slug.includes('content-preview.php?id='), 'new page preview link is created immediately after AJAX save for both draft and published states');
 assert.ok(page.includes('data-page-slug-view') && page.includes('data-homepage-view'), 'existing page preview link exposes stable live-update markers');
-assert.ok(page.includes('jalali-picker.js?v=page-calendar-2-20261224') && !article.includes('jalali-picker.js'), 'Jalali publication calendar is loaded on page editor where its control exists');
+assert.ok(page.includes('jalali-picker.js?v=date-trigger-format-1-20261226') && !article.includes('jalali-picker.js'), 'Jalali publication calendar is loaded on page editor where its control exists');
 assert.ok(workspace.includes('body.page-editor .page-workbar-actions .page-date-control') && workspace.includes('.jalali-calendar[hidden]{display:none!important}'), 'publication date trigger and popup have isolated non-nested editor styles');
 assert.ok(builder.includes('.product-hero{height:auto!important;min-height:0!important;block-size:auto!important;min-block-size:0!important}'), 'product hero height is reset only inside the unified builder preview document');
 assert.ok(home.includes('src="/akampack/media/header.mp4"') && home.includes('href="/akampack/#about"') && home.includes('href="/akampack/#process"'), 'home hero keeps its installation-local video path and section links');
