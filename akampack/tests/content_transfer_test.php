@@ -175,6 +175,10 @@ $assert(str_contains($transferSource, '$document[\'featured_image\'] = $descript
     && str_contains($transferSource, '$document[\'sections\'][$index] = $section'), 'media export transforms only a copied document and retains all unrelated builder fields');
 $assert(str_contains($transferSource, 'cms_content_transfer_validate_html_media')
     && str_contains($transferSource, 'custom HTML') && str_contains($transferSource, 'HTML source and all non-media fields remain untouched'), 'custom HTML media is verified against the current site while its original markup remains unchanged');
+$mediaRepositorySource = file_get_contents(dirname(__DIR__) . '/app/media_repository.php');
+$assert(str_contains($mediaRepositorySource, "'media.role_mismatch', \$jsonPath . '.mime_type'")
+    && str_contains($mediaRepositorySource, "if (\$exception->errorCode !== 'media.role_mismatch') throw \$exception;"),
+    'custom HTML source elements can distinguish video MIME role mismatch and retry validation as video');
 
 $exportPdo = new PDO('sqlite::memory:');
 $exportPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
