@@ -63,7 +63,7 @@ Version 1 is strict: unsupported format identifiers, versions, top-level keys, c
 
 ## Source export builder
 
-The source-side builder is `cms_content_transfer_build_envelope(PDO $pdo, array $repositoryItem, ?DateTimeImmutable $exportedAt = null)`. Its input must be a content item already loaded and integrity-checked by the content repository. It returns the complete, pretty-printed UTF-8 JSON string in memory; it does not write a file or modify SQL, private JSON, media records, or source content.
+The source-side builder in `app/content_transfer_export.php` is `cms_content_transfer_build_envelope(PDO $pdo, array $repositoryItem, ?DateTimeImmutable $exportedAt = null)`. Its input must be a content item already loaded and integrity-checked by the content repository. It returns the complete, pretty-printed UTF-8 JSON string in memory; it does not write a file or modify SQL, private JSON, media records, or source content.
 
 The builder:
 - maps only the documented metadata fields and preserves null/empty SEO semantics;
