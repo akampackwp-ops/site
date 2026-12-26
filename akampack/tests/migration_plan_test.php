@@ -441,10 +441,20 @@ $visibilityColumn = [
     'COLUMN_DEFAULT' => 'private',
     'EXTRA' => '',
 ];
+$contentSha256Column = [
+    'COLUMN_NAME' => 'content_sha256',
+    'COLUMN_TYPE' => 'char(64)',
+    'IS_NULLABLE' => 'YES',
+    'COLUMN_DEFAULT' => null,
+    'EXTRA' => '',
+];
 $mediaSchemaCases = [
     ['media schema before visibility upgrade', $mediaTableInfo, $validMediaColumns, 1, 1, 1, 'present'],
     ['media schema after visibility upgrade', $mediaTableInfo, array_merge($validMediaColumns, [$visibilityColumn]), 1, 1, 1, 'present'],
     ['wrong visibility default', $mediaTableInfo, array_merge($validMediaColumns, [array_merge($visibilityColumn, ['COLUMN_DEFAULT' => 'public'])]), 1, 1, 1, 'inconsistent'],
+    ['media schema after content SHA-256 migration 022', $mediaTableInfo, array_merge($validMediaColumns, [$contentSha256Column]), 1, 1, 1, 'present'],
+    ['wrong content SHA-256 type', $mediaTableInfo, array_merge($validMediaColumns, [array_merge($contentSha256Column, ['COLUMN_TYPE' => 'varchar(64)'])]), 1, 1, 1, 'inconsistent'],
+    ['unknown extra media column', $mediaTableInfo, array_merge($validMediaColumns, [['COLUMN_NAME' => 'unexpected_column', 'COLUMN_TYPE' => 'int', 'IS_NULLABLE' => 'NO', 'COLUMN_DEFAULT' => null, 'EXTRA' => '']]), 1, 1, 1, 'inconsistent'],
 
     ['valid media schema', $mediaTableInfo, $validMediaColumns, 1, 1, 1, 'present'],
     ['media schema after original-name widening', $mediaTableInfo, array_replace($validMediaColumns, [array_search('original_name', array_column($validMediaColumns, 'COLUMN_NAME'), true) => array_merge($validMediaColumns[array_search('original_name', array_column($validMediaColumns, 'COLUMN_NAME'), true)], ['COLUMN_TYPE' => 'varchar(255)'])]), 1, 1, 1, 'present'],
