@@ -267,6 +267,32 @@ function cms_site_sync_snapshot(PDO $pdo): array
 }
 
 
+function cms_site_sync_collect_dependencies(array &$data, array &$selected): void
+{
+    $collect = static function (mixed $value, array &$ids) use (&$collect): void {
+        if (is_string($value) && preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $value) === 1) $ids[$value] = true;
+        elseif (is_array($value)) foreach ($value as $child) $collect($child, $ids);
+    };
+    $contentIds = [];
+    foreach (array_keys($selected) as $entry) {
+        [$type, $key] = array_pad(explode(':', $entry, 2), 2, '');
+        if ($type === 'content' && isset($data['content'][$key])) $contentIds[$key] = true;
+        if ($type === 'menus' && isset($data['menus'][$key])) {
+            foreach (($data['menus'][$key]['items'] ?? []) as $menuItem) if (is_string($menuItem['content_public_id'] ?? null)) $contentIds[$menuItem['content_public_id']] = true;
+        }
+        if ($type === 'site' && $key === 'settings' && is_string($data['site']['settings']['favicon_media_public_id'] ?? null)) {
+            $id = $data['site']['settings']['favicon_media_public_id'];
+            if (isset($data['media'][$id])) $selected['media:' . $id] = true;
+        }
+    }
+    foreach (array_keys($contentIds) as $id) {
+        if (!isset($data['content'][$id])) continue;
+        foreach (($data['content'][$id]['categories'] ?? []) as $slug) if (isset($data['categories'][$slug])) $selected['categories:' . $slug] = true;
+        $ids = []; $collect($data['content'][$id]['source_document'] ?? [], $ids);
+        foreach (array_keys($ids) as $mediaId) if (isset($data['media'][$mediaId])) $selected['media:' . $mediaId] = true;
+    }
+}
+
 function cms_site_sync_package_create(PDO $pdo, array $selection = [], bool $allowOverwrite = false): array
 {
     if (!class_exists(ZipArchive::class)) throw new RuntimeException('افزونه ZIP در دسترس نیست.');
@@ -278,6 +304,7 @@ function cms_site_sync_package_create(PDO $pdo, array $selection = [], bool $all
     }
     $snapshot = cms_site_sync_snapshot($pdo);
     if ($selected !== []) {
+        cms_site_sync_collect_dependencies($snapshot, $selected);
         foreach (['categories','content','menus','media'] as $type) foreach (array_keys($snapshot[$type]) as $key) if (!isset($selected[$type . ':' . $key])) unset($snapshot[$type][$key]);
         if (!isset($selected['site:settings'])) $snapshot['site'] = [];
     }
@@ -393,9 +420,16 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
         $pdo->beginTransaction();
         if(function_exists('cms_authorization_lock_permission') && !cms_authorization_lock_permission($pdo,$actorId,'settings.manage')) throw new RuntimeException('مجوز همگام‌سازی لغو شده است.');
         foreach($data['media'] as $publicId=>$item) {
-            $q=$pdo->prepare('SELECT id,content_sha256 FROM media_items WHERE public_id=:id LIMIT 1'); $q->execute(['id'=>$publicId]); $old=$q->fetch();
+            $mediaColumns = $cols('media_items');
+            $mediaSelect = 'id,stored_name' . (in_array('content_sha256',$mediaColumns,true) ? ',content_sha256' : '');
+            $q=$pdo->prepare('SELECT '.$mediaSelect.' FROM media_items WHERE public_id=:id LIMIT 1'); $q->execute(['id'=>$publicId]); $old=$q->fetch();
             if(is_array($old)) {
-                if(is_string($old['content_sha256']??null) && hash_equals((string)$old['content_sha256'],(string)$item['sha256'])) continue;
+                $known = (string)($old['content_sha256'] ?? '');
+                if ($known === '') {
+                    $oldPath = $dirs['public_files'] . DIRECTORY_SEPARATOR . (string)$old['stored_name'];
+                    if (!is_link($oldPath) && is_file($oldPath)) $known = (string)hash_file('sha256',$oldPath);
+                }
+                if($known !== '' && hash_equals($known,(string)$item['sha256'])) continue;
                 throw new RuntimeException('رسانه‌ای با همین شناسه ولی محتوای متفاوت در مقصد وجود دارد؛ رسانه‌ها به‌صورت خودکار جایگزین نمی‌شوند.');
             }
             $mime=(string)($item['mime_type']??'');
@@ -403,8 +437,10 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
             $bytes=$zip->getFromName((string)$item['archive_path']);
             if(!is_string($bytes)||strlen($bytes)!==(int)$item['file_size']||!hash_equals((string)$item['sha256'],hash('sha256',$bytes))||(new finfo(FILEINFO_MIME_TYPE))->buffer($bytes)!==$mime) throw new InvalidArgumentException('فایل رسانه اعتبارسنجی نشد.');
             $stored='s'.strtolower($publicId).'.'.$ext; $destination=$dirs['public_files'].DIRECTORY_SEPARATOR.$stored;
-            if(file_exists($destination)||is_link($destination)||file_put_contents($destination,$bytes,LOCK_EX)!==strlen($bytes)) throw new RuntimeException('ذخیره فایل رسانه در مقصد ناموفق بود.');
-            if(PHP_OS_FAMILY!=='Windows') @chmod($destination,0644); $createdFiles[]=$destination;
+            if(file_exists($destination)||is_link($destination)) throw new RuntimeException('نام فایل مقصد رسانه از قبل وجود دارد.');
+            $createdFiles[]=$destination;
+            if(file_put_contents($destination,$bytes,LOCK_EX)!==strlen($bytes)) throw new RuntimeException('ذخیره فایل رسانه در مقصد ناموفق بود.');
+            if(PHP_OS_FAMILY!=='Windows') @chmod($destination,0644);
             $row=['public_id'=>$publicId,'stored_name'=>$stored,'original_name'=>(string)$item['original_name'],'mime_type'=>$mime,
                 'file_size'=>(int)$item['file_size'],'width'=>$item['width']??null,'height'=>$item['height']??null,
                 'alt_text'=>(string)($item['alt_text']??''),'created_by'=>$actorId];
@@ -428,13 +464,17 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
         foreach($data['content'] as $publicId=>$item){
             if(!is_array($item)||!cms_content_json_id_is_valid((string)$publicId)||!is_array($item['source_document']??null))throw new InvalidArgumentException('رکورد محتوا در بسته معتبر نیست.');
             $type=(string)($item['content_type']??'');$doc=$item['source_document'];cms_content_json_validate_document($doc,$type,(string)$publicId);
-            $q=$pdo->prepare('SELECT id,content_type,source_hash FROM content_items WHERE public_id=:id LIMIT 1');$q->execute(['id'=>$publicId]);$old=$q->fetch();
+            $q=$pdo->prepare('SELECT * FROM content_items WHERE public_id=:id LIMIT 1');$q->execute(['id'=>$publicId]);$old=$q->fetch();
             if(is_array($old)){
                 if($old['content_type']!==$type)throw new RuntimeException('نوع محتوای هم‌شناسه در مقصد متفاوت است.');
                 $source=cms_content_json_load($type,(string)$publicId);
                 if(!hash_equals((string)$source['hash'],(string)$old['source_hash']))throw new RuntimeException('فایل محتوای مقصد با دیتابیس همگام نیست؛ ابتدا آن را تعمیر کنید.');
                 $incomingHash=hash('sha256',json_encode($doc,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
-                if($source['document']['content']!==$doc['content']&&!$allowOverwrite)throw new RuntimeException('تعارض محتوا وجود دارد؛ جایگزینی را صریحاً تأیید کنید.');
+                $metadataDiffers = $source['document']['content'] !== $doc['content'];
+                foreach (['slug','title','excerpt','status','published_at','seo_keyword','seo_title','seo_description','robots'] as $field) {
+                    if (array_key_exists($field,$item) && (string)($old[$field] ?? '') !== (string)($item[$field] ?? '')) $metadataDiffers = true;
+                }
+                if($metadataDiffers&&!$allowOverwrite)throw new RuntimeException('تعارض محتوا وجود دارد؛ جایگزینی را صریحاً تأیید کنید.');
                 if($source['document']['content']!==$doc['content']){
                     $saved=cms_content_json_save($type,(string)$publicId,$doc['content'],$source['hash']);
                     $updatedSources[]=['type'=>$type,'id'=>(string)$publicId,'content'=>$source['document']['content']];
@@ -490,8 +530,9 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
             if($pending!==[])throw new InvalidArgumentException('ساختار والد و فرزند منو معتبر نیست.');$counts['menus']++;
         }
         if($data['site']!==[]){
-            if(!$allowOverwrite)throw new RuntimeException('تنظیمات سایت در مقصد متفاوت است؛ جایگزینی را صریحاً تأیید کنید.');
-            $safe=['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug'];
+            $siteValues = is_array($data['site']['settings'] ?? null) ? $data['site']['settings'] : [];
+            if($siteValues!==[] && !$allowOverwrite)throw new RuntimeException('تنظیمات سایت در مقصد متفاوت است؛ جایگزینی را صریحاً تأیید کنید.');
+            $safe=['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug','favicon_media_public_id'];
             $values=array_intersect_key($siteValues,array_flip(array_intersect($safe,$cols('site_settings'))));
             if($values!==[]){$set=array_keys($values);$pdo->prepare('UPDATE site_settings SET '.implode(',',array_map(static fn($k)=>$k.'=:'.$k,$set)).' WHERE id=1')->execute($values);$counts['site']=1;}
         }
@@ -510,6 +551,7 @@ function cms_site_sync_package_filter(string $sourcePath, array $selection, bool
 {
     $source=cms_site_sync_package_inspect($sourcePath);$data=$source['data'];$zip=$source['zip'];$selected=[];
     foreach($selection as $key){if(!is_string($key)||preg_match('/\A(categories|content|menus|media|site):[A-Za-z0-9._-]{1,190}\z/D',$key)!==1)throw new InvalidArgumentException('انتخاب موارد دریافت معتبر نیست.');$selected[$key]=true;}
+    cms_site_sync_collect_dependencies($data, $selected);
     foreach(['categories','content','menus','media'] as $type)foreach(array_keys($data[$type]) as $key)if(!isset($selected[$type.':'.$key]))unset($data[$type][$key]);
     if(!isset($selected['site:settings']))$data['site']=[];
     $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
