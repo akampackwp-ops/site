@@ -5,6 +5,7 @@ define('CMS_SKIP_MODULE_BOOT', true);
 require_once dirname(__DIR__) . '/app/auth.php';
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/site_sync.php';
+require_once dirname(__DIR__) . '/app/site_sync_media.php';
 require_once dirname(__DIR__) . '/app/media_storage.php';
 require_once dirname(__DIR__) . '/app/media_repository.php';
 
