@@ -111,7 +111,8 @@ document.addEventListener('click', event => {
     markets: 'customers',
     shop: 'paper-products'
   };
-  const target = document.getElementsByClassName(targetName)[0]
+  const target = document.getElementById(targetName)
+    || document.getElementsByClassName(targetName)[0]
     || document.getElementsByClassName(targetAliases[targetName] || '__missing_target__')[0];
   if (!target) return;
   event.preventDefault();
