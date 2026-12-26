@@ -27,7 +27,9 @@ on:
       - "akampack/admin/assets/site-sync.*"
       - "akampack/tests/site_sync*"
       - ".github/workflows/site-sync-check.yml"
-  pull_request:\n    branches: [main]\n    paths:
+  pull_request:
+    branches: [main]
+    paths:
       - "akampack/app/site_sync.php"
       - "akampack/app/site_sync_media.php"
       - "akampack/app/migration_plan.php"
@@ -50,7 +52,8 @@ on:
       - "akampack/admin/settings.php"
       - "akampack/admin/assets/site-sync.*"
       - "akampack/tests/site_sync*"
-      - ".github/workflows/site-sync-check.yml"\n  workflow_dispatch:
+      - ".github/workflows/site-sync-check.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -104,13 +107,8 @@ jobs:
         run: |
           set -euo pipefail
           output="$(php akampack/tests/site_sync_test.php)"
-          printf '%s\\n' "$output"
-          grep -Eq '^Site sync v1 tests passed: [0-9]+ assertions\\.
-      - name: Site sync browser script syntax
-        run: node --check akampack/admin/assets/site-sync.js
-      - name: Site sync UI and API contract tests
-        run: node akampack/tests/site_sync_ui_test.mjs
- <<< "$output"
+          printf '%s\n' "$output"
+          grep -Eq '^Site sync v1 tests passed: [0-9]+ assertions\.$' <<< "$output"
       - name: Site sync browser script syntax
         run: node --check akampack/admin/assets/site-sync.js
       - name: Site sync UI and API contract tests
