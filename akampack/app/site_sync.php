@@ -301,6 +301,10 @@ function cms_site_sync_collection_page(PDO $pdo,array $apiKey,string $collection
 function cms_site_sync_table_columns(PDO $pdo,string $table): array
 {
     if(preg_match('/\A[a-z_]+\z/D',$table)!==1)return [];
+    if($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='sqlite'){
+        $rows=$pdo->query('PRAGMA table_info('.$table.')')->fetchAll(PDO::FETCH_ASSOC);
+        return array_values(array_map(static fn($row)=>(string)$row['name'],$rows));
+    }
     return $pdo->query('SHOW COLUMNS FROM '.$table)->fetchAll(PDO::FETCH_COLUMN);
 }
 
@@ -492,7 +496,9 @@ function cms_site_sync_api_key_lock(PDO $pdo,array $apiKey,string $scope): void
 {
     $keyId=(int)($apiKey['id']??0);
     if($keyId<1||!$pdo->inTransaction())throw new RuntimeException('کلید API برای اعمال تغییرات معتبر نیست.');
-    $q=$pdo->prepare('SELECT key_hash,scopes_json,revoked_at,expires_at FROM site_sync_api_keys WHERE id=:id LIMIT 1 FOR UPDATE');
+    $sql='SELECT key_hash,scopes_json,revoked_at,expires_at FROM site_sync_api_keys WHERE id=:id LIMIT 1';
+    if($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)!=='sqlite')$sql.=' FOR UPDATE';
+    $q=$pdo->prepare($sql);
     $q->execute(['id'=>$keyId]);$row=$q->fetch(PDO::FETCH_ASSOC);
     if(!is_array($row)||$row['revoked_at']!==null||($row['expires_at']!==null&&strtotime((string)$row['expires_at'].' UTC')<=time())
         ||!hash_equals((string)$row['key_hash'],(string)($apiKey['key_hash']??'')))throw new RuntimeException('کلید API در حین عملیات لغو یا منقضی شده است.');
