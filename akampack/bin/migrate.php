@@ -217,21 +217,7 @@ try {
     $mediaOriginalFilenameState = cms_migration_media_original_filename_database_state($pdo);
     $mediaContentSha256State = cms_migration_media_content_sha256_database_state($pdo);
     $mediaContentSha256IsRecorded = in_array($mediaContentSha256Migration, $plan['applied'], true);
-    $faviconColumnQuery = $pdo->query(
-        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
-         FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
-           AND COLUMN_NAME = 'favicon_media_public_id'"
-    );
-    $faviconColumnRows = $faviconColumnQuery->fetchAll(PDO::FETCH_ASSOC);
-    $faviconSchemaState = count($faviconColumnRows) === 0 ? 'missing' : (
-        count($faviconColumnRows) === 1
-        && strtolower((string) $faviconColumnRows[0]['COLUMN_TYPE']) === 'char(26)'
-        && strtoupper((string) $faviconColumnRows[0]['IS_NULLABLE']) === 'YES'
-        && $faviconColumnRows[0]['COLUMN_DEFAULT'] === null
-        && (string) $faviconColumnRows[0]['EXTRA'] === ''
-            ? 'present' : 'inconsistent'
-    );
+    $faviconSchemaState = cms_migration_site_favicon_schema_state($pdo);
     $siteFaviconIsRecorded = in_array($siteFaviconMigration, $plan['applied'], true);
     $defaultArticleCategoryState = cms_migration_default_article_category_schema_state($pdo);
     $defaultArticleCategoryIsRecorded = in_array($defaultArticleCategoryMigration, $plan['applied'], true);
@@ -494,18 +480,7 @@ try {
                 }
             } elseif ($migration['version'] === $siteFaviconMigration) {
                 if ($faviconSchemaState === 'missing') $pdo->exec($migration['sql']);
-                $faviconColumnQuery = $pdo->query(
-                    "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
-                     FROM information_schema.COLUMNS
-                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
-                       AND COLUMN_NAME = 'favicon_media_public_id'"
-                );
-                $faviconColumnRows = $faviconColumnQuery->fetchAll(PDO::FETCH_ASSOC);
-                $faviconSchemaState = count($faviconColumnRows) === 1
-                    && strtolower((string) $faviconColumnRows[0]['COLUMN_TYPE']) === 'char(26)'
-                    && strtoupper((string) $faviconColumnRows[0]['IS_NULLABLE']) === 'YES'
-                    && $faviconColumnRows[0]['COLUMN_DEFAULT'] === null
-                    && (string) $faviconColumnRows[0]['EXTRA'] === '' ? 'present' : 'inconsistent';
+                $faviconSchemaState = cms_migration_site_favicon_schema_state($pdo);
                 if ($faviconSchemaState !== 'present') {
                     throw new RuntimeException('Migration 023 ran but its exact favicon column postcondition could not be verified; history was not recorded.');
                 }
