@@ -1,11 +1,21 @@
-.revision-history-dialog{width:min(440px,calc(100vw - 32px));max-height:min(70vh,620px);border:1px solid #dfe3e8;border-radius:12px;padding:20px;background:#fff;color:#20242a;box-shadow:0 12px 40px #0002}.revision-history-dialog::backdrop{background:#17202a66}.revision-history-dialog h2{font-size:17px;margin:0 0 14px}.revision-history-close{position:absolute;inset-inline-end:12px;top:10px;border:0;background:transparent;font-size:24px;cursor:pointer;color:inherit}.revision-history-status{font-size:13px;color:#68717c;margin:8px 0 12px}.revision-history-list{display:grid;gap:8px;max-height:48vh;overflow:auto}.revision-history-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e7e9ed;border-radius:9px;padding:10px}.revision-history-item>div{display:grid;gap:5px;min-width:0}.revision-history-item strong{font-size:13px;overflow-wrap:anywhere}.revision-history-item time{font-size:11px;color:#737b85}.revision-history-item button{flex:none;border:1px solid #d6dbe2;border-radius:7px;background:#fff;padding:6px 10px;color:#263e49;cursor:pointer;font:inherit;font-size:12px}.revision-history-item button:disabled{opacity:.55;cursor:wait}
-
-/* Inline toolbar panels match the centered SEO and featured-image popovers. */
-.editor-tool-panel-host{position:relative;display:inline-flex;flex:0 0 36px;width:36px;height:36px;align-items:center;justify-content:center}
-.editor-tool-panel-host>.page-tool-icon{flex:0 0 36px}
-.content-transfer-panel,.revision-history-panel{position:absolute;top:calc(100% + 10px);left:50%;right:auto;inset-inline-start:auto;inset-inline-end:auto;transform:translateX(-50%);z-index:90;width:min(390px,calc(100vw - 28px));max-height:min(70vh,620px);overflow:auto;padding:17px;border:1px solid #dfe5e8;border-radius:11px;background:#fff;color:#263b45;box-shadow:0 10px 28px rgba(24,54,66,.13);text-align:right}
-.content-transfer-panel::before,.revision-history-panel::before{content:"";position:absolute;top:-8px;left:50%;width:14px;height:14px;border-top:1px solid #dfe5e8;border-left:1px solid #dfe5e8;background:#fff;transform:translateX(-50%) rotate(45deg)}
-.content-transfer-panel[hidden],.revision-history-panel[hidden]{display:none!important}
+/* History and transfer panels use the same anchored toolbar popover geometry as SEO and featured image. */
+.editor-tool-panel-host{position:relative!important;display:inline-flex!important;flex:0 0 36px!important;width:36px!important;height:36px!important;align-items:center!important;justify-content:center!important}
+.editor-tool-panel-host>.page-tool-icon{flex:0 0 36px!important}
+body:is(.page-editor,.article-editor) .page-workbar-main>.editor-tool-panel-host>.page-tool-popover{
+ position:absolute!important;top:calc(100% + 10px)!important;left:50%!important;right:auto!important;
+ inset-inline-start:auto!important;inset-inline-end:auto!important;transform:translateX(-50%)!important;
+ z-index:90!important;width:min(390px,calc(100vw - 28px))!important;max-height:min(70vh,620px)!important;
+ overflow:auto!important;box-sizing:border-box!important;padding:17px!important;border:1px solid #e0e8eb!important;
+ border-radius:12px!important;background:#fff!important;color:#263b45!important;
+ box-shadow:0 12px 35px rgba(24,54,66,.13)!important;text-align:right!important
+}
+body:is(.page-editor,.article-editor) .page-workbar-main>.editor-tool-panel-host>.page-tool-popover::before{
+ content:""!important;position:absolute!important;top:-8px!important;left:50%!important;right:auto!important;
+ width:14px!important;height:14px!important;border-top:1px solid #e0e8eb!important;
+ border-left:1px solid #e0e8eb!important;background:#fff!important;
+ transform:translateX(-50%) rotate(45deg)!important
+}
+body:is(.page-editor,.article-editor) .editor-tool-panel-host>.page-tool-popover[hidden]{display:none!important}
 .content-transfer-panel h2,.revision-history-panel h2{margin:0 0 12px;font-size:15px;line-height:1.7;color:#294653}
 .content-transfer-panel .content-transfer-paste{width:100%;min-height:44px;max-height:44px;resize:none;overflow:hidden;box-sizing:border-box}
 .content-transfer-panel .content-transfer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -17,4 +27,4 @@
 .revision-history-panel .revision-history-item strong{font-size:12px;overflow-wrap:anywhere}
 .revision-history-panel .revision-history-item time{font-size:10px;color:#737b85}
 .revision-history-panel .revision-history-item button{flex:none;border:1px solid #d6dbe2;border-radius:7px;background:#fff;padding:6px 10px;color:#263e49;cursor:pointer;font:inherit;font-size:11px}
-@media(max-width:650px){.content-transfer-panel,.revision-history-panel{inset-inline-start:auto;inset-inline-end:0;width:min(400px,calc(100vw - 28px));}}
+@media(max-width:650px){body:is(.page-editor,.article-editor) .page-workbar-main>.editor-tool-panel-host>.page-tool-popover{width:min(390px,calc(100vw - 28px))!important}}
