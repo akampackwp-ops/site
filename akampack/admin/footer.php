@@ -188,7 +188,7 @@ if ($isAjax) {
 <section class="menu-editor">
 <form method="post" id="footer-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
-<?php if ($footerAppearanceReady): ?><label class="footer-menu-select">منوی انتهای فوتر<select name="footer_menu_slug"><option value="">بدون منو</option><?php foreach ($footerMenus as $footerMenuOption): ?><option value="<?= cms_escape($footerMenuOption['slug']) ?>"<?= $footerMenuSlug === $footerMenuOption['slug'] ? ' selected' : '' ?>><?= cms_escape($footerMenuOption['name']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+
 <input type="hidden" name="source_json" value="<?= cms_escape($footerSourceText) ?>" disabled>
 <textarea name="footer_html" data-menu-html hidden><?= cms_escape($footerSourceHtml) ?></textarea>
 <div class="builder" data-content-builder data-builder-raw-html data-preview-tail="<?= cms_escape($footerMenuPreviewHtml) ?>" data-preview-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-preview.php') ?>" data-media-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/media-picker.php') ?>" data-icon-picker-url="<?= cms_escape(CMS_BASE_PATH . '/admin/icon-picker.php') ?>" data-theme-base="<?= cms_escape(cms_theme_base_url()) ?>" data-cms-base="<?= cms_escape(CMS_BASE_PATH) ?>" data-cms-version="<?= cms_escape(CMS_VERSION) ?>" aria-label="صفحه‌ساز فوتر">
