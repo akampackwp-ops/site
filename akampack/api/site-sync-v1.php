@@ -40,6 +40,8 @@ try {
         $limit=isset($_GET['limit'])?filter_var($_GET['limit'],FILTER_VALIDATE_INT):50;
         if(!is_int($limit)||$limit<1||$limit>CMS_SITE_SYNC_MAX_PAGE)$send(422,['error'=>'invalid_limit','message'=>'اندازه صفحه معتبر نیست.']);
         $page=cms_site_sync_collection_page($pdo,$apiKey,$match[1],$cursor,$limit);
+        $encodedPage=json_encode(['apiVersion'=>CMS_SITE_SYNC_API_VERSION]+$page,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+        if(!is_string($encodedPage)||strlen($encodedPage)>CMS_SITE_SYNC_MAX_JSON_BYTES)$send(413,['error'=>'page_too_large','message'=>'اندازه صفحه بیش از ۵ مگابایت است؛ تعداد رکوردهای صفحه را کاهش بده.']);
         $send(200,$page);
     }
     if($method==='PUT'&&preg_match('/\Amedia\/([0-9A-HJKMNP-TV-Z]{26})\z/D',$route,$match)===1){
