@@ -364,7 +364,10 @@ $transferResolverEnd = strpos($repository, '/** Fetch one media record', $transf
 $transferResolverSource = $transferResolverStart !== false && $transferResolverEnd !== false
     ? substr($repository, $transferResolverStart, $transferResolverEnd - $transferResolverStart) : '';
 $assert($transferResolverSource !== '' && str_contains($transferResolverSource, 'WHERE content_sha256 = :sha256 AND mime_type = :mime_type AND file_size = :file_size')
-    && str_contains($transferResolverSource, 'ORDER BY id ASC LIMIT 2'), 'portable media resolver uses the digest index and bounded deterministic duplicate candidates');
+    && str_contains($transferResolverSource, 'ORDER BY id ASC LIMIT 2')
+    && str_contains($transferResolverSource, 'cms_media_repository_transfer_has_digest_column($pdo)')
+    && str_contains($transferResolverSource, 'WHERE mime_type = :mime_type AND file_size = :file_size')
+    && str_contains($transferResolverSource, 'ORDER BY id ASC LIMIT 1000'), 'portable media resolver uses the digest index when available and a bounded legacy-schema fallback otherwise');
 $assert(str_contains($transferResolverSource, 'cms_media_resolve_stored_file($storedName)')
     && str_contains($transferResolverSource, 'lstat($path)')
     && str_contains($transferResolverSource, 'is_link($path)')
