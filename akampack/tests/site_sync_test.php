@@ -132,7 +132,9 @@ try{
     $assert(count($page['items'])===1&&$page['items'][0]['state']==='deleted','change feed emits logical tombstones');
     $assert($page['complete']===true&&$page['items'][0]['data']===[],'tombstones carry no content payload');
     $cursor=cms_site_sync_cursor_decode($page['cursor'],'content',$apiKey['key_hash']);
-    $assert($cursor['after']===1&&$cursor['snapshot']===1,'opaque cursor advances to a stable snapshot');
+    $contentSequence=(int)$pdo->query("SELECT MAX(seq) FROM site_sync_changes WHERE collection='content'")->fetchColumn();
+    $globalSnapshot=(int)$pdo->query('SELECT MAX(seq) FROM site_sync_changes')->fetchColumn();
+    $assert($cursor['after']===$contentSequence&&$cursor['snapshot']===$globalSnapshot,'opaque cursor advances to the latest collection event within a globally stable snapshot');
     $assert($throws(static fn()=>cms_site_sync_cursor_decode($page['cursor'],'menus',$apiKey['key_hash'])),'cursor cannot be reused for another collection');
     $tampered=substr($page['cursor'],0,-1).(str_ends_with($page['cursor'],'0')?'1':'0');
     $assert($throws(static fn()=>cms_site_sync_cursor_decode($tampered,'content',$apiKey['key_hash'])),'cursor tampering is rejected');
