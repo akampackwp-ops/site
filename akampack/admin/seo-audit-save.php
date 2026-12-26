@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
+require_once dirname(__DIR__) . '/seo/package_service.php';
 require_once dirname(__DIR__) . '/seo/editor_audit.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
 
