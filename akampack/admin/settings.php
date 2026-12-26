@@ -725,21 +725,6 @@ if (($settings['updated_at'] ?? null) === null) {
 </div>
 </section>
 
-<section class="favicon-settings-section">
-<h2>فایکون مرورگر</h2>
-<p class="hint" id="favicon-upload-help">تصویر کوچکی که کنار عنوان سایت در تب مرورگر نمایش داده می‌شود. فایل PNG، JPEG یا WebP با حجم حداکثر ۲ مگابایت انتخاب کن.</p>
-<div class="favicon-settings-control">
-<div class="favicon-preview" aria-label="پیش‌نمایش فایکون">
-<?php if ($faviconPreviewUrl !== ''): ?><img src="<?= cms_escape($faviconPreviewUrl) ?>" alt="فایکون فعلی سایت"><?php else: ?><span>آیکون</span><?php endif; ?>
-</div>
-<div class="favicon-settings-fields">
-<label>انتخاب تصویر فایکون<input type="file" name="favicon_file" accept="image/png,image/jpeg,image/webp" aria-describedby="favicon-upload-help"></label>
-<input type="hidden" name="favicon_media_public_id" value="<?= cms_escape((string) ($settings['favicon_media_public_id'] ?? '')) ?>">
-<?php if ($faviconPreviewUrl !== ''): ?><label class="favicon-remove"><input type="checkbox" name="remove_favicon" value="1"> حذف فایکون فعلی</label><?php endif; ?>
-</div>
-</div>
-</section>
-
 <section>
 <h2>صفحات ورودی سایت</h2>
 <p class="hint">مشخص کن بازدیدکننده هنگام ورود به دامنه و بخش بلاگ چه برگه‌ای را ببیند. فقط برگه‌های منتشرشده قابل انتخاب هستند.</p>
@@ -762,6 +747,19 @@ if (($settings['updated_at'] ?? null) === null) {
 </label>
 </div>
 <?php if ($publishedPages === []): ?><p class="hint">هنوز برگه منتشرشده‌ای برای انتخاب وجود ندارد. ابتدا یک برگه را منتشر کن.</p><?php endif; ?>
+</section>
+
+<section class="favicon-settings-section">
+<h2>فایکون مرورگر</h2>
+<div class="favicon-settings-control">
+<label class="favicon-dropzone" aria-label="انتخاب تصویر فایکون">
+<?php if ($faviconPreviewUrl !== ''): ?><img class="favicon-dropzone-image" src="<?= cms_escape($faviconPreviewUrl) ?>" alt="فایکون فعلی سایت"><?php else: ?><span class="favicon-dropzone-plus" aria-hidden="true">+</span><?php endif; ?>
+<input type="file" name="favicon_file" accept="image/png,image/jpeg,image/webp" aria-label="انتخاب تصویر فایکون">
+</label>
+<button type="button" class="favicon-delete-button" aria-label="حذف فایکون فعلی" title="حذف فایکون" <?= $faviconPreviewUrl === '' ? 'hidden' : '' ?>>×</button>
+<input type="checkbox" name="remove_favicon" value="1" class="favicon-remove-state" tabindex="-1" aria-hidden="true">
+<input type="hidden" name="favicon_media_public_id" value="<?= cms_escape((string) ($settings['favicon_media_public_id'] ?? '')) ?>">
+</div>
 </section>
 
 <footer><span class="hint">اطلاعات حساس مانند رمز عبور یا کلیدهای API در این بخش ذخیره نمی‌شوند.</span><button type="submit" data-save-indicator>ذخیره تنظیمات</button></footer>
@@ -1013,6 +1011,52 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 </div>
 <?php endif; ?></section>
 </section>
+<script>
+(() => {
+  const form = document.querySelector('.settings-tab-panel[data-settings-panel="general"] .settings-form');
+  const zone = form?.querySelector('.favicon-dropzone');
+  if (!zone) return;
+  const file = zone.querySelector('input[type="file"]');
+  const remove = form.querySelector('input[name="remove_favicon"]');
+  const deleteButton = form.querySelector('.favicon-delete-button');
+  const render = (src) => {
+    let img = zone.querySelector('.favicon-dropzone-image');
+    let plus = zone.querySelector('.favicon-dropzone-plus');
+    if (src) {
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'favicon-dropzone-image';
+        img.alt = 'پیش‌نمایش فایکون';
+        zone.appendChild(img);
+      }
+      img.src = src;
+      if (plus) plus.remove();
+      deleteButton.hidden = false;
+    } else {
+      if (img) img.remove();
+      if (!plus) {
+        plus = document.createElement('span');
+        plus.className = 'favicon-dropzone-plus';
+        plus.setAttribute('aria-hidden', 'true');
+        plus.textContent = '+';
+        zone.appendChild(plus);
+      }
+      deleteButton.hidden = true;
+    }
+  };
+  file?.addEventListener('change', () => {
+    const selected = file.files?.[0];
+    if (!selected) return;
+    remove.checked = false;
+    render(URL.createObjectURL(selected));
+  });
+  deleteButton?.addEventListener('click', () => {
+    remove.checked = true;
+    file.value = '';
+    render('');
+  });
+})();
+</script>
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
 
