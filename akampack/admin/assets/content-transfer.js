@@ -217,7 +217,8 @@
         if (!source || !preview.document || typeof preview.document !== 'object') throw new Error('ساختار محتوای پیش‌نمایش کامل نیست.');
         source.value = JSON.stringify(preview.document);
         for (const key of ['title','slug','excerpt','seo_keyword','seo_title','seo_description','robots']) {
-          const field = form.querySelector('[name="' + key + '"]');
+          const fieldName = key === 'robots' ? 'transfer_robots' : key;
+          const field = form.querySelector('[name="' + fieldName + '"]');
           if (field && (typeof metadata[key] === 'string' || (key === 'robots' && metadata[key] === null))) {
             field.value = typeof metadata[key] === 'string' ? metadata[key] : '';
             field.dispatchEvent(new Event('input', { bubbles: true }));
