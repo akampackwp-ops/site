@@ -637,7 +637,7 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
 }
 
 
-function cms_site_sync_package_filter(string $sourcePath, array $selection, bool $allowOverwrite = false): string
+function cms_site_sync_package_filter(string $sourcePath, array $selection, bool $allowOverwrite = false, ?string $privateRoot = null): string
 {
     $source=cms_site_sync_package_inspect($sourcePath);$data=$source['data'];$zip=$source['zip'];$selected=[];
     foreach($selection as $key){if(!is_string($key)||preg_match('/\A(categories|content|menus|media|site):[A-Za-z0-9._-]{1,190}\z/D',$key)!==1)throw new InvalidArgumentException('انتخاب موارد دریافت معتبر نیست.');$selected[$key]=true;}
@@ -645,7 +645,7 @@ function cms_site_sync_package_filter(string $sourcePath, array $selection, bool
     foreach(['categories','content','menus','media'] as $type)foreach(array_keys($data[$type]) as $key)if(!isset($selected[$type.':'.$key]))unset($data[$type][$key]);
     if(!isset($selected['site:settings']))$data['site']=[];
     $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-    $workspace=cms_site_sync_workspace();$path=$workspace['staging'].DIRECTORY_SEPARATOR.'selected-'.bin2hex(random_bytes(16)).'.zip';
+    $workspace=cms_site_sync_workspace($privateRoot);$path=$workspace['staging'].DIRECTORY_SEPARATOR.'selected-'.bin2hex(random_bytes(16)).'.zip';
     $out=new ZipArchive();if($out->open($path,ZipArchive::CREATE|ZipArchive::EXCL)!==true){$zip->close();throw new RuntimeException('ساخت بسته انتخابی ناموفق بود.');}
     try{
         $out->addFromString('data.json',$json);
