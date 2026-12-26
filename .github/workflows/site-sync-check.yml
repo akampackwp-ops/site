@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "akampack/app/site_sync.php"
+      - "akampack/app/site_sync_media.php"
       - "akampack/app/migration_plan.php"
       - "akampack/app/bootstrap.php"
       - "akampack/app/content_repository.php"
@@ -71,6 +72,7 @@ jobs:
       - name: PHP syntax
         run: |
           php -l akampack/app/site_sync.php
+          php -l akampack/app/site_sync_media.php
           php -l akampack/app/migration_plan.php
           php -l akampack/app/bootstrap.php
           php -l akampack/app/content_repository.php
