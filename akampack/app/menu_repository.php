@@ -15,6 +15,16 @@ function cms_menu_repository_notify_multilingual(PDO $pdo): void
     }
 }
 
+
+function cms_menu_repository_site_sync_touch(PDO $pdo, int $menuId): void
+{
+    if (!function_exists('cms_site_sync_record_change') || $menuId < 1) return;
+    $query = $pdo->prepare('SELECT slug FROM site_menus WHERE id=:id LIMIT 1');
+    $query->execute(['id'=>$menuId]);
+    $slug = $query->fetchColumn();
+    if (is_string($slug) && $slug !== '') cms_site_sync_record_change($pdo,'menus',$slug,'active');
+}
+
 /** Validate a human-readable menu label. */
 function cms_menu_name_validate(mixed $value): string
 {
@@ -146,6 +156,7 @@ function cms_menu_repository_create(PDO $pdo, mixed $name, mixed $slug): int
         throw new RuntimeException('منو ایجاد شد اما شناسه آن از پایگاه داده قابل بازیابی نیست.');
     }
     cms_menu_repository_notify_multilingual($pdo);
+    if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo,'menus',$slug,'active');
     return $menuId;
 }
 
@@ -159,12 +170,13 @@ function cms_menu_repository_set_status(PDO $pdo, int $menuId, mixed $status): b
     $statement->execute(['status' => $status, 'id' => $menuId]);
     if ($statement->rowCount() > 0) {
         cms_menu_repository_notify_multilingual($pdo);
+        cms_menu_repository_site_sync_touch($pdo,$menuId);
         return true;
     }
     $exists = $pdo->prepare('SELECT 1 FROM site_menus WHERE id = :id');
     $exists->execute(['id' => $menuId]);
     $found = $exists->fetchColumn() !== false;
-    if ($found) cms_menu_repository_notify_multilingual($pdo);
+    if ($found) { cms_menu_repository_notify_multilingual($pdo); cms_menu_repository_site_sync_touch($pdo,$menuId); }
     return $found;
 }
 
@@ -252,6 +264,7 @@ function cms_menu_repository_add_item(
         'sort_order' => (int) $nextOrder->fetchColumn(),
     ]);
     cms_menu_repository_notify_multilingual($pdo);
+    cms_menu_repository_site_sync_touch($pdo,$menuId);
     return (int) $pdo->lastInsertId();
 }
 
@@ -306,12 +319,13 @@ function cms_menu_repository_update_item(
     ]);
     if ($statement->rowCount() > 0) {
         cms_menu_repository_notify_multilingual($pdo);
+        cms_menu_repository_site_sync_touch($pdo,$menuId);
         return true;
     }
     $exists = $pdo->prepare('SELECT 1 FROM site_menu_items WHERE id = :id AND menu_id = :menu_id');
     $exists->execute(['id' => $itemId, 'menu_id' => $menuId]);
     $found = $exists->fetchColumn() !== false;
-    if ($found) cms_menu_repository_notify_multilingual($pdo);
+    if ($found) { cms_menu_repository_notify_multilingual($pdo); cms_menu_repository_site_sync_touch($pdo,$menuId); }
     return $found;
 }
 
@@ -329,7 +343,7 @@ function cms_menu_repository_delete_item(PDO $pdo, int $menuId, int $itemId): bo
     $statement = $pdo->prepare('DELETE FROM site_menu_items WHERE id = :id AND menu_id = :menu_id');
     $statement->execute(['id' => $itemId, 'menu_id' => $menuId]);
     $deleted = $statement->rowCount() === 1;
-    if ($deleted) cms_menu_repository_notify_multilingual($pdo);
+    if ($deleted) { cms_menu_repository_notify_multilingual($pdo); cms_menu_repository_site_sync_touch($pdo,$menuId); }
     return $deleted;
 }
 
@@ -339,10 +353,15 @@ function cms_menu_repository_delete(PDO $pdo, int $menuId): bool
     if ($menuId < 1) {
         return false;
     }
+    $slugQuery = $pdo->prepare('SELECT slug FROM site_menus WHERE id=:id LIMIT 1');
+    $slugQuery->execute(['id'=>$menuId]); $deletedSlug = $slugQuery->fetchColumn();
     $statement = $pdo->prepare('DELETE FROM site_menus WHERE id = :id');
     $statement->execute(['id' => $menuId]);
     $deleted = $statement->rowCount() === 1;
-    if ($deleted) cms_menu_repository_notify_multilingual($pdo);
+    if ($deleted) {
+        cms_menu_repository_notify_multilingual($pdo);
+        if (is_string($deletedSlug) && function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo,'menus',$deletedSlug,'deleted');
+    }
     return $deleted;
 }
 
@@ -369,6 +388,7 @@ function cms_menu_repository_update_html(PDO $pdo, int $menuId, mixed $html): bo
     $statement->execute(['html' => $html, 'id' => $menuId]);
     if ($statement->rowCount() > 0) {
         cms_menu_repository_notify_multilingual($pdo);
+        cms_menu_repository_site_sync_touch($pdo,$menuId);
         return true;
     }
     $exists = $pdo->prepare('SELECT 1 FROM site_menus WHERE id = :id');
