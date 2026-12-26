@@ -31,7 +31,7 @@ for (const marker of [
   'let formSubmitting=false,formDirty=false',
   "const markFormDirty=event=>{if(event.target===source)return;formDirty=true;formRevision++;}",
   "source.form.addEventListener('input',markFormDirty);",
-  "if(formDirty||syncTimer||sourceInvalid||source.value!==initialSavedValue)",
+  "if(formDirty||syncTimer||syncFailed||sourceInvalid||source.value!==initialSavedValue)",
   'let unifiedPreviewOpen=true', 'const renderOutline=()=>{\n if(!outline)return;', 'const render=()=>{\n registerUnifiedSections();\n if(unifiedPreviewOpen&&selected>=0&&data.sections[selected])pendingUnifiedFocusKey=sectionKey(data.sections[selected]);\n updateUnifiedPreview();\n refreshUnifiedTools();\n};',
   'CMSVisualPreview.composeSections(sections)',
   'serializeSection(unifiedPreviewFrame,owner.key',
