@@ -735,7 +735,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=site-favicon-1-20261226')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/maintenance.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.css?v=site-sync-1-20261226')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.css?v=site-sync-api-keys-2-20261226')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.js?v=site-sync-1-20261226')) ?>" defer></script>
 </head>
 <body>
