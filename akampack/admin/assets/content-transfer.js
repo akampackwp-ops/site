@@ -216,11 +216,19 @@
         const source = form.querySelector('[name="source_json"]');
         if (!source || !preview.document || typeof preview.document !== 'object') throw new Error('ساختار محتوای پیش‌نمایش کامل نیست.');
         source.value = JSON.stringify(preview.document);
-        for (const key of ['title','slug','seo_keyword','seo_title','seo_description']) {
-          const field = form.querySelector('[name="' + key + '"]');
-          if (field && typeof metadata[key] === 'string') {
-            field.value = metadata[key];
+        for (const key of ['title','slug','excerpt','seo_keyword','seo_title','seo_description','robots']) {
+          const fieldName = key === 'robots' ? 'transfer_robots' : key;
+          const field = form.querySelector('[name="' + fieldName + '"]');
+          if (field && (typeof metadata[key] === 'string' || (key === 'robots' && metadata[key] === null))) {
+            field.value = typeof metadata[key] === 'string' ? metadata[key] : '';
             field.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+        if (type === 'article') {
+          const publicationDate = form.querySelector('[name="published_at"]');
+          if (publicationDate && typeof preview.published_at_local === 'string') {
+            publicationDate.value = preview.published_at_local;
+            publicationDate.dispatchEvent(new Event('input', { bubbles: true }));
           }
         }
         form.querySelectorAll('[name="category_ids[]"]').forEach((field) => {

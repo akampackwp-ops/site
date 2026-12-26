@@ -105,6 +105,8 @@ $values = [
     'seo_keyword' => (string) ($item['seo_keyword'] ?? ''),
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
+    'excerpt' => (string) ($item['excerpt'] ?? ''),
+    'transfer_robots' => (string) ($item['robots'] ?? ''),
 ];
 $publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
 $publishedAtDisplay = preg_match('/^(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2})$/', $publishedAtLocal, $publishedAtParts) === 1
@@ -132,7 +134,7 @@ $viewUrl = $isNew ? null : ($item['status'] === 'published'
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $allowedPostFields = [
         'csrf', 'public_id', 'content_type', 'expected_hash', 'target_status',
-        'title', 'slug', 'seo_keyword', 'seo_title', 'seo_description', 'source_json', 'category_ids',
+        'title', 'slug', 'seo_keyword', 'seo_title', 'seo_description', 'excerpt', 'transfer_robots', 'source_json', 'category_ids',
     ];
     $allowedPostFields[] = 'published_at';
     if (array_diff(array_keys($_POST), $allowedPostFields) !== []
@@ -222,8 +224,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'content_type' => $item['content_type'],
                 'title' => $values['title'],
                 'slug' => $values['slug'],
-                'excerpt' => (string) ($item['excerpt'] ?? ''),
+                'excerpt' => $values['excerpt'],
                 'seo_keyword' => $values['seo_keyword'],
+                'robots' => $values['transfer_robots'] !== '' ? $values['transfer_robots'] : null,
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
                 'category_ids' => $selectedCategoryIds,
@@ -329,6 +332,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
+<input type="hidden" name="excerpt" value="<?= cms_escape($values['excerpt']) ?>">
+<input type="hidden" name="transfer_robots" value="<?= cms_escape($values['transfer_robots']) ?>">
 <?php if ($item['content_type'] === 'page'): ?>
 <div class="page-workbar">
 <div class="page-intro">
@@ -519,7 +524,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 </section>
 </main>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=toolbar-popovers-5-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/content-transfer.js?v=metadata-restore-1-20261226')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/content-save.js?v=content-ajax-live-preview-5-20261224')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/editor-close.js?v=editor-close-1-20261226')) ?>" defer></script>
