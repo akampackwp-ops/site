@@ -977,6 +977,10 @@ body:is(.page-editor,.article-editor) .content-import-status[data-state=error]{c
   transition:background .15s ease,border-color .15s ease,opacity .15s ease;
 }
 .content-transfer-actions .transfer-copy:hover{border-color:#a9cdb9;background:#deeee5}
+.content-transfer-actions .transfer-copy{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.content-transfer-actions .transfer-copy-check{font-size:15px;line-height:1;font-weight:700;color:#16803c}
+.content-transfer-actions .transfer-copy-check[hidden]{display:none}
+.content-transfer-actions .transfer-copy.is-copied{border-color:#b9ddc7;background:#e5f3e9;color:#216b43}
 .content-transfer-actions .transfer-apply{border-color:#c8ded4;background:#e8f3ed;color:#286b4d}
 .content-transfer-actions .transfer-button:disabled{
   border-color:#dce7e1;
