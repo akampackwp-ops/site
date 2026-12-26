@@ -263,9 +263,8 @@ function cms_content_transfer_html_media_references(string $html): array
                 }
             }
         }
-    }
     if (preg_match_all("~\burl\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)]*))\s*\)~i", $html, $cssMatches, PREG_SET_ORDER) !== false) {
-    if (preg_match_all("~\burl\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)]*))\s*\)~i", $html, $cssMatches, PREG_SET_ORDER) !== false) {
+        foreach ($cssMatches as $match) {
             $url = trim($match[1] !== '' ? $match[1] : ($match[2] !== '' ? $match[2] : ($match[3] ?? '')));
             if ($url !== '') $references[] = ['url' => $url, 'role' => 'section_image'];
         }
