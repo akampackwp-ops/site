@@ -347,6 +347,6 @@ $menuSourceText = json_encode(['sections' => $menuSourceHtml !== '' ? [['type' =
 </section>
 </main>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/editor-close.js?v=editor-close-1-20261226')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/revision-history.js?v=1')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/revision-history.js?v=2')) ?>" defer></script>
 </body>
 </html>
