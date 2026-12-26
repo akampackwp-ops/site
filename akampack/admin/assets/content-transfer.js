@@ -192,13 +192,14 @@
         body: json
       });
       const message = await response.text();
+      let result = null;
+      try { result = JSON.parse(message); } catch (_) {}
       if (!response.ok) {
-        status.textContent = message || 'کد انتقال معتبر نیست؛ محتوای قبلی بدون تغییر باقی ماند.';
+        status.textContent = result?.report || result?.message || message || 'کد انتقال معتبر نیست؛ محتوای ذخیره‌شده بدون تغییر باقی ماند.';
         status.dataset.state = 'error';
         return;
       }
-      let result;
-      try { result = JSON.parse(message); } catch (_) { throw new Error('پاسخ پیش‌نمایش معتبر نیست.'); }
+      if (!result) throw new Error('پاسخ پیش‌نمایش معتبر نیست.');
       if (!result || result.ok !== true || !result.preview) throw new Error(result?.report || 'پیش‌نمایش معتبر نیست.');
       const preview = result.preview;
       if (type === 'page' || type === 'article') {
