@@ -105,6 +105,37 @@ $badHtmlPayload['content']['document']['sections'] = [['type' => 'html', 'html' 
 $badHtml = cms_content_transfer_validate_json(json_encode($badHtmlPayload, JSON_UNESCAPED_UNICODE), 'page');
 $assert(!$badHtml['ok'] && in_array('html.invalid_source', array_column($badHtml['errors'], 'code'), true), 'empty raw HTML section rejected');
 
+
+$richDocumentPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$richDocumentPayload['content']['document']['featured_image'] = ['id' => 'media-1', 'url' => '/media/featured.webp', 'alt_text' => 'تصویر شاخص'];
+$richDocumentPayload['content']['document']['sections'] = [
+    ['type' => 'hero', 'eyebrow' => 'معرفی', 'heading' => 'عنوان', 'body' => 'متن', 'image_url' => '/media/hero.webp', 'image_alt' => 'تصویر', 'image_caption' => '', 'video_url' => '', 'video_poster' => '', 'image_position' => 'right', 'palette' => 'dark'],
+    ['type' => 'cards', 'heading' => 'ویژگی‌ها', 'items' => [['title' => 'کیفیت', 'body' => 'متن کارت']], 'columns' => 3],
+    ['type' => 'html', 'html' => '<section class="custom"><p>HTML اصلی</p></section>'],
+];
+$richDocument = cms_content_transfer_validate_json(json_encode($richDocumentPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'page');
+$assert($richDocument['ok'], 'valid current builder sections and featured image accepted');
+
+$unknownSectionPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$unknownSectionPayload['content']['document']['sections'] = [['type' => 'text', 'heading' => 'عنوان', 'unexpected' => true]];
+$unknownSection = cms_content_transfer_validate_json(json_encode($unknownSectionPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$unknownSection['ok'] && in_array('schema.unknown_key', array_column($unknownSection['errors'], 'code'), true), 'unknown section fields rejected');
+
+$unknownSectionTypePayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$unknownSectionTypePayload['content']['document']['sections'] = [['type' => 'gallery']];
+$unknownSectionType = cms_content_transfer_validate_json(json_encode($unknownSectionTypePayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$unknownSectionType['ok'] && in_array('schema.unsupported_value', array_column($unknownSectionType['errors'], 'code'), true), 'unknown builder section type rejected');
+
+$unsafeMediaPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$unsafeMediaPayload['content']['document']['sections'] = [['type' => 'image_text', 'image_url' => '/media/%252e%252e/private.webp']];
+$unsafeMedia = cms_content_transfer_validate_json(json_encode($unsafeMediaPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$unsafeMedia['ok'] && in_array('media.url_invalid', array_column($unsafeMedia['errors'], 'code'), true), 'multiply encoded local media traversal rejected');
+
+$badFeaturedPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
+$badFeaturedPayload['content']['document']['featured_image'] = ['id' => 'x', 'url' => 'javascript:alert(1)', 'alt_text' => ''];
+$badFeatured = cms_content_transfer_validate_json(json_encode($badFeaturedPayload, JSON_UNESCAPED_UNICODE), 'page');
+$assert(!$badFeatured['ok'] && in_array('media.url_invalid', array_column($badFeatured['errors'], 'code'), true), 'unsafe featured image URL rejected');
+
 $badCategoryPayload = json_decode($envelope('article'), true, 32, JSON_THROW_ON_ERROR);
 $badCategoryPayload['content']['categories'] = [['name' => 'دسته']];
 $badCategory = cms_content_transfer_validate_json(json_encode($badCategoryPayload, JSON_UNESCAPED_UNICODE), 'article');
