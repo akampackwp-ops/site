@@ -117,11 +117,23 @@
         await reportError(response);
         return;
       }
+      const responseType = (response.headers.get('content-type') || '').toLowerCase();
+      if (!responseType.includes('application/json')) {
+        const responseText = await response.text();
+        throw new Error(responseText.trim() || 'سرور به‌جای فایل JSON، پاسخ نامعتبر فرستاد؛ چیزی کپی نشد.');
+      }
       const json = await response.text();
       if (!json || json.length > 5242880) {
-        status.textContent = 'پاسخ JSON خالی یا بزرگ‌تر از حد مجاز است.';
-        status.dataset.state = 'error';
-        return;
+        throw new Error('پاسخ JSON خالی یا بزرگ‌تر از حد مجاز است؛ چیزی کپی نشد.');
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(json);
+      } catch (_) {
+        throw new Error('پاسخ سرور JSON معتبر نیست؛ چیزی کپی نشد.');
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('ساختار خروجی JSON معتبر نیست؛ چیزی کپی نشد.');
       }
       try {
         await navigator.clipboard.writeText(json);
