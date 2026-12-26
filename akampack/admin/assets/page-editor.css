@@ -1054,3 +1054,24 @@ body:is(.page-editor,.article-editor) .page-image-popover .featured-image-add{
   text-decoration:none!important;
 }
 .editor-close.page-tool-icon:hover{color:#202f35!important;}
+
+
+/* Content transfer actions: two equal-width buttons aligned at the dialog bottom. */
+.content-transfer-actions{
+  display:flex;
+  justify-content:center;
+  flex-wrap:nowrap;
+  gap:9px;
+  width:100%;
+  margin:16px auto 0;
+}
+.content-transfer-actions .transfer-button{
+  flex:1 1 0;
+  width:50%;
+  min-width:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  text-align:center;
+}
