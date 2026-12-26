@@ -149,7 +149,18 @@ try {
         'read-only upgrade plan does not change the five existing history rows');
 
     [$applyExit, $applyOut, $applyErr] = $runMigration(['--apply']);
-    $assert($applyExit === 0, 'all 25 migrations apply on MariaDB: ' . $applyErr);
+    $applyDiagnostic = '';
+    if ($applyExit !== 0) {
+        $diagnostic = [
+            'category_state' => cms_migration_category_schema_state($pdo),
+            'default_article_category_state' => cms_migration_default_article_category_schema_state($pdo),
+            'column' => $pdo->query("SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings' AND COLUMN_NAME = 'default_article_category_id'")->fetchAll(PDO::FETCH_ASSOC),
+            'index' => $pdo->query("SELECT NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings' AND INDEX_NAME = 'site_settings_default_article_category_index' ORDER BY SEQ_IN_INDEX")->fetchAll(PDO::FETCH_ASSOC),
+            'foreign' => $pdo->query("SELECT k.COLUMN_NAME, k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE FROM information_schema.KEY_COLUMN_USAGE k INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME WHERE k.CONSTRAINT_SCHEMA = DATABASE() AND k.TABLE_NAME = 'site_settings' AND k.CONSTRAINT_NAME = 'site_settings_default_article_category_fk'")->fetchAll(PDO::FETCH_ASSOC),
+        ];
+        $applyDiagnostic = ' Schema diagnostics: ' . json_encode($diagnostic, JSON_UNESCAPED_SLASHES);
+    }
+    $assert($applyExit === 0, 'all 25 migrations apply on MariaDB: ' . $applyErr . $applyDiagnostic);
     $assert(str_contains($applyOut, 'Migration run completed.'), 'runner confirms successful schema application');
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 25,
         'all 25 migrations are recorded exactly once');
