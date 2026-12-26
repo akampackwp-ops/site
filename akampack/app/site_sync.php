@@ -47,7 +47,37 @@ function cms_site_sync_peer_url_validate(mixed $value): string
         throw new InvalidArgumentException('فقط مبدأ HTTPS سایت را وارد کن؛ مسیر API به‌صورت خودکار اضافه می‌شود.');
     }
     if(strtolower((string)$parts['scheme'])!=='https')throw new InvalidArgumentException('اتصال همگام‌سازی فقط از طریق HTTPS مجاز است.');
+    $host=strtolower(rtrim(trim((string)$parts['host'],'[]'),'.'));
+    if($host===''||$host==='localhost'||preg_match('/\\.(?:localhost|local|internal|lan|home\\.arpa|test|invalid)\\z/D',$host)===1)throw new InvalidArgumentException('آدرس‌های محلی و دامنه‌های داخلی برای اتصال همگام‌سازی مجاز نیستند.');
+    if(filter_var($host,FILTER_VALIDATE_IP)!==false
+        &&filter_var($host,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE)===false)throw new InvalidArgumentException('آدرس IP خصوصی یا رزروشده برای اتصال مجاز نیست.');
+    if(filter_var($host,FILTER_VALIDATE_IP)===false&&preg_match('/\\A(?=.{1,253}\\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}\\z/D',$host)!==1)throw new InvalidArgumentException('نام میزبان باید یک دامنه عمومی معتبر باشد.');
+    if(isset($parts['port'])&&((int)$parts['port']<1||(int)$parts['port']>65535))throw new InvalidArgumentException('پورت اتصال معتبر نیست.');
     return rtrim($value,'/');
+}
+
+function cms_site_sync_peer_resolve(string $peerUrl): array
+{
+    $parts=parse_url(cms_site_sync_peer_url_validate($peerUrl));
+    if(!is_array($parts)||!isset($parts['host']))throw new InvalidArgumentException('مبدأ سایت مقابل معتبر نیست.');
+    $host=strtolower(rtrim(trim((string)$parts['host'],'[]'),'.'));$port=(int)($parts['port']??443);
+    if(filter_var($host,FILTER_VALIDATE_IP)!==false)return [];
+    $addresses=[];
+    if(function_exists('dns_get_record')){
+        $records=@dns_get_record($host,DNS_A|DNS_AAAA);
+        if(is_array($records))foreach($records as $record){
+            if(isset($record['ip']))$addresses[]=(string)$record['ip'];
+            if(isset($record['ipv6']))$addresses[]=(string)$record['ipv6'];
+        }
+    }
+    if($addresses===[]&&function_exists('gethostbynamel')){$resolved=@gethostbynamel($host);if(is_array($resolved))$addresses=array_merge($addresses,$resolved);}
+    $addresses=array_values(array_unique($addresses));
+    if($addresses===[])throw new RuntimeException('دامنه سایت مقابل به IP عمومی resolve نشد.');
+    foreach($addresses as $address){
+        if(filter_var($address,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE)===false)throw new RuntimeException('دامنه سایت مقابل به IP خصوصی یا رزروشده resolve می‌شود و اتصال مسدود شد.');
+    }
+    $ip=$addresses[0];$formatted=str_contains($ip,':')?'['.$ip.']':$ip;
+    return [$host.':'.$port.':'.$formatted];
 }
 
 function cms_site_sync_peer_config_read(?string $privateRoot = null): array
