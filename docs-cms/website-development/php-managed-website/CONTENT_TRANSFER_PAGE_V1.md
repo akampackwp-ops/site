@@ -52,9 +52,9 @@ The UI and ChatGPT-facing instructions should make clear which representation is
 
 ## Featured image portability
 
-The exported featured-image descriptor must not rely on the source installation's database ID or private media path. Export a portable media reference containing a stable public media identifier only when that identifier is meaningful in the destination, plus a descriptive filename/alt text and a cryptographic content digest where the media bytes can be safely read. The importer must resolve the media against the destination media library and reject missing or ambiguous assets. It must not download arbitrary remote URLs or create media files as an incidental side effect of a content import.
+The export file stores the strict portable media descriptor `{sha256, mime_type, byte_size, filename, alt_text, role}` with `role: "featured_image"`. It contains no source database ID, public ID, URL, storage path, or installation identifier. The source exporter resolves the local featured-image public ID, independently resolves the document URL to the same registered media item, and verifies the physical file before calculating SHA-256. A missing, corrupt, mismatched, remote, or unregistered source media reference rejects the entire export.
 
-If no portable destination-resolvable media reference can be established, the exporter must report that the featured image cannot be transferred automatically rather than pretending it will work.
+The importer resolves the descriptor against the destination media library and rejects missing or ambiguous assets. It does not download arbitrary remote URLs or create media files as an incidental side effect of a content import.
 
 ## Import behavior
 
