@@ -41,16 +41,36 @@ function cms_settings_repository_navigation_appearance_ready(PDO $pdo): bool
     }
 }
 
+
+/** Detect whether the per-installation favicon migration has been applied. */
+function cms_settings_repository_favicon_ready(PDO $pdo): bool
+{
+    try {
+        $statement = $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+               AND COLUMN_NAME = 'favicon_media_public_id'"
+        );
+        return (int) $statement->fetchColumn() === 1;
+    } catch (Throwable $exception) {
+        error_log('Optional favicon schema check failed: ' . get_class($exception));
+        return false;
+    }
+}
+
 /** Return the singleton site settings with safe defaults before first save or schema upgrade. */
 function cms_settings_repository_get(PDO $pdo): array
 {
     $appearanceReady = cms_settings_repository_navigation_appearance_ready($pdo);
-    $columns = 'site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, footer_html, homepage_page_id, blog_homepage_page_id, favicon_media_public_id, updated_at';
+    $faviconReady = cms_settings_repository_favicon_ready($pdo);
+    $columns = 'site_name, site_tagline, language, timezone, contact_email, contact_phone, primary_menu_slug, footer_html, homepage_page_id, blog_homepage_page_id, updated_at';
+    if ($faviconReady) $columns .= ', favicon_media_public_id';
     if ($appearanceReady) $columns .= ', footer_template_key, footer_menu_slug';
     $row = $pdo->query('SELECT ' . $columns . ' FROM site_settings WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
     if (is_array($row)) {
         $row['footer_template_key'] = $appearanceReady ? (string) ($row['footer_template_key'] ?? 'minimal') : 'minimal';
         $row['footer_menu_slug'] = $appearanceReady ? ($row['footer_menu_slug'] ?? null) : null;
+        $row['favicon_media_public_id'] = $faviconReady ? ($row['favicon_media_public_id'] ?? null) : null;
         return $row;
     }
     return [
@@ -120,20 +140,37 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
         $faviconQuery->execute(['public_id' => $faviconId]);
         if ($faviconQuery->fetchColumn() === false) throw new InvalidArgumentException('فایل فایکون در کتابخانه رسانه پیدا نشد.');
     }
+    $faviconReady = cms_settings_repository_favicon_ready($pdo);
+    if ($faviconId !== '' && !$faviconReady) {
+        throw new RuntimeException('ابتدا مهاجرت پایگاه داده 023_add_site_favicon را اجرا کن.');
+    }
     $settings['favicon_media_public_id'] = $faviconId !== '' ? $faviconId : null;
     $settings['homepage_page_id'] = cms_settings_page_selection($pdo, $input['homepage_page_id'] ?? '', 'صفحه اصلی دامنه');
     $settings['blog_homepage_page_id'] = cms_settings_page_selection($pdo, $input['blog_homepage_page_id'] ?? '', 'صفحه اصلی بلاگ');
-    $statement = $pdo->prepare(
-        'INSERT INTO site_settings
-            (id, site_name, site_tagline, homepage_page_id, blog_homepage_page_id, favicon_media_public_id, updated_by)
-         VALUES (1, :site_name, :site_tagline, :homepage_page_id, :blog_homepage_page_id, :favicon_media_public_id, :updated_by)
-         ON DUPLICATE KEY UPDATE
-            site_name = VALUES(site_name), site_tagline = VALUES(site_tagline),
-            homepage_page_id = VALUES(homepage_page_id),
-            blog_homepage_page_id = VALUES(blog_homepage_page_id),
-            favicon_media_public_id = VALUES(favicon_media_public_id),
-            updated_by = VALUES(updated_by)'
-    );
+    if ($faviconReady) {
+        $statement = $pdo->prepare(
+            'INSERT INTO site_settings
+                (id, site_name, site_tagline, homepage_page_id, blog_homepage_page_id, favicon_media_public_id, updated_by)
+             VALUES (1, :site_name, :site_tagline, :homepage_page_id, :blog_homepage_page_id, :favicon_media_public_id, :updated_by)
+             ON DUPLICATE KEY UPDATE
+                site_name = VALUES(site_name), site_tagline = VALUES(site_tagline),
+                homepage_page_id = VALUES(homepage_page_id),
+                blog_homepage_page_id = VALUES(blog_homepage_page_id),
+                favicon_media_public_id = VALUES(favicon_media_public_id),
+                updated_by = VALUES(updated_by)'
+        );
+    } else {
+        $statement = $pdo->prepare(
+            'INSERT INTO site_settings
+                (id, site_name, site_tagline, homepage_page_id, blog_homepage_page_id, updated_by)
+             VALUES (1, :site_name, :site_tagline, :homepage_page_id, :blog_homepage_page_id, :updated_by)
+             ON DUPLICATE KEY UPDATE
+                site_name = VALUES(site_name), site_tagline = VALUES(site_tagline),
+                homepage_page_id = VALUES(homepage_page_id),
+                blog_homepage_page_id = VALUES(blog_homepage_page_id),
+                updated_by = VALUES(updated_by)'
+        );
+    }
     $statement->execute($settings + ['updated_by' => $actorId]);
     if (function_exists('cms_multilingual_queue_shared_refresh')) {
         try {
