@@ -23,17 +23,17 @@ const confirmInBuilder=(message,onConfirm)=>{
 status.classList.add('builder-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');status.remove();
 const collectHeadStyles=doc=>Array.from(doc.head.querySelectorAll('link[rel="stylesheet"][href],style')).map(node=>node.outerHTML).join('\n');
 const rebasePreviewMarkup=raw=>{
- const base=(root.dataset.cmsBase||'').replace(/\\/$/,'');
+ const base=(root.dataset.cmsBase||'').replace(/\/$/,'');
  const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+raw+'</body></html>','text/html');
- const rewrite=value=>typeof value==='string'?value.replace(/^\\/akampack(?=\\/|[?#]|$)/i,base):value;
+ const rewrite=value=>typeof value==='string'?value.replace(/^\/akampack(?=\/|[?#]|$)/i,base):value;
  parsed.querySelectorAll('*').forEach(node=>{
   ['href','src','poster','data-src','data-video-src'].forEach(name=>{
    if(node.hasAttribute(name))node.setAttribute(name,rewrite(node.getAttribute(name)));
   });
-  if(node.hasAttribute('style'))node.setAttribute('style',node.getAttribute('style').replace(/url\\((\\s*["']?)\\/akampack(?=\\/|[?#])/gi,(match,quote)=>'url('+quote+base));
+  if(node.hasAttribute('style'))node.setAttribute('style',node.getAttribute('style').replace(/url\((\s*["']?)\/akampack(?=\/|[?#])/gi,(match,quote)=>'url('+quote+base));
  });
  parsed.querySelectorAll('style').forEach(node=>{
-  node.textContent=(node.textContent||'').replace(/url\\((\\s*["']?)\\/akampack(?=\\/|[?#])/gi,(match,quote)=>'url('+quote+base);
+  node.textContent=(node.textContent||'').replace(/url\((\s*["']?)\/akampack(?=\/|[?#])/gi,(match,quote)=>'url('+quote+base);
  });
  return parsed.body.innerHTML;
 };
