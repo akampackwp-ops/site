@@ -614,6 +614,8 @@ function cms_site_sync_compare(PDO $pdo): array
 function cms_site_sync_apply_direction(PDO $pdo,int $actorId,string $direction,array $selection): array
 {
     if(!in_array($direction,['send','receive'],true)||$selection===[]||count($selection)>CMS_SITE_SYNC_MAX_BATCH)throw new InvalidArgumentException('انتخاب یا جهت انتقال معتبر نیست.');
+    $containsMedia=false;foreach($selection as $selectedItem)if(is_array($selectedItem)&&($selectedItem['collection']??null)==='media')$containsMedia=true;
+    if($containsMedia&&count($selection)!==1)throw new InvalidArgumentException('رسانه را جداگانه و هر بار فقط یک فایل همگام‌سازی کن تا انتقال فایل و رکوردهای دیگر نیمه‌کاره نمانند.');
     $changes=cms_site_sync_compare($pdo);$indexed=[];
     foreach($changes as $change)$indexed[$change['collection'].':'.$change['id']]=$change;
     $items=[];$mediaResults=[];$seen=[];$localKey=null;
