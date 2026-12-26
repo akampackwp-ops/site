@@ -1136,7 +1136,7 @@ $googleProperties = is_array($googleReportsConfig['ga4_properties'] ?? null) ? $
 <?php else: ?><p class="hint">هنوز کلید API ساخته نشده است.</p><?php endif; ?>
 </section>
 <section class="site-sync-connection">
-<div class="site-sync-section-head"><div><h3>اتصال به سایت مقابل</h3><p>در هر نصب، مبدأ HTTPS و کلید API صادرشده از نصب مقابل را ثبت کن. برای ارتباط دوطرفه، این کار را در هر دو نصب انجام بده.</p></div><span class="site-sync-state <?= $siteSyncConfig['configured'] ? 'is-connected' : 'is-disconnected' ?>"><?= $siteSyncConfig['configured'] ? 'اتصال تنظیم شده' : 'بدون اتصال' ?></span></div>
+<div class="site-sync-section-head"><div><h3>اتصال به سایت مقابل</h3><p>برای اتصال لوکال به هاست، کلید را در نصب هاست بساز و همین‌جا در نصب لوکال وارد کن. از همین پنل می‌توانی هم اطلاعات را ارسال کنی و هم دریافت؛ نیازی نیست هاست به آدرس localhost دسترسی داشته باشد.</p></div><span class="site-sync-state <?= $siteSyncConfig['configured'] ? 'is-connected' : 'is-disconnected' ?>"><?= $siteSyncConfig['configured'] ? 'اتصال تنظیم شده' : 'بدون اتصال' ?></span></div>
 <form method="post" class="site-sync-config-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>"><input type="hidden" name="action" value="save_site_sync_peer">
 <label>نام سایت مقابل<input name="peer_name" maxlength="120" value="<?= cms_escape($siteSyncConfig['peer_name']) ?>" placeholder="مثلاً سایت آنلاین"></label>
