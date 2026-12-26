@@ -48,7 +48,7 @@
       check.value = String(item.type) + ':' + String(item.key);
       check.dataset.side = String(item.side);
       check.dataset.state = String(item.state);
-      check.checked = true;
+      check.checked = false;
       const main = document.createElement('span');
       main.className = 'site-sync-change-main';
       const name = document.createElement('strong');
