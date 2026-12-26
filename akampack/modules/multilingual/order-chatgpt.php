@@ -372,18 +372,46 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
     );
     $created = [];
     $failed = [];
+    $usedExistingOrderIds = [];
+    $existingOrders = cms_order_chatgpt_local_orders('multilingual');
+
     foreach ($chunks as $index => $chunk) {
         $chunkKey = $baseKey . ':' . ($index + 1);
-        $duplicate = false;
-        foreach (cms_order_chatgpt_local_orders('multilingual') as $existingOrder) {
-            if (($existingOrder['automation_key'] ?? '') === $chunkKey) {
-                $created[] = (string) $existingOrder['order_id'];
-                $duplicate = true;
+        $matchingOrder = null;
+        foreach ($existingOrders as $existingOrder) {
+            if (($existingOrder['automation_key'] ?? '') === $chunkKey
+                && ($existingOrder['content_id'] ?? '') === $contentId
+                && ($existingOrder['status'] ?? '') !== 'superseded') {
+                $matchingOrder = $existingOrder;
                 break;
             }
         }
-        if ($duplicate) continue;
-        $orderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+        if (is_array($matchingOrder)) {
+            $created[] = (string) $matchingOrder['order_id'];
+            $usedExistingOrderIds[(string) $matchingOrder['order_id']] = true;
+            continue;
+        }
+
+        // Reuse an unfinished order for this content instead of leaving an obsolete
+        // source revision in GitHub and creating another parallel request.
+        $replaceable = null;
+        foreach ($existingOrders as $existingOrder) {
+            $existingId = (string) ($existingOrder['order_id'] ?? '');
+            if ($existingId === '' || isset($usedExistingOrderIds[$existingId])
+                || ($existingOrder['content_id'] ?? '') !== $contentId
+                || !in_array(($existingOrder['status'] ?? ''), ['queued', 'send_failed', 'pending', 'needs_revision'], true)) {
+                continue;
+            }
+            if ((int) ($existingOrder['chunk_index'] ?? 1) === $index + 1) {
+                $replaceable = $existingOrder;
+                break;
+            }
+            if ($replaceable === null) $replaceable = $existingOrder;
+        }
+
+        $orderId = is_array($replaceable)
+            ? (string) $replaceable['order_id']
+            : 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
         $chunkJson = json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $bundleHash = hash('sha256', $chunkJson);
         $targetLocales = [];
@@ -397,7 +425,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
             'order_id' => $orderId,
             'package_type' => 'translation_bundle_request',
             'status' => 'open',
-            'created_at' => gmdate(DATE_ATOM),
+            'created_at' => is_array($replaceable) ? (string) ($replaceable['created_at'] ?? gmdate(DATE_ATOM)) : gmdate(DATE_ATOM),
             'automation_key' => $chunkKey,
             'chunk_index' => $index + 1,
             'chunk_count' => count($chunks),
@@ -406,21 +434,29 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
             'bundle_sha256' => $bundleHash,
             'bundle' => $chunk,
         ];
+        $task = [
+            'title' => 'ترجمه خودکار · ' . (string) $source['title'] . ' · بخش ' . ($index + 1) . ' از ' . count($chunks),
+            'instructions' => 'متن، ساختار و همه فیلدهای سئو را به زبان مقصد هر بسته ترجمه کن؛ شناسه‌ها و source hashها نباید تغییر کنند.',
+        ];
         try {
-            cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, [
-                'title' => 'ترجمه خودکار · ' . (string) $source['title'] . ' · بخش ' . ($index + 1) . ' از ' . count($chunks),
-                'instructions' => 'متن، ساختار و همه فیلدهای سئو را به زبان مقصد هر بسته ترجمه کن؛ شناسه‌ها و source hashها نباید تغییر کنند.',
-            ]);
-            cms_order_chatgpt_update_local_order('multilingual', $orderId, [
-                'actor_id' => $actorId,
-                'automation_key' => $chunkKey,
-                'content_id' => $contentId,
-                'content_title' => (string) $source['title'],
-                'source_hash' => (string) $source['source_hash'],
-                'target_locales' => array_keys($targetLocales),
-                'pending_count' => (int) ($chunk['pending_count'] ?? 0),
-                'bundle_sha256' => $bundleHash,
-            ]);
+            if (is_array($replaceable)) {
+                cms_order_chatgpt_queue_existing_order_update('multilingual', $orderId, $order, $task);
+                $usedExistingOrderIds[$orderId] = true;
+            } else {
+                cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, $task);
+                cms_order_chatgpt_update_local_order('multilingual', $orderId, [
+                    'actor_id' => $actorId,
+                    'automation_key' => $chunkKey,
+                    'content_id' => $contentId,
+                    'content_title' => (string) $source['title'],
+                    'source_hash' => (string) $source['source_hash'],
+                    'target_locales' => array_keys($targetLocales),
+                    'pending_count' => (int) ($chunk['pending_count'] ?? 0),
+                    'bundle_sha256' => $bundleHash,
+                    'chunk_index' => $index + 1,
+                    'chunk_count' => count($chunks),
+                ]);
+            }
             $created[] = $orderId;
         } catch (Throwable $exception) {
             $failed[] = ['order_id' => $orderId, 'message' => substr($exception->getMessage(), 0, 1000)];
