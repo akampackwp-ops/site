@@ -39,7 +39,7 @@ if (in_array($type, ['page','article'], true) && in_array($operation, ['apply', 
         http_response_code(413); header('Content-Type: text/plain; charset=utf-8');
         exit('کد انتقال خالی یا بزرگ‌تر از پنج مگابایت است.');
     }
-} elseif ($operation === 'apply') {
+} elseif (in_array($operation, ['apply', 'preview'], true)) {
     $requestType = strtolower(trim(explode(';', (string) ($_SERVER['CONTENT_TYPE'] ?? ''), 2)[0]));
     if ($requestType !== 'application/json') {
         http_response_code(415); header('Content-Type: text/plain; charset=utf-8');
