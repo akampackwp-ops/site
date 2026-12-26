@@ -708,7 +708,7 @@ function cms_site_sync_media_upload(PDO $pdo,array $apiKey,string $publicId,stri
     $name=cms_media_original_name((string)($headers['name']??('media.'.$extension)));
     $alt=cms_media_alt_text_validate((string)($headers['alt']??''));
     $width=isset($headers['width'])?filter_var($headers['width'],FILTER_VALIDATE_INT):null;
-    $height=isset($headers['height'])?filter_var($headers['height'],FILTER_VALIDATE_INT);
+    $height=isset($headers['height'])?filter_var($headers['height'],FILTER_VALIDATE_INT):null;
     if(($width!==null&&($width===false||$width<1||$width>CMS_MEDIA_MAX_DIMENSION))
         ||($height!==null&&($height===false||$height<1||$height>CMS_MEDIA_MAX_DIMENSION))
         ||($width!==null&&$height!==null&&$width*$height>CMS_MEDIA_MAX_PIXELS))throw new InvalidArgumentException('ابعاد رسانه معتبر نیست.');
