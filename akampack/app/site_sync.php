@@ -473,6 +473,65 @@ function cms_site_sync_apply_batch(PDO $pdo,array $apiKey,array $payload,string 
     }
 }
 
+function cms_site_sync_collect_local_items(PDO $pdo): array
+{
+    $apiKey=['scopes'=>['read'],'key_hash'=>hash('sha256','kaveh-local-sync-snapshot')];$all=[];
+    foreach(['content','categories','menus','media','site'] as $collection){
+        $cursor=null;$pages=0;
+        do{
+            $page=cms_site_sync_collection_page($pdo,$apiKey,$collection,$cursor,CMS_SITE_SYNC_MAX_PAGE);
+            foreach($page['items'] as $item)$all[$collection][(string)$item['id']]=$item;
+            $cursor=$page['cursor'];$pages++;
+            if($pages>1000)throw new RuntimeException('تعداد صفحه‌های تغییرات لوکال بیش از حد مجاز است.');
+        }while($page['hasMore']);
+    }
+    return $all;
+}
+
+function cms_site_sync_collect_remote_items(): array
+{
+    $all=[];
+    foreach(['content','categories','menus','media','site'] as $collection){
+        $cursor=null;$pages=0;
+        do{
+            $query=['limit'=>CMS_SITE_SYNC_MAX_PAGE];if($cursor!==null)$query['cursor']=$cursor;
+            $page=cms_site_sync_http_request('GET','collections/'.$collection.'/changes',$query);
+            if(($page['collection']??null)!==$collection||!is_array($page['items']??null)||!is_bool($page['hasMore']??null))throw new RuntimeException('صفحه تغییرات سایت مقابل معتبر نیست.');
+            foreach($page['items'] as $item){if(!is_array($item)||!is_string($item['id']??null))throw new RuntimeException('رکورد دریافتی سایت مقابل معتبر نیست.');$all[$collection][$item['id']]=$item;}
+            $cursor=is_string($page['cursor']??null)?$page['cursor']:null;$pages++;
+            if($pages>1000)throw new RuntimeException('تعداد صفحه‌های تغییرات سایت مقابل بیش از حد مجاز است.');
+        }while($page['hasMore']);
+    }
+    return $all;
+}
+
+function cms_site_sync_compare(PDO $pdo): array
+{
+    $local=cms_site_sync_collect_local_items($pdo);$remote=cms_site_sync_collect_remote_items();$changes=[];
+    foreach(['content','categories','menus','media','site'] as $collection){
+        $ids=array_unique(array_merge(array_keys($local[$collection]??[]),array_keys($remote[$collection]??[])));
+        foreach($ids as $id){
+            $left=$local[$collection][$id]??null;$right=$remote[$collection][$id]??null;
+            $leftState=is_array($left)?(string)($left['state']??'incomplete'):'missing';
+            $rightState=is_array($right)?(string)($right['state']??'incomplete'):'missing';
+            if($leftState==='incomplete'||$rightState==='incomplete')throw new RuntimeException('یکی از رکوردها ناقص است؛ همگام‌سازی برای جلوگیری از حذف ناخواسته متوقف شد.');
+            if($leftState===$rightState&&$leftState==='deleted')continue;
+            if($leftState===$rightState&&$leftState==='active'&&hash_equals((string)$left['revision'],(string)$right['revision']))continue;
+            $state='different';
+            if($leftState==='missing')$state='only-remote';
+            elseif($rightState==='missing')$state='only-local';
+            elseif($leftState==='deleted'||$rightState==='deleted')$state='delete-conflict';
+            $data=is_array($left['data']??null)?$left['data']:(is_array($right['data']??null)?$right['data']:[]);
+            $label=(string)($data['title']??$data['name']??$data['original_name']??($collection==='site'?'تنظیمات سایت':$id));
+            $changes[]=['collection'=>$collection,'id'=>(string)$id,'state'=>$state,'label'=>mb_substr($label,0,160,'UTF-8'),
+                'local'=>$left,'remote'=>$right];
+        }
+    }
+    usort($changes,static fn($a,$b)=>[$a['collection'],$a['label'],$a['id']]<=>[$b['collection'],$b['label'],$b['id']]);
+    if(count($changes)>5000)throw new RuntimeException('تعداد تغییرات برای یک مرحله بیش از حد مجاز است؛ ابتدا داده‌ها را در چند بخش همگام‌سازی کنید.');
+    return $changes;
+}
+
 function cms_site_sync_capabilities(): array
 {
     return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'maxJsonBytes'=>CMS_SITE_SYNC_MAX_JSON_BYTES,'maxPageSize'=>CMS_SITE_SYNC_MAX_PAGE,
