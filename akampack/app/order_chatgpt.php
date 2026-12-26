@@ -1153,7 +1153,16 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                             'superseded_by' => $newOrderId,
                             'remote_update_pending' => false,
                         ]);
-                        if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)) {
+                        // Order indexing may safely re-adopt legacy metadata and atomically rewrite
+                        // the outbox while allocating the new readable filename. Capture its current
+                        // identity only after that operation, then still guard the unlink against races.
+                        clearstatcache(true, $outboxPath);
+                        $latestOutboxStat = @lstat($outboxPath);
+                        if (!is_array($latestOutboxStat) || (($latestOutboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
+                            throw new RuntimeException('فایل صف نسخه قدیمی پس از ساخت سفارش جدید معتبر نیست.');
+                        }
+                        $latestOutboxIdentity = ['dev' => (int) $latestOutboxStat['dev'], 'ino' => (int) $latestOutboxStat['ino']];
+                        if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $latestOutboxIdentity)) {
                             throw new RuntimeException('صف نسخه قدیمی پس از ساخت سفارش جدید تغییر کرده است؛ پاک‌سازی به تعویق افتاد.');
                         }
                         $queue[] = $newLocal;
