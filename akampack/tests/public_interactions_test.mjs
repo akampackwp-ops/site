@@ -58,8 +58,8 @@ assert.match(files.public, /^\s*\(\(\) => \{/);
 assert.match(files.page.trimEnd(), /\}\)\(\);\s*document\.documentElement\.dataset\.pageInteractionsReady = '1';\s*\}\)\(\);$/);
 assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/assets/page.js'));
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
-assert.match(files.index, /global-isolated-5/);
-assert.match(files.index, /page-isolated-18/);
+assert.match(files.index, /faq-motion-1-20261226/);
+assert.match(files.index, /faq-motion-1-20261226/);
 assert.match(files.index, /public-isolated-2/);
 
 assert.match(files.page, /template\.innerHTML =/);
