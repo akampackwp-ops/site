@@ -34,6 +34,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '020_media_original_filenames',
         '021_add_content_robots',
         '022_add_media_content_sha256',
+        '023_add_site_favicon',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
