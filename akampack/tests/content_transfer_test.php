@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/content_transfer.php';
+require_once dirname(__DIR__) . '/app/content_renderer.php';
 
 $tests = 0;
 $assert = static function (bool $condition, string $label) use (&$tests): void {
@@ -170,6 +171,61 @@ $assert(str_contains($transferSource, '$document[\'featured_image\'] = $descript
     && str_contains($transferSource, '$document[\'sections\'][$index] = $section'), 'media export transforms only a copied document and retains all unrelated builder fields');
 $assert(str_contains($transferSource, 'media.html_embedded_unsupported')
     && str_contains($transferSource, '$section->html'), 'custom HTML remains byte-preserved and embedded media is rejected instead of rewritten');
+
+$exportPdo = new PDO('sqlite::memory:');
+$exportPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$exportPdo->exec('CREATE TABLE content_categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL, slug TEXT NOT NULL, description TEXT NULL)');
+$exportPdo->exec('CREATE TABLE content_item_categories (content_item_id INTEGER NOT NULL, category_id INTEGER NOT NULL)');
+$exportPdo->exec("INSERT INTO content_categories (id, name, slug, description) VALUES (2, 'دسته دوم', 'category-two', NULL), (1, 'دسته اول', 'category-one', 'توضیح دسته')");
+$exportPdo->exec('INSERT INTO content_item_categories (content_item_id, category_id) VALUES (9, 2), (9, 1)');
+$exportTime = new DateTimeImmutable('2026-12-26T10:15:00+03:30');
+
+$pageExportJson = cms_content_transfer_build_envelope($exportPdo, [
+    'id' => 8, 'content_type' => 'page', 'title' => 'برگه خروجی', 'slug' => 'export-page',
+    'excerpt' => 'خلاصه', 'seo_keyword' => 'کلیدواژه', 'seo_title' => 'عنوان سئو',
+    'seo_description' => 'توضیحات سئو', 'robots' => null, 'published_at' => null,
+    'source_document' => ['content' => [
+        'title' => 'برگه خروجی',
+        'sections' => [['type' => 'html', 'html' => '<p data-preserve="yes">HTML اصلی</p>']],
+        'template_assets' => 'akampack-home',
+    ]],
+], $exportTime);
+$pageExportDecoded = json_decode($pageExportJson, false, 32, JSON_THROW_ON_ERROR);
+$assert($pageExportDecoded->format === CMS_CONTENT_TRANSFER_FORMAT
+    && $pageExportDecoded->content_type === 'page'
+    && $pageExportDecoded->exported_at === '2026-12-26T10:15:00+03:30', 'page export builds the canonical envelope with explicit Tehran offset');
+$assert($pageExportDecoded->content->document->sections[0]->html === '<p data-preserve="yes">HTML اصلی</p>'
+    && $pageExportDecoded->content->document->template_assets === 'akampack-home', 'page export preserves raw HTML and trusted document fields exactly');
+$assert(!property_exists($pageExportDecoded->content, 'categories')
+    && !str_contains($pageExportJson, '/assets/site.js'), 'page export omits article categories and site-specific template script URLs');
+$assert(cms_content_transfer_validate_json($pageExportJson, 'page')['ok'], 'generated page export passes the full transfer validator');
+
+$articleExportJson = cms_content_transfer_build_envelope($exportPdo, [
+    'id' => 9, 'content_type' => 'article', 'title' => 'مقاله خروجی', 'slug' => 'export-article',
+    'excerpt' => '', 'seo_keyword' => '', 'seo_title' => '', 'seo_description' => '',
+    'robots' => 'index,follow', 'published_at' => '2026-12-25 08:30:00',
+    'source_document' => ['content' => ['title' => 'مقاله خروجی', 'body' => 'متن مقاله']],
+], $exportTime);
+$articleExportDecoded = json_decode($articleExportJson, false, 32, JSON_THROW_ON_ERROR);
+$assert($articleExportDecoded->content_type === 'article'
+    && $articleExportDecoded->content->metadata->published_at === '2026-12-25T08:30:00Z', 'article export converts stored UTC publication time to explicit ISO UTC');
+$assert(count($articleExportDecoded->content->categories) === 2
+    && $articleExportDecoded->content->categories[0]->slug === 'category-one'
+    && $articleExportDecoded->content->categories[0]->description === 'توضیح دسته'
+    && $articleExportDecoded->content->categories[1]->description === '', 'article export includes portable category descriptors in deterministic order');
+$assert(cms_content_transfer_validate_json($articleExportJson, 'article')['ok'], 'generated article export passes the full transfer validator');
+
+$badExportItem = [
+    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'bad-page',
+    'source_document' => ['content' => ['title' => 'برگه', 'sections' => [['type' => 'html', 'html' => '<img src="/media/private.webp">']]]],
+];
+try {
+    cms_content_transfer_build_envelope($exportPdo, $badExportItem, $exportTime);
+    $assert(false, 'export rejects custom HTML with embedded media instead of leaking a source URL');
+} catch (CmsContentTransferExportException $exception) {
+    $assert(($exception->errors[0]['code'] ?? '') === 'media.html_embedded_unsupported'
+        && ($exception->errors[0]['path'] ?? '') === 'content.document.sections[0].html', 'export reports the exact custom HTML media path');
+}
 
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
