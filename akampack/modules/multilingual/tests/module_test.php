@@ -186,6 +186,23 @@ $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
 $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
 $centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
+$assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_queue_existing_order_update(')
+    && str_contains($centralOrderSource, "'_kaveh_update_existing'")
+    && str_contains($centralOrderSource, "'remote_update_pending'")
+    && str_contains($centralOrderSource, 'Update Kaveh multilingual order to latest source revision'),
+    'unfinished translation revisions are staged in the private outbox and the GitHub publisher updates the same pending remote order');
+$assert(str_contains($centralOrderSource, "Never mutate work that has already started or completed.")
+    && str_contains($centralOrderSource, "'superseded_by' => \$newOrderId")
+    && str_contains($centralOrderSource, '$queue[] = $newLocal'),
+    'a translation already processing remotely is preserved and its newest source revision is issued as a separate order');
+$assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_order_update('multilingual', \$orderId, \$order, \$task)")
+    && str_contains($translationOrderSource, "['queued', 'send_failed', 'pending', 'needs_revision']")
+    && str_contains($translationOrderSource, "cms_order_chatgpt_local_path('deliveries', 'multilingual', \$existingId)"),
+    'per-content automation reuses only unfinished orders without a returned delivery and never reopens completed work');
+$assert(($manifest['version'] ?? '') === '1.18.12'
+    && str_contains($moduleSource, "'multilingual-upgrade-' . hash('sha256'")
+    && str_contains($moduleSource, 'cms_order_chatgpt_enqueue_content_event($pdo, (string) $row[\'public_id\'], $upgradeRevision)'),
+    'module upgrade backfills every existing draft and published content item into the durable automation queue');
 $seoCommitPosition = strpos($seoOrderSource, '$pdo->commit();');
 $seoQueuePosition = strpos($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event($pdo, $contentId,');
 $assert($seoCommitPosition !== false && $seoQueuePosition !== false && $seoCommitPosition < $seoQueuePosition,
