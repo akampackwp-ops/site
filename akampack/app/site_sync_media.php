@@ -43,10 +43,12 @@ function cms_site_sync_http_media_request(string $method,string $publicId,?strin
         if($expectedSha256!==null)$headers[]='X-Media-Expected-Sha256: '.$expectedSha256;
     }
     $ch=curl_init($url);if($ch===false)throw new RuntimeException('ساخت اتصال رسانه ناموفق بود.');
-    curl_setopt_array($ch,[CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_POSTFIELDS=>$method==='PUT'?$bytes:'',
-        CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,
+    $options=[CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,
         CURLOPT_CONNECTTIMEOUT=>15,CURLOPT_TIMEOUT=>180,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,
-        CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>CMS_MEDIA_MAX_VIDEO_BYTES]);
+        CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_MAXFILESIZE=>CMS_MEDIA_MAX_VIDEO_BYTES];
+    if($method==='PUT'){$options[CURLOPT_CUSTOMREQUEST]='PUT';$options[CURLOPT_POSTFIELDS]=$bytes;}
+    else{$options[CURLOPT_HTTPGET]=true;}
+    curl_setopt_array($ch,$options);
     $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$type=strtolower(trim(explode(';',(string)curl_getinfo($ch,CURLINFO_CONTENT_TYPE))[0]));$error=curl_error($ch);curl_close($ch);
     if(!is_string($response)||$status<200||$status>=300)throw new RuntimeException('انتقال فایل رسانه ناموفق بود (HTTP '.$status.'). '.substr((string)$error,0,120));
     if($method==='GET'){
