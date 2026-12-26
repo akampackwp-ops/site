@@ -15,6 +15,7 @@ $checks = [
     'character-safe truncation' => "array_slice(\$keywordCharacters, 0, 255)",
     'normalized keyword persistence' => "'keyword' => \$keyword,",
     'audit endpoint loads metadata fingerprint dependency' => str_contains($saveEndpoint, "'/seo/package_service.php'"),
+    'page audit accepts every page-only finding emitted by the editor' => str_contains($source, "'slug_alignment'") && str_contains($source, "'keyword_page_title_alignment'") && str_contains($source, "'keyword_seo_title_alignment'") && str_contains($source, "'keyword_meta_alignment'") && str_contains($source, "'featured_image_alt_alignment'") && str_contains($source, "'featured_image_alt_quality'") && str_contains($source, "'featured_image_alt_generic'") && str_contains($source, "'featured_image_alt_redundant'") && str_contains($source, "'featured_image_alt_stuffing'") && !str_contains($source, "'image_alt_missing'") ,
     'legacy byte truncation removed' => !str_contains($source, "substr((string) \$report['keyword'], 0, 255)"),
     'editor internal links compare normalized origin including scheme and effective port' => str_contains($editorJs, 'return linkUrl.origin===baseUrl.origin;') && !str_contains($editorJs, 'linkHost===siteHost'),
 ];
