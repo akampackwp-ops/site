@@ -299,9 +299,16 @@ function cms_site_sync_collect_dependencies(array &$data, array &$selected): voi
                 $selected['content:' . $menuItem['content_public_id']] = true;
             }
         }
-        if ($type === 'site' && $key === 'settings' && is_string($data['site']['settings']['favicon_media_public_id'] ?? null)) {
-            $id = $data['site']['settings']['favicon_media_public_id'];
-            if (isset($data['media'][$id])) $selected['media:' . $id] = true;
+        if ($type === 'site' && $key === 'settings') {
+            $siteSettings = $data['site']['settings'] ?? [];
+            if (is_string($siteSettings['favicon_media_public_id'] ?? null)) {
+                $id = $siteSettings['favicon_media_public_id'];
+                if (isset($data['media'][$id])) $selected['media:' . $id] = true;
+            }
+            if (is_string($siteSettings['default_article_category_slug'] ?? null)) {
+                $slug = $siteSettings['default_article_category_slug'];
+                if (isset($data['categories'][$slug])) $selected['categories:' . $slug] = true;
+            }
         }
     }
     foreach (array_keys($contentIds) as $id) {
@@ -448,15 +455,15 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
             $q=$pdo->prepare('SELECT '.$mediaSelect.' FROM media_items WHERE public_id=:id LIMIT 1'); $q->execute(['id'=>$publicId]); $old=$q->fetch();
             $existingMedia = null;
             if(is_array($old)) {
-                $known = (string)($old['content_sha256'] ?? '');
+                $known = (string)($old['content_sha256'] ?? ''); // Database hash is advisory; the stored file is always re-hashed.
                 $oldStored = (string)$old['stored_name'];
                 if ($oldStored === '' || basename($oldStored) !== $oldStored || str_contains($oldStored,'..') || str_contains($oldStored,'/') || str_contains($oldStored,'\\')) throw new RuntimeException('مسیر رسانه فعلی در مقصد معتبر نیست.');
                 $oldPath = $dirs['public_files'] . DIRECTORY_SEPARATOR . $oldStored;
                 if (realpath(dirname($oldPath)) !== realpath($dirs['public_files'])) throw new RuntimeException('مسیر رسانه فعلی از پوشه مجاز خارج شده است.');
-                if ($known === '' && !is_link($oldPath) && is_file($oldPath)) $known = (string)hash_file('sha256',$oldPath);
-                if($known !== '' && hash_equals($known,(string)$item['sha256'])) continue;
-                if(!$allowOverwrite) throw new RuntimeException('رسانه متفاوت است؛ جایگزینی آن را صریحاً تأیید کنید.');
-                if(is_link($oldPath) || !is_file($oldPath)) throw new RuntimeException('فایل رسانه فعلی در مقصد امن یا در دسترس نیست.');
+                if (is_link($oldPath)) throw new RuntimeException('فایل رسانه فعلی در مقصد امن نیست.');
+                $actualHash = is_file($oldPath) ? hash_file('sha256', $oldPath) : false;
+                if (is_string($actualHash) && hash_equals($actualHash, (string) $item['sha256'])) continue;
+                if (is_file($oldPath) && !$allowOverwrite) throw new RuntimeException('رسانه متفاوت است؛ جایگزینی آن را صریحاً تأیید کنید.');
                 $existingMedia = $old;
             }
             $mime=(string)($item['mime_type']??'');
