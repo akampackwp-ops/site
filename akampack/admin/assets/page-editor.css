@@ -1103,3 +1103,21 @@ body:is(.page-editor,.article-editor) .editor-tool-panel-host>.page-tool-popover
  content:none!important;
  border:0!important;
 }
+
+
+/* Make the featured-image selection tile comfortably large in page and article editors. */
+body:is(.page-editor,.article-editor) .page-image-popover{
+  width:min(440px,calc(100vw - 28px))!important;
+}
+body:is(.page-editor,.article-editor) .page-image-popover .featured-image-preview{
+  display:grid!important;
+  width:100%!important;
+  min-width:100%!important;
+  height:240px!important;
+  min-height:240px!important;
+  max-height:none!important;
+  flex:0 0 240px!important;
+}
+body:is(.page-editor,.article-editor) .page-image-popover .featured-image-preview>span{
+  font-size:48px!important;
+}
