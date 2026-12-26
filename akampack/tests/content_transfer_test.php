@@ -243,20 +243,35 @@ $assert(str_contains($exportSource, "'/__kaveh-transfer-media/'")
     && str_contains($exportSource, 'unset($renderDocument'), 'HTML snapshot uses portable media placeholders and excludes installation-specific injected scripts');
 
 $exportEndpointPath = dirname(__DIR__) . '/admin/content-transfer.php';
-$assert(is_file($exportEndpointPath), 'dedicated admin export endpoint exists');
+$assert(is_file($exportEndpointPath), 'shared admin transfer endpoint exists');
 $exportEndpointSource = is_file($exportEndpointPath) ? file_get_contents($exportEndpointPath) : '';
+$adminTransferPath = dirname(__DIR__) . '/app/content_transfer_admin.php';
+$adminTransferSource = is_file($adminTransferPath) ? file_get_contents($adminTransferPath) : '';
 $assert(is_string($exportEndpointSource)
-    && str_contains($exportEndpointSource, "cms_require_permission('content.manage')")
-    && str_contains($exportEndpointSource, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)')
-    && str_contains($exportEndpointSource, 'cms_content_repository_find($pdo, $publicId)')
-    && str_contains($exportEndpointSource, 'application/x-www-form-urlencoded')
-    && str_contains($exportEndpointSource, '$_FILES !== []'), 'export endpoint enforces permission, CSRF, repository integrity, and rejects file bodies');
+    && str_contains($exportEndpointSource, "cms_require_permission(in_array($type")
+    && str_contains($exportEndpointSource, 'cms_csrf_valid($csrf)')
+    && str_contains($exportEndpointSource, "in_array($type, ['page','article','menu','footer'], true)")
+    && str_contains($exportEndpointSource, '$_FILES !== []')
+    && str_contains($exportEndpointSource, "['copy','apply']"), 'shared endpoint enforces permission, CSRF, all four surface types, and rejects file bodies');
 $assert(is_string($exportEndpointSource)
-    && str_contains($exportEndpointSource, "header('Content-Disposition: attachment;")
-    && str_contains($exportEndpointSource, "header('Cache-Control: no-store")
-    && str_contains($exportEndpointSource, 'cms_content_transfer_build_envelope($pdo, $item)')
-    && !str_contains($exportEndpointSource, 'move_uploaded_file(')
-    && !str_contains($exportEndpointSource, 'file_put_contents('), 'export endpoint streams the validated JSON without writing transfer files');
+    && str_contains($exportEndpointSource, 'cms_admin_transfer_export_menu($pdo, $menuId)')
+    && str_contains($exportEndpointSource, 'cms_admin_transfer_export_footer($pdo)')
+    && str_contains($exportEndpointSource, 'cms_admin_transfer_apply_admin')
+    && str_contains($exportEndpointSource, 'cms_admin_transfer_apply_content')
+    && !str_contains($exportEndpointSource, 'file_put_contents(')
+    && !str_contains($exportEndpointSource, 'move_uploaded_file('), 'endpoint copies and applies JSON in memory without transfer files');
+$assert(is_string($adminTransferSource)
+    && str_contains($adminTransferSource, 'function cms_admin_transfer_export_menu')
+    && str_contains($adminTransferSource, 'function cms_admin_transfer_export_footer')
+    && str_contains($adminTransferSource, 'function cms_admin_transfer_apply_admin')
+    && str_contains($adminTransferSource, 'function cms_admin_transfer_apply_content')
+    && str_contains($adminTransferSource, 'cms_media_repository_resolve_transfer_media')
+    && str_contains($adminTransferSource, 'cms_authorization_lock_permission'), 'admin transfer service supports all four data models, exact media resolution, and permission locks');
+$assert(is_string($adminTransferSource)
+    && str_contains($adminTransferSource, 'menu.parent_cycle')
+    && str_contains($adminTransferSource, 'category.not_found')
+    && str_contains($adminTransferSource, 'footer.html_policy')
+    && str_contains($adminTransferSource, 'menu.html_policy'), 'admin transfer rejects invalid dependencies and unsafe HTML without partial writes');
 
 $editorPath = dirname(__DIR__) . '/admin/content-edit.php';
 $exportScriptPath = dirname(__DIR__) . '/admin/assets/content-transfer.js';
