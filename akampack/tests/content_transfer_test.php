@@ -262,33 +262,30 @@ $editorPath = dirname(__DIR__) . '/admin/content-edit.php';
 $exportScriptPath = dirname(__DIR__) . '/admin/assets/content-transfer.js';
 $editorSource = is_file($editorPath) ? file_get_contents($editorPath) : '';
 $exportScriptSource = is_file($exportScriptPath) ? file_get_contents($exportScriptPath) : '';
+$menuEditorSource = file_get_contents(dirname(__DIR__) . '/admin/menus.php');
+$footerEditorSource = file_get_contents(dirname(__DIR__) . '/admin/footer.php');
 $assert(is_string($editorSource)
-    && substr_count($editorSource, 'data-content-export') === 2
-    && str_contains($editorSource, "content-transfer.js?v=export-download-1-20261226"), 'page and article editors expose the shared icon-only export control and script');
+    && substr_count($editorSource, 'data-content-transfer') === 2
+    && str_contains($editorSource, 'content-transfer.js?v=compact-transfer-dialog-1-20261226')
+    && !str_contains($editorSource, 'data-content-import-file')
+    && !str_contains($editorSource, 'data-content-export'), 'page and article editors expose one compact transfer icon and no file chooser or separate export button');
+$assert(is_string($menuEditorSource) && str_contains($menuEditorSource, 'data-content-transfer')
+    && str_contains($menuEditorSource, 'data-transfer-type="menu"')
+    && str_contains($footerEditorSource, 'data-content-transfer')
+    && str_contains($footerEditorSource, 'data-transfer-type="footer"'), 'menu and footer editors expose the same transfer icon');
 $assert(is_string($exportScriptSource)
-    && str_contains($exportScriptSource, "new URLSearchParams(")
+    && str_contains($exportScriptSource, "document.createElement('dialog')")
+    && str_contains($exportScriptSource, "document.createElement('textarea')")
+    && str_contains($exportScriptSource, 'paste.rows = 1')
+    && str_contains($exportScriptSource, 'navigator.clipboard.writeText(json)')
+    && str_contains($exportScriptSource, 'data-content-transfer'), 'shared transfer script creates a compact lazy copy/paste dialog and copies JSON directly');
+$assert(is_string($exportScriptSource)
     && str_contains($exportScriptSource, "method: 'POST'")
-    && str_contains($exportScriptSource, 'response.blob()')
-    && str_contains($exportScriptSource, 'URL.createObjectURL(file)')
-    && str_contains($exportScriptSource, 'showError(errorText'), 'browser export script posts securely and downloads the returned JSON blob');
-$assert(is_string($exportScriptSource)
-    && str_contains($exportScriptSource, "document.addEventListener('cms:content-saved'")
-    && str_contains($exportScriptSource, 'navigator.clipboard.writeText')
-    && str_contains($exportScriptSource, 'dialog.showModal()'), 'export control follows saved content IDs and exposes a copyable error report');
-
-$assert(is_string($editorSource)
-    && substr_count($editorSource, 'data-content-import') === 8
-    && str_contains($editorSource, 'accept=".json,application/json"'), 'page and article editors expose an icon-only JSON file selector');
-$assert(is_string($exportScriptSource)
-    && str_contains($exportScriptSource, 'file.size > 5242880')
-    && str_contains($exportScriptSource, "const raw = await file.text()")
-    && str_contains($exportScriptSource, 'parsed = JSON.parse(raw)')
-    && str_contains($exportScriptSource, 'kaveh-content-transfer')
-    && str_contains($exportScriptSource, 'parsed.content_type !== typeField.value'), 'browser preflight checks size, JSON envelope, format, and editor content type');
-$assert(is_string($exportScriptSource)
-    && str_contains($exportScriptSource, 'selectedImportFile = file')
-    && str_contains($exportScriptSource, 'هیچ داده‌ای ارسال یا ذخیره نشده')
-    && !str_contains($exportScriptSource, 'new FormData('), 'preflight keeps the selected File in memory and performs no upload or persistence');
+    && str_contains($exportScriptSource, "cache: 'no-store'")
+    && str_contains($exportScriptSource, '5242880')
+    && !str_contains($exportScriptSource, 'new FormData(')
+    && !str_contains($exportScriptSource, 'localStorage')
+    && !str_contains($exportScriptSource, 'sessionStorage'), 'copy request is bounded and does not upload files or persist transfer JSON');
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
 
