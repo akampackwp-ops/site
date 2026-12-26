@@ -791,7 +791,7 @@ function cms_media_repository_resolve_transfer_media(PDO $pdo, stdClass $descrip
     $isImageRole = in_array($role, ['featured_image', 'section_image', 'video_poster'], true);
     if (($isImageRole && !str_starts_with($mime, 'image/'))
         || ($role === 'video' && !str_starts_with($mime, 'video/'))) {
-        throw new CmsMediaTransferResolutionException('media.role_mismatch', $jsonPath . '.role', 'نقش رسانه با نوع فایل انتخاب‌شده سازگار نیست.');
+        throw new CmsMediaTransferResolutionException('media.role_mismatch', $jsonPath . '.mime_type', 'نقش رسانه با نوع فایل انتخاب‌شده سازگار نیست.');
     }
 
     if (cms_media_repository_transfer_has_digest_column($pdo)) {
