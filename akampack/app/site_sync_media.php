@@ -143,8 +143,11 @@ function cms_site_sync_media_upload_file(PDO $pdo,array $apiKey,string $publicId
                 return ['apiVersion'=>CMS_SITE_SYNC_API_VERSION,'public_id'=>$publicId,'sha256'=>$hash,'unchanged'=>false,'metadataOnly'=>true];
             }
         }
-        if(file_exists($newPath)||is_link($newPath)||!@copy($realSource,$newPath))throw new RuntimeException('ذخیره فایل رسانه ناموفق بود.');
-        $created=true;if(PHP_OS_FAMILY!=='Windows')@chmod($newPath,0644);
+        $input=@fopen($realSource,'rb');$output=@fopen($newPath,'xb');
+        if($input===false||$output===false){if(is_resource($input))fclose($input);if(is_resource($output))fclose($output);throw new RuntimeException('ساخت فایل مقصد رسانه ناموفق بود.');}
+        $created=true;$copied=stream_copy_to_stream($input,$output);fflush($output);fclose($input);fclose($output);
+        if(!is_int($copied)||$copied!==$size)throw new RuntimeException('کپی کامل فایل رسانه ناموفق بود.');
+        if(PHP_OS_FAMILY!=='Windows'&&!@chmod($newPath,0644))throw new RuntimeException('تنظیم مجوز فایل رسانه عمومی ناموفق بود.');
         if(!hash_equals($hash,(string)hash_file('sha256',$newPath)))throw new RuntimeException('صحت فایل رسانه پس از ذخیره تأیید نشد.');
         if(is_array($old)){
             $pdo->prepare('UPDATE media_items SET stored_name=:stored,original_name=:name,mime_type=:mime,file_size=:size,width=:width,height=:height,alt_text=:alt,content_sha256=:hash WHERE id=:id')
