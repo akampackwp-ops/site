@@ -613,6 +613,7 @@ function cms_site_sync_compare(PDO $pdo): array
 
 function cms_site_sync_http_media_download(string $publicId,string $expectedHash): array
 {
+    require_once __DIR__.'/media_storage.php';
     if(!preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D',$publicId)||preg_match('/\A[a-f0-9]{64}\z/D',$expectedHash)!==1)throw new InvalidArgumentException('شناسه یا نسخه فایل رسانه معتبر نیست.');
     $config=cms_site_sync_peer_config_read();$url=$config['peer_url'].'/api/site-sync/v1/media/'.$publicId;
     $workspace=cms_site_sync_workspace();$path=$workspace['staging'].DIRECTORY_SEPARATOR.'media-'.$publicId.'-'.bin2hex(random_bytes(8)).'.bin';
@@ -635,6 +636,7 @@ function cms_site_sync_http_media_download(string $publicId,string $expectedHash
 
 function cms_site_sync_http_media_upload(string $publicId,string $filePath,string $originalName,string $altText,?string $expectedTargetHash): array
 {
+    require_once __DIR__.'/media_storage.php';
     $config=cms_site_sync_peer_config_read();$real=realpath($filePath);
     if(!is_string($real)||is_link($filePath)||!is_file($real)||filesize($real)<1||filesize($real)>CMS_MEDIA_MAX_VIDEO_BYTES
         ||!preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D',$publicId)
