@@ -28,7 +28,7 @@ if (!is_string($operation) || !in_array($operation, ['copy','preview','apply'], 
     http_response_code(403); header('Content-Type: text/plain; charset=utf-8');
     exit('نوع عملیات، بخش مقصد یا نشست امنیتی معتبر نیست.');
 }
-if (in_array($type, ['page','article'], true) && $operation === 'apply') {
+if (in_array($type, ['page','article'], true) && in_array($operation, ['apply', 'preview'], true)) {
     $requestType = strtolower(trim(explode(';', (string) ($_SERVER['CONTENT_TYPE'] ?? ''), 2)[0]));
     if ($requestType !== 'application/json') {
         http_response_code(415); header('Content-Type: text/plain; charset=utf-8');
