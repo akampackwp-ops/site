@@ -41,7 +41,14 @@
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.className = 'transfer-button transfer-copy';
-  copy.textContent = 'کپی محتوا';
+  const copyLabel = document.createElement('span');
+  copyLabel.textContent = 'کپی محتوا';
+  const copiedMark = document.createElement('span');
+  copiedMark.className = 'transfer-copy-check';
+  copiedMark.setAttribute('aria-hidden', 'true');
+  copiedMark.textContent = '✓';
+  copiedMark.hidden = true;
+  copy.append(copyLabel, copiedMark);
   const apply = document.createElement('button');
   apply.type = 'button';
   apply.className = 'transfer-button transfer-apply';
@@ -86,7 +93,9 @@
       return;
     }
     copy.disabled = true;
-    copy.textContent = 'در حال آماده‌سازی…';
+    copy.classList.remove('is-copied');
+    copiedMark.hidden = true;
+    copyLabel.textContent = 'در حال آماده‌سازی…';
     try {
       const response = await fetch(button.dataset.transferUrl, {
         method: 'POST',
@@ -128,6 +137,9 @@
         temporary.remove();
         if (!copied) throw new Error('مرورگر اجازه کپی JSON را نداد؛ مجوز کلیپ‌بورد را بررسی کنید.');
       }
+      copy.classList.add('is-copied');
+      copiedMark.hidden = false;
+      copyLabel.textContent = 'کپی محتوا';
       status.textContent = 'JSON محتوای فعلی کپی شد؛ آن را برای اصلاح به ChatGPT بفرستید.';
       status.dataset.state = 'success';
     } catch (error) {
@@ -135,7 +147,7 @@
       status.dataset.state = 'error';
     } finally {
       copy.disabled = false;
-      copy.textContent = 'کپی محتوا';
+      if (!copy.classList.contains('is-copied')) copyLabel.textContent = 'کپی محتوا';
     }
   });
 
