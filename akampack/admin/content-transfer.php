@@ -22,7 +22,7 @@ $operation = $_SERVER['HTTP_X_KAVEH_OPERATION'] ?? ($_POST['operation'] ?? 'copy
 $type = $_SERVER['HTTP_X_KAVEH_TYPE'] ?? ($_POST['content_type'] ?? '');
 $csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf'] ?? null);
 $actor = cms_require_permission(in_array($type, ['menu','footer'], true) ? 'menus.manage' : 'content.manage');
-if (!is_string($operation) || !in_array($operation, ['copy','apply'], true)
+if (!is_string($operation) || !in_array($operation, ['copy','preview','apply'], true)
     || !is_string($type) || !in_array($type, ['page','article','menu','footer'], true)
     || !cms_csrf_valid($csrf)) {
     http_response_code(403); header('Content-Type: text/plain; charset=utf-8');
@@ -91,6 +91,33 @@ if ($operation === 'copy') {
         error_log('CMS content transfer copy failed: ' . get_class($e) . ': ' . $e->getMessage());
         http_response_code(422); header('Content-Type: text/plain; charset=utf-8');
         echo cms_content_transfer_error_report([cms_content_transfer_issue('export.failed', '$', 'ساخت کد انتقال انجام نشد.', 'محتوا و رسانه‌های وابسته را بررسی کنید و دوباره تلاش کنید.')]); exit;
+    }
+}
+
+if ($operation === 'preview') {
+    try {
+        $pdo = cms_auth_db();
+        if ($type === 'page' || $type === 'article') {
+            if (!is_string($publicId) || !cms_content_json_id_is_valid($publicId)) throw new InvalidArgumentException('شناسه محتوای مقصد معتبر نیست.');
+            $preview = cms_admin_transfer_preview_content($pdo, $type, $publicId, $json);
+        } else {
+            $validated = cms_admin_transfer_validate_admin_json($json, $type);
+            if (!$validated['ok']) {
+                http_response_code(422); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['ok' => false, 'report' => $validated['report']], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); exit;
+            }
+            $preview = ['content' => cms_admin_transfer_to_array($validated['root']->content)];
+        }
+        http_response_code(200); header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private'); header('X-Content-Type-Options: nosniff');
+        echo json_encode(['ok' => true, 'preview' => $preview], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR); exit;
+    } catch (CmsContentTransferImportValidationException $e) {
+        http_response_code(422); header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'report' => cms_content_transfer_error_report($e->errors)], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); exit;
+    } catch (Throwable $e) {
+        error_log('CMS content transfer preview failed: ' . get_class($e) . ': ' . $e->getMessage());
+        http_response_code(422); header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'report' => 'پیش‌نمایش انجام نشد؛ هیچ تغییری ذخیره نشده است.'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); exit;
     }
 }
 
