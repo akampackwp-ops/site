@@ -112,7 +112,20 @@
         status.dataset.state = 'error';
         return;
       }
-      await navigator.clipboard.writeText(json);
+      try {
+        await navigator.clipboard.writeText(json);
+      } catch (_) {
+        const temporary = document.createElement('textarea');
+        temporary.value = json;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.append(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        if (!copied) throw new Error('مرورگر اجازه کپی JSON را نداد؛ مجوز کلیپ‌بورد را بررسی کنید.');
+      }
       status.textContent = 'JSON محتوای فعلی کپی شد؛ آن را برای اصلاح به ChatGPT بفرستید.';
       status.dataset.state = 'success';
     } catch (error) {
