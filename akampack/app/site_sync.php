@@ -575,10 +575,15 @@ function cms_site_sync_collect_remote_items(): array
 {
     $all=[];
     foreach(['content','categories','menus','media','site'] as $collection){
-        $cursor=null;$pages=0;
+        $cursor=null;$pages=0;$limit=20;
         do{
-            $query=['limit'=>20];if($cursor!==null)$query['cursor']=$cursor;
-            $page=cms_site_sync_http_request('GET','collections/'.$collection.'/changes',$query);
+            $query=['limit'=>$limit];if($cursor!==null)$query['cursor']=$cursor;
+            try{$page=cms_site_sync_http_request('GET','collections/'.$collection.'/changes',$query);}
+            catch(RuntimeException $exception){
+                if(str_contains($exception->getMessage(),'HTTP 413')&&$limit>1){$limit=max(1,intdiv($limit,2));continue;}
+                if(str_contains($exception->getMessage(),'HTTP 413'))throw new RuntimeException('یک رکورد از سقف ۵ مگابایت API بزرگ‌تر است و باید جداگانه بررسی شود.');
+                throw $exception;
+            }
             if(($page['collection']??null)!==$collection||!is_array($page['items']??null)||!is_bool($page['hasMore']??null))throw new RuntimeException('صفحه تغییرات سایت مقابل معتبر نیست.');
             foreach($page['items'] as $item){if(!is_array($item)||!is_string($item['id']??null))throw new RuntimeException('رکورد دریافتی سایت مقابل معتبر نیست.');$all[$collection][$item['id']]=$item;}
             $cursor=is_string($page['cursor']??null)?$page['cursor']:null;$pages++;
