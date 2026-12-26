@@ -221,14 +221,93 @@ function cms_content_transfer_validate_json(string $json, string $expectedType):
     } elseif (preg_match('//u', $json) !== 1) {
         $errors[] = cms_content_transfer_issue('json.invalid_utf8', '$', 'فایل با کدگذاری UTF-8 معتبر نیست.', 'فایل را با کدگذاری UTF-8 ذخیره کنید.');
     } else {
+        $decodeSucceeded = false;
+        $decoded = null;
         try {
             $decoded = json_decode($json, false, CMS_CONTENT_TRANSFER_MAX_DEPTH, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
-        } catch (JsonException) {
-            $decoded = null;
-            $errors[] = cms_content_transfer_issue('json.malformed', '$', 'ساختار JSON خراب یا بیش از حد تو‌در‌تو است.', 'نحو JSON و عمق ساختار فایل را بررسی کنید.');
+            $decodeSucceeded = true;
+        } catch (JsonException $exception) {
+            $code = $exception->getCode() === JSON_ERROR_DEPTH ? 'json.depth_limit' : 'json.malformed';
+            $message = $code === 'json.depth_limit'
+                ? 'عمق ساختار JSON از ۳۲ سطح بیشتر است.'
+                : 'ساختار JSON خراب یا نامعتبر است.';
+            $action = $code === 'json.depth_limit'
+                ? 'ساختار تو‌در‌تو را تا حداکثر ۳۲ سطح کاهش دهید.'
+                : 'نحو JSON و جداکننده‌ها و کوتیشن‌های فایل را بررسی کنید.';
+            $errors[] = cms_content_transfer_issue($code, '
+            $nodes = 0;
+            cms_content_transfer_walk($decoded, '$', 0, $nodes, $errors);
+            cms_content_transfer_check_keys($decoded, ['format', 'format_version', 'content_type', 'exported_at', 'content'], ['format', 'format_version', 'content_type', 'exported_at', 'content'], '$', $errors);
+            if (($decoded->format ?? null) !== CMS_CONTENT_TRANSFER_FORMAT) {
+                $errors[] = cms_content_transfer_issue('envelope.format', '$.format', 'شناسه قالب انتقال ناشناخته است.', 'فایل را با قالب رسمی Kaveh Content Transfer تولید کنید.');
+            }
+            if (($decoded->format_version ?? null) !== CMS_CONTENT_TRANSFER_VERSION) {
+                $errors[] = cms_content_transfer_issue('envelope.version', '$.format_version', 'نسخه قالب انتقال پشتیبانی نمی‌شود.', 'فایل را با نسخه اول قالب انتقال خروجی بگیرید.');
+            }
+            if (!in_array($decoded->content_type ?? null, ['page', 'article'], true)) {
+                $errors[] = cms_content_transfer_issue('envelope.content_type', '$.content_type', 'نوع محتوای فایل باید page یا article باشد.', 'نوع فایل خروجی را بررسی کنید.');
+            } elseif ($decoded->content_type !== $expectedType) {
+                $errors[] = cms_content_transfer_issue('envelope.content_type', '$.content_type', 'نوع محتوای فایل با ویرایشگر مقصد یکسان نیست.', 'فایل برگه را در ویرایشگر برگه و فایل مقاله را در ویرایشگر مقاله وارد کنید.');
+            }
+            if (!cms_content_transfer_timestamp_is_valid($decoded->exported_at ?? null)) {
+                $errors[] = cms_content_transfer_issue('envelope.timestamp', '$.exported_at', 'زمان خروجی باید ISO 8601 معتبر و دارای منطقه زمانی صریح باشد.', 'زمان خروجی را با منطقه زمانی مانند +03:30 ثبت کنید.');
+            }
+            if (!$decoded->content instanceof stdClass || cms_content_transfer_object_keys($decoded->content) === []) {
+                $errors[] = cms_content_transfer_issue('schema.type', '$.content', 'بخش content باید یک شیء JSON غیرخالی باشد.', 'داده‌های قابل‌انتقال را در یک شیء content قرار دهید.');
+            } elseif (in_array($decoded->content_type ?? null, ['page', 'article'], true)
+                && $decoded->content_type === $expectedType) {
+                cms_content_transfer_validate_payload($decoded->content, $expectedType, $errors);
+            }
         }
-        if ($decoded !== null && !$decoded instanceof stdClass) {
-            $errors[] = cms_content_transfer_issue('json.root_type', '$', 'ریشه فایل باید یک شیء JSON باشد، نه آرایه یا مقدار منفرد.', 'ساختار فایل را با یک شیء JSON آغاز کنید.');
+    }
+
+    $errors = array_slice($errors, 0, CMS_CONTENT_TRANSFER_MAX_ERRORS);
+    return [
+        'ok' => $errors === [],
+        'envelope' => $errors === [] ? $decoded : null,
+        'errors' => $errors,
+        'report' => $errors === [] ? '' : cms_content_transfer_error_report($errors),
+    ];
+}
+, $message, $action);
+        }
+        if ($decodeSucceeded && !$decoded instanceof stdClass) {
+            $errors[] = cms_content_transfer_issue('json.root_type', '
+            $nodes = 0;
+            cms_content_transfer_walk($decoded, '$', 0, $nodes, $errors);
+            cms_content_transfer_check_keys($decoded, ['format', 'format_version', 'content_type', 'exported_at', 'content'], ['format', 'format_version', 'content_type', 'exported_at', 'content'], '$', $errors);
+            if (($decoded->format ?? null) !== CMS_CONTENT_TRANSFER_FORMAT) {
+                $errors[] = cms_content_transfer_issue('envelope.format', '$.format', 'شناسه قالب انتقال ناشناخته است.', 'فایل را با قالب رسمی Kaveh Content Transfer تولید کنید.');
+            }
+            if (($decoded->format_version ?? null) !== CMS_CONTENT_TRANSFER_VERSION) {
+                $errors[] = cms_content_transfer_issue('envelope.version', '$.format_version', 'نسخه قالب انتقال پشتیبانی نمی‌شود.', 'فایل را با نسخه اول قالب انتقال خروجی بگیرید.');
+            }
+            if (!in_array($decoded->content_type ?? null, ['page', 'article'], true)) {
+                $errors[] = cms_content_transfer_issue('envelope.content_type', '$.content_type', 'نوع محتوای فایل باید page یا article باشد.', 'نوع فایل خروجی را بررسی کنید.');
+            } elseif ($decoded->content_type !== $expectedType) {
+                $errors[] = cms_content_transfer_issue('envelope.content_type', '$.content_type', 'نوع محتوای فایل با ویرایشگر مقصد یکسان نیست.', 'فایل برگه را در ویرایشگر برگه و فایل مقاله را در ویرایشگر مقاله وارد کنید.');
+            }
+            if (!cms_content_transfer_timestamp_is_valid($decoded->exported_at ?? null)) {
+                $errors[] = cms_content_transfer_issue('envelope.timestamp', '$.exported_at', 'زمان خروجی باید ISO 8601 معتبر و دارای منطقه زمانی صریح باشد.', 'زمان خروجی را با منطقه زمانی مانند +03:30 ثبت کنید.');
+            }
+            if (!$decoded->content instanceof stdClass || cms_content_transfer_object_keys($decoded->content) === []) {
+                $errors[] = cms_content_transfer_issue('schema.type', '$.content', 'بخش content باید یک شیء JSON غیرخالی باشد.', 'داده‌های قابل‌انتقال را در یک شیء content قرار دهید.');
+            } elseif (in_array($decoded->content_type ?? null, ['page', 'article'], true)
+                && $decoded->content_type === $expectedType) {
+                cms_content_transfer_validate_payload($decoded->content, $expectedType, $errors);
+            }
+        }
+    }
+
+    $errors = array_slice($errors, 0, CMS_CONTENT_TRANSFER_MAX_ERRORS);
+    return [
+        'ok' => $errors === [],
+        'envelope' => $errors === [] ? $decoded : null,
+        'errors' => $errors,
+        'report' => $errors === [] ? '' : cms_content_transfer_error_report($errors),
+    ];
+}
+, 'ریشه فایل باید یک شیء JSON باشد، نه آرایه یا مقدار منفرد.', 'ساختار فایل را با یک شیء JSON آغاز کنید.');
         } elseif ($decoded instanceof stdClass) {
             $nodes = 0;
             cms_content_transfer_walk($decoded, '$', 0, $nodes, $errors);
