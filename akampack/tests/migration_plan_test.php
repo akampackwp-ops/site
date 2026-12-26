@@ -44,7 +44,11 @@ if (count($registeredMigrations) !== 24
     || !str_contains($registeredMigrations[22]['sql'], 'ADD COLUMN favicon_media_public_id CHAR(26) NULL')
     || ($registeredMigrations[23]['version'] ?? null) !== '024_default_article_category'
     || !str_contains($registeredMigrations[23]['sql'], 'ADD COLUMN default_article_category_id BIGINT UNSIGNED NULL')
-    || !str_contains($registeredMigrations[23]['sql'], 'site_settings_default_article_category_fk')) {
+    || !str_contains($registeredMigrations[23]['sql'], 'site_settings_default_article_category_fk')
+    || ($registeredMigrations[24]['version'] ?? null) !== '025_site_sync_bridge'
+    || !str_contains($registeredMigrations[24]['sql'], 'site_sync_api_keys')
+    || !str_contains($registeredMigrations[24]['sql'], 'site_sync_changes')
+    || !str_contains($registeredMigrations[24]['sql'], 'site_sync_idempotency')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
@@ -78,7 +82,7 @@ if (!is_string($runnerSource) || !is_string($planSource)
     || !str_contains($runnerSource, 'information_schema.STATISTICS')
     || !str_contains($planSource, 'function cms_migration_navigation_appearance_index_state(')
     || !str_contains($planSource, 'function cms_migration_navigation_appearance_foreign_key_state(')
-    || !str_contains($runnerSource, 'through 024;')
+    || !str_contains($runnerSource, 'through 025;')
     || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
     || !str_contains($runnerSource, 'cms_migration_media_original_filename_database_state($pdo)')
     || !str_contains($runnerSource, 'Migration 020 ran but its exact stored_name schema postcondition could not be verified')
@@ -110,7 +114,7 @@ $countStatements = static function (string $sql): int {
 if ($countStatements($mediaDigestMigrationSql) !== 1
     || !str_contains($runnerSource, '$mediaContentSha256Migration')
     || !str_contains($runnerSource, 'cms_migration_media_content_sha256_database_state($pdo)')
-    || !str_contains($runnerSource, 'through 024;')
+    || !str_contains($runnerSource, 'through 025;')
     || $countStatements($profileMigrationSql) !== 1
     || !str_contains($profileMigrationSql, 'ADD COLUMN first_name')
     || !str_contains($profileMigrationSql, 'ADD COLUMN last_name')
