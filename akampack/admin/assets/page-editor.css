@@ -1005,21 +1005,28 @@ body:is(.page-editor,.article-editor) .page-image-popover .featured-image-add{
 }
 
 
-/* Full-screen editor close control: icon only, without a button frame. */
+/* Floating editor close control: fixed to the monitor's top-left corner, outside the toolbar. */
 .editor-close.page-tool-icon,
 .editor-close.page-tool-icon:hover,
 .editor-close.page-tool-icon:focus-visible{
-  width:32px;
-  height:32px;
-  padding:0;
+  position:fixed!important;
+  top:12px!important;
+  left:12px!important;
+  z-index:1000!important;
+  display:grid!important;
+  place-items:center!important;
+  width:30px!important;
+  height:30px!important;
+  margin:0!important;
+  padding:0!important;
   border:0!important;
-  border-radius:0;
+  border-radius:0!important;
   background:transparent!important;
   box-shadow:none!important;
-  color:#52656d;
-  font-size:29px;
-  font-weight:400;
-  line-height:1;
-  text-decoration:none;
+  color:#52656d!important;
+  font-size:29px!important;
+  font-weight:400!important;
+  line-height:1!important;
+  text-decoration:none!important;
 }
-.editor-close.page-tool-icon:hover{color:#202f35;}
+.editor-close.page-tool-icon:hover{color:#202f35!important;}
