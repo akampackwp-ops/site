@@ -10,6 +10,7 @@ require_once dirname(__DIR__) . '/app/security_audit.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
 require_once dirname(__DIR__) . '/app/settings_repository.php';
 require_once dirname(__DIR__) . '/app/menu_repository.php';
+require_once dirname(__DIR__) . '/app/content_revisions.php';
 
 cms_admin_security_headers();
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) {
@@ -126,6 +127,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     }
                 }
                 $pdo->commit();
+                cms_content_revisions_push('footer', 'site', [
+                    'html' => is_string($settingsLoad['footer_html'] ?? null) ? $settingsLoad['footer_html'] : '',
+                    'footer_menu_slug' => is_string($settingsLoad['footer_menu_slug'] ?? null) ? $settingsLoad['footer_menu_slug'] : '',
+                ]);
                 $footerHtml = $clean;
                 $footerMenuPreviewHtml = $buildFooterMenuPreview($footerMenuSlug);
                 cms_security_audit_log('footer_html_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
