@@ -67,3 +67,8 @@ A page import replaces only the destination page's:
 It never changes article categories/tags, site settings, homepage selection, global theme assets, navigation, header, footer, or any other content item.
 
 Before writing, validate the entire envelope, metadata, document, HTML representation, media references, and destination concurrency token. Any error rejects the whole import. The existing page remains unchanged.
+
+
+## Implemented source export assembly
+
+The page export builder reads the integrity-checked repository item, maps its metadata, preserves the source document, creates the rendered body-only HTML snapshot, assembles the v1 envelope, and validates the final JSON before returning it. Structured media URLs in the HTML review snapshot are replaced by SHA-256 review placeholders; the source document itself receives portable media descriptors and keeps custom HTML byte-for-byte unchanged. No export file is stored by the CMS.
