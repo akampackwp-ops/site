@@ -66,6 +66,11 @@ $assert(str_contains($storage, "substr(\$signature, 4, 4) === 'ftyp'") && str_co
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760') && str_contains($storage, 'width = null') && str_contains($storage, 'height = null'), 'video records retain nullable image dimensions and a separate image size cap');
 $assert(str_contains($storage, "'width' => \$validated['width'] === null ? null") && str_contains($storage, "'height' => \$validated['height'] === null ? null"), 'stored video metadata preserves nullable image dimensions');
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_BYTES = 10_485_760'), 'upload size is capped at ten MiB');
+$assert(str_contains($storage, "hash_file('sha256', \$destination)") && str_contains($storage, "'content_sha256' => \$contentSha256"), 'new media upload calculates and returns SHA-256 from the verified stored file');
+$assert(str_contains($storage, "if (is_file(\$staging) && !is_link(\$staging)) @unlink(\$staging)"), 'successful media upload removes its private staging copy');
+$assert(str_contains($repository, '(public_id, stored_name, content_sha256, original_name') && str_contains($repository, "'content_sha256' => \$stored['content_sha256']"), 'new media database records persist the verified digest');
+$assert(substr_count($repository, "'content_sha256' => \$hash") === 1 && str_contains($repository, "'content_sha256' => \$finalHash"), 'both legacy media import paths persist hashes calculated from verified source files');
+
 $assert(str_contains($storage, 'CMS_MEDIA_MAX_PIXELS = 40_000_000'), 'image pixel count is bounded');
 $assert(str_contains($storage, '$storedName = $candidate') && str_contains($storage, '$candidate = $base . \'-\' . $suffix . \'.\' . $extension'), 'public stored filenames preserve the original basename and add numeric suffixes only on collision');
 $assert(str_contains($storage, '@chmod($publicStaging, 0644)'), 'public media files use readable static-file permissions');
