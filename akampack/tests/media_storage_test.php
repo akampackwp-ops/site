@@ -355,6 +355,8 @@ $assert(!str_contains($transferResolverSource, 'cms_media_repository_create')
     && !str_contains($transferResolverSource, 'unlink(')
     && !str_contains($transferResolverSource, 'UPDATE media_items'), 'media resolution never creates, copies, moves, deletes or updates destination media');
 $assert(str_contains($transferResolverSource, "['featured_image', 'section_image', 'video', 'video_poster']")
+    && str_contains($transferResolverSource, "'media.role_mismatch'")
+    && str_contains($transferResolverSource, "str_starts_with(\$mime, 'image/')")
     && str_contains($transferResolverSource, "'byte_size'")
     && str_contains($transferResolverSource, "'sha256'"), 'resolver validates the complete portable descriptor and its declared media role');
 
