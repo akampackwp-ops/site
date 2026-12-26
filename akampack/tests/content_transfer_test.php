@@ -228,8 +228,17 @@ try {
         && ($exception->errors[0]['path'] ?? '') === 'content.document.sections[0].html', 'export reports the exact custom HTML media path');
 }
 
+$nullExcerptItem = [
+    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'empty-excerpt', 'excerpt' => null,
+    'source_document' => ['content' => ['title' => 'برگه', 'sections' => []]],
+];
+$nullExcerptJson = cms_content_transfer_build_envelope($exportPdo, $nullExcerptItem, $exportTime);
+$nullExcerptDecoded = json_decode($nullExcerptJson, false, 32, JSON_THROW_ON_ERROR);
+$assert($nullExcerptDecoded->content->metadata->excerpt === ''
+    && cms_content_transfer_validate_json($nullExcerptJson, 'page')['ok'], 'nullable source excerpt exports as a valid empty string');
+
 $badMetadataItem = [
-    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'bad-meta', 'excerpt' => null,
+    'content_type' => 'page', 'title' => 'برگه', 'slug' => 'bad-meta', 'excerpt' => [],
     'source_document' => ['content' => ['title' => 'برگه', 'sections' => []]],
 ];
 try {
