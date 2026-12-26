@@ -33,7 +33,10 @@ assert.ok(service.includes('cms_site_sync_apply_batch') && service.includes('sit
 assert.ok(service.includes('cms_site_sync_apply_direction') && service.includes('expectedRevision'), 'UI transfer checks reviewed revisions before applying');
 assert.ok(service.includes('cms_site_sync_local_api_key') && service.includes('local-api-key.json'), 'local apply uses a private internal API identity');
 assert.ok(service.includes("'supportsDelete'=>false"), 'automatic physical deletion is disabled');
-assert.ok(service.includes('media writes are not advertised') === false, 'service code remains free of test-only strings');
+assert.ok(service.includes('cms_site_sync_media_upload') && service.includes('cms_site_sync_http_media_request'), 'media files transfer through a separate binary channel');
+assert.ok(service.includes("'name'=>'media','mode'=>'bidirectional'"), 'media is advertised as bidirectional');
+assert.ok(api.includes("method==='PUT'") && api.includes("media:write"), 'remote API accepts authenticated media uploads');
+assert.ok(!client.includes('انتقال باینری رسانه هنوز فعال نشده است'), 'media rows are selectable in the comparison UI');
 assert.ok(!service.includes('password_hash') && !service.includes('oauth_client_secret'), 'credential tables and integration secrets are excluded');
 assert.ok(api.includes('Authorization') && api.includes('cms_site_sync_api_key_authenticate'), 'API requires a scoped Bearer key');
 assert.ok(api.includes('collections/') && api.includes('cms_site_sync_collection_page'), 'API exposes cursor-based collection changes');
