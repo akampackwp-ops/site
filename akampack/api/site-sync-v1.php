@@ -42,26 +42,24 @@ try {
         $page=cms_site_sync_collection_page($pdo,$apiKey,$match[1],$cursor,$limit);
         $send(200,$page);
     }
-    if($method==='POST'&&preg_match('/\Amedia\/([0-9A-HJKMNP-TV-Z]{26})\/upload\z/D',$route,$match)===1){
+    if($method==='PUT'&&preg_match('/\Amedia\/([0-9A-HJKMNP-TV-Z]{26})\z/D',$route,$match)===1){
         cms_site_sync_scope_require($apiKey,'media:write');
-        $publicId=$match[1];$actorId=(int)($apiKey['created_by']??0);
-        $upload=$_FILES['file']??null;$altText=is_string($_POST['alt_text']??null)?$_POST['alt_text']:'';
-        if(!is_array($upload)||($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||!is_string($upload['tmp_name']??null)||!is_uploaded_file($upload['tmp_name'])){
-            $send(422,['error'=>'invalid_media_upload','message'=>'فایل رسانه بارگذاری نشده یا معتبر نیست.']);
-        }
-        $currentMedia=cms_site_sync_record_data($pdo,'media',$publicId);
-        $currentHash=is_array($currentMedia)?(string)$currentMedia['sha256']:null;
-        $ifMatch=(string)($_SERVER['HTTP_IF_MATCH']??'');$ifNoneMatch=(string)($_SERVER['HTTP_IF_NONE_MATCH']??'');
-        if($currentHash===null){
-            if($ifNoneMatch!=='*'||$ifMatch!=='')$send(412,['error'=>'media_precondition','message'=>'رسانه مقصد از زمان بررسی تغییر کرده است.']);
-            $result=cms_media_repository_create($pdo,$actorId,$upload,$altText,$publicId);
-        }else{
-            if($ifNoneMatch!=='')$send(412,['error'=>'media_precondition','message'=>'شرط نسخه رسانه معتبر نیست.']);
-            if($ifMatch===''||!preg_match('/\A[a-f0-9]{64}\z/D',$ifMatch))$send(428,['error'=>'media_precondition_required','message'=>'برای جایگزینی رسانه، If-Match الزامی است.']);
-            if(!hash_equals($currentHash,$ifMatch))$send(412,['error'=>'media_precondition','message'=>'رسانه مقصد از زمان بررسی تغییر کرده است.']);
-            $result=cms_media_repository_replace($pdo,$actorId,$publicId,$upload,$altText,$ifMatch);
-        }
-        $send(200,['media'=>$result,'state'=>'active']);
+        $length=filter_var($_SERVER['CONTENT_LENGTH']??null,FILTER_VALIDATE_INT);
+        if($length===false||$length===null||$length<1||$length>CMS_MEDIA_MAX_VIDEO_BYTES)$send(413,['error'=>'payload_too_large','message'=>'حجم فایل رسانه معتبر نیست.']);
+        $bytes=file_get_contents('php://input',false,null,0,CMS_MEDIA_MAX_VIDEO_BYTES+1);
+        if(!is_string($bytes)||strlen($bytes)!==$length||strlen($bytes)>CMS_MEDIA_MAX_VIDEO_BYTES)$send(413,['error'=>'payload_too_large','message'=>'دریافت فایل رسانه کامل نیست.']);
+        $headers=[
+            'sha256'=>(string)($_SERVER['HTTP_X_MEDIA_SHA256']??''),
+            'mime'=>(string)($_SERVER['HTTP_X_MEDIA_MIME']??''),
+            'name'=>rawurldecode((string)($_SERVER['HTTP_X_MEDIA_NAME']??'')),
+            'alt'=>rawurldecode((string)($_SERVER['HTTP_X_MEDIA_ALT']??'')),
+            'width'=>$_SERVER['HTTP_X_MEDIA_WIDTH']??null,
+            'height'=>$_SERVER['HTTP_X_MEDIA_HEIGHT']??null,
+            'expected_sha256'=>$_SERVER['HTTP_X_MEDIA_EXPECTED_SHA256']??null,
+            'expected_revision'=>$_SERVER['HTTP_X_MEDIA_EXPECTED_REVISION']??null,
+        ];
+        $result=cms_site_sync_media_upload($pdo,$apiKey,$match[1],$bytes,$headers);
+        $send(200,$result);
     }
     if($method==='GET'&&preg_match('/\Amedia\/([0-9A-HJKMNP-TV-Z]{26})\z/D',$route,$match)===1){
         cms_site_sync_scope_require($apiKey,'media:read');
