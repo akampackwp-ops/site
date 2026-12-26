@@ -205,7 +205,7 @@ function cms_content_transfer_validate_document(stdClass $document, array &$erro
         foreach ($limits as $field => $limit) if (property_exists($section, $field) && (!is_string($section->{$field}) || preg_match('//u', $section->{$field}) !== 1 || strlen($section->{$field}) > $limit))
             $errors[] = cms_content_transfer_issue('schema.limit', $p . '.' . $field, 'نوع یا اندازه فیلد با محدودیت سازنده محتوا سازگار نیست.', 'مقدار فیلد را اصلاح کنید.');
         foreach (['image_url' => 'section_image', 'video_url' => 'video', 'video_poster' => 'video_poster'] as $field => $role) {
-            $value = $section->{$field} ?? '';
+            $value = property_exists($section, $field) ? $section->{$field} : '';
             if ($value === '') continue;
             if (!$value instanceof stdClass) {
                 $errors[] = cms_content_transfer_issue('media.descriptor_required', $p . '.' . $field, 'رسانه باید با شناسه قابل‌حمل SHA-256 مشخص شود.', 'فایل خروجی را با قالب انتقال نسخه اول تولید کنید.');
