@@ -17,7 +17,7 @@ $assert(str_contains($globalCss, 'body') && str_contains($globalCss, '.primary-n
 $assert(str_contains($pageCss, '.profile-hero-grid') && str_contains($pageCss, '.certificate-lightbox') && str_contains($pageCss, '.background-dark') && str_contains($pageCss, '.content-block.text-list'), 'page stylesheet contains page sections and their RTL adjustments');
 $assert(str_contains($globalJs, 'const menuToggle') && !str_contains($globalJs, 'const certificateButtons') && !str_contains($globalJs, 'const processSlider'), 'global script keeps site navigation but excludes page-specific interactions');
 $assert(str_contains($pageJs, 'const certificateButtons') && str_contains($pageJs, 'const sectionObserver') && str_contains($pageJs, 'Native mobile navigation'), 'page script contains the current certificate, section and mobile navigation interactions');
-$themeScript = (string) file_get_contents(dirname($root, 2) . '/theme/script.js');
+$themeScript = (string) file_get_contents(dirname($root) . '/theme/script.js');
 $assert(str_contains($globalJs, '.faq-list details > summary') && str_contains($pageJs, '.faq-list details > summary')
     && str_contains($themeScript, '.faq-list details > summary'),
     'both FAQ layouts close the previously opened answer on global and page scripts');
