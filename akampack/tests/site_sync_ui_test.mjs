@@ -6,6 +6,7 @@ const settings = read('admin/settings.php');
 const client = read('admin/assets/site-sync.js');
 const styles = read('admin/assets/site-sync.css');
 const service = read('app/site_sync.php');
+const media = read('app/site_sync_media.php');
 const api = read('api/site-sync-v1.php');
 const migration = read('database/migrations/025_site_sync_bridge.sql');
 const rewrite = read('.htaccess');
@@ -33,7 +34,7 @@ assert.ok(service.includes('cms_site_sync_apply_batch') && service.includes('sit
 assert.ok(service.includes('cms_site_sync_apply_direction') && service.includes('expectedRevision'), 'UI transfer checks reviewed revisions before applying');
 assert.ok(service.includes('cms_site_sync_local_api_key') && service.includes('local-api-key.json'), 'local apply uses a private internal API identity');
 assert.ok(service.includes("'supportsDelete'=>false"), 'automatic physical deletion is disabled');
-assert.ok(service.includes('cms_site_sync_media_upload') && service.includes('cms_site_sync_http_media_request'), 'media files transfer through a separate binary channel');
+assert.ok(media.includes('cms_site_sync_media_upload') && media.includes('cms_site_sync_http_media_request') && media.includes('cms_site_sync_media_transfer'), 'media files transfer through a separate binary channel');
 assert.ok(service.includes("'name'=>'media','mode'=>'bidirectional'"), 'media is advertised as bidirectional');
 assert.ok(api.includes("method==='PUT'") && api.includes("media:write"), 'remote API accepts authenticated media uploads');
 assert.ok(!client.includes('انتقال باینری رسانه هنوز فعال نشده است'), 'media rows are selectable in the comparison UI');
