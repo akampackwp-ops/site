@@ -64,8 +64,9 @@ try{
     $assert($revisionA!==$revisionB&&$revisionA===cms_site_sync_record_revision('content','item-1','active',['title'=>'A']),'record revisions are deterministic opaque hashes');
     $caps=cms_site_sync_capabilities();
     $assert($caps['apiVersion']==='1.0'&&$caps['maxJsonBytes']===5242880,'versioned API capabilities are published');
+    $assert(function_exists('cms_site_sync_media_upload'),'authenticated binary media upload service is available');
     $mediaMode=array_values(array_filter($caps['collections'],static fn($item)=>$item['name']==='media'))[0]['mode']??'';
-    $assert($mediaMode==='pull-only','media writes are not advertised before binary upload support exists');
+    $assert($mediaMode==='bidirectional','media binary transfer is advertised in both directions');
     $assert(function_exists('cms_site_sync_apply_batch')&&function_exists('cms_site_sync_apply_direction'),'versioned batch apply and UI orchestration are available');
     $assert($revisionA===cms_site_sync_record_revision('content','item-1','active',['title'=>'A']),'revision hashes remain stable for repeated data');
     $assert(array_column($caps['collections'],'name')===['content','categories','menus','site','media'],'only approved site-data collections are exposed');
