@@ -329,4 +329,33 @@ $assert(str_contains($repository, "\$hasNextSource = array_key_exists('next_sour
 $assert(str_contains($repository, "\$idPaths[\$id][] = \$path . '.id'")
     && str_contains($repository, 'مسیر داده:'), 'missing media validation reports the exact content field path');
 
+
+$transferResolverStart = strpos($repository, 'function cms_media_repository_resolve_transfer_media');
+$transferResolverEnd = strpos($repository, '/** Fetch one media record', $transferResolverStart === false ? 0 : $transferResolverStart);
+$transferResolverSource = $transferResolverStart !== false && $transferResolverEnd !== false
+    ? substr($repository, $transferResolverStart, $transferResolverEnd - $transferResolverStart) : '';
+$assert($transferResolverSource !== '' && str_contains($transferResolverSource, 'WHERE content_sha256 = :sha256 AND mime_type = :mime_type AND file_size = :file_size')
+    && str_contains($transferResolverSource, 'ORDER BY id ASC LIMIT 2'), 'portable media resolver uses the digest index and bounded deterministic duplicate candidates');
+$assert(str_contains($transferResolverSource, 'cms_media_resolve_stored_file($storedName)')
+    && str_contains($transferResolverSource, 'lstat($path)')
+    && str_contains($transferResolverSource, 'is_link($path)')
+    && str_contains($transferResolverSource, 'finfo(FILEINFO_MIME_TYPE)')
+    && str_contains($transferResolverSource, 'hash_update_stream($context, $handle)')
+    && str_contains($transferResolverSource, 'hash_equals($sha256, $actualDigest)'), 'resolver revalidates the actual regular file, MIME, size, inode and SHA-256 before accepting a match');
+$assert(str_contains($transferResolverSource, "'media.not_found'")
+    && str_contains($transferResolverSource, "'media.mime_mismatch'")
+    && str_contains($transferResolverSource, "'media.size_mismatch'")
+    && str_contains($transferResolverSource, "'media.digest_mismatch'"), 'resolver returns stable errors for missing, MIME-mismatched, size-mismatched and corrupt media');
+$assert(str_contains($transferResolverSource, "'alt_text' => \$altText")
+    && str_contains($transferResolverSource, "'url' => cms_media_public_url(\$item)")
+    && str_contains($transferResolverSource, "'public_id' => \$item['public_id']"), 'resolver returns destination identifiers and URL while preserving transfer alt text separately');
+$assert(!str_contains($transferResolverSource, 'cms_media_repository_create')
+    && !str_contains($transferResolverSource, 'copy(')
+    && !str_contains($transferResolverSource, 'rename(')
+    && !str_contains($transferResolverSource, 'unlink(')
+    && !str_contains($transferResolverSource, 'UPDATE media_items'), 'media resolution never creates, copies, moves, deletes or updates destination media');
+$assert(str_contains($transferResolverSource, "['featured_image', 'section_image', 'video', 'video_poster']")
+    && str_contains($transferResolverSource, "'byte_size'")
+    && str_contains($transferResolverSource, "'sha256'"), 'resolver validates the complete portable descriptor and its declared media role');
+
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";
