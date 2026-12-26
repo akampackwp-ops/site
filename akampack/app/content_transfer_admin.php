@@ -309,20 +309,26 @@ function cms_admin_transfer_apply_admin(PDO $pdo, int $actorId, string $type, in
  * Keep a newly-created destination item's own slug when the imported source slug
  * already belongs to another item. Same-item restore keeps the original slug.
  */
-function cms_admin_transfer_import_slug(PDO $pdo, string $type, string $publicId, string $importedSlug, string $destinationSlug): string
+function cms_admin_transfer_import_slug(PDO $pdo, string $type, string $publicId, string $importedSlug): string
 {
     $statement = $pdo->prepare(
-        'SELECT public_id FROM content_items
+        'SELECT 1 FROM content_items
          WHERE content_type = :content_type AND slug = :slug
            AND public_id <> :public_id
          LIMIT 1'
     );
-    $statement->execute([
-        'content_type' => $type,
-        'slug' => $importedSlug,
-        'public_id' => $publicId,
-    ]);
-    return is_string($statement->fetchColumn()) ? $destinationSlug : $importedSlug;
+    $candidate = $importedSlug;
+    $suffix = 1;
+    do {
+        $statement->execute([
+            'content_type' => $type,
+            'slug' => $candidate,
+            'public_id' => $publicId,
+        ]);
+        if ($statement->fetchColumn() === false) return $candidate;
+        $suffix++;
+        $candidate = $importedSlug . '-' . $suffix;
+    } while (true);
 }
 
 /** Apply a page/article envelope using the existing guarded content repository update path. */
@@ -338,7 +344,7 @@ function cms_admin_transfer_apply_content(PDO $pdo, int $actorId, string $type, 
     $categories = $type === 'article' ? cms_admin_transfer_resolve_categories($pdo, $payload['categories']) : [];
     $metadata = $payload['metadata'];
     $metadata['slug'] = cms_admin_transfer_import_slug(
-        $pdo, $type, $publicId, (string) $metadata['slug'], (string) $current['slug']
+        $pdo, $type, $publicId, (string) $metadata['slug']
     );
     $metadata['content_type'] = $type;
     $metadata['category_ids'] = $categories;
