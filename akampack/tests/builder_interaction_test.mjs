@@ -34,6 +34,8 @@ for (const marker of [
   'CMSVisualPreview.composeSections(sections)',
   'serializeSection(unifiedPreviewFrame,owner.key',
   'sectionRegistry.resolve(activeDoc,target)',
+  'const anchor=activeDoc.getSelection?.()?.anchorNode',
+  'if(editTarget&&editTarget!==activeDoc.body)owner=sectionRegistry.resolve(activeDoc,editTarget)',
   "doc.body.contentEditable='true'",
   'unifiedPreviewFrame.srcdoc=',
   'setUnifiedPreview(!unifiedPreviewOpen)',
