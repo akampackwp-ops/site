@@ -21,7 +21,7 @@ $assert(($manifest['public_entry'] ?? null) === 'frontend.php', 'chatbot declare
 foreach (['mod_chatbot_chats', 'mod_chatbot_cache', 'mod_chatbot_access_codes', 'mod_chatbot_rate_limits'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), "manifest registers {$table}");
 }
-foreach (['admin.php', 'lib.php', 'module.php', 'frontend.php', 'public.php', 'script.js', 'style.css', 'comment.svg', '.htaccess', 'README.md', 'MIGRATION.md', 'prompts/company-assistant.txt', 'defaults/knowledge/public/moarefi-panter.txt'] as $file) {
+foreach (['admin.php', 'lib.php', 'module.php', 'frontend.php', 'public.php', 'script.js', 'style.css', 'img/icon.mp4', 'img/icon.webp', 'comment.svg', '.htaccess', 'README.md', 'MIGRATION.md', 'prompts/company-assistant.txt', 'defaults/knowledge/public/moarefi-panter.txt'] as $file) {
     $path = $root . '/' . $file;
     $assert(is_file($path) && !is_link($path), "{$file} exists inside the chatbot module");
 }
@@ -58,6 +58,9 @@ $assert(str_contains($lib, '[ACCESS:') && str_contains($lib, 'preg_replace($patt
 $assert(str_contains($public, "cms_module_state_read()") && str_contains($public, 'mod_chatbot_rate_limits'), 'public endpoint checks module state and rate-limits requests');
 $assert(str_contains($public, 'CMS_SKIP_MODULE_BOOT') && str_contains($public, 'app/module_manager.php'), 'chat endpoint avoids booting unrelated module runtime code');
 $assert(str_contains($frontend, 'ob_start') && str_contains($frontend, 'kaveh-chat-root'), 'declared public entrypoint injects the widget without editing the theme');
+$assert(str_contains($public, "'icon-video' => [__DIR__ . '/img/icon.mp4', 'video/mp4'") && str_contains($public, "'icon-video'"), 'chatbot serves the launcher MP4 through its fixed public asset gateway');
+$assert(str_contains($frontend, '<video autoplay muted loop playsinline') && str_contains($frontend, '<source src="\' . $iconUrl . '\" type="video/mp4">') && str_contains($frontend, 'asset=icon-video&v=chat-video-1'), 'chatbot launcher uses the looping muted inline MP4 instead of an image');
+$assert(str_contains($frontend, "blue-chat-16-video") && str_contains($css, '#kaveh-chat-launcher video{'), 'chatbot video launcher refreshes its asset cache and uses circular cover styling');
 $assert(str_contains($htaccess, 'public\\.php') && str_contains($htaccess, 'Require all denied'), 'direct module files are blocked by Apache except the public gateway');
 $assert(!str_contains($lib, 'CompanyAI_AccessControl') && !str_contains($lib, 'علی رضایی'), 'legacy hardcoded identities are not migrated');
 
