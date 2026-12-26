@@ -174,6 +174,7 @@ if ($isAjax) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/page-builder-workspace.css?v=page-builder-workspace-1-20261221')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/editor-workspace.css?v=workspace-9-20261223')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/revision-history.css?v=1')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/visual-preview.js?v=shared-preview-21')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/builder.js?v=toolbar-remove-raised-1-20261226')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=2-20261223')) ?>" defer></script>
@@ -184,7 +185,8 @@ if ($isAjax) {
 <header class="page-workbar editor-workbar">
 <div class="page-intro"><div class="page-intro-copy"><h1>ویرایش فوتر</h1></div></div>
 <div class="page-workbar-tools">
-<div class="page-workbar-actions"><button type="button" class="page-tool-icon" data-content-transfer data-transfer-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" data-transfer-type="footer" aria-label="انتقال محتوا" title="انتقال محتوا"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11m-4-4 4 4-4 4"/><path d="M16 17H5m4-4-4 4 4 4"/></svg></button><a class="page-tool-icon editor-close" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" data-editor-close aria-label="بستن" title="بستن">×</a><button type="submit" form="footer-form" class="primary page-publish" data-save-indicator>بروزرسانی</button></div>
+<div class="page-workbar-actions"><button type="button" class="page-tool-icon" data-revision-history data-revision-type="footer" data-revision-url="<?= cms_escape(CMS_BASE_PATH . '/admin/revisions.php') ?>" aria-label="تاریخچه تغییرات" title="تاریخچه تغییرات"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
+<button type="button" class="page-tool-icon" data-content-transfer data-transfer-url="<?= cms_escape(CMS_BASE_PATH . '/admin/content-transfer.php') ?>" data-transfer-type="footer" aria-label="انتقال محتوا" title="انتقال محتوا"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11m-4-4 4 4-4 4"/><path d="M16 17H5m4-4-4 4 4 4"/></svg></button><a class="page-tool-icon editor-close" href="<?= cms_escape(CMS_BASE_PATH . '/admin/') ?>" data-editor-close aria-label="بستن" title="بستن">×</a><button type="submit" form="footer-form" class="primary page-publish" data-save-indicator>بروزرسانی</button></div>
 <div class="page-mode" role="group" aria-label="حالت ویرایش"><button type="button" data-mode-visual aria-pressed="true">دیداری</button><button type="button" data-mode-code aria-pressed="false">کد HTML</button></div>
 </div>
 </header>
@@ -204,5 +206,6 @@ if ($isAjax) {
 </section>
 </main>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/editor-close.js?v=editor-close-1-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/revision-history.js?v=1')) ?>" defer></script>
 </body>
 </html>
