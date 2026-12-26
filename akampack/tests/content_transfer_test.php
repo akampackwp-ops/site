@@ -256,6 +256,24 @@ $assert(is_string($exportEndpointSource)
     && !str_contains($exportEndpointSource, 'move_uploaded_file(')
     && !str_contains($exportEndpointSource, 'file_put_contents('), 'export endpoint streams the validated JSON without writing transfer files');
 
+$editorPath = dirname(__DIR__) . '/admin/content-edit.php';
+$exportScriptPath = dirname(__DIR__) . '/admin/assets/content-transfer.js';
+$editorSource = is_file($editorPath) ? file_get_contents($editorPath) : '';
+$exportScriptSource = is_file($exportScriptPath) ? file_get_contents($exportScriptPath) : '';
+$assert(is_string($editorSource)
+    && substr_count($editorSource, 'data-content-export') === 2
+    && str_contains($editorSource, "content-transfer.js?v=export-download-1-20261226"), 'page and article editors expose the shared icon-only export control and script');
+$assert(is_string($exportScriptSource)
+    && str_contains($exportScriptSource, "new URLSearchParams(")
+    && str_contains($exportScriptSource, "method: 'POST'")
+    && str_contains($exportScriptSource, 'response.blob()')
+    && str_contains($exportScriptSource, 'URL.createObjectURL(file)')
+    && str_contains($exportScriptSource, 'showError(errorText'), 'browser export script posts securely and downloads the returned JSON blob');
+$assert(is_string($exportScriptSource)
+    && str_contains($exportScriptSource, "document.addEventListener('cms:content-saved'")
+    && str_contains($exportScriptSource, 'navigator.clipboard.writeText')
+    && str_contains($exportScriptSource, 'dialog.showModal()'), 'export control follows saved content IDs and exposes a copyable error report');
+
 $nullRoot = cms_content_transfer_validate_json('null', 'page');
 $assert(!$nullRoot['ok'] && $nullRoot['errors'][0]['code'] === 'json.root_type', 'null root rejected');
 
