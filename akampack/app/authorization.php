@@ -52,18 +52,17 @@ function cms_authorization_lock_permission(PDO $pdo, int $userId, string $permis
         return false;
     }
 
-    $statement = $pdo->prepare(
-        'SELECT u.id
-         FROM users u
-         INNER JOIN user_roles ur ON ur.user_id = u.id
-         INNER JOIN role_permissions rp ON rp.role_id = ur.role_id
-         INNER JOIN permissions p ON p.id = rp.permission_id
-         WHERE u.id = :user_id
-           AND u.status = \'active\'
-           AND p.slug = :permission
-         LIMIT 1
-         FOR UPDATE'
-    );
+    $sql = 'SELECT u.id
+        FROM users u
+        INNER JOIN user_roles ur ON ur.user_id = u.id
+        INNER JOIN role_permissions rp ON rp.role_id = ur.role_id
+        INNER JOIN permissions p ON p.id = rp.permission_id
+        WHERE u.id = :user_id
+          AND u.status = \'active\'
+          AND p.slug = :permission
+        LIMIT 1';
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') $sql .= ' FOR UPDATE';
+    $statement = $pdo->prepare($sql);
     $statement->execute(['user_id' => $userId, 'permission' => $permission]);
     return $statement->fetchColumn() !== false;
 }
