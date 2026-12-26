@@ -43,12 +43,12 @@ $pageBuilderAssetEnd = $pageBuilderAssetMarker === false ? false : strpos($conte
 $pageBuilderAssetCode = $pageBuilderAssetMarker !== false && $pageBuilderAssetEnd !== false
     ? substr($contentEditor, $pageBuilderAssetStart, $pageBuilderAssetEnd - $pageBuilderAssetStart)
     : '';
-$pageBuilderAssetBranch = str_contains($pageBuilderAssetCode, 'builder.css?v=unified-only-20261221-4')
+$pageBuilderAssetBranch = str_contains($pageBuilderAssetCode, 'builder.css?v=builder-status-hidden-1-20261226')
     && str_contains($pageBuilderAssetCode, 'page-builder-workspace.css?v=page-builder-workspace-1-20261221')
     && str_contains($pageBuilderAssetCode, 'content-renderer.css');
-$pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=unified-only-67-20261224[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
+$pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=toolbar-remove-raised-1-20261226[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
 $assert($pageBuilderAssetBranch && $pageBuilderScriptBranch, 'all page builder CSS and JavaScript assets stay inside the page-only branch');
-$assert(str_contains($contentEditor, 'page-editor.css?v=compact-transfer-apply-2-20261226') && str_contains($contentEditor, 'article-editor.css?rev=article-rich-10-20261222'), 'page and article editor stylesheets are both explicitly loaded');
+$assert(str_contains($contentEditor, 'page-editor.css?v=editor-close-position-3-20261226') && str_contains($contentEditor, 'article-editor.css?rev=article-rich-10-20261222'), 'page and article editor stylesheets are both explicitly loaded');
 $articleCssBranchStart = strpos($contentEditor, '<?php if ($item[\'content_type\'] === \'article\'): ?>');
 $articleCssBranchEnd = $articleCssBranchStart === false ? false : strpos($contentEditor, '<?php endif; ?>', $articleCssBranchStart);
 $articleCssBranch = $articleCssBranchStart !== false && $articleCssBranchEnd !== false
