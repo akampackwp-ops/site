@@ -752,11 +752,13 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="favicon-settings-section">
 <h2>فایکون مرورگر</h2>
 <div class="favicon-settings-control">
+<div class="favicon-upload-wrap">
 <label class="favicon-dropzone" aria-label="انتخاب تصویر فایکون">
 <?php if ($faviconPreviewUrl !== ''): ?><img class="favicon-dropzone-image" src="<?= cms_escape($faviconPreviewUrl) ?>" alt="فایکون فعلی سایت"><?php else: ?><span class="favicon-dropzone-plus" aria-hidden="true">+</span><?php endif; ?>
 <input type="file" name="favicon_file" accept="image/png,image/jpeg,image/webp" aria-label="انتخاب تصویر فایکون">
 </label>
 <button type="button" class="favicon-delete-button" aria-label="حذف فایکون فعلی" title="حذف فایکون" <?= $faviconPreviewUrl === '' ? 'hidden' : '' ?>>×</button>
+</div>
 <input type="checkbox" name="remove_favicon" value="1" class="favicon-remove-state" tabindex="-1" aria-hidden="true">
 <input type="hidden" name="favicon_media_public_id" value="<?= cms_escape((string) ($settings['favicon_media_public_id'] ?? '')) ?>">
 </div>
