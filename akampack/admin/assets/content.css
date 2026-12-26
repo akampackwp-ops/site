@@ -839,3 +839,11 @@ body.pages-list:not(.articles-list) .content-status-draft{color:#68737d;font-wei
 /* Keep the duplicate icon hidden while its spinner or success check is visible. */
 .pages-list .content-duplicate-button[data-save-state="saving"]>svg,
 .pages-list .content-duplicate-button[data-save-state="success"]>svg{visibility:hidden;}
+
+
+/* Preserve visible spacing and left-to-right order for the date separator. */
+body.page-editor .page-date-control .page-date-current{
+  direction:ltr!important;
+  unicode-bidi:isolate!important;
+  white-space:pre!important;
+}
