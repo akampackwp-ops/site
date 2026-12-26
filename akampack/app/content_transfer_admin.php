@@ -165,7 +165,7 @@ function cms_admin_transfer_validate_admin_json(string $json, string $type): arr
                         cms_content_transfer_check_keys($item, ['ref','parent_ref','title','link','target','status','sort_order'], ['ref','parent_ref','title','link','target','status','sort_order'], $path, $errors);
                         if (!is_string($item->ref ?? null) || preg_match('/\Aitem-[1-9][0-9]{0,2}\z/D', $item->ref) !== 1 || isset($seen[$item->ref])) $errors[] = cms_content_transfer_issue('menu.item_ref_invalid', $path . '.ref', 'شناسه داخلی پیوند تکراری یا نامعتبر است.', 'شناسه‌های item را یکتا کنید.');
                         else $seen[$item->ref] = $item;
-                        if (!is_string($item->title ?? null) || trim($item->title) === '' || strlen($item->title) > 360 || !in_array($item->target ?? null, ['_self','_blank'], true) || !in_array($item->status ?? null, ['active','disabled'], true) || !is_int($item->sort_order ?? null) || $item->sort_order < 0 || $item->sort_order > 1000000 || !(($item->link ?? null) instanceof stdClass)) $errors[] = cms_content_transfer_issue('menu.item_invalid', $path, 'عنوان، ترتیب، وضعیت یا پیوند منو معتبر نیست.', 'فیلدهای پیوند را مطابق قالب انتقال اصلاح کنید.');
+                        if (!is_string($item->title ?? null) || trim($item->title) === '' || cms_content_transfer_unicode_length($item->title) > 120 || !in_array($item->target ?? null, ['_self','_blank'], true) || !in_array($item->status ?? null, ['active','disabled'], true) || !is_int($item->sort_order ?? null) || $item->sort_order < 0 || $item->sort_order > 1000000 || !(($item->link ?? null) instanceof stdClass)) $errors[] = cms_content_transfer_issue('menu.item_invalid', $path, 'عنوان، ترتیب، وضعیت یا پیوند منو معتبر نیست.', 'فیلدهای پیوند را مطابق قالب انتقال اصلاح کنید.');
                         if (($item->link ?? null) instanceof stdClass) {
                             if (($item->link->kind ?? null) === 'static') { if (!is_string($item->link->url ?? null)) $errors[] = cms_content_transfer_issue('menu.url_invalid', $path . '.link.url', 'نشانی پیوند ثابت معتبر نیست.', 'نشانی داخلی یا HTTPS وارد کنید.'); }
                             elseif (($item->link->kind ?? null) === 'page') { if (!is_string($item->link->slug ?? null) || preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $item->link->slug) !== 1) $errors[] = cms_content_transfer_issue('menu.page_invalid', $path . '.link.slug', 'شناسه برگه پیوند پویا معتبر نیست.', 'slug برگه منتشرشده را بررسی کنید.'); }
@@ -272,7 +272,9 @@ function cms_admin_transfer_apply_admin(PDO $pdo, int $actorId, string $type, in
                     if ($level > 3) throw new CmsMediaTransferResolutionException('menu.depth_limit', 'content.items.' . $item['ref'] . '.parent_ref', 'عمق منو از سه سطح بیشتر است.');
                 }
                 $insert = $pdo->prepare('INSERT INTO site_menu_items (menu_id,parent_id,title,link_type,content_id,url,target,status,sort_order) VALUES (:menu,:parent,:title,:kind,:content,:url,:target,:status,:sort)');
-                $insert->execute(['menu'=>$targetId,'parent'=>$parentId,'title'=>cms_menu_name_validate($item['title']),'kind'=>$linkType,'content'=>$contentId,'url'=>$url,'target'=>$item['target'],'status'=>$item['status'],'sort'=>$item['sort_order']]);
+                $itemTitle = cms_menu_name_validate($item['title']);
+                if (cms_content_transfer_unicode_length($itemTitle) > 120) throw new InvalidArgumentException('عنوان پیوند منو بیش از ۱۲۰ نویسه است.');
+                $insert->execute(['menu'=>$targetId,'parent'=>$parentId,'title'=>$itemTitle,'kind'=>$linkType,'content'=>$contentId,'url'=>$url,'target'=>$item['target'],'status'=>$item['status'],'sort'=>$item['sort_order']]);
                 $refs[$item['ref']] = (int) $pdo->lastInsertId();
             }
             $pending = $next;
