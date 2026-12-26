@@ -475,3 +475,13 @@ body.page-editor .builder-html-source:focus-visible{
 }
 [data-builder-tool][data-action="code"]{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700}
 @media(max-width:600px){[data-builder-code-popover] .builder-code-input{height:200px;min-height:200px;max-height:200px;font-size:12px;overflow-y:scroll}}
+
+
+/* Bright, in-page confirmation popup; no native browser prompt or dark overlay. */
+.builder-confirm-layer{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:16px;background:transparent;direction:rtl}
+.builder-confirm-panel{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px;border:1px solid #dce5e9;border-radius:10px;background:#fff;color:#233b49;box-shadow:0 8px 28px rgba(35,59,73,.14);font:inherit}
+.builder-confirm-panel p{margin:0 0 16px;font-size:13px;line-height:1.9}
+.builder-confirm-actions{display:flex;justify-content:flex-start;gap:8px}
+.builder-confirm-actions button{min-width:76px;padding:8px 13px;border:1px solid #d5e0e5;border-radius:7px;background:#f4f7f8;color:#34566a;font:inherit;font-size:12px;cursor:pointer}
+.builder-confirm-actions .builder-confirm-accept{border-color:#e4caca;background:#fff5f5;color:#a34848}
+.builder-confirm-actions button:focus-visible{outline:2px solid #547f93;outline-offset:2px}
