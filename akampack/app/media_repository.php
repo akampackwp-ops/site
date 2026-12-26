@@ -794,27 +794,52 @@ function cms_media_repository_resolve_transfer_media(PDO $pdo, stdClass $descrip
         throw new CmsMediaTransferResolutionException('media.role_mismatch', $jsonPath . '.role', 'نقش رسانه با نوع فایل انتخاب‌شده سازگار نیست.');
     }
 
-    $query = $pdo->prepare(
-        'SELECT id, public_id, stored_name, mime_type, file_size, content_sha256
-         FROM media_items
-         WHERE content_sha256 = :sha256 AND mime_type = :mime_type AND file_size = :file_size
-         ORDER BY id ASC LIMIT 2'
-    );
-    $query->execute(['sha256' => $sha256, 'mime_type' => $mime, 'file_size' => $size]);
-    $candidates = $query->fetchAll(PDO::FETCH_ASSOC);
-    if (!is_array($candidates) || $candidates === []) {
-        $digestQuery = $pdo->prepare(
-            'SELECT mime_type, file_size FROM media_items WHERE content_sha256 = :sha256 ORDER BY id ASC LIMIT 1'
+    if (cms_media_repository_transfer_has_digest_column($pdo)) {
+        $query = $pdo->prepare(
+            'SELECT id, public_id, stored_name, mime_type, file_size
+             FROM media_items
+             WHERE content_sha256 = :sha256 AND mime_type = :mime_type AND file_size = :file_size
+             ORDER BY id ASC LIMIT 2'
         );
-        $digestQuery->execute(['sha256' => $sha256]);
-        $metadata = $digestQuery->fetch(PDO::FETCH_ASSOC);
-        if (!is_array($metadata)) {
-            throw new CmsMediaTransferResolutionException('media.not_found', $jsonPath, 'رسانه‌ای با این شناسه محتوایی در کتابخانه مقصد پیدا نشد.');
+        $query->execute(['sha256' => $sha256, 'mime_type' => $mime, 'file_size' => $size]);
+        $candidates = $query->fetchAll(PDO::FETCH_ASSOC);
+        if (!is_array($candidates) || $candidates === []) {
+            $digestQuery = $pdo->prepare(
+                'SELECT mime_type, file_size FROM media_items WHERE content_sha256 = :sha256 ORDER BY id ASC LIMIT 1'
+            );
+            $digestQuery->execute(['sha256' => $sha256]);
+            $metadata = $digestQuery->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($metadata)) {
+                throw new CmsMediaTransferResolutionException('media.not_found', $jsonPath, 'رسانه‌ای با این شناسه محتوایی در کتابخانه مقصد پیدا نشد.');
+            }
+            if ((string) $metadata['mime_type'] !== $mime) {
+                throw new CmsMediaTransferResolutionException('media.mime_mismatch', $jsonPath . '.mime_type', 'نوع MIME رسانه مقصد با فایل انتقالی یکسان نیست.');
+            }
+            throw new CmsMediaTransferResolutionException('media.size_mismatch', $jsonPath . '.byte_size', 'اندازه رسانه مقصد با فایل انتقالی یکسان نیست.');
         }
-        if ((string) $metadata['mime_type'] !== $mime) {
-            throw new CmsMediaTransferResolutionException('media.mime_mismatch', $jsonPath . '.mime_type', 'نوع MIME رسانه مقصد با فایل انتقالی یکسان نیست.');
+    } else {
+        // Pre-migration-022 installations have no digest index. Find a bounded
+        // set by MIME and size, then verify each physical file's SHA-256 below.
+        // Never trust stored_name or metadata alone as proof of file identity.
+        $query = $pdo->prepare(
+            'SELECT id, public_id, stored_name, mime_type, file_size
+             FROM media_items
+             WHERE mime_type = :mime_type AND file_size = :file_size
+             ORDER BY id ASC LIMIT 1000'
+        );
+        $query->execute(['mime_type' => $mime, 'file_size' => $size]);
+        $candidates = $query->fetchAll(PDO::FETCH_ASSOC);
+        if (!is_array($candidates) || $candidates === []) {
+            $mimeQuery = $pdo->prepare(
+                'SELECT file_size FROM media_items WHERE mime_type = :mime_type ORDER BY id ASC LIMIT 1'
+            );
+            $mimeQuery->execute(['mime_type' => $mime]);
+            $knownSize = $mimeQuery->fetchColumn();
+            if ($knownSize === false) {
+                throw new CmsMediaTransferResolutionException('media.not_found', $jsonPath, 'رسانه‌ای با این نوع و اندازه در کتابخانه مقصد پیدا نشد.');
+            }
+            throw new CmsMediaTransferResolutionException('media.size_mismatch', $jsonPath . '.byte_size', 'اندازه رسانه مقصد با فایل انتقالی یکسان نیست.');
         }
-        throw new CmsMediaTransferResolutionException('media.size_mismatch', $jsonPath . '.byte_size', 'اندازه رسانه مقصد با فایل انتقالی یکسان نیست.');
     }
 
     $selected = null;
