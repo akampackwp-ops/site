@@ -421,13 +421,13 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
         $values=[];
         foreach(['site_name'=>255,'site_tagline'=>500,'contact_phone'=>80,'footer_template_key'=>100] as $key=>$max){
             if(array_key_exists($key,$data)){
-                if(!is_string($data[$key])||strlen($data[$key])>$max)throw new InvalidArgumentException('یکی از فیلدهای عمومی سایت معتبر نیست.');
+                if($data[$key]!==null&&(!is_string($data[$key])||strlen($data[$key])>$max))throw new InvalidArgumentException('یکی از فیلدهای عمومی سایت معتبر نیست.');
                 $values[$key]=$data[$key];
             }
         }
         if(array_key_exists('contact_email',$data)){
-            if(!is_string($data['contact_email'])||strlen($data['contact_email'])>254
-                ||($data['contact_email']!==''&&filter_var($data['contact_email'],FILTER_VALIDATE_EMAIL)===false))throw new InvalidArgumentException('ایمیل عمومی سایت معتبر نیست.');
+            if($data['contact_email']!==null&&(!is_string($data['contact_email'])||strlen($data['contact_email'])>254
+                ||($data['contact_email']!==''&&filter_var($data['contact_email'],FILTER_VALIDATE_EMAIL)===false)))throw new InvalidArgumentException('ایمیل عمومی سایت معتبر نیست.');
             $values['contact_email']=$data['contact_email'];
         }
         if(array_key_exists('language',$data)){
@@ -439,7 +439,7 @@ function cms_site_sync_apply_record(PDO $pdo,array $apiKey,string $collection,st
             $values['timezone']=$data['timezone'];
         }
         if(array_key_exists('footer_html',$data)){
-            if(!is_string($data['footer_html'])||strlen($data['footer_html'])>200000)throw new InvalidArgumentException('HTML فوتر بیش از حد مجاز است.');
+            if($data['footer_html']!==null&&(!is_string($data['footer_html'])||strlen($data['footer_html'])>200000))throw new InvalidArgumentException('HTML فوتر بیش از حد مجاز است.');
             $values['footer_html']=$data['footer_html'];
         }
         foreach(['primary_menu_slug','footer_menu_slug'] as $menuField){
