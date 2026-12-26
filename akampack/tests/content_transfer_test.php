@@ -148,9 +148,12 @@ $badRole = cms_content_transfer_validate_json(json_encode($badRolePayload, JSON_
 $assert(!$badRole['ok'] && in_array('media.role_mismatch', array_column($badRole['errors'], 'code'), true), 'section image rejects a video descriptor');
 
 $htmlMediaPayload = json_decode($envelope(), true, 32, JSON_THROW_ON_ERROR);
-$htmlMediaPayload['content']['document']['sections'] = [['type' => 'html', 'html' => '<img src="/media/photo.webp">']];
-$htmlMedia = cms_content_transfer_validate_json(json_encode($htmlMediaPayload, JSON_UNESCAPED_UNICODE), 'page');
-$assert(!$htmlMedia['ok'] && in_array('media.html_embedded_unsupported', array_column($htmlMedia['errors'], 'code'), true), 'HTML media is rejected without rewriting the original HTML');
+$htmlMediaSource = '<section><img src="/akampack/media/photo.webp" alt="تصویر"><div style="background-image:url(\'/akampack/media/background.webp\')"></div></section>';
+$htmlMediaPayload['content']['document']['sections'] = [['type' => 'html', 'html' => $htmlMediaSource]];
+$htmlMedia = cms_content_transfer_validate_json(json_encode($htmlMediaPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'page');
+$assert($htmlMedia['ok'] && $htmlMedia['envelope']->content->document->sections[0]->html === $htmlMediaSource, 'custom HTML with embedded media is accepted byte-for-byte unchanged');
+$htmlMediaReferences = cms_content_transfer_html_media_references($htmlMediaSource);
+$assert(count($htmlMediaReferences) === 2 && $htmlMediaReferences[0]['role'] === 'section_image' && $htmlMediaReferences[1]['role'] === 'section_image', 'custom HTML media references are collected without altering source markup');
 
 $badCategoryPayload = json_decode($envelope('article'), true, 32, JSON_THROW_ON_ERROR);
 $badCategoryPayload['content']['categories'] = [['name' => 'دسته']];
@@ -170,8 +173,8 @@ $assert(str_contains($transferSource, 'function cms_content_transfer_export_docu
     && str_contains($transferSource, "'video_poster' => ['video_poster'"), 'export builder converts each supported builder media reference into its role-specific descriptor');
 $assert(str_contains($transferSource, '$document[\'featured_image\'] = $descriptor')
     && str_contains($transferSource, '$document[\'sections\'][$index] = $section'), 'media export transforms only a copied document and retains all unrelated builder fields');
-$assert(str_contains($transferSource, 'media.html_embedded_unsupported')
-    && str_contains($transferSource, '$section->html'), 'custom HTML remains byte-preserved and embedded media is rejected instead of rewritten');
+$assert(str_contains($transferSource, 'cms_content_transfer_validate_html_media')
+    && str_contains($transferSource, 'custom HTML') && str_contains($transferSource, 'HTML source and all non-media fields remain untouched'), 'custom HTML media is verified against the current site while its original markup remains unchanged');
 
 $exportPdo = new PDO('sqlite::memory:');
 $exportPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
