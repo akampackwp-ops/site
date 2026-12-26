@@ -52,7 +52,7 @@
   const apply = document.createElement('button');
   apply.type = 'button';
   apply.className = 'transfer-button transfer-apply';
-  apply.textContent = 'درون ریزی';
+  apply.textContent = 'پیش‌نمایش موقت';
   apply.disabled = true;
   actions.append(copy, apply);
   dialog.append(close, heading, paste, status, actions);
