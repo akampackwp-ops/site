@@ -27,9 +27,7 @@ on:
       - "akampack/admin/assets/site-sync.*"
       - "akampack/tests/site_sync*"
       - ".github/workflows/site-sync-check.yml"
-  pull_request:
-    branches: [main]
-    paths:
+  pull_request:\n    branches: [main]\n    paths:
       - "akampack/app/site_sync.php"
       - "akampack/app/site_sync_media.php"
       - "akampack/app/migration_plan.php"
@@ -37,8 +35,14 @@ on:
       - "akampack/app/content_repository.php"
       - "akampack/app/menu_repository.php"
       - "akampack/app/media_repository.php"
+      - "akampack/app/media_storage.php"
+      - "akampack/app/content_json.php"
+      - "akampack/app/authorization.php"
       - "akampack/app/settings_repository.php"
       - "akampack/bin/migrate.php"
+      - "akampack/install/index.php"
+      - "akampack/tests/migration_plan_test.php"
+      - "akampack/tests/installation_preflight_test.php"
       - "akampack/api/site-sync.php"
       - "akampack/api/site-sync-v1.php"
       - "akampack/database/migrations/025_site_sync_bridge.sql"
@@ -46,8 +50,7 @@ on:
       - "akampack/admin/settings.php"
       - "akampack/admin/assets/site-sync.*"
       - "akampack/tests/site_sync*"
-      - ".github/workflows/site-sync-check.yml"
-  workflow_dispatch:
+      - ".github/workflows/site-sync-check.yml"\n  workflow_dispatch:
 
 permissions:
   contents: read
@@ -96,8 +99,18 @@ jobs:
         run: |
           php akampack/tests/migration_plan_test.php
           php akampack/tests/installation_preflight_test.php
-      - name: Site sync API key, cursor and tombstone tests
-        run: php akampack/tests/site_sync_test.php
+      - name: Site sync API key, cursor, media and tombstone tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(php akampack/tests/site_sync_test.php)"
+          printf '%s\\n' "$output"
+          grep -Eq '^Site sync v1 tests passed: [0-9]+ assertions\\.
+      - name: Site sync browser script syntax
+        run: node --check akampack/admin/assets/site-sync.js
+      - name: Site sync UI and API contract tests
+        run: node akampack/tests/site_sync_ui_test.mjs
+ <<< "$output"
       - name: Site sync browser script syntax
         run: node --check akampack/admin/assets/site-sync.js
       - name: Site sync UI and API contract tests
