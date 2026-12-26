@@ -460,6 +460,55 @@ try {
     $assert(($translationCompleted['status'] ?? '') === 'completed' && $completedUpdateRejected,
         'a completed translation order is immutable and a later source revision must use a new order ID');
 
+    // A queued order that has not yet been sent must also be updated in place.
+    $preSendOrderId = 'ml-20261227-140000-b1c2d3e4';
+    $preSendPackage = $translationPackage;
+    $preSendPackage['automation_key'] = 'multilingual:source-two:pre-send-one:1';
+    $preSendPackage['bundle']['content_packages'][0]['source']['sha256'] = hash('sha256', 'pre-send-revision-one');
+    $preSendPackage['bundle']['content_packages'][0]['source']['title'] = 'Pre-send revision one';
+    $preSendPackage['bundle_sha256'] = hash(
+        'sha256',
+        json_encode($preSendPackage['bundle'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+    );
+    cms_order_chatgpt_submit_readable(
+        'multilingual',
+        $preSendOrderId,
+        $preSendPackage,
+        ['title' => 'Pre-send revision one', 'instructions' => 'Translate the latest revision.']
+    );
+    $preSendLocalPath = cms_order_chatgpt_local_path('orders', 'multilingual', $preSendOrderId);
+    $preSendLocalBefore = cms_order_chatgpt_json_read($preSendLocalPath);
+    $preSendRemotePath = (string) ($preSendLocalBefore['order_path'] ?? '');
+    $preSendLatestPackage = $preSendPackage;
+    $preSendLatestPackage['automation_key'] = 'multilingual:source-two:pre-send-two:1';
+    $preSendLatestPackage['bundle']['content_packages'][0]['source']['sha256'] = hash('sha256', 'pre-send-revision-two');
+    $preSendLatestPackage['bundle']['content_packages'][0]['source']['title'] = 'Pre-send revision two';
+    $preSendLatestPackage['bundle']['content_packages'][0]['segments'][0]['source'] = 'متن تازه پیش از ارسال';
+    $preSendLatestPackage['bundle_sha256'] = hash(
+        'sha256',
+        json_encode($preSendLatestPackage['bundle'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+    );
+    $preSendUpdated = cms_order_chatgpt_queue_existing_order_update(
+        'multilingual',
+        $preSendOrderId,
+        $preSendLatestPackage,
+        ['title' => 'Pre-send revision two', 'instructions' => 'Translate the latest revision only.']
+    );
+    $assert(($preSendUpdated['status'] ?? '') === 'queued'
+        && !empty($preSendUpdated['local_outbox'])
+        && empty($preSendUpdated['remote_update_pending'])
+        && !isset($remoteFiles[$preSendRemotePath]),
+        'an unpublished translation request is revised only in the private outbox');
+    $preSendPublish = cms_order_chatgpt_publish_queued(50, ['multilingual/' . $preSendOrderId]);
+    $preSendLocalAfter = cms_order_chatgpt_json_read($preSendLocalPath);
+    $preSendRemoteAfter = json_decode((string) ($remoteFiles[$preSendRemotePath] ?? ''), true);
+    $assert(in_array($preSendOrderId, $preSendPublish['published'] ?? [], true)
+        && ($preSendLocalAfter['status'] ?? '') === 'pending'
+        && ($preSendLocalAfter['order_path'] ?? '') === $preSendRemotePath
+        && ($preSendRemoteAfter['bundle']['content_packages'][0]['source']['title'] ?? '') === 'Pre-send revision two'
+        && ($preSendRemoteAfter['bundle_sha256'] ?? '') === $preSendLatestPackage['bundle_sha256'],
+        'the first GitHub publish sends only the newest queued revision under the original order ID and path');
+
     // Artifact persistence must be safe to repeat after a crash before metadata/history commit.
     $pngChunk = static function (string $type, string $data): string {
         return pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
