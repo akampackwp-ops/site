@@ -188,7 +188,7 @@ function cms_admin_transfer_validate_admin_json(string $json, string $type): arr
                     foreach ($payload->items as $i => $item) if ($item instanceof stdClass && ($item->parent_ref ?? null) !== null && (!is_string($item->parent_ref) || !isset($seen[$item->parent_ref]))) $errors[] = cms_content_transfer_issue('menu.parent_missing', 'content.items[' . $i . '].parent_ref', 'والد پیوند در فایل وجود ندارد.', 'parent_ref را به ref موجود متصل کنید.');
                 }
             }
-        } elseif ($errors === []) $errors[] = cms_content_transfer_issue('json.root_type', '
+        } elseif ($errors === []) $errors[] = cms_content_transfer_issue('json.root_type', chr(36), 'ریشه JSON باید شیء باشد.', 'کد کامل JSON را وارد کنید.');
     }
     return ['ok' => $errors === [], 'root' => $errors === [] ? $root : null, 'errors' => $errors, 'report' => $errors === [] ? '' : cms_content_transfer_error_report($errors)];
 }
