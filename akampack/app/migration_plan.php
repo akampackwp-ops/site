@@ -1512,6 +1512,26 @@ function cms_migration_menus_schema_state(PDO $pdo): string
 }
 
 
+/** Verify migration 023's nullable site favicon media reference. */
+function cms_migration_site_favicon_schema_state(PDO $pdo): string
+{
+    $rows = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND COLUMN_NAME = 'favicon_media_public_id'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (count($rows) === 0) return 'missing';
+    if (count($rows) !== 1) return 'inconsistent';
+    $column = $rows[0];
+    return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === 'char(26)'
+        && strtoupper((string) ($column['IS_NULLABLE'] ?? '')) === 'YES'
+        && cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
+        && trim((string) ($column['EXTRA'] ?? '')) === ''
+        ? 'present'
+        : 'inconsistent';
+}
+
 /** Verify migration 024's default article category column, lookup index and FK. */
 function cms_migration_default_article_category_schema_state(PDO $pdo): string
 {
