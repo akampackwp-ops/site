@@ -12,6 +12,9 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
     }
 };
 
+$assert(cms_public_html_rebase_legacy_paths('<a href="/akampack/about">x</a><img src="/akampack/media/a.webp">', '') === '<a href="/about">x</a><img src="/media/a.webp">', 'legacy public URLs are rebased for a root installation without changing HTML structure');
+$assert(cms_public_html_rebase_legacy_paths('<a href="/akampack/about">x</a><img src="/akampack/media/a.webp">', '/cms') === '<a href="/cms/about">x</a><img src="/cms/media/a.webp">', 'legacy public URLs are rebased for a nested installation');
+$assert(cms_public_html_rebase_legacy_paths('<a href="https://example.com/akampack/about">x</a><a href="#contact">c</a>', '') === '<a href="https://example.com/akampack/about">x</a><a href="#contact">c</a>', 'external URLs and fragments are not rewritten');
 $assert(cms_asset_url('/admin/assets/admin.css') === '/akampack/admin/assets/admin.css?v=' . CMS_VERSION, 'CSS URL uses central release version');
 $assert(cms_asset_url('/admin/assets/builder.js') === '/akampack/admin/assets/builder.js?v=' . CMS_VERSION, 'JavaScript URL uses central release version');
 $assert(cms_asset_url('/admin/assets/media.js?v=old-token') === '/akampack/admin/assets/media.js?v=old-token', 'explicit per-file cache version is preserved');
