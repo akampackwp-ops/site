@@ -35,6 +35,9 @@ function cms_admin_transfer_resolve_document(PDO $pdo, array $document): array
             if (($resolved['role'] ?? '') !== $role) throw new CmsMediaTransferResolutionException('media.role_mismatch', 'content.document.sections[' . $index . '].' . $field, 'نقش رسانه با محل استفاده سازگار نیست.');
             $section[$field] = $resolved['url'];
         }
+        if (($section['type'] ?? null) === 'html' && is_string($section['html'] ?? null)) {
+            cms_content_transfer_validate_html_media($pdo, $section['html'], 'content.document.sections[' . $index . '].html');
+        }
         $document['sections'][$index] = $section;
     }
     return $document;
