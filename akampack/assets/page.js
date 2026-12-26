@@ -18,12 +18,19 @@ const getFaqAnswerPanel = (details, summary) => {
 const animateFaqAnswer = (details, summary, opening) => {
   const panel = getFaqAnswerPanel(details, summary);
   faqPanelAnimations.get(panel)?.cancel();
-
-  if (opening) details.open = true;
+  if (opening) {
+    details.removeAttribute('data-faq-state');
+    details.open = true;
+  } else {
+    details.setAttribute('data-faq-state', 'closing');
+  }
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion || typeof panel.animate !== 'function') {
-    if (!opening) details.open = false;
+    if (!opening) {
+      details.open = false;
+      details.removeAttribute('data-faq-state');
+    }
     panel.style.removeProperty('height');
     panel.style.removeProperty('opacity');
     panel.style.removeProperty('overflow');
@@ -46,7 +53,10 @@ const animateFaqAnswer = (details, summary, opening) => {
   faqPanelAnimations.set(panel, animation);
   animation.onfinish = () => {
     if (faqPanelAnimations.get(panel) !== animation) return;
-    if (!opening) details.open = false;
+    if (!opening) {
+      details.open = false;
+      details.removeAttribute('data-faq-state');
+    }
     panel.style.removeProperty('height');
     panel.style.removeProperty('opacity');
     panel.style.removeProperty('overflow');
