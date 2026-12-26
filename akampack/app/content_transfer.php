@@ -245,7 +245,7 @@ function cms_content_transfer_html_media_references(string $html): array
         foreach ($tags as $tagMatch) {
             $tag = strtolower($tagMatch[1]);
             $attributes = $tagMatch[2];
-            if (preg_match_all('~\\b(src|poster|srcset)\\s*=\\s*(?:"([^"]*)"|\\'([^\\']*)\\'|([^\\s>]+))~i', $attributes, $matches, PREG_SET_ORDER) === false) {
+            if (preg_match_all("~\b(src|poster|srcset)\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))~i", $attributes, $matches, PREG_SET_ORDER) === false) {
                 continue;
             }
             foreach ($matches as $match) {
@@ -264,8 +264,8 @@ function cms_content_transfer_html_media_references(string $html): array
             }
         }
     }
-    if (preg_match_all('~\\burl\\(\\s*(?:"([^"]*)"|\\'([^\\']*)\\'|([^)]*))\\s*\\)~i', $html, $cssMatches, PREG_SET_ORDER) !== false) {
-        foreach ($cssMatches as $match) {
+    if (preg_match_all("~\burl\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)]*))\s*\)~i", $html, $cssMatches, PREG_SET_ORDER) !== false) {
+    if (preg_match_all("~\burl\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)]*))\s*\)~i", $html, $cssMatches, PREG_SET_ORDER) !== false) {
             $url = trim($match[1] !== '' ? $match[1] : ($match[2] !== '' ? $match[2] : ($match[3] ?? '')));
             if ($url !== '') $references[] = ['url' => $url, 'role' => 'section_image'];
         }
