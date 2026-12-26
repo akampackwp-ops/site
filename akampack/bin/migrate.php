@@ -290,6 +290,7 @@ try {
     fwrite(STDOUT, "Migration 011 settings schema state: " . $settingsSchemaState . "\n");
     fwrite(STDOUT, "Migration 020 stored_name schema state: " . $mediaOriginalFilenameState . "\n");
     fwrite(STDOUT, "Migration 021 content robots schema state: " . $contentRobotsState . "\n");
+    fwrite(STDOUT, "Migration 022 media digest schema state: " . $mediaContentSha256State . "\n");
 
     if (!$apply) {
         fwrite(STDOUT, "Dry run only. No schema changes were made. Use --apply to execute.\n");
