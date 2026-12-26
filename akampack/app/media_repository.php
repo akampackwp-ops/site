@@ -287,6 +287,7 @@ function cms_media_repository_import_directory(PDO $pdo, int $actorId, int $limi
                     'alt_text' => '',
                     'created_by' => $actorId,
                 ]);
+                if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo,'media',$publicId,'active',$actorId);
                 $commitAttempted = true;
                 $pdo->commit();
                 $result['imported']++;
@@ -490,8 +491,9 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                      VALUES
                         (:public_id, :stored_name, :content_sha256, :original_name, :mime_type, :file_size, :width, :height, :alt_text, :created_by)'
                 );
+                $publicId = cms_media_new_public_id();
                 $insert->execute([
-                    'public_id' => cms_media_new_public_id(),
+                    'public_id' => $publicId,
                     'stored_name' => $entry,
                     'content_sha256' => $finalHash,
                     'original_name' => $originalName,
@@ -502,6 +504,7 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                     'alt_text' => '',
                     'created_by' => $actorId,
                 ]);
+                if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo,'media',$publicId,'active',$actorId);
                 $commitAttempted = true;
                 $pdo->commit();
                 $result['imported']++;
