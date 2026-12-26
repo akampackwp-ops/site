@@ -1499,3 +1499,55 @@ function cms_migration_menus_schema_state(PDO $pdo): string
         ? 'present'
         : 'inconsistent';
 }
+
+
+/** Verify migration 024's default article category column, lookup index and FK. */
+function cms_migration_default_article_category_schema_state(PDO $pdo): string
+{
+    $column = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND COLUMN_NAME = 'default_article_category_id'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $index = $pdo->query(
+        "SELECT NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, INDEX_TYPE
+         FROM information_schema.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND INDEX_NAME = 'site_settings_default_article_category_index'
+         ORDER BY SEQ_IN_INDEX"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $foreign = $pdo->query(
+        "SELECT k.COLUMN_NAME, k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME,
+                r.UPDATE_RULE, r.DELETE_RULE
+         FROM information_schema.KEY_COLUMN_USAGE k
+         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+           ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+          AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+         WHERE k.CONSTRAINT_SCHEMA = DATABASE() AND k.TABLE_NAME = 'site_settings'
+           AND k.CONSTRAINT_NAME = 'site_settings_default_article_category_fk'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+
+    $columnPresent = count($column) === 1
+        && in_array(strtolower((string) $column[0]['COLUMN_TYPE']), ['bigint unsigned', 'bigint(20) unsigned'], true)
+        && strtoupper((string) $column[0]['IS_NULLABLE']) === 'YES'
+        && $column[0]['COLUMN_DEFAULT'] === null
+        && (string) $column[0]['EXTRA'] === '';
+    $indexPresent = count($index) === 1
+        && (int) $index[0]['NON_UNIQUE'] === 1
+        && (int) $index[0]['SEQ_IN_INDEX'] === 1
+        && $index[0]['COLUMN_NAME'] === 'default_article_category_id'
+        && strtoupper((string) $index[0]['INDEX_TYPE']) === 'BTREE';
+    $foreignPresent = count($foreign) === 1
+        && $foreign[0]['COLUMN_NAME'] === 'default_article_category_id'
+        && $foreign[0]['REFERENCED_TABLE_NAME'] === 'content_categories'
+        && $foreign[0]['REFERENCED_COLUMN_NAME'] === 'id'
+        && strtoupper((string) $foreign[0]['UPDATE_RULE']) === 'RESTRICT'
+        && strtoupper((string) $foreign[0]['DELETE_RULE']) === 'RESTRICT';
+
+    if (!$columnPresent && count($column) > 0) return 'inconsistent';
+    if (!$indexPresent && count($index) > 0) return 'inconsistent';
+    if (!$foreignPresent && count($foreign) > 0) return 'inconsistent';
+    if (!$columnPresent && !$indexPresent && !$foreignPresent) return 'missing';
+    return $columnPresent && $indexPresent && $foreignPresent ? 'present' : 'partial';
+}
