@@ -184,6 +184,7 @@ define('CMS_PRIVATE_PATH', $privatePath);
 define('CMS_JSON_PATH', $privatePath . DIRECTORY_SEPARATOR . 'json');
 
 require_once __DIR__ . '/site_sync.php';
+require_once __DIR__ . '/site_sync_media.php';
 
 function cms_db(array $config): PDO
 {
