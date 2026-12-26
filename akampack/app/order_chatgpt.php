@@ -1000,7 +1000,8 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
         if ($leftPriority !== $rightPriority) return $leftPriority <=> $rightPriority;
         return strcmp((string) ($left['created_at'] ?? ''), (string) ($right['created_at'] ?? ''));
     });
-    foreach ($queue as $local) {
+    for ($queueIndex = 0; $queueIndex < count($queue); $queueIndex++) {
+        $local = $queue[$queueIndex];
         if (count($published) + count($failed) >= $limit) break;
         if (!in_array(($local['status'] ?? ''), ['queued', 'send_failed'], true) || empty($local['local_outbox'])) continue;
         $module = (string) ($local['module'] ?? '');
@@ -1105,7 +1106,51 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     if (($existingRemote['bundle_sha256'] ?? '') === ($package['bundle_sha256'] ?? '')) {
                         $acceptedQueueStatus = $remoteQueueStatus;
                     } elseif (!in_array($remoteQueueStatus, ['pending', 'needs_revision', 'failed'], true)) {
-                        throw new RuntimeException('سفارش ترجمه در حال پردازش یا تکمیل است و بدون ایجاد سفارش جدید قابل جایگزینی نیست.');
+                        // Never mutate work that has already started or completed.
+                        // Preserve that remote record and enqueue the latest revision under a new ID.
+                        $newOrderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+                        $newPackage = $package;
+                        unset(
+                            $newPackage['_kaveh_update_existing'],
+                            $newPackage['order_id'],
+                            $newPackage['internal_order_id'],
+                            $newPackage['remote_order_filename'],
+                            $newPackage['order_path'],
+                            $newPackage['status_path'],
+                            $newPackage['expected_delivery_path'],
+                            $newPackage['site_id'],
+                            $newPackage['site_name'],
+                            $newPackage['brand_reference'],
+                            $newPackage['task'],
+                            $newPackage['updated_at']
+                        );
+                        $newPackage['created_at'] = gmdate(DATE_ATOM);
+                        $task = is_array($package['task'] ?? null) ? $package['task'] : [];
+                        $instructions = (string) ($task['instructions'] ?? '');
+                        $qualityMarker = "\n\nQUALITY AND CARE REQUIREMENT — NO RUSH:";
+                        $qualityPosition = strpos($instructions, $qualityMarker);
+                        if ($qualityPosition !== false) $instructions = substr($instructions, 0, $qualityPosition);
+                        unset($task['brand_reference'], $task['site_id'], $task['site_name']);
+                        $task['instructions'] = $instructions;
+                        $task['title'] = (string) ($task['title'] ?? 'ترجمه خودکار') . ' · نسخه جدید';
+                        $newLocal = cms_order_chatgpt_submit_readable($module, $newOrderId, $newPackage, $task);
+                        $metadata = [];
+                        foreach (['actor_id', 'automation_key', 'content_id', 'content_title', 'source_hash', 'target_locales', 'pending_count', 'bundle_sha256', 'chunk_index', 'chunk_count'] as $field) {
+                            if (array_key_exists($field, $current)) $metadata[$field] = $current[$field];
+                        }
+                        if ($metadata !== []) {
+                            $newLocal = cms_order_chatgpt_update_local_order($module, $newOrderId, $metadata);
+                        }
+                        cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
+                            'status' => 'superseded',
+                            'superseded_by' => $newOrderId,
+                            'remote_update_pending' => false,
+                        ]);
+                        if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $outboxIdentity)) {
+                            throw new RuntimeException('صف نسخه قدیمی پس از ساخت سفارش جدید تغییر کرده است؛ پاک‌سازی به تعویق افتاد.');
+                        }
+                        $queue[] = $newLocal;
+                        continue;
                     } else {
                         unset($package['_kaveh_update_existing']);
                         $remote = cms_order_chatgpt_github_write(
