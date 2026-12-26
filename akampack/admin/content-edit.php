@@ -105,6 +105,8 @@ $values = [
     'seo_keyword' => (string) ($item['seo_keyword'] ?? ''),
     'seo_title' => (string) ($item['seo_title'] ?? ''),
     'seo_description' => (string) ($item['seo_description'] ?? ''),
+    'excerpt' => (string) ($item['excerpt'] ?? ''),
+    'robots' => (string) ($item['robots'] ?? ''),
 ];
 $publishedAtLocal = cms_content_admin_tehran_datetime_input($item['published_at'] ?? null);
 $publishedAtDisplay = preg_match('/^(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2})$/', $publishedAtLocal, $publishedAtParts) === 1
@@ -132,7 +134,7 @@ $viewUrl = $isNew ? null : ($item['status'] === 'published'
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $allowedPostFields = [
         'csrf', 'public_id', 'content_type', 'expected_hash', 'target_status',
-        'title', 'slug', 'seo_keyword', 'seo_title', 'seo_description', 'source_json', 'category_ids',
+        'title', 'slug', 'seo_keyword', 'seo_title', 'seo_description', 'excerpt', 'robots', 'source_json', 'category_ids',
     ];
     $allowedPostFields[] = 'published_at';
     if (array_diff(array_keys($_POST), $allowedPostFields) !== []
@@ -222,8 +224,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'content_type' => $item['content_type'],
                 'title' => $values['title'],
                 'slug' => $values['slug'],
-                'excerpt' => (string) ($item['excerpt'] ?? ''),
+                'excerpt' => $values['excerpt'],
                 'seo_keyword' => $values['seo_keyword'],
+                'robots' => $values['robots'] !== '' ? $values['robots'] : null,
                 'seo_title' => $values['seo_title'],
                 'seo_description' => $values['seo_description'],
                 'category_ids' => $selectedCategoryIds,
@@ -329,6 +332,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <input type="hidden" name="public_id" value="<?= cms_escape($id) ?>">
 <input type="hidden" name="content_type" value="<?= cms_escape((string) $item['content_type']) ?>">
 <input type="hidden" name="expected_hash" value="<?= cms_escape($expectedHash) ?>">
+<input type="hidden" name="excerpt" value="<?= cms_escape($values['excerpt']) ?>">
+<input type="hidden" name="robots" value="<?= cms_escape($values['robots']) ?>">
 <?php if ($item['content_type'] === 'page'): ?>
 <div class="page-workbar">
 <div class="page-intro">
