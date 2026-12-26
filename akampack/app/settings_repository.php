@@ -171,7 +171,9 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
                 updated_by = VALUES(updated_by)'
         );
     }
-    $statement->execute($settings + ['updated_by' => $actorId]);
+    $executeSettings = $settings;
+    if (!$faviconReady) unset($executeSettings['favicon_media_public_id']);
+    $statement->execute($executeSettings + ['updated_by' => $actorId]);
     if (function_exists('cms_multilingual_queue_shared_refresh')) {
         try {
             cms_multilingual_queue_shared_refresh($pdo);
