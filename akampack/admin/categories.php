@@ -151,6 +151,7 @@ $adminTitle = 'دسته‌بندی مقالات';
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= cms_escape($error) ?></div><?php endif; ?>
 
 
+<div class="category-form-column">
 <form method="post" class="category-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save">
@@ -173,6 +174,7 @@ $adminTitle = 'دسته‌بندی مقالات';
 <p class="category-form-help">اگر هنگام انتشار مقاله هیچ دسته‌ای انتخاب نشده باشد، این دسته به‌صورت خودکار برای مقاله ثبت می‌شود.</p>
 <button class="primary" type="submit" data-save-indicator <?= $categories === [] ? 'disabled' : '' ?>>ذخیره دسته پیش‌فرض</button>
 </form>
+</div>
 <div class="table-wrap category-table-wrap">
 <table><thead><tr><th>نام</th><th>نشانی</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>
 <?php foreach ($categories as $category): ?>
