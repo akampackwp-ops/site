@@ -109,9 +109,14 @@ function cms_site_sync_request_authenticate(string $secret, string $timestamp, s
         || !hash_equals(cms_site_sync_signature($secret, $timestamp, $nonce, $body), $signature)) return false;
     $workspace = cms_site_sync_workspace($privateRoot);
     $path = $workspace['nonces'];
+    if (is_link($path)) return false;
     $handle = @fopen($path, 'c+b');
     if ($handle === false || !flock($handle, LOCK_EX)) { if (is_resource($handle)) fclose($handle); return false; }
     try {
+        $handleInfo = fstat($handle); $pathInfo = @lstat($path);
+        if (!is_array($handleInfo) || !is_array($pathInfo) || (($handleInfo['mode'] & 0170000) !== 0100000)
+            || (($pathInfo['mode'] & 0170000) !== 0100000) || $handleInfo['dev'] !== $pathInfo['dev']
+            || $handleInfo['ino'] !== $pathInfo['ino'] || is_link($path)) return false;
         $raw = stream_get_contents($handle);
         $items = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
         if (!is_array($items)) $items = [];
@@ -243,7 +248,18 @@ function cms_site_sync_snapshot(PDO $pdo): array
         $settingsColumns = $pdo->query('SHOW COLUMNS FROM site_settings')->fetchAll(PDO::FETCH_COLUMN);
         $safe = ['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug','favicon_media_public_id'];
         $safe = array_values(array_intersect($safe, $settingsColumns));
-        if ($safe !== []) { $siteRow = $pdo->query('SELECT ' . implode(',', $safe) . ' FROM site_settings WHERE id=1')->fetch() ?: []; $snapshot['site'] = ['settings' => $siteRow]; }
+        if ($safe !== []) {
+            $siteRow = $pdo->query('SELECT ' . implode(',', $safe) . ' FROM site_settings WHERE id=1')->fetch() ?: [];
+            if (in_array('default_article_category_id', $settingsColumns, true)) {
+                $categoryId = $pdo->query('SELECT default_article_category_id FROM site_settings WHERE id=1')->fetchColumn();
+                if ($categoryId !== false && $categoryId !== null) {
+                    $categoryQuery = $pdo->prepare('SELECT slug FROM content_categories WHERE id=:id');
+                    $categoryQuery->execute(['id' => $categoryId]);
+                    $siteRow['default_article_category_slug'] = $categoryQuery->fetchColumn() ?: null;
+                }
+            }
+            $snapshot['site'] = ['settings' => $siteRow];
+        }
     } catch (Throwable) {}
     $mediaDirs = cms_media_storage_directories();
     $mediaColumns = [];
@@ -278,7 +294,10 @@ function cms_site_sync_collect_dependencies(array &$data, array &$selected): voi
         [$type, $key] = array_pad(explode(':', $entry, 2), 2, '');
         if ($type === 'content' && isset($data['content'][$key])) $contentIds[$key] = true;
         if ($type === 'menus' && isset($data['menus'][$key])) {
-            foreach (($data['menus'][$key]['items'] ?? []) as $menuItem) if (is_string($menuItem['content_public_id'] ?? null)) $contentIds[$menuItem['content_public_id']] = true;
+            foreach (($data['menus'][$key]['items'] ?? []) as $menuItem) if (is_string($menuItem['content_public_id'] ?? null)) {
+                $contentIds[$menuItem['content_public_id']] = true;
+                $selected['content:' . $menuItem['content_public_id']] = true;
+            }
         }
         if ($type === 'site' && $key === 'settings' && is_string($data['site']['settings']['favicon_media_public_id'] ?? null)) {
             $id = $data['site']['settings']['favicon_media_public_id'];
@@ -534,6 +553,11 @@ function cms_site_sync_package_apply(PDO $pdo, string $path, int $actorId, bool 
             if($siteValues!==[] && !$allowOverwrite)throw new RuntimeException('تنظیمات سایت در مقصد متفاوت است؛ جایگزینی را صریحاً تأیید کنید.');
             $safe=['site_name','site_tagline','language','timezone','contact_email','contact_phone','primary_menu_slug','footer_html','footer_template_key','footer_menu_slug','favicon_media_public_id'];
             $values=array_intersect_key($siteValues,array_flip(array_intersect($safe,$cols('site_settings'))));
+            if (isset($siteValues['default_article_category_slug']) && in_array('default_article_category_id',$cols('site_settings'),true)) {
+                $categoryQuery=$pdo->prepare('SELECT id FROM content_categories WHERE slug=:slug LIMIT 1');
+                $categoryQuery->execute(['slug'=>$siteValues['default_article_category_slug']]);
+                $values['default_article_category_id']=$categoryQuery->fetchColumn() ?: null;
+            }
             if($values!==[]){$set=array_keys($values);$pdo->prepare('UPDATE site_settings SET '.implode(',',array_map(static fn($k)=>$k.'=:'.$k,$set)).' WHERE id=1')->execute($values);$counts['site']=1;}
         }
         $pdo->commit();$zip->close();cms_site_sync_history_append('receive',array_sum($counts),'success');return ['counts'=>$counts,'total'=>array_sum($counts)];
