@@ -80,7 +80,7 @@
 .language-settings-panel>header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0}
 .language-settings-panel h2{margin:0 0 5px;font-size:16px}
 .language-settings-panel .hint{margin:0;color:#71808a;font-size:11px;line-height:1.8}
-.language-count{padding:5px 10px;border-radius:20px;background:#f0f5f8;color:#526773;font-size:11px;white-space:nowrap}
+.language-count{padding:5px 10px;border-radius:20px;background:#e8f6ed;color:#21834a;font-size:11px;font-weight:700;white-space:nowrap}
 .language-settings-form{display:grid;gap:15px}
 .language-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .language-option{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 13px;border:1px solid #e1e8ec;border-radius:8px;background:#fbfcfd;cursor:pointer}
