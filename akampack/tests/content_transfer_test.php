@@ -250,7 +250,7 @@ $assert(is_string($exportEndpointSource)
     && str_contains($exportEndpointSource, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)')
     && str_contains($exportEndpointSource, 'cms_content_repository_find($pdo, $publicId)')
     && str_contains($exportEndpointSource, 'application/x-www-form-urlencoded')
-    && str_contains($exportEndpointSource, '\$_FILES !== []'), 'export endpoint enforces permission, CSRF, repository integrity, and rejects file bodies');
+    && str_contains($exportEndpointSource, '$_FILES !== []'), 'export endpoint enforces permission, CSRF, repository integrity, and rejects file bodies');
 $assert(is_string($exportEndpointSource)
     && str_contains($exportEndpointSource, "header('Content-Disposition: attachment;")
     && str_contains($exportEndpointSource, "header('Cache-Control: no-store")
