@@ -263,6 +263,7 @@ function cms_content_transfer_html_media_references(string $html): array
                 }
             }
         }
+    }
     if (preg_match_all("~\burl\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)]*))\s*\)~i", $html, $cssMatches, PREG_SET_ORDER) !== false) {
         foreach ($cssMatches as $match) {
             $url = trim($match[1] !== '' ? $match[1] : ($match[2] !== '' ? $match[2] : ($match[3] ?? '')));
@@ -283,7 +284,8 @@ function cms_content_transfer_html_media_references(string $html): array
  */
 function cms_content_transfer_validate_html_media(PDO $pdo, string $html, string $jsonPath): void
 {
-    $base = rtrim((string) CMS_BASE_PATH, '/');
+    $base = defined('CMS_BASE_PATH') ? rtrim((string) constant('CMS_BASE_PATH'), '/') : '';
+    if ($base === '') return;
     foreach (cms_content_transfer_html_media_references($html) as $reference) {
         $url = html_entity_decode($reference['url'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
         if ($url === '' || str_starts_with($url, '//') || str_starts_with(strtolower($url), 'data:')) continue;
