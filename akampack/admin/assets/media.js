@@ -16,6 +16,13 @@
         return result;
     };
 
+    const navigateAfterUpload = result => {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.searchParams.set('uploaded', String(result.uploaded || 0));
+        url.searchParams.set('failed', String(result.failed || 0));
+        window.location.assign(url.toString());
+    };
 
     const validateFiles = async files => {
         const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
@@ -108,6 +115,7 @@
                     total.textContent = new Intl.NumberFormat('fa-IR').format(current + result.uploaded) + ' فایل مطابق فیلتر';
                 }
                 input.value = '';
+                navigateAfterUpload(result);
             } catch (uploadError) {
                 status.textContent = uploadError instanceof Error ? uploadError.message : 'بارگذاری انجام نشد.';
                 window.cmsAdminSaveState?.(submit, 'error', status.textContent);
@@ -125,29 +133,54 @@
             if (!button || scanForm.dataset.submitting === '1') return;
             scanForm.dataset.submitting = '1';
             button.disabled = true;
+            const originalLabel = button.textContent;
+            button.textContent = 'در حال اسکن…';
             window.cmsAdminSaveState?.(button, 'saving');
+            let imported = 0;
+            let duplicates = 0;
+            let failed = 0;
+            let batches = 0;
+            let hasMore = false;
+            let nextCursor = '';
             try {
-                const result = await sendAjax(scanForm, button);
-                window.cmsAdminSaveState?.(button, 'success');
-                const total = document.querySelector('.media-total-count');
-                if (total && Number.isInteger(result.imported)) {
-                    const current = Number((total.textContent.match(/[0-9,]+/) || ['0'])[0].replace(/,/g, '')) || 0;
-                    total.textContent = new Intl.NumberFormat('fa-IR').format(current + result.imported) + ' فایل مطابق فیلتر';
-                }
-                const cursor = scanForm.querySelector('input[name="cursor"]');
-                if (result.has_more && typeof result.next_cursor === 'string') {
-                    if (cursor) cursor.value = result.next_cursor;
-                    else { const field = document.createElement('input'); field.type = 'hidden'; field.name = 'cursor'; field.value = result.next_cursor; scanForm.append(field); }
-                    button.textContent = 'ادامه اسکن';
-                } else {
-                    cursor?.remove();
-                    button.textContent = 'اسکن پوشه مدیا';
-                    button.disabled = false;
-                }
-                const message = document.querySelector('[data-media-operation-status]');
-                if (message) { message.textContent = result.message || 'اسکن انجام شد.'; message.hidden = false; }
+                const cursorField = scanForm.querySelector('input[name="cursor"]');
+                let previousCursor = cursorField?.value || '';
+                do {
+                    const result = await sendAjax(scanForm, button);
+                    imported += Number.isInteger(result.imported) ? result.imported : 0;
+                    duplicates += Number.isInteger(result.duplicates) ? result.duplicates : 0;
+                    failed += Number.isInteger(result.failed) ? result.failed : 0;
+                    batches++;
+                    hasMore = result.has_more === true && typeof result.next_cursor === 'string' && result.next_cursor !== '';
+                    nextCursor = hasMore ? result.next_cursor : '';
+                    if (hasMore) {
+                        if (nextCursor === previousCursor) {
+                            throw new Error('نشانگر اسکن تغییر نکرد؛ برای جلوگیری از تکرار بی‌پایان، اسکن متوقف شد.');
+                        }
+                        if (cursorField) cursorField.value = nextCursor;
+                        else {
+                            const field = document.createElement('input');
+                            field.type = 'hidden';
+                            field.name = 'cursor';
+                            field.value = nextCursor;
+                            scanForm.append(field);
+                        }
+                        previousCursor = nextCursor;
+                        button.textContent = 'اسکن ' + batches + '…';
+                    }
+                } while (hasMore && batches < 50);
+
+                const url = new URL(window.location.href);
+                url.search = '';
+                url.searchParams.set('imported', String(imported));
+                url.searchParams.set('duplicates', String(duplicates));
+                url.searchParams.set('import_failed', String(failed));
+                url.searchParams.set('more', hasMore ? '1' : '0');
+                if (hasMore && nextCursor) url.searchParams.set('cursor', nextCursor);
+                window.location.assign(url.toString());
             } catch (scanError) {
                 window.cmsAdminSaveState?.(button, 'error', scanError instanceof Error ? scanError.message : 'اسکن انجام نشد.');
+                button.textContent = originalLabel;
             } finally {
                 button.disabled = false;
                 scanForm.dataset.submitting = '0';

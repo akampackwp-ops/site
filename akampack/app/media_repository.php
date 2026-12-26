@@ -380,7 +380,7 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
         array_pop($entries);
     }
     $result = ['scanned' => 0, 'imported' => 0, 'duplicates' => 0, 'failed' => 0, 'remaining' => $hasMore ? 1 : 0];
-    $lookup = $pdo->prepare('SELECT public_id FROM media_items WHERE stored_name = :stored_name LIMIT 1');
+    $lookup = $pdo->prepare('SELECT public_id FROM media_items WHERE stored_name = :stored_name OR content_sha256 = :content_sha256 LIMIT 1');
 
     foreach ($entries as $candidate) {
         $entry = $candidate['name'];
@@ -466,7 +466,7 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                 throw new RuntimeException('فایل رسانه هنگام اسکن تغییر کرده است.');
             }
 
-            $lookup->execute(['stored_name' => $entry]);
+            $lookup->execute(['stored_name' => $entry, 'content_sha256' => $finalHash]);
             if ($lookup->fetchColumn() !== false) {
                 $result['duplicates']++;
                 continue;
@@ -479,7 +479,7 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                     || !cms_authorization_lock_permission($pdo, $actorId, 'media.manage')) {
                     throw new RuntimeException('مجوز مدیریت رسانه لغو شده است.');
                 }
-                $lookup->execute(['stored_name' => $entry]);
+                $lookup->execute(['stored_name' => $entry, 'content_sha256' => $finalHash]);
                 if ($lookup->fetchColumn() !== false) {
                     $pdo->rollBack();
                     $result['duplicates']++;
@@ -513,7 +513,7 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
                     $pdo->rollBack();
                 }
                 if (!$commitAttempted) {
-                    $lookup->execute(['stored_name' => $entry]);
+                    $lookup->execute(['stored_name' => $entry, 'content_sha256' => $finalHash]);
                     if ($lookup->fetchColumn() !== false) {
                         $result['duplicates']++;
                         continue;

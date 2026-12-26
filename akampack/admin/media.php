@@ -300,7 +300,7 @@ foreach (['imported' => 'importedCount', 'duplicates' => 'duplicateCount', 'impo
     if (!isset($_GET[$key])) {
         continue;
     }
-    if (preg_match('/\\A(?:0|[1-9][0-9]?)\\z/D', $_GET[$key]) !== 1 || (int) $_GET[$key] > 20) {
+    if (preg_match('/\\A(?:0|[1-9][0-9]{0,5})\\z/D', $_GET[$key]) !== 1 || (int) $_GET[$key] > 100000) {
         http_response_code(400);
         exit('تعداد فایل‌های اسکن‌شده معتبر نیست.');
     }
@@ -381,7 +381,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-8')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-layout-4')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-layout-5')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
 </head>
 <body>
