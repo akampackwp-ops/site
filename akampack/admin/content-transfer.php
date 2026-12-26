@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app/authorization.php';
 require_once dirname(__DIR__) . '/app/content_repository.php';
+require_once dirname(__DIR__) . '/app/content_admin.php';
 require_once dirname(__DIR__) . '/app/content_transfer_export.php';
 require_once dirname(__DIR__) . '/app/content_transfer_admin.php';
 require_once dirname(__DIR__) . '/app/security_audit.php';
@@ -100,6 +101,10 @@ if ($operation === 'preview') {
         if ($type === 'page' || $type === 'article') {
             if (!is_string($publicId) || !cms_content_json_id_is_valid($publicId)) throw new InvalidArgumentException('شناسه محتوای مقصد معتبر نیست.');
             $preview = cms_admin_transfer_preview_content($pdo, $type, $publicId, $json);
+            $publishedAt = $preview['metadata']['published_at'] ?? null;
+            $preview['published_at_local'] = $type === 'article' && is_string($publishedAt) && $publishedAt !== ''
+                ? cms_content_admin_tehran_datetime_input($publishedAt)
+                : '';
         } else {
             $validated = cms_admin_transfer_validate_admin_json($json, $type);
             if (!$validated['ok']) {
