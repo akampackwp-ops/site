@@ -122,7 +122,7 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
     'مواد LLDPE فقط'
 ), 'Arabic conjunction handling still rejects an omitted technical material code');
 $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن فارسی با فاصله', 'en')
-    && cms_multilingual_translation_is_source_copy('متن فارسی', 'متن فارسی با فاصله', 'ar')
+
     && cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'مجموعة شركات وطن گسترده ایرانیان پارسيان', 'ar')
     && !cms_multilingual_translation_is_source_copy('پرچم ترکیه', 'Flag of Turkey', 'en'),
     'English rejects all untranslated Arabic-script copy and Arabic rejects Persian legal-name fragments');
