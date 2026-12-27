@@ -5,7 +5,7 @@
     "internal_order_id": "ml-20261227-172517-7032a43d",
     "request_id": "multilingual-ar-6",
     "package_type": "translation_bundle_request",
-    "status": "open",
+    "status": "received",
     "created_at": "2026-12-27T17:25:17+00:00",
     "automation_key": "multilingual-initial:01MAT2J8D07WDZEHN0AVJTD3XG:ar",
     "target_locales": [
@@ -1129,7 +1129,7 @@
     "site_name": "آکام‌پک",
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
     "order_system": "kaveh-order-chatgpt",
-    "queue_status": "pending",
+    "queue_status": "completed",
     "brand_reference": {
         "folder": "akampack/docs-brand",
         "entrypoint": "akampack/docs-brand/README.md",
@@ -1164,5 +1164,6 @@
     },
     "expected_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/multilingual-ar-6.json",
     "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/status/multilingual-ar-6.json",
-    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-ar-6.json"
+    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-ar-6.json",
+    "received_at": "2026-12-27T22:54:24+00:00"
 }
