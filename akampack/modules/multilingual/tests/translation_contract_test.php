@@ -700,7 +700,7 @@ $assert(!str_contains($settingsAdminSource, 'translation-robots-panel')
     'settings uses automatic translation indexing defaults without per-entry robots controls');
 $assert(str_contains($seoSource, 'mod_multilingual_categories') && str_contains($seoSource, '/articles/category/'), 'translated categories join their source category in the shared category sitemap');
 $assert(str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START') && str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_SLOT'), 'static delivery injects the matching page translation links into the primary menu');
-$assert(str_contains($serviceSource, "translations\\\\/' . preg_quote") && str_contains($serviceSource, '[\\p{L}\\p{N}-]+\\\\.html\\\\z/uD'), 'private translated HTML filenames accept Unicode target-language slugs safely');
+$assert(str_contains($serviceSource, "translations\\\\/' . preg_quote") && str_contains($serviceSource, '[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\\\.html\\\\z/uD'), 'private translated HTML filenames accept Unicode target-language slugs safely');
 $cleanupStart = strpos($serviceSource, 'function cms_multilingual_purge_deleted_source(');
 $cleanupEnd = strpos($serviceSource, '/** Queue every locale', $cleanupStart === false ? 0 : $cleanupStart);
 $cleanupCode = $cleanupStart !== false && $cleanupEnd !== false
