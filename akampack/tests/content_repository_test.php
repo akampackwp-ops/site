@@ -340,11 +340,14 @@ try {
     $publishedDateAfterEdit = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($publishedEdit['status'] === 'published', 'published content can be edited while remaining published');
     $assert($publishedDateAfterEdit === '2025-02-01 00:00:00', 'published edit preserves the original publication timestamp');
+    cms_order_chatgpt_publication_marker_store($created['public_id'], str_repeat('a', 64));
     $unpublished = cms_content_repository_set_publish_state(
         $pdo, 7, $created['public_id'], 'page', $publishedEdit['source_hash'], 'published', 'draft'
     );
     $unpublishedDate = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($unpublished['status'] === 'draft' && $unpublishedDate === null, 'published content can be withdrawn and its publication timestamp is cleared');
+    $assert(!cms_order_chatgpt_publication_marker_exists($created['public_id']),
+        'unpublishing through the status action revokes translation-order publication authorization');
     $tests += 3;
 
     $list = cms_content_repository_list($pdo, 'page', 10, 0);
