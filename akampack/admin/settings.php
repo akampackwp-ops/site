@@ -437,7 +437,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             foreach (cms_multilingual_languages($pdo) as $language) {
                 if (empty($language['is_source'])) $currentByLocale[(string) $language['locale']] = $language;
             }
-            $newlyEnabledLocales = [];
             foreach ($catalog as $locale => $defaults) {
                 $current = $currentByLocale[$locale] ?? [];
                 $enabled = isset($selected[$locale]);
@@ -450,7 +449,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'robots' => (string) ($current['robots'] ?? 'index,follow'),
                     'enabled' => $enabled,
                 ];
-                if ($enabled && empty($current['is_enabled'])) $newlyEnabledLocales[] = $locale;
                 if ($current !== [] && (bool) ($current['is_enabled'] ?? false) === $enabled) continue;
                 cms_multilingual_save_language($pdo, $input);
             }
