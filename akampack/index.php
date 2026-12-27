@@ -92,7 +92,10 @@ try {
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
 $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_public_html_rebase_legacy_paths(cms_content_render_sanitize_html($footerMenu['custom_html'], true)) : '';
     $menuDisplayClass = is_array($primaryMenu) && !empty($primaryMenu['overlay_enabled']) ? ' menu-overlay' : (is_array($primaryMenu) && !empty($primaryMenu['sticky_enabled']) ? ' menu-sticky' : '');
-    $basePath = rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
+    // Use the canonical installation URL prefix; SCRIPT_NAME may describe the rewritten dispatcher.
+    $basePath = defined('CMS_BASE_PATH')
+        ? rtrim((string) CMS_BASE_PATH, '/')
+        : rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
     $pageSlug = $_GET['page'] ?? null;
     $articleSlug = $_GET['article'] ?? null;
     if (($pageSlug !== null && !is_string($pageSlug))
@@ -154,7 +157,9 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
     // The language switcher is a header feature, not an opt-in placeholder.
     // Keep an explicit slot when supplied, otherwise append one to custom navigation.
     if ($customMenuHtml !== '' && !str_contains($customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
-        $customMenuHtml .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+        $customMenuHtml = function_exists('cms_multilingual_custom_html_ensure_switcher_slot')
+            ? cms_multilingual_custom_html_ensure_switcher_slot($customMenuHtml)
+            : $customMenuHtml . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
     }
     if ($customMenuHtml !== '' || $pageBuilderHasSwitcherToken || is_array($item)) {
         if (function_exists('cms_multilingual_content_url_path') && is_array($item)
