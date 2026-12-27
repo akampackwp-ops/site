@@ -123,6 +123,8 @@ for (const marker of [
   'url.pathname+url.search'
 ]) assert.ok(engine.includes(marker), 'Missing shared preview engine contract: ' + marker);
 
+assert.ok(engine.includes("parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,meta,base').forEach(node=>node.remove());") && !engine.includes("object,embed,portal,form,meta,base") && engine.includes("['srcdoc','target','ping','autofocus']") && !engine.includes("['srcdoc','action','formaction','target','ping','autofocus']") && engine.includes("form-action 'none'"), 'visual page builder must preserve form markup and submission attributes while CSP blocks form submission inside the preview');
+
 assert.ok(page.includes("visual-preview.js?v=shared-preview-21"), 'page editor must load the current shared preview engine');
 assert.ok(page.includes('data-unified-preview-container') && page.includes('data-unified-preview-frame') && !page.includes('data-unified-preview aria-pressed'), 'page editor must expose only the always-visible full-page preview frame');
 assert.ok(!page.includes('builder-preview-controls') && !page.includes('data-builder-canvas'), 'legacy canvas and top preview controls must be removed from page editor markup');
