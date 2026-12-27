@@ -31,8 +31,8 @@ $autoOrderCode = $autoOrderStart !== false && $autoOrderEnd !== false
     : '';
 $assert($autoOrderCode !== ''
     && str_contains($autoOrderCode, 'foreach ($locales as $locale)')
-    && str_contains($autoOrderCode, "'content_packages' => [$package]")
-    && str_contains($autoOrderCode, "'target_locales' => [$locale]")
+    && str_contains($autoOrderCode, "'content_packages' => [" . '$package' . "]")
+    && str_contains($autoOrderCode, "'target_locales' => [" . '$locale' . "]")
     && str_contains($autoOrderCode, "'multilingual:' . $contentId . ':' . $locale"),
     'automatic translation creates a distinct order for each published source-content and enabled target-locale pair');
 $assert(str_contains($autoOrderCode, '$source')
