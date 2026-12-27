@@ -82,7 +82,7 @@ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن
     && !cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'گروه شرکت وطن گسترده ایرانیان پارسیان')
     && cms_multilingual_translation_is_source_copy('گروه شرکت وطن گستر ایرانیان پارسیان', 'گروه شرکت وطن گستر ایرانیان پارسیان'),
     'the legal company name may remain in Persian while unchanged Persian prose is rejected');
-$translationServiceSource = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
+$translationServiceSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies the legal-name exception consistently to body, metadata and shared strings');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
@@ -174,7 +174,7 @@ $throws(static function (): void {
     ]);
 }, 'a locale request id cannot point to another locale filename');
 
-$publicIndexSource = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents(dirname(__DIR__, 3) . '/index.php'));
+$publicIndexSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/index.php'));
 $archiveStart = strpos($translationServiceSource, 'function cms_multilingual_build_archive(');
 $archiveEnd = $archiveStart === false ? false : strpos($translationServiceSource, "\nfunction ", $archiveStart + 10);
 $archiveCode = $archiveStart !== false && $archiveEnd !== false
