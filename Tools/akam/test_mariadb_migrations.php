@@ -1982,7 +1982,7 @@ try {
                  'published', :source_json_path, :source_hash, :author_id, CURRENT_TIMESTAMP)"
     );
     for ($reconcileIndex = 1; $reconcileIndex <= 25; $reconcileIndex++) {
-        $reconcileId = sprintf('e0000000-0000-4000-8000-%012x', $reconcileIndex);
+        $reconcileId = substr(hash('sha256', 'reconcile-batch-' . $reconcileIndex), 0, 26);
         $reconcileIds[] = $reconcileId;
         $reconcileInsert->execute([
             'public_id' => $reconcileId,
