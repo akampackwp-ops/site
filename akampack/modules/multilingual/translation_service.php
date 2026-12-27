@@ -594,7 +594,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
     ];
 }
 
-/** Validate placeholders, HTML, URLs, technical codes and measurements without constraining translated prose. */
+/** Validate numeric values, placeholders, HTML, URLs and technical codes without constraining localized unit wording. */
 function cms_multilingual_translation_preserves_protected_tokens(string $source, string $translation, string $locale = ''): bool
 {
     if (preg_match('//u', $source) !== 1 || preg_match('//u', $translation) !== 1) return false;
@@ -1158,7 +1158,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             throw new InvalidArgumentException('متن فارسی بدون ترجمه در قطعه باقی مانده است: ' . $segmentId);
         }
         if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'], $locale)) {
-            throw new InvalidArgumentException('رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است: ' . $segmentId);
+            throw new InvalidArgumentException('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است: ' . $segmentId);
         }
         $seen[$segmentId] = true;
         cms_multilingual_pointer_set($translated, $segmentPath, $segment['translation']);
@@ -1192,7 +1192,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
                 || trim($target[$field]) === ''
                 || cms_multilingual_translation_is_source_copy($sourceValue, $target[$field], $locale)
                 || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field], $locale)) {
-                throw new InvalidArgumentException('فیلد metadata ترجمه ناقص، تکراری یا دارای رقم، واحد یا نشانه فنی تغییر یافته است: ' . $field);
+                throw new InvalidArgumentException('فیلد metadata ترجمه ناقص، تکراری یا دارای مقدار عددی یا نشانه فنی تغییر یافته است: ' . $field);
             }
             $seenMetadataFields[$field] = true;
         }
@@ -1205,7 +1205,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             if (is_string($sourceValue) && $sourceValue !== ''
                 && is_string($targetValue) && $targetValue !== ''
                 && !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)) {
-                throw new InvalidArgumentException('نشانه‌های محافظت‌شده یکی از فیلدهای metadata تغییر کرده است: ' . $field);
+                throw new InvalidArgumentException('مقدار عددی یا نشانه فنی یکی از فیلدهای metadata تغییر کرده است: ' . $field);
             }
         }
     }
