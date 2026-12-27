@@ -927,8 +927,10 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             || trim($segment['translation']) === ''
             || strlen($segment['translation']) > 20000
             || preg_match('//u', $segment['translation']) !== 1
-            || (hash_equals((string) ($expectedById[$segment['id']]['source'] ?? ''), $segment['translation'])
-                && preg_match('/\\p{Arabic}/u', (string) ($expectedById[$segment['id']]['source'] ?? '')) === 1)
+            || cms_multilingual_translation_is_source_copy(
+                (string) ($expectedById[$segment['id']]['source'] ?? ''),
+                $segment['translation']
+            )
             || !cms_multilingual_translation_preserves_protected_tokens(
                 (string) ($expectedById[$segment['id']]['source'] ?? ''),
                 $segment['translation']
@@ -965,8 +967,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
                 || !hash_equals(hash('sha256', $sourceValue), $metadataSegment['source_hash'])
                 || !is_string($target[$field] ?? null)
                 || trim($target[$field]) === ''
-                || (hash_equals($sourceValue, $target[$field])
-                    && preg_match('/\\p{Arabic}/u', $sourceValue) === 1)
+                || cms_multilingual_translation_is_source_copy($sourceValue, $target[$field])
                 || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field])) {
                 throw new InvalidArgumentException('یکی از فیلدهای metadata ترجمه ناقص، تکراری یا دستکاری‌شده است.');
             }
@@ -1957,8 +1958,7 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             || trim($segment['translation']) === ''
             || strlen($segment['translation']) > 2000
             || preg_match('//u', $segment['translation']) !== 1
-            || (hash_equals($segment['source'], $segment['translation'])
-                && preg_match('/\\p{Arabic}/u', $segment['source']) === 1)
+            || cms_multilingual_translation_is_source_copy($segment['source'], $segment['translation'])
             || !cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'])) {
             throw new InvalidArgumentException('یک یا چند ترجمه مشترک ناقص، تکراری یا قدیمی است.');
         }
