@@ -3113,6 +3113,65 @@ function cms_multilingual_clear_slug_redirect(
     );
 }
 
+/**
+ * Make equivalent slugs from the source and other published locales resolve to this locale's canonical slug.
+ * This keeps language switching and manually reused cross-language links from ending in a false 404.
+ */
+function cms_multilingual_record_equivalent_slug_aliases(
+    PDO $pdo,
+    string $publicRoot,
+    array $entry,
+    string $targetSlug
+): void {
+    $sourceId = (string) ($entry['source_content_id'] ?? '');
+    $locale = (string) ($entry['locale'] ?? '');
+    $contentType = (string) ($entry['content_type'] ?? '');
+    if (!cms_content_json_id_is_valid($sourceId)
+        || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
+        || !in_array($contentType, ['page', 'article'], true)
+        || !cms_multilingual_slug_is_valid($targetSlug)) {
+        throw new InvalidArgumentException('اطلاعات نامک‌های هم‌ارز چندزبانه معتبر نیست.');
+    }
+    $aliases = [];
+    $sourceSlugQuery = $pdo->prepare('SELECT slug FROM content_items WHERE public_id = :source_id AND content_type = :type LIMIT 1');
+    $sourceSlugQuery->execute(['source_id' => $sourceId, 'type' => $contentType]);
+    $sourceSlug = $sourceSlugQuery->fetchColumn();
+    if (is_string($sourceSlug) && cms_multilingual_slug_is_valid($sourceSlug)) $aliases[$sourceSlug] = true;
+    $otherLocaleSlugs = $pdo->prepare(
+        "SELECT slug FROM mod_multilingual_entries
+         WHERE source_content_id = :source_id AND content_type = :type
+           AND locale <> :locale AND status = 'published'"
+    );
+    $otherLocaleSlugs->execute(['source_id' => $sourceId, 'type' => $contentType, 'locale' => $locale]);
+    foreach ($otherLocaleSlugs->fetchAll(PDO::FETCH_COLUMN) as $slug) {
+        if (is_string($slug) && cms_multilingual_slug_is_valid($slug)) $aliases[$slug] = true;
+    }
+    $collision = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_entries
+         WHERE locale = :locale AND content_type = :type AND slug = :slug
+           AND source_content_id <> :source_id LIMIT 1'
+    );
+    foreach (array_keys($aliases) as $aliasSlug) {
+        if ($aliasSlug === $targetSlug) {
+            cms_multilingual_clear_slug_redirect($publicRoot, $locale, $contentType, $aliasSlug);
+            continue;
+        }
+        $collision->execute([
+            'locale' => $locale,
+            'type' => $contentType,
+            'slug' => $aliasSlug,
+            'source_id' => $sourceId,
+        ]);
+        if ($collision->fetchColumn() !== false) continue;
+        $aliasFile = $publicRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR
+            . $locale . DIRECTORY_SEPARATOR . $contentType . DIRECTORY_SEPARATOR
+            . $aliasSlug . DIRECTORY_SEPARATOR . 'index.html';
+        $oldEntrySlug = (string) ($entry['slug'] ?? '');
+        if (is_file($aliasFile) && $aliasSlug !== $oldEntrySlug) continue;
+        cms_multilingual_record_slug_redirect($publicRoot, $locale, $contentType, $aliasSlug, $targetSlug);
+    }
+}
+
 /** Return the private directory used for crash-safe publication journals. */
 function cms_multilingual_publish_journal_directory(): string
 {
@@ -3664,6 +3723,11 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
         cms_multilingual_clear_slug_redirect($publicRoot, $locale, (string) $entry['content_type'], $publishSlug);
     } catch (Throwable $exception) {
         error_log('Multilingual stale slug redirect cleanup failed: ' . $exception->getMessage());
+    }
+    try {
+        cms_multilingual_record_equivalent_slug_aliases($pdo, $publicRoot, $entry, $publishSlug);
+    } catch (Throwable $exception) {
+        error_log('Multilingual equivalent slug aliases could not be refreshed: ' . $exception->getMessage());
     }
     $redirectCreated = !$slugChanged;
     if ($slugChanged) {
@@ -4447,6 +4511,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     $relative = 'published/' . $entry['locale'] . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/index.html';
     $pdo->prepare('UPDATE mod_multilingual_entries SET html_path = :path, html_hash = :hash WHERE id = :id')
         ->execute(['path' => $relative, 'hash' => hash('sha256', $document), 'id' => (int) $entry['id']]);
+    cms_multilingual_record_equivalent_slug_aliases($pdo, $root, $entry, (string) $entry['slug']);
     return true;
 }
 
