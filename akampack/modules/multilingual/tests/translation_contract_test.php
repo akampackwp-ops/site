@@ -1207,10 +1207,14 @@ $assert($englishSameWordMerged['sections'][0]['heading'] === 'متوسط',
 $assert(str_contains($translationServiceSource,
     "cms_multilingual_translation_is_source_copy(\$row['source_text'], \$row['translation'], \$locale)"),
     'translation memory reconstruction passes the target locale into source-copy validation');
-$orderChatgptSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
-$assert(str_contains($orderChatgptSource,
-    "(string) \$stored['translation'],\n                        \$locale"),
-    'shared translation order delta selection passes the target locale into source-copy validation');
+$sharedSourceCopyCall = strpos($translationServiceSource,
+    "cms_multilingual_translation_is_source_copy(\n                    (string) \$segment['source']");
+$sharedSourceCopyLocale = $sharedSourceCopyCall === false
+    ? false
+    : strpos($translationServiceSource, "(string) \$locale", $sharedSourceCopyCall);
+$assert($sharedSourceCopyCall !== false && $sharedSourceCopyLocale !== false
+    && ($sharedSourceCopyLocale - $sharedSourceCopyCall) < 400,
+    'shared translation delta selection passes the target locale into source-copy validation');
 $assert(cms_multilingual_segment_field_name('/a~1b~0c/body') === 'body', 'segment fingerprint resolves the terminal semantic field');
 $assert(cms_multilingual_segment_field_name('/sections/9/paragraphs/2') === 'paragraphs', 'segment fingerprints ignore nested numeric list indexes');
 
