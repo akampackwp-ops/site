@@ -636,6 +636,8 @@ foreach ($orders as $promptOrder) {
         'title' => (string) ($promptOrder['task_title'] ?? $promptOrder['title'] ?? $moduleCount['label']),
         'status' => $labels[$promptStatus] ?? $promptStatus,
         'path' => $promptOrderPath,
+        'status_path' => is_string($promptOrder['status_path'] ?? null) ? (string) $promptOrder['status_path'] : '',
+        'delivery_path' => is_string($promptOrder['expected_delivery_path'] ?? null) ? (string) $promptOrder['expected_delivery_path'] : '',
     ];
 }
 $moduleSourcePath = $promptActualModule === 'seo' ? 'akampack/seo/' : 'akampack/modules/' . $promptActualModule . '/';
@@ -655,6 +657,8 @@ foreach ($promptOrders as $promptOrder) {
     $promptLines[] = '  شناسه داخلی: ' . $promptOrder['internal_order_id'];
     $promptLines[] = '  وضعیت: ' . $promptOrder['status'];
     $promptLines[] = '  مسیر کامل فایل سفارش در مخزن: ' . $promptOrder['path'];
+    if ($promptOrder['status_path'] !== '') $promptLines[] = '  مسیر کامل فایل وضعیت در مخزن: ' . $promptOrder['status_path'];
+    if ($promptOrder['delivery_path'] !== '') $promptLines[] = '  مسیر کامل فایل تحویل در مخزن: ' . $promptOrder['delivery_path'];
 }
 if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
 if ($moduleSlug === 'multilingual') {
@@ -710,7 +714,7 @@ $promptLines = array_merge($promptLines, [
     'این پیام ادامه همان گفت‌وگوی فعلی کاربر با ChatGPT است؛ گفت‌وگوی جدید نساز و از تمام سابقه، تصمیم‌ها، اصلاحات و محدودیت‌هایی که در پیام‌های قبلی همین زنجیره ثبت شده‌اند استفاده کن. این دستورکار را در امتداد همان کار قبلی اجرا کن.',
     '',
     '## دستور اجرای کار',
-    'ابتدا تمام فایل‌های سفارش بالا را از مخزن باز کن و محتوای JSON آن‌ها را کامل بخوان. سپس کد ماژول و وابستگی‌های واقعی آن را در مخزن بررسی کن؛ مسیرهای لازم را خودت از ساختار مخزن پیدا کن و هیچ مسیری را حدس نزن.',
+    'اگر سفارش فعالی در فهرست بالا وجود دارد، فایل JSON هر سفارش را از مسیر دقیق درج‌شده کامل بخوان. اگر فهرست خالی است، هیچ سفارش، شناسه یا فایلی را حدس نزن یا ایجاد نکن. سپس کد ماژول و وابستگی‌های واقعی آن را در مخزن بررسی کن؛ مسیرهای لازم را خودت از ساختار مخزن پیدا کن و هیچ مسیری را حدس نزن.',
     'برای هر سفارش، خواسته‌ها و محدودیت‌های همان فایل را دقیق اجرا کن. سفارش‌ها را با هم اشتباه نگیر و نتیجه هرکدام را جداگانه بررسی کن.',
     '',
     ...($moduleSlug === 'google_reports' ? [
