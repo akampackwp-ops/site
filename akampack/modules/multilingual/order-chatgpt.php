@@ -198,7 +198,13 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
                         (string) $segment['source'],
                         (string) $stored['translation']
                     );
-                if (!is_array($stored) || !hash_equals($segment['source_hash'], (string)$stored['source_hash']) || $copiedSource) {
+                $invalidStoredTranslation = is_array($stored)
+                    && !cms_multilingual_translation_preserves_protected_tokens(
+                        (string) $segment['source'],
+                        (string) $stored['translation']
+                    );
+                if (!is_array($stored) || !hash_equals($segment['source_hash'], (string)$stored['source_hash'])
+                    || $copiedSource || $invalidStoredTranslation) {
                     $delta[] = $segment;
                 }
             }
