@@ -276,6 +276,83 @@ function cms_multilingual_order_is_join_for_locale(array $order, string $locale)
  * Merge page deltas and shared-string deltas into the one unsent locale join.
  * A remotely published order is immutable; only a verified local outbox can be replaced.
  */
+function cms_multilingual_join_bundle_merge(array $existingBundle, array $contentPackages, array $sharedPackages, string $locale): array
+{
+    $contentMap = [];
+    $sharedMap = [];
+    foreach (($existingBundle['content_packages'] ?? []) as $package) {
+        if (!is_array($package)) continue;
+        $contentId = (string)($package['source']['content_id'] ?? '');
+        $targetLocale = (string)($package['target']['locale'] ?? '');
+        if ($contentId !== '' && $targetLocale === $locale) $contentMap[$contentId . "\0" . $targetLocale] = $package;
+    }
+    foreach (($existingBundle['shared_packages'] ?? []) as $package) {
+        if (!is_array($package) || ($package['target_locale'] ?? null) !== $locale) continue;
+        $segments = [];
+        foreach (($package['segments'] ?? []) as $segment) {
+            if (is_array($segment) && is_string($segment['key'] ?? null)) $segments[$segment['key']] = $segment;
+        }
+        $sharedMap[$locale] = $package;
+        $sharedMap[$locale]['segments'] = $segments;
+    }
+    foreach ($contentPackages as $package) {
+        if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-translation-package'
+            || ($package['target']['locale'] ?? null) !== $locale
+            || !is_string($package['source']['content_id'] ?? null)
+            || $package['source']['content_id'] === '') {
+            throw new InvalidArgumentException('بسته محتوایی سفارش تجمیعی معتبر نیست.');
+        }
+        $contentMap[$package['source']['content_id'] . "\0" . $locale] = $package;
+    }
+    foreach ($sharedPackages as $package) {
+        if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-shared-translation-package'
+            || ($package['target_locale'] ?? null) !== $locale || !is_array($package['segments'] ?? null)) {
+            throw new InvalidArgumentException('بسته رشته‌های مشترک سفارش تجمیعی معتبر نیست.');
+        }
+        $existingSegments = $sharedMap[$locale]['segments'] ?? [];
+        if (!is_array($existingSegments)) $existingSegments = [];
+        foreach ($package['segments'] as $segment) {
+            if (is_array($segment) && is_string($segment['key'] ?? null)) $existingSegments[$segment['key']] = $segment;
+        }
+        $sharedMap[$locale] = $package;
+        $sharedMap[$locale]['segments'] = $existingSegments;
+    }
+    ksort($contentMap);
+    foreach ($sharedMap as &$sharedPackage) {
+        if (is_array($sharedPackage['segments'] ?? null)) {
+            ksort($sharedPackage['segments']);
+            $sharedPackage['segments'] = array_values($sharedPackage['segments']);
+        }
+    }
+    unset($sharedPackage);
+    $bundle = [
+        'format' => 'kaveh-translation-bundle',
+        'schema' => 2,
+        'source_locale' => 'fa-IR',
+        'created_at' => is_string($existingBundle['created_at'] ?? null) ? $existingBundle['created_at'] : gmdate(DATE_ATOM),
+        'pending_count' => 0,
+        'content_packages' => array_values($contentMap),
+        'shared_packages' => array_values($sharedMap),
+        'ai_ready' => true,
+        'ai_instructions' => [
+            'Translate every included page/article package and every included shared-string package into its fixed target locale.',
+            'This is one locale-specific delta bundle. Keep every source content id, segment id, key, path, source string, source hash and metadata fingerprint unchanged.',
+            'Replace only the translated fields requested by each package; do not omit any included page or shared segment.',
+            'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
+            'Return the same kaveh-translation-bundle structure with every required translation completed.',
+        ],
+    ];
+    $bundle['pending_count'] = count($bundle['content_packages']);
+    foreach ($bundle['shared_packages'] as $sharedPackage) {
+        $bundle['pending_count'] += count($sharedPackage['segments'] ?? []);
+    }
+    return $bundle;
+}
+
+/**
+ * Merge page deltas and shared-string deltas into the one unsent locale join.
+ * A remotely published order is immutable; only a verified local outbox can be replaced.
+ */
 function cms_multilingual_queue_locale_join_bundle(
     string $locale,
     array $contentPackages,
@@ -319,81 +396,8 @@ function cms_multilingual_queue_locale_join_bundle(
         }
     }
 
-    $bundleBase = [
-        'format' => 'kaveh-translation-bundle',
-        'schema' => 2,
-        'source_locale' => 'fa-IR',
-        'created_at' => gmdate(DATE_ATOM),
-        'pending_count' => 0,
-        'content_packages' => [],
-        'shared_packages' => [],
-        'ai_ready' => true,
-        'ai_instructions' => [
-            'Translate every included page/article package and every included shared-string package into its fixed target locale.',
-            'This is one locale-specific delta bundle. Keep every source content id, segment id, key, path, source string, source hash and metadata fingerprint unchanged.',
-            'Replace only the translated fields requested by each package; do not omit any included page or shared segment.',
-            'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
-            'Return the same kaveh-translation-bundle structure with every required translation completed.',
-        ],
-    ];
-    $contentMap = [];
-    $sharedMap = [];
-    if (is_array($mutable) && is_array($mutable['bundle'] ?? null)) {
-        foreach (($mutable['bundle']['content_packages'] ?? []) as $package) {
-            if (!is_array($package)) continue;
-            $contentId = (string)($package['source']['content_id'] ?? '');
-            $targetLocale = (string)($package['target']['locale'] ?? '');
-            if ($contentId !== '' && $targetLocale !== '') $contentMap[$contentId . "\0" . $targetLocale] = $package;
-        }
-        foreach (($mutable['bundle']['shared_packages'] ?? []) as $package) {
-            if (!is_array($package) || !is_string($package['target_locale'] ?? null)) continue;
-            $targetLocale = $package['target_locale'];
-            $segments = [];
-            foreach (($package['segments'] ?? []) as $segment) {
-                if (is_array($segment) && is_string($segment['key'] ?? null)) $segments[$segment['key']] = $segment;
-            }
-            $sharedMap[$targetLocale] = $package;
-            $sharedMap[$targetLocale]['segments'] = $segments;
-        }
-    }
-    foreach ($contentPackages as $package) {
-        if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-translation-package'
-            || ($package['target']['locale'] ?? null) !== $locale
-            || !is_string($package['source']['content_id'] ?? null)) {
-            throw new InvalidArgumentException('بسته محتوایی سفارش تجمیعی معتبر نیست.');
-        }
-        $key = $package['source']['content_id'] . "\0" . $locale;
-        $contentMap[$key] = $package;
-    }
-    foreach ($sharedPackages as $package) {
-        if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-shared-translation-package'
-            || ($package['target_locale'] ?? null) !== $locale || !is_array($package['segments'] ?? null)) {
-            throw new InvalidArgumentException('بسته رشته‌های مشترک سفارش تجمیعی معتبر نیست.');
-        }
-        $targetLocale = $locale;
-        $existingSegments = $sharedMap[$targetLocale]['segments'] ?? [];
-        if (!is_array($existingSegments)) $existingSegments = [];
-        foreach ($package['segments'] as $segment) {
-            if (is_array($segment) && is_string($segment['key'] ?? null)) $existingSegments[$segment['key']] = $segment;
-        }
-        $sharedMap[$targetLocale] = $package;
-        $sharedMap[$targetLocale]['segments'] = $existingSegments;
-    }
-    ksort($contentMap);
-    foreach ($sharedMap as &$sharedPackage) {
-        if (is_array($sharedPackage['segments'] ?? null)) {
-            ksort($sharedPackage['segments']);
-            $sharedPackage['segments'] = array_values($sharedPackage['segments']);
-        }
-    }
-    unset($sharedPackage);
-    $bundle = $bundleBase;
-    $bundle['content_packages'] = array_values($contentMap);
-    $bundle['shared_packages'] = array_values($sharedMap);
-    $bundle['pending_count'] = count($bundle['content_packages']);
-    foreach ($bundle['shared_packages'] as $sharedPackage) {
-        $bundle['pending_count'] += count($sharedPackage['segments'] ?? []);
-    }
+    $existingBundle = is_array($mutable['bundle'] ?? null) ? $mutable['bundle'] : [];
+    $bundle = cms_multilingual_join_bundle_merge($existingBundle, $contentPackages, $sharedPackages, $locale);
     if ($bundle['pending_count'] < 1) return ['status' => 'no-delta', 'order_id' => '', 'failed' => []];
 
     // Keep a single open locale join below the GitHub Contents API file-size ceiling.
