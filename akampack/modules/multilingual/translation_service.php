@@ -358,8 +358,9 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
     $segments = [];
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
-        if (is_string($child) && (string) $key === 'html' && trim($child) !== '') {
-            // Translate page-builder text nodes without sending markup or attributes for rewriting.
+        if (is_string($child) && (string) $key === 'html'
+            && ($value['type'] ?? null) === 'html' && trim($child) !== '') {
+            // Only the explicit page-builder HTML section type is translated; arbitrary HTML fields stay excluded.
             $segments = array_merge($segments, cms_multilingual_html_text_segments($child, $childPath));
         } elseif (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
             if ((string) $key === 'body' && preg_match('/\r\n|\n|\r/', $child) === 1
