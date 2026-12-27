@@ -173,9 +173,12 @@ $assert(count($legacyHtmlBodySegments) === 1
     && $legacyHtmlBodySegments[0]['path'] === '/sections/0/body'
     && $legacyHtmlBodySegments[0]['source'] === $htmlBodyDocument['sections'][0]['body'],
     'legacy schema-3 packages retain the original whole-body HTML segment manifest');
-$assert(count($htmlBodySegments) === 1
-    && $htmlBodySegments[0]['path'] === '/sections/0/body/@text/0',
-    'new segmenter version extracts HTML-backed body text nodes without changing legacy IDs');
+$assert(count($htmlBodySegments) === 2
+    && $htmlBodySegments[0]['path'] === '/sections/0/body/@text/0'
+    && $htmlBodySegments[0]['source'] === 'متن اصلی'
+    && $htmlBodySegments[1]['path'] === '/sections/0/body/@text/1'
+    && $htmlBodySegments[1]['source'] === 'مهم',
+    'new segmenter version extracts each HTML-backed body text node without changing legacy IDs');
 cms_multilingual_pointer_set($htmlBodyDocument, $bodyTextSegment['path'], 'Translated body');
 $assert($htmlBodyDocument['sections'][0]['body'] === '<p class="copy">Translated body <strong>مهم</strong></p>',
     'importing a body HTML text segment changes only that visible text node and preserves all markup');
