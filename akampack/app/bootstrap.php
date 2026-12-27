@@ -267,6 +267,11 @@ if (PHP_SAPI !== 'cli' && !defined('CMS_ORDER_CHATGPT_REQUEST_AUTOMATION_REGISTE
             return;
         }
         try {
+            // Do not run network-backed automation after write/AJAX requests.
+            // In particular, media scans and admin saves must finish independently.
+            if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+                return;
+            }
             $moduleState = cms_module_state_read();
             $manifest = cms_module_manifest('multilingual');
             if (($moduleState['multilingual']['status'] ?? '') !== 'active'
