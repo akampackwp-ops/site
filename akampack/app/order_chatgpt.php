@@ -2235,8 +2235,19 @@ function cms_order_chatgpt_sync_module(string $module): array
                                 throw new RuntimeException('فایل تحویل محلی موجود معتبر نیست.');
                             }
                             $existingDelivery = cms_order_chatgpt_json_read($deliveryPath);
-                            if ($existingDelivery !== $remote) {
-                                throw new RuntimeException('تحویل محلی قبلی با نسخه جدید GitHub متفاوت است و قابل بازنویسی نیست.');
+                            if (!cms_order_chatgpt_json_equivalent($existingDelivery, $remote)) {
+                                if ($module !== 'multilingual'
+                                    || !cms_order_chatgpt_multilingual_delivery_is_authoritative($id, $name, $currentOrder, $remote)) {
+                                    throw new RuntimeException('تحویل محلی با نسخه GitHub متفاوت است و نسخه جدید با سفارش اصلی و اثرانگشت بسته مبدأ تأیید نشد؛ نسخه قبلی حفظ شد.');
+                                }
+                                $conflictBackupPath = cms_order_chatgpt_quarantine_delivery_conflict($module, $id, $deliveryPath);
+                                try {
+                                    cms_order_chatgpt_json_write($deliveryPath, $remote);
+                                } catch (Throwable $replacementError) {
+                                    clearstatcache(true, $deliveryPath);
+                                    if (!file_exists($deliveryPath) && !is_link($deliveryPath)) @rename($conflictBackupPath, $deliveryPath);
+                                    throw $replacementError;
+                                }
                             }
                         } else {
                             cms_order_chatgpt_json_write($deliveryPath, $remote);
