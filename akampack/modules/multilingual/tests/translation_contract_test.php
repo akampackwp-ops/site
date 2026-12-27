@@ -149,6 +149,15 @@ $throws(static function (): void {
 }, 'a locale request id cannot point to another locale filename');
 
 $publicIndexSource = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents(dirname(__DIR__, 3) . '/index.php'));
+$archiveStart = strpos($translationServiceSource, 'function cms_multilingual_build_archive(');
+$archiveEnd = $archiveStart === false ? false : strpos($translationServiceSource, "\\nfunction ", $archiveStart + 10);
+$archiveCode = $archiveStart !== false && $archiveEnd !== false
+    ? substr($translationServiceSource, $archiveStart, $archiveEnd - $archiveStart)
+    : '';
+$assert(str_contains($archiveCode, "'site:footer:tagline'")
+    && str_contains($archiveCode, '$siteTagline')
+    && !str_contains($archiveCode, "settings['site_tagline']"),
+    'translated site tagline is used for both locale archive and article archive meta descriptions');
 $assert(str_contains($publicIndexSource, "if (\$customMenuHtml !== '' && !str_contains(\$customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'))")
     && str_contains($publicIndexSource, "if (\$customMenuHtml !== '' || \$pageBuilderHasSwitcherToken || is_array(\$item))")
     && str_contains($publicIndexSource, "<?= \$languageSwitcherHtml ?>")
