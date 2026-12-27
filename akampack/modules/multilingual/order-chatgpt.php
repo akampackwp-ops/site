@@ -855,17 +855,22 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
     foreach ($locales as $locale) {
         $currentLookup->execute(['id' => $contentId, 'locale' => $locale]);
         $existingTranslation = $currentLookup->fetch(PDO::FETCH_ASSOC);
-        if (is_array($existingTranslation)
+        // Export first so newly supported source fields (for example text inside page-builder HTML)
+        // are not hidden by an otherwise current published translation record.
+        $package = cms_multilingual_export_package($pdo, $contentId, $locale);
+        $existingIsCurrent = is_array($existingTranslation)
             && ($existingTranslation['status'] ?? '') === 'published'
             && (int)($existingTranslation['equivalence_verified'] ?? 0) === 1
             && is_string($existingTranslation['source_hash'] ?? null)
             && hash_equals((string)$source['source_hash'], (string)$existingTranslation['source_hash'])
             && is_string($existingTranslation['source_meta_hash'] ?? null)
-            && hash_equals($sourceMetaHash, (string)$existingTranslation['source_meta_hash'])) {
+            && hash_equals($sourceMetaHash, (string)$existingTranslation['source_meta_hash']);
+        if ($existingIsCurrent
+            && ($package['segments'] ?? []) === []
+            && ($package['metadata_segments'] ?? []) === []) {
             $localeResults[$locale] = 'already-translated';
             continue;
         }
-        $package = cms_multilingual_export_package($pdo, $contentId, $locale);
         if (($package['segments'] ?? []) === [] && ($package['metadata_segments'] ?? []) === []) {
             // A non-translatable source change can rebuild translated HTML from approved memory without an AI order.
             cms_multilingual_import_and_store($pdo, $package);
