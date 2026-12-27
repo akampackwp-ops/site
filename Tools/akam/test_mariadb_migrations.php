@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Real MariaDB integration tests for the CLI migration runner and recovery guards. */
+/** Real MariaDB integration tests for schema migrations, multilingual runtime flow and recovery guards. */
 $root = dirname(__DIR__, 2);
 $project = $root . DIRECTORY_SEPARATOR . 'akampack';
 $configPath = $project . DIRECTORY_SEPARATOR . 'config.php';
