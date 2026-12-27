@@ -227,7 +227,7 @@ return [
             if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول معتبر نیست.');
             }
-            if (@file_put_contents($marker, "active\\n", LOCK_EX) === false) {
+            if (@file_put_contents($marker, "active\n", LOCK_EX) === false) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول ذخیره نشد.');
             }
             if (PHP_OS_FAMILY !== 'Windows') @chmod($marker, 0600);
