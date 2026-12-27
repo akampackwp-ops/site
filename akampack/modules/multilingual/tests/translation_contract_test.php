@@ -37,10 +37,11 @@ $assert(cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingua
     && cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-join-ar-3.json')
     && cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-12.json'),
     'GitHub synchronization recognizes locale-specific, shared-locale and legacy multilingual filenames');
-$sharedOrderStart = strpos($orderSource = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php')), 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
-$sharedOrderEnd = $sharedOrderStart === false ? false : strpos($orderSource, "/**", $sharedOrderStart);
+$sharedOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
+$sharedOrderStart = strpos($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
+$sharedOrderEnd = $sharedOrderStart === false ? false : strpos($sharedOrderSource, "/**", $sharedOrderStart);
 $sharedOrderCode = $sharedOrderStart !== false && $sharedOrderEnd !== false
-    ? substr($orderSource, $sharedOrderStart, $sharedOrderEnd - $sharedOrderStart)
+    ? substr($sharedOrderSource, $sharedOrderStart, $sharedOrderEnd - $sharedOrderStart)
     : '';
 $assert($sharedOrderCode !== ''
     && str_contains($sharedOrderCode, "'request_id' => 'multilingual-join-' . " . '$locale')
