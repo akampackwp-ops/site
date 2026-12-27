@@ -25,7 +25,7 @@ $orderSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php
 $autoOrderStart = strpos($orderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(');
 $autoOrderEnd = $autoOrderStart === false
     ? false
-    : strpos($orderSource, '/** Ensure a returned translation bundle', $autoOrderStart);
+    : strpos($orderSource, "/**\n * Ensure a returned translation bundle", $autoOrderStart);
 $autoOrderCode = $autoOrderStart !== false && $autoOrderEnd !== false
     ? substr($orderSource, $autoOrderStart, $autoOrderEnd - $autoOrderStart)
     : '';
