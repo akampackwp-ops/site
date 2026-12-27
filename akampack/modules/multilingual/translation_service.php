@@ -2184,7 +2184,7 @@ function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
             'Translate each shared segment exactly once for this locale.',
             'Preserve every id, key and source_hash.',
             'These strings are shared by all pages; do not create page-specific copies.',
-            'Read the active site brand_reference attached to this bundle before translating company or brand names. Use only its approved public brand and company-name forms; do not invent an unconfirmed English or Arabic legal name or leave Persian source copy in non-Persian output.',
+            'Read the brand_reference entrypoint and the documents listed in brand_reference.documents attached to this bundle before translating company or brand names. Use only its approved public brand and company-name forms; do not invent an unconfirmed English or Arabic legal name or leave Persian source copy in non-Persian output.',
             'Follow product terminology in the active site brand_reference. Keep distinct products, materials and applications separate; never conflate one product type with another.',
             'Preserve all technical abbreviations, product codes and Latin tokens found in the source or brand_reference exactly; keep them separate from RTL-script letters with spaces.',
             'Translate each shared segment exactly once: do not omit, duplicate, merge, split, reorder, or invent IDs or keys. Return one non-empty translation per input segment.',
