@@ -156,8 +156,17 @@ $archiveCode = $archiveStart !== false && $archiveEnd !== false
     : '';
 $assert(str_contains($archiveCode, "'site:footer:tagline'")
     && str_contains($archiveCode, "$siteTagline, $body,")
-    && str_contains($archiveCode, "$siteTagline,\n        $homeBody,"),
-    'translated site tagline is used for both locale archive and article archive meta descriptions');
+    && str_contains($archiveCode, "$siteTagline,\n        $homeBody,")
+    && str_contains($archiveCode, "'blog:previous_page'")
+    && str_contains($archiveCode, "'blog:next_page'")
+    && str_contains($archiveCode, "'blog:page_number'")
+    && str_contains($archiveCode, "'blog:pagination_label'"),
+    'archive meta descriptions, pagination labels and page-number titles use shared translations');
+$multilingualManifest = json_decode((string) file_get_contents(dirname(__DIR__) . '/module.json'), true);
+$assert(is_array($multilingualManifest)
+    && in_array('blog:page_number', $multilingualManifest['shared_strings'] ?? [], true)
+    && in_array('blog:pagination_label', $multilingualManifest['shared_strings'] ?? [], true),
+    'archive pagination strings are registered for shared translation orders');
 $assert(str_contains($publicIndexSource, "if (\$customMenuHtml !== '' && !str_contains(\$customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'))")
     && str_contains($publicIndexSource, "if (\$customMenuHtml !== '' || \$pageBuilderHasSwitcherToken || is_array(\$item))")
     && str_contains($publicIndexSource, "<?= \$languageSwitcherHtml ?>")
