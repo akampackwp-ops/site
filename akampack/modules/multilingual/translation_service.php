@@ -478,6 +478,20 @@ function cms_multilingual_segment_fingerprint(array $segment): string
  * Exact ID/path matches win; a unique field+source match survives list reordering.
  * Ambiguous duplicate text is deliberately sent again rather than guessed.
  */
+/** Identify a source string copied as its own translation, while allowing the legal company name to remain Persian. */
+function cms_multilingual_translation_is_source_copy(string $source, string $translation): bool
+{
+    if (!hash_equals($source, $translation) || preg_match('/\\p{Arabic}/u', $source) !== 1) return false;
+    $normalized = preg_replace('/[\\s\\p{Z}\\p{P}\\x{200C}\\x{200D}]+/u', '', trim($source));
+    if (!is_string($normalized)) return true;
+    $protectedLegalNames = [
+        'وطنگستردهایرانیان',
+        'وطنگستردهایرانیانپارسیان',
+        'گروهشرکتوطنگستردهایرانیانپارسیان',
+    ];
+    return !in_array($normalized, $protectedLegalNames, true);
+}
+
 function cms_multilingual_segment_delta(array $segments, array $memoryRows): array
 {
     $exact = [];
@@ -491,11 +505,9 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows): arr
             || !is_string($row['source_text'] ?? null)
             || !is_string($row['translation'] ?? null)
             || trim($row['translation']) === '') continue;
-        // A source-language string copied into the approved-memory field is not
-        // a completed translation. Re-export Persian/Arabic-script prose instead
-        // of silently treating it as translated and omitting it from future orders.
-        if (hash_equals($row['source_text'], $row['translation'])
-            && preg_match('/\\p{Arabic}/u', $row['source_text']) === 1) continue;
+        // Reject copied source-language prose, but allow the legal company
+        // name to remain in Persian as required by the brand translation rules.
+        if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'])) continue;
         $fingerprint = cms_multilingual_segment_fingerprint([
             'path' => $row['path'],
             'source' => $row['source_text'],
@@ -532,11 +544,9 @@ function cms_multilingual_apply_segment_memory(array $document, array $segments,
             || !is_string($row['source_hash'] ?? null) || !is_string($row['source_text'] ?? null)
             || !is_string($row['translation'] ?? null) || trim($row['translation']) === ''
             || !hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])
-            // Never reuse a Persian/Arabic-script source string as an approved
-            // translation. The delta exporter applies the same rule so these
-            // rows are re-queued instead of being republished unchanged.
-            || (hash_equals($row['source_text'], $row['translation'])
-                && preg_match('/\\p{Arabic}/u', $row['source_text']) === 1)) continue;
+            // Never overlay copied source-language prose; the exact legal
+            // company name is the one intentional Persian-language exception.
+            || cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'])) continue;
         $key = $row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash'];
         $exact[$key] = $row['translation'];
         $fingerprints[cms_multilingual_segment_fingerprint(['path' => $row['path'], 'source' => $row['source_text']])][] = $row;
@@ -688,8 +698,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             && ($known['source_text'] ?? null) === $sourceValue
             && is_string($known['translation'] ?? null)
             && trim($known['translation']) !== ''
-            && !(hash_equals($sourceValue, $known['translation'])
-                && preg_match('/\\p{Arabic}/u', $sourceValue) === 1)) {
+            && !cms_multilingual_translation_is_source_copy($sourceValue, $known['translation'])) {
             $targetMetadata[$field] = (string) $known['translation'];
             continue;
         }
@@ -2547,8 +2556,8 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
     ]);
     $translation = $statement->fetchColumn();
     if (!is_string($translation) || $translation === '') return $source;
-    // Do not display a copied Persian source string as an approved translation.
-    if (hash_equals($source, $translation) && preg_match('/\\p{Arabic}/u', $source) === 1) return $source;
+    // Do not display copied Persian prose, while retaining the legal company name as required.
+    if (cms_multilingual_translation_is_source_copy($source, $translation)) return $source;
     return $translation;
 }
 
@@ -5498,8 +5507,10 @@ function cms_multilingual_export_bundle(PDO $pdo): array
         foreach ($shared['segments'] as $segment) {
             $known = $knownHashes[$segment['key']] ?? null;
             $copiedSource = is_array($known)
-                && hash_equals((string) $segment['source'], (string) $known['translation'])
-                && preg_match('/\\p{Arabic}/u', (string) $segment['source']) === 1;
+                && cms_multilingual_translation_is_source_copy(
+                    (string) $segment['source'],
+                    (string) $known['translation']
+                );
             if (!is_array($known) || !hash_equals($segment['source_hash'], (string) $known['source_hash']) || $copiedSource) {
                 $deltaSegments[] = $segment;
                 $pending++;
