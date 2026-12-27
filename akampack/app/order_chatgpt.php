@@ -705,10 +705,10 @@ function cms_order_chatgpt_submit_readable(string $module, string $orderId, arra
     cms_order_chatgpt_storage_bootstrap();
     $requestPrefix = is_string($package['request_id'] ?? null) ? $package['request_id'] : null;
     $prefix = cms_order_chatgpt_readable_order_prefix($module, $requestPrefix);
-    if ($module === 'multilingual'
-        && (!is_string($requestPrefix) || $requestPrefix !== $prefix
+    if ($module === 'multilingual' && $requestPrefix !== null
+        && ($requestPrefix !== $prefix
             || preg_match('/\\Amultilingual-(?:join|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)\\z/D', $requestPrefix) !== 1)) {
-        throw new InvalidArgumentException('برای سفارش ترجمه باید پیشوند شناسه شامل زبان مقصد یا نوع اجزای مشترک باشد.');
+        throw new InvalidArgumentException('پیشوند شناسه سفارش ترجمه معتبر نیست.');
     }
     $lockPath = cms_order_chatgpt_private_root() . '/locks/readable-sequence-' . $module . '.lock';
     $lock = cms_order_chatgpt_open_submit_lock($lockPath);
@@ -727,7 +727,9 @@ function cms_order_chatgpt_submit_readable(string $module, string $orderId, arra
         if ($nextNumber > 999999999) throw new RuntimeException('ظرفیت شماره‌گذاری سفارش‌های این گروه تکمیل شده است.');
         $package['internal_order_id'] = $orderId;
         $package['remote_order_filename'] = $prefix . '-' . $nextNumber . '.json';
-        if ($module === 'multilingual') $package['request_id'] = $prefix . '-' . $nextNumber;
+        if ($module === 'multilingual' && $requestPrefix !== null) {
+            $package['request_id'] = $prefix . '-' . $nextNumber;
+        }
         return cms_order_chatgpt_submit($module, $orderId, $package, $task);
     } finally {
         flock($lock, LOCK_UN);
