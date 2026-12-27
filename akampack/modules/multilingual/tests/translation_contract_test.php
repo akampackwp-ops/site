@@ -150,7 +150,7 @@ $throws(static function (): void {
 
 $publicIndexSource = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents(dirname(__DIR__, 3) . '/index.php'));
 $archiveStart = strpos($translationServiceSource, 'function cms_multilingual_build_archive(');
-$archiveEnd = $archiveStart === false ? false : strpos($translationServiceSource, "\\nfunction ", $archiveStart + 10);
+$archiveEnd = $archiveStart === false ? false : strpos($translationServiceSource, "\nfunction ", $archiveStart + 10);
 $archiveCode = $archiveStart !== false && $archiveEnd !== false
     ? substr($translationServiceSource, $archiveStart, $archiveEnd - $archiveStart)
     : '';
