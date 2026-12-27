@@ -343,6 +343,35 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_i
     && str_contains($translationOrderSource, "'order_kind' => 'locale-join'"),
     'one unsent locale join merges page packages and shared segments, replacing the same page or key on later edits');
 
+$joinQueueStart = strpos($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(');
+$joinQueueEnd = $joinQueueStart === false ? false : strpos($translationOrderSource, "\\nfunction ", $joinQueueStart + 10);
+$joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
+    ? substr($translationOrderSource, $joinQueueStart, $joinQueueEnd - $joinQueueStart)
+    : '';
+$initialQueueStart = strpos($translationOrderSource, 'function cms_multilingual_queue_content_locale_order(');
+$initialQueueEnd = $initialQueueStart === false ? false : strpos($translationOrderSource, "\\nfunction ", $initialQueueStart + 10);
+$initialQueueCode = $initialQueueStart !== false && $initialQueueEnd !== false
+    ? substr($translationOrderSource, $initialQueueStart, $initialQueueEnd - $initialQueueStart)
+    : '';
+$assert(str_contains($joinQueueCode, '&& $outboxExists')
+    && str_contains($initialQueueCode, '&& $outboxExists'),
+    'an order is mutable only when its private local outbox exists and GitHub confirms it is not published');
+$assert(str_contains($joinQueueCode, 'سفارش تجمیعی تکراری محلی بدون ارسال')
+    && str_contains($initialQueueCode, 'سفارش اولیه تکراری محلی بدون ارسال'),
+    'duplicate unsent locale orders are retired so only one mutable order remains per content or locale join');
+$splitBundleStart = strpos($translationOrderSource, 'function cms_multilingual_order_split_bundle(');
+$splitBundleEnd = $splitBundleStart === false ? false : strpos($translationOrderSource, "\\nfunction ", $splitBundleStart + 10);
+$splitBundleCode = $splitBundleStart !== false && $splitBundleEnd !== false
+    ? substr($translationOrderSource, $splitBundleStart, $splitBundleEnd - $splitBundleStart)
+    : '';
+$assert(str_contains($splitBundleCode, "'pending_count' => count($segmentChunk)")
+    && !str_contains($splitBundleCode, '$contentPendingCount'),
+    'shared-segment chunk sizing uses its own segment count and never references an undefined content counter');
+$assert(str_contains($settingsSource, 'if ($enabled && empty($current[\'is_enabled\'])) $newlyEnabledLocales[] = $locale;')
+    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $newLocale')
+    && str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor[\'id\'], [$newLocale])'),
+    'saving language settings backfills only newly enabled locales, including shared strings, without requiring republishing old content');
+
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_matches(')
     && str_contains($translationOrderSource, "['score'] ?? null")
     && str_contains($translationOrderSource, 'source_metadata_sha256')
@@ -361,7 +390,7 @@ $upgradeBackfillEnd = $upgradeBackfillStart === false
 $upgradeBackfillCode = $upgradeBackfillStart !== false && $upgradeBackfillEnd !== false
     ? substr($moduleSource, $upgradeBackfillStart, $upgradeBackfillEnd - $upgradeBackfillStart)
     : '';
-$assert(($manifest['version'] ?? '') === '1.18.17'
+$assert(($manifest['version'] ?? '') === '1.18.18'
     && str_contains($upgradeBackfillCode, 'multilingual-upgrade-')
     && str_contains($upgradeBackfillCode, "WHERE status IN ('draft', 'published')")
     && str_contains($upgradeBackfillCode, 'ORDER BY id ASC LIMIT 200')
