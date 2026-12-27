@@ -195,7 +195,7 @@ function cms_multilingual_pointer_token(string $token): string
     return str_replace(['~', '/'], ['~0', '~1'], $token);
 }
 
-/** Collect only user-facing text fields; structural values and arbitrary HTML are excluded. */
+/** Collect user-facing text fields; HTML bodies remain atomic segments so their markup can be preserved exactly. */
 /**
  * Split multiline body fields without losing their original line separators.
  * A translated line can then be merged without rewriting neighboring paragraphs.
