@@ -110,6 +110,13 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $localizedMeasurementSource,
     'أكثر من 250%، سماكة 25 microns وعرض 501 mm'
 ), 'changed numeric values remain rejected even when the target uses localized units');
+$persianRangeTokens = cms_multilingual_protected_translation_tokens('ضخامت ۲۰ تا ۲۰۰ میکرون');
+$assert(($persianRangeTokens['number_sequence'] ?? []) === ['۲۰', '۲۰۰'],
+    'Unicode decimal digit extraction captures every Persian number in a separated range');
+$assert(!cms_multilingual_translation_preserves_protected_tokens(
+    'ضخامت ۲۰ تا ۲۰۰ میکرون',
+    'thickness from twenty to two hundred microns'
+), 'a numeric range written out as words is rejected on every operating system');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     'مواد LLDPE و HDPE',
     'مواد LLDPE فقط'
