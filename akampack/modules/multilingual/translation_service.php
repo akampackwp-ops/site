@@ -517,7 +517,7 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         'technical_code' => '/(?<![A-Za-z0-9])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![A-Za-z0-9])/u',
         // Accept Persian/Arabic-Indic digits and localized unit names; values are normalized below.
         'number' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?(?![\p{L}\p{N}])/u',
-        'measurement' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?\s*(?:%|٪|percent(?:age)?|mm|cm|µm|μm|kg|g|tonnes?|tons?|°C|°F|MPa|bar|microns?|millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|micrometers?|micrometres?|میکرون|ميكرون|میکرومتر|ميكرومتر|میلیمتر|ميليمتر|مليمتر|ملم|میلی‌متر|میلی متر|سانتی‌متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم)(?![\p{L}\p{N}])/iu',
+        'measurement' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?\s*(?:%|٪|percent(?:age)?|mm|cm|m|µm|μm|kg|g|tonnes?|tons?|°C|°F|MPa|bar|microns?|millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|micrometers?|micrometres?|میکرون|ميكرون|میکرومتر|ميكرومتر|میلیمتر|ميليمتر|مليمتر|ملم|میلی‌متر|میلی متر|سانتی‌متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم)(?![\p{L}\p{N}])/iu',
         'dimension' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?\s*[x×]\s*[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?(?:\s*(?:mm|cm|m|میلی‌متر|میلیمتر|میلی متر|سانتی‌متر|سانتیمتر|متر))?(?![\p{L}\p{N}])/iu',
     ];
     $tokens = [];
@@ -542,13 +542,13 @@ function cms_multilingual_protected_translation_tokens(string $value): array
                     'millimeters' => 'mm', 'millimetres' => 'mm', 'millimeter' => 'mm', 'millimetre' => 'mm',
                     'centimeters' => 'cm', 'centimetres' => 'cm', 'centimeter' => 'cm', 'centimetre' => 'cm',
                     'micrometers' => 'micron', 'micrometres' => 'micron', 'microns' => 'micron', 'micron' => 'micron',
-                    'meters' => 'm', 'metres' => 'm', 'meter' => 'm', 'metre' => 'm',
+                    'meters' => 'm', 'metres' => 'm', 'meter' => 'm', 'metre' => 'm', 'متر' => 'm',
                     'kilograms' => 'kg', 'kilogram' => 'kg', 'كيلوغرام' => 'kg', 'کیلوگرم' => 'kg',
                     'grams' => 'g', 'gram' => 'g', 'غرام' => 'g', 'گرم' => 'g',
                     'میکرومتر' => 'micron', 'ميكرومتر' => 'micron', 'میکرون' => 'micron', 'ميكرون' => 'micron',
                     'میلی متر' => 'mm', 'میلی‌متر' => 'mm', 'میلیمتر' => 'mm', 'ميليمتر' => 'mm', 'مليمتر' => 'mm', 'ملم' => 'mm',
                     'سانتی‌متر' => 'cm', 'سانتیمتر' => 'cm', 'سنتيمتر' => 'cm',
-                    'percent' => '%', 'percentage' => '%',
+                    'percentage' => '%', 'percent' => '%',
                 ];
                 $token = str_ireplace(array_keys($unitAliases), array_values($unitAliases), $token);
             }
