@@ -413,6 +413,13 @@ try {
             ? ['content' => (string) file_get_contents($artifactPath), 'mode' => fileperms($artifactPath) & 0777]
             : null;
     }
+    $arabicSlugRedirectArtifact = $publishedPath . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . '_redirects.html';
+    if (is_link($arabicSlugRedirectArtifact)) {
+        throw new RuntimeException('Refusing to overwrite a symlinked Arabic slug redirect artifact.');
+    }
+    $artifactSnapshots[$arabicSlugRedirectArtifact] = is_file($arabicSlugRedirectArtifact)
+        ? ['content' => (string) file_get_contents($arabicSlugRedirectArtifact), 'mode' => fileperms($arabicSlugRedirectArtifact) & 0777]
+        : null;
     $sitemapArtifactPath = $project . DIRECTORY_SEPARATOR . 'sitemap.xml';
     if (is_link($sitemapArtifactPath)) throw new RuntimeException('Refusing to overwrite a symlinked sitemap artifact.');
     $artifactSnapshots[$sitemapArtifactPath] = is_file($sitemapArtifactPath)
