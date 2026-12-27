@@ -176,11 +176,26 @@ function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool
 function cms_order_chatgpt_readable_order_prefix(string $module, ?string $requestId = null): string
 {
     if ($module === 'multilingual' && is_string($requestId) && $requestId !== ''
-        && preg_match('/\\A(multilingual-(?:join|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?))(?:-[1-9][0-9]{0,8})?\\z/D', $requestId, $match) === 1) {
+        && preg_match('/\\A(multilingual-(?:join(?:-[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)?|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?))(?:-[1-9][0-9]{0,8})?\\z/D', $requestId, $match) === 1) {
         return $match[1];
     }
     $known = ['content_studio' => 'content-studio', 'google_reports' => 'google-reports'];
     return $known[$module] ?? str_replace('_', '-', $module);
+}
+
+function cms_order_chatgpt_readable_filename_matches(string $module, string $filename): bool
+{
+    if ($module === 'multilingual') {
+        return preg_match(
+            '/\\Amultilingual-(?:[1-9][0-9]{0,8}|(?:join(?:-[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)?|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)-[1-9][0-9]{0,8})\\.json\\z/D',
+            $filename
+        ) === 1;
+    }
+    $numberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
+    return preg_match(
+        '/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-' . $numberPattern . '\\.json\\z/D',
+        $filename
+    ) === 1;
 }
 
 function cms_order_chatgpt_remote_order_filename(string $module, string $orderId, array $package): string
@@ -707,7 +722,7 @@ function cms_order_chatgpt_submit_readable(string $module, string $orderId, arra
     $prefix = cms_order_chatgpt_readable_order_prefix($module, $requestPrefix);
     if ($module === 'multilingual' && $requestPrefix !== null
         && ($requestPrefix !== $prefix
-            || preg_match('/\\Amultilingual-(?:join|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)\\z/D', $requestPrefix) !== 1)) {
+            || preg_match('/\\Amultilingual-(?:join(?:-[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)?|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)\\z/D', $requestPrefix) !== 1)) {
         throw new InvalidArgumentException('پیشوند شناسه سفارش ترجمه معتبر نیست.');
     }
     $lockPath = cms_order_chatgpt_private_root() . '/locks/readable-sequence-' . $module . '.lock';
@@ -1808,20 +1823,19 @@ function cms_order_chatgpt_sync_module(string $module): array
     $readableOrderIds = [];
     $ambiguousReadableNames = [];
     if (cms_order_chatgpt_module_valid($module)) {
-        $prefix = cms_order_chatgpt_readable_order_prefix($module);
         foreach (cms_order_chatgpt_local_orders($module) as $localOrder) {
             if (in_array(($localOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) continue;
             $filename = $localOrder['remote_order_filename'] ?? null;
             $localId = $localOrder['order_id'] ?? null;
-            $numberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
-            if (!is_string($filename) || preg_match('/\\A'.preg_quote($prefix,'/').'-'.$numberPattern.'\\.json\\z/D', $filename) !== 1
+            if (!is_string($filename) || !cms_order_chatgpt_readable_filename_matches($module, $filename)
                 || !is_string($localId) || !cms_order_chatgpt_id_valid($localId)) continue;
             if (isset($readableOrderIds[$filename])) { unset($readableOrderIds[$filename]); $ambiguousReadableNames[$filename] = true; continue; }
             if (!isset($ambiguousReadableNames[$filename])) $readableOrderIds[$filename] = $localId;
         }
     }
-    $readableNumberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
-    $readableFilenamePattern = '/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-' . $readableNumberPattern . '\\.json\\z/D';
+    $readableFilenamePattern = $module === 'multilingual'
+        ? '/\\Amultilingual-(?:[1-9][0-9]{0,8}|(?:join(?:-[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)?|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)-[1-9][0-9]{0,8})\\.json\\z/D'
+        : '/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-' . (in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}') . '\\.json\\z/D';
     $statusDir = cms_order_chatgpt_remote_directory($module, 'status');
     $deliveryDir = cms_order_chatgpt_remote_directory($module, 'deliveries');
     foreach (['status' => $statusDir, 'deliveries' => $deliveryDir] as $kind => $directory) {
@@ -1860,8 +1874,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 continue;
             }
             $id = substr($name, 0, -5);
-            $readableNumberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
-            if (preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-' . $readableNumberPattern . '\\.json\\z/D', $name) === 1) {
+            if (cms_order_chatgpt_readable_filename_matches($module, $name)) {
                 $id = $readableOrderIds[$name] ?? '';
                 if (!cms_order_chatgpt_id_valid($id)) {
                     try {
@@ -1878,6 +1891,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                             ?? null;
                         $packageMatches = ($orderPackage['module'] ?? null) === $module
                             && ($orderPackage['remote_order_filename'] ?? null) === $name
+                            && cms_order_chatgpt_remote_order_filename($module, (string) $candidateId, $orderPackage) === $name
                             && ($orderPackage['order_path'] ?? null) === $expectedOrderPath
                             && cms_order_chatgpt_remote_record_belongs_to_site($orderPackage)
                             && $packageDeliveryPath === $expectedDeliveryPath
@@ -1910,8 +1924,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                $readableNumberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
-                if (preg_match('/\\A' . preg_quote(cms_order_chatgpt_readable_order_prefix($module), '/') . '-' . $readableNumberPattern . '\\.json\\z/D',$name)===1) {
+                if (cms_order_chatgpt_readable_filename_matches($module, $name)) {
                     $knownFilename=$currentOrder['remote_order_filename']??null;
                     if (is_string($knownFilename) && $knownFilename !== $name) { $recordIgnored($kind, $name); $result['errors'][] = ['file' => $name, 'type' => 'RemoteFilenameMismatch', 'message' => 'نام فایل GitHub با نام فایل ثبت‌شده برای سفارش محلی یکسان نیست.']; continue; }
                     if ($knownFilename === null) {
