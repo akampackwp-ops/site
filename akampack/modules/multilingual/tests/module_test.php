@@ -213,7 +213,7 @@ $localeBackfillCode = $localeBackfillStart !== false && $localeBackfillEnd !== f
     ? substr($translationOrderSource, $localeBackfillStart, $localeBackfillEnd - $localeBackfillStart)
     : '';
 $assert(str_contains($localeBackfillCode, "WHERE status = 'published' AND content_type IN ('page','article')")
-    && str_contains($localeBackfillCode, 'foreach ($rows as $row)')
+    && str_contains($localeBackfillCode, 'while (($contentId = $statement->fetchColumn()) !== false)')
     && str_contains($localeBackfillCode, '[$locale], true')
     && !preg_match('/\bLIMIT\b/i', $localeBackfillCode),
     'new-locale backfill scans every published page and article without a page cap or republish requirement');
