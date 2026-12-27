@@ -2557,75 +2557,103 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         $menu = cms_menu_repository_find_published_by_slug($pdo, $settings['primary_menu_slug']);
     }
     $menuDisplayClass = is_array($menu) && !empty($menu['overlay_enabled']) ? ' menu-overlay' : (is_array($menu) && !empty($menu['sticky_enabled']) ? ' menu-sticky' : '');
-    $header = '<header class="public-header' . $menuDisplayClass . '"><a class="public-brand" href="'
-        . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
     $customMenuRawHtml = is_array($menu) && is_string($menu['custom_html'] ?? null)
         ? $menu['custom_html'] : '';
     $customMenuHasSwitcherToken = str_contains($customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}');
     $customMenuHtml = trim($customMenuRawHtml) !== ''
         ? cms_content_render_sanitize_html($customMenuRawHtml, true) : '';
+    if ($customMenuHtml !== '' && is_array($menu)) {
+        $customMenuHtml = cms_multilingual_translate_shared_html(
+            $pdo,
+            $locale,
+            $customMenuHtml,
+            cms_multilingual_menu_html_key_prefix((string) $menu['slug'])
+        );
+    }
     if ($customMenuHasSwitcherToken) {
         $customMenuHtml = str_contains($customMenuHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')
             ? str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $customMenuHtml)
             : $customMenuHtml . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
     }
-    if (is_array($menu) && ($menu['items'] !== [] || $customMenuHtml !== '')) {
-        $grouped = [];
-        foreach ($menu['items'] as $item) {
-            $parent = $item['parent_id'] === null ? 'root' : (string) $item['parent_id'];
-            $grouped[$parent][] = $item;
-        }
-        $menuSlug = (string) $menu['slug'];
-        $switcherMenuItemAdded = false;
-        $renderItems = static function (array $items) use (&$renderItems, &$switcherMenuItemAdded, $grouped, $pdo, $locale, $basePath, $urlPrefix, $menuSlug): string {
-            $html = '<ul>';
-            foreach ($items as $item) {
-                $key = 'menu:' . $menuSlug . ':item:' . (int) $item['id'] . ':title';
-                $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
-                // URLs are identifiers/destinations, not translatable text; preserve the source value exactly.
-                $url = (string) $item['url'];
-                if (in_array($url, ['#kaveh-language-switcher', 'kaveh:language-switcher'], true)) {
-                    $html .= '<li class="kaveh-language-switcher-menu-item"><!--KAVEH_LANGUAGE_SWITCHER_SLOT--></li>';
-                    $switcherMenuItemAdded = true;
-                    continue;
-                }
-                if (($item['link_type'] ?? 'static') === 'dynamic' && str_starts_with($url, '/')) {
-                    $url = rtrim($basePath, '/') . '/' . ($urlPrefix !== '' ? $urlPrefix . '/' : '') . ltrim($url, '/');
-                }
-                $target = $item['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
-                $html .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>'
-                    . cms_content_render_escape($label) . '</a>';
-                $children = $grouped[(string) $item['id']] ?? [];
-                if ($children !== []) $html .= $renderItems($children);
-                $html .= '</li>';
-            }
-            return $html . '</ul>';
-        };
-        $toggle = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
-        $navigationHtml = $customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? []);
-        if (!$switcherMenuItemAdded && !str_contains($navigationHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
-            $navigationHtml .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
-        }
-        $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
-            . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">'
-            . $navigationHtml . '</nav>';
+    if (cms_multilingual_custom_html_has_root_tag($customMenuHtml, 'header')) {
+        // A page-builder header is already a complete semantic header. Do not nest it
+        // inside a second header/nav shell or wrap its existing navigation in another nav.
+        $header = cms_multilingual_custom_html_ensure_switcher_slot($customMenuHtml);
     } else {
-        // Keep the page-specific language switcher inside the header even without a primary menu.
-        $header .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+        $header = '<header class="public-header' . $menuDisplayClass . '"><a class="public-brand" href="'
+            . cms_content_render_escape($homeHref) . '">' . cms_content_render_escape($siteName) . '</a>';
+        if (is_array($menu) && ($menu['items'] !== [] || $customMenuHtml !== '')) {
+            $grouped = [];
+            foreach ($menu['items'] as $item) {
+                $parent = $item['parent_id'] === null ? 'root' : (string) $item['parent_id'];
+                $grouped[$parent][] = $item;
+            }
+            $menuSlug = (string) $menu['slug'];
+            $switcherMenuItemAdded = false;
+            $renderItems = static function (array $items) use (&$renderItems, &$switcherMenuItemAdded, $grouped, $pdo, $locale, $basePath, $urlPrefix, $menuSlug): string {
+                $html = '<ul>';
+                foreach ($items as $item) {
+                    $key = 'menu:' . $menuSlug . ':item:' . (int) $item['id'] . ':title';
+                    $label = cms_multilingual_shared_value($pdo, $locale, $key, (string) $item['title']);
+                    // URLs are identifiers/destinations, not translatable text; preserve the source value exactly.
+                    $url = (string) $item['url'];
+                    if (in_array($url, ['#kaveh-language-switcher', 'kaveh:language-switcher'], true)) {
+                        $html .= '<li class="kaveh-language-switcher-menu-item"><!--KAVEH_LANGUAGE_SWITCHER_SLOT--></li>';
+                        $switcherMenuItemAdded = true;
+                        continue;
+                    }
+                    if (($item['link_type'] ?? 'static') === 'dynamic' && str_starts_with($url, '/')) {
+                        $url = rtrim($basePath, '/') . '/' . ($urlPrefix !== '' ? $urlPrefix . '/' : '') . ltrim($url, '/');
+                    }
+                    $target = $item['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+                    $html .= '<li><a href="' . cms_content_render_escape($url) . '"' . $target . '>'
+                        . cms_content_render_escape($label) . '</a>';
+                    $children = $grouped[(string) $item['id']] ?? [];
+                    if ($children !== []) $html .= $renderItems($children);
+                    $html .= '</li>';
+                }
+                return $html . '</ul>';
+            };
+            if ($customMenuHtml !== '' && cms_multilingual_custom_html_has_root_tag($customMenuHtml, 'nav')) {
+                $header .= cms_multilingual_custom_html_ensure_switcher_slot($customMenuHtml);
+            } else {
+                $toggle = cms_multilingual_shared_value($pdo, $locale, 'nav:menu_toggle', 'فهرست سایت');
+                $navigationHtml = $customMenuHtml !== '' ? $customMenuHtml : $renderItems($grouped['root'] ?? []);
+                if (!$switcherMenuItemAdded && !str_contains($navigationHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
+                    $navigationHtml = cms_multilingual_custom_html_ensure_switcher_slot($navigationHtml);
+                }
+                $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
+                    . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">'
+                    . $navigationHtml . '</nav>';
+            }
+        } else {
+            // Keep the page-specific language switcher inside the header even without a primary menu.
+            $header .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+        }
+        if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
+        $header .= '</header>';
     }
-    if ($tagline !== '') $header .= '<p>' . cms_content_render_escape($tagline) . '</p>';
-    // The page-specific language switcher is injected into the primary navigation slot at serve time.
+    // The page-specific language switcher is injected into the existing header slot at serve time.
 
     $email = (string) ($settings['contact_email'] ?? '');
     $phone = (string) ($settings['contact_phone'] ?? '');
     $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
     $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
         ? cms_content_render_sanitize_html($settings['footer_html'], true) : '';
+    $customFooterHtml = cms_multilingual_translate_shared_html($pdo, $locale, $customFooterHtml, 'site:footer:custom-html');
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
     $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html'], true) : '';
+    if ($footerMenuCustomHtml !== '' && is_array($footerMenu)) {
+        $footerMenuCustomHtml = cms_multilingual_translate_shared_html(
+            $pdo,
+            $locale,
+            $footerMenuCustomHtml,
+            cms_multilingual_menu_html_key_prefix((string) $footerMenu['slug'])
+        );
+    }
     $customFooterOwnsSemanticRoot = $customFooterHtml !== ''
-        && cms_content_render_html_has_root_element($customFooterHtml, 'footer');
+        && cms_multilingual_custom_html_has_root_tag($customFooterHtml, 'footer');
     $footer = $customFooterOwnsSemanticRoot ? $customFooterHtml : '<footer class="public-footer">';
     if ($customFooterHtml === '') {
         $footer .= '<span>' . cms_content_render_escape($siteName) . '</span>';
@@ -2990,7 +3018,7 @@ function cms_multilingual_build_document(
     $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">' . $alternateLinks
         . $assetLinks
         . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER--><!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->'
-        . $languageSwitcher . '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END--></header>'
+        . $languageSwitcher . '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->'
         . '<main><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
         . $assetScripts . '</body></html>';
     return cms_asset_version_html($html);
