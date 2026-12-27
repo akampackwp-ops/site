@@ -482,7 +482,9 @@ function cms_multilingual_join_bundle_merge(array $existingBundle, array $conten
             'Translate only the body segments and metadata segments included in each content package; do not rewrite content outside the included packages.',
             'This is one locale-specific delta bundle. Keep every source content id, segmenter_version, segment id, key, path, source string, source hash and metadata fingerprint unchanged.',
             'Replace only the translated fields requested by each package; do not omit any included page or shared segment.',
-            'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
+            'Preserve every numeric glyph and number sequence exactly as written in the source; never convert Persian digits to Latin or Arabic-Indic digits, spell numbers out, or convert Solar Hijri dates.',
+            'Preserve measurement values and unit text exactly as written in the source, including Persian numerals, percent signs, micron and millimeter wording.',
+            'Preserve technical abbreviations and polymer codes such as PE, LDPE, LLDPE, HDPE, POF and PVC exactly in Latin letters; in RTL text put a space before each Latin code (write «و LLDPE», never «وLLDPE»).',
             'Return the same kaveh-translation-bundle structure with every required translation completed.',
         ],
     ];
@@ -836,7 +838,9 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
             'Translate this one source content package into its fixed target.locale.',
             'Translate only the body segments and metadata segments included in this package; do not rewrite content outside the package.',
             'Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.',
-            'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
+            'Preserve every numeric glyph and number sequence exactly as written in the source; never convert Persian digits to Latin or Arabic-Indic digits, spell numbers out, or convert Solar Hijri dates.',
+            'Preserve measurement values and unit text exactly as written in the source, including Persian numerals, percent signs, micron and millimeter wording.',
+            'Preserve technical abbreviations and polymer codes such as PE, LDPE, LLDPE, HDPE, POF and PVC exactly in Latin letters; in RTL text put a space before each Latin code (write «و LLDPE», never «وLLDPE»).',
             'Return the same kaveh-translation-bundle structure with every required translation completed.',
         ],
     ];
@@ -904,7 +908,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     ];
     $task = [
         'title' => 'ترجمه محتوا · ' . (string)($source['title'] ?? '') . ' · ' . $locale,
-        'instructions' => 'این سفارش فقط برای همین برگه یا مقاله و همین زبان مقصد است. متن، ساختار و همه فیلدهای سئو را فقط برای همین بسته ترجمه کن.',
+        'instructions' => 'این سفارش فقط برای همین برگه یا مقاله و همین زبان مقصد است. متن، ساختار و همه فیلدهای سئو را فقط برای همین بسته ترجمه کن. segmenter_version و تمام شناسه‌ها، pathها، source hashها و metadata fingerprintها را عیناً حفظ کن؛ مقدار مفقود در سفارش legacy را به‌عنوان نسخه ۱ تفسیر کن. رقم‌ها را عیناً و نویسه‌به‌نویسه از source حفظ کن: ۲۵۰٪ را به 250% یا ٢٥٠٪ تبدیل نکن؛ ۲۵ میکرون و ۵۰۰ میلی‌متر را با همان رقم‌ها و واحدها نگه دار. اعداد را جابه‌جا یا محلی‌سازی نکن و تاریخ جلالی را به میلادی تبدیل نکن. کدهای فنی لاتین مانند PE، LDPE، LLDPE، HDPE، POF و PVC را عیناً نگه دار و در متن راست‌به‌چپ پیش از کد فاصله بگذار؛ «و LLDPE» درست است و «وLLDPE» نادرست.',
     ];
     try {
         cms_order_chatgpt_queue_local('multilingual', $orderId, $order, $task);
