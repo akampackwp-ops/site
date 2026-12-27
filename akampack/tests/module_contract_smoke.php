@@ -518,7 +518,7 @@ $assert(str_contains($bootstrapSource, 'CMS_ORDER_CHATGPT_REQUEST_AUTOMATION_REG
     && str_contains($bootstrapSource, 'cms_order_chatgpt_process_auto_events(cms_db($config), 5)')
     && str_contains($bootstrapSource, 'fastcgi_finish_request'),
     'multilingual content events advance automatically after normal CMS responses in a bounded batch without a CLI worker or manual GitHub action');
-$assert(str_contains($githubOrders, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 5)')
+$assert(str_contains($githubOrders, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 50, true)')
     && str_contains($githubOrders, 'order_chatgpt_automation.php'),
     'Manual GitHub send action processes a bounded content automation batch without requiring the CLI worker');
 $translationService = (string) file_get_contents($root . '/modules/multilingual/translation_service.php');
