@@ -180,7 +180,7 @@ $assert(str_contains($translationServiceSource, 'Do not spell out numbers writte
     && str_contains($translationServiceSource, 'brand_reference.documents attached to this bundle')
     && str_contains($translationServiceSource, "'brand_reference' => \$brandReference"),
     'manual translation bundles carry the same digit, unit, accessibility, legal-name and page-builder constraints');
-$brandReferenceSource = (string) file_get_contents(dirname(__DIR__, 2) . '/../../app/order_chatgpt.php');
+$brandReferenceSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
 $assert(str_contains($brandReferenceSource, "'documents' => [")
     && str_contains($brandReferenceSource, 'company-identity-and-name-forms.md')
     && str_contains($brandReferenceSource, 'company-name-translation-variants.md')
