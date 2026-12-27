@@ -1041,7 +1041,7 @@ function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actor
     );
 }
 
-function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null, bool $allowInitialCreation = true): array
+function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null, bool $allowInitialCreation = false): array
 {
     return cms_multilingual_with_automation_order_lock(
         static fn(): array => cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId, $targetLocales, $allowInitialCreation)
