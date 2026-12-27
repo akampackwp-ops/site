@@ -194,7 +194,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $publishedCount = count($publishResult['published'] ?? []);
             $failedCount = count($publishResult['failed'] ?? []);
             $remaining = array_filter(cms_order_chatgpt_local_orders(), static fn(array $order): bool =>
-                !empty($order['local_outbox']) && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
+                ($order['module'] ?? '') !== 'multilingual'
+                && !empty($order['local_outbox'])
+                && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
             );
             $hasMore = $failedCount === 0 && $publishedCount > 0 && $remaining !== [];
             $ajaxExtra = [
