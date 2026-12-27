@@ -516,7 +516,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         // Unicode letter/digit boundaries reject attached forms such as وLLDPE.
         'technical_code' => '/(?<![\\p{L}\\p{N}])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![\\p{L}\\p{N}])/u',
         // Numeric glyphs, separators and their order are immutable across locales.
-        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/',
+        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
     ];
     $tokens = [];
     $structure = [];
@@ -661,10 +661,9 @@ function cms_multilingual_apply_segment_memory(array $document, array $segments,
             || !is_string($row['source_hash'] ?? null) || !is_string($row['source_text'] ?? null)
             || !is_string($row['translation'] ?? null) || trim($row['translation']) === ''
             || !hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])
-            // Never overlay copied source-language prose; the exact legal
-            // company name is the one intentional Persian-language exception.
+            // Never overlay copied source-language prose, including company names.
             || cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
-            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'])) continue;
+            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)) continue;
         $key = $row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash'];
         $exact[$key] = $row['translation'];
         $fingerprints[cms_multilingual_segment_fingerprint(['path' => $row['path'], 'source' => $row['source_text']])][] = $row;
