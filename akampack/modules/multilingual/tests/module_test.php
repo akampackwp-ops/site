@@ -227,7 +227,9 @@ $matchingOrderCode = $matchingOrderStart !== false && $replaceableOrderStart !==
 $assert($matchingOrderCode !== ''
     && str_contains($matchingOrderCode, '$matchingIsUnfinished')
     && str_contains($matchingOrderCode, "['pending', 'processing', 'needs_revision']")
-    && str_contains($matchingOrderCode, 'cms_multilingual_order_remote_presence($existingOrder) === true')
+    && str_contains($matchingOrderCode, '$matchingRemotePresence =')
+    && str_contains($matchingOrderCode, '$matchingRemoteUnknown')
+    && str_contains($matchingOrderCode, '$matchingDeliveryPending')
     && str_contains($matchingOrderCode, "['queued', 'send_failed']")
     && str_contains($matchingOrderCode, '!is_file($matchingDeliveryPath)'),
     'an exact automation-key match is reusable only while its order is unfinished and has no returned delivery; completed orders cannot suppress a retry for an incomplete locale');
