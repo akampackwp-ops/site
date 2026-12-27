@@ -92,7 +92,7 @@ $assert(!cms_multilingual_order_can_reuse_for_locale([
 $protectedSource = '<p class="product">LDPE 50 mm {{grade}} &amp; https://example.com/product</p>';
 $protectedTranslation = '<p class="product">فیلم LDPE با عرض 50 mm {{grade}} &amp; https://example.com/product</p>';
 $assert(cms_multilingual_translation_preserves_protected_tokens($protectedSource, $protectedTranslation),
-    'translated prose may change while HTML, entities, placeholders, URLs, technical codes and measurements stay exact');
+    'translated prose and unit wording may change while HTML, entities, placeholders, URLs, technical codes and numeric values stay protected');
 
 $arabicTechnicalSource = 'تتكون المواد من LLDPE، LDPE و HDPE، مع خيارات POF و PVC.';
 $arabicTechnicalTranslation = 'تتكون المواد من LLDPE، LDPE و HDPE، مع خيارات POF و PVC.';
@@ -106,6 +106,8 @@ $assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnical
     'RTL translation keeps native conjunctions separated from protected Latin technical codes');
 $localizedMeasurementSource = 'بیش از ۲۵۰٪، ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر';
 $localizedMeasurementTranslation = 'أكثر من ۲۵۰٪، سماكة ۲۵ ميكرون وعرض ۵۰۰ مم';
+$assert(cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر', '25 microns and 500 mm', 'en'),
+    'English may localize measurement units and digits while preserving exact numeric values');
 $assert(cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation, 'ar'),
     'Arabic target may translate unit wording while preserving the exact numeric values and their order');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
