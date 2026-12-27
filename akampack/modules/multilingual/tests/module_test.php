@@ -207,6 +207,20 @@ $staleScoreReport = $scoreReport;
 $staleScoreReport['content_id'] = '01ARZ3NDEKTSV4RRFFQ69G5FAW';
 $assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreReport), 'an SEO audit for another content item cannot authorize this translation');
 
+$localeBackfillStart = strpos($translationOrderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_locale(');
+$localeBackfillEnd = $localeBackfillStart === false ? false : strpos($translationOrderSource, "\nfunction ", $localeBackfillStart + 10);
+$localeBackfillCode = $localeBackfillStart !== false && $localeBackfillEnd !== false
+    ? substr($translationOrderSource, $localeBackfillStart, $localeBackfillEnd - $localeBackfillStart)
+    : '';
+$assert(str_contains($localeBackfillCode, "WHERE status = 'published' AND content_type IN ('page','article')")
+    && str_contains($localeBackfillCode, 'foreach ($rows as $row)')
+    && str_contains($localeBackfillCode, '[$locale], true')
+    && !preg_match('/\bLIMIT\b/i', $localeBackfillCode),
+    'new-locale backfill scans every published page and article without a page cap or republish requirement');
+$assert(str_contains($translationOrderSource, 'cms_multilingual_content_seo_score_is_perfect($source)')
+    && str_contains($translationOrderSource, "!== 'published'"),
+    'every initial and new-locale order still requires a currently published source and exact SEO score 100');
+
 $joinPageA = [
     'format' => 'kaveh-translation-package',
     'source' => ['content_id' => 'page-a', 'sha256' => str_repeat('a', 64), 'metadata_sha256' => str_repeat('1', 64), 'title' => 'Page A'],
