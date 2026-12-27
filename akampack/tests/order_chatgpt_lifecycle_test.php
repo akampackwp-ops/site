@@ -384,6 +384,14 @@ try {
         && !str_contains($githubAdminSource, '$isSharedTranslationOrder')
         && str_contains($githubAdminSource, "$" . "promptActualModule = $" . "moduleSlug"),
         'GitHub order summary combines content and shared-site translations in one multilingual card');
+    $assert(str_contains($githubAdminSource, "$" . "hasPublishableOutbox = !empty($" . "order['local_outbox'])")
+        && str_contains($githubAdminSource, "$" . "hasLegacyRetryPath = $" . "orderStatus === 'send_failed'")
+        && !str_contains($githubAdminSource, "in_array($" . "orderStatus, ['pending', 'processing', 'needs_revision', 'delivery_received', 'failed'], true))"),
+        'GitHub unsent summary counts only orders eligible for the send action, not remote workflow states or unconfirmed legacy records');
+    $assert(str_contains($githubAdminSource, "$" . "publishableOrderCount = count(array_filter($" . "orders")
+        && str_contains($githubAdminSource, "$" . "legacyRetryableCount = count(array_filter($" . "orders")
+        && str_contains($githubAdminSource, "$" . "canPublishOrders = ($" . "publishableOrderCount + $" . "legacyRetryableCount) > 0"),
+        'GitHub send button and unsent summary use the same two supported queue paths');
 
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
 } finally {
