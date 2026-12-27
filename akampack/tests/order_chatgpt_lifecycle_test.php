@@ -271,6 +271,12 @@ try {
         && str_contains($githubAdminSource, "$" . "order['order_kind'] ?? '') === 'shared-strings'"),
         'GitHub order summary counts content translations and shared-site translations separately');
 
+    $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
+    $assert(str_contains($githubAdminSource, "'multilingual_shared' => ['label' => 'اجزای مشترک'")
+        && str_contains($githubAdminSource, "$" . "countModule = $" . "module")
+        && str_contains($githubAdminSource, "$" . "order['order_kind'] ?? '') === 'shared-strings'"),
+        'GitHub order summary counts content translations and shared-site translations separately');
+
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
 } finally {
     unset($GLOBALS['cms_github_test_transport']);
