@@ -165,12 +165,14 @@ function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo): array
         return ['status' => 'already-running', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
     }
     try {
-        clearstatcache(true, $lockPath);
-        $lastRun = @filemtime($lockPath);
-        if ($lastRun !== false && time() < $lastRun + 300) {
+        rewind($handle);
+        $lastRunRaw = stream_get_contents($handle);
+        $lastRun = is_string($lastRunRaw) ? (int) trim($lastRunRaw) : 0;
+        if ($lastRun > 0 && time() < $lastRun + 300) {
             return ['status' => 'throttled', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
         }
-        if (!@touch($lockPath)) {
+        if (!ftruncate($handle, 0) || !rewind($handle)
+            || fwrite($handle, (string) time()) === false || !fflush($handle)) {
             throw new RuntimeException('ثبت زمان بازبینی صف محتوای منتشرشده ممکن نشد.');
         }
         $statement = $pdo->query(
