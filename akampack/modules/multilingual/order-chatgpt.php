@@ -71,7 +71,7 @@ function cms_multilingual_order_split_bundle(array $bundle, int $maxBytes = 7000
                 $candidateSingle = $base + [
                     'content_packages' => [],
                     'shared_packages' => [$single],
-                    'pending_count' => 1,
+                    'pending_count' => $contentPendingCount,
                 ];
                 if (cms_multilingual_order_bundle_size($candidateSingle) > $maxBytes) {
                     throw new RuntimeException('یک قطعه مشترک ترجمه به‌تنهایی از سقف حجم GitHub بزرگ‌تر است.');
@@ -420,7 +420,10 @@ function cms_multilingual_join_bundle_merge(array $existingBundle, array $conten
             'Return the same kaveh-translation-bundle structure with every required translation completed.',
         ],
     ];
-    $bundle['pending_count'] = count($bundle['content_packages']);
+    $bundle['pending_count'] = 0;
+    foreach ($bundle['content_packages'] as $contentPackage) {
+        $bundle['pending_count'] += count($contentPackage['segments'] ?? []) + count($contentPackage['metadata_segments'] ?? []);
+    }
     foreach ($bundle['shared_packages'] as $sharedPackage) {
         $bundle['pending_count'] += count($sharedPackage['segments'] ?? []);
     }
@@ -633,12 +636,14 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         return ['status' => 'publication-required', 'order_id' => '', 'failed' => []];
     }
 
+    $contentPendingCount = count($package['segments'] ?? []) + count($package['metadata_segments'] ?? []);
+    if ($contentPendingCount < 1) return ['status' => 'no-delta', 'order_id' => '', 'failed' => []];
     $bundle = [
         'format' => 'kaveh-translation-bundle',
         'schema' => 2,
         'source_locale' => 'fa-IR',
         'created_at' => gmdate(DATE_ATOM),
-        'pending_count' => 1,
+        'pending_count' => $contentPendingCount,
         'content_packages' => [$package],
         'shared_packages' => [],
         'ai_ready' => true,
@@ -655,7 +660,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         $order = $unsent;
         $order['automation_key'] = 'multilingual-initial:' . $contentId . ':' . $locale;
         $order['target_locales'] = [$locale];
-        $order['pending_count'] = 1;
+        $order['pending_count'] = $contentPendingCount;
         $order['bundle'] = $bundle;
         $order['bundle_sha256'] = hash('sha256', json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         $order['status'] = 'open';
@@ -674,7 +679,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
                 'source_hash' => $sourceHash,
                 'source_meta_hash' => $sourceMetaHash,
                 'target_locales' => [$locale],
-                'pending_count' => 1,
+                'pending_count' => $contentPendingCount,
                 'bundle_sha256' => $order['bundle_sha256'],
                 'order_kind' => 'content',
             ]);
@@ -705,7 +710,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         'created_at' => gmdate(DATE_ATOM),
         'automation_key' => 'multilingual-initial:' . $contentId . ':' . $locale,
         'target_locales' => [$locale],
-        'pending_count' => 1,
+        'pending_count' => $contentPendingCount,
         'bundle_sha256' => $bundleHash,
         'bundle' => $bundle,
     ];
