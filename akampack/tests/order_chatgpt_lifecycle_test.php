@@ -312,6 +312,20 @@ try {
     $secondTranslationLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $secondTranslationId));
     $assert(($secondTranslationLocal['remote_order_filename'] ?? '') === 'multilingual-ar-2.json', 'multilingual readable IDs increase monotonically within each locale instead of reusing the first order filename');
 
+    // Remote-only content orders must also reserve their readable filename,
+    // including legacy files without site_id in the shared repository.
+    $remoteContentPath = cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/multilingual-ar-3.json';
+    $remoteFiles[$remoteContentPath] = json_encode([
+        'module' => 'multilingual',
+        'order_id' => 'ml-remote-only-content-20261225-abcdef12',
+        'internal_order_id' => 'ml-remote-only-content-20261225-abcdef12',
+        'request_id' => 'multilingual-ar-3',
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $remoteContentIdentity = cms_multilingual_next_content_order_identity('ar');
+    $assert(($remoteContentIdentity['request_id'] ?? '') === 'multilingual-ar-4'
+        && ($remoteContentIdentity['remote_order_filename'] ?? '') === 'multilingual-ar-4.json',
+        'multilingual content allocator skips a remote-only legacy filename after local storage restoration');
+
     // A site may restore private order storage from backup while its immutable
     // GitHub orders remain. Allocation must skip a remote-only readable slot.
     $remoteJoinPath = cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/multilingual-join-ar-1.json';
