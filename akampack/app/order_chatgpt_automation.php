@@ -221,46 +221,71 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
  * or deployed before the automation worker existed. The normal content fingerprint
  * makes repeated scans idempotent and lets a changed source revision create a new event.
  */
-function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo, bool $force = false): array
+function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo, bool $force = false, int $limit = 50): array
 {
-    if ($pdo->inTransaction()) {
-        throw new InvalidArgumentException('بازبینی صف ترجمه نباید داخل تراکنش دیتابیس اجرا شود.');
+    if ($pdo->inTransaction() || $limit < 1 || $limit > 500) {
+        throw new InvalidArgumentException('بازبینی صف ترجمه نباید داخل تراکنش اجرا شود و اندازه دسته باید معتبر باشد.');
     }
-    $lockPath = cms_order_chatgpt_private_root() . '/locks/published-content-reconcile-v2.lock';
+    $privateRoot = cms_order_chatgpt_private_root();
+    $lockPath = $privateRoot . '/locks/published-content-reconcile-v3.lock';
+    $statePath = $privateRoot . '/locks/published-content-reconcile-v3.json';
     $handle = cms_order_chatgpt_open_submit_lock($lockPath);
     if (!flock($handle, LOCK_EX | LOCK_NB)) {
         fclose($handle);
-        return ['status' => 'already-running', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
+        return ['status' => 'already-running', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0,
+            'failed' => [], 'cycle_complete' => false, 'after_id' => 0, 'limit' => $limit];
     }
     try {
-        rewind($handle);
-        $lastRunRaw = stream_get_contents($handle);
-        $lastRun = is_string($lastRunRaw) ? (int) trim($lastRunRaw) : 0;
-        if (!$force && $lastRun > 0 && time() < $lastRun + 300) {
-            return ['status' => 'throttled', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
+        $now = time();
+        $state = ['schema_version' => 1, 'last_run_at' => 0, 'after_id' => 0];
+        if (is_link($statePath)) {
+            throw new RuntimeException('فایل وضعیت بازبینی محتوای منتشرشده نمی‌تواند symlink باشد.');
         }
-        if (!ftruncate($handle, 0) || !rewind($handle)
-            || fwrite($handle, (string) time()) === false || !fflush($handle)) {
-            throw new RuntimeException('ثبت زمان بازبینی صف محتوای منتشرشده ممکن نشد.');
+        if (is_file($statePath)) {
+            try {
+                $saved = cms_order_chatgpt_json_read($statePath);
+                if (($saved['schema_version'] ?? null) === 1) {
+                    $state['last_run_at'] = max(0, (int) ($saved['last_run_at'] ?? 0));
+                    $state['after_id'] = max(0, (int) ($saved['after_id'] ?? 0));
+                }
+            } catch (Throwable $stateError) {
+                error_log('Published content reconciliation cursor was reset: ' . get_class($stateError));
+            }
         }
-        $statement = $pdo->query(
-            "SELECT public_id
+        if (!$force && $state['last_run_at'] > 0 && $now < $state['last_run_at'] + 60) {
+            return ['status' => 'throttled', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0,
+                'failed' => [], 'cycle_complete' => false, 'after_id' => $state['after_id'], 'limit' => $limit];
+        }
+
+        // Scan only a bounded slice. Publication/save hooks enqueue immediately;
+        // this cursor is the low-priority repair path for missed historical events.
+        $statement = $pdo->prepare(
+            "SELECT id, public_id
              FROM content_items
-             WHERE status = 'published' AND content_type IN ('page', 'article')
-             ORDER BY id ASC"
+             WHERE id > :after_id AND status = 'published'
+               AND content_type IN ('page', 'article')
+             ORDER BY id ASC
+             LIMIT :row_limit"
         );
+        $statement->bindValue(':after_id', $state['after_id'], PDO::PARAM_INT);
+        $statement->bindValue(':row_limit', $limit, PDO::PARAM_INT);
+        $statement->execute();
+        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
         $scanned = 0;
         $queued = 0;
         $duplicates = 0;
         $failed = [];
-        while (($contentId = $statement->fetchColumn()) !== false) {
-            $contentId = (string) $contentId;
+        $lastId = $state['after_id'];
+        foreach ($rows as $row) {
+            if (!is_array($row)) continue;
+            $lastId = max($lastId, (int) ($row['id'] ?? 0));
+            $contentId = (string) ($row['public_id'] ?? '');
             $scanned++;
             try {
                 $result = cms_order_chatgpt_enqueue_content_event(
                     $pdo,
                     $contentId,
-                    'translation-reconcile-per-locale-v2'
+                    'translation-reconcile-per-locale-v3'
                 );
                 if (!empty($result['queued']) && empty($result['duplicate'])) {
                     $queued++;
@@ -275,12 +300,19 @@ function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo, bool $fo
                 error_log('Published content automation reconciliation failed for ' . $contentId . ': ' . get_class($exception));
             }
         }
+        $cycleComplete = count($rows) < $limit;
+        $state['last_run_at'] = $now;
+        $state['after_id'] = $cycleComplete ? 0 : $lastId;
+        cms_order_chatgpt_json_write($statePath, $state);
         return [
             'status' => 'reconciled',
             'scanned' => $scanned,
             'queued' => $queued,
             'duplicates' => $duplicates,
             'failed' => $failed,
+            'cycle_complete' => $cycleComplete,
+            'after_id' => $state['after_id'],
+            'limit' => $limit,
         ];
     } finally {
         flock($handle, LOCK_UN);
