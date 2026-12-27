@@ -258,6 +258,66 @@ function cms_multilingual_html_text_transform(string $html, ?callable $translato
 }
 
 /** Convert visible text nodes in one custom HTML field into stable translation segments. */
+function cms_multilingual_html_attribute_transform(string $html, ?callable $translator = null): array
+{
+    if (strlen($html) > 1_048_576 || preg_match('//u', $html) !== 1) {
+        throw new InvalidArgumentException('HTML ویژگی‌های قابل‌ترجمه معتبر یا در اندازه مجاز نیست.');
+    }
+    $parts = preg_split('~(<!--.*?-->|<[^>]*>)~s', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if (!is_array($parts)) throw new RuntimeException('تقسیم ویژگی‌های HTML برای ترجمه ناموفق بود.');
+    $skipTags = ['script', 'style', 'code', 'pre', 'textarea', 'svg', 'noscript', 'template'];
+    $skipStack = [];
+    $nodes = [];
+    $nodeIndex = 0;
+    foreach ($parts as $partIndex => $part) {
+        if ($part === '' || $part[0] !== '<') continue;
+        if (preg_match('~^<\\s*(/?)\\s*([a-z][a-z0-9:-]*)\\b~i', $part, $tagMatch) !== 1) continue;
+        $tagName = strtolower($tagMatch[2]);
+        if (in_array($tagName, $skipTags, true)) {
+            if ($tagMatch[1] === '/') {
+                for ($stackIndex = count($skipStack) - 1; $stackIndex >= 0; $stackIndex--) {
+                    if ($skipStack[$stackIndex] === $tagName) {
+                        array_splice($skipStack, $stackIndex, 1);
+                        break;
+                    }
+                }
+            } elseif (preg_match('~/\\s*>$~', $part) !== 1) {
+                $skipStack[] = $tagName;
+            }
+            continue;
+        }
+        if ($skipStack !== []) continue;
+        $updated = preg_replace_callback(
+            '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|placeholder)(\\s*=\\s*)(["\\x27])(.*?)\\3/is',
+            static function (array $match) use (&$nodes, &$nodeIndex, $translator): string {
+                $decoded = html_entity_decode((string) $match[4], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if (trim($decoded) === '' || preg_match('/\\p{L}/u', $decoded) !== 1) return $match[0];
+                if (preg_match('/\\A[\\s\\p{Z}]*/u', $decoded, $leadingMatch) !== 1
+                    || preg_match('/[\\s\\p{Z}]*\\z/u', $decoded, $trailingMatch) !== 1) {
+                    throw new InvalidArgumentException('ویژگی HTML شامل UTF-8 معتبر نیست.');
+                }
+                $leading = (string) ($leadingMatch[0] ?? '');
+                $trailing = (string) ($trailingMatch[0] ?? '');
+                $coreLength = strlen($decoded) - strlen($leading) - strlen($trailing);
+                if ($coreLength < 1) return $match[0];
+                $source = substr($decoded, strlen($leading), $coreLength);
+                $index = $nodeIndex++;
+                $nodes[] = ['index' => $index, 'attribute' => strtolower((string) $match[1]), 'source' => $source];
+                if ($translator === null) return $match[0];
+                $translation = $translator($index, $source);
+                if (!is_string($translation) || $translation === '' || $translation === $source) return $match[0];
+                $encoded = $leading . htmlspecialchars($translation, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . $trailing;
+                return $match[1] . $match[2] . $match[3] . $encoded . $match[3];
+            },
+            $part
+        );
+        if (!is_string($updated)) throw new RuntimeException('بازنویسی ویژگی‌های متنی HTML ناموفق بود.');
+        $parts[$partIndex] = $updated;
+    }
+    return ['html' => implode('', $parts), 'nodes' => $nodes];
+}
+
+/** Convert visible text and text-bearing accessibility attributes into stable translation segments. */
 function cms_multilingual_html_text_segments(string $html, string $basePath): array
 {
     $result = cms_multilingual_html_text_transform($html);
@@ -271,7 +331,36 @@ function cms_multilingual_html_text_segments(string $html, string $basePath): ar
             'translation' => '',
         ];
     }
+    $attributes = cms_multilingual_html_attribute_transform($html);
+    foreach ($attributes['nodes'] as $node) {
+        $path = $basePath . '/@attr/' . (int) $node['index'];
+        $segments[] = [
+            'id' => 's_' . substr(hash('sha256', $path), 0, 20),
+            'path' => $path,
+            'source' => (string) $node['source'],
+            'translation' => '',
+        ];
+    }
     return $segments;
+}
+
+/** Replace exactly one text-bearing HTML attribute while preserving the original tag and all other attributes. */
+function cms_multilingual_html_attribute_replace(string $html, int $targetIndex, string $translation): string
+{
+    if ($targetIndex < 0 || $translation === '' || preg_match('//u', $translation) !== 1) {
+        throw new InvalidArgumentException('مقصد یا متن جایگزین ویژگی HTML معتبر نیست.');
+    }
+    $found = false;
+    $result = cms_multilingual_html_attribute_transform(
+        $html,
+        static function (int $index, string $source) use ($targetIndex, $translation, &$found): ?string {
+            if ($index !== $targetIndex) return null;
+            $found = true;
+            return $translation;
+        }
+    );
+    if (!$found) throw new InvalidArgumentException('شماره ویژگی HTML با منبع مطابقت ندارد.');
+    return (string) $result['html'];
 }
 
 /** Replace exactly one visible text node while preserving every HTML tag, attribute and whitespace boundary. */
@@ -775,6 +864,7 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
     );
     $lineIndex = null;
     $htmlTextIndex = null;
+    $htmlAttributeIndex = null;
     $tokenCount = count($tokens);
     if ($tokenCount >= 3 && $tokens[$tokenCount - 2] === '@line'
         && preg_match('/\A(?:0|[1-9][0-9]{0,5})\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
@@ -784,13 +874,18 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
         && preg_match('/\A(?:0|[1-9][0-9]{0,5})\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
         $htmlTextIndex = (int) $tokens[$tokenCount - 1];
         $tokens = array_slice($tokens, 0, -2);
+    } elseif ($tokenCount >= 3 && $tokens[$tokenCount - 2] === '@attr'
+        && preg_match('/\\A(?:0|[1-9][0-9]{0,5})\\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
+        $htmlAttributeIndex = (int) $tokens[$tokenCount - 1];
+        $tokens = array_slice($tokens, 0, -2);
     }
     $translatableFields = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption', 'html'];
     $targetField = $tokens === [] ? '' : $tokens[count($tokens) - 1];
     if (!in_array($targetField, $translatableFields, true)
         || ($lineIndex !== null && $targetField !== 'body')
         || ($htmlTextIndex !== null && $targetField !== 'html')
-        || ($targetField === 'html' && $htmlTextIndex === null)) {
+        || ($htmlAttributeIndex !== null && $targetField !== 'html')
+        || ($targetField === 'html' && $htmlTextIndex === null && $htmlAttributeIndex === null)) {
         throw new InvalidArgumentException('این فیلد ساختاری یا غیرقابل‌ترجمه است.');
     }
     $cursor =& $document;
@@ -801,6 +896,10 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
             }
             if ($htmlTextIndex !== null) {
                 $cursor[$token] = cms_multilingual_html_text_replace($cursor[$token], $htmlTextIndex, $translation);
+                return;
+            }
+            if ($htmlAttributeIndex !== null) {
+                $cursor[$token] = cms_multilingual_html_attribute_replace($cursor[$token], $htmlAttributeIndex, $translation);
                 return;
             }
             if ($lineIndex === null) {
