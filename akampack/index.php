@@ -246,7 +246,9 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
             break;
         }
     }
-    $hasBuilderMenuOrFooter = cms_content_render_html_has_builder_marker($customMenuHtml)
+    $builderHtml = $customMenuHtml . $customFooterHtml . $footerMenuCustomHtml;
+    $hasBuilderMenuOrFooter = preg_match('/<div\\b[^>]*\\bdata-cms-builder\\s*=\\s*(["\\x27])1\\1/i', $builderHtml) === 1
+        || cms_content_render_html_has_builder_marker($customMenuHtml)
         || cms_content_render_html_has_builder_marker($customFooterHtml)
         || cms_content_render_html_has_builder_marker($footerMenuCustomHtml);
     $loadPageAssets = $isPageContent || $hasBuilderMenuOrFooter;
@@ -460,6 +462,9 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 <nav class="public-footer-nav" aria-label="پیوندهای فوتر"><?= $renderFooterItems($footerItemsByParent['root'] ?? []) ?></nav>
 <?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/script.js?v=faq-motion-1-20261226')) ?>" defer></script>
+<?php if ($hasBuilderMenuOrFooter && !str_contains($rendered, 'assets/site.js')): ?>
+<script src="<?= $escape(cms_asset_url('/assets/site.js')) ?>" defer></script>
+<?php endif; ?>
 <?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=faq-motion-1-20261226')) ?>" defer></script><?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/public.js?v=public-isolated-2')) ?>" defer></script>
 </body>
