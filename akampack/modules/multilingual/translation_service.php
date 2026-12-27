@@ -742,18 +742,16 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         if (!hash_equals($source['source_hash'], $loaded['hash'])) {
             throw new RuntimeException('فراداده SQL با فایل JSON محتوای فارسی همگام نیست.');
         }
-        $categoryQuery = $pdo->prepare(
-            'SELECT c.id, c.name, c.slug FROM content_item_categories r
-             INNER JOIN content_categories c ON c.id = r.category_id
-             WHERE r.content_item_id = :content_id ORDER BY c.name ASC, c.id ASC'
-        );
-        $categoryQuery->execute(['content_id' => (int) $source['id']]);
-        $sourceCategories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
-        $sourceCache[$sourceCacheKey] = ['source' => $source, 'loaded' => $loaded, 'categories' => $sourceCategories];
+        $sourceCache[$sourceCacheKey] = $loaded;
     }
-    $source = $sourceCache[$sourceCacheKey]['source'];
-    $loaded = $sourceCache[$sourceCacheKey]['loaded'];
-    $sourceCategories = $sourceCache[$sourceCacheKey]['categories'];
+    $loaded = $sourceCache[$sourceCacheKey];
+    $categoryQuery = $pdo->prepare(
+        'SELECT c.id, c.name, c.slug FROM content_item_categories r
+         INNER JOIN content_categories c ON c.id = r.category_id
+         WHERE r.content_item_id = :content_id ORDER BY c.name ASC, c.id ASC'
+    );
+    $categoryQuery->execute(['content_id' => (int) $source['id']]);
+    $sourceCategories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
     $targetCategory = ['name' => '', 'slug' => '', 'source_category_id' => null];
     $existingCategoryQuery = $pdo->prepare(
         'SELECT c.name, c.slug, c.source_category_id
