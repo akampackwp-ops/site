@@ -221,6 +221,17 @@ $assert(str_contains($localeBackfillCode, "WHERE status = 'published' AND conten
 $assert(str_contains($translationOrderSource, 'cms_multilingual_content_seo_score_is_perfect($source)')
     && str_contains($translationOrderSource, "!== 'published'"),
     'every initial and new-locale order still requires a currently published source and exact SEO score 100');
+$sharedBackfillStart = strpos($translationOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
+$sharedBackfillEnd = $sharedBackfillStart === false ? false : strpos($translationOrderSource, "\nfunction ", $sharedBackfillStart + 10);
+if ($sharedBackfillStart !== false && $sharedBackfillEnd === false) $sharedBackfillEnd = strlen($translationOrderSource);
+$sharedBackfillCode = $sharedBackfillStart !== false && $sharedBackfillEnd !== false
+    ? substr($translationOrderSource, $sharedBackfillStart, $sharedBackfillEnd - $sharedBackfillStart)
+    : '';
+$assert(str_contains($sharedBackfillCode, 'if ($targetLocales !== null)')
+    && str_contains($sharedBackfillCode, '$targetSet[$targetLocale] = true')
+    && str_contains($sharedBackfillCode, 'array_filter($locales')
+    && str_contains($sharedBackfillCode, 'isset($targetSet[(string)$value])'),
+    'new-locale shared-string backfill is restricted to the locale saved by the user');
 
 $joinPageA = [
     'format' => 'kaveh-translation-package',
