@@ -216,14 +216,23 @@ function cms_multilingual_order_remote_presence(array $order): ?bool
     if (!is_string($path) || $path === '' || $expectedPath === '' || !hash_equals($expectedPath, $path)) return null;
     if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) return true;
     try {
-        $remote = cms_order_chatgpt_github_read_if_exists($path);
-        if (!is_array($remote)) return false;
         $orderId = (string)($order['order_id'] ?? '');
-        $remoteId = (string)($remote['internal_order_id'] ?? $remote['order_id'] ?? '');
-        if ($orderId === '' || !hash_equals($orderId, $remoteId)
-            || ($remote['module'] ?? null) !== 'multilingual'
-            || !cms_order_chatgpt_remote_record_belongs_to_site($remote)) return null;
-        return true;
+        if ($orderId === '') return null;
+        $remotePaths = [
+            $path,
+            cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/' . $filename,
+            cms_order_chatgpt_remote_directory('multilingual', 'status') . '/' . $filename,
+        ];
+        foreach ($remotePaths as $remotePath) {
+            $remote = cms_order_chatgpt_github_read_if_exists($remotePath);
+            if (!is_array($remote)) continue;
+            $remoteId = (string)($remote['internal_order_id'] ?? $remote['order_id'] ?? '');
+            if (($remote['module'] ?? null) !== 'multilingual'
+                || !cms_order_chatgpt_remote_record_belongs_to_site($remote)
+                || ($remoteId !== '' && !hash_equals($orderId, $remoteId))) return null;
+            return true;
+        }
+        return false;
     } catch (Throwable) {
         return null;
     }
