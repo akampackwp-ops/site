@@ -531,7 +531,12 @@ function cms_multilingual_apply_segment_memory(array $document, array $segments,
             || !is_string($row['segment_id'] ?? null) || !is_string($row['path'] ?? null)
             || !is_string($row['source_hash'] ?? null) || !is_string($row['source_text'] ?? null)
             || !is_string($row['translation'] ?? null) || trim($row['translation']) === ''
-            || !hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])) continue;
+            || !hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])
+            // Never reuse a Persian/Arabic-script source string as an approved
+            // translation. The delta exporter applies the same rule so these
+            // rows are re-queued instead of being republished unchanged.
+            || (hash_equals($row['source_text'], $row['translation'])
+                && preg_match('/\\p{Arabic}/u', $row['source_text']) === 1)) continue;
         $key = $row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash'];
         $exact[$key] = $row['translation'];
         $fingerprints[cms_multilingual_segment_fingerprint(['path' => $row['path'], 'source' => $row['source_text']])][] = $row;
@@ -666,7 +671,9 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             && hash_equals(hash('sha256', $sourceValue), $known['source_hash'])
             && ($known['source_text'] ?? null) === $sourceValue
             && is_string($known['translation'] ?? null)
-            && trim($known['translation']) !== '') {
+            && trim($known['translation']) !== ''
+            && !(hash_equals($sourceValue, $known['translation'])
+                && preg_match('/\\p{Arabic}/u', $sourceValue) === 1)) {
             $targetMetadata[$field] = (string) $known['translation'];
             continue;
         }
