@@ -103,7 +103,7 @@ $assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnical
     ),
     'RTL translation keeps native conjunctions separated from protected Latin technical codes');
 $localizedMeasurementSource = 'بیش از ۲۵۰٪، ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر';
-$localizedMeasurementTranslation = 'أكثر من 250%، سماكة 25 microns وعرض 500 mm';
+$localizedMeasurementTranslation = 'أكثر من ۲۵۰٪، سماكة ۲۵ ميكرون وعرض ۵۰۰ مم';
 $assert(cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation, 'ar'),
     'Arabic target may translate unit wording while preserving the exact numeric values and their order');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
@@ -121,6 +121,10 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
     'مواد LLDPE و HDPE',
     'مواد LLDPE فقط'
 ), 'Arabic conjunction handling still rejects an omitted technical material code');
+$assert(cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان', 'en')
+    && !cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'Vatan Gostareh Iranian', 'en')
+    && !cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'ar'),
+    'English legal names must be localized while truly shared Arabic words may remain unchanged');
 $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن فارسی')
     && cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'en')
     && !cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'ar')
@@ -131,6 +135,13 @@ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن
 $translationServiceSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies the legal-name exception consistently to body, metadata and shared strings');
+$promptSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$assert(str_contains($promptSource, 'English must use ASCII digits')
+    && str_contains($promptSource, 'Flag of Turkey')
+    && str_contains($promptSource, 'button labels')
+    && str_contains($promptSource, 'image alt')
+    && str_contains($promptSource, 'AkamPack naturally'),
+    'new multilingual orders require target-locale digits, translated alt/country names and compact page-builder UI copy');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders do not repeatedly re-queue the protected Persian legal company name');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
