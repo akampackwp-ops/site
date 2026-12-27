@@ -471,6 +471,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($selected !== []) {
                 cms_multilingual_queue_source_chrome($pdo);
                 cms_multilingual_queue_all_switcher_rebuilds($pdo, 'language-list-saved');
+                cms_multilingual_queue_archive_rebuilds($pdo, 'language-list-saved');
             }
             $translationBackfill = [];
             // Saving the language selection also rechecks already-enabled locales.
