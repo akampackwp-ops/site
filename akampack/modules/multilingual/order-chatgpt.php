@@ -227,7 +227,7 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
                 'module' => 'multilingual',
                 'order_id' => $orderId,
                 'internal_order_id' => $orderId,
-                'request_id' => 'multilingual-join',
+                'request_id' => 'multilingual-join-' . $locale,
                 'order_kind' => 'shared-strings',
                 'package_type' => 'translation_bundle_request',
                 'status' => 'open',
