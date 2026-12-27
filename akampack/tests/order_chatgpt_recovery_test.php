@@ -202,7 +202,7 @@ try {
     $assert(($backfill['scanned'] ?? 0) === 2 && ($backfill['queued'] ?? 0) === 2
         && ($backfill['duplicates'] ?? 0) === 0 && count($backfilledFiles) === 3
         && count($translationEvents) === 2
-        && ($translationEvents[0]['content']['event_revision'] ?? '') === 'translation-reconcile-per-locale-v2',
+        && ($translationEvents[0]['content']['event_revision'] ?? '') === 'translation-reconcile-per-locale-v3',
         'published-content reconciliation creates a new translation-only event for every published page/article without rewriting older events');
     $backfillAgain = cms_order_chatgpt_reconcile_published_content_events($eventPdo);
     $assert(($backfillAgain['status'] ?? '') === 'throttled'
