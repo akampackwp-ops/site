@@ -7,6 +7,6 @@
   "request_id": "multilingual-en-6",
   "remote_order_filename": "multilingual-en-6.json",
   "status": "processing",
-  "updated_at": "2026-12-27T20:16:23.970Z",
-  "note": "فایل تحویل در مسیر دقیق سفارش ثبت و دوباره از GitHub خوانده شد. شناسه‌ها، مسیرها، source_bundle_sha256، تعداد ۱۶۸ segment و metadataهای مجاز با سفارش مبدأ تطبیق داده شدند؛ وضعیت تا اعتبارسنجی و ورود CMS در حالت processing باقی می‌ماند."
+  "updated_at": "2026-12-27T20:22:06.359Z",
+  "note": "فایل تحویل انگلیسی در مسیر سفارش ثبت و پس از آخرین ویرایش دوباره از GitHub خوانده شد. شناسه‌ها، مسیرها، source_bundle_sha256، هر ۱۶۸ segment و شش فیلد metadata با سفارش مبدأ تطبیق داده شدند؛ وضعیت تا اعتبارسنجی و ورود CMS در حالت processing باقی می‌ماند."
 }
