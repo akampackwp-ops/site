@@ -12,6 +12,12 @@ $source = [
     'seo_keyword' => '',
 ];
 $baseline = cms_seo_source_metadata_hash($source);
+if (cms_seo_order_remote_presence(['order_id' => 'seo-local-only']) !== false
+    || cms_seo_order_remote_presence(['github_commit' => str_repeat('a', 40)]) !== true
+    || cms_seo_order_remote_presence(['github_commit' => 'not-a-commit']) !== false) {
+    throw new RuntimeException('SEO order publication must require a verified GitHub commit or exact remote record.');
+}
+
 if (preg_match('/\\A[a-f0-9]{64}\\z/D', $baseline) !== 1) {
     throw new RuntimeException('SEO source metadata fingerprint must be a SHA-256 digest.');
 }

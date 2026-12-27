@@ -223,6 +223,57 @@ function cms_seo_reconcile_unsent_page_orders(PDO $pdo): array
  * Create one automatic SEO order for a published content revision.
  * The order is idempotent for the same source and metadata fingerprint.
  */
+/** Confirm the remote SEO order by commit marker or exact GitHub record; null means verification failed. */
+function cms_seo_order_remote_presence(array $order): ?bool
+{
+    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) return true;
+    $orderId = (string) ($order['order_id'] ?? '');
+    $path = $order['order_path'] ?? null;
+    if (!is_string($path) || $path === '') {
+        $filename = $order['remote_order_filename'] ?? null;
+        if (is_string($filename) && preg_match('/\\Aseo-[1-9][0-9]{0,8}\\.json\\z/D', $filename) === 1) {
+            $path = cms_order_chatgpt_remote_directory('seo', 'orders') . '/' . $filename;
+        }
+    }
+    if (!is_string($path) || $path === '') return false;
+    try {
+        $remote = cms_order_chatgpt_github_read_if_exists($path);
+        if (!is_array($remote)) return false;
+        $remoteId = (string) ($remote['internal_order_id'] ?? $remote['order_id'] ?? '');
+        if ($orderId === '' || !hash_equals($orderId, $remoteId)
+            || ($remote['module'] ?? null) !== 'seo'
+            || !cms_order_chatgpt_remote_record_belongs_to_site($remote)) return null;
+        return true;
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/** Retire a stale local-only SEO order only after confirming that no remote copy or delivery exists. */
+function cms_seo_retire_unpublished_order(array $order, bool $remotePresenceWasChecked = false, ?bool $knownRemotePresence = null): bool
+{
+    $orderId = (string) ($order['order_id'] ?? '');
+    $status = (string) ($order['status'] ?? '');
+    if ($orderId === '' || !in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) return false;
+    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) return false;
+    $remotePresence = $remotePresenceWasChecked ? $knownRemotePresence : cms_seo_order_remote_presence($order);
+    if ($remotePresence !== false) return false;
+    $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'seo', $orderId);
+    if (is_link($deliveryPath) || is_file($deliveryPath)) return false;
+    cms_order_chatgpt_update_local_order('seo', $orderId, [
+        'status' => 'superseded',
+        'local_outbox' => false,
+        'status_note' => 'سفارش قدیمی بدون انتشار معتبر GitHub بازنشسته شد.',
+    ]);
+    $outboxPath = cms_order_chatgpt_private_root() . '/outbox/seo/' . $orderId . '.json';
+    clearstatcache(true, $outboxPath);
+    $outboxStat = @lstat($outboxPath);
+    if (is_array($outboxStat) && (($outboxStat['mode'] & 0170000) === 0100000) && !is_link($outboxPath)) {
+        @unlink($outboxPath);
+    }
+    return true;
+}
+
 function cms_seo_create_auto_chatgpt_order_unlocked(PDO $pdo, string $contentId, int $actorId): array
 {
     if ($actorId < 1 || !cms_content_json_id_is_valid($contentId)) {
@@ -326,14 +377,34 @@ function cms_seo_create_auto_chatgpt_order_unlocked(PDO $pdo, string $contentId,
     $automationKey = 'seo:' . $contentId . ':' . $identityHash;
     foreach (cms_order_chatgpt_local_orders('seo') as $existing) {
         if (($existing['automation_key'] ?? '') !== $automationKey) continue;
-        // A terminal historical order must not suppress a fresh attempt while
-        // the current content still has the same missing SEO fields.
-        if (!in_array(($existing['status'] ?? ''), ['completed', 'failed', 'send_failed'], true)) {
-            return [
-                'status' => 'already-queued',
-                'order_id' => (string) $existing['order_id'],
-            ];
+        $existingStatus = (string) ($existing['status'] ?? '');
+        if (in_array($existingStatus, ['completed', 'failed', 'superseded', 'cancelled', 'rejected'], true)
+            || ($existing['queue_status'] ?? '') === 'completed') {
+            continue;
         }
+        $existingId = (string) ($existing['order_id'] ?? '');
+        $deliveryPath = $existingId !== ''
+            ? cms_order_chatgpt_local_path('deliveries', 'seo', $existingId)
+            : '';
+        if ($deliveryPath !== '' && is_link($deliveryPath)) {
+            return ['status' => 'order-state-unverified', 'order_id' => $existingId];
+        }
+        if ($deliveryPath !== '' && is_file($deliveryPath)) {
+            return ['status' => 'delivery-awaiting-import', 'order_id' => $existingId];
+        }
+        $queuedLocally = in_array($existingStatus, ['queued', 'send_failed'], true)
+            && !empty($existing['local_outbox']);
+        if ($queuedLocally) {
+            return ['status' => 'already-queued', 'order_id' => $existingId];
+        }
+        $remotePresence = cms_seo_order_remote_presence($existing);
+        if ($remotePresence === null) {
+            return ['status' => 'order-state-unverified', 'order_id' => $existingId];
+        }
+        if ($remotePresence) {
+            return ['status' => 'already-queued', 'order_id' => $existingId];
+        }
+        cms_seo_retire_unpublished_order($existing, true, false);
     }
     $orderId = 'seo-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
     $order = [
