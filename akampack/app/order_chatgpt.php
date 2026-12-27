@@ -958,6 +958,9 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
         }
 
         // A pending local status is not proof of send; the exact remote file must be absent.
+        if (cms_order_chatgpt_commit_is_valid($local['github_commit'] ?? null)) {
+            throw new RuntimeException('سفارش دارای commit معتبر است و تغییرناپذیر محسوب می‌شود؛ تغییرات باید وارد سفارش تجمیعی شوند.');
+        }
         $remoteExisting = cms_order_chatgpt_github_read_if_exists($expectedOrderPath);
         $remoteDelivery = cms_order_chatgpt_github_read_if_exists($expectedDeliveryPath);
         $remoteStatus = cms_order_chatgpt_github_read_if_exists($expectedStatusPath);
