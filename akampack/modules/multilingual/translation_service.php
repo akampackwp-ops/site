@@ -3677,7 +3677,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
             $oldPublicPath = (string) ($entry['html_path'] ?? '');
             $oldPathPattern = '~\\Apublished/' . preg_quote($locale, '~') . '/'
                 . preg_quote((string) $entry['content_type'], '~')
-                . '/([\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*)/index\\.html\\z~uD';
+                . '/([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*)/index\\.html\\z~uD';
             if (preg_match($oldPathPattern, $oldPublicPath, $oldPathMatch) === 1
                 && cms_multilingual_slug_is_valid((string) $oldPathMatch[1])) {
                 $existingPublishedSlug = (string) $oldPathMatch[1];
@@ -4478,7 +4478,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
     }
     $publicPath = (string) ($entry['html_path'] ?? '');
     if ($publicPath !== '') {
-        $publicPattern = '/\\Apublished\\/' . preg_quote($locale, '/') . '\\/(page|article)\\/([\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*)\\/index\\.html\\z/uD';
+        $publicPattern = '/\\Apublished\\/' . preg_quote($locale, '/') . '\\/(page|article)\\/([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*)\\/index\\.html\\z/uD';
         if (preg_match($publicPattern, $publicPath, $publicMatch) !== 1) {
             throw new RuntimeException('مسیر HTML عمومی ترجمه معتبر نیست.');
         }
