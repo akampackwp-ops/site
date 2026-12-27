@@ -176,7 +176,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                        ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
                      WHERE e.source_content_id = :source_id
                        AND e.content_type = :content_type
-                       AND e.status = 'published' AND e.equivalence_verified = 1
+                       AND e.status = 'published'
                      ORDER BY l.native_name"
                 );
                 $alternates->execute([
