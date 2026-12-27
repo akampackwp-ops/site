@@ -87,11 +87,11 @@ function cms_order_chatgpt_publication_marker_path(string $contentId): string
 {
     if (!cms_content_json_id_is_valid($contentId)) throw new InvalidArgumentException('شناسه محتوای مجوز انتشار معتبر نیست.');
     cms_order_chatgpt_storage_bootstrap();
-    $directory = cms_order_chatgpt_private_root() . '/events/publication-authorized';
-    if (is_link(dirname($directory)) || is_link($directory)) throw new RuntimeException('مسیر مجوز انتشار امن نیست.');
-    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) throw new RuntimeException('ساخت فضای مجوز انتشار ممکن نشد.');
-    if (is_link($directory)) throw new RuntimeException('پوشه مجوز انتشار نمی‌تواند symlink باشد.');
-    return $directory . DIRECTORY_SEPARATOR . $contentId . '.json';
+    $markerDirectory = cms_order_chatgpt_private_root() . '/events/publication-authorized';
+    if (is_link(dirname($markerDirectory)) || is_link($markerDirectory)) throw new RuntimeException('مسیر مجوز انتشار امن نیست.');
+    if (!is_dir($markerDirectory) && !@mkdir($markerDirectory, 0700, true) && !is_dir($markerDirectory)) throw new RuntimeException('ساخت فضای مجوز انتشار ممکن نشد.');
+    if (is_link($markerDirectory)) throw new RuntimeException('پوشه مجوز انتشار نمی‌تواند symlink باشد.');
+    return $markerDirectory . DIRECTORY_SEPARATOR . $contentId . '.json';
 }
 
 function cms_order_chatgpt_publication_marker_exists(string $contentId): bool
