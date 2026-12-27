@@ -167,6 +167,8 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
 ), 'changed measurements are rejected');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'أكثر من ٢٥٠٪'),
     'Arabic-Indic digit substitution is rejected instead of being normalized to Persian digits');
+$assert(cms_multilingual_translation_preserves_protected_tokens('ضخامت ۱۲٫۵ میکرون و وزن ۱۲٬۵۰۰ گرم', '12.5 microns and 12,500 grams', 'en'),
+    'English number validation normalizes locale-specific decimal and grouping separators without changing numeric values');
 $assert(cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than 250%', 'en')
     && !cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than ٢٥٠%', 'en')
     && !cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than 251%', 'en'),
