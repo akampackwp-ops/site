@@ -419,5 +419,6 @@ $assert(str_contains($repository, "cms_media_storage_directories(false)")
     && str_contains($repository, 'function cms_media_repository_import_public_directory'), 'public media import uses read-only access to the source directory');
 $assert(str_contains($bootstrap, "strtoupper((string) (\$_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET'")
     && str_contains($bootstrap, 'preg_match(\'~(?:^|/)admin(?:/|$)~i\', $requestPath) === 1'), 'network-backed multilingual automation runs only after public GET page views and never after admin requests');
+// GitHub synchronization is an explicit admin action with a bounded request budget.
 $assert(str_contains($githubClient, 'CURLOPT_CONNECTTIMEOUT => 5') && str_contains($githubClient, 'CURLOPT_TIMEOUT => 12')
     && str_contains($githubClient, 'The publish action has a 90-second request budget'), 'explicit GitHub admin requests use bounded connection and response timeouts within the publish request budget');
