@@ -772,11 +772,18 @@ $homeSource = [
     ]],
 ];
 $homeSegments = cms_multilingual_collect_segments($homeSource);
-if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-home') {
-    throw new RuntimeException('Home asset profile and raw HTML must remain structural, non-translatable fields.');
+if (count($homeSegments) !== 1
+    || ($homeSegments[0]['source'] ?? null) !== 'صفحه اصلی'
+    || ($homeSegments[0]['path'] ?? null) !== '/sections/0/html/@text/0'
+    || $homeSource['template_assets'] !== 'akampack-home') {
+    throw new RuntimeException('Trusted Home asset markup must stay structural while visible HTML text is exposed for translation.');
 }
 $homeTranslated = $homeSource;
+cms_multilingual_pointer_set($homeTranslated, $homeSegments[0]['path'], 'Home');
 $homeHtml = cms_content_render_document($homeTranslated);
+if (!str_contains($homeHtml, '<h1>Home</h1>')) {
+    throw new RuntimeException('Translated Home HTML text was not applied to the visible heading.');
+}
 foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
     if (!str_contains($homeHtml, $requiredAsset)) {
         throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
@@ -989,11 +996,18 @@ $homeSource = [
     ]],
 ];
 $homeSegments = cms_multilingual_collect_segments($homeSource);
-if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-home') {
-    throw new RuntimeException('Home asset profile and raw HTML must remain structural, non-translatable fields.');
+if (count($homeSegments) !== 1
+    || ($homeSegments[0]['source'] ?? null) !== 'صفحه اصلی'
+    || ($homeSegments[0]['path'] ?? null) !== '/sections/0/html/@text/0'
+    || $homeSource['template_assets'] !== 'akampack-home') {
+    throw new RuntimeException('Trusted Home asset markup must stay structural while visible HTML text is exposed for translation.');
 }
 $homeTranslated = $homeSource;
+cms_multilingual_pointer_set($homeTranslated, $homeSegments[0]['path'], 'Home');
 $homeHtml = cms_content_render_document($homeTranslated);
+if (!str_contains($homeHtml, '<h1>Home</h1>')) {
+    throw new RuntimeException('Translated Home HTML text was not applied to the visible heading.');
+}
 foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
     if (!str_contains($homeHtml, $requiredAsset)) {
         throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
@@ -1206,11 +1220,18 @@ $homeSource = [
     ]],
 ];
 $homeSegments = cms_multilingual_collect_segments($homeSource);
-if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-home') {
-    throw new RuntimeException('Home asset profile and raw HTML must remain structural, non-translatable fields.');
+if (count($homeSegments) !== 1
+    || ($homeSegments[0]['source'] ?? null) !== 'صفحه اصلی'
+    || ($homeSegments[0]['path'] ?? null) !== '/sections/0/html/@text/0'
+    || $homeSource['template_assets'] !== 'akampack-home') {
+    throw new RuntimeException('Trusted Home asset markup must stay structural while visible HTML text is exposed for translation.');
 }
 $homeTranslated = $homeSource;
+cms_multilingual_pointer_set($homeTranslated, $homeSegments[0]['path'], 'Home');
 $homeHtml = cms_content_render_document($homeTranslated);
+if (!str_contains($homeHtml, '<h1>Home</h1>')) {
+    throw new RuntimeException('Translated Home HTML text was not applied to the visible heading.');
+}
 foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
     if (!str_contains($homeHtml, $requiredAsset)) {
         throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
@@ -1423,11 +1444,18 @@ $homeSource = [
     ]],
 ];
 $homeSegments = cms_multilingual_collect_segments($homeSource);
-if (count($homeSegments) !== 0 || $homeSource['template_assets'] !== 'akampack-home') {
-    throw new RuntimeException('Home asset profile and raw HTML must remain structural, non-translatable fields.');
+if (count($homeSegments) !== 1
+    || ($homeSegments[0]['source'] ?? null) !== 'صفحه اصلی'
+    || ($homeSegments[0]['path'] ?? null) !== '/sections/0/html/@text/0'
+    || $homeSource['template_assets'] !== 'akampack-home') {
+    throw new RuntimeException('Trusted Home asset markup must stay structural while visible HTML text is exposed for translation.');
 }
 $homeTranslated = $homeSource;
+cms_multilingual_pointer_set($homeTranslated, $homeSegments[0]['path'], 'Home');
 $homeHtml = cms_content_render_document($homeTranslated);
+if (!str_contains($homeHtml, '<h1>Home</h1>')) {
+    throw new RuntimeException('Translated Home HTML text was not applied to the visible heading.');
+}
 foreach (['/akampack/assets/typography.css?v=0.1.0', '/akampack/assets/site.css?v=0.1.0', '/akampack/assets/rtl.css?v=0.1.0', '<script src="/assets/site.js" defer></script>'] as $requiredAsset) {
     if (!str_contains($homeHtml, $requiredAsset)) {
         throw new RuntimeException('Translated Home output lost a trusted theme stylesheet or interaction script: ' . $requiredAsset);
