@@ -508,7 +508,7 @@ $assert($mergedAgain['created_at'] === '2026-12-27T00:00:00Z',
 
 fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
 
-    && ($delivery['properties']['remote_order_filename']['pattern'] ?? null) === '^multilingual-(?:(?:join-)?[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?|join)-[1-9][0-9]{0,8}\.json$assert(($order['properties']['package_type']['const'] ?? null) === 'translation_bundle_request', 'order package type is fixed');
+$assert(($order['properties']['package_type']['const'] ?? null) === 'translation_bundle_request', 'order package type is fixed');
 $assert(($order['properties']['order_system']['const'] ?? null) === 'kaveh-order-chatgpt', 'order uses the central order system');
 $assert(($delivery['properties']['package_type']['const'] ?? null) === 'delivery', 'delivery package type is fixed');
 $assert(($delivery['properties']['delivery_type']['const'] ?? null) === 'multilingual_translation_bundle', 'delivery type is fixed');
