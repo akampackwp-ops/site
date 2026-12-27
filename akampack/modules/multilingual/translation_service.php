@@ -3966,7 +3966,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $categories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
     $settings = cms_settings_repository_get($pdo);
     $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', (string) $settings['site_name']);
-    $siteTagline = cms_multilingual_shared_value($pdo, $locale, 'site:footer:tagline', $siteTagline);
+    $siteTagline = cms_multilingual_shared_value($pdo, $locale, 'site:footer:tagline', (string) $settings['site_tagline']);
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
 
@@ -4043,7 +4043,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $document = cms_multilingual_build_document(
             $pdo, $locale, $direction,
             ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . $siteName,
-            (string) $settings['site_tagline'], $body, $canonicalPath, 'article', '', null,
+            $siteTagline, $body, $canonicalPath, 'article', '', null,
             ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? $category['id'] ?? 0) : 0]
         );
         $segments = ['published', $locale, 'articles'];
@@ -4088,7 +4088,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     );
     $homeDocument = cms_multilingual_build_document(
         $pdo, $locale, $direction, $heading . ' — ' . $siteName,
-        (string) $settings['site_tagline'],
+        $siteTagline,
         $homeBody,
         $urlPrefix !== '' ? $urlPrefix . '/' : '', 'article', ''
     );
