@@ -437,7 +437,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             foreach (cms_multilingual_languages($pdo) as $language) {
                 if (empty($language['is_source'])) $currentByLocale[(string) $language['locale']] = $language;
             }
-            $newlyEnabled = false;
+            $newlyEnabledLocales = [];
             foreach ($catalog as $locale => $defaults) {
                 $current = $currentByLocale[$locale] ?? [];
                 $enabled = isset($selected[$locale]);
@@ -450,7 +450,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'robots' => (string) ($current['robots'] ?? 'index,follow'),
                     'enabled' => $enabled,
                 ];
-                if ($enabled && empty($current['is_enabled'])) $newlyEnabled = true;
+                if ($enabled && empty($current['is_enabled'])) $newlyEnabledLocales[] = $locale;
                 if ($current !== [] && (bool) ($current['is_enabled'] ?? false) === $enabled) continue;
                 cms_multilingual_save_language($pdo, $input);
             }
@@ -467,12 +467,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'enabled' => false,
                 ]);
             }
-            if ($newlyEnabled) {
-                require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-                $ids = $pdo->query("SELECT public_id FROM content_items WHERE status = 'published' AND TRIM(COALESCE(seo_title, '')) <> '' AND TRIM(COALESCE(seo_description, '')) <> '' AND TRIM(COALESCE(seo_keyword, '')) <> '' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
-                foreach ($ids as $contentId) if (is_string($contentId)) cms_order_chatgpt_enqueue_content_event($pdo, $contentId);
+            $translationBackfill = [];
+            if ($newlyEnabledLocales !== []) {
+                require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+                foreach (array_values(array_unique($newlyEnabledLocales)) as $newLocale) {
+                    $backfill = cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $newLocale, (int)$actor['id']);
+                    $translationBackfill[$newLocale] = $backfill;
+                    if (!empty($backfill['failed'])) {
+                        error_log('Multilingual new-locale backfill partially failed for ' . $newLocale . ': ' . count($backfill['failed']));
+                    }
+                }
             }
             $notice = 'زبان‌های انتخاب‌شده ذخیره شدند.';
+            if ($translationBackfill !== []) {
+                $createdCount = 0;
+                $failedCount = 0;
+                foreach ($translationBackfill as $backfill) {
+                    $createdCount += count($backfill['created'] ?? []);
+                    $failedCount += count($backfill['failed'] ?? []);
+                }
+                $notice .= ' سفارش‌های زبان تازه برای محتوای منتشرشده با سئوی ۱۰۰٪ بررسی و ثبت شدند؛ سفارش جدید: ' . $createdCount . ($failedCount > 0 ? '، خطا: ' . $failedCount : '') . '.';
+            }
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (InvalidArgumentException $exception) {
             $error = $exception->getMessage();
