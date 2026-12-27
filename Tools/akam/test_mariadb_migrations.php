@@ -955,9 +955,9 @@ try {
             && is_file($runtimeOutputFile)
             && hash_equals((string) ($runtimeEntry['html_hash'] ?? ''), hash('sha256', $runtimePublishedHtml))
             && ($runtimeTranslations !== [] && str_contains($runtimePublishedHtml, $runtimeTranslations[0]))
-            && str_contains($runtimePublishedHtml, '۲۵۰٪')
-            && str_contains($runtimePublishedHtml, '۲۵ میکرون'),
-            'the real publish transaction atomically exposes translated HTML, preserves exact Persian numeric tokens and commits matching SQL metadata');
+            && str_contains($runtimePublishedHtml, '250%')
+            && str_contains($runtimePublishedHtml, '25 microns'),
+            'the real publish transaction atomically exposes translated HTML, preserves numeric values with English ASCII digits and localized units, and commits matching SQL metadata');
         $assert(cms_multilingual_rebuild_published_entry($pdo, $runtimeEntry)
             && is_file($runtimeOutputFile)
             && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0]),
