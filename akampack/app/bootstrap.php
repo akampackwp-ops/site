@@ -267,9 +267,13 @@ if (PHP_SAPI !== 'cli' && !defined('CMS_ORDER_CHATGPT_REQUEST_AUTOMATION_REGISTE
             return;
         }
         try {
-            // Do not run network-backed automation after write/AJAX requests.
-            // In particular, media scans and admin saves must finish independently.
+            // Run only after public page views. Admin pages (including GET-based
+            // screens such as the media gallery) must never trigger GitHub work.
             if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+                return;
+            }
+            $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+            if (!is_string($requestPath) || preg_match('~(?:^|/)admin(?:/|$)~i', $requestPath) === 1) {
                 return;
             }
             $moduleState = cms_module_state_read();
