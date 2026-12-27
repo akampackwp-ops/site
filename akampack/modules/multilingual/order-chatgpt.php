@@ -490,6 +490,45 @@ function cms_multilingual_join_bundle_merge(array $existingBundle, array $conten
  * Merge page deltas and shared-string deltas into the one unsent locale join.
  * A remotely published order is immutable; only a verified local outbox can be replaced.
  */
+/** Allocate a locale-join filename without reusing remote-only immutable orders. */
+function cms_multilingual_next_join_order_identity(string $locale): array
+{
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
+        throw new InvalidArgumentException('زبان شماره‌گذاری سفارش تجمیعی معتبر نیست.');
+    }
+    $prefix = 'multilingual-join-' . $locale;
+    $lastNumber = 0;
+    foreach (cms_order_chatgpt_local_orders('multilingual') as $existing) {
+        $filename = $existing['remote_order_filename'] ?? null;
+        if (is_string($filename)
+            && preg_match('/\\A' . preg_quote($prefix, '/') . '-([1-9][0-9]{0,8})\\.json\\z/D', $filename, $match) === 1) {
+            $lastNumber = max($lastNumber, (int) $match[1]);
+        }
+    }
+    for ($number = $lastNumber + 1; $number <= 999999999; $number++) {
+        $filename = $prefix . '-' . $number . '.json';
+        $occupied = false;
+        foreach (['orders', 'deliveries', 'status'] as $kind) {
+            $path = cms_order_chatgpt_remote_directory('multilingual', $kind) . '/' . $filename;
+            $remote = cms_order_chatgpt_github_read_if_exists($path);
+            if ($remote === null) continue;
+            if (($remote['module'] ?? null) !== 'multilingual'
+                || !cms_order_chatgpt_remote_record_belongs_to_site($remote)) {
+                throw new RuntimeException('مالکیت فایل شماره‌گذاری سفارش تجمیعی در GitHub تأیید نشد؛ برای جلوگیری از بازنویسی، شماره بعدی تخصیص نیافت.');
+            }
+            $occupied = true;
+            break;
+        }
+        if (!$occupied) {
+            return [
+                'request_id' => $prefix . '-' . $number,
+                'remote_order_filename' => $filename,
+            ];
+        }
+    }
+    throw new RuntimeException('ظرفیت شماره‌گذاری سفارش‌های تجمیعی این زبان تکمیل شده است.');
+}
+
 function cms_multilingual_queue_locale_join_bundle(
     string $locale,
     array $contentPackages,
@@ -622,7 +661,10 @@ function cms_multilingual_queue_locale_join_bundle(
             }
             cms_order_chatgpt_queue_existing_order_update('multilingual', $orderId, $order, $task);
         } else {
-            cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, $task);
+            $readableIdentity = cms_multilingual_next_join_order_identity($locale);
+            $order['request_id'] = $readableIdentity['request_id'];
+            $order['remote_order_filename'] = $readableIdentity['remote_order_filename'];
+            cms_order_chatgpt_queue_local('multilingual', $orderId, $order, $task);
         }
         $firstPackage = $bundle['content_packages'][0] ?? null;
         cms_order_chatgpt_update_local_order('multilingual', $orderId, [
