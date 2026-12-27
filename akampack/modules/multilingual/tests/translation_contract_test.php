@@ -135,6 +135,10 @@ cms_multilingual_pointer_set($attributeDocument, $attributeSegment['path'], 'Pro
 $assert(str_contains($attributeDocument['sections'][0]['html'], 'alt="Product image"')
     && str_contains($attributeDocument['sections'][0]['html'], 'data-alt="داده"'),
     'importing an alt translation changes only its attribute value in the source HTML');
+$assert(str_contains($translationServiceSource, "$keyPrefix . ':attr:' . $attribute")
+    && str_contains($translationServiceSource, "'site:footer:custom-html:attr:'")
+    && str_contains($translationServiceSource, "$prefix . ':attr:' . (string) $node['attribute']"),
+    'shared footer and custom-menu accessibility attributes use independent shared translation keys');
 $sharedOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $sharedOrderStart = strpos($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
 $sharedOrderEnd = $sharedOrderStart === false ? false : strpos($sharedOrderSource, 'function cms_multilingual_content_seo_score_matches(', $sharedOrderStart);
