@@ -158,40 +158,60 @@ function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo): array
     if ($pdo->inTransaction()) {
         throw new InvalidArgumentException('بازبینی صف ترجمه نباید داخل تراکنش دیتابیس اجرا شود.');
     }
-    $statement = $pdo->query(
-        "SELECT public_id
-         FROM content_items
-         WHERE status = 'published' AND content_type IN ('page', 'article')
-         ORDER BY id ASC"
-    );
-    $scanned = 0;
-    $queued = 0;
-    $duplicates = 0;
-    $failed = [];
-    while (($contentId = $statement->fetchColumn()) !== false) {
-        $contentId = (string) $contentId;
-        $scanned++;
-        try {
-            $result = cms_order_chatgpt_enqueue_content_event($pdo, $contentId);
-            if (!empty($result['queued']) && empty($result['duplicate'])) {
-                $queued++;
-            } elseif (!empty($result['duplicate'])) {
-                $duplicates++;
-            }
-        } catch (Throwable $exception) {
-            $failed[] = [
-                'content_id' => $contentId,
-                'message' => substr($exception->getMessage(), 0, 500),
-            ];
-            error_log('Published content automation reconciliation failed for ' . $contentId . ': ' . get_class($exception));
-        }
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/published-content-reconcile.lock';
+    $handle = cms_order_chatgpt_open_submit_lock($lockPath);
+    if (!flock($handle, LOCK_EX | LOCK_NB)) {
+        fclose($handle);
+        return ['status' => 'already-running', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
     }
-    return [
-        'scanned' => $scanned,
-        'queued' => $queued,
-        'duplicates' => $duplicates,
-        'failed' => $failed,
-    ];
+    try {
+        clearstatcache(true, $lockPath);
+        $lastRun = @filemtime($lockPath);
+        if ($lastRun !== false && time() < $lastRun + 300) {
+            return ['status' => 'throttled', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
+        }
+        if (!@touch($lockPath)) {
+            throw new RuntimeException('ثبت زمان بازبینی صف محتوای منتشرشده ممکن نشد.');
+        }
+        $statement = $pdo->query(
+            "SELECT public_id
+             FROM content_items
+             WHERE status = 'published' AND content_type IN ('page', 'article')
+             ORDER BY id ASC"
+        );
+        $scanned = 0;
+        $queued = 0;
+        $duplicates = 0;
+        $failed = [];
+        while (($contentId = $statement->fetchColumn()) !== false) {
+            $contentId = (string) $contentId;
+            $scanned++;
+            try {
+                $result = cms_order_chatgpt_enqueue_content_event($pdo, $contentId);
+                if (!empty($result['queued']) && empty($result['duplicate'])) {
+                    $queued++;
+                } elseif (!empty($result['duplicate'])) {
+                    $duplicates++;
+                }
+            } catch (Throwable $exception) {
+                $failed[] = [
+                    'content_id' => $contentId,
+                    'message' => substr($exception->getMessage(), 0, 500),
+                ];
+                error_log('Published content automation reconciliation failed for ' . $contentId . ': ' . get_class($exception));
+            }
+        }
+        return [
+            'status' => 'reconciled',
+            'scanned' => $scanned,
+            'queued' => $queued,
+            'duplicates' => $duplicates,
+            'failed' => $failed,
+        ];
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
 }
 
 /** Process a bounded batch of durable events from the CLI worker only. */
