@@ -131,8 +131,8 @@ $assert(str_contains($translationServiceSource, 'delta_segments_only')
     'translation service exports only changed segments and merges approved memory');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_translation_is_source_copy(')
     && substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 6
-    && str_contains($translationServiceSource, 'وطنگستردهایرانیان'),
-    'copied Persian prose is rejected across page, metadata and shared memory while the legal company name remains protected');
+    && str_contains($translationServiceSource, 'Company names and Persian prose are never exempt'),
+    'copied Persian prose and untranslated legal company names are rejected across page, metadata and shared memory');
 $assert(str_contains($translationServiceSource, 'SELECT slug FROM mod_multilingual_entries')
     && str_contains($translationServiceSource, "\$field === 'slug' && \$existingTargetSlug !== null")
     && str_contains($translationServiceSource, 'never rename an existing page or article during a body-translation backfill'),
