@@ -116,8 +116,10 @@ try {
     $assert(is_string($automationSource)
         && str_contains($automationSource, 'function cms_order_chatgpt_reconcile_published_content_events')
         && str_contains($automationSource, 'content_type IN (\'page\', \'article\')')
-        && str_contains($automationSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo)')
-        && strpos($automationSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo)') < strpos($automationSource, '$pendingFiles = []'),
+        && str_contains($automationSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, $forceReconcile)')
+        && strpos($automationSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, $forceReconcile)') < strpos($automationSource, '$pendingFiles = []')
+        && str_contains($automationSource, "'translation_reconcile'")
+        && str_contains($automationSource, 'cms_order_chatgpt_content_event_is_processable'),
         'worker backfills every published page/article before processing the durable event queue');
 
     $assert(is_string($automationSource)
