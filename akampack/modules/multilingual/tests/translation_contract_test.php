@@ -1053,6 +1053,13 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
     $issues = [];
     foreach (($delivery['bundle']['content_packages'] ?? []) as $package) {
         $locale = (string) ($package['target']['locale'] ?? '');
+        foreach (($package['segments'] ?? []) as $sourceSegment) {
+            $sourceTextForBrandAudit = (string) ($sourceSegment['source'] ?? '');
+            if (preg_match('/وطن\\s+گستر(?:\\s|‌)/u', $sourceTextForBrandAudit) === 1) {
+                $issues[] = 'source_legal_name_mismatch';
+                break;
+            }
+        }
         if (!cms_multilingual_slug_is_valid((string) ($package['target']['slug'] ?? ''))) {
             $issues[] = 'slug:invalid';
         }
