@@ -39,7 +39,7 @@ $assert(($status['properties']['updated_at']['format'] ?? null) === 'date-time'
     && str_contains((string) ($status['properties']['updated_at']['pattern'] ?? ''), 'T')
     && str_contains((string) ($status['properties']['updated_at']['pattern'] ?? ''), '(?:Z|'),
     'status timestamps require a full timezone-aware ISO-8601 datetime');
-$assert(($status['properties']['status']['enum'] ?? []) === ['processing', 'delivery_received', 'needs_revision', 'failed'],
+$assert(($status['properties']['status']['enum'] ?? []) === ['processing', 'needs_revision', 'failed'],
     'ChatGPT status schema never allows the CMS-owned completed state');
 $idPattern = '^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$';
 $assert(($order['properties']['order_id']['pattern'] ?? null) === $idPattern, 'order identifier follows the module order format');
