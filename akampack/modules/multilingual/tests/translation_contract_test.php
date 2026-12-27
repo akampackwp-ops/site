@@ -110,8 +110,10 @@ $assert($manualCode !== ''
     && !str_contains($manualCode, 'cms_multilingual_export_bundle'),
     'manual queue creation delegates to the per-content/per-locale path');
 $githubAdminSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php'));
-$assert(!str_contains($githubAdminSource, 'multilingual_shared'),
-    'shared-string orders are counted and listed inside the single multilingual summary card');
+$assert(!str_contains($githubAdminSource, 'multilingual_shared')
+    && str_contains($githubAdminSource, "'multilingual' => 'ترجمه محتوا'")
+    && str_contains($githubAdminSource, 'multilingual-join-<locale>-<number>'),
+    'shared-string orders use the single translation-content card, label and locale-aware copied instructions');
 $pairCount = 0;
 foreach (['page-1', 'page-2', 'page-3', 'page-4', 'page-5'] as $pageId) {
     foreach (['ar', 'en'] as $locale) {
