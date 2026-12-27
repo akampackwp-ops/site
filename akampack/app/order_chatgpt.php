@@ -173,19 +173,26 @@ function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool
         && hash_equals(cms_order_chatgpt_site_id(), $record['site_id']);
 }
 
-function cms_order_chatgpt_readable_order_prefix(string $module):string
+function cms_order_chatgpt_readable_order_prefix(string $module, ?string $requestId = null): string
 {
-    $known=['content_studio'=>'content-studio','google_reports'=>'google-reports'];
-    return $known[$module]??str_replace('_','-',$module);
+    if ($module === 'multilingual' && is_string($requestId) && $requestId !== ''
+        && preg_match('/\\A(multilingual-(?:join|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?))(?:-[1-9][0-9]{0,8})?\\z/D', $requestId, $match) === 1) {
+        return $match[1];
+    }
+    $known = ['content_studio' => 'content-studio', 'google_reports' => 'google-reports'];
+    return $known[$module] ?? str_replace('_', '-', $module);
 }
-function cms_order_chatgpt_remote_order_filename(string $module,string $orderId,array $package):string
+
+function cms_order_chatgpt_remote_order_filename(string $module, string $orderId, array $package): string
 {
-    $filename=$package['remote_order_filename']??null;
-    if($filename===null||$filename==='')return $orderId.'.json';
-    $prefix=cms_order_chatgpt_readable_order_prefix($module);
-    $numberPattern=in_array($module,['content_studio','google_reports'],true)?'[1-5]':'[1-9][0-9]{0,8}';
-    $valid=is_string($filename)&&preg_match('/\\A'.preg_quote($prefix,'/').'-'.$numberPattern.'\\.json\\z/D',$filename)===1;
-    if(!$valid)throw new InvalidArgumentException('نام فایل نمایشی سفارش معتبر نیست.');
+    $filename = $package['remote_order_filename'] ?? null;
+    if ($filename === null || $filename === '') return $orderId . '.json';
+    $requestId = is_string($package['request_id'] ?? null) ? $package['request_id'] : null;
+    $prefix = cms_order_chatgpt_readable_order_prefix($module, $requestId);
+    $numberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
+    $valid = is_string($filename)
+        && preg_match('/\\A' . preg_quote($prefix, '/') . '-' . $numberPattern . '\\.json\\z/D', $filename) === 1;
+    if (!$valid) throw new InvalidArgumentException('نام فایل نمایشی سفارش معتبر نیست.');
     return $filename;
 }
 function cms_order_chatgpt_remote_order_path(string $module,string $kind,string $orderId,array $package):string
@@ -690,28 +697,40 @@ function cms_order_chatgpt_submit_unlocked(string $module, string $orderId, arra
  * Submit an order with a monotonically increasing, module-prefixed public filename.
  * The immutable internal order ID remains separate from the readable sequence.
  */
-function cms_order_chatgpt_submit_readable(string $module,string $orderId,array $package,array $task=[]):array
+function cms_order_chatgpt_submit_readable(string $module, string $orderId, array $package, array $task = []): array
 {
-    if(in_array($module,['content_studio','google_reports'],true))throw new InvalidArgumentException('این ماژول تخصیص شناسه اختصاصی خودش را دارد.');
+    if (in_array($module, ['content_studio', 'google_reports'], true)) {
+        throw new InvalidArgumentException('این ماژول تخصیص شناسه اختصاصی خودش را دارد.');
+    }
     cms_order_chatgpt_storage_bootstrap();
-    $lockPath=cms_order_chatgpt_private_root().'/locks/readable-sequence-'.$module.'.lock';
-    $lock=cms_order_chatgpt_open_submit_lock($lockPath);
-    try{
-        if(!flock($lock,LOCK_EX))throw new RuntimeException('قفل شماره‌گذاری سفارش دریافت نشد.');
-        $prefix=cms_order_chatgpt_readable_order_prefix($module);
-        $lastNumber=0;
-        foreach(cms_order_chatgpt_local_orders($module) as $existing){
-            $filename=$existing['remote_order_filename']??null;
-            if(!is_string($filename)||preg_match('/\\A'.preg_quote($prefix,'/').'-([1-9][0-9]{0,8})\\.json\\z/D',$filename,$match)!==1)continue;
-            $lastNumber=max($lastNumber,(int)$match[1]);
+    $requestPrefix = is_string($package['request_id'] ?? null) ? $package['request_id'] : null;
+    $prefix = cms_order_chatgpt_readable_order_prefix($module, $requestPrefix);
+    if ($module === 'multilingual'
+        && (!is_string($requestPrefix) || $requestPrefix !== $prefix
+            || preg_match('/\\Amultilingual-(?:join|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)\\z/D', $requestPrefix) !== 1)) {
+        throw new InvalidArgumentException('برای سفارش ترجمه باید پیشوند شناسه شامل زبان مقصد یا نوع اجزای مشترک باشد.');
+    }
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/readable-sequence-' . $module . '.lock';
+    $lock = cms_order_chatgpt_open_submit_lock($lockPath);
+    try {
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('قفل شماره‌گذاری سفارش دریافت نشد.');
+        $lastNumber = 0;
+        foreach (cms_order_chatgpt_local_orders($module) as $existing) {
+            $filename = $existing['remote_order_filename'] ?? null;
+            if (!is_string($filename)
+                || preg_match('/\\A' . preg_quote($prefix, '/') . '-([1-9][0-9]{0,8})\\.json\\z/D', $filename, $match) !== 1) {
+                continue;
+            }
+            $lastNumber = max($lastNumber, (int) $match[1]);
         }
-        $nextNumber=$lastNumber+1;
-        if($nextNumber>999999999)throw new RuntimeException('ظرفیت شماره‌گذاری سفارش‌های این ماژول تکمیل شده است.');
-        $package['internal_order_id']=$orderId;
-        $package['remote_order_filename']=$prefix.'-'.$nextNumber.'.json';
-        return cms_order_chatgpt_submit($module,$orderId,$package,$task);
-    }finally{
-        flock($lock,LOCK_UN);
+        $nextNumber = $lastNumber + 1;
+        if ($nextNumber > 999999999) throw new RuntimeException('ظرفیت شماره‌گذاری سفارش‌های این گروه تکمیل شده است.');
+        $package['internal_order_id'] = $orderId;
+        $package['remote_order_filename'] = $prefix . '-' . $nextNumber . '.json';
+        if ($module === 'multilingual') $package['request_id'] = $prefix . '-' . $nextNumber;
+        return cms_order_chatgpt_submit($module, $orderId, $package, $task);
+    } finally {
+        flock($lock, LOCK_UN);
         fclose($lock);
     }
 }
@@ -829,6 +848,9 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'delivery_path' => $package['expected_delivery_path'],
         'status_path' => $package['status_path'],
         'remote_order_filename' => $package['remote_order_filename'] ?? null,
+        'internal_order_id' => $orderId,
+        'request_id' => is_string($package['request_id'] ?? null) ? $package['request_id'] : '',
+        'order_kind' => is_string($package['order_kind'] ?? null) ? $package['order_kind'] : '',
         'task_title' => $package['task']['title'],
         'source_package_type' => (string) ($package['package_type'] ?? ''),
         'automation_key' => is_string($package['automation_key'] ?? null)
@@ -907,6 +929,11 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
         $package['internal_order_id'] = $orderId;
         $package['site_id'] = cms_order_chatgpt_site_id();
         $package['remote_order_filename'] = $remoteFilename;
+        if (is_string($local['request_id'] ?? null) && trim($local['request_id']) !== '') {
+            $package['request_id'] = $local['request_id'];
+        } else {
+            unset($package['request_id']);
+        }
         $package['order_path'] = $expectedOrderPath;
         $package['expected_delivery_path'] = $expectedDeliveryPath;
         $package['status_path'] = $expectedStatusPath;
@@ -1513,7 +1540,8 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
     }
     $remoteFilename=$changes['remote_order_filename']??$order['remote_order_filename']??null;
     if(array_key_exists('remote_order_filename',$changes)||array_key_exists('order_path',$changes)||array_key_exists('delivery_path',$changes)){
-        $readablePrefix = cms_order_chatgpt_readable_order_prefix($module);
+        $requestId = is_string($order['request_id'] ?? null) ? $order['request_id'] : null;
+        $readablePrefix = cms_order_chatgpt_readable_order_prefix($module, $requestId);
         $readableNumberPattern = in_array($module, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
         $validReadableFilename = is_string($remoteFilename)
             && preg_match('/\\A' . preg_quote($readablePrefix, '/') . '-' . $readableNumberPattern . '\\.json\\z/D', $remoteFilename) === 1;
@@ -1523,7 +1551,7 @@ function cms_order_chatgpt_update_local_order_unlocked(string $module, string $o
         if(isset($changes['order_path'])&&$changes['order_path']!==$expectedOrder)throw new InvalidArgumentException('مسیر سفارش با نام فایل خوانا همخوانی ندارد.');
         if(isset($changes['delivery_path'])&&$changes['delivery_path']!==$expectedDelivery)throw new InvalidArgumentException('مسیر تحویل با نام فایل خوانا همخوانی ندارد.');
     }
-    foreach (['schema_version', 'module', 'order_id', 'site_id', 'created_at'] as $locked) {
+    foreach (['schema_version', 'module', 'order_id', 'internal_order_id', 'request_id', 'site_id', 'created_at'] as $locked) {
         unset($changes[$locked]);
     }
     $order = array_merge($order, $changes);
