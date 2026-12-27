@@ -292,7 +292,7 @@ $resolveEnd = strpos($storage, '/** Delete only a verified regular file', $resol
 $resolveSource = $resolveStart !== false && $resolveEnd !== false ? substr($storage, $resolveStart, $resolveEnd - $resolveStart) : '';
 $assert($resolveSource !== '' && str_contains($resolveSource, "lstat(\$path)") && str_contains($resolveSource, "=== 0100000") && str_contains($resolveSource, '!is_link($path)') && str_contains($resolveSource, 'dirname($resolved) === realpath($root)'), 'stored media resolution rejects symlinks, non-regular files and paths escaping their exact storage root');
 $assert(str_contains($storage, 'foreach ([$privateMedia, $files, $temporary, $import] as $directory)') && str_contains($storage, 'if (is_link($directory))') && str_contains($storage, '$info = @lstat($directory)') && str_contains($storage, '$resolved = realpath($directory)'), 'private media directory setup refuses symlinked storage directories');
-$assert(str_contains($storage, "is_link(\$public)") && str_contains($storage, "dirname(\$publicReal) !== \$appRoot") && str_contains($storage, "is_link(\$protection)"), 'public media directory and its protection file must remain inside the application root and cannot be symlinks');
+$assert(str_contains($storage, "is_link(\$public)") && str_contains($storage, '$sameAppRoot') && str_contains($storage, "PHP_OS_FAMILY === 'Windows'") && str_contains($storage, "is_link(\$protection)"), 'public media directory containment is case-insensitive on Windows and neither directory nor protection file may be symlinked');
 $assert(str_contains($storage, 'Options -Indexes') && str_contains($storage, 'RemoveHandler .php .phtml') && str_contains($storage, 'Require all denied') && str_contains($storage, 'AddType video/mp4 .mp4'), 'public media directory disables listing, blocks executable handlers and defines safe image/video MIME types');
 $assert(str_contains($storage, "if (\$existingRules !== \$rules)")
     && str_contains($storage, '$legacyRules = "Options -Indexes')
@@ -410,3 +410,8 @@ $assert(str_contains($transferResolverSource, "['featured_image', 'section_image
     && str_contains($transferResolverSource, "'sha256'"), 'resolver validates the complete portable descriptor and its declared media role');
 
 echo 'Media storage tests passed (' . $assertions . " assertions).\n";
+
+$bootstrap = file_get_contents($root . '/app/bootstrap.php');
+$githubClient = file_get_contents($root . '/app/github.php');
+$assert(str_contains($bootstrap, "strtoupper((string) (\$_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET'"), 'network-backed multilingual automation does not run after POST or AJAX requests');
+$assert(str_contains($githubClient, 'CURLOPT_CONNECTTIMEOUT => 2') && str_contains($githubClient, 'CURLOPT_TIMEOUT => 4'), 'GitHub requests remain below the bounded shutdown automation time budget');
