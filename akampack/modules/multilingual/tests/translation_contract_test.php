@@ -65,6 +65,38 @@ $assert(!cms_multilingual_order_can_reuse_for_locale([
     'target_locales' => ['ar'],
 ], 'ar'),
     'shared-string orders are never reused as content translation orders');
+$protectedSource = '<p class="product">LDPE 50 mm {{grade}} &amp; https://example.com/product</p>';
+$protectedTranslation = '<p class="product">فیلم LDPE با عرض 50 mm {{grade}} &amp; https://example.com/product</p>';
+$assert(cms_multilingual_translation_preserves_protected_tokens($protectedSource, $protectedTranslation),
+    'translated prose may change while HTML, entities, placeholders, URLs, technical codes and measurements stay exact');
+$assert(!cms_multilingual_translation_preserves_protected_tokens(
+    $protectedSource,
+    '<p class="product">فیلم LDPE با عرض 50 mm &amp; https://example.com/product</p>'
+), 'a missing template placeholder is rejected');
+$assert(!cms_multilingual_translation_preserves_protected_tokens(
+    $protectedSource,
+    '<p class="other">فیلم LDPE با عرض 50 mm {{grade}} &amp; https://example.com/product</p>'
+), 'changed HTML attributes and classes are rejected');
+$assert(!cms_multilingual_translation_preserves_protected_tokens(
+    $protectedSource,
+    '<p class="product">فیلم LLDPE با عرض 50 mm {{grade}} &amp; https://example.com/product</p>'
+), 'changed technical material codes are rejected');
+$assert(!cms_multilingual_translation_preserves_protected_tokens(
+    $protectedSource,
+    '<p class="product">فیلم LDPE با عرض 60 mm {{grade}} &amp; https://example.com/product</p>'
+), 'changed measurements are rejected');
+$assert(!cms_multilingual_translation_preserves_protected_tokens(
+    $protectedSource,
+    '<p class="product">فیلم LDPE با عرض 50 mm {{grade}} &amp; https://example.com/other</p>'
+), 'changed URLs are rejected');
+$assert(!cms_multilingual_translation_preserves_protected_tokens(
+    $protectedSource,
+    '<p class="product">فیلم LDPE با عرض 50 mm {{grade}} & https://example.com/product</p>'
+), 'changed HTML entities are rejected');
+$assert(!cms_multilingual_translation_preserves_protected_tokens(
+    '<p><strong>LDPE</strong></p>',
+    '<strong><p>LDPE</p></strong>'
+), 'reordered HTML elements are rejected');
 $sharedOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $sharedOrderStart = strpos($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
 $sharedOrderEnd = $sharedOrderStart === false ? false : strpos($sharedOrderSource, "/**", $sharedOrderStart);
