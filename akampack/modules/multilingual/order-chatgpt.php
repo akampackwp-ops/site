@@ -1057,6 +1057,7 @@ function cms_order_chatgpt_import_multilingual(): array
     $failures = [];
     $deferred = [];
     foreach ($sync['deliveries'] ?? [] as $orderId) {
+        $remoteOrder = null;
         try {
             $localOrderPath = cms_order_chatgpt_local_path('orders', 'multilingual', (string) $orderId);
             $localOrder = cms_order_chatgpt_json_read($localOrderPath);
@@ -1131,8 +1132,8 @@ function cms_order_chatgpt_import_multilingual(): array
                     'status_note' => $note,
                 ]);
                 $revisionOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', (string) $orderId));
-                $statusRequestId = is_string($revisionOrder['request_id'] ?? null) ? $revisionOrder['request_id'] : '';
-                $statusFilename = is_string($revisionOrder['remote_order_filename'] ?? null) ? $revisionOrder['remote_order_filename'] : '';
+                $statusRequestId = is_string($revisionOrder['request_id'] ?? null) ? $revisionOrder['request_id'] : (is_array($remoteOrder) && is_string($remoteOrder['request_id'] ?? null) ? $remoteOrder['request_id'] : '');
+                $statusFilename = is_string($revisionOrder['remote_order_filename'] ?? null) ? $revisionOrder['remote_order_filename'] : (is_array($remoteOrder) && is_string($remoteOrder['remote_order_filename'] ?? null) ? $remoteOrder['remote_order_filename'] : '');
                 $statusRecord = [
                     'schema_version' => 1,
                     'site_id' => cms_order_chatgpt_site_id(),
