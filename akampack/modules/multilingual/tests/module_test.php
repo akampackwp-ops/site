@@ -247,9 +247,13 @@ $assert(count($joinBundleTwo['shared_packages']) === 1
     && ($joinBundleTwo['shared_packages'][0]['segments'][0]['source_hash'] ?? '') === str_repeat('e', 64)
     && $joinBundleTwo['pending_count'] === 3,
     'locale join aggregation merges shared strings by key and recalculates the pending count');
-$throws(static function () use ($joinPageA): void {
+$joinLocaleRejected = false;
+try {
     cms_multilingual_join_bundle_merge([], [$joinPageA], [], 'ar');
-}, 'a locale join cannot absorb a page package for another target locale');
+} catch (InvalidArgumentException) {
+    $joinLocaleRejected = true;
+}
+$assert($joinLocaleRejected, 'a locale join cannot absorb a page package for another target locale');
 if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $readinessPdo = new PDO('sqlite::memory:');
     $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
