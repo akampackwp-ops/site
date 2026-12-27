@@ -117,17 +117,31 @@
     direction:ltr;
   }
   .hero.hero-portraits .portrait-dot{
-    width:6px;
-    height:6px;
-    padding:0;
+    display:block;
+    flex:0 0 6px;
+    width:6px!important;
+    min-width:6px;
+    max-width:6px;
+    height:6px!important;
+    min-height:6px;
+    max-height:6px;
+    box-sizing:border-box;
+    padding:0!important;
+    margin:0;
     border:0;
     border-radius:50%;
     background:rgba(220,235,245,.35);
+    appearance:none;
+    -webkit-appearance:none;
     cursor:pointer;
-    transition:width .25s ease,background .25s ease;
+    transition:flex-basis .25s ease,width .25s ease,background .25s ease;
   }
   .hero.hero-portraits .portrait-dot.is-active{
-    width:19px;
+    flex-basis:19px;
+    width:19px!important;
+    min-width:19px;
+    max-width:19px;
+    height:6px!important;
     border-radius:8px;
     background:#e5f1f8;
   }
