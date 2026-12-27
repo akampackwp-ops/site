@@ -7,6 +7,6 @@
   "request_id": "multilingual-ar-5",
   "remote_order_filename": "multilingual-ar-5.json",
   "status": "processing",
-  "updated_at": "2026-12-27T20:12:18.384Z",
-  "note": "بسته کامل سفارش و منابع برند در حال بررسی و ترجمه است؛ تطبیق segmentها، metadata و نشانه‌های محافظت‌شده پیش از تحویل انجام می‌شود."
+  "updated_at": "2026-12-27T20:19:02.698Z",
+  "note": "فایل تحویل عربی ثبت و مجدداً از GitHub خوانده شد. شناسه‌ها، مسیرها، source_bundle_sha256، ۱۷۲ segment و metadataهای مجاز با سفارش مبدأ تطبیق داده شدند؛ وضعیت تا اعتبارسنجی و ورود CMS در حالت processing باقی می‌ماند."
 }
