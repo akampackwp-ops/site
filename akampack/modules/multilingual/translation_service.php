@@ -1259,7 +1259,7 @@ function cms_multilingual_record_category_slug_change(PDO $pdo, string $locale, 
 function cms_multilingual_slug_is_valid(string $slug): bool
 {
     return strlen($slug) <= 190
-        && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) === 1;
+        && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) === 1;
 }
 
 /** Build the canonical public path: pages live at the locale root; articles retain /article/. */
@@ -2369,7 +2369,7 @@ function cms_multilingual_store_source_output(
     if (preg_match('/\\A[a-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
-        || preg_match('/\\Apublished\\/fa-IR\\/(?:page|article)\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
+        || preg_match('/\\Apublished\\/fa-IR\\/(?:page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
             && $relativePath !== 'published/fa-IR/index.html') {
         throw new InvalidArgumentException('فراداده خروجی فارسی معتبر نیست.');
     }
@@ -2668,7 +2668,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     if (is_array($oldEntry)) {
         $oldPendingPath = (string) ($oldEntry['pending_body_html_path'] ?? '');
         if ($oldPendingPath !== '' && $oldPendingPath !== $relative
-            && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\.html\\z/uD', $oldPendingPath) === 1) {
+            && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($result['locale'], '/') . '\\/' . preg_quote($result['content_type'], '/') . '\\/[\p{L}\p{M}\p{N}\x{200C}-]+\\.html\\z/uD', $oldPendingPath) === 1) {
             $oldPendingFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPendingPath);
             if (!is_link($oldPendingFile) && is_file($oldPendingFile)
                 && cms_multilingual_path_within(realpath($oldPendingFile) ?: '', $privateRoot)) @unlink($oldPendingFile);
@@ -3511,7 +3511,7 @@ function cms_multilingual_recover_publish_journal(PDO $pdo, string $sourceId, st
         || !is_bool($journal['had_old'] ?? null)
         || !is_string($journal['old_hash'] ?? null)
         || !is_string($journal['new_hash'] ?? null)
-        || preg_match('/\\Apublished\\/[a-zA-Z0-9_-]+\\/[a-zA-Z0-9_-]+\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $journal['output_relative']) !== 1
+        || preg_match('/\\Apublished\\/[a-zA-Z0-9_-]+\\/[a-zA-Z0-9_-]+\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $journal['output_relative']) !== 1
         || preg_match('/\Aindex-stage-[a-f0-9]{16}\.html\z/D', $journal['stage_name']) !== 1
         || preg_match('/\Aindex\.html\.backup\.[a-f0-9]{16}\z/D', $journal['backup_name']) !== 1
         || preg_match('/\A[a-f0-9]{64}\z/D', $journal['new_hash']) !== 1
@@ -3712,7 +3712,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
     $relative = (string) (($entry['pending_body_html_path'] ?? '') !== '' ? $entry['pending_body_html_path'] : $entry['body_html_path']);
-    if (preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\.html\\z/uD', $relative) !== 1) {
+    if (preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{M}\p{N}\x{200C}-]+\\.html\\z/uD', $relative) !== 1) {
         throw new RuntimeException('مسیر HTML ترجمه معتبر نیست.');
     }
     $sourceHtml = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
@@ -4000,14 +4000,14 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     // Retire old generated files only after the new output, metadata and redirect are committed.
     $oldPublic = (string) ($entry['html_path'] ?? '');
     if ($redirectCreated && $oldPublic !== '' && $oldPublic !== $publicRelative
-        && preg_match('/\\Apublished\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $oldPublic) === 1) {
+        && preg_match('/\\Apublished\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $oldPublic) === 1) {
         $oldFile = $publicRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldPublic);
         if (!is_link($oldFile) && is_file($oldFile)
             && cms_multilingual_path_within(realpath($oldFile) ?: '', $publicRoot)) @unlink($oldFile);
     }
     $oldBody = (string) ($entry['body_html_path'] ?? '');
     if ($oldBody !== '' && $oldBody !== $relative
-        && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\.html\\z/uD', $oldBody) === 1) {
+        && preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote($locale, '/') . '\\/' . preg_quote($entry['content_type'], '/') . '\\/[\p{L}\p{M}\p{N}\x{200C}-]+\\.html\\z/uD', $oldBody) === 1) {
         $oldFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldBody);
         if (!is_link($oldFile) && is_file($oldFile)
             && cms_multilingual_path_within(realpath($oldFile) ?: '', $privateRoot)) @unlink($oldFile);
@@ -4447,14 +4447,14 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
         $output->execute(['output_key' => 'entry:' . $sourceId]);
         $relative = $output->fetchColumn();
         if (is_string($relative)) {
-            if (preg_match('/\Apublished\/fa-IR\/(page|article)\/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
+            if (preg_match('/\Apublished\/fa-IR\/(page|article)\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
             cms_multilingual_record_slug_redirect($root, 'fa-IR', $match[1], $match[2], null, 410);
             cms_multilingual_purge_generated_file(
                 $root,
                 $relative,
-                '/\Apublished\/fa-IR\/(?:page|article)\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\/index\.html\z/uD'
+                '/\Apublished\/fa-IR\/(?:page|article)\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\/index\.html\z/uD'
             );
         }
         $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :output_key')
@@ -4488,7 +4488,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
 
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
-    $privatePattern = '/\A(?:modules\/multilingual\/)?translations\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[\p{L}\p{N}-]+\.html\z/uD';
+    $privatePattern = '/\A(?:modules\/multilingual\/)?translations\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[\p{L}\p{M}\p{N}\x{200C}-]+\.html\z/uD';
     foreach (array_unique([(string) ($entry['body_html_path'] ?? ''), (string) ($entry['pending_body_html_path'] ?? '')]) as $privatePath) {
         if ($privatePath === '') continue;
         cms_multilingual_purge_generated_file($privateRoot, $privatePath, $privatePattern);
@@ -4555,7 +4555,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $oldOutputPath = $oldOutputQuery->fetchColumn();
     $oldSlug = null;
     if (is_string($oldOutputPath)
-        && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1
+        && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1
         && $oldMatch[1] === $item['content_type']) {
         $oldSlug = $oldMatch[2];
     }
@@ -4586,7 +4586,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
         if (is_string($oldOutputPath)
-            && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1) {
+            && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1) {
             $oldFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldOutputPath);
             if (!is_link($oldFile) && is_file($oldFile)
                 && cms_multilingual_path_within(realpath($oldFile) ?: '', $root)) @unlink($oldFile);
@@ -4705,7 +4705,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
         )->execute(['id' => (int) $entry['id']]);
         $oldPath = (string) ($entry['html_path'] ?? '');
         $root = realpath(dirname(__DIR__, 2));
-        if ($root !== false && preg_match('/\\Apublished\\/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\/(?:page|article)\\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\\/index\\.html\\z/uD', $oldPath) === 1) {
+        if ($root !== false && preg_match('/\\Apublished\\/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\/(?:page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $oldPath) === 1) {
             cms_multilingual_record_slug_redirect(
                 $root,
                 (string) $entry['locale'],
@@ -4725,7 +4725,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     $bodyPath = (string) ($entry['body_html_path'] ?? '');
     if ($privateRoot === false
-        || preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote((string) $entry['locale'], '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[\p{L}\p{N}-]+\\.html\\z/uD', $bodyPath) !== 1) {
+        || preg_match('/\\A(?:modules\\/multilingual\\/)?translations\\/' . preg_quote((string) $entry['locale'], '/') . '\\/' . preg_quote((string) $entry['content_type'], '/') . '\\/[\p{L}\p{M}\p{N}\x{200C}-]+\\.html\\z/uD', $bodyPath) !== 1) {
         throw new RuntimeException('مسیر بدنه HTML ترجمه معتبر نیست.');
     }
     $bodyFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $bodyPath);
