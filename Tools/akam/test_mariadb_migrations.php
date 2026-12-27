@@ -837,7 +837,8 @@ try {
         );
         $runtimeEntryCount->execute(['source_id' => $runtimeSourceId]);
         $runtimeMemoryCount = $pdo->prepare(
-            'SELECT COUNT(*) FROM mod_multilingual_segment_memory WHERE source_content_id = :source_id'
+            "SELECT COUNT(*) FROM mod_multilingual_segment_memory
+             WHERE source_content_id = :source_id AND locale = 'en'"
         );
         $runtimeMemoryCount->execute(['source_id' => $runtimeSourceId]);
         $assert($invalidBundleRejected
