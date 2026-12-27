@@ -18,6 +18,9 @@ $checks = [
     'page audit accepts every page-only finding emitted by the editor' => str_contains($source, "'slug_alignment'") && str_contains($source, "'keyword_page_title_alignment'") && str_contains($source, "'keyword_seo_title_alignment'") && str_contains($source, "'keyword_meta_alignment'") && str_contains($source, "'featured_image_alt_alignment'") && str_contains($source, "'featured_image_alt_quality'") && str_contains($source, "'featured_image_alt_generic'") && str_contains($source, "'featured_image_alt_redundant'") && str_contains($source, "'featured_image_alt_stuffing'") && !str_contains($source, "'image_alt_missing'") ,
     'legacy byte truncation removed' => !str_contains($source, "substr((string) \$report['keyword'], 0, 255)"),
     'editor internal links compare normalized origin including scheme and effective port' => str_contains($editorJs, 'return linkUrl.origin===baseUrl.origin;') && !str_contains($editorJs, 'linkHost===siteHost'),
+    'audit save binds metadata snapshot to the current database revision' => str_contains($source, "$" . "metadataSnapshot") && str_contains($source, "$" . "metadataSnapshot[$" . "field] !== $" . "value"),
+    'page editor audits image alt for all page-builder images without scoring page-builder text' => str_contains($editorJs, 'collectPageImages(pageData)') && str_contains($editorJs, 'source_metadata:') && !str_contains($editorJs, "add(!!featuredImage,'low','featured_image_missing'"),
+    'audit editor sends exact SEO metadata snapshot and tracks slug/excerpt edits' => str_contains($editorJs, 'source_metadata:{title:titleInput?.value||\'\',slug:slugInput?.value||\'\',excerpt:excerptInput?.value||\'\'') && str_contains($editorJs, 'initialState.slug') && str_contains($editorJs, 'initialState.excerpt'),
 ];
 foreach ($checks as $label => $needle) {
     $passed = is_bool($needle) ? $needle : str_contains($source, $needle);
