@@ -230,6 +230,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
     try {
         $seoOrderReconciliation = cms_seo_reconcile_unsent_page_orders($pdo);
     } catch (Throwable $seoOrderError) {
+        $seoOrderReconciliation['error'] = substr($seoOrderError->getMessage(), 0, 500);
         error_log('Unsent complete-page SEO orders could not be reconciled: ' . get_class($seoOrderError));
     }
     $reconciliation = ['scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
