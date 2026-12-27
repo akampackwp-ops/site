@@ -1922,6 +1922,66 @@ try {
     }
 
 
+    // Published-content repair reconciliation must advance through bounded, resumable batches.
+    $reconcileBaseId = (int) $pdo->query('SELECT COALESCE(MAX(id), 0) FROM content_items')->fetchColumn();
+    $reconcileIds = [];
+    $reconcileInsert = $pdo->prepare(
+        "INSERT INTO content_items
+            (public_id, content_type, slug, title, excerpt, seo_title, seo_description, seo_keyword,
+             status, source_json_path, source_hash, author_id, published_at)
+         VALUES (:public_id, 'page', :slug, :title, '', :seo_title, :seo_description, :seo_keyword,
+                 'published', :source_json_path, :source_hash, :author_id, CURRENT_TIMESTAMP)"
+    );
+    for ($reconcileIndex = 1; $reconcileIndex <= 25; $reconcileIndex++) {
+        $reconcileId = sprintf('e0000000-0000-4000-8000-%012x', $reconcileIndex);
+        $reconcileIds[] = $reconcileId;
+        $reconcileInsert->execute([
+            'public_id' => $reconcileId,
+            'slug' => 'reconcile-batch-' . $reconcileIndex,
+            'title' => 'Reconciliation batch ' . $reconcileIndex,
+            'seo_title' => 'Reconciliation batch ' . $reconcileIndex,
+            'seo_description' => 'Bounded reconciliation fixture ' . $reconcileIndex,
+            'seo_keyword' => 'reconciliation',
+            'source_json_path' => 'pages/reconcile-batch-' . $reconcileIndex . '.json',
+            'source_hash' => hash('sha256', 'reconcile-batch-' . $reconcileIndex),
+            'author_id' => $authorId,
+        ]);
+    }
+    $reconcileStatePath = cms_order_chatgpt_private_root() . '/locks/published-content-reconcile-v3.json';
+    cms_order_chatgpt_json_write($reconcileStatePath, [
+        'schema_version' => 1,
+        'last_run_at' => 0,
+        'after_id' => $reconcileBaseId,
+    ]);
+    $reconcileBatchOne = cms_order_chatgpt_reconcile_published_content_events($pdo, true, 10);
+    $reconcileBatchTwo = cms_order_chatgpt_reconcile_published_content_events($pdo, true, 10);
+    $reconcileBatchThree = cms_order_chatgpt_reconcile_published_content_events($pdo, true, 10);
+    $reconcileThrottled = cms_order_chatgpt_reconcile_published_content_events($pdo, false, 10);
+    $assert(($reconcileBatchOne['scanned'] ?? 0) === 10
+        && ($reconcileBatchOne['queued'] ?? 0) === 10
+        && ($reconcileBatchOne['cycle_complete'] ?? true) === false,
+        'published-content reconciliation processes only the first bounded slice and stores its cursor');
+    $assert(($reconcileBatchTwo['scanned'] ?? 0) === 10
+        && ($reconcileBatchTwo['queued'] ?? 0) === 10
+        && ($reconcileBatchTwo['cycle_complete'] ?? true) === false,
+        'published-content reconciliation resumes from the previous cursor without rescanning earlier rows');
+    $assert(($reconcileBatchThree['scanned'] ?? 0) === 5
+        && ($reconcileBatchThree['queued'] ?? 0) === 5
+        && ($reconcileBatchThree['cycle_complete'] ?? false) === true
+        && ($reconcileBatchThree['after_id'] ?? -1) === 0,
+        'published-content reconciliation completes the final partial batch and resets its cursor');
+    $assert(($reconcileThrottled['status'] ?? '') === 'throttled'
+        && ($reconcileThrottled['scanned'] ?? -1) === 0,
+        'routine public-visit reconciliation is throttled between bounded batches');
+    $reconcileEventsDirectory = cms_order_chatgpt_private_root() . '/events/content';
+    foreach ($reconcileIds as $reconcileId) {
+        foreach (glob($reconcileEventsDirectory . DIRECTORY_SEPARATOR . $reconcileId . '-*.json') ?: [] as $reconcileEventPath) {
+            if (is_file($reconcileEventPath) && !is_link($reconcileEventPath)) @unlink($reconcileEventPath);
+        }
+    }
+    $reconcileDelete = $pdo->prepare('DELETE FROM content_items WHERE public_id = :public_id');
+    foreach ($reconcileIds as $reconcileId) $reconcileDelete->execute(['public_id' => $reconcileId]);
+
     [$repeatExit, $repeatOut, $repeatErr] = $runMigration(['--apply']);
     $assert($repeatExit === 0, 'reapplying an up-to-date migration set is idempotent: ' . $repeatErr);
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 25,
