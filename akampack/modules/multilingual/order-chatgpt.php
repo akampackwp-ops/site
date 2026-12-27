@@ -467,7 +467,10 @@ function cms_multilingual_queue_locale_join_bundle(
             $sentOrders[] = $candidate;
             continue;
         }
-        if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
+        $hasMutableOutbox = in_array($status, ['queued', 'send_failed'], true)
+            && !empty($candidate['local_outbox']) && $outboxExists;
+        $remoteAbsentActiveOrder = in_array($status, ['pending', 'needs_revision', 'processing'], true);
+        if (($hasMutableOutbox || $remoteAbsentActiveOrder)
             && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
             if ($mutable === null) $mutable = $candidate;
             continue;
@@ -610,7 +613,10 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         $presence = cms_multilingual_order_remote_presence($candidate);
         if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش قبلی در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.']]];
         if ($presence) { $sent[] = $candidate; continue; }
-        if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
+        $hasMutableOutbox = in_array($status, ['queued', 'send_failed'], true)
+            && !empty($candidate['local_outbox']) && $outboxExists;
+        $remoteAbsentActiveOrder = in_array($status, ['pending', 'needs_revision', 'processing'], true);
+        if (($hasMutableOutbox || $remoteAbsentActiveOrder)
             && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
             if ($unsent === null) $unsent = $candidate;
             continue;
