@@ -350,8 +350,9 @@ $assert(str_contains($translationServiceSource, "TRIM(COALESCE(c.seo_title, ''))
     && str_contains($translationServiceSource, "TRIM(COALESCE(c.seo_keyword, '')) <> ''"),
     'manual delta bundle exports select only published content with all three SEO fields complete');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_site_seo_ready(PDO $pdo): bool')
-    && substr_count($translationOrderSource, 'cms_multilingual_site_seo_ready($pdo)') === 2,
-    'manual and automatic shared-language orders wait until every published page and article has complete SEO metadata');
+    && substr_count($translationOrderSource, 'cms_multilingual_site_seo_ready($pdo)') === 1
+    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content'),
+    'shared-string orders retain site-wide SEO readiness while content orders use per-content SEO gating');
 $assert(str_contains($translationServiceSource, "content_type IN ('page', 'article')")
     && str_contains($translationServiceSource, 'تهیه بسته یکپارچه ترجمه تا تکمیل سئوی همه برگه‌ها'),
     'site-wide readiness ignores unrelated content types and direct bundle export enforces the same SEO prerequisite');
