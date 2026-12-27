@@ -222,6 +222,13 @@ $htmlBackedDocument = [
 ];
 $htmlBackedSegments = cms_multilingual_collect_segments($htmlBackedDocument);
 $htmlBackedSources = array_column($htmlBackedSegments, 'source');
+$visualContextHtml = '<div class="hero-actions"><a class="button primary" href="/about">دکمه اصلی</a></div><h1 class="hero-title">عنوان اصلی</h1><p>متن توضیحی</p>';
+$visualContextSegments = cms_multilingual_html_text_segments($visualContextHtml, '/sections/0/html');
+$visualContexts = array_column($visualContextSegments, 'context');
+$assert(($visualContexts[0] ?? '') === 'role=button; tag=a; class=button primary'
+    && ($visualContexts[1] ?? '') === 'role=heading; tag=h1; class=hero-title'
+    && str_contains((string) ($visualContexts[2] ?? ''), 'role=paragraph'),
+    'page-builder text segments expose button, heading and paragraph context without changing stable segment paths');
 $assert(in_array('عنوان بخش', $htmlBackedSources, true)
     && in_array('متن کامل بدنه صفحه', $htmlBackedSources, true)
     && in_array('توضیح تصویر', $htmlBackedSources, true)
