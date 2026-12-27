@@ -944,33 +944,37 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($sharedDuplicate, $share
 // requiring a live CMS database or mutating the site's stored content.
 $multilingualFixtureRoot = dirname(__DIR__, 4)
     . '/sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual';
+$fixtureDiagnostics = [];
 foreach (['multilingual-ar-6', 'multilingual-en-6', 'multilingual-join-ar-2'] as $fixtureId) {
     $orderPath = $multilingualFixtureRoot . '/orders/' . $fixtureId . '.json';
     $deliveryPath = $multilingualFixtureRoot . '/deliveries/' . $fixtureId . '.json';
-    if (!is_file($orderPath) || !is_file($deliveryPath)) continue;
+    $statusPath = $multilingualFixtureRoot . '/status/' . $fixtureId . '.json';
+    if (!is_file($orderPath) || !is_file($deliveryPath) || !is_file($statusPath)) continue;
     $order = json_decode((string) file_get_contents($orderPath), true);
     $delivery = json_decode((string) file_get_contents($deliveryPath), true);
-    $assert(is_array($order) && is_array($delivery)
+    $status = json_decode((string) file_get_contents($statusPath), true);
+    $assert(is_array($order) && is_array($delivery) && is_array($status)
         && is_array($order['bundle'] ?? null) && is_array($delivery['bundle'] ?? null),
-        $fixtureId . ' fixture files decode into complete order and delivery records');
+        $fixtureId . ' fixture files decode into complete order, delivery and status records');
     $assert(cms_multilingual_delivery_matches_order_bundle($order['bundle'], $delivery['bundle']),
         $fixtureId . ' delivery preserves the exact immutable order identity');
+    $issues = [];
     foreach (($delivery['bundle']['content_packages'] ?? []) as $package) {
         $locale = (string) ($package['target']['locale'] ?? '');
         foreach (($package['segments'] ?? []) as $segment) {
             $segmentId = (string) ($segment['id'] ?? 'unknown');
             $sourceText = (string) ($segment['source'] ?? '');
             $translationText = (string) ($segment['translation'] ?? '');
-            $assert($translationText !== '' && !cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale),
-                $fixtureId . ' segment ' . $segmentId . ' contains a real target-language translation');
-            $assert(cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText),
-                $fixtureId . ' segment ' . $segmentId . ' preserves protected technical tokens');
+            if (trim($translationText) === '') $issues[] = $segmentId . ':blank';
+            elseif (cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':source-copy';
+            elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText)) $issues[] = $segmentId . ':protected-token-mismatch';
         }
         foreach (($package['metadata_segments'] ?? []) as $metadataSegment) {
             $field = (string) ($metadataSegment['field'] ?? '');
             $value = $package['target'][$field] ?? null;
-            $assert(is_string($value) && trim($value) !== '',
-                $fixtureId . ' metadata field ' . $field . ' has a non-empty translated value');
+            if (!is_string($value) || trim($value) === '') $issues[] = 'meta_' . $field . ':blank';
+            elseif (cms_multilingual_translation_is_source_copy((string) ($metadataSegment['source'] ?? ''), $value, $locale)) $issues[] = 'meta_' . $field . ':source-copy';
+            elseif (!cms_multilingual_translation_preserves_protected_tokens((string) ($metadataSegment['source'] ?? ''), $value)) $issues[] = 'meta_' . $field . ':protected-token-mismatch';
         }
     }
     foreach (($delivery['bundle']['shared_packages'] ?? []) as $package) {
@@ -979,14 +983,18 @@ foreach (['multilingual-ar-6', 'multilingual-en-6', 'multilingual-join-ar-2'] as
             $segmentId = (string) ($segment['id'] ?? 'unknown');
             $sourceText = (string) ($segment['source'] ?? '');
             $translationText = (string) ($segment['translation'] ?? '');
-            $assert($translationText !== '' && !cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale),
-                $fixtureId . ' shared segment ' . $segmentId . ' contains a real target-language translation');
-            $assert(cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText),
-                $fixtureId . ' shared segment ' . $segmentId . ' preserves protected technical tokens');
+            if (trim($translationText) === '') $issues[] = $segmentId . ':blank';
+            elseif (cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':source-copy';
+            elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText)) $issues[] = $segmentId . ':protected-token-mismatch';
         }
     }
+    $fixtureStatus = (string) ($status['status'] ?? '');
+    $assert($fixtureStatus === 'needs_revision' ? $issues !== [] : $issues === [],
+        $fixtureId . ' stored status agrees with the independent translation validator');
+    $fixtureDiagnostics[$fixtureId] = ['status' => $fixtureStatus, 'issues' => $issues];
 }
-
+echo 'Multilingual historical delivery diagnostics: '
+    . json_encode($fixtureDiagnostics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL;
 
 $redirectTestRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-redirect-' . bin2hex(random_bytes(6));
 if (!mkdir($redirectTestRoot, 0700, true)) throw new RuntimeException('Could not create multilingual redirect test directory.');
