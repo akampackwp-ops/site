@@ -751,6 +751,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
         }
         $package = cms_multilingual_export_package($pdo, $contentId, $locale);
         if (($package['segments'] ?? []) === [] && ($package['metadata_segments'] ?? []) === []) {
+            // A non-translatable source change can rebuild translated HTML from approved memory without an AI order.
             cms_multilingual_import_and_store($pdo, $package);
             cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true);
             $localeResults[$locale] = 'rebuilt-from-memory';
