@@ -173,6 +173,14 @@ try {
     $assert(!empty($duplicateEnqueue['duplicate']) && count(glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: []) === 1,
         're-enqueueing an unchanged content revision deduplicates to the same event file');
 
+    $storedEvent['status'] = 'waiting';
+    $storedEvent['result'] = 'multilingual-module-update-required-or-inactive';
+    cms_order_chatgpt_json_write($eventFiles[0], $storedEvent);
+    $moduleReactivationRetry = cms_order_chatgpt_enqueue_content_event($eventPdo, $fingerprintFixture['public_id']);
+    $assert(!empty($moduleReactivationRetry['queued']) && !empty($moduleReactivationRetry['retried'])
+        && count(glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: []) === 1,
+        'a waiting translation event is retried when the multilingual module becomes active again');
+
     $eventInsert->execute([
         'id' => '01JGFJJ0000000000000000002', 'type' => 'page', 'title' => 'Previously unqueued published page',
         'slug' => 'previously-unqueued-page', 'excerpt' => 'Page excerpt', 'status' => 'published',
