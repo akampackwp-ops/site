@@ -278,10 +278,11 @@ $assert($autoOrderCode !== ''
     && str_contains($autoOrderCode, "!== 'published'")
     && str_contains($autoOrderCode, "WHERE is_enabled = 1 AND is_source = 0"),
     'automatic translation excludes drafts and requires a current exact-100 SEO audit for enabled locales');
-$assert(str_contains($orderSource, "'request_id' => 'multilingual-' . \$locale")
-    && str_contains($orderSource, "'request_id' => 'multilingual-join-' . \$locale")
+$assert(str_contains($orderSource, 'cms_multilingual_next_content_order_identity(\$locale)')
+    && str_contains($orderSource, 'cms_multilingual_next_join_order_identity(\$locale)')
+    && str_contains($orderSource, "'remote_order_filename' => \$identity['remote_order_filename']")
     && str_contains($orderSource, "'internal_order_id' => \$orderId"),
-    'initial and join orders carry locale-specific readable IDs and unique internal order IDs');
+    'initial and join orders reserve locale-specific remote-safe readable IDs beside unique internal order IDs');
 $assert(str_contains($orderSource, "'status' => 'publication-required'")
     && str_contains($orderSource, '$allowInitialCreation')
     && str_contains($orderSource, 'cms_multilingual_queue_locale_join_bundle')
