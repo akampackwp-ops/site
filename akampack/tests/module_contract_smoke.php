@@ -494,7 +494,7 @@ $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_even
     'Creating a draft automatically enqueues its SEO workflow');
 $assert(str_contains($automation, "in_array((\$content['status'] ?? ''), ['draft', 'published'], true)"), 'Automatic SEO events accept saved drafts and published content');
 $assert(str_contains($automation, "'waiting-for-publication'"), 'Automatic translation waits until a draft is published');
-$assert(str_contains($automation, "'saved_content_changed'") && str_contains($automation, "in_array((\$event['result'] ?? ''), ['waiting-for-publication', 'multilingual-module-update-required-or-inactive'], true)"), 'Stable waiting events are not polled continuously');
+$assert(str_contains($automation, "'saved_content_changed'") && str_contains($automation, "in_array((\$event['result'] ?? ''), ['waiting-for-publication', 'waiting-for-seo-metadata', 'waiting-for-seo-score-100', 'multilingual-module-update-required-or-inactive'], true)"), 'Stable waiting events are not polled continuously');
 $assert(str_contains($automation, "'automation_version' => 4"), 'Draft-aware automation uses a new event fingerprint version');
 $assert(str_contains($seoOrders, "unset(\$identityItem['status'])"), 'SEO order idempotency ignores draft-to-published status transitions');
 $assert(str_contains($seoOrders, "\$identityItems = \$package['items']") && !str_contains($seoOrders, "\$identityPackage = \$package"), 'SEO order idempotency excludes volatile package timestamps');
