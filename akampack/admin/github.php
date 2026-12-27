@@ -159,6 +159,53 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 . ($failedCount > 0 ? ' ارسال یک سفارش ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
             if ($publishedCount === 0 && $failedCount === 0 && $remaining !== []) $notice = 'سفارش‌های باقی‌مانده در حال پردازش یا نیازمند بررسی هستند؛ کمی بعد دوباره تلاش کنید.';
             elseif ($publishedCount === 0 && $failedCount === 0 && !$hasMore) $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
+        } elseif ($action === 'refresh_multilingual_orders') {
+            // Translation refresh is deliberately isolated from SEO reports,
+            // Google Reports, and content automation. It imports only this module.
+            if (function_exists('set_time_limit')) @set_time_limit(180);
+            cms_order_chatgpt_storage_bootstrap();
+            $moduleState = cms_module_state_read();
+            $adapterPath = dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+            if (($moduleState['multilingual']['status'] ?? '') !== 'active'
+                || is_link(dirname($adapterPath)) || is_link($adapterPath) || !is_file($adapterPath)) {
+                throw new RuntimeException('ماژول ترجمه فعال یا در دسترس نیست.');
+            }
+            require_once $adapterPath;
+            if (!function_exists('cms_order_chatgpt_import_multilingual')) {
+                throw new RuntimeException('مسیر دریافت سفارش‌های ترجمه به‌درستی بارگذاری نشد.');
+            }
+            $syncResult = cms_order_chatgpt_import_multilingual();
+            $downloadedCount = count($syncResult['downloaded_deliveries'] ?? []);
+            if ($downloadedCount === 0 && isset($syncResult['deliveries'])) {
+                $downloadedCount = count($syncResult['deliveries']);
+            }
+            $importedCount = count($syncResult['imported'] ?? []);
+            $ignoredCount = count($syncResult['ignored'] ?? []);
+            $deferredCount = count($syncResult['deferred'] ?? []);
+            $moduleIssues = [];
+            foreach (['failures', 'sync_errors', 'errors'] as $issueGroup) {
+                foreach (($syncResult[$issueGroup] ?? []) as $issue) {
+                    if (!is_array($issue)) continue;
+                    $issueId = (string) ($issue['order_id'] ?? $issue['file'] ?? $issue['path'] ?? '');
+                    $issueType = (string) ($issue['type'] ?? 'خطای دریافت ترجمه');
+                    $issueMessage = trim((string) ($issue['message'] ?? ''));
+                    $issueMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $issueMessage) ?? '';
+                    $moduleIssues[] = 'ترجمه محتوا' . ($issueId !== '' ? ' · ' . $issueId : '')
+                        . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . substr($issueMessage, 0, 220) : '');
+                }
+            }
+            $notice = 'دریافت سفارش‌های ترجمه انجام شد. ' . $downloadedCount . ' فایل دانلود و '
+                . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل رد یا تکراری و '
+                . $deferredCount . ' مورد معوق برای تلاش مجدد بود.';
+            $partialProblems = array_slice($moduleIssues, 0, 8);
+            $ajaxExtra = [
+                'has_updates' => $importedCount > 0,
+                'has_failures' => $partialProblems !== [],
+            ];
+            cms_security_audit_log('github_multilingual_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+            if ($partialProblems !== []) {
+                $error = 'برخی سفارش‌های ترجمه نیازمند بررسی هستند: ' . implode(' | ', $partialProblems);
+            }
         } elseif ($action === 'refresh_all_orders') {
             if (function_exists('set_time_limit')) @set_time_limit(300);
             cms_order_chatgpt_storage_bootstrap();
@@ -170,6 +217,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // Optional order pipelines are included only when their modules are active.
             foreach (glob(dirname(__DIR__) . '/modules/*/order-chatgpt.php') ?: [] as $adapterPath) {
                 $moduleName = basename(dirname($adapterPath));
+                // Multilingual deliveries have their own isolated receive action.
+                if ($moduleName === 'multilingual') continue;
                 if (!cms_order_chatgpt_module_valid($moduleName)
                     || ($moduleState[$moduleName]['status'] ?? '') !== 'active'
                     || is_link(dirname($adapterPath)) || is_link($adapterPath) || !is_file($adapterPath)) continue;
@@ -341,7 +390,7 @@ if ($isAjax) {
     // optional module reports a recoverable failure. Keep the AJAX action
     // successful so the button does not show a false total-failure mark; retain
     // the module diagnostics in the status message and structured response.
-    if (($action ?? '') === 'refresh_all_orders' && $error !== '' && !empty($partialProblems) && $notice !== '') {
+    if (in_array(($action ?? ''), ['refresh_all_orders', 'refresh_multilingual_orders'], true) && $error !== '' && !empty($partialProblems) && $notice !== '') {
         cms_admin_json_response(true, $notice . ' ' . $error, 200, [
             'partial' => true,
             'module_errors' => array_values($partialProblems),
@@ -605,7 +654,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_multilingual_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌های ترجمه</button></form><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سایر سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 
 <?php if (count($moduleCounts) > 0): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
