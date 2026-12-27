@@ -862,6 +862,12 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'If target.slug is already populated for an existing translated entry, preserve it exactly; never rename an existing page or article during a body-translation backfill.',
             'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters) only when no existing target slug is supplied; if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
+            'Translate every listed segment exactly once: do not omit, duplicate, merge, split, reorder, or invent segment IDs. Before returning, compare the output IDs against the input and confirm a one-to-one match with no missing or duplicate IDs.',
+            'Preserve every numeric value, decimal separator, range, percentage, dimension, weight, thickness, quantity, model/code, and its associated unit exactly as written in the source. Do not round, convert, localize digits, change punctuation, change unit spelling, or move a number to a different segment. Translate the surrounding words only.',
+            'Keep all protected Latin tokens as standalone exact strings, including polymer abbreviations, product codes, placeholders, URLs and technical terms. In RTL text, insert spaces around Latin tokens where needed; never attach native-script letters to them.',
+            'Do not copy the Persian source as the translation. Translate all human-readable text naturally into the fixed target language. If a source segment is already in the target language or is a protected code, preserve it only when that is genuinely appropriate.',
+            'Before returning JSON, perform a complete self-check: every input segment has one non-empty translation; no translation is accidentally duplicated from another segment; all protected tokens and numeric/unit expressions match the source; all IDs, paths, hashes, source values and package structure are unchanged.',
+            'If any segment cannot be translated confidently while preserving its technical meaning and protected values, do not guess or silently omit it. Leave that segment clearly flagged for review and explain the exact segment ID outside the JSON response.'
             'Preserve technical abbreviations and polymer codes such as LDPE, LLDPE, HDPE and PE exactly in Latin letters; never translate or transliterate them.',
             'Use consistent product terminology: stretch film = فيلم الاسترتش / stretch film; shrink film = فيلم الانكماش الحراري / shrink film; polyethylene film = فيلم البولي إيثيلين / polyethylene film; silage stretch film = فيلم استرتش السيلاج / silage stretch film. Never confuse stretch film with shrink film.',
             'In Arabic and other right-to-left languages, separate Latin technical codes from native-script conjunctions and prepositions with a space (for example, write "و LDPE", never "وLDPE"). Do not attach native-script letters to a protected Latin code.',
@@ -2056,7 +2062,10 @@ function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
             'Use AkamPack as the brand name; do not invent an official English or Arabic legal company name.',
             'When the legal company name is relevant, retain the Persian legal name «وطن گسترده ایرانیان» or «گروه شرکت وطن گسترده ایرانیان پارسیان»; never change it to «وطن گستر».',
             'Keep stretch film, shrink film, polyethylene film and silage stretch film distinct; never translate stretch film as shrink film.',
-            'Preserve polymer codes such as PE, LDPE, LLDPE and HDPE exactly in Latin letters.',
+            'Preserve polymer codes such as PE, LDPE, LLDPE and HDPE exactly in Latin letters; keep them separate from Arabic or other native-script letters with spaces.',
+            'Translate each shared segment exactly once: do not omit, duplicate, merge, split, reorder, or invent IDs or keys. Return one non-empty translation per input segment.',
+            'Preserve all numbers, ranges, percentages, measurements, product codes and units exactly; do not convert, round, localize or rewrite numeric expressions.',
+            'Before returning, verify one-to-one ID/key coverage, absence of duplicate translations, exact preservation of protected Latin tokens, and unchanged source_hash values and package structure. If uncertain, flag the exact key rather than guessing.'
         ],
     ];
 }
@@ -5713,6 +5722,11 @@ function cms_multilingual_export_bundle(PDO $pdo): array
             'This is a delta bundle. Translate only the included content packages and shared segments.',
             'Each content package has its own fixed target.locale. Never mix target languages.',
             'Preserve every segment id, path, source and source hash. Fill translation fields and target metadata.',
+            'For every package, return every requested segment exactly once with a non-empty translation; never omit, duplicate, merge, split, reorder, or invent segments.',
+            'Preserve every number, range, percentage, measurement, product code, placeholder, Latin technical token and associated unit exactly as in the source. Do not round, convert, localize digits or alter unit expressions.',
+            'Keep Latin technical tokens separate from RTL-script letters with spaces. Never transliterate protected abbreviations such as PE, LDPE, LLDPE, HDPE, POF and PVC.',
+            'Run a final completeness and consistency check before returning: compare input and output segment IDs one by one, check for accidental duplicate or source-copied translations, and verify all protected tokens, numbers, hashes and source fields remain unchanged.',
+            'If the source snapshot appears inconsistent or a segment cannot be translated reliably, report the exact issue; never fabricate a replacement source or modify source identifiers, revisions or hashes.'
             'Shared segments are global navigation/footer/site strings. Translate each key once; never duplicate them per page.',
             'Return this exact bundle structure as valid UTF-8 JSON. Do not remove unchanged or unknown fields.',
         ],
