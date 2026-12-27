@@ -278,8 +278,8 @@ $assert($autoOrderCode !== ''
     && str_contains($autoOrderCode, "!== 'published'")
     && str_contains($autoOrderCode, "WHERE is_enabled = 1 AND is_source = 0"),
     'automatic translation excludes drafts and requires a current exact-100 SEO audit for enabled locales');
-$assert(str_contains($orderSource, 'cms_multilingual_next_content_order_identity(\$locale)')
-    && str_contains($orderSource, 'cms_multilingual_next_join_order_identity(\$locale)')
+$assert(str_contains($orderSource, 'cms_multilingual_next_content_order_identity($locale)')
+    && str_contains($orderSource, 'cms_multilingual_next_join_order_identity($locale)')
     && str_contains($orderSource, "'remote_order_filename' => \$identity['remote_order_filename']")
     && str_contains($orderSource, "'internal_order_id' => \$orderId"),
     'initial and join orders reserve locale-specific remote-safe readable IDs beside unique internal order IDs');
@@ -591,7 +591,7 @@ $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=article&slug=$2 [B,QSA,END]'), 'translated articles retain /{prefix}/article/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
 $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"), 'legacy translated page URLs redirect without a /page/ segment while articles keep /article/');
-$assert(str_contains($staticSource, "['locales'][\$locale]")
+$assert(str_contains($staticSource, "['locales'][$locale]")
     && str_contains($staticSource, '$resolvedSelectedHomepage = true;')
     && !str_contains($staticSource, 'cms_db('), 'locale root resolves from the generated map without a database connection');
 $assert(str_contains($staticSource, "'blog_locales'")
@@ -625,7 +625,7 @@ $assert(str_contains($contentRepositorySource, 'cms_multilingual_queue_source_ch
     && str_contains($contentRepositorySource, "'source-publication-changed'")
     && str_contains($contentRepositorySource, 'cms_multilingual_queue_deleted_source'),
     'source edits, publish-state changes and deletions enqueue multilingual output refreshes');
-$assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
+$assert(str_contains($staticSource, "? '/' . $localePrefix . '/' . rawurlencode(\$slug)")
     && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
 $assert(str_contains($seoSource, 'if ($hasVerifiedHomepage) {') && str_contains($seoSource, '$homeRootUrls[$locale] = $localeHomeUrl;'),
     'locale homepage roots are included in sitemap only when a selected homepage has a verified translation');
@@ -642,7 +642,7 @@ $assert(str_contains($staticSource, "if (is_string(\$prefixRedirectTarget) && \$
     && str_contains($staticSource, "\$appendRequestQuery(\$target)"),
     'historical locale prefixes redirect directly to the active prefix for home, page, article and archive routes while preserving query strings');
 $assert(substr_count($staticSource, '$target = $appendRequestQuery($target);') >= 5, 'legacy page, locale-prefix, Unicode slug and landing-page redirects preserve query strings');
-$legacyPrefixRedirectStart = strpos($staticSource, "if (\$moduleActive && \$locale !== 'fa-IR' && (\$legacyLocaleRoute || !isset(\$_GET['locale_prefix'])))");
+$legacyPrefixRedirectStart = strpos($staticSource, "if (\$moduleActive && $locale !== 'fa-IR' && (\$legacyLocaleRoute || !isset(\$_GET['locale_prefix'])))");
 $legacyPrefixRedirectEnd = $legacyPrefixRedirectStart === false ? false : strpos($staticSource, "\nif (\$moduleActive && (\$type === 'page' || \$type === 'article')", $legacyPrefixRedirectStart);
 $legacyPrefixRedirectCode = $legacyPrefixRedirectStart !== false && $legacyPrefixRedirectEnd !== false
     ? substr($staticSource, $legacyPrefixRedirectStart, $legacyPrefixRedirectEnd - $legacyPrefixRedirectStart)
@@ -679,7 +679,7 @@ $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->') && s
 $assert(str_contains($serviceSource, "if (!is_array(\$targetCategoryRow)) continue;") && str_contains($serviceSource, "rawurlencode((string) \$targetCategoryRow['slug'])"), 'missing category translations are omitted instead of falling back to a generic archive or homepage');
 $assert(str_contains($serviceSource, "(\$archivePage > 1 ? '/page/' . \$archivePage : '')") && str_contains($serviceSource, "(\$archivePage > 1 ? 'page/' . \$archivePage . '/' : '')"), 'archive language links preserve the current pagination page for source and translated locales');
 $assert(str_contains($serviceSource, "\$archiveUrls['fa-IR'] = \$origin . \$basePath . '/blog/'"), 'multilingual sitemap uses the Persian blog archive rather than the homepage as its archive hreflang target');
-$assert(str_contains($serviceSource, "\$job['locale'] !== 'fa-IR' && (int) \$localeEnabled->fetchColumn() !== 1"), 'Persian source rebuild jobs do not depend on a target-language enablement row');
+$assert(str_contains($serviceSource, "\$job['locale'] !== 'fa-IR' && (int) $localeEnabled->fetchColumn() !== 1"), 'Persian source rebuild jobs do not depend on a target-language enablement row');
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
 $sitemapEndpointSource = (string) file_get_contents(dirname(__DIR__, 3) . '/sitemap.php');
 $assert(str_contains($rewriteSource, 'RewriteRule ^sitemap_index\\.xml$ sitemap.php?map=index [END]') && str_contains($rewriteSource, 'RewriteRule ^sitemap\\.xml$ sitemap_index.xml [R=301,END]'), 'the canonical sitemap index endpoint follows the standard sitemap_index.xml convention');
