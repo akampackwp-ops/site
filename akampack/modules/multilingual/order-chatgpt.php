@@ -518,7 +518,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         if (cms_multilingual_order_is_legacy_generic($candidate)
             && ($candidate['content_id'] ?? '') === $contentId
             && in_array($locale, is_array($candidate['target_locales'] ?? null) ? $candidate['target_locales'] : [], true)
-            && in_array(($candidate['status'] ?? ''), ['pending', 'processing', 'needs_revision', 'delivery_received', 'completed'], true)) {
+            && !in_array(($candidate['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) {
             $legacyId = (string)($candidate['order_id'] ?? '');
             if ($legacyId !== '' && cms_multilingual_order_delivery_exists($legacyId)) { $sent[] = $candidate; continue; }
             $legacyPresence = cms_multilingual_order_remote_presence($candidate);
