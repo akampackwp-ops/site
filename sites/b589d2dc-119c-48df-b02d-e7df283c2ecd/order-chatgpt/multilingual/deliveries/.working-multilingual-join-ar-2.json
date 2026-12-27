@@ -3,7 +3,7 @@
   "request_id": "multilingual-join-ar-2",
   "internal_order_id": "ml-20261227-151211-ce1e75ec",
   "source_bundle_sha256": "4759a25ee7662437606992f2382626faa164f75a8ff281334c769e943d2af453",
-  "updated_at": "2026-12-27T20:36:27.141Z",
+  "updated_at": "2026-12-27T20:37:02.576Z",
   "bundle": {
     "format": "kaveh-translation-bundle",
     "schema": 2,
@@ -1158,7 +1158,7 @@
             "id": "s_4a69abc4dccc4b206524",
             "path": "/sections/7/html/@text/16",
             "source": "۵۰ تا ۱۵۰ میکرون (۲۰۰ تا ۶۰۰ گیج)",
-            "translation": "من 50 إلى 150 ميكرون (200 إلى 600 Gauge)"
+            "translation": "من 50 إلى 150 ميكرون (200 إلى 600 قيج)"
           },
           {
             "id": "s_55ea981f2e609ab635e8",
@@ -1962,13 +1962,13 @@
             "id": "s_e7bb100f8ea44a5f9646",
             "path": "/sections/16/html/@text/1",
             "source": "واحد گیج در فیلم شیرینگ",
-            "translation": "وحدة Gauge في فيلم الانكماش الحراري"
+            "translation": "وحدة القيج في فيلم الانكماش الحراري"
           },
           {
             "id": "s_4f5d85615127c490050c",
             "path": "/sections/16/html/@text/2",
             "source": "ضخامت فیلم شیرینگ با دو واحد میکرون و گیج (Gauge) بیان می‌شود. رابطه آن‌ها ساده است: هر ۱۰۰ گیج برابر ۱ میل و حدود ۲۵٫۴ میکرون است.",
-            "translation": "يُعبّر عن سماكة فيلم الانكماش الحراري بوحدتي الميكرون وGauge. والعلاقة بينهما بسيطة: كل 100 Gauge تساوي 1 mil ونحو 25.4 ميكرون."
+            "translation": "يُعبّر عن سماكة فيلم الانكماش الحراري بوحدتي الميكرون والقيج (Gauge). والعلاقة بينهما بسيطة: كل 100 قيج تساوي 1 ميل ونحو 25.4 ميكرون."
           },
           {
             "id": "s_74d6fd19548fa41fb2d1",
@@ -1980,7 +1980,7 @@
             "id": "s_251b867c10ab6d2f184f",
             "path": "/sections/16/html/@text/4",
             "source": "محدوده رایج گیج",
-            "translation": "نطاق Gauge الشائع"
+            "translation": "النطاق الشائع بوحدة القيج"
           },
           {
             "id": "s_fd94408c6a03938a9a2f",
@@ -1998,7 +1998,7 @@
             "id": "s_206dbc41b17eea18ecab",
             "path": "/sections/16/html/@text/7",
             "source": "۴۵ تا ۱۰۰ گیج",
-            "translation": "من 45 إلى 100 Gauge"
+            "translation": "من 45 إلى 100 قيج"
           },
           {
             "id": "s_8c8c1d4006c9d5369c02",
@@ -2016,7 +2016,7 @@
             "id": "s_58a522308d5f5c207fb6",
             "path": "/sections/16/html/@text/10",
             "source": "۶۰ تا ۱۲۰ گیج",
-            "translation": "من 60 إلى 120 Gauge"
+            "translation": "من 60 إلى 120 قيج"
           },
           {
             "id": "s_37c6cb9abbec33051bbf",
@@ -2034,7 +2034,7 @@
             "id": "s_bc765e19f456650dd6fb",
             "path": "/sections/16/html/@text/13",
             "source": "۲۰۰ تا ۶۰۰ گیج",
-            "translation": "من 200 إلى 600 Gauge"
+            "translation": "من 200 إلى 600 قيج"
           },
           {
             "id": "s_03764aa2e2cecb92c0a6",
