@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/seo/package_service.php';
+require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
 
 $source = [
     'title' => 'عنوان فارسی',
@@ -22,6 +22,23 @@ foreach (array_keys($source) as $field) {
         throw new RuntimeException('Changing ' . $field . ' must invalidate the outstanding SEO package.');
     }
 }
+$assertPageOrder = static function (array $content, bool $expected, string $label): void {
+    $actual = cms_seo_page_needs_auto_order($content);
+    if ($actual !== $expected) {
+        throw new RuntimeException('Automatic page SEO order eligibility failed: ' . $label);
+    }
+};
+$completePage = ['seo_title' => 'عنوان', 'seo_description' => 'توضیحات', 'seo_keyword' => 'کلیدواژه'];
+$assertPageOrder($completePage, false, 'a page with all three SEO fields must not create an order');
+$assertPageOrder(['seo_title' => '', 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'], true, 'missing SEO title requires an order');
+$assertPageOrder(['seo_title' => 'عنوان', 'seo_description' => '', 'seo_keyword' => 'کلیدواژه'], true, 'missing SEO description requires an order');
+$assertPageOrder(['seo_title' => 'عنوان', 'seo_description' => 'توضیح', 'seo_keyword' => ''], true, 'missing SEO keyword requires an order');
+$assertPageOrder(['seo_title' => "  ", 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'], true, 'whitespace-only metadata is missing');
+$adminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/seo.php');
+if (!str_contains($adminSource, "$" . "seoPendingPageCount < 1 ? ' disabled' : ''")) {
+    throw new RuntimeException('The page SEO order button must be disabled when no published pages have missing metadata.');
+}
+
 $nullValue = $source;
 $nullValue['seo_keyword'] = null;
 $emptyValue = $source;
