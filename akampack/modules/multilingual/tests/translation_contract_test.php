@@ -132,7 +132,7 @@ $sharedOrderCode = $sharedOrderStart !== false && $sharedOrderEnd !== false
     : '';
 $assert($sharedOrderCode !== ''
     && str_contains($sharedOrderCode, 'cms_multilingual_queue_locale_join_bundle($locale, [], [$shared], $actorId)')
-    && str_contains($sharedOrderSource, "'request_id' => 'multilingual-join-' . " . '$locale')
+    && str_contains($sharedOrderSource, "'request_id' => cms_multilingual_next_join_request_id(")
     && str_contains($sharedOrderSource, "'target_locales' => [" . '$locale' . "]")
     && str_contains($sharedOrderSource, "'order_kind' => 'locale-join'"),
     'shared strings and changed pages use the same locale-specific join order');
