@@ -1079,6 +1079,10 @@ function cms_order_chatgpt_import_multilingual(): array
             $localFilename = $localOrder['remote_order_filename'] ?? null;
             if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
                 || ($remoteOrder['module'] ?? null) !== 'multilingual'
+                || ($remoteOrder['order_id'] ?? null) !== $remoteOrderId
+                || ($remoteOrder['internal_order_id'] ?? null) !== $remoteOrderId
+                || ($localOrder['order_id'] ?? null) !== $orderId
+                || (isset($localOrder['internal_order_id']) && $localOrder['internal_order_id'] !== $orderId)
                 || $remoteOrderId !== $orderId
                 || !is_string($remoteRequestId)
                 || !is_string($remoteFilename)
