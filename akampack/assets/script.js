@@ -265,25 +265,6 @@ if (menuToggle && primaryNav && siteHeader) {
 
 })();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* Section 09 portrait slider — isolated, supports any number of images */
 (() => {
   const section = document.querySelector('.hero.hero-portraits[data-section-id="section-09"]');
