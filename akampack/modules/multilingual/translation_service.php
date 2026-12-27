@@ -397,7 +397,12 @@ function cms_multilingual_translate_shared_html(PDO $pdo, string $locale, string
         static fn (int $index, string $source): string =>
             cms_multilingual_shared_value($pdo, $locale, $keyPrefix . ':' . $index, $source)
     );
-    return (string) $result['html'];
+    $attributes = cms_multilingual_html_attribute_transform(
+        (string) $result['html'],
+        static fn (int $index, string $source, string $attribute): string =>
+            cms_multilingual_shared_value($pdo, $locale, $keyPrefix . ':attr:' . $attribute . ':' . $index, $source)
+    );
+    return (string) $attributes['html'];
 }
 
 /** Ensure a custom navigation fragment has a switcher slot inside its semantic root. */
@@ -1916,6 +1921,12 @@ function cms_multilingual_shared_sources(PDO $pdo): array
                     'source' => (string) $node['source'],
                 ];
             }
+            foreach (cms_multilingual_html_attribute_transform($footerHtml)['nodes'] as $node) {
+                $sources[] = [
+                    'key' => 'site:footer:custom-html:attr:' . (string) $node['attribute'] . ':' . (int) $node['index'],
+                    'source' => (string) $node['source'],
+                ];
+            }
         }
     }
     $menuSlugs = [];
@@ -1950,6 +1961,12 @@ function cms_multilingual_shared_sources(PDO $pdo): array
                 foreach (cms_multilingual_html_text_transform($customMenuHtml)['nodes'] as $node) {
                     $sources[] = [
                         'key' => $prefix . ':' . (int) $node['index'],
+                        'source' => (string) $node['source'],
+                    ];
+                }
+                foreach (cms_multilingual_html_attribute_transform($customMenuHtml)['nodes'] as $node) {
+                    $sources[] = [
+                        'key' => $prefix . ':attr:' . (string) $node['attribute'] . ':' . (int) $node['index'],
                         'source' => (string) $node['source'],
                     ];
                 }
