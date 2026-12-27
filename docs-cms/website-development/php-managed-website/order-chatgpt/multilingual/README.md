@@ -15,7 +15,7 @@
 سفارش‌های اجزای مشترک نیز در همان ماژول و باکس «ترجمه محتوا» شمرده و نمایش داده می‌شوند؛ در پشت صحنه با نوع `shared-strings` و شناسه خوانای `multilingual-join-<locale>-N` قابل تشخیص‌اند.
 
 - سفارش محتوایی: `request_id` و نام فایل مانند `multilingual-ar-1.json` یا `multilingual-en-1.json`.
-- سفارش مشترک: `request_id` و نام فایل مانند `multilingual-join-1.json`; زبان دقیق در `target_locales` و `task.title` مشخص است.
+- سفارش مشترک: `request_id` و نام فایل مانند `multilingual-join-ar-1.json` یا `multilingual-join-en-1.json`; زبان دقیق در `target_locales` و `task.title` مشخص است.
 - `internal_order_id` شناسه فنی یکتای ثابت است؛ `order_id` نیز همان شناسه داخلی را برای سازگاری حفظ می‌کند.
 - `request_id` شناسه خوانا و مبنای نام فایل GitHub است؛ شناسه داخلی مبنای اتصال صف خصوصی، وضعیت و تحویل است.
 - شماره‌گذاری هر پیشوند مستقل است. شناسه‌های قدیمی و مسیرهای قبلی تا پایان چرخه‌شان بدون تغییر حفظ می‌شوند.
