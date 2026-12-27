@@ -233,8 +233,8 @@ function cms_multilingual_html_text_transform(string $html, ?callable $translato
         }
         if ($skipStack !== []) continue;
         $decoded = html_entity_decode($part, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        if (preg_match('/\A\s*/u', $decoded, $leadingMatch) !== 1
-            || preg_match('/\s*\z/u', $decoded, $trailingMatch) !== 1) {
+        if (preg_match('/\A[\s\p{Z}]*/u', $decoded, $leadingMatch) !== 1
+            || preg_match('/[\s\p{Z}]*\z/u', $decoded, $trailingMatch) !== 1) {
             throw new InvalidArgumentException('متن HTML شامل UTF-8 معتبر نیست.');
         }
         $leading = (string) ($leadingMatch[0] ?? '');
