@@ -41,7 +41,40 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-        if ($action === 'publish_queued_orders') {
+        if ($action === 'publish_multilingual_orders') {
+            // Publish only translation outbox entries; do not run SEO automation,
+            // Google Reports retries, or any other module's queue.
+            if (function_exists('set_time_limit')) @set_time_limit(90);
+            $multilingualKeys = [];
+            foreach (cms_order_chatgpt_local_orders('multilingual') as $translationOrder) {
+                $translationId = (string) ($translationOrder['order_id'] ?? '');
+                if (!cms_order_chatgpt_id_valid($translationId)
+                    || empty($translationOrder['local_outbox'])
+                    || !in_array(($translationOrder['status'] ?? ''), ['queued', 'send_failed'], true)) continue;
+                $multilingualKeys[] = 'multilingual/' . $translationId;
+            }
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            $publishResult = cms_order_chatgpt_publish_queued(1, $multilingualKeys);
+            $publishedCount = count($publishResult['published'] ?? []);
+            $failedCount = count($publishResult['failed'] ?? []);
+            $remaining = array_filter(cms_order_chatgpt_local_orders('multilingual'), static fn(array $order): bool =>
+                !empty($order['local_outbox']) && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
+            );
+            $hasMore = $failedCount === 0 && $publishedCount > 0 && $remaining !== [];
+            $ajaxExtra = [
+                'has_more' => $hasMore,
+                'published_count' => $publishedCount,
+                'failed_count' => $failedCount,
+            ];
+            $notice = $publishedCount . ' سفارش ترجمه در این مرحله به GitHub ارسال شد.'
+                . ($failedCount > 0 ? ' ارسال یک سفارش ترجمه ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
+            if ($publishedCount === 0 && $failedCount === 0 && $remaining !== []) {
+                $notice = 'سفارش‌های ترجمه باقی‌مانده در حال پردازش یا نیازمند بررسی هستند؛ کمی بعد دوباره تلاش کنید.';
+            } elseif ($publishedCount === 0 && $failedCount === 0) {
+                $notice = 'سفارش آماده‌ای برای ارسال در صف ترجمه وجود ندارد.';
+            }
+            cms_security_audit_log('github_multilingual_orders_published', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'publish_queued_orders') {
             // Publish a bounded batch in this single admin action. Each order is still
             // written as its own GitHub file/commit; this also works when browser
             // JavaScript is unavailable and the form falls back to normal POST.
@@ -111,7 +144,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     content_studio_publish_shared_indexes(cms_auth_db());
                 }
             }
-            $publishResult = cms_order_chatgpt_publish_queued(1);
+            $otherOrderKeys = [];
+            foreach (cms_order_chatgpt_local_orders() as $otherOrder) {
+                $otherModule = (string) ($otherOrder['module'] ?? '');
+                $otherId = (string) ($otherOrder['order_id'] ?? '');
+                if ($otherModule === 'multilingual' || !cms_order_chatgpt_module_valid($otherModule)
+                    || !cms_order_chatgpt_id_valid($otherId)
+                    || empty($otherOrder['local_outbox'])
+                    || !in_array(($otherOrder['status'] ?? ''), ['queued', 'send_failed'], true)) continue;
+                $otherOrderKeys[] = $otherModule . '/' . $otherId;
+            }
+            $publishResult = cms_order_chatgpt_publish_queued(1, $otherOrderKeys);
             foreach (($publishResult['published_keys'] ?? []) as $publishedKey) {
                 if (!is_string($publishedKey) || !str_starts_with($publishedKey, 'google_reports/')) continue;
                 $publishedOrderId = substr($publishedKey, strlen('google_reports/'));
@@ -654,7 +697,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_multilingual_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌های ترجمه</button></form><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سایر سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_multilingual_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌های ترجمه</button></form><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سایر سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_multilingual_orders"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌های ترجمه</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سایر سفارش‌ها</button></form></div></div>
 
 <?php if (count($moduleCounts) > 0): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
