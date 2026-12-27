@@ -361,7 +361,7 @@ $assert(str_contains($automationSource, "'waiting-for-seo'") && str_contains($au
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_with_automation_order_lock(callable $callback)')
     && str_contains($translationOrderSource, "DIRECTORY_SEPARATOR . 'multilingual-automation.lock'")
     && str_contains($translationOrderSource, 'flock($handle, LOCK_EX)')
-    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders_unlocked($pdo, $actorId)')
+    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders_unlocked($pdo, $actorId, $targetLocales)')
     && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId, $targetLocales, $allowInitialCreation)'),
     'shared-string and per-content translation order creation both serialize deduplication and submission under the same exclusive lock');
 $assert(str_contains($centralOrderSource, "function cms_order_chatgpt_open_submit_lock")
