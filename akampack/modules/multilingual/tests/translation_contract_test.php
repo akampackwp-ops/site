@@ -109,6 +109,8 @@ $localizedMeasurementTranslation = 'أكثر من ۲۵۰٪، سماكة ۲۵ م�
 $assert(cms_multilingual_translation_preserves_protected_tokens('۴۵ تا ۱۰۰ گیج و ۱ میل', '45 to 100 gauge and 1 mil', 'en')
     && !cms_multilingual_translation_preserves_protected_tokens('۴۵ تا ۱۰۰ گیج', '45 to 100 microns', 'en'),
     'gauge and mil units remain distinct from micron measurements after localization');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('5 mm and 5 microns', '5 microns and 5 mm', 'en'),
+    'measurement values remain associated with their original units and order');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'thickness 25 mm', 'en')
     && !cms_multilingual_translation_preserves_protected_tokens('عرض ۵۰۰ میلی‌متر', 'width 500 microns', 'en'),
     'localized measurement units must preserve their physical dimension, not just their numeric value');
