@@ -557,7 +557,8 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         'relative_url' => '/(?<![\p{L}\p{N}])(?:\.\.?\/[^\s<>"]+|\/(?:media|uploads|assets|published|modules|article|articles|page|products?)\/[^\s<>"]+|#[A-Za-z][A-Za-z0-9_.:-]*)/u',
         // Arabic conjunctions must remain separated from Latin product codes (و LLDPE).
         // Unicode letter/digit boundaries reject attached forms such as وLLDPE.
-        'technical_code' => '/(?<![\\p{L}\\p{N}])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![\\p{L}\\p{N}])/u',
+        // Protect recognized technical abbreviations, not all-caps editorial headings.
+        'technical_code' => '/(?<![\\p{L}\\p{N}])(?:LLDPE|LDPE|HDPE|BOPP|BOPA|PVDC|PVDF|POF|PVC|PET|CPP|OPP|EVA|TPU|TPE|PE|PP|PA|PS|ISO|MPa)(?![\\p{L}\\p{N}])/u',
         // Numeric glyphs, separators and their order are immutable across locales.
         'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
     ];
