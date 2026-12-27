@@ -78,6 +78,9 @@ $protectedTranslation = '<p class="product">فیلم LDPE با عرض 50 mm {{gr
 $assert(cms_multilingual_translation_preserves_protected_tokens($protectedSource, $protectedTranslation),
     'translated prose may change while HTML, entities, placeholders, URLs, technical codes and measurements stay exact');
 $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن فارسی')
+    && cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'en')
+    && !cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'ar')
+    && cms_multilingual_translation_is_source_copy('فیلم استرچ', 'فیلم استرچ', 'ar')
     && !cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان')
     && !cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'گروه شرکت وطن گسترده ایرانیان پارسیان')
     && cms_multilingual_translation_is_source_copy('گروه شرکت وطن گستر ایرانیان پارسیان', 'گروه شرکت وطن گستر ایرانیان پارسیان'),
@@ -165,6 +168,14 @@ $bodyTextSegment = array_values(array_filter(
     static fn (array $segment): bool => str_ends_with($segment['path'], '/@text/0')
 ))[0] ?? null;
 $assert(is_array($bodyTextSegment), 'HTML-backed body text receives a stable segment path');
+$legacyHtmlBodySegments = cms_multilingual_collect_segments($htmlBodyDocument, '', true);
+$assert(count($legacyHtmlBodySegments) === 1
+    && $legacyHtmlBodySegments[0]['path'] === '/sections/0/body'
+    && $legacyHtmlBodySegments[0]['source'] === $htmlBodyDocument['sections'][0]['body'],
+    'legacy schema-3 packages retain the original whole-body HTML segment manifest');
+$assert(count($htmlBodySegments) === 1
+    && $htmlBodySegments[0]['path'] === '/sections/0/body/@text/0',
+    'new segmenter version extracts HTML-backed body text nodes without changing legacy IDs');
 cms_multilingual_pointer_set($htmlBodyDocument, $bodyTextSegment['path'], 'Translated body');
 $assert($htmlBodyDocument['sections'][0]['body'] === '<p class="copy">Translated body <strong>مهم</strong></p>',
     'importing a body HTML text segment changes only that visible text node and preserves all markup');
