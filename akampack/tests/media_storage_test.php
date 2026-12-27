@@ -413,5 +413,10 @@ echo 'Media storage tests passed (' . $assertions . " assertions).\n";
 
 $bootstrap = file_get_contents($root . '/app/bootstrap.php');
 $githubClient = file_get_contents($root . '/app/github.php');
-$assert(str_contains($bootstrap, "strtoupper((string) (\$_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET'"), 'network-backed multilingual automation does not run after POST or AJAX requests');
+$assert(str_contains($storage, 'function cms_media_storage_directories(bool $requirePublicWrite = true)')
+    && str_contains($storage, '($requirePublicWrite && !is_writable($public))'), 'read-only public media scans do not require write permission on the source directory');
+$assert(str_contains($repository, "cms_media_storage_directories(false)")
+    && str_contains($repository, 'function cms_media_repository_import_public_directory'), 'public media import uses read-only access to the source directory');
+$assert(str_contains($bootstrap, "strtoupper((string) (\$_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET'")
+    && str_contains($bootstrap, "preg_match('~(?:^|/)admin(?:/|$)~i', $requestPath) === 1"), 'network-backed multilingual automation runs only after public GET page views and never after admin requests');
 $assert(str_contains($githubClient, 'CURLOPT_CONNECTTIMEOUT => 2') && str_contains($githubClient, 'CURLOPT_TIMEOUT => 4'), 'GitHub requests remain below the bounded shutdown automation time budget');
