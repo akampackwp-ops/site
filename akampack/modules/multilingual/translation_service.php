@@ -862,7 +862,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         'metadata_segments' => $metadataSegments,
         'instructions' => [
             'The target locale is fixed by target.locale; translate only into that language.',
-            'Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.',
+            'Preserve every source identifier, revision, sha256, metadata_sha256, segmenter_version, segment id, path and source value exactly.',
             'Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.',
             'If target.slug is already populated for an existing translated entry, preserve it exactly; never rename an existing page or article during a body-translation backfill.',
             'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters) only when no existing target slug is supplied; if target.category is used, provide target.category_slug and source_category_id from source.categories.',
