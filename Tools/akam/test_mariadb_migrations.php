@@ -712,7 +712,7 @@ try {
         $runtimeSourceContent = [
             'sections' => [[
                 'type' => 'hero',
-                'heading' => 'عنوان آزمایشی چندزبانه',
+                'heading' => 'متوسط',
                 'body' => 'متن آزمایشی برای ترجمه پایدار؛ بیش از ۲۵۰٪ و ضخامت ۲۵ میکرون',
             ]],
         ];
@@ -737,6 +737,37 @@ try {
             'source_hash' => $runtimeSaved['hash'],
             'author_id' => $authorId,
         ]);
+        // An identical Arabic/Persian word is valid target text for Arabic and must survive memory delta selection.
+        $sameSpellingSegment = null;
+        foreach (cms_multilingual_collect_segments($runtimeSourceContent) as $sourceSegment) {
+            if (($sourceSegment['source'] ?? null) === 'متوسط') {
+                $sameSpellingSegment = $sourceSegment;
+                break;
+            }
+        }
+        $assert(is_array($sameSpellingSegment), 'runtime source fixture includes the Arabic/Persian same-spelling word');
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_segment_memory
+                (source_content_id, locale, segment_id, path, field_name, source_hash,
+                 source_text, translation, status, source_revision)
+             VALUES (:source_id, 'ar', :segment_id, :path, :field_name, :source_hash,
+                     :source_text, 'متوسط', 'approved', 1)"
+        )->execute([
+            'source_id' => $runtimeSourceId,
+            'segment_id' => $sameSpellingSegment['id'],
+            'path' => $sameSpellingSegment['path'],
+            'field_name' => cms_multilingual_segment_field_name($sameSpellingSegment['path']),
+            'source_hash' => hash('sha256', $sameSpellingSegment['source']),
+            'source_text' => $sameSpellingSegment['source'],
+        ]);
+        $arabicDeltaPackage = cms_multilingual_export_package($pdo, $runtimeSourceId, 'ar');
+        $arabicSameWordRequeued = false;
+        foreach (($arabicDeltaPackage['segments'] ?? []) as $deltaSegment) {
+            if (($deltaSegment['id'] ?? null) === $sameSpellingSegment['id']) $arabicSameWordRequeued = true;
+        }
+        $assert(!$arabicSameWordRequeued,
+            'real MariaDB Arabic delta export retains an approved same-spelling translation instead of requeueing it as Persian source copy');
+
         $runtimePackage = cms_multilingual_export_package($pdo, $runtimeSourceId, 'en');
         $runtimePackage['target']['title'] = 'Multilingual Runtime Test';
         $runtimePackage['target']['slug'] = $runtimeTargetSlug;
