@@ -57,6 +57,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             } catch (Throwable $autoEventError) {
                 error_log('Manual GitHub order action could not process content automation events: ' . get_class($autoEventError));
             }
+            if (!empty($autoEventResult['seo_order_reconciliation']['error'])) {
+                throw new RuntimeException('بررسی سفارش‌های خودکار سئوی برگه‌های تکمیل‌شده ناموفق بود؛ برای جلوگیری از ارسال سفارش اشتباه، انتشار صف متوقف شد.');
+            }
             $googleReportsLib = dirname(__DIR__) . '/modules/google_reports/lib.php';
             if (is_file($googleReportsLib) && !is_link($googleReportsLib)) require_once $googleReportsLib;
             // Rebuild at most one pre-outbox Google Reports failure per request.
