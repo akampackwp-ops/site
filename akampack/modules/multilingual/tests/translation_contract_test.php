@@ -29,6 +29,14 @@ $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-fr
     'future regional locales remain visible in request identifiers');
 $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-join-1') === 'multilingual-join',
     'shared-string orders use the dedicated join prefix');
+$assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-join-ar-1') === 'multilingual-join-ar',
+    'Arabic shared-string orders include their target locale in the readable prefix');
+$assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-join-en-1') === 'multilingual-join-en',
+    'English shared-string orders include their target locale in the readable prefix');
+$assert(cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-ar-12.json')
+    && cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-join-ar-3.json')
+    && cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-12.json'),
+    'GitHub synchronization recognizes locale-specific, shared-locale and legacy multilingual filenames');
 $assert(cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140240-c202eb1d', [
     'request_id' => 'multilingual-ar-1',
     'remote_order_filename' => 'multilingual-ar-1.json',
@@ -37,6 +45,10 @@ $assert(cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140
     'request_id' => 'multilingual-join-1',
     'remote_order_filename' => 'multilingual-join-1.json',
 ]) === 'multilingual-join-1.json', 'shared request id and remote filename must match');
+$assert(cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140240-c202eb1d', [
+    'request_id' => 'multilingual-join-ar-1',
+    'remote_order_filename' => 'multilingual-join-ar-1.json',
+]) === 'multilingual-join-ar-1.json', 'shared locale request id and remote filename must match');
 $assert(cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140240-c202eb1d', [
     'remote_order_filename' => 'multilingual-3.json',
 ]) === 'multilingual-3.json', 'legacy multilingual filenames remain readable during migration');
