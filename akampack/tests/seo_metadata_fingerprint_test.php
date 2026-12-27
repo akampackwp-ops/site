@@ -22,6 +22,19 @@ foreach (array_keys($source) as $field) {
         throw new RuntimeException('Changing ' . $field . ' must invalidate the outstanding SEO package.');
     }
 }
+$unsentPageOrder = [
+    'content_id' => 'page-001',
+    'automation_key' => 'seo:page-001:fingerprint',
+    'status' => 'queued',
+    'local_outbox' => true,
+];
+$sentPageOrder = $unsentPageOrder;
+$sentPageOrder['status'] = 'pending';
+if (!cms_seo_page_order_is_superseded_candidate($unsentPageOrder, 'page-001')
+    || cms_seo_page_order_is_superseded_candidate($unsentPageOrder, 'page-002')
+    || cms_seo_page_order_is_superseded_candidate($sentPageOrder, 'page-001')) {
+    throw new RuntimeException('Only matching, unsent automatic page SEO orders may be superseded after metadata completion.');
+}
 $assertPageOrder = static function (array $content, bool $expected, string $label): void {
     $actual = cms_seo_page_needs_auto_order($content);
     if ($actual !== $expected) {
