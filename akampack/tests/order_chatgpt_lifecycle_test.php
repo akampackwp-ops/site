@@ -291,9 +291,10 @@ try {
     cms_order_chatgpt_submit_readable('multilingual', $secondTranslationId, [
         'schema_version' => 1, 'module' => 'multilingual', 'internal_order_id' => $secondTranslationId,
         'package_type' => 'translation_bundle_request', 'created_at' => gmdate(DATE_ATOM),
+        'request_id' => 'multilingual-ar',
     ], ['title' => 'Second multilingual lifecycle test']);
     $secondTranslationLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $secondTranslationId));
-    $assert(($secondTranslationLocal['remote_order_filename'] ?? '') === 'multilingual-2.json', 'multilingual readable IDs increase monotonically instead of reusing the first order filename');
+    $assert(($secondTranslationLocal['remote_order_filename'] ?? '') === 'multilingual-ar-2.json', 'multilingual readable IDs increase monotonically within each locale instead of reusing the first order filename');
 
     $centralSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
     $assert(str_contains($centralSource, "$" . "orderPackage['expected_delivery_path']") && str_contains($centralSource, "$" . "packageDeliveryPath === $" . "expectedDeliveryPath"), 'Google Reports legacy mapping recovery validates the canonical expected_delivery_path field');
