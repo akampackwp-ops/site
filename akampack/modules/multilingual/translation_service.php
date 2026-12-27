@@ -461,10 +461,14 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
     $segments = [];
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
-        if (is_string($child) && (string) $key === 'html'
-            && ($value['type'] ?? null) === 'html' && trim($child) !== '') {
-            // Translate only visible text nodes, including inside trusted theme HTML.
-            // Asset tags, URLs, classes, IDs, inline CSS and scripts remain untouched.
+        $containsHtml = is_string($child)
+            && preg_match('~</?[a-z][^>]*>~i', $child) === 1;
+        if (is_string($child) && trim($child) !== ''
+            && (((string) $key === 'html' && ($value['type'] ?? null) === 'html') || $containsHtml)) {
+            // Theme/page-builder HTML may be stored in a custom field or in a
+            // body field, not only in a section whose type is literally "html".
+            // Extract visible text and accessibility attributes while keeping
+            // every tag, class, ID, URL, asset path and script outside translation.
             $segments = array_merge($segments, cms_multilingual_html_text_segments($child, $childPath));
         } elseif (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
             if ((string) $key === 'body' && preg_match('/\r\n|\n|\r/', $child) === 1
