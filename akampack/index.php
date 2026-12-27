@@ -356,7 +356,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <?php if ($ogImageUrl !== ''): ?><meta name="twitter:image" content="<?= $escape($ogImageUrl) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=portrait-slider-layout-1-20261228')) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
-<?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=portrait-hero-spacing-108-28-20261228')) ?>"><?php endif; ?>
+<?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=portrait-hero-foot-23-20261228')) ?>"><?php endif; ?>
 <?php if ($loadContentRendererCss): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/public.css?v=menu-template-1')) ?>">
 
