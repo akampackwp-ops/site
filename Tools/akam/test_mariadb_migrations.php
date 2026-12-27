@@ -1996,7 +1996,11 @@ try {
             'author_id' => $authorId,
         ]);
     }
-    $reconcileStatePath = cms_order_chatgpt_private_root() . '/locks/published-content-reconcile-v3.json';
+    $reconcileLockDirectory = cms_order_chatgpt_private_root() . '/locks';
+    if (!is_dir($reconcileLockDirectory) && !mkdir($reconcileLockDirectory, 0700, true) && !is_dir($reconcileLockDirectory)) {
+        throw new RuntimeException('Unable to create the reconciliation test lock directory.');
+    }
+    $reconcileStatePath = $reconcileLockDirectory . '/published-content-reconcile-v3.json';
     cms_order_chatgpt_json_write($reconcileStatePath, [
         'schema_version' => 1,
         'last_run_at' => 0,
@@ -2028,6 +2032,8 @@ try {
             if (is_file($reconcileEventPath) && !is_link($reconcileEventPath)) @unlink($reconcileEventPath);
         }
     }
+    if (is_file($reconcileStatePath) && !is_link($reconcileStatePath)) @unlink($reconcileStatePath);
+    if (is_dir($reconcileLockDirectory)) @rmdir($reconcileLockDirectory);
     $reconcileDelete = $pdo->prepare('DELETE FROM content_items WHERE public_id = :public_id');
     foreach ($reconcileIds as $reconcileId) $reconcileDelete->execute(['public_id' => $reconcileId]);
 
