@@ -133,9 +133,9 @@ $assert(str_contains($translationServiceSource, 'delta_segments_only')
     'translation service exports only changed segments and merges approved memory');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_translation_is_source_copy(')
     && substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 6
-    && str_contains($translationServiceSource, '$untranslatedLegalNameFragments = [')
-    && str_contains($translationServiceSource, 'English content must never contain untranslated Persian/Arabic-script copy'),
-    'copied Persian prose and untranslated legal company names are rejected across page, metadata and shared memory');
+    && str_contains($translationServiceSource, 'Non-Arabic target locales must never contain copied Persian/Arabic-script text')
+    && str_contains($translationServiceSource, '[پچژگکیۀ]'),
+    'untranslated Persian script is rejected generically without hardcoding one installation company name');
 $assert(str_contains($translationServiceSource, 'SELECT slug FROM mod_multilingual_entries')
     && str_contains($translationServiceSource, "\$field === 'slug' && \$existingTargetSlug !== null")
     && str_contains($translationServiceSource, 'never rename an existing page or article during a body-translation backfill'),
