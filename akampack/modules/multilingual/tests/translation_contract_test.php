@@ -164,6 +164,7 @@ $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is
     'translation import validation applies locale-aware source-copy checks consistently to body, metadata and shared strings');
 $promptSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
 $assert(str_contains($promptSource, 'English must use ASCII digits')
+    && str_contains($promptSource, 'Arabic must preserve the exact source digit glyphs')
     && str_contains($promptSource, 'Flag of Turkey')
     && str_contains($promptSource, 'button labels')
     && str_contains($promptSource, 'image alt')
@@ -171,6 +172,7 @@ $assert(str_contains($promptSource, 'English must use ASCII digits')
     && str_contains($promptSource, 'approved public brand/site name'),
     'new multilingual orders require target-locale digits, translated alt/country names and compact page-builder UI copy');
 $assert(str_contains($translationServiceSource, 'Do not spell out numbers written as digits in the source')
+    && str_contains($translationServiceSource, 'Arabic must preserve the exact source digit glyphs')
     && str_contains($translationServiceSource, 'physical dimension')
     && str_contains($translationServiceSource, 'Flag of Turkey')
     && str_contains($translationServiceSource, 'image alt')
@@ -180,6 +182,7 @@ $assert(str_contains($translationServiceSource, 'Do not spell out numbers writte
     'manual translation bundles carry the same digit, unit, accessibility, legal-name and page-builder constraints');
 $providerPromptSource = (string) file_get_contents(dirname(__DIR__) . '/provider_adapter.php');
 $assert(str_contains($providerPromptSource, 'English must use ASCII digits')
+    && str_contains($providerPromptSource, 'Arabic must preserve the exact source digit glyphs')
     && str_contains($providerPromptSource, 'Türkiye becomes Turkey')
     && str_contains($providerPromptSource, 'image alt')
     && str_contains($providerPromptSource, 'role=button')
