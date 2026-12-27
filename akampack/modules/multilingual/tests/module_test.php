@@ -211,14 +211,14 @@ $joinPageA = [
     'format' => 'kaveh-translation-package',
     'source' => ['content_id' => 'page-a', 'sha256' => str_repeat('a', 64), 'metadata_sha256' => str_repeat('1', 64), 'title' => 'Page A'],
     'target' => ['locale' => 'fr-FR'],
-    'segments' => [],
+    'segments' => [['id' => 'a1', 'path' => '/body/0', 'source' => 'A']],
     'metadata_segments' => [],
 ];
 $joinPageB = [
     'format' => 'kaveh-translation-package',
     'source' => ['content_id' => 'page-b', 'sha256' => str_repeat('b', 64), 'metadata_sha256' => str_repeat('2', 64), 'title' => 'Page B'],
     'target' => ['locale' => 'fr-FR'],
-    'segments' => [],
+    'segments' => [['id' => 'b1', 'path' => '/body/0', 'source' => 'B']],
     'metadata_segments' => [],
 ];
 $joinSharedA = [
