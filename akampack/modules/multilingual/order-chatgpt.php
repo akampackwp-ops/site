@@ -253,9 +253,18 @@ function cms_multilingual_order_remote_presence(array $order): ?bool
             $remote = cms_order_chatgpt_github_read_if_exists($remotePath);
             if (!is_array($remote)) continue;
             $remoteId = (string)($remote['internal_order_id'] ?? $remote['order_id'] ?? '');
+            // Older immutable multilingual orders may predate site_id. Accept
+            // them only when their module and immutable internal ID match exactly;
+            // a present site_id must still identify this installation.
             if (($remote['module'] ?? null) !== 'multilingual'
-                || !cms_order_chatgpt_remote_record_belongs_to_site($remote)
-                || ($remoteId !== '' && !hash_equals($orderId, $remoteId))) return null;
+                || $remoteId === ''
+                || !hash_equals($orderId, $remoteId)
+                || (isset($remote['site_id']) && !cms_order_chatgpt_remote_record_belongs_to_site($remote))) return null;
+            $localRequestId = $order['request_id'] ?? null;
+            if (is_string($localRequestId) && $localRequestId !== ''
+                && isset($remote['request_id']) && $remote['request_id'] !== $localRequestId) return null;
+            if (isset($remote['remote_order_filename'])
+                && $remote['remote_order_filename'] !== $filename) return null;
             return true;
         }
         return false;
@@ -512,10 +521,9 @@ function cms_multilingual_next_join_order_identity(string $locale): array
             $path = cms_order_chatgpt_remote_directory('multilingual', $kind) . '/' . $filename;
             $remote = cms_order_chatgpt_github_read_if_exists($path);
             if ($remote === null) continue;
-            if (($remote['module'] ?? null) !== 'multilingual'
-                || !cms_order_chatgpt_remote_record_belongs_to_site($remote)) {
-                throw new RuntimeException('مالکیت فایل شماره‌گذاری سفارش تجمیعی در GitHub تأیید نشد؛ برای جلوگیری از بازنویسی، شماره بعدی تخصیص نیافت.');
-            }
+            // The shared GitHub repository contains orders from multiple installs.
+            // Any existing filename is occupied, regardless of ownership: allocation
+            // must never reuse it, and does not need to mutate or claim that record.
             $occupied = true;
             break;
         }
