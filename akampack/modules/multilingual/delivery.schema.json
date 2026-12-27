@@ -95,31 +95,6 @@
               "delta_segments_only": {
                 "type": "boolean"
               },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "schema": {
-                        "const": 3
-                      }
-                    },
-                    "required": [
-                      "schema"
-                    ]
-                  },
-                  "then": {
-                    "required": [
-                      "delta_segments_only",
-                      "metadata_segments"
-                    ],
-                    "properties": {
-                      "delta_segments_only": {
-                        "const": true
-                      }
-                    }
-                  }
-                }
-              ],
               "metadata_segments": {
                 "type": "array",
                 "items": {
