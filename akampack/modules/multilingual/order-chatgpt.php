@@ -448,6 +448,10 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
             try {
                 if (is_array($replaceable)) {
                     cms_order_chatgpt_queue_existing_order_update('multilingual', $orderId, $order, $task);
+                    cms_order_chatgpt_update_local_order('multilingual', $orderId, [
+                        'source_meta_hash' => $sourceMetaHash,
+                        'content_title' => (string) $source['title'],
+                    ]);
                 } else {
                     cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, $task);
                     cms_order_chatgpt_update_local_order('multilingual', $orderId, [
