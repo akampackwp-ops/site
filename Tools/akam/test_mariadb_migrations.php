@@ -775,7 +775,7 @@ try {
         $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
         $runtimeEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
         $runtimePublishedHtml = is_file($runtimeOutputFile) ? (string) file_get_contents($runtimeOutputFile) : '';
-        $assert(($runtimePublish['status'] ?? null) === 'published'
+        $assert(($runtimePublish['path'] ?? null) === $runtimeOutputRelative
             && is_array($runtimeEntry)
             && ($runtimeEntry['status'] ?? null) === 'published'
             && ($runtimeEntry['html_path'] ?? null) === $runtimeOutputRelative
