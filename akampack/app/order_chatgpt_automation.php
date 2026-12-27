@@ -395,6 +395,9 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                     );
                     $event['seo_result'] = (string) ($seoResult['status'] ?? 'seo-order-created');
                     $event['seo_order_id'] = (string) ($seoResult['order_id'] ?? '');
+                    if (($seoResult['status'] ?? '') === 'order-state-unverified') {
+                        throw new RuntimeException('وضعیت سفارش قبلی سئو در GitHub قابل تأیید نیست؛ رویداد برای تلاش مجدد نگه داشته شد.');
+                    }
                 }
                 if (($event['event_type'] ?? '') === 'published_content') {
                     require_once dirname(__DIR__) . '/seo/review_service.php';

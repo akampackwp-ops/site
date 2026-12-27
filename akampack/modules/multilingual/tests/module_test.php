@@ -216,7 +216,7 @@ $assert(str_contains($centralOrderSource, "Never mutate work that has already st
     && str_contains($centralOrderSource, '$queue[] = $newLocal'),
     'a translation already processing remotely is preserved and its newest source revision is issued as a separate order');
 $assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_order_update('multilingual', \$orderId, \$order, \$task)")
-    && str_contains($translationOrderSource, "['queued', 'send_failed', 'pending', 'needs_revision']")
+    && str_contains($translationOrderSource, "['queued', 'send_failed', 'pending', 'needs_revision', 'delivery_received']")
     && str_contains($translationOrderSource, "cms_order_chatgpt_local_path('deliveries', 'multilingual', \$existingId)"),
     'per-content automation reuses only unfinished orders without a returned delivery and never reopens completed work');
 $matchingOrderStart = strpos($translationOrderSource, '$matchingOrder = null;');
@@ -256,6 +256,8 @@ $autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(
 $autoTranslationPosition = strpos($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(');
 $assert($autoSeoPosition !== false && $autoTranslationPosition !== false && $autoSeoPosition < $autoTranslationPosition,
     'content automation completes the SEO-order step before checking translation readiness');
+$assert(str_contains($automationSource, "($seoResult['status'] ?? '') === 'order-state-unverified'"),
+    'an unverified legacy SEO order keeps its content event retryable instead of silently consuming the SEO prerequisite');
 $assert(str_contains($automationSource, "'seo_title' => trim")
     && str_contains($automationSource, "'seo_description' => trim")
     && str_contains($automationSource, "'seo_keyword' => trim"),
