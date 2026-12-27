@@ -18,3 +18,4 @@
 *.sql.gz
 *.bak
 *.backup
+/akampack/published/.multilingual-active.bak-*
