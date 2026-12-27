@@ -129,10 +129,10 @@ $assert(str_contains($translationServiceSource, 'delta_segments_only')
     && str_contains($translationServiceSource, 'cms_multilingual_segment_delta')
     && str_contains($translationServiceSource, 'cms_multilingual_apply_segment_memory'),
     'translation service exports only changed segments and merges approved memory');
-$assert(str_contains($translationServiceSource, 'Never reuse a Persian/Arabic-script source string as an approved')
-    && str_contains($translationServiceSource, "hash_equals(\$row['source_text'], \$row['translation'])")
-    && str_contains($translationServiceSource, "hash_equals(\$sourceValue, \$known['translation'])"),
-    'untranslated Persian source strings are neither treated as completed memory nor reapplied to target pages and metadata');
+$assert(str_contains($translationServiceSource, 'function cms_multilingual_translation_is_source_copy(')
+    && substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 6
+    && str_contains($translationServiceSource, 'وطنگستردهایرانیان'),
+    'copied Persian prose is rejected across page, metadata and shared memory while the legal company name remains protected');
 $assert(str_contains($translationServiceSource, 'SELECT slug FROM mod_multilingual_entries')
     && str_contains($translationServiceSource, "\$field === 'slug' && \$existingTargetSlug !== null")
     && str_contains($translationServiceSource, 'never rename an existing page or article during a body-translation backfill'),
