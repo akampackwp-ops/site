@@ -2,11 +2,11 @@
 
  
 
-html[lang="fa"] {
+html[dir="rtl"] {
   direction: rtl;
 }
 
-html[lang="fa"] body {
+html[dir="rtl"] body {
   font-family: Dana, sans-serif;
   font-feature-settings: "ss01";
   text-align: start;
@@ -14,11 +14,11 @@ html[lang="fa"] body {
   padding-inline-end: max(0px, env(safe-area-inset-left));
 }
 
-html[lang="fa"] :where(h1, h2, h3, h4) {
+html[dir="rtl"] :where(h1, h2, h3, h4) {
   text-align: start;
 }
 
-html[lang="fa"] :where(input, textarea, select) {
+html[dir="rtl"] :where(input, textarea, select) {
   direction: rtl;
   text-align: start;
 }
@@ -27,7 +27,7 @@ html[lang="fa"] :where(input, textarea, select) {
 
 @media (max-width: 1000px) {
    
-  html[lang="fa"] header .primary-nav {
+  html[dir="rtl"] header .primary-nav {
     right: auto;
     left: 0;
     border-radius: 0 20px 20px 0;
@@ -36,11 +36,11 @@ html[lang="fa"] :where(input, textarea, select) {
     transform-origin: left center;
   }
 
-  html[lang="fa"] header .primary-nav.is-open {
+  html[dir="rtl"] header .primary-nav.is-open {
     transform: translateX(0);
   }
 
-  html[lang="fa"] header .nav-close {
+  html[dir="rtl"] header .nav-close {
     right: auto;
     left: 17px;
   }
