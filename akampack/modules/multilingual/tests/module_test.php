@@ -231,9 +231,19 @@ $assert($matchingOrderCode !== ''
     && str_contains($matchingOrderCode, '!is_file($matchingDeliveryPath)'),
     'an exact automation-key match is reusable only while its order is unfinished and has no returned delivery; completed orders cannot suppress a retry for an incomplete locale');
 
+$upgradeBackfillStart = strpos($moduleSource, '$upgradeRevision =');
+$upgradeBackfillEnd = $upgradeBackfillStart === false
+    ? false
+    : strpos($moduleSource, 'cms_multilingual_build_locale_map($pdo);', $upgradeBackfillStart);
+$upgradeBackfillCode = $upgradeBackfillStart !== false && $upgradeBackfillEnd !== false
+    ? substr($moduleSource, $upgradeBackfillStart, $upgradeBackfillEnd - $upgradeBackfillStart)
+    : '';
 $assert(($manifest['version'] ?? '') === '1.18.13'
-    && str_contains($moduleSource, "'multilingual-upgrade-' . hash('sha256'")
-    && str_contains($moduleSource, 'cms_order_chatgpt_enqueue_content_event($pdo, (string) $row[\'public_id\'], $upgradeRevision)'),
+    && str_contains($upgradeBackfillCode, 'multilingual-upgrade-')
+    && str_contains($upgradeBackfillCode, "WHERE status IN ('draft', 'published')")
+    && str_contains($upgradeBackfillCode, 'ORDER BY id ASC LIMIT 200')
+    && str_contains($upgradeBackfillCode, 'cms_order_chatgpt_enqueue_content_event')
+    && str_contains($upgradeBackfillCode, '$upgradeRevision'),
     'module upgrade backfills every existing draft and published content item into the durable automation queue');
 $seoCommitPosition = strpos($seoOrderSource, '$pdo->commit();');
 $seoQueuePosition = strpos($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event($pdo, $contentId,');
