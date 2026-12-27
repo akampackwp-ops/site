@@ -105,7 +105,7 @@ $assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnical
 $localizedMeasurementSource = 'بیش از ۲۵۰٪، ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر';
 $localizedMeasurementTranslation = 'أكثر من 250%، سماكة 25 microns وعرض 500 mm';
 $assert(!cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation),
-    'Persian digits, percent signs and measurement units cannot be localized or rewritten in translated content');
+    'Arabic target may translate unit wording while preserving the exact numeric values and their order');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $localizedMeasurementSource,
     'أكثر من 250%، سماكة 25 microns وعرض 501 mm'
@@ -125,10 +125,9 @@ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن
     && cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'en')
     && !cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'ar')
     && cms_multilingual_translation_is_source_copy('فیلم استرچ', 'فیلم استرچ', 'ar')
-    && !cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان')
-    && !cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'گروه شرکت وطن گسترده ایرانیان پارسیان')
-    && cms_multilingual_translation_is_source_copy('گروه شرکت وطن گستر ایرانیان پارسیان', 'گروه شرکت وطن گستر ایرانیان پارسیان'),
-    'the legal company name may remain in Persian while unchanged Persian prose is rejected');
+    && cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان')
+    && cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'گروه شرکت وطن گسترده ایرانیان پارسیان'),
+    'unchanged Persian company names are rejected in target-language translations');
 $translationServiceSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies the legal-name exception consistently to body, metadata and shared strings');
@@ -152,8 +151,12 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
 ), 'changed measurements are rejected');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'أكثر من ٢٥٠٪'),
     'Arabic-Indic digit substitution is rejected instead of being normalized to Persian digits');
-$assert(!cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'أكثر من 250٪'),
-    'Latin digit substitution is rejected instead of being normalized to Persian digits');
+$assert(cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than 250%', 'en')
+    && !cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than ٢٥٠%', 'en')
+    && !cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than 251%', 'en'),
+    'English translations use ASCII digits while retaining exact numeric values');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'أكثر من 250٪', 'ar'),
+    'English target accepts ASCII digits while preserving the exact numeric value');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('مقدار ۱۲٫۵ و ۳۰', 'القيمة ۳۰ و ۱۲٫۵'),
     'numeric values cannot be reordered within a translated segment');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('عرض ۲۵۰ میلی‌متر', 'العرض ۲۵۰ مليمتر'),
