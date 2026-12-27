@@ -4,9 +4,10 @@
 
 مراجع اختصاصی این سفارش که در `task.instructions` نیز معرفی می‌شوند: راهنمای ماژول چندزبانه در `docs-cms/website-development/php-managed-website/modules/multilingual/README.md`، schemaهای سفارش و تحویل در `akampack/modules/multilingual/` و راهنمای زبان/ترجمه برند در `akampack/docs-brand/website-development/MULTILINGUAL.md`. برای نام‌های رسمی، محصولات، واژه‌نامه و لحن، `akampack/docs-brand/README.md` را ابتدا بخوان و فقط اسناد مرتبط را باز کن. داده قابل ترجمه و ساختار منبع فقط از bundle سفارش می‌آید؛ شناسه‌ها و hashها را دست‌نخورده نگه دار.
 
-- سفارش‌ها: `orders/<order_id>.json`
-- وضعیت پردازش: `status/<order_id>.json`
-- تحویل: `deliveries/<order_id>.json`
+- سفارش‌ها: `orders/<request_id>.json`
+- وضعیت پردازش: `status/<remote_order_filename>.json`
+- تحویل: `deliveries/<remote_order_filename>.json`
+- نام فایل خوانا در هر سه پوشه یکسان است؛ اتصال فایل‌ها به چرخه خصوصی CMS با `internal_order_id` انجام می‌شود.
 
 ## تفکیک سفارش‌ها و شناسه‌ها
 
@@ -18,6 +19,9 @@
 - سفارش مشترک: `request_id` و نام فایل مانند `multilingual-join-ar-1.json` یا `multilingual-join-en-1.json`; زبان دقیق در `target_locales` و `task.title` مشخص است.
 - `internal_order_id` شناسه فنی یکتای ثابت است؛ `order_id` نیز همان شناسه داخلی را برای سازگاری حفظ می‌کند.
 - `request_id` شناسه خوانا و مبنای نام فایل GitHub است؛ شناسه داخلی مبنای اتصال صف خصوصی، وضعیت و تحویل است.
+- `site_id` در سفارش، وضعیت و تحویل باید دقیقاً شناسه همین نصب باشد؛ آن را از سفارش کپی کن و هرگز حدس نزن.
+- هر فایل وضعیت و تحویل جدید باید هر پنج شناسه/فیلد هویتی `site_id`، `order_id`، `internal_order_id`، `request_id` و `remote_order_filename` را حفظ کند. `order_id` و `internal_order_id` هر دو باید برابر شناسه فنی داخلی باشند.
+- `updated_at` در فایل وضعیت باید زمان کامل ISO-8601/RFC3339 با timezone باشد؛ تاریخ بدون ساعت و منطقه زمانی معتبر نیست.
 - شماره‌گذاری هر پیشوند مستقل است. شناسه‌های قدیمی و مسیرهای قبلی تا پایان چرخه‌شان بدون تغییر حفظ می‌شوند.
 
 ## تغییر نسخه سفارش
@@ -37,11 +41,14 @@
 
 - `schema_version: 1`
 - `module: "multilingual"`
-- `order_id`: شناسه دقیق همان سفارش
+- `site_id`: شناسه دقیق نصب
+- `order_id` و `internal_order_id`: شناسه داخلی دقیق همان سفارش
+- `request_id`: شناسه خوانای دقیق سفارش
+- `remote_order_filename`: نام فایل خوانای دقیق سفارش با پسوند `.json`
 - `package_type: "delivery"`
 - `delivery_type: "multilingual_translation_bundle"`
 - `status: "ready"`
 - `source_bundle_sha256`: مقدار `bundle_sha256` سفارش، بدون تغییر
 - `bundle`: همان ساختار `kaveh-translation-bundle` با ترجمه‌های کامل
 
-مقدار `target.locale` در هر بسته ثابت است. تمام شناسه‌ها، مسیرها، متن مبدأ، `sha256` و `metadata_sha256` باید عیناً حفظ شوند. `metadata_sha256` اثرانگشت مستقل عنوان، نامک، خلاصه و سه فیلد SEO است؛ آن را بازتولید یا تغییر نده. هیچ محتوای تازه‌ای اضافه نکن. سایت کل bundle را با اعتبارسنجی سخت‌گیرانه وارد می‌کند؛ اگر هر مورد ناقص یا قدیمی باشد، سفارش به `needs_revision` برمی‌گردد.
+مقدار `target.locale` در هر بسته ثابت است. تمام شناسه‌ها، مسیرها، متن مبدأ، `sha256` و `metadata_sha256` باید عیناً حفظ شوند. کدهای فنی لاتین مانند `LDPE`، `LLDPE`، `HDPE` و `PE` را ترجمه یا آوانویسی نکن؛ در متن عربی و سایر زبان‌های راست‌به‌چپ، حرف ربط/حرف اضافه بومی را با فاصله از کد لاتین جدا کن (مانند `و LDPE`، نه `وLDPE`). `metadata_sha256` اثرانگشت مستقل عنوان، نامک، خلاصه و سه فیلد SEO است؛ آن را بازتولید یا تغییر نده. هیچ محتوای تازه‌ای اضافه نکن. سایت کل bundle را با اعتبارسنجی سخت‌گیرانه وارد می‌کند؛ اگر هر مورد ناقص یا قدیمی باشد، سفارش به `needs_revision` برمی‌گردد.
