@@ -38,6 +38,13 @@ $assert(($orderPackageProperties['segmenter_version']['type'] ?? null) === 'inte
     && ($deliveryPackageProperties['segmenter_version']['type'] ?? null) === 'integer'
     && ($deliveryPackageProperties['segmenter_version']['enum'] ?? null) === [1, 2],
     'order and delivery schemas explicitly constrain the optional legacy/current segmenter version');
+$orderPackageSchema = $orderSchema['properties']['bundle']['properties']['content_packages']['items'] ?? [];
+$deliveryPackageSchema = $deliverySchema['properties']['bundle']['properties']['content_packages']['items'] ?? [];
+$assert(!array_key_exists('allOf', $orderPackageProperties)
+    && !array_key_exists('allOf', $deliveryPackageProperties)
+    && is_array($orderPackageSchema['allOf'] ?? null)
+    && is_array($deliveryPackageSchema['allOf'] ?? null),
+    'conditional schema rules are valid sibling keywords, not malformed property schemas');
 $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-ar-1') === 'multilingual-ar',
     'Arabic content orders use a locale-specific readable filename prefix');
 $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-en-1') === 'multilingual-en',
