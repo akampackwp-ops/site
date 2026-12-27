@@ -15,13 +15,9 @@ $sharedChromeEnd = $sharedChromeStart === false
 $sharedChromeBuilder = $sharedChromeStart !== false && $sharedChromeEnd !== false
     ? substr($sharedChromeSource, $sharedChromeStart, $sharedChromeEnd - $sharedChromeStart)
     : '';
-$emptyMenuSwitcherFallback = <<<'PHP'
-    } else {
-        // Keep the page-specific language switcher inside the header even without a primary menu.
-        $header .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
-    }
-PHP;
-if (!str_contains($sharedChromeBuilder, $emptyMenuSwitcherFallback)) {
+$emptyMenuSwitcherFallback = str_contains($sharedChromeBuilder, '// Keep the page-specific language switcher inside the header even without a primary menu.')
+    && str_contains($sharedChromeBuilder, '$header .= \'<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->\';');
+if (!$emptyMenuSwitcherFallback) {
     throw new RuntimeException('The language switcher must retain a valid header injection slot when no primary menu is configured.');
 }
 
