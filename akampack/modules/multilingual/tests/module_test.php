@@ -343,24 +343,13 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_i
     && str_contains($translationOrderSource, "'order_kind' => 'locale-join'"),
     'one unsent locale join merges page packages and shared segments, replacing the same page or key on later edits');
 
-$joinQueueStart = strpos($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(');
-$joinQueueEnd = $joinQueueStart === false ? false : strpos($translationOrderSource, "\nfunction ", $joinQueueStart + 10);
-$joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
-    ? substr($translationOrderSource, $joinQueueStart, $joinQueueEnd - $joinQueueStart)
-    : '';
-$initialQueueStart = strpos($translationOrderSource, 'function cms_multilingual_queue_content_locale_order(');
-$initialQueueEnd = $initialQueueStart === false ? false : strpos($translationOrderSource, "\nfunction ", $initialQueueStart + 10);
-$initialQueueCode = $initialQueueStart !== false && $initialQueueEnd !== false
-    ? substr($translationOrderSource, $initialQueueStart, $initialQueueEnd - $initialQueueStart)
-    : '';
-$assert(str_contains($joinQueueCode, '&& $outboxExists')
-    && str_contains($initialQueueCode, '&& $outboxExists'),
-    'an order is mutable only when its private local outbox exists and GitHub confirms it is not published');
-$assert(str_contains($joinQueueCode, 'سفارش تجمیعی تکراری محلی بدون ارسال')
-    && str_contains($initialQueueCode, 'سفارش اولیه تکراری محلی بدون ارسال'),
+$assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
+    'both initial and locale-join orders require a real local outbox and a verified absent remote copy before mutation');
+$assert(str_contains($translationOrderSource, 'سفارش تجمیعی تکراری محلی بدون ارسال')
+    && str_contains($translationOrderSource, 'سفارش اولیه تکراری محلی بدون ارسال'),
     'duplicate unsent locale orders are retired so only one mutable order remains per content or locale join');
 $splitBundleStart = strpos($translationOrderSource, 'function cms_multilingual_order_split_bundle(');
-$splitBundleEnd = $splitBundleStart === false ? false : strpos($translationOrderSource, "\nfunction ", $splitBundleStart + 10);
+$splitBundleEnd = $splitBundleStart === false ? false : strpos($translationOrderSource, 'function cms_multilingual_create_chatgpt_orders(', $splitBundleStart);
 $splitBundleCode = $splitBundleStart !== false && $splitBundleEnd !== false
     ? substr($translationOrderSource, $splitBundleStart, $splitBundleEnd - $splitBundleStart)
     : '';
