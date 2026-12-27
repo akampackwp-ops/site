@@ -682,8 +682,7 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows, stri
             || !is_string($row['source_text'] ?? null)
             || !is_string($row['translation'] ?? null)
             || trim($row['translation']) === '') continue;
-        // Reject copied source-language prose, but allow the legal company
-        // name to remain in Persian as required by the brand translation rules.
+        // Reject copied source-language prose, including untranslated legal company names.
         if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)) continue;
         $fingerprint = cms_multilingual_segment_fingerprint([
@@ -5815,7 +5814,8 @@ function cms_multilingual_export_bundle(PDO $pdo): array
             'Each content package has its own fixed target.locale. Never mix target languages.',
             'Preserve every segment id, path, source and source hash. Fill translation fields and target metadata.',
             'For every package, return every requested segment exactly once with a non-empty translation; never omit, duplicate, merge, split, reorder, or invent segments.',
-            'Preserve every number, range, percentage, measurement, product code, placeholder, Latin technical token and associated unit exactly as in the source. Do not round, convert, localize digits or alter unit expressions.',
+            'Preserve every numeric value, decimal value, range and sequence exactly, but use the target locale digit convention: English must use ASCII digits (30, 250, 1400), never Persian or Arabic-Indic digits. Never spell numbers out, change numeric values or reorder them; do not convert Solar Hijri years/dates to Gregorian.',
+            'Translate measurement units and surrounding wording naturally for the target locale without changing numeric values (for example, ۲۵ میکرون may become 25 microns and ۵۰۰ میلی‌متر may become 500 mm in English). Preserve the meaning and scale of every measurement.',
             'Keep Latin technical tokens separate from RTL-script letters with spaces. Never transliterate protected abbreviations such as PE, LDPE, LLDPE, HDPE, POF and PVC.',
             'Run a final completeness and consistency check before returning: compare input and output segment IDs one by one, check for accidental duplicate or source-copied translations, and verify all protected tokens, numbers, hashes and source fields remain unchanged.',
             'If the source snapshot appears inconsistent or a segment cannot be translated reliably, report the exact issue; never fabricate a replacement source or modify source identifiers, revisions or hashes.',
