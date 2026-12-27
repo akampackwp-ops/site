@@ -16,7 +16,13 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD', 'POST'], true)) 
     http_response_code(405);
     exit('روش درخواست مجاز نیست.');
 }
-$actor = cms_require_permission('media.manage');
+$actor = $isAjax ? cms_current_user() : cms_require_permission('media.manage');
+if ($isAjax) {
+    if ($actor === null) cms_admin_json_response(false, 'نشست مدیریت منقضی شده است؛ دوباره وارد مدیریت شوید.', 401);
+    if (!cms_user_has_permission((int) $actor['id'], 'media.manage')) {
+        cms_admin_json_response(false, 'اجازه دسترسی به مدیریت رسانه را ندارید.', 403);
+    }
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $_GET !== []) {
     http_response_code(400);
     exit('درخواست رسانه نباید پارامتر نشانی داشته باشد.');
