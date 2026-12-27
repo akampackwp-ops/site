@@ -92,7 +92,7 @@ function cms_multilingual_provider_translate_shared(array $package): array
             'Preserve numeric values and their order. English must use ASCII digits (30, 250, 1400), never Persian or Arabic-Indic digits; do not convert Solar Hijri dates to Gregorian. If an ordinal is written in source words, translate it in words without adding digits.',
             'Translate measurement units naturally but preserve their physical dimension and scale; never convert microns to millimeters or kilograms to grams.',
             'Translate country names and visible accessibility text into the target language. In English, Türkiye is Turkey and «پرچم ترکیه» is Flag of Turkey.',
-            'Do not leave the Persian legal company name in English or Arabic; use the public brand AkamPack and do not invent an unconfirmed registered name.',
+            'Read the active site brand_reference attached to the order before translating company or brand names. Use only approved public brand and company-name forms from that reference. Do not leave Persian-script company names or other Persian source copy in English or Arabic output. If an official English or Arabic legal name is not confirmed there, do not invent one; use the approved public brand/site name.',
             'Keep shared navigation and footer labels short and visually compact.',
             'Do not add, remove or rename segments.',
         ],
