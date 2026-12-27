@@ -303,8 +303,10 @@ $htmlBodySegments = cms_multilingual_collect_segments([
         ['body' => "<p>پاراگراف اول</p>\n<p>پاراگراف دوم</p>"],
     ],
 ]);
-$assert(count($htmlBodySegments) === 1 && $htmlBodySegments[0]['path'] === '/sections/0/body',
-    'multiline HTML bodies remain atomic so line-level translation cannot split markup structure');
+$assert(count($htmlBodySegments) === 2
+    && $htmlBodySegments[0]['path'] === '/sections/0/body/@text/0'
+    && $htmlBodySegments[1]['path'] === '/sections/0/body/@text/1',
+    'multiline HTML bodies export independent visible text nodes while preserving markup structure');
 $multilineSegments = cms_multilingual_collect_segments($multilineSource);
 $assert(count($multilineSegments) === 3
     && $multilineSegments[0]['path'] === '/sections/0/body/@line/0'
