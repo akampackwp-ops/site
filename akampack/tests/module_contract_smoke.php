@@ -523,7 +523,7 @@ $translationService = (string) file_get_contents($root . '/modules/multilingual/
 $translationOrders = (string) file_get_contents($root . '/modules/multilingual/order-chatgpt.php');
 $assert(str_contains($translationOrders, '!cms_multilingual_content_seo_ready($source)')
     && str_contains($translationService, 'function cms_multilingual_content_seo_ready(array $source): bool')
-    && str_contains($translationOrders, "return ['status' => 'waiting-for-seo', 'created' => []]"),
+    && str_contains($translationOrders, "return ['status' => 'waiting-for-seo', 'created' => [], 'failed' => []]"),
     'Automatic translation orders for pages and articles wait until all three SEO fields are complete');
 $multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
