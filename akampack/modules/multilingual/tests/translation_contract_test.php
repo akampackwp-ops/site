@@ -174,6 +174,10 @@ $assert(str_contains($publicIndexSource, "if (\$customMenuHtml !== '' && !str_co
     && str_contains($publicIndexSource, "\$customMenuHtml === '' ? \$languageSwitcherHtml : ''"),
     'the public header renders the language switcher automatically for translated content without requiring a manually inserted token and avoids duplicate placements');
 
+$assert(str_contains($translationServiceSource, 'These strings are shared by all pages')
+    && str_contains($translationServiceSource, 'never change it to «وطن گستر»')
+    && str_contains($translationServiceSource, 'Keep stretch film, shrink film, polyethylene film and silage stretch film distinct'),
+    'shared navigation, footer and site metadata translation orders receive the same protected brand and product glossary as page orders');
 $brandLanguageRules = (string) file_get_contents(dirname(__DIR__, 3) . '/docs-brand/website-development/MULTILINGUAL.md');
 $assert(str_contains($brandLanguageRules, 'LDPE') && str_contains($brandLanguageRules, 'LLDPE'),
     'brand translation instructions preserve technical material abbreviations in their original Latin form across all languages');
