@@ -71,7 +71,7 @@ function cms_multilingual_order_split_bundle(array $bundle, int $maxBytes = 7000
                 $candidateSingle = $base + [
                     'content_packages' => [],
                     'shared_packages' => [$single],
-                    'pending_count' => $contentPendingCount,
+                    'pending_count' => count($segmentChunk),
                 ];
                 if (cms_multilingual_order_bundle_size($candidateSingle) > $maxBytes) {
                     throw new RuntimeException('یک قطعه مشترک ترجمه به‌تنهایی از سقف حجم GitHub بزرگ‌تر است.');
@@ -507,8 +507,12 @@ function cms_multilingual_queue_locale_join_bundle(
             continue;
         }
         $remoteAbsentActiveOrder = in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision', 'processing'], true);
-        if ($remoteAbsentActiveOrder && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
-            if ($mutable === null) $mutable = $candidate;
+        if ($remoteAbsentActiveOrder && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null) && $outboxExists) {
+            if ($mutable === null) {
+                $mutable = $candidate;
+            } else {
+                cms_multilingual_retire_unpublished_order($candidate, 'سفارش تجمیعی تکراری محلی بدون ارسال برای حفظ یک صف باز بازنشسته شد.');
+            }
             continue;
         }
         if (in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
@@ -650,8 +654,12 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش قبلی در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.']]];
         if ($presence) { $sent[] = $candidate; continue; }
         $remoteAbsentActiveOrder = in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision', 'processing'], true);
-        if ($remoteAbsentActiveOrder && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
-            if ($unsent === null) $unsent = $candidate;
+        if ($remoteAbsentActiveOrder && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null) && $outboxExists) {
+            if ($unsent === null) {
+                $unsent = $candidate;
+            } else {
+                cms_multilingual_retire_unpublished_order($candidate, 'سفارش اولیه تکراری محلی بدون ارسال برای حفظ یک سفارش باز بازنشسته شد.');
+            }
             continue;
         }
         if (in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
