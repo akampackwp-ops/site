@@ -155,8 +155,8 @@ $archiveCode = $archiveStart !== false && $archiveEnd !== false
     ? substr($translationServiceSource, $archiveStart, $archiveEnd - $archiveStart)
     : '';
 $assert(str_contains($archiveCode, "'site:footer:tagline'")
-    && str_contains($archiveCode, '$siteTagline')
-    && !str_contains($archiveCode, "settings['site_tagline']"),
+    && str_contains($archiveCode, "$siteTagline, $body,")
+    && str_contains($archiveCode, "$siteTagline,\n        $homeBody,"),
     'translated site tagline is used for both locale archive and article archive meta descriptions');
 $assert(str_contains($publicIndexSource, "if (\$customMenuHtml !== '' && !str_contains(\$customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'))")
     && str_contains($publicIndexSource, "if (\$customMenuHtml !== '' || \$pageBuilderHasSwitcherToken || is_array(\$item))")
