@@ -39,6 +39,23 @@ function cms_seo_editor_audit_save(PDO $pdo, string $contentId, array $report): 
         throw new RuntimeException('محتوای موردنظر برای ثبت گزارش سئو پیدا نشد.');
     }
     $contentType = (string) $content['content_type'];
+    $metadataSnapshot = $report['source_metadata'] ?? null;
+    $currentMetadata = [
+        'title' => (string) ($content['title'] ?? ''),
+        'slug' => (string) ($content['slug'] ?? ''),
+        'excerpt' => (string) ($content['excerpt'] ?? ''),
+        'seo_title' => (string) ($content['seo_title'] ?? ''),
+        'seo_description' => (string) ($content['seo_description'] ?? ''),
+        'seo_keyword' => (string) ($content['seo_keyword'] ?? ''),
+    ];
+    if (!is_array($metadataSnapshot)) {
+        throw new RuntimeException('نسخه فراداده سئو همراه گزارش ارسال نشده است؛ تحلیل را دوباره اجرا کنید.');
+    }
+    foreach ($currentMetadata as $field => $value) {
+        if (!is_string($metadataSnapshot[$field] ?? null) || $metadataSnapshot[$field] !== $value) {
+            throw new RuntimeException('فراداده محتوا هنگام تحلیل تغییر کرده است؛ گزارش سئو را دوباره اجرا کنید.');
+        }
+    }
     $sourceHash = (string) ($report['source_sha256'] ?? '');
     if (preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1
         || !is_string($content['source_hash']) || !hash_equals((string) $content['source_hash'], $sourceHash)) {
