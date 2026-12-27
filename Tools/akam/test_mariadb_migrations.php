@@ -792,6 +792,12 @@ try {
         $runtimeUpdatedSource = cms_content_json_save('page', $runtimeSourceId, $runtimeChangedContent, $runtimeSaved['hash']);
         $pdo->prepare('UPDATE content_items SET source_hash = :source_hash WHERE public_id = :source_id')
             ->execute(['source_hash' => $runtimeUpdatedSource['hash'], 'source_id' => $runtimeSourceId]);
+        $runtimeSourceChromeQueueQuery = $pdo->prepare(
+            "SELECT id, reason, status, attempts, updated_at FROM mod_multilingual_build_queue
+             WHERE target_type = 'site' AND target_key = 'source-chrome' AND locale = 'fa-IR' LIMIT 1"
+        );
+        $runtimeSourceChromeQueueQuery->execute();
+        $runtimePreviousSourceChromeQueue = $runtimeSourceChromeQueueQuery->fetch(PDO::FETCH_ASSOC);
         cms_multilingual_queue_source_changes($pdo, [$runtimeSourceId], 'runtime-source-change');
         $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
         $runtimeStaleEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
@@ -805,6 +811,25 @@ try {
         $runtimeBodyPath = (string) ($runtimeStaleEntry['body_html_path'] ?? '');
         $pdo->prepare('DELETE FROM mod_multilingual_build_queue WHERE target_key = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
+        if (is_array($runtimePreviousSourceChromeQueue)) {
+            $pdo->prepare(
+                'UPDATE mod_multilingual_build_queue
+                 SET reason = :reason, status = :status, attempts = :attempts, updated_at = :updated_at
+                 WHERE id = :id'
+            )->execute([
+                'reason' => $runtimePreviousSourceChromeQueue['reason'],
+                'status' => $runtimePreviousSourceChromeQueue['status'],
+                'attempts' => $runtimePreviousSourceChromeQueue['attempts'],
+                'updated_at' => $runtimePreviousSourceChromeQueue['updated_at'],
+                'id' => $runtimePreviousSourceChromeQueue['id'],
+            ]);
+        } else {
+            $pdo->prepare(
+                "DELETE FROM mod_multilingual_build_queue
+                 WHERE target_type = 'site' AND target_key = 'source-chrome'
+                   AND locale = 'fa-IR' AND reason = 'runtime-source-change'"
+            )->execute();
+        }
         $pdo->prepare('DELETE FROM mod_multilingual_translation_jobs WHERE source_content_id = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
         $pdo->prepare('DELETE FROM mod_multilingual_segment_memory WHERE source_content_id = :source_id')
