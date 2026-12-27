@@ -242,30 +242,50 @@ function cms_multilingual_order_remote_presence(array $order): ?bool
 function cms_multilingual_retire_unpublished_order(array $order, string $reason): bool
 {
     $orderId = (string)($order['order_id'] ?? '');
-    $status = (string)($order['status'] ?? '');
-    if ($orderId === '' || !in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) return false;
-    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)
-        || cms_multilingual_order_remote_presence($order) !== false) return false;
-    $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $orderId);
-    if (is_link($deliveryPath) || is_file($deliveryPath)) return false;
-    cms_order_chatgpt_update_local_order('multilingual', $orderId, [
-        'status' => 'superseded',
-        'local_outbox' => false,
-        'status_note' => $reason,
-    ]);
-    $outboxPath = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $orderId . '.json';
-    clearstatcache(true, $outboxPath);
-    $outboxStat = @lstat($outboxPath);
-    if (is_array($outboxStat) && (($outboxStat['mode'] & 0170000) === 0100000) && !is_link($outboxPath)) {
-        @unlink($outboxPath);
+    if ($orderId === '' || !cms_order_chatgpt_id_valid($orderId)) return false;
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/multilingual-' . $orderId . '.lock';
+    $lock = cms_order_chatgpt_open_submit_lock($lockPath);
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('سفارش ترجمه هم‌اکنون در حال ارسال یا تغییر است؛ بازنشسته‌سازی به retry موکول شد.');
+        }
+        $localPath = cms_order_chatgpt_local_path('orders', 'multilingual', $orderId);
+        $local = cms_order_chatgpt_adopt_legacy_local_order($localPath, 'multilingual', $orderId);
+        if (!cms_order_chatgpt_remote_record_belongs_to_site($local)
+            || ($local['module'] ?? null) !== 'multilingual' || ($local['order_id'] ?? null) !== $orderId) {
+            throw new RuntimeException('مالکیت سفارش ترجمه برای بازنشسته‌سازی تأیید نشد.');
+        }
+        $status = (string)($local['status'] ?? '');
+        if (!in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) return false;
+        if (cms_order_chatgpt_commit_is_valid($local['github_commit'] ?? null)
+            || cms_multilingual_order_remote_presence($local) !== false) {
+            throw new RuntimeException('وضعیت remote سفارش تغییر کرده یا قابل تأیید نیست؛ بازنشسته‌سازی انجام نشد.');
+        }
+        $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $orderId);
+        if (is_link($deliveryPath) || is_file($deliveryPath)) {
+            throw new RuntimeException('سفارش دارای تحویل است و قابل بازنشسته‌سازی نیست.');
+        }
+        cms_order_chatgpt_update_local_order_unlocked('multilingual', $orderId, [
+            'status' => 'superseded',
+            'local_outbox' => false,
+            'status_note' => $reason,
+        ]);
+        $outboxPath = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $orderId . '.json';
+        clearstatcache(true, $outboxPath);
+        $outboxStat = @lstat($outboxPath);
+        if (is_array($outboxStat)) {
+            if ((($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
+                throw new RuntimeException('فایل صف سفارش برای بازنشسته‌سازی معتبر نیست.');
+            }
+            if (!@unlink($outboxPath)) throw new RuntimeException('فایل صف سفارش بازنشسته نشد.');
+        }
+        return true;
+    } finally {
+        @flock($lock, LOCK_UN);
+        fclose($lock);
     }
-    return true;
 }
 
-/**
- * Only a locale-specific request may be reused. Generic legacy names are
- * retained for immutable published work but never assigned to a new locale order.
- */
 function cms_multilingual_order_can_reuse_for_locale(array $order, string $locale): bool
 {
     if (preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
