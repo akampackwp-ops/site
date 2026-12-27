@@ -117,7 +117,7 @@ function cms_media_validate_upload(array $file): array
 }
 
 /** Create and verify private media folders without following symlinks. */
-function cms_media_storage_directories(): array
+function cms_media_storage_directories(bool $requirePublicWrite = true): array
 {
     if (!defined('CMS_PRIVATE_PATH')) {
         throw new RuntimeException('فضای ذخیره‌سازی خصوصی پیکربندی نشده است.');
@@ -170,7 +170,8 @@ function cms_media_storage_directories(): array
             : $normalizePath($publicParent) === $normalizePath($appRoot));
     if (!is_array($publicInfo) || $publicReal === false || !is_dir($publicReal)
         || $appRoot === false || !$sameAppRoot
-        || is_link($public) || !is_readable($public) || !is_writable($public)) {
+        || is_link($public) || !is_readable($public)
+        || ($requirePublicWrite && !is_writable($public))) {
         throw new RuntimeException('مسیر عمومی رسانه معتبر نیست.');
     }
     $protection = $publicReal . DIRECTORY_SEPARATOR . '.htaccess';
