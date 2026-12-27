@@ -486,15 +486,19 @@ if ($canServe) {
         $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
         if (str_contains($sharedHeader, $switcherSlot)) {
             $sharedHeader = str_replace($switcherSlot, $languageSwitcher, $sharedHeader);
-            $html = substr_replace($html, '', $switcherStart, $switcherEnd + strlen($switcherPayloadEnd) - $switcherStart);
         } else {
-            // Older published headers may predate the switcher slot; keep the per-page links inside the header.
+            // Complete shared headers own their closing tag; inject the per-page links before it.
             $legacyHeaderClose = strripos($sharedHeader, '</header>');
             if ($legacyHeaderClose !== false) {
                 $sharedHeader = substr_replace($sharedHeader, $languageSwitcher, $legacyHeaderClose, 0);
-                $html = substr_replace($html, '', $switcherStart, $switcherEnd + strlen($switcherPayloadEnd) - $switcherStart);
             }
         }
+        $removeEnd = $switcherEnd + strlen($switcherPayloadEnd);
+        if (str_contains($sharedHeader, '</header>')
+            && preg_match('/\A\s*<\/header>/i', substr($html, $removeEnd), $legacyClose) === 1) {
+            $removeEnd += strlen($legacyClose[0]);
+        }
+        $html = substr_replace($html, '', $switcherStart, $removeEnd - $switcherStart);
     }
     // A page-builder token is a slot for the same approved per-page links used by the shared header.
     // If no alternate language is published, remove the token rather than exposing it as text.
@@ -527,7 +531,14 @@ if ($canServe) {
             if (preg_match('/<nav class="public-language-switcher"[^>]*>.*?<\/nav>/s', $oldHeader[0], $switcher) === 1) {
                 $languageSwitcher = $switcher[0];
             }
-            $replacementHeader = $sharedHeader . $languageSwitcher . '</header>';
+            $replacementHeader = $sharedHeader;
+            if ($languageSwitcher !== '') {
+                $replacementHeader = str_contains($replacementHeader, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')
+                    ? str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $languageSwitcher, $replacementHeader)
+                    : (strripos($replacementHeader, '</header>') !== false
+                        ? substr_replace($replacementHeader, $languageSwitcher, strripos($replacementHeader, '</header>'), 0)
+                        : $replacementHeader . $languageSwitcher);
+            }
             $html = preg_replace('/<header class="public-header">.*?<\/header>/s', $replacementHeader, $html, 1) ?? $html;
         }
         $nestedFooterPattern = '/<footer\\b[^>]*>\\s*(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>/s';
