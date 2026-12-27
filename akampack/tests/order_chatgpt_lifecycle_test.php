@@ -272,7 +272,7 @@ try {
         ? substr($githubAdminSource, $refreshStart, $refreshEnd - $refreshStart)
         : '';
     $assert(str_contains($refreshCode, "app/order_chatgpt_automation.php")
-        && str_contains($refreshCode, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 50)')
+        && str_contains($refreshCode, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 50, true)')
         && !str_contains($refreshCode, 'cms_order_chatgpt_publish_queued_orders'),
         'receive orders refreshes local automatic events without publishing their outbox');
     $assert(str_contains($githubAdminSource, "'multilingual' => ['label' => 'ترجمه محتوا'")

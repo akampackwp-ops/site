@@ -226,7 +226,8 @@ $matchingOrderCode = $matchingOrderStart !== false && $replaceableOrderStart !==
     : '';
 $assert($matchingOrderCode !== ''
     && str_contains($matchingOrderCode, '$matchingIsUnfinished')
-    && str_contains($matchingOrderCode, "['pending', 'needs_revision']")
+    && str_contains($matchingOrderCode, "['pending', 'processing', 'needs_revision']")
+    && str_contains($matchingOrderCode, 'cms_multilingual_order_remote_presence($existingOrder) === true')
     && str_contains($matchingOrderCode, "['queued', 'send_failed']")
     && str_contains($matchingOrderCode, '!is_file($matchingDeliveryPath)'),
     'an exact automation-key match is reusable only while its order is unfinished and has no returned delivery; completed orders cannot suppress a retry for an incomplete locale');
@@ -238,7 +239,7 @@ $upgradeBackfillEnd = $upgradeBackfillStart === false
 $upgradeBackfillCode = $upgradeBackfillStart !== false && $upgradeBackfillEnd !== false
     ? substr($moduleSource, $upgradeBackfillStart, $upgradeBackfillEnd - $upgradeBackfillStart)
     : '';
-$assert(($manifest['version'] ?? '') === '1.18.13'
+$assert(($manifest['version'] ?? '') === '1.18.14'
     && str_contains($upgradeBackfillCode, 'multilingual-upgrade-')
     && str_contains($upgradeBackfillCode, "WHERE status IN ('draft', 'published')")
     && str_contains($upgradeBackfillCode, 'ORDER BY id ASC LIMIT 200')
