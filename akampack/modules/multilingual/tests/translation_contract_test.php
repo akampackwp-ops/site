@@ -184,7 +184,7 @@ $assert(str_contains($providerPromptSource, 'English must use ASCII digits')
     && str_contains($providerPromptSource, 'brand_reference attached to the order')
     && str_contains($providerPromptSource, 'approved public brand/site name')
     && str_contains($providerPromptSource, 'function cms_multilingual_provider_brand_reference')
-    && substr_count($providerPromptSource, "'brand_reference' => \$brandReference") >= 2),
+    && substr_count($providerPromptSource, "'brand_reference' => \$brandReference") >= 2,
     'automatic provider translations enforce the same locale, accessibility, brand and page-builder rules');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders use the same strict source-copy validation as content translations');
