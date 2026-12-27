@@ -212,13 +212,24 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
             $duplicate = false;
             foreach (cms_order_chatgpt_local_orders('multilingual') as $existingOrder) {
                 $existingStatus = (string) ($existingOrder['status'] ?? '');
-                if (($existingOrder['automation_key'] ?? '') === $automationKey
-                    && !in_array($existingStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
-                    && ($existingOrder['queue_status'] ?? '') !== 'completed') {
+                if (($existingOrder['automation_key'] ?? '') !== $automationKey
+                    || in_array($existingStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
+                    || ($existingOrder['queue_status'] ?? '') === 'completed') {
+                    continue;
+                }
+                $queuedLocally = in_array($existingStatus, ['queued', 'send_failed'], true)
+                    && !empty($existingOrder['local_outbox']);
+                $publishedRemotely = in_array($existingStatus, ['pending', 'processing', 'needs_revision'], true)
+                    && cms_multilingual_order_remote_presence($existingOrder) === true;
+                if ($queuedLocally || $publishedRemotely) {
                     $created[] = (string) $existingOrder['order_id'];
                     $duplicate = true;
                     break;
                 }
+                cms_multilingual_retire_unpublished_order(
+                    $existingOrder,
+                    'سفارش محلی بدون ثبت تأییدشده GitHub با سفارش جدید و قابل‌ردیابی جایگزین شد.'
+                );
             }
             if ($duplicate) continue;
             $orderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
@@ -266,6 +277,62 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
  * Queue a translation order for one published Persian item after its SEO is ready.
  * Each enabled target locale is included once; current translations are skipped.
  */
+/** Detect the old non-localized public request IDs that predate per-locale orders. */
+function cms_multilingual_order_is_legacy_generic(array $order): bool
+{
+    $requestId = $order['request_id'] ?? null;
+    $filename = $order['remote_order_filename'] ?? null;
+    return (is_string($requestId) && preg_match('/\\Amultilingual-[1-9][0-9]{0,8}\\z/D', $requestId) === 1)
+        || (is_string($filename) && preg_match('/\\Amultilingual-[1-9][0-9]{0,8}\\.json\\z/D', $filename) === 1);
+}
+
+/** Return true only when the exact immutable order is confirmed in GitHub; null means the remote check failed. */
+function cms_multilingual_order_remote_presence(array $order): ?bool
+{
+    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) return true;
+    $path = $order['order_path'] ?? null;
+    if (!is_string($path) || $path === '') return false;
+    try {
+        $remote = cms_order_chatgpt_github_read_if_exists($path);
+        if (!is_array($remote)) return false;
+        $orderId = (string) ($order['order_id'] ?? '');
+        $remoteId = (string) ($remote['internal_order_id'] ?? $remote['order_id'] ?? '');
+        if ($orderId === '' || !hash_equals($orderId, $remoteId)
+            || ($remote['module'] ?? null) !== 'multilingual'
+            || !cms_order_chatgpt_remote_record_belongs_to_site($remote)) return null;
+        return true;
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/** Retire a stale local-only order without touching a remote copy or an existing delivery. */
+function cms_multilingual_retire_unpublished_order(array $order, string $reason): bool
+{
+    $orderId = (string) ($order['order_id'] ?? '');
+    $status = (string) ($order['status'] ?? '');
+    if ($orderId === '' || !in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision'], true)) return false;
+    $hasLocalOutbox = !empty($order['local_outbox']) && in_array($status, ['queued', 'send_failed'], true);
+    if (!$hasLocalOutbox) {
+        if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)
+            || cms_multilingual_order_remote_presence($order) !== false) return false;
+    }
+    $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $orderId);
+    if (is_link($deliveryPath) || is_file($deliveryPath)) return false;
+    cms_order_chatgpt_update_local_order('multilingual', $orderId, [
+        'status' => 'superseded',
+        'local_outbox' => false,
+        'status_note' => $reason,
+    ]);
+    $outboxPath = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $orderId . '.json';
+    clearstatcache(true, $outboxPath);
+    $outboxStat = @lstat($outboxPath);
+    if (is_array($outboxStat) && (($outboxStat['mode'] & 0170000) === 0100000) && !is_link($outboxPath)) {
+        @unlink($outboxPath);
+    }
+    return true;
+}
+
 /**
  * A pending legacy order may be migrated to one locale only. Never reuse a
  * locale-specific request for a different locale, even when its source ID matches.
@@ -285,12 +352,8 @@ function cms_multilingual_order_can_reuse_for_locale(array $order, string $local
     }
 
     $requestId = $order['request_id'] ?? null;
-    if (!is_string($requestId) || $requestId === '') {
-        return true;
-    }
-    // Old bundled orders used a generic multilingual-N identifier.
-    if (preg_match('/\\Amultilingual-[1-9][0-9]{0,8}\\z/D', $requestId) === 1) {
-        return true;
+    if (!is_string($requestId) || $requestId === '' || cms_multilingual_order_is_legacy_generic($order)) {
+        return false;
     }
 
     $prefix = cms_order_chatgpt_readable_order_prefix('multilingual', $requestId);
@@ -344,12 +407,40 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
          WHERE source_content_id = :id AND locale = :locale LIMIT 1"
     );
     $existingOrders = cms_order_chatgpt_local_orders('multilingual');
+    foreach ($existingOrders as $existingIndex => $existingOrder) {
+        if (($existingOrder['content_id'] ?? '') === $contentId
+            && cms_multilingual_order_is_legacy_generic($existingOrder)
+            && cms_multilingual_retire_unpublished_order(
+                $existingOrder,
+                'شناسه عمومی قدیمی به سفارش‌های مستقل هر زبان مهاجرت داده شد.'
+            )) {
+            $existingOrders[$existingIndex]['status'] = 'superseded';
+            $existingOrders[$existingIndex]['local_outbox'] = false;
+        }
+    }
     $usedExistingOrderIds = [];
     $created = [];
     $failed = [];
     $localeResults = [];
 
     foreach ($locales as $locale) {
+        $legacyCoverage = false;
+        foreach ($existingOrders as $legacyOrder) {
+            if (!cms_multilingual_order_is_legacy_generic($legacyOrder)
+                || ($legacyOrder['content_id'] ?? '') !== $contentId
+                || !in_array($locale, is_array($legacyOrder['target_locales'] ?? null) ? $legacyOrder['target_locales'] : [], true)
+                || !in_array(($legacyOrder['status'] ?? ''), ['pending', 'processing', 'needs_revision'], true)
+                || cms_multilingual_order_remote_presence($legacyOrder) !== true
+                || (($legacyOrder['source_hash'] ?? '') !== '' && !hash_equals((string) $source['source_hash'], (string) $legacyOrder['source_hash']))) {
+                continue;
+            }
+            $legacyCoverage = true;
+            break;
+        }
+        if ($legacyCoverage) {
+            $localeResults[$locale] = 'legacy-order-already-published';
+            continue;
+        }
         $currentLookup->execute(['id' => $contentId, 'locale' => $locale]);
         $existingTranslation = $currentLookup->fetch(PDO::FETCH_ASSOC);
         if (is_array($existingTranslation)
@@ -412,8 +503,11 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                 $matchingStatus = (string) ($existingOrder['status'] ?? '');
                 $matchingDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $matchingId);
                 $sameLocale = in_array($locale, is_array($existingOrder['target_locales'] ?? null) ? $existingOrder['target_locales'] : [], true);
-                $matchingIsUnfinished = in_array($matchingStatus, ['pending', 'needs_revision'], true)
-                    || (in_array($matchingStatus, ['queued', 'send_failed'], true) && !empty($existingOrder['local_outbox']));
+                $matchingIsQueued = in_array($matchingStatus, ['queued', 'send_failed'], true)
+                    && !empty($existingOrder['local_outbox']);
+                $matchingIsRemote = in_array($matchingStatus, ['pending', 'processing', 'needs_revision'], true)
+                    && cms_multilingual_order_remote_presence($existingOrder) === true;
+                $matchingIsUnfinished = $matchingIsQueued || $matchingIsRemote;
                 if (($existingOrder['automation_key'] ?? '') === $chunkKey
                     && ($existingOrder['content_id'] ?? '') === $contentId
                     && $sameLocale
@@ -441,6 +535,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                     || ($existingOrder['content_id'] ?? '') !== $contentId
                     || ($existingOrder['automation_key'] ?? '') !== $chunkKey
                     || ($existingOrder['status'] ?? '') !== 'processing'
+                    || cms_multilingual_order_remote_presence($existingOrder) !== true
                     || !in_array($locale, is_array($existingOrder['target_locales'] ?? null) ? $existingOrder['target_locales'] : [], true)) {
                     continue;
                 }
@@ -468,7 +563,9 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                     || ($existingOrder['content_id'] ?? '') !== $contentId
                     || !cms_multilingual_order_can_reuse_for_locale($existingOrder, $locale)
                     || !in_array($existingStatus, ['queued', 'send_failed', 'pending', 'needs_revision'], true)
-                    || (in_array($existingStatus, ['queued', 'send_failed'], true) && empty($existingOrder['local_outbox']))) {
+                    || (in_array($existingStatus, ['queued', 'send_failed'], true) && empty($existingOrder['local_outbox']))
+                    || (in_array($existingStatus, ['pending', 'needs_revision'], true)
+                        && cms_multilingual_order_remote_presence($existingOrder) !== true)) {
                     continue;
                 }
                 $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $existingId);

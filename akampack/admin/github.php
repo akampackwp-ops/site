@@ -252,7 +252,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             try {
                 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-                $autoEventResult = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50);
+                $autoEventResult = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50, true);
                 $results[] = 'صف خودکار محتوا: ' . (int) ($autoEventResult['processed'] ?? 0)
                     . ' رویداد پردازش شد، ' . (int) ($autoEventResult['waiting'] ?? 0)
                     . ' مورد در انتظار و ' . (int) ($autoEventResult['failed'] ?? 0) . ' خطا.';

@@ -50,11 +50,11 @@ $assert(cms_multilingual_order_can_reuse_for_locale([
         'target_locales' => ['en'],
     ], 'ar'),
     'a locale-specific content order can only be reused for its own locale');
-$assert(cms_multilingual_order_can_reuse_for_locale([
+$assert(!cms_multilingual_order_can_reuse_for_locale([
     'request_id' => 'multilingual-3',
     'target_locales' => ['ar', 'en'],
 ], 'ar')
-    && cms_multilingual_order_can_reuse_for_locale([
+    && !cms_multilingual_order_can_reuse_for_locale([
         'request_id' => 'multilingual-3',
         'target_locales' => ['ar', 'en'],
     ], 'en')
@@ -62,7 +62,7 @@ $assert(cms_multilingual_order_can_reuse_for_locale([
         'request_id' => 'multilingual-3',
         'target_locales' => ['en'],
     ], 'ar'),
-    'legacy bundles can be migrated only to one of their original target locales');
+    'generic legacy bundles are never reused for newly-created per-locale orders');
 $assert(!cms_multilingual_order_can_reuse_for_locale([
     'request_id' => 'multilingual-join-ar-1',
     'order_kind' => 'shared-strings',
