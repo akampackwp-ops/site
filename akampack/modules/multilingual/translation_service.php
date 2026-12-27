@@ -512,8 +512,8 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         'placeholder' => '/\{\{[^{}\r\n]{1,200}\}\}|\$\{[^{}\r\n]{1,200}\}|\{[^{}\r\n]{1,200}\}|\[\[[^\]\r\n]{1,200}\]\]|%[0-9]*\$?[a-zA-Z]|\$[a-z_][a-z0-9_]*/iu',
         'url' => '/(?:https?:\/\/|ftp:\/\/|mailto:|www\.)[^\s<>"]+/iu',
         'relative_url' => '/(?<![\p{L}\p{N}])(?:\.\.?\/[^\s<>"]+|\/(?:media|uploads|assets|published|modules|article|articles|page|products?)\/[^\s<>"]+|#[A-Za-z][A-Za-z0-9_.:-]*)/u',
-        // Arabic conjunctions may be attached directly to Latin product codes (وLLDPE).
-        // Only ASCII letters/digits define the boundaries of an ASCII technical code.
+        // Arabic conjunctions must remain separated from Latin product codes (و LLDPE).
+        // Unicode letter/digit boundaries reject attached forms such as وLLDPE.
         'technical_code' => '/(?<![\\p{L}\\p{N}])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![\\p{L}\\p{N}])/u',
         // Numeric glyphs, separators and their order are immutable across locales.
         'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
