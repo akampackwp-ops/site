@@ -5,6 +5,7 @@
   const rail = section.querySelector('[data-portrait-slider]');
   const track = section.querySelector('[data-portrait-track]');
   const dotsHost = section.querySelector('[data-portrait-dots]');
+  const sliderWindow = section.querySelector('[data-portrait-window]');
   const prevButton = section.querySelector('[data-portrait-prev]');
   const nextButton = section.querySelector('[data-portrait-next]');
   if (!rail || !track) return;
@@ -28,6 +29,8 @@
   let beforeClones = [];
   let afterClones = [];
   let dots = [];
+  let dragState = null;
+  let suppressClickUntil = 0;
 
   const clearTimer = () => { if (timer) clearTimeout(timer); timer = 0; };
   const measure = () => {
@@ -113,6 +116,63 @@
 
   prevButton?.addEventListener('click', () => move(-1));
   nextButton?.addEventListener('click', () => move(1));
+  if (sliderWindow) {
+    sliderWindow.addEventListener('dragstart', event => event.preventDefault());
+    sliderWindow.addEventListener('click', event => {
+      if (Date.now() < suppressClickUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+    sliderWindow.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || event.target.closest('button')) return;
+      if (count < 2 || !stepSize) return;
+      clearTimer();
+      if (transitionTimer) clearTimeout(transitionTimer);
+      track.classList.add('is-dragging');
+      dragState = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        deltaX: 0,
+        baseX: -index * stepSize,
+        moved: false,
+        pointerType: event.pointerType
+      };
+      sliderWindow.setPointerCapture?.(event.pointerId);
+      pause();
+    });
+    sliderWindow.addEventListener('pointermove', event => {
+      if (!dragState || dragState.pointerId !== event.pointerId) return;
+      const delta = event.clientX - dragState.startX;
+      dragState.deltaX = delta;
+      if (Math.abs(delta) > 5) dragState.moved = true;
+      if (dragState.moved) {
+        track.style.transform = 'translate3d(' + (dragState.baseX + delta) + 'px,0,0)';
+      }
+    });
+    const endDrag = event => {
+      if (!dragState || (event && dragState.pointerId !== event.pointerId)) return;
+      const state = dragState;
+      dragState = null;
+      track.classList.remove('is-dragging');
+      if (state.moved) {
+        suppressClickUntil = Date.now() + 350;
+        const steps = Math.max(1, Math.min(count - 1, Math.round(Math.abs(state.deltaX) / stepSize)));
+        index += state.deltaX < 0 ? steps : -steps;
+        setPosition(true);
+        updateDots();
+        transitionTimer = window.setTimeout(finishMove, travelDuration + 40);
+      } else {
+        setPosition(true);
+      }
+      if (state.pointerType === 'touch' || state.pointerType === 'pen') {
+        window.setTimeout(resume, 500);
+      }
+    };
+    sliderWindow.addEventListener('pointerup', endDrag);
+    sliderWindow.addEventListener('pointercancel', endDrag);
+    sliderWindow.addEventListener('lostpointercapture', endDrag);
+  }
   rail.addEventListener('mouseenter', pause);
   rail.addEventListener('mouseleave', resume);
   rail.addEventListener('focusin', pause);
