@@ -206,6 +206,50 @@ $assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreRep
 $staleScoreReport = $scoreReport;
 $staleScoreReport['content_id'] = '01ARZ3NDEKTSV4RRFFQ69G5FAW';
 $assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreReport), 'an SEO audit for another content item cannot authorize this translation');
+
+$joinPageA = [
+    'format' => 'kaveh-translation-package',
+    'source' => ['content_id' => 'page-a', 'sha256' => str_repeat('a', 64), 'metadata_sha256' => str_repeat('1', 64), 'title' => 'Page A'],
+    'target' => ['locale' => 'fr-FR'],
+    'segments' => [],
+    'metadata_segments' => [],
+];
+$joinPageB = [
+    'format' => 'kaveh-translation-package',
+    'source' => ['content_id' => 'page-b', 'sha256' => str_repeat('b', 64), 'metadata_sha256' => str_repeat('2', 64), 'title' => 'Page B'],
+    'target' => ['locale' => 'fr-FR'],
+    'segments' => [],
+    'metadata_segments' => [],
+];
+$joinSharedA = [
+    'format' => 'kaveh-shared-translation-package',
+    'schema' => 1,
+    'source_locale' => 'fa-IR',
+    'target_locale' => 'fr-FR',
+    'segments' => [['key' => 'navigation:home', 'id' => 'sh_home', 'source' => 'خانه', 'source_hash' => str_repeat('c', 64)]],
+];
+$joinBundleOne = cms_multilingual_join_bundle_merge([], [$joinPageA, $joinPageB], [$joinSharedA], 'fr-FR');
+$joinPageAChanged = $joinPageA;
+$joinPageAChanged['source']['sha256'] = str_repeat('d', 64);
+$joinPageAChanged['source']['title'] = 'Page A updated';
+$joinSharedChanged = $joinSharedA;
+$joinSharedChanged['segments'][0]['source'] = 'صفحه اصلی';
+$joinSharedChanged['segments'][0]['source_hash'] = str_repeat('e', 64);
+$joinBundleTwo = cms_multilingual_join_bundle_merge($joinBundleOne, [$joinPageAChanged], [$joinSharedChanged], 'fr-FR');
+$joinPackagesById = [];
+foreach ($joinBundleTwo['content_packages'] as $joinPackage) $joinPackagesById[$joinPackage['source']['content_id']] = $joinPackage;
+$assert(count($joinBundleTwo['content_packages']) === 2
+    && ($joinPackagesById['page-a']['source']['sha256'] ?? '') === str_repeat('d', 64)
+    && ($joinPackagesById['page-b']['source']['sha256'] ?? '') === str_repeat('b', 64),
+    'locale join aggregation preserves other pages and replaces a repeated page revision in place');
+$assert(count($joinBundleTwo['shared_packages']) === 1
+    && count($joinBundleTwo['shared_packages'][0]['segments']) === 1
+    && ($joinBundleTwo['shared_packages'][0]['segments'][0]['source_hash'] ?? '') === str_repeat('e', 64)
+    && $joinBundleTwo['pending_count'] === 3,
+    'locale join aggregation merges shared strings by key and recalculates the pending count');
+$throws(static function () use ($joinPageA): void {
+    cms_multilingual_join_bundle_merge([], [$joinPageA], [], 'ar');
+}, 'a locale join cannot absorb a page package for another target locale');
 if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $readinessPdo = new PDO('sqlite::memory:');
     $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
