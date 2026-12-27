@@ -103,14 +103,16 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
 ), 'reordered HTML elements are rejected');
 $sharedOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $sharedOrderStart = strpos($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
-$sharedOrderEnd = $sharedOrderStart === false ? false : strpos($sharedOrderSource, "/**", $sharedOrderStart);
+$sharedOrderEnd = $sharedOrderStart === false ? false : strpos($sharedOrderSource, 'function cms_multilingual_content_seo_score_matches(', $sharedOrderStart);
 $sharedOrderCode = $sharedOrderStart !== false && $sharedOrderEnd !== false
     ? substr($sharedOrderSource, $sharedOrderStart, $sharedOrderEnd - $sharedOrderStart)
     : '';
 $assert($sharedOrderCode !== ''
-    && str_contains($sharedOrderCode, "'request_id' => 'multilingual-join-' . " . '$locale')
-    && str_contains($sharedOrderCode, "'target_locales' => [" . '$locale' . "]"),
-    'shared translation orders carry the exact target locale in their readable ID and package');
+    && str_contains($sharedOrderCode, 'cms_multilingual_queue_locale_join_bundle($locale, [], [$shared], $actorId)')
+    && str_contains($sharedOrderSource, "'request_id' => 'multilingual-join-' . " . '$locale')
+    && str_contains($sharedOrderSource, "'target_locales' => [" . '$locale' . "]")
+    && str_contains($sharedOrderSource, "'order_kind' => 'locale-join'"),
+    'shared strings and changed pages use the same locale-specific join order');
 $assert(cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140240-c202eb1d', [
     'request_id' => 'multilingual-ar-1',
     'remote_order_filename' => 'multilingual-ar-1.json',
@@ -138,6 +140,19 @@ $assert(str_contains($brandLanguageRules, 'LDPE') && str_contains($brandLanguage
     'brand translation instructions preserve technical material abbreviations in their original Latin form across all languages');
 
 $automationSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php'));
+$settingsSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php'));
+$seoAuditSaveSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo-audit-save.php'));
+$assert(str_contains($settingsSource, '$newlyEnabledLocales[] = $locale')
+    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $newLocale, (int)$actor[\\'id\\'])'),
+    'saving language settings backfills only newly enabled locales without republishing existing pages');
+$assert(str_contains($automationSource, "'language_enabled'")
+    && str_contains($automationSource, "'seo_score_updated'")
+    && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_exists')
+    && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_store'),
+    'only an explicit publish or a newly enabled language authorizes initial order creation');
+$assert(str_contains($seoAuditSaveSource, \"'seo-score-updated:' . (string)$saved['source_sha256']\")
+    && str_contains($automationSource, 'waiting-for-seo-score-100'),
+    'a current 100-point audit can retry a previously authorized publication after SEO completion');
 $assert(str_contains($automationSource, "'translation-reconcile-per-locale-v2'")
     && str_contains($automationSource, "'translation_reconcile'")
     && str_contains($automationSource, "translation_reconcile' ||")
@@ -154,17 +169,19 @@ $autoOrderCode = $autoOrderStart !== false && $autoOrderEnd !== false
     : '';
 $assert($autoOrderCode !== ''
     && str_contains($autoOrderCode, 'foreach ($locales as $locale)')
-    && str_contains($autoOrderCode, "'content_packages' => [" . '$package' . "]")
-    && str_contains($autoOrderCode, "'target_locales' => [" . '$locale' . "]")
-    && str_contains($autoOrderCode, "'multilingual:' . " . '$contentId' . " . ':' . " . '$locale'),
-    'automatic translation creates a distinct order for each published source-content and enabled target-locale pair');
-$assert(str_contains($autoOrderCode, '$source')
+    && str_contains($autoOrderCode, 'cms_multilingual_queue_content_locale_order($pdo, $source, $locale, $package, $actorId, $allowInitialCreation)')
+    && str_contains($autoOrderCode, 'cms_multilingual_content_seo_score_is_perfect($source)')
     && str_contains($autoOrderCode, "!== 'published'")
     && str_contains($autoOrderCode, "WHERE is_enabled = 1 AND is_source = 0"),
-    'automatic translation excludes drafts and uses only enabled non-source locales');
-$assert(str_contains($autoOrderCode, "\$order['request_id'] = 'multilingual-' . \$locale")
-    && str_contains($autoOrderCode, "'internal_order_id' => " . '$orderId'),
-    'new content orders carry a readable locale request id and a unique internal order id');
+    'automatic translation excludes drafts and requires a current exact-100 SEO audit for enabled locales');
+$assert(str_contains($orderSource, "'request_id' => 'multilingual-' . \$locale")
+    && str_contains($orderSource, "'request_id' => 'multilingual-join-' . \$locale")
+    && str_contains($orderSource, "'internal_order_id' => \$orderId"),
+    'initial and join orders carry locale-specific readable IDs and unique internal order IDs');
+$assert(str_contains($orderSource, "'status' => 'publication-required'")
+    && str_contains($orderSource, '$allowInitialCreation')
+    && str_contains($orderSource, 'cms_multilingual_queue_locale_join_bundle'),
+    'routine reconciliation cannot create an initial order without publication authorization and sends post-publication edits to a join');
 $manualStart = strpos($orderSource, 'function cms_multilingual_create_chatgpt_orders(');
 $manualEnd = $manualStart === false ? false : strpos($orderSource, "\n/**", $manualStart);
 $manualCode = $manualStart !== false && $manualEnd !== false ? substr($orderSource, $manualStart, $manualEnd - $manualStart) : '';
