@@ -476,7 +476,10 @@ foreach ([$seoImport, $seoExport, $seoOrder] as $legacySeoEndpoint) {
 }
 $contentRepository = (string) file_get_contents($root . '/app/content_repository.php');
 $automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.php');
-$assert(str_contains($automation, "['waiting-for-seo', 'no-enabled-target-languages']")
+$assert(str_contains($automation, "'waiting-for-seo'")
+    && str_contains($automation, "'waiting-for-seo-metadata'")
+    && str_contains($automation, "'waiting-for-seo-score-100'")
+    && str_contains($automation, "'no-enabled-target-languages'")
     && str_contains($automation, "['multilingual-module-update-required-or-inactive']")
     && str_contains($automation, "=== 'waiting'")
     && str_contains($automation, "=== 'processed'"),
