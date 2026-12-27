@@ -657,9 +657,10 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_save_entry_robot
 $assert(str_contains($seoSource, "COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'")
     && str_contains($seoSource, '$sourceIndexable'),
     'canonical SEO sitemap excludes noindex source and translated entries from URLs and hreflang sets');
-$assert(str_contains($settingsAdminSource, 'save_translation_robots')
-    && str_contains($settingsAdminSource, 'translation-robots-form'),
-    'settings exposes per-translation robots controls for active target languages');
+$assert(!str_contains($settingsAdminSource, 'translation-robots-panel')
+    && !str_contains($settingsAdminSource, 'save_translation_robots')
+    && !str_contains($settingsAdminSource, 'translationRobotsEntries'),
+    'settings uses automatic translation indexing defaults without per-entry robots controls');
 $assert(str_contains($seoSource, 'mod_multilingual_categories') && str_contains($seoSource, '/articles/category/'), 'translated categories join their source category in the shared category sitemap');
 $assert(str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START') && str_contains($staticSource, 'KAVEH_LANGUAGE_SWITCHER_SLOT'), 'static delivery injects the matching page translation links into the primary menu');
 $assert(str_contains($serviceSource, "translations\\\\/' . preg_quote") && str_contains($serviceSource, '[\\p{L}\\p{N}-]+\\\\.html\\\\z/uD'), 'private translated HTML filenames accept Unicode target-language slugs safely');
