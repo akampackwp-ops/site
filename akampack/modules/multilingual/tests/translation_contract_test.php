@@ -1090,6 +1090,18 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
             elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':protected-token-mismatch';
         }
     }
+    $sourceSnapshotText = [];
+    foreach (($delivery['bundle']['content_packages'] ?? []) as $package) {
+        foreach (($package['source'] ?? []) as $value) {
+            if (is_string($value)) $sourceSnapshotText[] = $value;
+        }
+        foreach (($package['segments'] ?? []) as $segment) {
+            if (is_string($segment['source'] ?? null)) $sourceSnapshotText[] = $segment['source'];
+        }
+    }
+    if (preg_match('/وطن\\s*گستر(?!ده)/u', implode("\\n", $sourceSnapshotText)) === 1) {
+        $issues[] = 'source_company_name_invalid';
+    }
     $fixtureStatus = (string) ($status['status'] ?? '');
     $assert(($delivery['status'] ?? null) === 'ready',
         $fixtureId . ' delivery is explicitly ready for CMS validation');
