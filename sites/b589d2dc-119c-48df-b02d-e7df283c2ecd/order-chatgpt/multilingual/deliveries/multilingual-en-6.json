@@ -656,7 +656,7 @@
                         "id": "s_d8ddf5b49c9789ea234c",
                         "path": "/sections/9/html/@text/12",
                         "source": "۵ لایه (5 Layer)",
-                        "translation": "۵ layers (5 Layer)"
+                        "translation": "5 layers (5-layer)"
                     },
                     {
                         "id": "s_49c324c68c921764f5e7",
@@ -668,7 +668,7 @@
                         "id": "s_233ad6153847d443e3c6",
                         "path": "/sections/9/html/@text/14",
                         "source": "بیش از ۲۵۰٪، طبق مشخصات منتشرشده",
-                        "translation": "More than ۲۵۰٪, according to published specifications"
+                        "translation": "More than 250%, according to published specifications"
                     },
                     {
                         "id": "s_ac87a61bd8ebf1e8e29e",
@@ -680,7 +680,7 @@
                         "id": "s_63abdb4d82d26d555dc1",
                         "path": "/sections/9/html/@text/16",
                         "source": "۲۵ میکرون؛ سایر ضخامت‌ها با تأیید سفارش",
-                        "translation": "۲۵ میکرون; other thicknesses subject to order confirmation"
+                        "translation": "25 microns; other thicknesses subject to order confirmation"
                     },
                     {
                         "id": "s_913e6b1c6399cc52e76a",
@@ -692,7 +692,7 @@
                         "id": "s_c9da3a83fe62926ed2c1",
                         "path": "/sections/9/html/@text/18",
                         "source": "۵۰۰ میلی‌متر؛ عرض‌های دیگر متناسب با دستگاه",
-                        "translation": "۵۰۰ میلی‌متر; other widths depend on the machine"
+                        "translation": "500 mm; other widths depend on the machine"
                     },
                     {
                         "id": "s_dfe1ace18551fc7c96f6",
@@ -992,7 +992,7 @@
                         "id": "s_f416ec723548ed47e90c",
                         "path": "/sections/12/html/@text/7",
                         "source": "ضخامت استاندارد اعلام‌شده ۲۵ میکرون و عرض استاندارد ۵۰۰ میلی‌متر است. ابعاد دیگر باید با توجه به دستگاه و امکان تولید، پیش از سفارش تأیید شوند.",
-                        "translation": "The declared standard thickness is ۲۵ میکرون and the standard width is ۵۰۰ میلی‌متر. Other dimensions should be confirmed before ordering, based on the machine and production feasibility."
+                        "translation": "The declared standard thickness is 25 microns and the standard width is 500 mm. Other dimensions should be confirmed before ordering, based on the machine and production feasibility."
                     },
                     {
                         "id": "s_f36f1a9ab0e29c291088",
