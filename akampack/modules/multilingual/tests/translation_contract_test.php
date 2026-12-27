@@ -996,7 +996,7 @@ $assert(cms_multilingual_custom_html_has_root_tag($builderHeader, 'header')
 
 $publishService = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $publishStart = strpos($publishService, 'function cms_multilingual_publish_entry_unlocked(');
-$publishEnd = $publishStart === false ? false : strpos($publishService, "\\nfunction ", $publishStart + 10);
+$publishEnd = $publishStart === false ? false : strpos($publishService, "\nfunction ", $publishStart + 10);
 $publishCode = $publishStart !== false && $publishEnd !== false
     ? substr($publishService, $publishStart, $publishEnd - $publishStart)
     : '';
