@@ -234,6 +234,11 @@ $assert($matchingOrderCode !== ''
     && str_contains($matchingOrderCode, '!is_file($matchingDeliveryPath)'),
     'an exact automation-key match is reusable only while its order is unfinished and has no returned delivery; completed orders cannot suppress a retry for an incomplete locale');
 
+$assert(str_contains($translationOrderSource, 'Retire old generic shared-order names globally')
+    && str_contains($translationOrderSource, 'cms_multilingual_order_is_legacy_generic($legacySharedOrder)')
+    && str_contains($translationOrderSource, 'cms_multilingual_order_remote_presence($legacySharedOrder)'),
+    'old shared-string orders with generic multilingual-N names are retired only after remote absence is verified');
+
 $upgradeBackfillStart = strpos($moduleSource, '$upgradeRevision =');
 $upgradeBackfillEnd = $upgradeBackfillStart === false
     ? false
