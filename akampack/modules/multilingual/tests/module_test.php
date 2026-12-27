@@ -133,7 +133,8 @@ $assert(str_contains($translationServiceSource, 'delta_segments_only')
     'translation service exports only changed segments and merges approved memory');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_translation_is_source_copy(')
     && substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 6
-    && str_contains($translationServiceSource, 'Company names and Persian prose are never exempt'),
+    && str_contains($translationServiceSource, '$untranslatedLegalNameFragments = [')
+    && str_contains($translationServiceSource, 'English content must never contain untranslated Persian/Arabic-script copy'),
     'copied Persian prose and untranslated legal company names are rejected across page, metadata and shared memory');
 $assert(str_contains($translationServiceSource, 'SELECT slug FROM mod_multilingual_entries')
     && str_contains($translationServiceSource, "\$field === 'slug' && \$existingTargetSlug !== null")
