@@ -153,11 +153,12 @@ $assert(str_contains($brandLanguageRules, 'LDPE') && str_contains($brandLanguage
 $automationSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php'));
 $settingsSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php'));
 $seoAuditSaveSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo-audit-save.php'));
-$assert(str_contains($settingsSource, '$newlyEnabledLocales[] = $locale')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders($pdo') && str_contains($settingsSource, '[$newLocale]')
+$assert(str_contains($settingsSource, 'foreach (array_keys($selected) as $targetLocale)')
+    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $targetLocale')
+    && str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders($pdo') && str_contains($settingsSource, '[$targetLocale]')
+    && str_contains($settingsSource, 'rechecks already-enabled locales')
     && str_contains($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetLocales = null)'),
-    'saving language settings backfills only the new locale for published pages and shared strings');
+    'saving language settings rechecks every selected locale for incomplete published pages and shared strings');
 $assert(str_contains($automationSource, "'language_enabled'")
     && str_contains($automationSource, "'seo_score_updated'")
     && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_exists')
