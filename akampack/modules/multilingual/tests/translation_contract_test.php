@@ -29,6 +29,15 @@ $assert(cms_order_chatgpt_timestamp_valid('2026-12-27T13:10:48.240Z')
     && cms_order_chatgpt_timestamp_valid('2026-12-27T13:10:48+03:30')
     && !cms_order_chatgpt_timestamp_valid('2026-12-27'),
     'order status timestamps require a complete ISO-8601 datetime with timezone');
+$orderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/order.schema.json'), true);
+$deliverySchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/delivery.schema.json'), true);
+$orderPackageProperties = $orderSchema['properties']['bundle']['properties']['content_packages']['items']['properties'] ?? [];
+$deliveryPackageProperties = $deliverySchema['properties']['bundle']['properties']['content_packages']['items']['properties'] ?? [];
+$assert(($orderPackageProperties['segmenter_version']['type'] ?? null) === 'integer'
+    && ($orderPackageProperties['segmenter_version']['enum'] ?? null) === [1, 2]
+    && ($deliveryPackageProperties['segmenter_version']['type'] ?? null) === 'integer'
+    && ($deliveryPackageProperties['segmenter_version']['enum'] ?? null) === [1, 2],
+    'order and delivery schemas explicitly constrain the optional legacy/current segmenter version');
 $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-ar-1') === 'multilingual-ar',
     'Arabic content orders use a locale-specific readable filename prefix');
 $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-en-1') === 'multilingual-en',
