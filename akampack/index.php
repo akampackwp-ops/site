@@ -135,6 +135,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
     }
 
     $pageBuilderHasSwitcherToken = false;
+    $languageSwitcherHtml = '';
     if (is_array($item)) {
         $pageBuilderSections = $item['source_document']['content']['sections'] ?? [];
         if (is_array($pageBuilderSections)) {
@@ -150,8 +151,12 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         }
     }
 
-    if ($customMenuHasSwitcherToken || $pageBuilderHasSwitcherToken) {
-        $languageSwitcherHtml = '';
+    // The language switcher is a header feature, not an opt-in placeholder.
+    // Keep an explicit slot when supplied, otherwise append one to custom navigation.
+    if ($customMenuHtml !== '' && !str_contains($customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
+        $customMenuHtml .= '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+    }
+    if ($customMenuHtml !== '' || $pageBuilderHasSwitcherToken || is_array($item)) {
         if (function_exists('cms_multilingual_content_url_path') && is_array($item)
             && ($item['status'] ?? '') === 'published' && !empty($item['public_id'])) {
             try {
@@ -218,7 +223,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                     && str_contains($pageBuilderSection['html'], '{{KAVEH_LANGUAGE_SWITCHER}}')) {
                     $item['source_document']['content']['sections'][$sectionIndex]['html'] = str_replace(
                         '{{KAVEH_LANGUAGE_SWITCHER}}',
-                        $languageSwitcherHtml,
+                        $customMenuHtml === '' ? $languageSwitcherHtml : '',
                         $pageBuilderSection['html']
                     );
                 }
@@ -394,6 +399,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
     echo '<nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">' . $renderMenuItems($menuItemsByParent['root'] ?? [], $menuItemsByParent) . '</nav>';
   ?>
   <?php endif; ?>
+  <?php if (!$pageBuilderHasSwitcherToken): ?><?= $languageSwitcherHtml ?><?php endif; ?>
   <?php if ($tagline !== ''): ?><p><?= $escape($tagline) ?></p><?php endif; ?>
 </header>
 <?php endif; ?>
