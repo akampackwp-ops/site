@@ -91,6 +91,17 @@ $assert(in_array('mod_multilingual_segment_memory', $manifest['tables'] ?? [], t
 $moduleSource = (string) file_get_contents($root . '/module.php');
 $translationServiceSource = (string) file_get_contents($root . '/translation_service.php');
 $translationOrderSource = (string) file_get_contents($root . '/order-chatgpt.php');
+$settingsSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
+foreach (['zh-CN', 'ar', 'fr-FR', 'en', 'ru-RU', 'tr-TR'] as $locale) {
+    $assert(str_contains($translationServiceSource, "'locale' => '" . $locale . "'")
+        && substr_count($settingsSource, "'" . $locale . "' =>") === 2,
+        'language seed, save catalog and settings UI use the same locale id: ' . $locale);
+}
+$assert(!str_contains($settingsSource, "'fr' =>")
+    && !str_contains($settingsSource, "'ru' =>")
+    && !str_contains($settingsSource, "'tr' =>")
+    && str_contains($settingsSource, "'url_prefix' => 'zh'"),
+    'language settings do not use short locale aliases or a seed-incompatible Chinese URL prefix');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_ensure_segment_memory_table')
     && substr_count($moduleSource, 'cms_multilingual_ensure_segment_memory_table($pdo)') === 2,
     'module install and upgrade create durable segment memory');

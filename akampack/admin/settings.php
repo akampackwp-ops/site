@@ -421,12 +421,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $selectedLocales = $_POST['target_locales'] ?? [];
             if (!is_array($selectedLocales) || count($selectedLocales) > 6) throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
             $catalog = [
-                'zh-CN' => ['url_prefix' => 'zh-cn', 'native_name' => 'چینی ساده‌شده', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
-                'ar' => ['url_prefix' => 'ar', 'native_name' => 'عربی', 'english_name' => 'Arabic', 'direction' => 'rtl'],
-                'fr' => ['url_prefix' => 'fr', 'native_name' => 'فرانسوی', 'english_name' => 'French', 'direction' => 'ltr'],
-                'en' => ['url_prefix' => 'en', 'native_name' => 'انگلیسی', 'english_name' => 'English', 'direction' => 'ltr'],
-                'ru' => ['url_prefix' => 'ru', 'native_name' => 'روسی', 'english_name' => 'Russian', 'direction' => 'ltr'],
-                'tr' => ['url_prefix' => 'tr', 'native_name' => 'ترکی', 'english_name' => 'Turkish', 'direction' => 'ltr'],
+                'zh-CN' => ['url_prefix' => 'zh', 'native_name' => '中文', 'english_name' => 'Chinese', 'direction' => 'ltr'],
+                'ar' => ['url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+                'fr-FR' => ['url_prefix' => 'fr', 'native_name' => 'Français', 'english_name' => 'French', 'direction' => 'ltr'],
+                'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
+                'ru-RU' => ['url_prefix' => 'ru', 'native_name' => 'Русский', 'english_name' => 'Russian', 'direction' => 'ltr'],
+                'tr-TR' => ['url_prefix' => 'tr', 'native_name' => 'Türkçe', 'english_name' => 'Turkish', 'direction' => 'ltr'],
             ];
             $selected = [];
             foreach ($selectedLocales as $locale) {
@@ -706,10 +706,10 @@ $multilingualEnabled = ($moduleState['multilingual']['status'] ?? null) === 'act
 $languageCatalog = [
     'zh-CN' => ['native_name' => 'چینی ساده‌شده'],
     'ar' => ['native_name' => 'عربی'],
-    'fr' => ['native_name' => 'فرانسوی'],
+    'fr-FR' => ['native_name' => 'فرانسوی'],
     'en' => ['native_name' => 'انگلیسی'],
-    'ru' => ['native_name' => 'روسی'],
-    'tr' => ['native_name' => 'ترکی'],
+    'ru-RU' => ['native_name' => 'روسی'],
+    'tr-TR' => ['native_name' => 'ترکی'],
 ];
 $languageOptions = [];
 $translationRobotsEntries = [];
