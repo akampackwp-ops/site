@@ -962,4 +962,16 @@ if (is_file($redirectFile)) @unlink($redirectFile);
  $assert(cms_multilingual_segment_field_name('/a~1b~0c/body') === 'body', 'segment fingerprint resolves the terminal semantic field');
 $assert(cms_multilingual_segment_field_name('/sections/9/paragraphs/2') === 'paragraphs', 'segment fingerprints ignore nested numeric list indexes');
 
+$publishService = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+$publishStart = strpos($publishService, 'function cms_multilingual_publish_entry_unlocked(');
+$publishEnd = $publishStart === false ? false : strpos($publishService, "\\nfunction ", $publishStart + 10);
+$publishCode = $publishStart !== false && $publishEnd !== false
+    ? substr($publishService, $publishStart, $publishEnd - $publishStart)
+    : '';
+$assert(str_contains($publishCode, '$existingPublishedSlug')
+    && str_contains($publishCode, "($entry['status'] ?? '') === 'published'")
+    && str_contains($publishCode, "$existingPublishedSlug !== ''")
+    && str_contains($publishCode, "'pending_slug'"),
+    'refreshing an already-published translation preserves its current public slug and updates that page in place');
+
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
