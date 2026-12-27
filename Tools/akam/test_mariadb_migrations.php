@@ -746,7 +746,7 @@ try {
         $runtimePackage['target']['seo_keyword'] = 'runtime translation integration';
         $runtimeTranslations = [];
         foreach ($runtimePackage['segments'] as $index => &$runtimeSegment) {
-            $runtimeSegment['translation'] = 'Runtime translated segment ' . ($index + 1);
+            $runtimeSegment['translation'] = 'Runtime translated content ' . chr(97 + $index);
             $runtimeTranslations[] = $runtimeSegment['translation'];
         }
         unset($runtimeSegment);
