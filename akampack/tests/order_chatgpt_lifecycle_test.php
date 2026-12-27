@@ -85,7 +85,7 @@ try {
         ['module' => 'seo', 'id' => 'seo-lifecycle-20261225', 'filename' => 'seo-1.json', 'package_type' => 'seo_package_request'],
         ['module' => 'content_studio', 'id' => 'cs-lifecycle-20261225', 'filename' => 'content-studio-1.json', 'package_type' => 'content_studio_request'],
         ['module' => 'google_reports', 'id' => 'gr-lifecycle-20261225', 'filename' => 'google-reports-1.json', 'request_id' => 'google-reports-1', 'package_type' => 'analysis_request'],
-        ['module' => 'multilingual', 'id' => 'ml-lifecycle-20261225', 'filename' => 'multilingual-1.json', 'package_type' => 'translation_bundle_request'],
+        ['module' => 'multilingual', 'id' => 'ml-lifecycle-20261225', 'filename' => 'multilingual-ar-1.json', 'package_type' => 'translation_bundle_request'],
     ];
 
     foreach ($fixtures as $fixture) {
@@ -101,7 +101,7 @@ try {
         ];
         if (isset($fixture['request_id'])) $package['request_id'] = $fixture['request_id'];
         if ($module === 'multilingual') {
-            $package['request_id'] = 'multilingual-1';
+            $package['request_id'] = 'multilingual-ar-1';
             $package['bundle'] = [
                 'format' => 'kaveh-translation-bundle',
                 'schema' => 1,
@@ -191,7 +191,7 @@ try {
         } elseif ($module === 'multilingual') {
             $delivery['order_id'] = $id;
             $delivery['internal_order_id'] = $id;
-            $delivery['request_id'] = 'multilingual-1';
+            $delivery['request_id'] = 'multilingual-ar-1';
             $delivery['remote_order_filename'] = $fixture['filename'];
             $delivery['delivery_type'] = 'multilingual_translation_bundle';
             $delivery['status'] = 'ready';
