@@ -998,7 +998,7 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($sharedDuplicate, $share
 $multilingualFixtureRoot = dirname(__DIR__, 4)
     . '/sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual';
 $fixtureDiagnostics = [];
-foreach (['multilingual-ar-1', 'multilingual-ar-4', 'multilingual-en-1', 'multilingual-en-2', 'multilingual-en-3', 'multilingual-en-4', 'multilingual-join-ar-1', 'multilingual-ar-6', 'multilingual-en-6', 'multilingual-join-ar-2'] as $fixtureId) {
+foreach (['multilingual-ar-1', 'multilingual-ar-4', 'multilingual-en-1', 'multilingual-en-2', 'multilingual-en-3', 'multilingual-en-4', 'multilingual-join-ar-1', 'multilingual-join-en-1', 'multilingual-join-en-2', 'multilingual-ar-6', 'multilingual-en-6', 'multilingual-join-ar-2'] as $fixtureId) {
     $orderPath = $multilingualFixtureRoot . '/orders/' . $fixtureId . '.json';
     $deliveryPath = $multilingualFixtureRoot . '/deliveries/' . $fixtureId . '.json';
     $statusPath = $multilingualFixtureRoot . '/status/' . $fixtureId . '.json';
