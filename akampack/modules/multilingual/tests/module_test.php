@@ -204,14 +204,14 @@ $autoContentOrderCode = $autoContentOrderStart !== false && $autoContentOrderEnd
 $assert(strpos($autoContentOrderCode, '$package = cms_multilingual_export_package($pdo, $contentId, $locale);') !== false
     && strpos($autoContentOrderCode, '$package = cms_multilingual_export_package($pdo, $contentId, $locale);')
         < strpos($autoContentOrderCode, 'if ($existingIsCurrent')
-    && str_contains($autoContentOrderCode, "($package['segments'] ?? []) === []"),
+    && str_contains($autoContentOrderCode, '($package[\'segments\'] ?? []) === []'),
     'published translations are not skipped when a newly supported HTML text segment is still missing');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_record_equivalent_slug_aliases(')
     && str_contains($translationServiceSource, 'cms_multilingual_record_equivalent_slug_aliases($pdo, $publicRoot, $entry, $publishSlug)')
     && str_contains($translationServiceSource, 'cms_multilingual_record_equivalent_slug_aliases($pdo, $root, $entry, (string) $entry[\'slug\'])'),
     'source and other-locale slugs resolve to the current locale canonical URL after publish and rebuild');
-$assert(str_contains($translationServiceSource, "cms_multilingual_custom_html_has_root_tag($customMenuHtml, 'header')")
-    && str_contains($translationServiceSource, "$header .= '</header>';"),
+$assert(str_contains($translationServiceSource, 'cms_multilingual_custom_html_has_root_tag($customMenuHtml, \'header\')')
+    && str_contains($translationServiceSource, '$header .= \'</header>\';'),
     'a custom page-builder header is not nested inside the generic public header shell');
 
 $completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
