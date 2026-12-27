@@ -443,6 +443,12 @@ try {
         && in_array($translationOrderId, $translationInitialPublish['published'] ?? [], true)
         && is_array($translationRemoteBefore),
         'first multilingual revision is queued locally and published as one remote order');
+    $assert(cms_multilingual_order_remote_presence($translationLocal) === true,
+        'a valid GitHub commit confirms the initial locale order is immutable');
+    $malformedRemoteOrder = $translationLocal;
+    $malformedRemoteOrder['order_path'] = 'sites/another-site/order-chatgpt/multilingual/orders/' . (string)($translationLocal['remote_order_filename'] ?? '');
+    $assert(cms_multilingual_order_remote_presence($malformedRemoteOrder) === null,
+        'a remote path outside the current site cannot be used to infer send state');
 
     $translationSecondPackage = $translationPackage['bundle']['content_packages'][0];
     $translationSecondPackage['source']['sha256'] = hash('sha256', 'translation-revision-two');
@@ -531,6 +537,8 @@ try {
     $preSendLocalPath = cms_order_chatgpt_local_path('orders', 'multilingual', $preSendOrderId);
     $preSendLocalBefore = cms_order_chatgpt_json_read($preSendLocalPath);
     $preSendRemotePath = (string) ($preSendLocalBefore['order_path'] ?? '');
+    $assert(cms_multilingual_order_remote_presence($preSendLocalBefore) === false,
+        'a verified absent GitHub file leaves the local outbox mutable before send');
     $preSendLatestPackage = $preSendPackage;
     $preSendLatestPackage['automation_key'] = 'multilingual:source-two:pre-send-two:1';
     $preSendLatestPackage['bundle']['content_packages'][0]['source']['sha256'] = hash('sha256', 'pre-send-revision-two');
