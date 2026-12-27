@@ -345,8 +345,8 @@ $assert($entryInsertSql !== ''
     && str_contains($entryInsertSql, ':pending_source_revision')
     && str_contains($entryInsertSql, ':pending_source_hash'),
     'multilingual entry insert uses unique named PDO placeholders for repeated values');
-$assert(str_contains($serviceSource, "$filename = 'translation-'")
-    && !str_contains($serviceSource, "$filename = $result['metadata']['slug']"),
+$assert(str_contains($serviceSource, '$filename = \'translation-\'')
+    && !str_contains($serviceSource, '$filename = $result[\'metadata\'][\'slug\']'),
     'private translated HTML filenames are ASCII-safe and independent of Unicode target slugs');
 $assert(str_contains($serviceSource, 'write "و LDPE", never "وLDPE"')
     && cms_multilingual_translation_preserves_protected_tokens('درجات LDPE، LLDPE و HDPE', 'درجات LDPE و LLDPE و HDPE')
@@ -363,9 +363,9 @@ $assert(str_contains($orderSource, '$remoteOrder = cms_order_chatgpt_github_read
     && str_contains($orderSource, 'cms_multilingual_delivery_matches_order_bundle($remoteBundle, $delivery[\'bundle\'])'),
     'multilingual delivery identity is checked against the immutable remote order bundle rather than a stale local snapshot');
 $assert(str_contains($orderSource, "'site_id' => cms_order_chatgpt_site_id()")
-    && str_contains($orderSource, "'internal_order_id' => (string) $orderId")
-    && str_contains($orderSource, "'request_id' => $statusRequestId")
-    && str_contains($orderSource, "'remote_order_filename' => $statusFilename"),
+    && str_contains($orderSource, "'internal_order_id' => (string) " . '$orderId')
+    && str_contains($orderSource, "'request_id' => " . '$statusRequestId')
+    && str_contains($orderSource, "'remote_order_filename' => " . '$statusFilename'),
     'needs-revision status records preserve site and all readable/internal order identities');
 
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
