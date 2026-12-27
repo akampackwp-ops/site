@@ -315,7 +315,7 @@ function cms_multilingual_translate_shared_html(PDO $pdo, string $locale, string
 function cms_multilingual_custom_html_ensure_switcher_slot(string $html): string
 {
     if (str_contains($html, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) return $html;
-    foreach (['</header>', '</nav>'] as $closingTag) {
+    foreach (['</nav>', '</header>'] as $closingTag) {
         $position = strripos($html, $closingTag);
         if ($position !== false) return substr_replace($html, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $position, 0);
     }
