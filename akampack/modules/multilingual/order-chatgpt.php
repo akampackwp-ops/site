@@ -505,7 +505,7 @@ function cms_multilingual_queue_locale_join_bundle(
 }
 
 /** Update the one unsent initial locale order, or append the new page revision to the locale join after publication. */
-function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, string $locale, array $package, int $actorId, bool $allowInitialCreation = true): array
+function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, string $locale, array $package, int $actorId, bool $allowInitialCreation = false): array
 {
     $contentId = (string)($source['public_id'] ?? '');
     $sourceHash = (string)($source['source_hash'] ?? '');
@@ -676,7 +676,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     }
 }
 
-function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null, bool $allowInitialCreation = true): array
+function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null, bool $allowInitialCreation = false): array
 {
     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
     $moduleManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
@@ -1065,7 +1065,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_locale(PDO $pdo, string
     while (($contentId = $statement->fetchColumn()) !== false) {
         $scanned++;
         try {
-            $result = cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, (string)$contentId, $actorId, [$locale]);
+            $result = cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, (string)$contentId, $actorId, [$locale], true);
             if (is_array($result['created'] ?? null)) foreach ($result['created'] as $id) if (is_string($id) && $id !== '') $created[] = $id;
             if (($result['locale_results'][$locale] ?? '') !== 'waiting-for-seo-score-100'
                 && ($result['status'] ?? '') !== 'waiting-for-seo-metadata') $eligible++;
