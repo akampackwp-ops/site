@@ -21,6 +21,12 @@ $throws = static function (callable $callback, string $message) use ($assert): v
     $assert(false, $message);
 };
 
+$automationSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php'));
+$assert(str_contains($automationSource, "'translation-reconcile-per-locale-v2'")
+    && str_contains($automationSource, "'translation_reconcile'")
+    && str_contains($automationSource, "['seo_delivery_applied', 'translation_reconcile']")
+    && str_contains($automationSource, "cms_seo_create_auto_chatgpt_order"),
+    'published-content reconciliation replays translation logic with a versioned event and avoids duplicate article SEO reviews');
 $orderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $autoOrderStart = strpos($orderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(');
 $autoOrderEnd = $autoOrderStart === false
