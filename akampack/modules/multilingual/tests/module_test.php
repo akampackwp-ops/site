@@ -108,6 +108,9 @@ $assert(in_array('mod_multilingual_segment_memory', $manifest['tables'] ?? [], t
 $moduleSource = (string) file_get_contents($root . '/module.php');
 $translationServiceSource = (string) file_get_contents($root . '/translation_service.php');
 $translationOrderSource = (string) file_get_contents($root . '/order-chatgpt.php');
+$rtlCssSource = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/rtl.css');
+$staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
+$publicIndexSource = (string) file_get_contents(dirname(__DIR__, 3) . '/index.php');
 $settingsSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
 foreach (['zh-CN', 'ar', 'fr-FR', 'en', 'ru-RU', 'tr-TR'] as $locale) {
     $assert(str_contains($translationServiceSource, "'locale' => '" . $locale . "'")
@@ -213,6 +216,16 @@ $assert(str_contains($translationServiceSource, 'function cms_multilingual_recor
 $assert(str_contains($translationServiceSource, 'cms_multilingual_custom_html_has_root_tag($customMenuHtml, \'header\')')
     && str_contains($translationServiceSource, '$header .= \'</header>\';'),
     'a custom page-builder header is not nested inside the generic public header shell');
+$assert(str_contains($rtlCssSource, 'html[dir="rtl"]')
+    && !str_contains($rtlCssSource, 'html[lang="fa"]'),
+    'shared RTL styles apply to Arabic as well as Persian based on document direction');
+$assert(str_contains($translationServiceSource, '$switcherPath')
+    && str_contains($translationServiceSource, 'cms_multilingual_content_url_path(')
+    && str_contains($publicIndexSource, 'defined(\'CMS_BASE_PATH\')'),
+    'language switcher URLs are rooted at the installation path and cannot resolve as a foreign host');
+$assert(str_contains($staticSource, '$removeEnd')
+    && str_contains($staticSource, 'legacyClose'),
+    'static dispatcher removes legacy header closings when replacing a complete shared header');
 
 $completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
 $assert(cms_multilingual_content_seo_ready($completeSeo), 'translation SEO gate accepts a source with all required SEO fields');
