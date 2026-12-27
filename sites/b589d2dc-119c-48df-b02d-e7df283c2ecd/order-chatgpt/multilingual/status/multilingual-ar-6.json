@@ -6,7 +6,7 @@
     "internal_order_id": "ml-20261227-172517-7032a43d",
     "request_id": "multilingual-ar-6",
     "remote_order_filename": "multilingual-ar-6.json",
-    "status": "needs_revision",
-    "updated_at": "2026-12-27T22:28:55+00:00",
-    "note": "یک یا چند قطعه ترجمه ناقص، تکراری یا دستکاری‌شده است."
+    "status": "processing",
+    "updated_at": "2026-12-27T23:08:46.838Z",
+    "note": "تحویل بازبینی و اصلاح شد؛ رقم‌های فارسی، ترتیب عددها و عبارت‌های اندازه‌گیری دقیقاً مطابق متن مبدأ حفظ شده‌اند. تطبیق شناسه‌ها، مسیرها، source hash و اعتبارسنجی مستقل قطعه‌ها و metadata موفق است؛ آماده ورود به CMS است."
 }
