@@ -468,15 +468,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ]);
             }
             $translationBackfill = [];
-            if ($newlyEnabledLocales !== []) {
+            // Saving the language selection also rechecks already-enabled locales.
+            // This repairs older published entries whose locale row exists but whose
+            // body translation was never included in the original order.
+            if ($selected !== []) {
                 require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
-                foreach (array_values(array_unique($newlyEnabledLocales)) as $newLocale) {
-                    $backfill = cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $newLocale, (int)$actor['id']);
-                    $backfill['shared'] = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor['id'], [$newLocale]);
-                    $translationBackfill[$newLocale] = $backfill;
+                foreach (array_keys($selected) as $targetLocale) {
+                    $backfill = cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $targetLocale, (int)$actor['id']);
+                    $backfill['shared'] = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor['id'], [$targetLocale]);
+                    $translationBackfill[$targetLocale] = $backfill;
                     $backfillFailed = count($backfill['failed'] ?? []) + count($backfill['shared']['failed'] ?? []);
                     if ($backfillFailed > 0) {
-                        error_log('Multilingual new-locale backfill partially failed for ' . $newLocale . ': ' . $backfillFailed);
+                        error_log('Multilingual locale backfill partially failed for ' . $targetLocale . ': ' . $backfillFailed);
                     }
                 }
             }
@@ -488,7 +491,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $createdCount += count($backfill['created'] ?? []) + count($backfill['shared']['created'] ?? []);
                     $failedCount += count($backfill['failed'] ?? []) + count($backfill['shared']['failed'] ?? []);
                 }
-                $notice .= ' سفارش‌های زبان تازه برای محتوای منتشرشده با سئوی ۱۰۰٪ بررسی و ثبت شدند؛ سفارش جدید: ' . $createdCount . ($failedCount > 0 ? '، خطا: ' . $failedCount : '') . '.';
+                $notice .= ' ترجمه‌های ناقص زبان‌های انتخاب‌شده برای محتوای منتشرشده با سئوی ۱۰۰٪ بررسی شدند؛ سفارش جدید: ' . $createdCount . ($failedCount > 0 ? '، خطا: ' . $failedCount : '') . '.';
             }
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (InvalidArgumentException $exception) {
