@@ -1,88 +1,122 @@
-/* Section 09 portrait ticker — isolated component script */
+/* Section 09 portrait slider — isolated, supports any number of images */
 (() => {
   const section = document.querySelector('.hero.hero-portraits[data-section-id="section-09"]');
-  if (!section || section.dataset.portraitTickerReady === '1') return;
-  const windowEl = section.querySelector('[data-portrait-window]');
+  if (!section || section.dataset.portraitSliderReady === '1') return;
+  const rail = section.querySelector('[data-portrait-slider]');
   const track = section.querySelector('[data-portrait-track]');
-  if (!windowEl || !track) return;
+  const dotsHost = section.querySelector('[data-portrait-dots]');
+  const prevButton = section.querySelector('[data-portrait-prev]');
+  const nextButton = section.querySelector('[data-portrait-next]');
+  if (!rail || !track) return;
 
-  const originals = [...track.querySelectorAll('.portrait')];
-  if (originals.length !== 7) return;
-  section.dataset.portraitTickerReady = '1';
+  const originals = [...track.querySelectorAll(':scope > .portrait')];
+  const count = originals.length;
+  if (!count) return;
+  section.dataset.portraitSliderReady = '1';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobileQuery = window.matchMedia('(max-width: 760px)');
-  const pauseDelay = 2800;
-  const travelDuration = 1250;
+  const pauseDelay = 1550;
+  const travelDuration = 1080;
   let visibleCount = mobileQuery.matches ? 2 : 4;
-  let index = 0;
+  let index = count;
   let timer = 0;
   let paused = false;
   let inView = true;
   let stepSize = 0;
-  let clones = [];
+  let transitionTimer = 0;
+  let beforeClones = [];
+  let afterClones = [];
+  let dots = [];
 
-  const clearTimer = () => {
-    if (timer) window.clearTimeout(timer);
-    timer = 0;
-  };
+  const clearTimer = () => { if (timer) clearTimeout(timer); timer = 0; };
   const measure = () => {
     const first = track.querySelector('.portrait');
     if (!first) return;
     const style = getComputedStyle(track);
     stepSize = first.getBoundingClientRect().width + (parseFloat(style.columnGap || style.gap) || 0);
   };
-  const setPosition = (animate) => {
+  const setPosition = animate => {
     track.classList.toggle('is-resetting', !animate);
     track.style.transform = 'translate3d(' + (-index * stepSize) + 'px,0,0)';
     if (!animate) requestAnimationFrame(() => requestAnimationFrame(() => track.classList.remove('is-resetting')));
   };
-  const rebuild = () => {
-    clearTimer();
-    clones.forEach(node => node.remove());
-    clones = [];
-    visibleCount = mobileQuery.matches ? 2 : 4;
-    originals.forEach(node => track.append(node));
-    clones = originals.slice(0, visibleCount).map(node => {
-      const clone = node.cloneNode(true);
-      clone.setAttribute('aria-hidden', 'true');
-      clone.querySelectorAll('img').forEach(img => img.setAttribute('alt', ''));
-      return clone;
+  const updateDots = () => {
+    const active = ((index - count) % count + count) % count;
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === active);
+      dot.setAttribute('aria-current', i === active ? 'true' : 'false');
     });
-    clones.forEach(node => track.append(node));
-    index = 0;
-    measure();
+  };
+  const finishMove = () => {
+    if (index >= count * 2) index = count;
+    if (index < count) index = count * 2 - 1;
     setPosition(false);
+    updateDots();
     schedule();
   };
-  const advance = () => {
-    if (paused || !inView || document.hidden || reduceMotion.matches) return;
-    index += 1;
-    setPosition(true);
+  const move = direction => {
+    if (count < 2) return;
     clearTimer();
-    timer = window.setTimeout(() => {
-      if (index >= originals.length) {
-        index = 0;
-        setPosition(false);
-      }
-      schedule();
-    }, travelDuration);
+    if (transitionTimer) clearTimeout(transitionTimer);
+    index += direction;
+    setPosition(true);
+    updateDots();
+    transitionTimer = window.setTimeout(finishMove, travelDuration + 40);
   };
   function schedule() {
     clearTimer();
-    if (!paused && inView && !document.hidden && !reduceMotion.matches) {
-      timer = window.setTimeout(advance, pauseDelay);
+    if (!paused && inView && !document.hidden && !reduceMotion.matches && count > 1) {
+      timer = window.setTimeout(() => move(1), pauseDelay);
     }
   }
   const pause = () => { paused = true; clearTimer(); };
   const resume = () => { paused = false; schedule(); };
 
-  section.addEventListener('mouseenter', pause);
-  section.addEventListener('mouseleave', resume);
-  section.addEventListener('focusin', pause);
-  section.addEventListener('focusout', event => {
-    if (!section.contains(event.relatedTarget)) resume();
-  });
+  const rebuild = () => {
+    clearTimer();
+    if (transitionTimer) clearTimeout(transitionTimer);
+    beforeClones.forEach(node => node.remove());
+    afterClones.forEach(node => node.remove());
+    visibleCount = mobileQuery.matches ? 2 : 4;
+    beforeClones = originals.map(node => node.cloneNode(true));
+    afterClones = originals.map(node => node.cloneNode(true));
+    beforeClones.concat(afterClones).forEach(node => {
+      node.setAttribute('aria-hidden', 'true');
+      node.querySelectorAll('img').forEach(img => img.setAttribute('alt', ''));
+    });
+    beforeClones.reverse().forEach(node => track.prepend(node));
+    afterClones.forEach(node => track.append(node));
+    index = count;
+    measure();
+    setPosition(false);
+    dotsHost.replaceChildren();
+    dots = originals.map((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'portrait-dot' + (i === 0 ? ' is-active' : '');
+      dot.setAttribute('aria-label', 'نمایش تصویر ' + (i + 1));
+      dot.addEventListener('click', () => {
+        if (transitionTimer) clearTimeout(transitionTimer);
+        index = count + i;
+        setPosition(true);
+        updateDots();
+        transitionTimer = window.setTimeout(finishMove, travelDuration + 40);
+        clearTimer();
+      });
+      dotsHost.append(dot);
+      return dot;
+    });
+    updateDots();
+    schedule();
+  };
+
+  prevButton?.addEventListener('click', () => move(-1));
+  nextButton?.addEventListener('click', () => move(1));
+  rail.addEventListener('mouseenter', pause);
+  rail.addEventListener('mouseleave', resume);
+  rail.addEventListener('focusin', pause);
+  rail.addEventListener('focusout', event => { if (!rail.contains(event.relatedTarget)) resume(); });
   document.addEventListener('visibilitychange', schedule);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
@@ -101,6 +135,5 @@
   });
   if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', schedule);
   else reduceMotion.addListener(schedule);
-
   rebuild();
 })();
