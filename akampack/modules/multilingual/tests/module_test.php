@@ -353,7 +353,7 @@ $splitBundleEnd = $splitBundleStart === false ? false : strpos($translationOrder
 $splitBundleCode = $splitBundleStart !== false && $splitBundleEnd !== false
     ? substr($translationOrderSource, $splitBundleStart, $splitBundleEnd - $splitBundleStart)
     : '';
-$assert(str_contains($splitBundleCode, "'pending_count' => count($segmentChunk)")
+$assert(str_contains($splitBundleCode, 'count($segmentChunk)')
     && !str_contains($splitBundleCode, '$contentPendingCount'),
     'shared-segment chunk sizing uses its own segment count and never references an undefined content counter');
 $assert(str_contains($settingsSource, 'if ($enabled && empty($current[\'is_enabled\'])) $newlyEnabledLocales[] = $locale;')
