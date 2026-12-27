@@ -1145,7 +1145,41 @@ if (is_file($redirectFile)) @unlink($redirectFile);
      && $unchangedSourceMerged['sections'][1]['image_alt'] === 'توضیح تصویر',
      'source-language memory is never overlaid into translated output');
  $assert(!array_key_exists('other', $merged['sections'][0]), 'segment merge does not invent unrelated structure');
- $assert(cms_multilingual_segment_field_name('/a~1b~0c/body') === 'body', 'segment fingerprint resolves the terminal semantic field');
+ $arabicSameWordSegment = [
+    'id' => 's_arabic_shared_word',
+    'path' => '/sections/0/heading',
+    'source' => 'متوسط',
+    'translation' => '',
+];
+$arabicSameWordMemory = [[
+    'segment_id' => 's_arabic_shared_word',
+    'path' => '/sections/0/heading',
+    'source_text' => 'متوسط',
+    'source_hash' => hash('sha256', 'متوسط'),
+    'translation' => 'متوسط',
+    'status' => 'approved',
+]];
+$assert(cms_multilingual_segment_delta([$arabicSameWordSegment], $arabicSameWordMemory, 'ar') === [],
+    'an identical Arabic/Persian word remains valid in Arabic delta selection');
+$assert(count(cms_multilingual_segment_delta([$arabicSameWordSegment], $arabicSameWordMemory, 'en')) === 1,
+    'the same unchanged Persian word is still rejected for English delta selection');
+$arabicSameWordMerged = cms_multilingual_apply_segment_memory(
+    ['sections' => [['heading' => 'متوسط']]],
+    [$arabicSameWordSegment],
+    $arabicSameWordMemory,
+    'ar'
+);
+$assert($arabicSameWordMerged['sections'][0]['heading'] === 'متوسط',
+    'an approved Arabic same-spelling translation survives memory reconstruction');
+$englishSameWordMerged = cms_multilingual_apply_segment_memory(
+    ['sections' => [['heading' => 'متوسط']]],
+    [$arabicSameWordSegment],
+    $arabicSameWordMemory,
+    'en'
+);
+$assert($englishSameWordMerged['sections'][0]['heading'] === 'متوسط',
+    'an unchanged Persian word is never overlaid into English output');
+$assert(cms_multilingual_segment_field_name('/a~1b~0c/body') === 'body', 'segment fingerprint resolves the terminal semantic field');
 $assert(cms_multilingual_segment_field_name('/sections/9/paragraphs/2') === 'paragraphs', 'segment fingerprints ignore nested numeric list indexes');
 
 $builderHeader = '<div data-cms-builder="1"><div><header class="overlay"><nav class="primary-nav"></nav></header></div></div>';
