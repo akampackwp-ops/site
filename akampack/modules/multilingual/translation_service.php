@@ -5409,18 +5409,19 @@ function cms_multilingual_export_bundle(PDO $pdo): array
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
     )->fetchAll(PDO::FETCH_COLUMN);
+    // Do not trust entry status/equivalence alone as proof that the body is
+    // translated. Older entries could have been marked published while their
+    // segment memory contained only a translated title or copied source text.
+    // Scan published, SEO-ready sources and let export_package() calculate the
+    // actual missing/changed body and metadata segments for each enabled locale.
     $deltaRows = $pdo->query(
         "SELECT c.public_id, l.locale
          FROM content_items c
          INNER JOIN mod_multilingual_languages l ON l.is_enabled = 1 AND l.is_source = 0
-         LEFT JOIN mod_multilingual_entries e
-           ON e.source_content_id = c.public_id AND e.locale = l.locale
          WHERE c.status = 'published'
            AND TRIM(COALESCE(c.seo_title, '')) <> ''
            AND TRIM(COALESCE(c.seo_description, '')) <> ''
            AND TRIM(COALESCE(c.seo_keyword, '')) <> ''
-           AND (e.id IS NULL OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
-                OR e.status <> 'published' OR e.equivalence_verified <> 1)
          ORDER BY c.public_id, l.locale"
     )->fetchAll(PDO::FETCH_ASSOC);
     if (count($deltaRows) > 20000) {
@@ -5430,11 +5431,17 @@ function cms_multilingual_export_bundle(PDO $pdo): array
     $sharedPackages = [];
     $pending = 0;
     foreach ($deltaRows as $delta) {
-        $contentPackages[] = cms_multilingual_export_package(
+        $package = cms_multilingual_export_package(
             $pdo,
             (string) $delta['public_id'],
             (string) $delta['locale']
         );
+        // Fully translated, unchanged entries produce no package and therefore
+        // do not create empty repeat orders.
+        if (($package['segments'] ?? []) === [] && ($package['metadata_segments'] ?? []) === []) {
+            continue;
+        }
+        $contentPackages[] = $package;
         $pending++;
     }
 
