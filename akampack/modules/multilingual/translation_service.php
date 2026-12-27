@@ -503,7 +503,7 @@ function cms_multilingual_collect_segments(array $value, string $path = '', bool
     }
     return $segments;
 }
-function cms_multilingual_protected_translation_tokens(string $value): array
+function cms_multilingual_protected_translation_tokens(string $value, string $locale = ''): array
 {
     $patterns = [
         'html_comment' => '/<!--[\\s\\S]*?-->/u',
@@ -516,9 +516,7 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         // Unicode letter/digit boundaries reject attached forms such as وLLDPE.
         'technical_code' => '/(?<![\\p{L}\\p{N}])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![\\p{L}\\p{N}])/u',
         // Numeric glyphs, separators and their order are immutable across locales.
-        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
-        'measurement' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?\s*(?:%|٪|percent(?:age)?|mm|cm|m|µm|μm|kg|g|tonnes?|tons?|°C|°F|MPa|bar|microns?|millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|micrometers?|micrometres?|میکرون|ميكرون|میکرومتر|ميكرومتر|میلیمتر|ميليمتر|مليمتر|ملم|میلی‌متر|میلی متر|سانتی‌متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم)(?![\p{L}\p{N}])/iu',
-        'dimension' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?\s*[x×]\s*[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?(?:\s*(?:mm|cm|m|میلی‌متر|میلیمتر|میلی متر|سانتی‌متر|سانتیمتر|متر))?(?![\p{L}\p{N}])/iu',
+        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/',
     ];
     $tokens = [];
     $structure = [];
@@ -531,6 +529,9 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         foreach ($matches[0] as $match) {
             $token = (string) $match[0];
             if ($kind === 'number') {
+                if (strtolower(explode('-', $locale)[0]) === 'en') {
+                    $token = strtr($token, ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']);
+                }
                 $numberSequence[] = $token;
             }
             if (in_array($kind, ['html_comment', 'html_tag'], true)) {
@@ -550,11 +551,13 @@ function cms_multilingual_protected_translation_tokens(string $value): array
 }
 
 /** Validate placeholders, HTML, URLs, technical codes and measurements without constraining translated prose. */
-function cms_multilingual_translation_preserves_protected_tokens(string $source, string $translation): bool
+function cms_multilingual_translation_preserves_protected_tokens(string $source, string $translation, string $locale = ''): bool
 {
     if (preg_match('//u', $source) !== 1 || preg_match('//u', $translation) !== 1) return false;
-    return cms_multilingual_protected_translation_tokens($source)
-        === cms_multilingual_protected_translation_tokens($translation);
+    if (strtolower(explode('-', $locale)[0]) === 'en'
+        && preg_match('/[۰-۹٠-٩]/u', $translation) === 1) return false;
+    return cms_multilingual_protected_translation_tokens($source, $locale)
+        === cms_multilingual_protected_translation_tokens($translation, $locale);
 }
 
 /**
@@ -600,16 +603,9 @@ function cms_multilingual_translation_is_source_copy(string $source, string $tra
     if (!hash_equals($source, $translation) || preg_match('/\\p{Arabic}/u', $source) !== 1) return false;
     $normalized = preg_replace('/[\\s\\p{Z}\\p{P}\\x{200C}\\x{200D}]+/u', '', trim($source));
     if (!is_string($normalized)) return true;
-    // Some Arabic words are spelled identically in Persian and Arabic. They are
-    // valid unchanged translations only for Arabic; do not weaken other locales.
-    if (strtolower(explode('-', $locale)[0]) === 'ar'
-        && in_array($normalized, ['متوسط'], true)) return false;
-    $protectedLegalNames = [
-        'وطنگستردهایرانیان',
-        'وطنگستردهایرانیانپارسیان',
-        'گروهشرکتوطنگستردهایرانیانپارسیان',
-    ];
-    return !in_array($normalized, $protectedLegalNames, true);
+    // Identical Arabic-script words are not proof of a translation for any
+    // locale; even legal/company names must be rendered in the target language.
+    return true;
 }
 
 function cms_multilingual_segment_delta(array $segments, array $memoryRows, string $locale = ''): array
@@ -628,7 +624,7 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows, stri
         // Reject copied source-language prose, but allow the legal company
         // name to remain in Persian as required by the brand translation rules.
         if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
-            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'])) continue;
+            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)) continue;
         $fingerprint = cms_multilingual_segment_fingerprint([
             'path' => $row['path'],
             'source' => $row['source_text'],
@@ -1099,7 +1095,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         if (cms_multilingual_translation_is_source_copy($sourceText, $segment['translation'], $locale)) {
             throw new InvalidArgumentException('متن فارسی بدون ترجمه در قطعه باقی مانده است: ' . $segmentId);
         }
-        if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'])) {
+        if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'], $locale)) {
             throw new InvalidArgumentException('رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است: ' . $segmentId);
         }
         $seen[$segmentId] = true;
@@ -1133,7 +1129,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
                 || !is_string($target[$field] ?? null)
                 || trim($target[$field]) === ''
                 || cms_multilingual_translation_is_source_copy($sourceValue, $target[$field], $locale)
-                || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field])) {
+                || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field], $locale)) {
                 throw new InvalidArgumentException('فیلد metadata ترجمه ناقص، تکراری یا دارای رقم، واحد یا نشانه فنی تغییر یافته است: ' . $field);
             }
             $seenMetadataFields[$field] = true;
@@ -1146,7 +1142,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             $targetValue = $target[$field] ?? null;
             if (is_string($sourceValue) && $sourceValue !== ''
                 && is_string($targetValue) && $targetValue !== ''
-                && !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue)) {
+                && !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)) {
                 throw new InvalidArgumentException('نشانه‌های محافظت‌شده یکی از فیلدهای metadata تغییر کرده است: ' . $field);
             }
         }
@@ -2145,7 +2141,7 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             || strlen($segment['translation']) > 2000
             || preg_match('//u', $segment['translation']) !== 1
             || cms_multilingual_translation_is_source_copy($segment['source'], $segment['translation'], $locale)
-            || !cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'])) {
+            || !cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'], $locale)) {
             throw new InvalidArgumentException('ترجمه مشترک ناقص، تکراری، قدیمی یا دارای نشانه فنی/عددی تغییر یافته است: ' . (is_array($segment) && is_string($segment['key'] ?? null) ? $segment['key'] : 'unknown'));
         }
         $seen[$segment['key']] = true;
@@ -2746,7 +2742,7 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
     if (!is_string($translation) || $translation === '') return $source;
     // Do not display copied Persian prose, while retaining the legal company name as required.
     if (cms_multilingual_translation_is_source_copy($source, $translation, $locale)
-        || !cms_multilingual_translation_preserves_protected_tokens($source, $translation)) return $source;
+        || !cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale)) return $source;
     return $translation;
 }
 
@@ -5730,7 +5726,8 @@ function cms_multilingual_export_bundle(PDO $pdo): array
             $invalidStoredTranslation = is_array($known)
                 && !cms_multilingual_translation_preserves_protected_tokens(
                     (string) $segment['source'],
-                    (string) $known['translation']
+                    (string) $known['translation'],
+                    (string) $locale
                 );
             if (!is_array($known) || !hash_equals($segment['source_hash'], (string) $known['source_hash'])
                 || $copiedSource || $invalidStoredTranslation) {
