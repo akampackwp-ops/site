@@ -452,7 +452,7 @@ $assert($entryInsertSql !== ''
     && str_contains($entryInsertSql, ':pending_source_revision')
     && str_contains($entryInsertSql, ':pending_source_hash'),
     'multilingual entry insert uses unique named PDO placeholders for repeated values');
-$assert(str_contains($serviceSource, "preg_match('/\\\\A[\\\\p{L}\\\\p{N}_-]+\\\\z/uD', \$segment) !== 1")
+$assert(str_contains($serviceSource, "preg_match('/\\\\A[\\\\p{L}\\\\p{M}\\\\p{N}\\\\x{200C}_-]+\\\\z/uD', \$segment) !== 1")
     && !str_contains($serviceSource, "preg_match('/\\\\A[a-zA-Z0-9_-]+\\\\z/D', \$segment) !== 1"),
     'published multilingual paths accept safe Unicode slug segments while rejecting separators and traversal');
 
