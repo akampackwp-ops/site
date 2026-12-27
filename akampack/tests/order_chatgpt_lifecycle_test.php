@@ -265,6 +265,12 @@ try {
     $assert(str_contains($contentSource, "'sync_errors'=>\$sync['errors']??[]") && str_contains($contentSource, "'failures'=>\$failures"), 'Content Studio exposes central synchronization and per-order import diagnostics');
     $assert(str_contains($seoSource, "'deferred' => \$deferred") && str_contains($translationSource, "'deferred' => \$deferred") && str_contains($contentSource, "'deferred'=>\$deferred"), 'SEO, Content Studio and multilingual imports keep transient failures retryable instead of counting them as rejected deliveries');
 
+    $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
+    $assert(str_contains($githubAdminSource, "'multilingual_shared' => ['label' => 'اجزای مشترک'")
+        && str_contains($githubAdminSource, "$" . "countModule = $" . "module")
+        && str_contains($githubAdminSource, "$" . "order['order_kind'] ?? '') === 'shared-strings'"),
+        'GitHub order summary counts content translations and shared-site translations separately');
+
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
 } finally {
     unset($GLOBALS['cms_github_test_transport']);
