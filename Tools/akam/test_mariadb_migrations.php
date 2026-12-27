@@ -982,7 +982,21 @@ try {
             && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0])
             && str_contains((string) file_get_contents($runtimeOutputFile), 'noindex,follow'),
             'a stale translation keeps its previous translated body live for review while removing indexing eligibility');
-        $runtimeBodyPath = (string) ($runtimeStaleEntry['body_html_path'] ?? '');
+        $runtimeArabicEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'ar']);
+        $runtimeArabicStaleEntry = $runtimeArabicEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $assert(is_array($runtimeArabicStaleEntry) && (int) ($runtimeArabicStaleEntry['equivalence_verified'] ?? 1) === 0,
+            'a Persian source revision also marks the Unicode-slug Arabic translation stale');
+        $assert(cms_multilingual_rebuild_published_entry($pdo, $runtimeArabicStaleEntry)
+            && is_file($runtimeArabicOutputFile)
+            && str_contains((string) file_get_contents($runtimeArabicOutputFile), 'محتوى تجريبي مترجم')
+            && str_contains((string) file_get_contents($runtimeArabicOutputFile), '۲۵۰٪')
+            && str_contains((string) file_get_contents($runtimeArabicOutputFile), '۲۵ میکرون')
+            && str_contains((string) file_get_contents($runtimeArabicOutputFile), 'noindex,follow'),
+            'the stale Arabic translation preserves its Unicode public path and approved translated body while removing indexing eligibility');
+        $runtimeBodyPaths = [
+            (string) ($runtimeStaleEntry['body_html_path'] ?? ''),
+            (string) ($runtimeArabicStaleEntry['body_html_path'] ?? ''),
+        ];
         $pdo->prepare('DELETE FROM mod_multilingual_build_queue WHERE target_key = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
         if (is_array($runtimePreviousSourceChromeQueue)) {
@@ -1012,11 +1026,15 @@ try {
             ->execute(['source_id' => $runtimeSourceId]);
         $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
-        if ($runtimeBodyPath !== '') {
-            $removeTree($private . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $runtimeBodyPath));
+        foreach ($runtimeBodyPaths as $runtimeBodyPath) {
+            if ($runtimeBodyPath !== '') {
+                $removeTree($private . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $runtimeBodyPath));
+            }
         }
-        $removeTree($private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
-            . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'page');
+        foreach (['en', 'ar'] as $runtimeLocale) {
+            $removeTree($private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
+                . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . $runtimeLocale . DIRECTORY_SEPARATOR . 'page');
+        }
         $removeTree(CMS_JSON_PATH . DIRECTORY_SEPARATOR . 'pages' . DIRECTORY_SEPARATOR . $runtimeSourceId . '.json');
         $removeTree(CMS_JSON_PATH . DIRECTORY_SEPARATOR . 'pages' . DIRECTORY_SEPARATOR . 'revisions'
             . DIRECTORY_SEPARATOR . $runtimeSourceId);
