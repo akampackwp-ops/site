@@ -208,7 +208,9 @@ function cms_multilingual_html_text_transform(string $html, ?callable $translato
     $parts = preg_split('~(<!--.*?-->|<[^>]*>)~s', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
     if (!is_array($parts)) throw new RuntimeException('تقسیم متن HTML برای ترجمه ناموفق بود.');
     $skipTags = ['script', 'style', 'code', 'pre', 'textarea', 'svg', 'noscript', 'template'];
+    $voidTags = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
     $skipStack = [];
+    $contextStack = [];
     $nodes = [];
     $nodeIndex = 0;
     foreach ($parts as $partIndex => $part) {
@@ -216,15 +218,32 @@ function cms_multilingual_html_text_transform(string $html, ?callable $translato
         if ($part[0] === '<') {
             if (preg_match('~^<\s*(/?)\s*([a-z][a-z0-9:-]*)\b~i', $part, $tagMatch) === 1) {
                 $tagName = strtolower($tagMatch[2]);
-                if (in_array($tagName, $skipTags, true)) {
-                    if ($tagMatch[1] === '/') {
+                $isClosingTag = $tagMatch[1] === '/';
+                $isSelfClosingTag = preg_match('~/\s*>$~', $part) === 1;
+                if ($isClosingTag) {
+                    for ($stackIndex = count($contextStack) - 1; $stackIndex >= 0; $stackIndex--) {
+                        if ($contextStack[$stackIndex]['tag'] === $tagName) {
+                            array_splice($contextStack, $stackIndex);
+                            break;
+                        }
+                    }
+                    if (in_array($tagName, $skipTags, true)) {
                         for ($stackIndex = count($skipStack) - 1; $stackIndex >= 0; $stackIndex--) {
                             if ($skipStack[$stackIndex] === $tagName) {
                                 array_splice($skipStack, $stackIndex, 1);
                                 break;
                             }
                         }
-                    } elseif (preg_match('~/\s*>$~', $part) !== 1) {
+                    }
+                } else {
+                    $className = '';
+                    if (preg_match('/\bclass\s*=\s*(["\x27])(.*?)\1/is', $part, $classMatch) === 1) {
+                        $className = trim((string) $classMatch[2]);
+                    }
+                    if (!$isSelfClosingTag && !in_array($tagName, $voidTags, true)) {
+                        $contextStack[] = ['tag' => $tagName, 'class' => $className];
+                    }
+                    if (in_array($tagName, $skipTags, true) && !$isSelfClosingTag) {
                         $skipStack[] = $tagName;
                     }
                 }
@@ -243,7 +262,31 @@ function cms_multilingual_html_text_transform(string $html, ?callable $translato
         if ($coreLength < 1) continue;
         $source = substr($decoded, strlen($leading), $coreLength);
         if ($source === '' || preg_match('/\p{L}/u', $source) !== 1) continue;
-        $nodes[] = ['index' => $nodeIndex, 'source' => $source];
+        $context = '';
+        for ($stackIndex = count($contextStack) - 1; $stackIndex >= 0; $stackIndex--) {
+            $element = $contextStack[$stackIndex];
+            $tag = (string) $element['tag'];
+            $classes = (string) $element['class'];
+            $classTokens = preg_split('/\s+/', strtolower($classes), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $isButton = in_array($tag, ['a', 'button'], true)
+                || array_intersect($classTokens, ['button', 'btn', 'cta', 'primary-button', 'secondary-button']) !== [];
+            $isHeading = preg_match('/\Ah[1-6]\z/', $tag) === 1
+                || array_intersect($classTokens, ['heading', 'title', 'hero-title', 'section-title']) !== [];
+            if ($isButton) {
+                $context = 'role=button; tag=' . $tag . ($classes !== '' ? '; class=' . $classes : '');
+                break;
+            }
+            if ($isHeading) {
+                $context = 'role=heading; tag=' . $tag . ($classes !== '' ? '; class=' . $classes : '');
+                break;
+            }
+            if (in_array($tag, ['p', 'li', 'label'], true)) {
+                $context = 'role=' . ($tag === 'p' ? 'paragraph' : ($tag === 'li' ? 'list-item' : 'label'))
+                    . '; tag=' . $tag . ($classes !== '' ? '; class=' . $classes : '');
+                break;
+            }
+        }
+        $nodes[] = ['index' => $nodeIndex, 'source' => $source, 'context' => $context];
         if ($translator !== null) {
             $translation = $translator($nodeIndex, $source);
             if (is_string($translation) && $translation !== '' && $translation !== $source) {
@@ -256,7 +299,6 @@ function cms_multilingual_html_text_transform(string $html, ?callable $translato
     }
     return ['html' => implode('', $parts), 'nodes' => $nodes];
 }
-
 /** Convert visible text nodes in one custom HTML field into stable translation segments. */
 function cms_multilingual_html_attribute_transform(string $html, ?callable $translator = null): array
 {
@@ -338,6 +380,7 @@ function cms_multilingual_html_text_segments(string $html, string $basePath): ar
             'path' => $path,
             'source' => (string) $node['source'],
             'translation' => '',
+            'context' => (string) ($node['context'] ?? ''),
         ];
     }
     $attributes = cms_multilingual_html_attribute_transform($html);
