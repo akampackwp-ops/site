@@ -2723,7 +2723,9 @@ function cms_multilingual_shared_chrome_uses_builder(PDO $pdo): bool
         }
     }
     foreach ($htmlCandidates as $candidate) {
-        if (cms_content_render_html_has_builder_marker($candidate)) return true;
+        // Builder asset detection must not silently fail when the optional DOM extension is unavailable.
+        if (preg_match('/<div\\b[^>]*\\bdata-cms-builder\\s*=\\s*(["\\x27])1\\1/i', $candidate) === 1
+            || cms_content_render_html_has_builder_marker($candidate)) return true;
     }
     return false;
 }
