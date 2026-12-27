@@ -1534,7 +1534,7 @@ main .cta{padding:34px 15px}
 .splitbox.split-style1>.container.grid{grid-template-columns:minmax(0,1fr)}
 .splitbox.split-style1 .cardgrid.card-style1{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .customers>.container{display:block;width:min(1240px,calc(100% - 48px));max-width:1240px;padding:0}
-.hero.hero-portraits{display:block;width:100%;max-width:none;height:auto;min-height:384px;margin:0;align-items:initial;padding:clamp(42px,6vw,76px) 24px 28px}
+.hero.hero-portraits{display:block;width:100%;max-width:none;height:auto;min-height:384px;margin:0;align-items:initial;padding:clamp(42px,6vw,76px) 24px 28px;background: var(--section-dark-bg2);}
 .hero.hero-feature>.wrap,.hero.hero-portraits>.wrap{display:block;width:min(1240px,calc(100% - 48px));max-width:1240px;margin-inline:auto}
 @media(max-width:680px){
 .faq-section .faq-layout{gap:15px}
@@ -3006,7 +3006,7 @@ html[lang="fa"] {
   min-height:100svh;
   min-height:100dvh;
   margin:0;
-  padding:clamp(120px,11vh,148px) 0 28px;
+  padding: clamp(99px,-11vh,148px) 0 3px;
 }
 .hero.hero-portraits[data-section-id="section-09"]>.wrap{
   display:block;
