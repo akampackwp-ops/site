@@ -134,7 +134,7 @@ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن
     'unchanged Persian company names are rejected in target-language translations');
 $translationServiceSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
-    'translation import validation applies the legal-name exception consistently to body, metadata and shared strings');
+    'translation import validation applies locale-aware source-copy checks consistently to body, metadata and shared strings');
 $promptSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
 $assert(str_contains($promptSource, 'English must use ASCII digits')
     && str_contains($promptSource, 'Flag of Turkey')
@@ -143,7 +143,7 @@ $assert(str_contains($promptSource, 'English must use ASCII digits')
     && str_contains($promptSource, 'AkamPack naturally'),
     'new multilingual orders require target-locale digits, translated alt/country names and compact page-builder UI copy');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
-    'shared locale orders do not repeatedly re-queue the protected Persian legal company name');
+    'shared locale orders use the same strict source-copy validation as content translations');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $protectedSource,
     '<p class="product">فیلم LDPE با عرض 50 mm &amp; https://example.com/product</p>'
