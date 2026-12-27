@@ -195,6 +195,13 @@ $assert(!str_contains($translatedHtml, 'عنوان فارسی')
     && !str_contains($translatedHtml, 'برجسته')
     && str_contains($translatedHtml, 'and LDPE'),
     'visible page-builder text is translated while protected polymer codes remain unchanged');
+$builderWrappedHeader = '<div data-cms-builder="1"><div><header class="overlay"><nav>منو</nav></header></div></div>';
+$builderHeaderWithSlot = cms_multilingual_custom_html_ensure_switcher_slot($builderWrappedHeader);
+$assert(cms_multilingual_custom_html_has_root_tag($builderWrappedHeader, 'header')
+    && str_contains($builderHeaderWithSlot, '<nav>منو<!--KAVEH_LANGUAGE_SWITCHER_SLOT--></nav>'),
+    'semantic headers nested in trusted builder wrappers retain their structure and receive the switcher inside the header');
+$assert(!cms_multilingual_custom_html_has_root_tag('<div><header>ordinary nested content</header></div>', 'header'),
+    'ordinary nested header fragments do not bypass the generic header shell');
 $assert(str_contains($translationServiceSource, 'site:footer:custom-html:')
     && str_contains($translationServiceSource, 'cms_multilingual_menu_html_key_prefix')
     && str_contains($translationServiceSource, 'cms_multilingual_translate_shared_html'),
