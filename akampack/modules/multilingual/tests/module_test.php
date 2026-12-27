@@ -125,7 +125,8 @@ $assert(!str_contains($settingsSource, "'fr' =>")
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_ensure_segment_memory_table')
     && substr_count($moduleSource, 'cms_multilingual_ensure_segment_memory_table($pdo)') === 2,
     'module install and upgrade create durable segment memory');
-$assert(str_contains($translationOrderSource, "(string) \$stored['translation'],\n                        \$locale\n                    )"),
+$assert(substr_count($translationOrderSource, "(string) \$stored['translation'],") >= 2
+    && substr_count($translationOrderSource, "                        \$locale\n                    );") >= 2,
     'stored shared translations are validated with their target locale so English ASCII digits are not requeued');
 $assert(str_contains($translationServiceSource, 'delta_segments_only')
     && str_contains($translationServiceSource, 'cms_multilingual_segment_delta')
