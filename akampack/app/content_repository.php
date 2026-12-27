@@ -1011,13 +1011,12 @@ function cms_content_repository_set_publish_state(
         }
         throw $exception;
     }
-    if ($targetStatus === 'published') {
-        try {
-            require_once __DIR__ . '/order_chatgpt_automation.php';
-            cms_order_chatgpt_enqueue_content_event($pdo, $publicId, 'publication:' . $expectedHash);
-        } catch (Throwable $automationError) {
-            error_log('Published content automation enqueue deferred for ' . $publicId . ': ' . get_class($automationError));
-        }
+    try {
+        require_once __DIR__ . '/order_chatgpt_automation.php';
+        $publicationRevision = $targetStatus === 'published' ? 'publication:' . $expectedHash : null;
+        cms_order_chatgpt_enqueue_content_event($pdo, $publicId, $publicationRevision);
+    } catch (Throwable $automationError) {
+        error_log('Content publication-state automation enqueue deferred for ' . $publicId . ': ' . get_class($automationError));
     }
 
     return [
