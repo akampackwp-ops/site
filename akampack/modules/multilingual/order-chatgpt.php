@@ -669,7 +669,7 @@ function cms_multilingual_queue_locale_join_bundle(
     $order['bundle'] = $bundle;
     $task = [
         'title' => 'ترجمه تجمیعی · ' . $locale,
-        'instructions' => 'تمام بسته‌های محتوایی و رشته‌های مشترک داخل این سفارش را فقط به زبان مقصد مشخص‌شده ترجمه کن. شناسه‌ها، ساختار، source hash و metadata fingerprint را تغییر نده.',
+        'instructions' => 'تمام بسته‌های محتوایی و رشته‌های مشترک داخل این سفارش را فقط به زبان مقصد مشخص‌شده ترجمه کن. شناسه‌ها، ساختار، source hash و metadata fingerprint را تغییر نده. رقم‌ها را عیناً و نویسه‌به‌نویسه از source حفظ کن: ۲۵۰٪ را به 250% یا ٢٥٠٪ تبدیل نکن؛ ۲۵ میکرون و ۵۰۰ میلی‌متر را با همان رقم‌ها و واحدها نگه دار. اعداد را جابه‌جا یا محلی‌سازی نکن. کدهای فنی لاتین مانند PE، LDPE، LLDPE، HDPE، POF و PVC را عیناً نگه دار و در متن راست‌به‌چپ پیش از کد فاصله بگذار؛ «و LLDPE» درست است و «وLLDPE» نادرست.',
     ];
     try {
         if (is_array($mutable)) {
@@ -851,7 +851,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         $order['status'] = 'open';
         $task = [
             'title' => 'ترجمه محتوا · ' . (string)($source['title'] ?? '') . ' · ' . $locale,
-            'instructions' => 'این سفارش فقط برای همین برگه یا مقاله و همین زبان مقصد است. متن، ساختار و همه فیلدهای سئو را فقط برای همین بسته ترجمه کن.',
+            'instructions' => 'این سفارش فقط برای همین برگه یا مقاله و همین زبان مقصد است. متن، ساختار و همه فیلدهای سئو را فقط برای همین بسته ترجمه کن. رقم‌ها را عیناً و نویسه‌به‌نویسه از source حفظ کن: ۲۵۰٪ را به 250% یا ٢٥٠٪ تبدیل نکن؛ ۲۵ میکرون و ۵۰۰ میلی‌متر را با همان رقم‌ها و واحدها نگه دار. اعداد را جابه‌جا یا محلی‌سازی نکن. کدهای فنی لاتین مانند PE، LDPE، LLDPE، HDPE، POF و PVC را عیناً نگه دار و در متن راست‌به‌چپ پیش از کد فاصله بگذار؛ «و LLDPE» درست است و «وLLDPE» نادرست.',
         ];
         try {
             if (($unsent['status'] ?? '') === 'send_failed') cms_order_chatgpt_update_local_order('multilingual', $orderId, ['status' => 'queued']);
