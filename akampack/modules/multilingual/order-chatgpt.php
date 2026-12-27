@@ -301,31 +301,16 @@ function cms_multilingual_queue_locale_join_bundle(
             continue;
         }
         $outboxExists = cms_multilingual_order_outbox_exists($id);
-        if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
-            && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
-            $presence = cms_multilingual_order_remote_presence($candidate);
-            if ($presence === null) {
-                return ['status' => 'order-state-unverified', 'order_id' => $id, 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش تجمیعی در GitHub قابل تأیید نیست؛ سفارش تغییر نکرد.']]];
-            }
-            if ($presence) {
-                $sentOrders[] = $candidate;
-                continue;
-            }
-            if ($mutable === null) $mutable = $candidate;
+        $presence = cms_multilingual_order_remote_presence($candidate);
+        if ($presence === null) {
+            return ['status' => 'order-state-unverified', 'order_id' => $id, 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش تجمیعی در GitHub قابل تأیید نیست؛ سفارش تغییر نکرد.']]];
+        }
+        if ($presence) {
+            $sentOrders[] = $candidate;
             continue;
         }
-        if (in_array($status, ['pending', 'processing', 'needs_revision', 'delivery_received', 'completed'], true)
-            || cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
-            $presence = cms_multilingual_order_remote_presence($candidate);
-            if ($presence === null) {
-                return ['status' => 'order-state-unverified', 'order_id' => $id, 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش تجمیعی در GitHub قابل تأیید نیست؛ سفارش تغییر نکرد.']]];
-            }
-            if ($presence) {
-                $sentOrders[] = $candidate;
-                continue;
-            }
-        }
-        if ($outboxExists && !empty($candidate['local_outbox'])) {
+        if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
+            && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
             if ($mutable === null) $mutable = $candidate;
             continue;
         }
@@ -537,21 +522,11 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         }
         $status = (string)($candidate['status'] ?? '');
         $outboxExists = cms_multilingual_order_outbox_exists($id);
+        $presence = cms_multilingual_order_remote_presence($candidate);
+        if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش قبلی در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.']]];
+        if ($presence) { $sent[] = $candidate; continue; }
         if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
             && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
-            $presence = cms_multilingual_order_remote_presence($candidate);
-            if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش ارسال‌نشده در GitHub قابل تأیید نیست.']]];
-            if ($presence) { $sent[] = $candidate; continue; }
-            if ($unsent === null) $unsent = $candidate;
-            continue;
-        }
-        if (in_array($status, ['pending', 'processing', 'needs_revision', 'delivery_received', 'completed'], true)
-            || cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
-            $presence = cms_multilingual_order_remote_presence($candidate);
-            if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش قبلی در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.']]];
-            if ($presence) { $sent[] = $candidate; continue; }
-        }
-        if ($outboxExists && !empty($candidate['local_outbox'])) {
             if ($unsent === null) $unsent = $candidate;
             continue;
         }
