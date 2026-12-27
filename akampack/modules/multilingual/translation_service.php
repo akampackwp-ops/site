@@ -275,17 +275,27 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         'dimension' => '/(?<![\\p{L}\\p{N}])\\d+(?:[.,]\\d+)?\\s*[x×]\\s*\\d+(?:[.,]\\d+)?(?:\\s*(?:mm|cm|m))?(?![\\p{L}\\p{N}])/iu',
     ];
     $tokens = [];
+    $structure = [];
     foreach ($patterns as $kind => $pattern) {
-        $count = preg_match_all($pattern, $value, $matches);
+        $count = preg_match_all($pattern, $value, $matches, PREG_OFFSET_CAPTURE);
         if ($count === false) {
             throw new InvalidArgumentException('تشخیص نشانه‌های محافظت‌شده متن ترجمه ممکن نیست.');
         }
-        foreach ($matches[0] as $token) {
-            $tokens[] = $kind . "\\0" . $token;
+        foreach ($matches[0] as $match) {
+            $token = (string) $match[0];
+            if (in_array($kind, ['html_comment', 'html_tag'], true)) {
+                $structure[(int) $match[1]] = $kind . "\\0" . $token;
+            } else {
+                $tokens[] = $kind . "\\0" . $token;
+            }
         }
     }
+    ksort($structure, SORT_NUMERIC);
     sort($tokens, SORT_STRING);
-    return $tokens;
+    return [
+        'structure' => array_values($structure),
+        'tokens' => $tokens,
+    ];
 }
 
 /** Validate placeholders, HTML, URLs, technical codes and measurements without constraining translated prose. */
