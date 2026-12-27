@@ -3017,7 +3017,7 @@ html[lang="fa"] {
 .hero.hero-portraits[data-section-id="section-09"] .portrait-rail{
   --portrait-gap:14px;
   position:relative;
-  width:calc(100% - 80px);
+  width:100%;
   max-width:1240px;
   box-sizing:border-box;
   margin:0 auto;
@@ -3111,8 +3111,8 @@ html[lang="fa"] {
 }
 .hero.hero-portraits[data-section-id="section-09"] .portrait-arrow:hover{color:#fff}
 .hero.hero-portraits[data-section-id="section-09"] .portrait-arrow:active{transform:translateY(-50%) scale(.9)}
-.hero.hero-portraits[data-section-id="section-09"] .portrait-arrow-prev{left:-37px}
-.hero.hero-portraits[data-section-id="section-09"] .portrait-arrow-next{right:-37px}
+.hero.hero-portraits[data-section-id="section-09"] .portrait-arrow-prev{left:calc(-1 * min(50px,max(34px,(100vw - 1240px)/2 + 14px)))}
+.hero.hero-portraits[data-section-id="section-09"] .portrait-arrow-next{right:calc(-1 * min(50px,max(34px,(100vw - 1240px)/2 + 14px)))}
 .hero.hero-portraits[data-section-id="section-09"] .portrait-dots{display:none}
 .hero.hero-portraits[data-section-id="section-09"] .hero-foot{
   width:100%;
