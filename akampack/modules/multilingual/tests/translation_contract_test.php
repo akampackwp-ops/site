@@ -400,6 +400,9 @@ $assert($unavailablePrefixFixture === ['legacy-en' => true, 'disabled-fr' => tru
 $assert(cms_multilingual_slug_is_valid('english-page'), 'Latin translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('صفحه-عربی'), 'Arabic and Persian translated slugs are accepted');
 $assert(cms_multilingual_slug_is_valid('فيلم-شرنك'), 'Arabic script slugs support multiple hyphenated words');
+$assert(cms_multilingual_slug_is_valid("صفحه‌فارسی")
+    && cms_multilingual_slug_is_valid("مُنتج-عربي"),
+    'international slugs preserve zero-width joiners and Unicode combining marks');
 $assert(!cms_multilingual_slug_is_valid(str_repeat('a', 191)), 'translated slugs stay within the database byte limit');
 $assert(!cms_multilingual_slug_is_valid('-bad-slug'), 'translated slugs cannot start with a hyphen');
 $assert(!cms_multilingual_slug_is_valid('bad--slug'), 'translated slugs cannot contain empty hyphen segments');
