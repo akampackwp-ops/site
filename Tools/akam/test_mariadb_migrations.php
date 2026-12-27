@@ -780,7 +780,7 @@ try {
         foreach ($runtimePackage['segments'] as $index => &$runtimeSegment) {
             if (str_contains((string) ($runtimeSegment['source'] ?? ''), '۲۵۰٪')) {
                 $numericSegmentIndex = $index;
-                $runtimeSegment['translation'] = 'Runtime translated content; more than 251% and thickness 25 microns';
+                $runtimeSegment['translation'] = 'Runtime translated content; more than 250% and thickness 25 microns';
             } else {
                 $runtimeSegment['translation'] = 'Runtime translated content ' . chr(97 + $index);
             }
@@ -789,11 +789,11 @@ try {
         unset($runtimeSegment);
         $assert(is_int($numericSegmentIndex), 'runtime source fixture includes a segment with Persian digits and measurement units');
 
-        // A delivery that changes Persian digits to Latin digits must be rejected before any database or file write.
+        // A delivery that changes the numeric value must be rejected before any database or file write.
         $invalidNumericPackage = $runtimePackage;
         $invalidNumericSegmentId = (string) $invalidNumericPackage['segments'][$numericSegmentIndex]['id'];
         $invalidNumericPackage['segments'][$numericSegmentIndex]['translation'] =
-            'Runtime translated content; more than 250% and thickness 25 microns';
+            'Runtime translated content; more than 251% and thickness 25 microns';
         $invalidNumericRejected = false;
         try {
             cms_multilingual_import_and_store($pdo, $invalidNumericPackage);
