@@ -196,7 +196,8 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
                 $copiedSource = is_array($stored)
                     && cms_multilingual_translation_is_source_copy(
                         (string) $segment['source'],
-                        (string) $stored['translation']
+                        (string) $stored['translation'],
+                        $locale
                     );
                 $invalidStoredTranslation = is_array($stored)
                     && !cms_multilingual_translation_preserves_protected_tokens(
