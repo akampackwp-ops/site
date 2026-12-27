@@ -479,6 +479,9 @@ $assert(str_contains($joinQueueCode, 'if (cms_multilingual_order_delivery_exists
 
 $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
     'both initial and locale-join orders require a real local outbox and a verified absent remote copy before mutation');
+$assert(str_contains($translationOrderSource, 'cms_multilingual_translation_is_source_copy(')
+    && !str_contains($translationOrderSource, "hash_equals(\$segment['source'], (string)\$stored['translation'])"),
+    'shared translation reconciliation preserves the approved Persian legal company name instead of repeatedly re-queuing it');
 $assert(str_contains($translationOrderSource, 'سفارش تجمیعی تکراری محلی بدون ارسال')
     && str_contains($translationOrderSource, 'سفارش اولیه تکراری محلی بدون ارسال'),
     'duplicate unsent locale orders are retired so only one mutable order remains per content or locale join');
