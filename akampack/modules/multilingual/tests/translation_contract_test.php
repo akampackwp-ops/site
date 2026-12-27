@@ -114,6 +114,27 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
     '<p><strong>LDPE</strong></p>',
     '<strong><p>LDPE</p></strong>'
 ), 'reordered HTML elements are rejected');
+$attributeHtml = '<img src="/media/product.webp" alt="تصویر محصول" title="عنوان تصویر" data-alt="داده" /><button aria-label="باز کردن منو">باز کردن</button><input placeholder="عبارت موردنظر"><script><img alt="متن اسکریپت"></script><svg aria-label="متن SVG"></svg>';
+$attributeResult = cms_multilingual_html_attribute_transform($attributeHtml);
+$assert(count($attributeResult['nodes']) === 4
+    && array_column($attributeResult['nodes'], 'attribute') === ['alt', 'title', 'aria-label', 'placeholder'],
+    'only translatable alt, title, aria-label and placeholder values are extracted; data attributes, scripts and SVG remain untouched');
+$attributeReplaced = cms_multilingual_html_attribute_replace($attributeHtml, 0, 'Product image', 'alt');
+$assert(str_contains($attributeReplaced, 'alt="Product image"')
+    && str_contains($attributeReplaced, 'title="عنوان تصویر"')
+    && str_contains($attributeReplaced, 'data-alt="داده"')
+    && str_contains($attributeReplaced, '<script><img alt="متن اسکریپت"></script>'),
+    'translating one HTML accessibility attribute preserves every other attribute, tag and script');
+$attributeDocument = ['sections' => [['type' => 'html', 'html' => $attributeHtml]]];
+$attributeSegments = cms_multilingual_collect_segments($attributeDocument['sections']);
+$attributeSegment = array_values(array_filter($attributeSegments, static fn(array $segment): bool => str_contains($segment['path'], '/@attr/alt/')))[0] ?? null;
+$assert(is_array($attributeSegment)
+    && str_contains($attributeSegment['path'], '/@attr/alt/0'),
+    'HTML alt attributes are exported as stable, independently addressable translation segments');
+cms_multilingual_pointer_set($attributeDocument, $attributeSegment['path'], 'Product image');
+$assert(str_contains($attributeDocument['sections'][0]['html'], 'alt="Product image"')
+    && str_contains($attributeDocument['sections'][0]['html'], 'data-alt="داده"'),
+    'importing an alt translation changes only its attribute value in the source HTML');
 $sharedOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $sharedOrderStart = strpos($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
 $sharedOrderEnd = $sharedOrderStart === false ? false : strpos($sharedOrderSource, 'function cms_multilingual_content_seo_score_matches(', $sharedOrderStart);
