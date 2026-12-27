@@ -500,12 +500,12 @@ function cms_multilingual_join_bundle_merge(array $existingBundle, array $conten
  * A remotely published order is immutable; only a verified local outbox can be replaced.
  */
 /** Allocate a locale-join filename without reusing remote-only immutable orders. */
-function cms_multilingual_next_join_order_identity(string $locale): array
+function cms_multilingual_next_locale_order_identity(string $locale, bool $join = false): array
 {
     if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
-        throw new InvalidArgumentException('زبان شماره‌گذاری سفارش تجمیعی معتبر نیست.');
+        throw new InvalidArgumentException('زبان شماره‌گذاری سفارش ترجمه معتبر نیست.');
     }
-    $prefix = 'multilingual-join-' . $locale;
+    $prefix = 'multilingual-' . ($join ? 'join-' : '') . $locale;
     $lastNumber = 0;
     foreach (cms_order_chatgpt_local_orders('multilingual') as $existing) {
         $filename = $existing['remote_order_filename'] ?? null;
@@ -521,9 +521,8 @@ function cms_multilingual_next_join_order_identity(string $locale): array
             $path = cms_order_chatgpt_remote_directory('multilingual', $kind) . '/' . $filename;
             $remote = cms_order_chatgpt_github_read_if_exists($path);
             if ($remote === null) continue;
-            // The shared GitHub repository contains orders from multiple installs.
-            // Any existing filename is occupied, regardless of ownership: allocation
-            // must never reuse it, and does not need to mutate or claim that record.
+            // The repository is shared by installations. Any existing remote
+            // filename is occupied, even when its site ownership is not ours.
             $occupied = true;
             break;
         }
@@ -534,7 +533,17 @@ function cms_multilingual_next_join_order_identity(string $locale): array
             ];
         }
     }
-    throw new RuntimeException('ظرفیت شماره‌گذاری سفارش‌های تجمیعی این زبان تکمیل شده است.');
+    throw new RuntimeException('ظرفیت شماره‌گذاری سفارش‌های این زبان تکمیل شده است.');
+}
+
+function cms_multilingual_next_join_order_identity(string $locale): array
+{
+    return cms_multilingual_next_locale_order_identity($locale, true);
+}
+
+function cms_multilingual_next_content_order_identity(string $locale): array
+{
+    return cms_multilingual_next_locale_order_identity($locale, false);
 }
 
 function cms_multilingual_queue_locale_join_bundle(
@@ -875,12 +884,14 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     }
     $orderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
     $bundleHash = hash('sha256', json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    $identity = cms_multilingual_next_content_order_identity($locale);
     $order = [
         'schema_version' => 1,
         'module' => 'multilingual',
         'order_id' => $orderId,
         'internal_order_id' => $orderId,
-        'request_id' => 'multilingual-' . $locale,
+        'request_id' => $identity['request_id'],
+        'remote_order_filename' => $identity['remote_order_filename'],
         'package_type' => 'translation_bundle_request',
         'status' => 'open',
         'created_at' => gmdate(DATE_ATOM),
@@ -895,7 +906,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         'instructions' => 'این سفارش فقط برای همین برگه یا مقاله و همین زبان مقصد است. متن، ساختار و همه فیلدهای سئو را فقط برای همین بسته ترجمه کن.',
     ];
     try {
-        cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, $task);
+        cms_order_chatgpt_queue_local('multilingual', $orderId, $order, $task);
         cms_order_chatgpt_update_local_order('multilingual', $orderId, [
             'actor_id' => $actorId,
             'automation_key' => 'multilingual-initial:' . $contentId . ':' . $locale,
