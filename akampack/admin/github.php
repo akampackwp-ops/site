@@ -251,6 +251,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $hasSeoReportUpdate = false;
             }
             try {
+                require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
                 $autoEventResult = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50);
                 $results[] = 'صف خودکار محتوا: ' . (int) ($autoEventResult['processed'] ?? 0)
                     . ' رویداد پردازش شد، ' . (int) ($autoEventResult['waiting'] ?? 0)
