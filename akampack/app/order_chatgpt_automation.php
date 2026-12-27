@@ -372,7 +372,10 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 // Articles always receive a full SEO review. Pages receive a metadata-only
                 // order only when at least one of their three required SEO fields is missing.
                 // A fully populated page skips SEO ordering and may proceed to translation.
-                if (!in_array(($event['event_type'] ?? ''), ['seo_delivery_applied', 'translation_reconcile'], true)) {
+                $eventType = (string) ($event['event_type'] ?? '');
+                $shouldCreateSeoOrder = $eventType !== 'seo_delivery_applied'
+                    && ($eventType !== 'translation_reconcile' || ($current['content_type'] ?? '') === 'page');
+                if ($shouldCreateSeoOrder) {
                     $seoResult = cms_seo_create_auto_chatgpt_order(
                         $pdo,
                         $event['content_id'],
