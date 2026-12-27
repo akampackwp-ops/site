@@ -126,7 +126,7 @@ $assert(str_contains($attributeReplaced, 'alt="Product image"')
     && str_contains($attributeReplaced, '<script><img alt="متن اسکریپت"></script>'),
     'translating one HTML accessibility attribute preserves every other attribute, tag and script');
 $attributeDocument = ['sections' => [['type' => 'html', 'html' => $attributeHtml]]];
-$attributeSegments = cms_multilingual_collect_segments($attributeDocument['sections']);
+$attributeSegments = cms_multilingual_collect_segments($attributeDocument);
 $attributeSegment = array_values(array_filter($attributeSegments, static fn(array $segment): bool => str_contains($segment['path'], '/@attr/alt/')))[0] ?? null;
 $assert(is_array($attributeSegment)
     && str_contains($attributeSegment['path'], '/@attr/alt/0'),
