@@ -1,12 +1,12 @@
 {
-  "schema_version": 1,
-  "module": "multilingual",
-  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
-  "order_id": "ml-20261227-162733-979d97dd",
-  "internal_order_id": "ml-20261227-162733-979d97dd",
-  "request_id": "multilingual-en-5",
-  "remote_order_filename": "multilingual-en-5.json",
-  "status": "processing",
-  "updated_at": "2026-12-27T20:18:59.655Z",
-  "note": "فایل تحویل انگلیسی ثبت و مجدداً از GitHub خوانده شد. شناسه‌ها، مسیرها، source_bundle_sha256، ۱۷۲ segment و metadataهای مجاز با سفارش مبدأ تطبیق داده شدند؛ وضعیت تا اعتبارسنجی و ورود CMS در حالت processing باقی می‌ماند."
+    "schema_version": 1,
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "module": "multilingual",
+    "order_id": "ml-20261227-162733-979d97dd",
+    "internal_order_id": "ml-20261227-162733-979d97dd",
+    "request_id": "multilingual-en-5",
+    "remote_order_filename": "multilingual-en-5.json",
+    "status": "needs_revision",
+    "updated_at": "2026-12-27T20:46:14+00:00",
+    "note": "منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است؛ خروجی جدید بگیرید."
 }
