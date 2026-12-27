@@ -1051,14 +1051,14 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
             $translationText = (string) ($segment['translation'] ?? '');
             if (trim($translationText) === '') $issues[] = $segmentId . ':blank';
             elseif (cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':source-copy';
-            elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText)) $issues[] = $segmentId . ':protected-token-mismatch';
+            elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':protected-token-mismatch';
         }
         foreach (($package['metadata_segments'] ?? []) as $metadataSegment) {
             $field = (string) ($metadataSegment['field'] ?? '');
             $value = $package['target'][$field] ?? null;
             if (!is_string($value) || trim($value) === '') $issues[] = 'meta_' . $field . ':blank';
             elseif (cms_multilingual_translation_is_source_copy((string) ($metadataSegment['source'] ?? ''), $value, $locale)) $issues[] = 'meta_' . $field . ':source-copy';
-            elseif (!cms_multilingual_translation_preserves_protected_tokens((string) ($metadataSegment['source'] ?? ''), $value)) $issues[] = 'meta_' . $field . ':protected-token-mismatch';
+            elseif (!cms_multilingual_translation_preserves_protected_tokens((string) ($metadataSegment['source'] ?? ''), $value, $locale)) $issues[] = 'meta_' . $field . ':protected-token-mismatch';
         }
     }
     foreach (($delivery['bundle']['shared_packages'] ?? []) as $package) {
@@ -1193,9 +1193,9 @@ if (is_file($redirectFile)) @unlink($redirectFile);
  $unchangedSourceDelta = cms_multilingual_segment_delta($segmentSource, $unchangedSourceMemory);
  $assert(count($unchangedSourceDelta) === 3, 'source-language strings stored as approved translations are re-queued');
  $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن فارسی')
-     && !cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان')
+     && cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان')
      && !cms_multilingual_translation_is_source_copy('AkamPack', 'AkamPack'),
-     'copied Persian prose is rejected while the exact legal company name and Latin brand name may remain unchanged');
+     'copied Persian prose and untranslated legal company names are rejected while the Latin brand name may remain unchanged');
  $unchangedSourceMerged = cms_multilingual_apply_segment_memory(
      ['sections' => [['heading' => 'عنوان ثابت', 'body' => 'متن ثابت'], ['image_alt' => 'توضیح تصویر']]],
      $segmentSource,
