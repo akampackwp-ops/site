@@ -547,14 +547,21 @@ function cms_multilingual_queue_locale_join_bundle(
         foreach (($sentBundle['content_packages'] ?? []) as $package) {
             if (is_array($package)) {
                 $key = (string)($package['source']['content_id'] ?? '') . "\0" . (string)($package['target']['locale'] ?? '');
-                $sentContent[$key] = (string)($package['source']['sha256'] ?? '') . ':' . (string)($package['source']['metadata_sha256'] ?? '');
+                $sentContent[$key] = $package;
             }
         }
         $covered = true;
         foreach ($contentPackages as $package) {
             $key = (string)($package['source']['content_id'] ?? '') . "\0" . $locale;
-            $fingerprint = (string)($package['source']['sha256'] ?? '') . ':' . (string)($package['source']['metadata_sha256'] ?? '');
-            if (($sentContent[$key] ?? null) !== $fingerprint) { $covered = false; break; }
+            $sentPackage = $sentContent[$key] ?? null;
+            // Matching revision hashes are not enough: a sent delta may have
+            // omitted body segments. Verify every required segment and metadata
+            // field before treating the immutable join as complete coverage.
+            if (!is_array($sentPackage)
+                || !cms_multilingual_sent_order_covers_package(
+                    ['bundle' => ['content_packages' => [$sentPackage]]],
+                    $package
+                )) { $covered = false; break; }
         }
         $sentShared = [];
         foreach (($sentBundle['shared_packages'] ?? []) as $sentPackage) {
