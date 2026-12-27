@@ -139,21 +139,33 @@ function cms_content_render_image_url_is_valid(string $url): bool
         && !str_contains((string) $parts['host'], '\\');
 }
 
-/** Keep only a tightly allowlisted inline text color declaration. */
-function cms_content_render_safe_inline_style(mixed $value): string
+/** Keep only safe inline text color and image crop positioning declarations. */
+function cms_content_render_safe_inline_style(mixed $value, bool $allowObjectPosition = false): string
 {
     if (!is_string($value) || strlen($value) > 256 || preg_match('//u', $value) !== 1
         || str_contains($value, chr(92)) || preg_match('/[<>]|url\s*\(|expression\s*\(|javascript\s*:/i', $value) === 1) {
         return '';
     }
-    $color = '';
+    $safe = [];
     foreach (explode(';', $value) as $declaration) {
         if (trim($declaration) === '') continue;
         if (preg_match('/\A\s*color\s*:\s*(#[a-f0-9]{3,4}(?:[a-f0-9]{2})?|[a-z]{1,20}|(?:rgb|rgba|hsl|hsla)\([0-9.% ,+\/-]+\))\s*\z/i', $declaration, $matches) === 1) {
-            $color = strtolower(trim($matches[1]));
+            $safe['color'] = 'color:' . strtolower(trim($matches[1]));
+            continue;
+        }
+        if ($allowObjectPosition
+            && preg_match('/\A\s*object-position\s*:\s*(.*?)\s*\z/i', $declaration, $matches) === 1) {
+            $parts = preg_split('/\s+/', strtolower(trim($matches[1]))) ?: [];
+            $validPart = static fn(string $part): bool =>
+                in_array($part, ['left', 'center', 'right', 'top', 'bottom'], true)
+                || preg_match('/\A(?:100(?:\.0+)?|(?:\d|[1-9]\d)(?:\.\d+)?)%\z/', $part) === 1;
+            if (count($parts) >= 1 && count($parts) <= 2
+                && !in_array(false, array_map($validPart, $parts), true)) {
+                $safe['object-position'] = 'object-position:' . implode(' ', $parts);
+            }
         }
     }
-    return $color === '' ? '' : 'color:' . $color;
+    return implode(';', $safe);
 }
 
 /** Accept only local form targets or a validated mailto recipient; never external data sinks. */
@@ -338,7 +350,7 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                                 $keep = $keep && $value === 'http://www.w3.org/2000/svg';
                             }
                             if ($name === 'style') {
-                                $safeStyle = cms_content_render_safe_inline_style($value);
+                                $safeStyle = cms_content_render_safe_inline_style($value, $tag === 'img');
                                 if ($safeStyle === '') {
                                     $keep = false;
                                 } else {
