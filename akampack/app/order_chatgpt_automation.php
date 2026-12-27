@@ -146,15 +146,73 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     });
 }
 
+/**
+ * Reconcile every currently published page/article into the durable event outbox.
+ *
+ * This repairs installations where publication hooks were absent, interrupted,
+ * or deployed before the automation worker existed. The normal content fingerprint
+ * makes repeated scans idempotent and lets a changed source revision create a new event.
+ */
+function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo): array
+{
+    if ($pdo->inTransaction()) {
+        throw new InvalidArgumentException('بازبینی صف ترجمه نباید داخل تراکنش دیتابیس اجرا شود.');
+    }
+    $statement = $pdo->query(
+        "SELECT public_id
+         FROM content_items
+         WHERE status = 'published' AND content_type IN ('page', 'article')
+         ORDER BY id ASC"
+    );
+    $scanned = 0;
+    $queued = 0;
+    $duplicates = 0;
+    $failed = [];
+    while (($contentId = $statement->fetchColumn()) !== false) {
+        $contentId = (string) $contentId;
+        $scanned++;
+        try {
+            $result = cms_order_chatgpt_enqueue_content_event($pdo, $contentId);
+            if (!empty($result['queued']) && empty($result['duplicate'])) {
+                $queued++;
+            } elseif (!empty($result['duplicate'])) {
+                $duplicates++;
+            }
+        } catch (Throwable $exception) {
+            $failed[] = [
+                'content_id' => $contentId,
+                'message' => substr($exception->getMessage(), 0, 500),
+            ];
+            error_log('Published content automation reconciliation failed for ' . $contentId . ': ' . get_class($exception));
+        }
+    }
+    return [
+        'scanned' => $scanned,
+        'queued' => $queued,
+        'duplicates' => $duplicates,
+        'failed' => $failed,
+    ];
+}
+
 /** Process a bounded batch of durable events from the CLI worker only. */
 function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
 {
     if ($limit < 1 || $limit > 200 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('محدوده پردازش صف خودکار معتبر نیست.');
     }
+    // Bootstrap storage before checking the event directory: an installation
+    // with no prior content events must still be able to backfill its published pages.
+    cms_order_chatgpt_storage_bootstrap();
+    $reconciliation = ['scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
+    try {
+        $reconciliation = cms_order_chatgpt_reconcile_published_content_events($pdo);
+    } catch (Throwable $reconciliationError) {
+        error_log('Published content automation reconciliation could not complete: ' . get_class($reconciliationError));
+        $reconciliation['failed'][] = ['content_id' => '', 'message' => substr($reconciliationError->getMessage(), 0, 500)];
+    }
     $directory = cms_order_chatgpt_private_root() . '/events/content';
     if (is_link($directory) || !is_dir($directory)) {
-        return ['processed' => 0, 'waiting' => 0, 'failed' => 0];
+        return ['processed' => 0, 'waiting' => 0, 'failed' => count($reconciliation['failed']), 'reconciliation' => $reconciliation];
     }
     require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
     $multilingualAdapter = dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
@@ -348,5 +406,5 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
             error_log('ChatGPT content automation event lock failed: ' . get_class($lockException));
         }
     }
-    return ['processed' => $processed, 'waiting' => $waiting, 'failed' => $failed];
+    return ['processed' => $processed, 'waiting' => $waiting, 'failed' => $failed + count($reconciliation['failed']), 'reconciliation' => $reconciliation];
 }
