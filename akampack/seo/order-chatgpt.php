@@ -109,6 +109,18 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetIds
 }
 
 /**
+ * Pages need an automatic SEO order only when one or more required metadata
+ * fields are missing. Articles still receive their full content SEO review.
+ */
+function cms_seo_page_needs_auto_order(array $content): bool
+{
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
+        if (trim((string) ($content[$field] ?? '')) === '') return true;
+    }
+    return false;
+}
+
+/**
  * Create one automatic SEO order for a published content revision.
  * The order is idempotent for the same source and metadata fingerprint.
  */
@@ -130,6 +142,9 @@ function cms_seo_create_auto_chatgpt_order_unlocked(PDO $pdo, string $contentId,
     $contentType = (string) ($row['content_type'] ?? '');
     if (!in_array($contentType, ['page', 'article'], true)) {
         return ['status' => 'ignored-content-type'];
+    }
+    if ($contentType === 'page' && !cms_seo_page_needs_auto_order($row)) {
+        return ['status' => 'metadata-complete'];
     }
     $loaded = cms_content_json_load((string) $row['content_type'], $contentId);
     if (!is_string($row['source_hash']) || !hash_equals((string) $row['source_hash'], (string) $loaded['hash'])) {
