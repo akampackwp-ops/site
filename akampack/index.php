@@ -465,7 +465,7 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 <?php if ($hasBuilderMenuOrFooter && !str_contains($rendered, 'assets/site.js')): ?>
 <script src="<?= $escape(cms_asset_url('/assets/site.js')) ?>" defer></script>
 <?php endif; ?>
-<?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=portrait-slider-fix-1-20261228')) ?>" defer></script><?php endif; ?>
+<?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=faq-motion-1-20261226')) ?>" defer></script><?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/public.js?v=public-isolated-2')) ?>" defer></script>
 </body>
 </html>
