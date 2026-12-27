@@ -7,6 +7,6 @@
   "request_id": "multilingual-join-ar-2",
   "remote_order_filename": "multilingual-join-ar-2.json",
   "status": "processing",
-  "updated_at": "2026-12-27T20:12:18.384Z",
-  "note": "بسته کامل سفارش و منابع برند در حال بررسی و ترجمه است؛ تطبیق segmentها، metadata و نشانه‌های محافظت‌شده پیش از تحویل انجام می‌شود."
+  "updated_at": "2026-12-27T20:37:29.400Z",
+  "note": "تحویل عربی تجمیعی تکمیل شد: ۴ بسته محتوایی با ۸۲۲ قطعه و یک بسته مشترک با ۳۶ رشته ترجمه شده‌اند. تطبیق bundle_sha256 و شناسه‌ها، مسیرها، متن مبدأ، hashهای مشترک، metadata و نشانه‌های HTML/URL/placeholder/اختصارات فنی بررسی شد و مغایرتی یافت نشد. تحویل ready است؛ وضعیت تا ورود موفق CMS در processing باقی می‌ماند."
 }
