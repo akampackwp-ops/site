@@ -419,4 +419,70 @@ $assert(str_contains($centralOrderSource, "[1-9][0-9]{0,8}") && str_contains($ce
 
 
 
+$makeContentPackage = static function (string $contentId, string $hash, array $segments, array $metadata = []): array {
+    return [
+        'format' => 'kaveh-translation-package',
+        'schema' => 3,
+        'source' => [
+            'content_id' => $contentId,
+            'sha256' => $hash,
+            'metadata_sha256' => str_repeat('a', 64),
+            'title' => $contentId,
+        ],
+        'target' => ['locale' => 'fr-FR'],
+        'segments' => $segments,
+        'metadata_segments' => $metadata,
+    ];
+};
+$oldPageA = $makeContentPackage('page-a', str_repeat('1', 64), [['id' => 'a-1', 'path' => 'body/0', 'source' => 'old A']]);
+$oldPageB = $makeContentPackage('page-b', str_repeat('2', 64), [['id' => 'b-1', 'path' => 'body/0', 'source' => 'page B']]);
+$newPageA = $makeContentPackage('page-a', str_repeat('3', 64), [
+    ['id' => 'a-1', 'path' => 'body/0', 'source' => 'new A'],
+    ['id' => 'a-2', 'path' => 'body/1', 'source' => 'new A second segment'],
+], [['id' => 'meta_seo_title', 'field' => 'seo_title', 'source' => 'A SEO', 'source_hash' => hash('sha256', 'A SEO')]]);
+$oldShared = [
+    'format' => 'kaveh-shared-translation-package',
+    'target_locale' => 'fr-FR',
+    'segments' => [
+        ['key' => 'nav:home', 'source_hash' => str_repeat('4', 64), 'source' => 'Home'],
+        ['key' => 'nav:contact', 'source_hash' => str_repeat('5', 64), 'source' => 'Contact'],
+    ],
+];
+$newShared = [
+    'format' => 'kaveh-shared-translation-package',
+    'target_locale' => 'fr-FR',
+    'segments' => [
+        ['key' => 'nav:home', 'source_hash' => str_repeat('6', 64), 'source' => 'Homepage'],
+        ['key' => 'nav:about', 'source_hash' => str_repeat('7', 64), 'source' => 'About'],
+    ],
+];
+$mergedJoin = cms_multilingual_join_bundle_merge([
+    'created_at' => '2026-12-27T00:00:00Z',
+    'content_packages' => [$oldPageA, $oldPageB],
+    'shared_packages' => [$oldShared],
+], [$newPageA], [$newShared], 'fr-FR');
+$mergedPages = [];
+foreach ($mergedJoin['content_packages'] as $package) $mergedPages[$package['source']['content_id']] = $package;
+$mergedShared = [];
+foreach ($mergedJoin['shared_packages'][0]['segments'] as $segment) $mergedShared[$segment['key']] = $segment;
+$assert(count($mergedJoin['content_packages']) === 2
+    && ($mergedPages['page-a']['source']['sha256'] ?? '') === str_repeat('3', 64)
+    && ($mergedPages['page-b']['source']['sha256'] ?? '') === str_repeat('2', 64),
+    'locale join replaces the changed page package while preserving other pages already in the unsent order');
+$assert(count($mergedJoin['shared_packages']) === 1
+    && count($mergedShared) === 3
+    && ($mergedShared['nav:home']['source_hash'] ?? '') === str_repeat('6', 64)
+    && isset($mergedShared['nav:contact'], $mergedShared['nav:about']),
+    'locale join replaces changed shared keys and preserves unrelated shared keys without duplicates');
+$assert(($mergedJoin['pending_count'] ?? 0) === 7
+    && ($mergedJoin['format'] ?? '') === 'kaveh-translation-bundle'
+    && ($mergedJoin['schema'] ?? 0) === 2,
+    'merged locale join recalculates pending segments and retains the canonical bundle envelope');
+$mergedAgain = cms_multilingual_join_bundle_merge($mergedJoin, [$newPageA], [], 'fr-FR');
+$assert(count($mergedAgain['content_packages']) === 2
+    && count($mergedAgain['content_packages'][0]['segments']) + count($mergedAgain['content_packages'][1]['segments']) === 3,
+    'repeated edits to the same page remain an upsert rather than appending duplicate page packages');
+$assert($mergedAgain['created_at'] === '2026-12-27T00:00:00Z',
+    'updating an unsent locale join preserves its original creation timestamp');
+
 fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
