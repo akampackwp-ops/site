@@ -3172,7 +3172,7 @@ function cms_multilingual_record_equivalent_slug_aliases(
             . $locale . DIRECTORY_SEPARATOR . $contentType . DIRECTORY_SEPARATOR
             . $aliasSlug . DIRECTORY_SEPARATOR . 'index.html';
         $oldEntrySlug = (string) ($entry['slug'] ?? '');
-        if (is_file($aliasFile) && $aliasSlug !== $oldEntrySlug) continue;
+        if (is_link($aliasFile) || (is_file($aliasFile) && $aliasSlug !== $oldEntrySlug)) continue;
         cms_multilingual_record_slug_redirect($publicRoot, $locale, $contentType, $aliasSlug, $targetSlug);
     }
 }
@@ -4516,7 +4516,11 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     $relative = 'published/' . $entry['locale'] . '/' . $entry['content_type'] . '/' . $entry['slug'] . '/index.html';
     $pdo->prepare('UPDATE mod_multilingual_entries SET html_path = :path, html_hash = :hash WHERE id = :id')
         ->execute(['path' => $relative, 'hash' => hash('sha256', $document), 'id' => (int) $entry['id']]);
-    cms_multilingual_record_equivalent_slug_aliases($pdo, $root, $entry, (string) $entry['slug']);
+    try {
+        cms_multilingual_record_equivalent_slug_aliases($pdo, $root, $entry, (string) $entry['slug']);
+    } catch (Throwable $exception) {
+        error_log('Multilingual equivalent slug aliases could not be rebuilt: ' . $exception->getMessage());
+    }
     return true;
 }
 
