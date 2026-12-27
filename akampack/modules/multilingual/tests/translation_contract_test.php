@@ -642,7 +642,7 @@ $assert(str_contains($staticSource, "if (is_string(\$prefixRedirectTarget) && \$
     && str_contains($staticSource, "\$appendRequestQuery(\$target)"),
     'historical locale prefixes redirect directly to the active prefix for home, page, article and archive routes while preserving query strings');
 $assert(substr_count($staticSource, '$target = $appendRequestQuery($target);') >= 5, 'legacy page, locale-prefix, Unicode slug and landing-page redirects preserve query strings');
-$legacyPrefixRedirectStart = strpos($staticSource, "if (\$moduleActive && $locale !== 'fa-IR' && (\$legacyLocaleRoute || !isset(\$_GET['locale_prefix'])))");
+$legacyPrefixRedirectStart = strpos($staticSource, "if (\$moduleActive && \$locale !== 'fa-IR' && (\$legacyLocaleRoute || !isset(\$_GET['locale_prefix'])))");
 $legacyPrefixRedirectEnd = $legacyPrefixRedirectStart === false ? false : strpos($staticSource, "\nif (\$moduleActive && (\$type === 'page' || \$type === 'article')", $legacyPrefixRedirectStart);
 $legacyPrefixRedirectCode = $legacyPrefixRedirectStart !== false && $legacyPrefixRedirectEnd !== false
     ? substr($staticSource, $legacyPrefixRedirectStart, $legacyPrefixRedirectEnd - $legacyPrefixRedirectStart)
