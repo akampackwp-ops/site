@@ -174,6 +174,38 @@ foreach (['page', 'article'] as $seoContentType) {
     $typedSeo = $completeSeo + ['content_type' => $seoContentType];
     $assert(cms_multilingual_content_seo_ready($typedSeo), 'SEO readiness policy applies equally to ' . $seoContentType . ' content');
 }
+$scoreSource = [
+    'public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+    'source_hash' => str_repeat('a', 64),
+    'title' => 'عنوان صفحه',
+    'slug' => 'page',
+    'excerpt' => 'خلاصه',
+    'seo_title' => 'عنوان سئو',
+    'seo_description' => 'توضیحات سئو',
+    'seo_keyword' => 'کلمه کلیدی',
+];
+$scoreReport = [
+    'schema_version' => 1,
+    'content_id' => $scoreSource['public_id'],
+    'source_sha256' => $scoreSource['source_hash'],
+    'source_metadata_sha256' => cms_multilingual_source_metadata_hash($scoreSource),
+    'score' => 100,
+];
+$assert(cms_multilingual_content_seo_score_matches($scoreSource, $scoreReport), 'only an exact current SEO score of 100 authorizes a translation order');
+foreach ([0, 99, 100, 101, '100', null] as $scoreValue) {
+    $candidateReport = $scoreReport;
+    $candidateReport['score'] = $scoreValue;
+    $assert(cms_multilingual_content_seo_score_matches($scoreSource, $candidateReport) === ($scoreValue === 100), 'SEO score eligibility accepts only integer 100');
+}
+$staleScoreReport = $scoreReport;
+$staleScoreReport['source_sha256'] = str_repeat('b', 64);
+$assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreReport), 'a 100 score from an older body revision is rejected');
+$staleScoreReport = $scoreReport;
+$staleScoreReport['source_metadata_sha256'] = str_repeat('c', 64);
+$assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreReport), 'a 100 score from older SEO metadata is rejected');
+$staleScoreReport = $scoreReport;
+$staleScoreReport['content_id'] = '01ARZ3NDEKTSV4RRFFQ69G5FAW';
+$assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreReport), 'an SEO audit for another content item cannot authorize this translation');
 if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $readinessPdo = new PDO('sqlite::memory:');
     $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -206,39 +238,47 @@ $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order
 $assert(str_contains($centralOrderSource, "cms_order_chatgpt_github_read_if_exists((string) (\$package['expected_delivery_path'] ?? ''))")
     && str_contains($centralOrderSource, '$remoteDelivery !== null'),
     'a returned remote delivery is never overwritten by a newer source revision');
-$assert(str_contains($centralOrderSource, 'function cms_order_chatgpt_queue_existing_order_update(')
-    && str_contains($centralOrderSource, "'_kaveh_update_existing'")
-    && str_contains($centralOrderSource, "'remote_update_pending'")
-    && str_contains($centralOrderSource, 'Update Kaveh multilingual order to latest source revision'),
-    'unfinished translation revisions are staged in the private outbox and the GitHub publisher updates the same pending remote order');
+$centralUpdateStart = strpos($centralOrderSource, 'function cms_order_chatgpt_queue_existing_order_update(');
+$centralUpdateEnd = $centralUpdateStart === false ? false : strpos($centralOrderSource, '/** Publish a bounded batch', $centralUpdateStart);
+$centralUpdateCode = $centralUpdateStart !== false && $centralUpdateEnd !== false
+    ? substr($centralOrderSource, $centralUpdateStart, $centralUpdateEnd - $centralUpdateStart)
+    : '';
+$assert($centralUpdateCode !== ''
+    && str_contains($centralUpdateCode, "['queued', 'send_failed']")
+    && str_contains($centralUpdateCode, 'cms_order_chatgpt_github_read_if_exists($expectedOrderPath)')
+    && str_contains($centralUpdateCode, '$remoteExisting !== null')
+    && str_contains($centralUpdateCode, '!empty($local[\\'local_outbox\\'])')
+    && !str_contains($centralUpdateCode, "'_kaveh_update_existing'"),
+    'only a verified local unsent outbox can be updated; any remote GitHub order is immutable');
 $assert(str_contains($centralOrderSource, "Never mutate work that has already started or completed.")
     && str_contains($centralOrderSource, "'superseded_by' => \$newOrderId")
     && str_contains($centralOrderSource, '$queue[] = $newLocal'),
     'a translation already processing remotely is preserved and its newest source revision is issued as a separate order');
 $assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_order_update('multilingual', \$orderId, \$order, \$task)")
-    && str_contains($translationOrderSource, "['queued', 'send_failed', 'pending', 'needs_revision', 'delivery_received']")
-    && str_contains($translationOrderSource, "cms_order_chatgpt_local_path('deliveries', 'multilingual', \$existingId)"),
-    'per-content automation reuses only unfinished orders without a returned delivery and never reopens completed work');
-$matchingOrderStart = strpos($translationOrderSource, '$matchingOrder = null;');
-$replaceableOrderStart = strpos($translationOrderSource, '$replaceable = null;', $matchingOrderStart === false ? 0 : $matchingOrderStart);
-$matchingOrderCode = $matchingOrderStart !== false && $replaceableOrderStart !== false
-    ? substr($translationOrderSource, $matchingOrderStart, $replaceableOrderStart - $matchingOrderStart)
-    : '';
-$assert($matchingOrderCode !== ''
-    && str_contains($matchingOrderCode, '$matchingIsQueued')
-    && str_contains($matchingOrderCode, '$matchingIsRemote')
-    && str_contains($matchingOrderCode, "['pending', 'processing', 'needs_revision']")
-    && str_contains($matchingOrderCode, '$matchingRemotePresence =')
-    && str_contains($matchingOrderCode, '$matchingRemoteUnknown')
-    && str_contains($matchingOrderCode, '$matchingDeliveryPending')
-    && str_contains($matchingOrderCode, "['queued', 'send_failed']")
-    && str_contains($matchingOrderCode, 'is_file($matchingDeliveryPath)'),
-    'an exact automation-key match is reusable only while its order is unfinished and has no returned delivery; completed orders cannot suppress a retry for an incomplete locale');
+    && str_contains($translationOrderSource, 'cms_multilingual_order_outbox_exists($id)')
+    && str_contains($translationOrderSource, 'cms_multilingual_order_remote_presence($candidate)')
+    && str_contains($translationOrderSource, 'cms_multilingual_order_delivery_exists($id)')
+    && str_contains($translationOrderSource, 'cms_multilingual_queue_locale_join_bundle($locale, [$package], [], $actorId)'),
+    'initial revisions update only while the local outbox is confirmed unsent; sent revisions move into the locale join');
 
-$assert(str_contains($translationOrderSource, 'Retire old generic shared-order names globally')
-    && str_contains($translationOrderSource, 'cms_multilingual_order_is_legacy_generic($legacySharedOrder)')
-    && str_contains($translationOrderSource, 'cms_multilingual_order_remote_presence($legacySharedOrder)'),
-    'old shared-string orders with generic multilingual-N names are retired only after remote absence is verified');
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_order_is_join_for_locale(')
+    && str_contains($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(')
+    && str_contains($translationOrderSource, '$contentMap[$key] = $package')
+    && str_contains($translationOrderSource, '$existingSegments[$segment[\\'key\\']] = $segment')
+    && str_contains($translationOrderSource, "'multilingual-join-' . \$locale")
+    && str_contains($translationOrderSource, "'order_kind' => 'locale-join'"),
+    'one unsent locale join merges page packages and shared segments, replacing the same page or key on later edits');
+
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_matches(')
+    && str_contains($translationOrderSource, "($report['score'] ?? null) === 100")
+    && str_contains($translationOrderSource, 'source_metadata_sha256')
+    && str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_is_perfect(')
+    && str_contains($translationOrderSource, 'waiting-for-seo-score-100'),
+    'translation creation requires a current editor SEO audit score of exactly 100 for the current body and metadata');
+
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_locale(')
+    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, (string)$contentId, $actorId, [$locale])'),
+    'saving a newly enabled language can backfill only that locale for existing published content');
 
 $upgradeBackfillStart = strpos($moduleSource, '$upgradeRevision =');
 $upgradeBackfillEnd = $upgradeBackfillStart === false
@@ -247,7 +287,7 @@ $upgradeBackfillEnd = $upgradeBackfillStart === false
 $upgradeBackfillCode = $upgradeBackfillStart !== false && $upgradeBackfillEnd !== false
     ? substr($moduleSource, $upgradeBackfillStart, $upgradeBackfillEnd - $upgradeBackfillStart)
     : '';
-$assert(($manifest['version'] ?? '') === '1.18.14'
+$assert(($manifest['version'] ?? '') === '1.18.15'
     && str_contains($upgradeBackfillCode, 'multilingual-upgrade-')
     && str_contains($upgradeBackfillCode, "WHERE status IN ('draft', 'published')")
     && str_contains($upgradeBackfillCode, 'ORDER BY id ASC LIMIT 200')
@@ -274,7 +314,7 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_with_au
     && str_contains($translationOrderSource, "DIRECTORY_SEPARATOR . 'multilingual-automation.lock'")
     && str_contains($translationOrderSource, 'flock($handle, LOCK_EX)')
     && str_contains($translationOrderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders_unlocked($pdo, $actorId)')
-    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId)'),
+    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId, $targetLocales, $allowInitialCreation)'),
     'shared-string and per-content translation order creation both serialize deduplication and submission under the same exclusive lock');
 $assert(str_contains($centralOrderSource, "function cms_order_chatgpt_open_submit_lock")
     && str_contains($centralOrderSource, 'LOCK_EX | LOCK_NB')
