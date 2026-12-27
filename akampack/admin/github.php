@@ -436,13 +436,16 @@ foreach ($orders as $order) {
     if (in_array($orderStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($order['queue_status'] ?? '') === 'completed'
         || (in_array($module, ['content_studio', 'google_reports'], true) && $orderStatus === 'delivery_received')) continue;
-    if (!empty($order['local_outbox']) || in_array($orderStatus, ['queued', 'send_failed'], true)) {
+    $hasPublishableOutbox = !empty($order['local_outbox'])
+        && in_array($orderStatus, ['queued', 'send_failed'], true);
+    $hasLegacyRetryPath = $orderStatus === 'send_failed'
+        && empty($order['local_outbox'])
+        && in_array($module, ['google_reports', 'content_studio'], true);
+    if ($hasPublishableOutbox || $hasLegacyRetryPath) {
+        // The summary must use the same eligibility rules as the send button.
         $moduleCounts[$countModule]['unsent'] += $units;
     } elseif (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) {
         $moduleCounts[$countModule]['sent'] += $units;
-    } elseif (in_array($orderStatus, ['pending', 'processing', 'needs_revision', 'delivery_received', 'failed'], true)) {
-        // Legacy local records without a confirmed GitHub commit are not sent orders.
-        $moduleCounts[$countModule]['unsent'] += $units;
     }
 }
 function cms_github_order_readable_datetime(mixed $value): string {
