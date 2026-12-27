@@ -546,6 +546,31 @@ function cms_multilingual_collect_segments(array $value, string $path = '', bool
     }
     return $segments;
 }
+function cms_multilingual_measurement_unit_key(string $unit): string
+{
+    $unit = strtolower(trim($unit));
+    $aliases = [
+        '%' => 'percent', '٪' => 'percent', 'percent' => 'percent', 'percentage' => 'percent',
+        'micron' => 'micron', 'microns' => 'micron', 'micrometer' => 'micron', 'micrometers' => 'micron',
+        'micrometre' => 'micron', 'micrometres' => 'micron', 'µm' => 'micron', 'μm' => 'micron',
+        'میکرون' => 'micron', 'ميكرون' => 'micron', 'میکرومتر' => 'micron', 'ميكرومتر' => 'micron',
+        'mm' => 'mm', 'millimeter' => 'mm', 'millimeters' => 'mm', 'millimetre' => 'mm', 'millimetres' => 'mm',
+        'میلی‌متر' => 'mm', 'میلی متر' => 'mm', 'میلیمتر' => 'mm', 'ميليمتر' => 'mm', 'مليمتر' => 'mm', 'ملم' => 'mm',
+        'cm' => 'cm', 'centimeter' => 'cm', 'centimeters' => 'cm', 'centimetre' => 'cm', 'centimetres' => 'cm',
+        'سانتی‌متر' => 'cm', 'سانتی متر' => 'cm', 'سانتیمتر' => 'cm', 'سنتيمتر' => 'cm',
+        'm' => 'm', 'meter' => 'm', 'meters' => 'm', 'metre' => 'm', 'metres' => 'm', 'متر' => 'm',
+        'kg' => 'kg', 'kilogram' => 'kg', 'kilograms' => 'kg', 'کیلوگرم' => 'kg', 'كيلوغرام' => 'kg',
+        'g' => 'g', 'gram' => 'g', 'grams' => 'g', 'گرم' => 'g',
+        'ton' => 'tonne', 'tons' => 'tonne', 'tonne' => 'tonne', 'tonnes' => 'tonne', 'تن' => 'tonne',
+        '°c' => 'celsius', 'celsius' => 'celsius', 'درجة مئوية' => 'celsius', 'درجة مئويه' => 'celsius',
+        'درجه سانتی‌گراد' => 'celsius', 'درجه سانتی گراد' => 'celsius',
+        '°f' => 'fahrenheit', 'fahrenheit' => 'fahrenheit', 'درجه فارنهایت' => 'fahrenheit',
+        'bar' => 'bar', 'mpa' => 'mpa',
+    ];
+    return $aliases[$unit] ?? $unit;
+}
+
+/** Validate numeric values and their measurement dimensions across localized unit spellings. */
 function cms_multilingual_protected_translation_tokens(string $value, string $locale = ''): array
 {
     $patterns = [
@@ -560,12 +585,29 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         // Protect recognized technical abbreviations, not all-caps editorial headings.
         'technical_code' => '/(?<![\\p{L}\\p{N}])(?:LLDPE|LDPE|HDPE|BOPP|BOPA|PVDC|PVDF|POF|PVC|PET|CPP|OPP|EVA|TPU|TPE|PE|PP|PA|PS|ISO|MPa)(?![\\p{L}\\p{N}])/u',
         // Numeric glyphs, separators and their order are immutable across locales.
-        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?:[%٪])?(?![\\p{Nd}])/u',
+        // Preserve numeric values independently from the localized measurement unit.
+        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
+        'measurement' => '/(?<![\\p{Nd}])(?<number>[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*)\\s*(?<unit>%|٪|percent(?:age)?|microns?|micrometers?|micrometres?|µm|μm|mm|millimeters?|millimetres?|cm|centimeters?|centimetres?|kg|kilograms?|g|grams?|tonnes?|tons?|°C|°F|bar|MPa|میلی‌متر|میلی متر|میلیمتر|ميليمتر|مليمتر|ملم|میکرون|ميكرون|میکرومتر|ميكرومتر|سانتی‌متر|سانتی متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم|تن|درجه\\s*سانتی‌گراد|درجة\\s*مئوية|درجه\\s*فارنهایت)(?![\\p{L}\\p{N}])/iu',
     ];
     $tokens = [];
     $structure = [];
     $numberSequence = [];
     foreach ($patterns as $kind => $pattern) {
+        if ($kind === 'measurement') {
+            $count = preg_match_all($pattern, $value, $measurementMatches, PREG_SET_ORDER);
+            if ($count === false) {
+                throw new InvalidArgumentException('تشخیص واحدهای اندازه‌گیری متن ترجمه ممکن نیست.');
+            }
+            foreach ($measurementMatches as $measurementMatch) {
+                $number = (string) ($measurementMatch['number'] ?? '');
+                $unit = cms_multilingual_measurement_unit_key((string) ($measurementMatch['unit'] ?? ''));
+                if (strtolower(explode('-', $locale)[0]) === 'en') {
+                    $number = strtr($number, ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9','٫'=>'.','٬'=>',','−'=>'-']);
+                }
+                $tokens[] = 'measurement' . "\0" . $number . "\0" . $unit;
+            }
+            continue;
+        }
         $count = preg_match_all($pattern, $value, $matches, PREG_OFFSET_CAPTURE);
         if ($count === false) {
             throw new InvalidArgumentException('تشخیص نشانه‌های محافظت‌شده متن ترجمه ممکن نیست.');
