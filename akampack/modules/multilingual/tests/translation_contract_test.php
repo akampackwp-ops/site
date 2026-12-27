@@ -625,7 +625,7 @@ $assert(str_contains($contentRepositorySource, 'cms_multilingual_queue_source_ch
     && str_contains($contentRepositorySource, "'source-publication-changed'")
     && str_contains($contentRepositorySource, 'cms_multilingual_queue_deleted_source'),
     'source edits, publish-state changes and deletions enqueue multilingual output refreshes');
-$assert(str_contains($staticSource, "? '/' . $localePrefix . '/' . rawurlencode(\$slug)")
+$assert(str_contains($staticSource, "? '/' . \$localePrefix . '/' . rawurlencode(\$slug)")
     && str_contains($staticSource, '$canonicalRootPath'), 'translated pages use their canonical /{prefix}/{slug}/ route while selected homepage aliases retain locale-root canonical');
 $assert(str_contains($seoSource, 'if ($hasVerifiedHomepage) {') && str_contains($seoSource, '$homeRootUrls[$locale] = $localeHomeUrl;'),
     'locale homepage roots are included in sitemap only when a selected homepage has a verified translation');
