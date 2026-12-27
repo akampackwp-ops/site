@@ -16,6 +16,14 @@ on:
       - "akampack/seo/review_service.php"
       - "akampack/seo/order-chatgpt.php"
       - "akampack/seo/package_service.php"
+      - "akampack/app/order_chatgpt_automation.php"
+      - "akampack/modules/multilingual/order-chatgpt.php"
+      - "akampack/modules/multilingual/translation_service.php"
+      - "akampack/tests/seo_metadata_fingerprint_test.php"
+      - "akampack/tests/order_chatgpt_recovery_test.php"
+      - "akampack/tests/order_chatgpt_lifecycle_test.php"
+      - "akampack/tests/multilingual_translation_test.php"
+      - "akampack/modules/multilingual/tests/translation_contract_test.php"
       - ".github/workflows/akampack-seo-check.yml"
   pull_request:
     paths:
@@ -57,9 +65,14 @@ jobs:
           php -l akampack/seo/review_service.php
           php -l akampack/seo/order-chatgpt.php
           php -l akampack/seo/package_service.php
-      - name: Run SEO editor audit regression checks
-        run: php akampack/tests/seo_editor_audit_test.php
-      - name: Run SEO module regression checks
-        run: php akampack/seo/tests/module_test.php
+      - name: Run SEO and multilingual order regression checks
+        run: |
+          php akampack/tests/seo_editor_audit_test.php
+          php akampack/tests/seo_metadata_fingerprint_test.php
+          php akampack/tests/order_chatgpt_recovery_test.php
+          php akampack/tests/order_chatgpt_lifecycle_test.php
+          php akampack/tests/multilingual_translation_test.php
+          php akampack/modules/multilingual/tests/translation_contract_test.php
+          php akampack/seo/tests/module_test.php
       - name: Check SEO analyzer JavaScript syntax
         run: node --check akampack/admin/assets/seo-audit.js
