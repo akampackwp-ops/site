@@ -1875,6 +1875,8 @@ function cms_multilingual_shared_sources(PDO $pdo): array
         'blog:no_results' => 'نتیجه‌ای پیدا نشد',
         'blog:next_page' => 'بعدی',
         'blog:previous_page' => 'قبلی',
+        'blog:page_number' => 'صفحه',
+        'blog:pagination_label' => 'صفحه‌بندی',
     ] as $key => $value) {
         $sources[] = ['key' => $key, 'source' => $value];
     }
@@ -3954,8 +3956,10 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $searchPlaceholder = cms_multilingual_shared_value($pdo, $locale, 'blog:search_placeholder', 'عبارت موردنظر');
     $searchButton = cms_multilingual_shared_value($pdo, $locale, 'blog:search_button', 'جستجو');
     $empty = cms_multilingual_shared_value($pdo, $locale, 'blog:empty', 'هنوز مطلبی منتشر نشده است.');
-    $previousLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:previous', 'مطالب جدیدتر');
-    $nextLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:next', 'مطالب قدیمی‌تر');
+    $previousLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:previous_page', 'قبلی');
+    $nextLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:next_page', 'بعدی');
+    $pageNumberLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:page_number', 'صفحه');
+    $paginationLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:pagination_label', 'صفحه‌بندی');
     $categoryQuery = $pdo->prepare(
         "SELECT DISTINCT c.id, c.source_category_id, c.name, c.slug FROM mod_multilingual_categories c
          INNER JOIN mod_multilingual_entries e ON e.category_id = c.id
@@ -3973,7 +3977,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $buildOne = static function (?array $category, int $page) use (
         $pdo, $locale, $direction, $basePath, $urlPrefix, $archiveBase, $heading,
         $articleLabel, $searchLabel, $filterLabel, $allLabel, $searchPlaceholder,
-        $searchButton, $empty, $previousLabel, $nextLabel, $pageSize, $siteName, $siteTagline, $root, $categories
+        $searchButton, $empty, $previousLabel, $nextLabel, $pageSize, $siteName, $siteTagline, $pageNumberLabel, $paginationLabel, $root, $categories
     ): string {
         $where = "locale = :locale AND content_type = 'article' AND status = 'published'";
         if ($category !== null) $where .= ' AND category_id = :category_id';
@@ -4042,7 +4046,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
             : $urlPrefix . '/articles/' . ($page > 1 ? 'page/' . $page . '/' : ''));
         $document = cms_multilingual_build_document(
             $pdo, $locale, $direction,
-            ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . $siteName,
+            ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — ' . $pageNumberLabel . ' ' . $page : '') . ' — ' . $siteName,
             $siteTagline, $body, $canonicalPath, 'article', '', null,
             ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? $category['id'] ?? 0) : 0]
         );
