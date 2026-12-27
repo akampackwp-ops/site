@@ -3,7 +3,7 @@
   "request_id": "multilingual-join-ar-2",
   "internal_order_id": "ml-20261227-151211-ce1e75ec",
   "source_bundle_sha256": "4759a25ee7662437606992f2382626faa164f75a8ff281334c769e943d2af453",
-  "updated_at": "2026-12-27T20:35:19.641Z",
+  "updated_at": "2026-12-27T20:35:37.504Z",
   "bundle": {
     "format": "kaveh-translation-bundle",
     "schema": 2,
@@ -3728,481 +3728,481 @@
             "id": "s_ce9450686879c14cd559",
             "path": "/sections/0/html/@text/0",
             "source": "معرفی محصول آکام‌پک",
-            "translation": ""
+            "translation": "تعريف بمنتج AkamPack"
           },
           {
             "id": "s_ca74ffe6dafed97f81a9",
             "path": "/sections/0/html/@text/1",
             "source": "فیلم",
-            "translation": ""
+            "translation": "فيلم"
           },
           {
             "id": "s_dbdd0f4aa689dac23ad6",
             "path": "/sections/0/html/@text/2",
             "source": "پلی‌اتیلن",
-            "translation": ""
+            "translation": "البولي إيثيلين"
           },
           {
             "id": "s_ae9afc97c9afcfb45fad",
             "path": "/sections/0/html/@text/3",
             "source": "فیلم پلی‌اتیلن آکام‌پک در گریدهای LDPE، LLDPE و HDPE و ساختارهای تک‌لایه و چندلایه تولید می‌شود. ضخامت، عرض و رنگ فیلم متناسب با نوع محصول و کاربرد آن قابل انتخاب است. همچنین امکان سفارش با چاپ اختصاصی یا لمینت برای هماهنگی بیشتر با نیاز خط بسته‌بندی وجود دارد.",
-            "translation": ""
+            "translation": "يُنتج فيلم البولي إيثيلين من AkamPack بدرجات LDPE وLLDPE وHDPE وببنية أحادية أو متعددة الطبقات. ويمكن اختيار سماكة الفيلم وعرضه ولونه بما يتناسب مع نوع المنتج واستخدامه. كما يمكن طلبه بطباعة مخصصة أو بطبقة تغليف مركبة لتلبية احتياجات خط التغليف بصورة أفضل."
           },
           {
             "id": "s_b440b7a4bad985dfc099",
             "path": "/sections/0/html/@text/4",
             "source": "مشاوره برای انتخاب رول",
-            "translation": ""
+            "translation": "استشارة لاختيار اللفة"
           },
           {
             "id": "s_8b95557b22f6112477a9",
             "path": "/sections/0/html/@text/5",
             "source": "مشاهده مشخصات فنی",
-            "translation": ""
+            "translation": "عرض المواصفات الفنية"
           },
           {
             "id": "s_4094f801684bdcedf8e1",
             "path": "/sections/0/html/@text/6",
             "source": "گریدهای قابل تولید",
-            "translation": ""
+            "translation": "الدرجات المتاحة للإنتاج"
           },
           {
             "id": "s_80267354ec1fe1e1a37b",
             "path": "/sections/0/html/@text/7",
             "source": "LDPE / LLDPE / HDPE",
-            "translation": ""
+            "translation": "LDPE / LLDPE / HDPE"
           },
           {
             "id": "s_efb4141294181013a8cf",
             "path": "/sections/0/html/@text/8",
             "source": "تولید سفارشی فیلم پلی‌اتیلن",
-            "translation": ""
+            "translation": "إنتاج فيلم البولي إيثيلين حسب الطلب"
           },
           {
             "id": "s_e77cb6fe46c3d8a06198",
             "path": "/sections/1/html/@text/0",
             "source": "سه گرید اصلی",
-            "translation": ""
+            "translation": "ثلاث درجات رئيسية"
           },
           {
             "id": "s_830ea29943fec527e9a3",
             "path": "/sections/1/html/@text/1",
             "source": "LDPE، LLDPE و HDPE",
-            "translation": ""
+            "translation": "LDPE وLLDPE وHDPE"
           },
           {
             "id": "s_637b91ddb2aa3194c90d",
             "path": "/sections/1/html/@text/2",
             "source": "ابعاد سفارشی",
-            "translation": ""
+            "translation": "أبعاد حسب الطلب"
           },
           {
             "id": "s_bf6a478f4749510796bf",
             "path": "/sections/1/html/@text/3",
             "source": "ضخامت و عرض متناسب با سفارش",
-            "translation": ""
+            "translation": "سماكة وعرض وفقاً للطلب"
           },
           {
             "id": "s_8d73e44639b3a797229f",
             "path": "/sections/1/html/@text/4",
             "source": "چاپ و لمینت",
-            "translation": ""
+            "translation": "الطباعة والتغليف المركب"
           },
           {
             "id": "s_933e17f6fabcee40586a",
             "path": "/sections/1/html/@text/5",
             "source": "امکان سفارش با طرح اختصاصی",
-            "translation": ""
+            "translation": "إمكانية الطلب بتصميم مخصص"
           },
           {
             "id": "s_619a76b23de3f24bbea2",
             "path": "/sections/1/html/@text/6",
             "source": "ساختار چندلایه",
-            "translation": ""
+            "translation": "بنية متعددة الطبقات"
           },
           {
             "id": "s_bc9a77e34382929a738c",
             "path": "/sections/1/html/@text/7",
             "source": "از تک‌لایه تا پنج‌لایه",
-            "translation": ""
+            "translation": "من طبقة واحدة إلى خمس طبقات"
           },
           {
             "id": "s_0244a4f09977ffb2acb7",
             "path": "/sections/2/html/@text/0",
             "source": "فیلم پلی‌اتیلن چیست؟",
-            "translation": ""
+            "translation": "ما فيلم البولي إيثيلين؟"
           },
           {
             "id": "s_600108ce113b644b38d3",
             "path": "/sections/2/html/@text/1",
             "source": "فیلم پلی‌اتیلن (PE) یک فیلم پلیمری انعطاف‌پذیر است که از رزین پلی‌اتیلن و با فرایندهایی مانند اکستروژن فیلم دمشی تولید می‌شود. این فیلم می‌تواند به‌صورت رول ساده، چاپی یا لمینتی و در ضخامت‌ها و عرض‌های متنوع عرضه شود.\n\nنوع مواد اولیه و ساختار فیلم، ویژگی‌هایی مانند انعطاف‌پذیری، استحکام، شفافیت و قابلیت دوخت حرارتی را تعیین می‌کند. به همین دلیل فیلم پلی‌اتیلن در بسته‌بندی غذایی، صنعتی، بهداشتی و کشاورزی و نیز در تولید برخی فیلم‌های بسته‌بندی دیگر کاربرد دارد.",
-            "translation": ""
+            "translation": "فيلم البولي إيثيلين (PE) هو فيلم بوليمري مرن يُصنع من راتنج البولي إيثيلين بعمليات مثل بثق الفيلم بالنفخ. ويمكن توريده على شكل لفائف عادية أو مطبوعة أو مركبة، وبسماكات وعروض متنوعة.\n\nويحدد نوع المواد الأولية وبنية الفيلم خصائص مثل المرونة والمتانة والشفافية وقابلية اللحام الحراري. لذلك يُستخدم فيلم البولي إيثيلين في تغليف المنتجات الغذائية والصناعية والصحية والزراعية، وكذلك في تصنيع بعض أفلام التغليف الأخرى."
           },
           {
             "id": "s_13c6882994ad0161efaa",
             "path": "/sections/3/html/@text/0",
             "source": "گریدهای مواد اولیه",
-            "translation": ""
+            "translation": "درجات المواد الأولية"
           },
           {
             "id": "s_cdcad5706a9736219491",
             "path": "/sections/3/html/@text/1",
             "source": "انواع گرید پلی‌اتیلن و تفاوت آن‌ها",
-            "translation": ""
+            "translation": "أنواع درجات البولي إيثيلين والاختلاف بينها"
           },
           {
             "id": "s_5efcfb87b329a3f59ec7",
             "path": "/sections/3/html/@text/2",
             "source": "فیلم پلی‌اتیلن بر اساس چگالی و ساختار مولکولی در گریدهای LDPE، LLDPE و HDPE عرضه می‌شود. هر گرید رفتار متفاوتی از نظر انعطاف‌پذیری، شفافیت، استحکام و دوخت‌پذیری دارد؛ بنابراین انتخاب آن باید با نوع محصول و شرایط بسته‌بندی هماهنگ باشد.",
-            "translation": ""
+            "translation": "يتوفر فيلم البولي إيثيلين وفق الكثافة والبنية الجزيئية بدرجات LDPE وLLDPE وHDPE. ولكل درجة سلوك مختلف من حيث المرونة والشفافية والمتانة وقابلية اللحام؛ لذلك ينبغي اختيارها بما يتناسب مع نوع المنتج وظروف التغليف."
           },
           {
             "id": "s_7c9643697d5af70f115b",
             "path": "/sections/3/html/@text/3",
             "source": "LLDPE؛ مقاومت کششی و پارگی بالا و انعطاف‌پذیری مناسب",
-            "translation": ""
+            "translation": "LLDPE؛ مقاومة عالية للشد والتمزق ومرونة مناسبة"
           },
           {
             "id": "s_04eaaa8bf6f3f85ee976",
             "path": "/sections/3/html/@text/4",
             "source": "LDPE؛ نرمی، شفافیت و دوخت‌پذیری مطلوب",
-            "translation": ""
+            "translation": "LDPE؛ ليونة وشفافية وقابلية لحام جيدة"
           },
           {
             "id": "s_9ca0dac912b89a5bb0c3",
             "path": "/sections/3/html/@text/5",
             "source": "HDPE؛ چگالی و استحکام کششی بالاتر و ظاهر مات‌تر",
-            "translation": ""
+            "translation": "HDPE؛ كثافة ومقاومة شد أعلى ومظهر أكثر عتامة"
           },
           {
             "id": "s_449d50fe1940051480df",
             "path": "/sections/4/html/@text/0",
             "source": "مقایسه گریدها",
-            "translation": ""
+            "translation": "مقارنة الدرجات"
           },
           {
             "id": "s_fa3c523fc94b0ef99a79",
             "path": "/sections/4/html/@text/1",
             "source": "مقایسه گریدهای LDPE، LLDPE و HDPE",
-            "translation": ""
+            "translation": "مقارنة درجات LDPE وLLDPE وHDPE"
           },
           {
             "id": "s_fd3909eb4716ff0b8068",
             "path": "/sections/4/html/@text/2",
             "source": "انتخاب گرید مناسب به ویژگی مورد انتظار از فیلم بستگی دارد. LDPE معمولاً انعطاف‌پذیرتر و شفاف‌تر است؛ LLDPE برای مقاومت کششی و پارگی بالاتر شناخته می‌شود؛ و HDPE به‌دلیل چگالی بیشتر، استحکام و سفتی بالاتری دارد اما ظاهر آن معمولاً مات‌تر است.",
-            "translation": ""
+            "translation": "يعتمد اختيار الدرجة المناسبة على الخصائص المطلوبة من الفيلم. فعادةً ما يكون LDPE أكثر مرونة وشفافية؛ ويُعرف LLDPE بمقاومته الأعلى للشد والتمزق؛ أما HDPE فيتميز بمتانة وصلابة أكبر بسبب كثافته الأعلى، لكن مظهره يكون عادةً أكثر عتامة."
           },
           {
             "id": "s_1a853a92026faeaa4620",
             "path": "/sections/4/html/@text/3",
             "source": "ویژگی",
-            "translation": ""
+            "translation": "الخاصية"
           },
           {
             "id": "s_21bd955e4d9515edfce8",
             "path": "/sections/4/html/@text/4",
             "source": "LDPE",
-            "translation": ""
+            "translation": "LDPE"
           },
           {
             "id": "s_9d1c5137e1b41e1765d1",
             "path": "/sections/4/html/@text/5",
             "source": "LLDPE",
-            "translation": ""
+            "translation": "LLDPE"
           },
           {
             "id": "s_7573fa65ef13ad01c42d",
             "path": "/sections/4/html/@text/6",
             "source": "HDPE",
-            "translation": ""
+            "translation": "HDPE"
           },
           {
             "id": "s_f23f1d417a0ea256a899",
             "path": "/sections/4/html/@text/7",
             "source": "شفافیت",
-            "translation": ""
+            "translation": "الشفافية"
           },
           {
             "id": "s_90086f954460c0c54ba4",
             "path": "/sections/4/html/@text/8",
             "source": "بالا",
-            "translation": ""
+            "translation": "عالية"
           },
           {
             "id": "s_cf5cc66704f201e6bff7",
             "path": "/sections/4/html/@text/9",
             "source": "مناسب",
-            "translation": ""
+            "translation": "مناسبة"
           },
           {
             "id": "s_540d33fac48c28747ae8",
             "path": "/sections/4/html/@text/10",
             "source": "کمتر و مات‌تر",
-            "translation": ""
+            "translation": "أقل وأكثر عتامة"
           },
           {
             "id": "s_e953e0373692b24b2ed2",
             "path": "/sections/4/html/@text/11",
             "source": "مقاومت کششی و پارگی",
-            "translation": ""
+            "translation": "مقاومة الشد والتمزق"
           },
           {
             "id": "s_14a4a3b327d3da184e96",
             "path": "/sections/4/html/@text/12",
             "source": "مناسب",
-            "translation": ""
+            "translation": "مناسبة"
           },
           {
             "id": "s_dc6ee890cc70bae70dcc",
             "path": "/sections/4/html/@text/13",
             "source": "بالا",
-            "translation": ""
+            "translation": "عالية"
           },
           {
             "id": "s_f0b90adf85b5d0a95c2b",
             "path": "/sections/4/html/@text/14",
             "source": "استحکام کششی بالا",
-            "translation": ""
+            "translation": "مقاومة شد عالية"
           },
           {
             "id": "s_41003104d285112b32b8",
             "path": "/sections/4/html/@text/15",
             "source": "انعطاف‌پذیری",
-            "translation": ""
+            "translation": "المرونة"
           },
           {
             "id": "s_daf330fde46875747283",
             "path": "/sections/4/html/@text/16",
             "source": "بالا",
-            "translation": ""
+            "translation": "عالية"
           },
           {
             "id": "s_6f8451fa33013fcd7aae",
             "path": "/sections/4/html/@text/17",
             "source": "بالا",
-            "translation": ""
+            "translation": "عالية"
           },
           {
             "id": "s_231db41ec920a2a3aaa7",
             "path": "/sections/4/html/@text/18",
             "source": "کمتر و سفت‌تر",
-            "translation": ""
+            "translation": "أقل وأكثر صلابة"
           },
           {
             "id": "s_0fc0ed01d55c50c82c9b",
             "path": "/sections/4/html/@text/19",
             "source": "دوخت‌پذیری",
-            "translation": ""
+            "translation": "قابلية اللحام"
           },
           {
             "id": "s_2a7d9103071e45db65f8",
             "path": "/sections/4/html/@text/20",
             "source": "بسیار مطلوب",
-            "translation": ""
+            "translation": "جيدة جداً"
           },
           {
             "id": "s_da1a90ff8a06b1eb98a2",
             "path": "/sections/4/html/@text/21",
             "source": "مناسب",
-            "translation": ""
+            "translation": "مناسبة"
           },
           {
             "id": "s_d52e58108f04ae8cbde9",
             "path": "/sections/4/html/@text/22",
             "source": "وابسته به ساختار و فرایند",
-            "translation": ""
+            "translation": "تعتمد على البنية وعملية التصنيع"
           },
           {
             "id": "s_e07808b099adf8270703",
             "path": "/sections/4/html/@text/23",
             "source": "کاربردهای رایج",
-            "translation": ""
+            "translation": "الاستخدامات الشائعة"
           },
           {
             "id": "s_8357447941e6d6c5228c",
             "path": "/sections/4/html/@text/24",
             "source": "کیسه‌ها، لفاف‌ها و بسته‌بندی انعطاف‌پذیر",
-            "translation": ""
+            "translation": "الأكياس والأغلفة والتغليف المرن"
           },
           {
             "id": "s_2de42b32c62190eb7724",
             "path": "/sections/4/html/@text/25",
             "source": "فیلم‌های کشسان و بسته‌بندی مقاوم",
-            "translation": ""
+            "translation": "الأفلام القابلة للتمدد والتغليف المتين"
           },
           {
             "id": "s_40d4d961dd1d16eeb5d8",
             "path": "/sections/4/html/@text/26",
             "source": "کیسه‌های صنعتی و پوشش‌های مقاوم",
-            "translation": ""
+            "translation": "الأكياس الصناعية والأغطية المتينة"
           },
           {
             "id": "s_f4b29d3bc61ac02a80cc",
             "path": "/sections/5/html/@text/0",
             "source": "مشخصات محصول",
-            "translation": ""
+            "translation": "مواصفات المنتج"
           },
           {
             "id": "s_deebf6853eb6521f811d",
             "path": "/sections/5/html/@text/1",
             "source": "مشخصات فنی فیلم پلی‌اتیلن آکام‌پک",
-            "translation": ""
+            "translation": "المواصفات الفنية لفيلم البولي إيثيلين من AkamPack"
           },
           {
             "id": "s_aef2fe9b0e1b08104307",
             "path": "/sections/5/html/@text/2",
             "source": "فیلم پلی‌اتیلن آکام‌پک به‌صورت رول و با مشخصات قابل سفارش تولید می‌شود. نوع مواد اولیه، ضخامت، عرض، تعداد لایه‌ها، رنگ و نیاز به چاپ یا لمینت بر اساس نوع کالا و شرایط خط بسته‌بندی تعیین می‌شوند.",
-            "translation": ""
+            "translation": "يُنتج فيلم البولي إيثيلين من AkamPack على شكل لفائف وبمواصفات قابلة للتخصيص. ويُحدد نوع المواد الأولية والسماكة والعرض وعدد الطبقات واللون والحاجة إلى الطباعة أو التغليف المركب وفقاً لنوع البضاعة وظروف خط التغليف."
           },
           {
             "id": "s_4fb1f4a58bf95a1d4162",
             "path": "/sections/5/html/@text/3",
             "source": "مشخصات فنی",
-            "translation": ""
+            "translation": "المواصفات الفنية"
           },
           {
             "id": "s_d03d0adeeb6d92b5757e",
             "path": "/sections/5/html/@text/4",
             "source": "مقدار استاندارد",
-            "translation": ""
+            "translation": "القيمة القياسية"
           },
           {
             "id": "s_905ec4a034d0c5ad8eb3",
             "path": "/sections/5/html/@text/5",
             "source": "مشخصات فنی",
-            "translation": ""
+            "translation": "المواصفات الفنية"
           },
           {
             "id": "s_7efb5c25bd89cf374f4d",
             "path": "/sections/5/html/@text/6",
             "source": "مقدار استاندارد",
-            "translation": ""
+            "translation": "القيمة القياسية"
           },
           {
             "id": "s_a6b918d1eac798ccb1cd",
             "path": "/sections/5/html/@text/7",
             "source": "نوع محصول",
-            "translation": ""
+            "translation": "نوع المنتج"
           },
           {
             "id": "s_713f42a19937bd10df39",
             "path": "/sections/5/html/@text/8",
             "source": "فیلم پلی‌اتیلن بسته‌بندی به‌صورت رول",
-            "translation": ""
+            "translation": "فيلم بولي إيثيلين للتغليف على شكل لفائف"
           },
           {
             "id": "s_d88975f735b22489e54b",
             "path": "/sections/5/html/@text/9",
             "source": "مواد اولیه",
-            "translation": ""
+            "translation": "المواد الأولية"
           },
           {
             "id": "s_c6351916e6538ade5ec7",
             "path": "/sections/5/html/@text/10",
             "source": "LDPE، LLDPE و HDPE",
-            "translation": ""
+            "translation": "LDPE وLLDPE وHDPE"
           },
           {
             "id": "s_6fc652ef21ba3eecbe0e",
             "path": "/sections/5/html/@text/11",
             "source": "ضخامت",
-            "translation": ""
+            "translation": "السماكة"
           },
           {
             "id": "s_58b2390da0421a1648f8",
             "path": "/sections/5/html/@text/12",
             "source": "سفارشی؛ بازه رایج ۲۰ تا ۲۰۰ میکرون",
-            "translation": ""
+            "translation": "حسب الطلب؛ والنطاق الشائع من 20 إلى 200 ميكرون"
           },
           {
             "id": "s_a3b31cc2a65dc4d9ba4c",
             "path": "/sections/5/html/@text/13",
             "source": "عرض رول",
-            "translation": ""
+            "translation": "عرض اللفة"
           },
           {
             "id": "s_6c135029fe2e0caa7a41",
             "path": "/sections/5/html/@text/14",
             "source": "سفارشی، متناسب با محصول و دستگاه",
-            "translation": ""
+            "translation": "حسب الطلب، بما يتناسب مع المنتج والجهاز"
           },
           {
             "id": "s_70ba61d0541b496ba8c7",
             "path": "/sections/5/html/@text/15",
             "source": "تعداد لایه",
-            "translation": ""
+            "translation": "عدد الطبقات"
           },
           {
             "id": "s_28ea7b9489dd9a85e6b2",
             "path": "/sections/5/html/@text/16",
             "source": "۱ تا ۵ لایه",
-            "translation": ""
+            "translation": "من طبقة واحدة إلى خمس طبقات"
           },
           {
             "id": "s_3beb62143408eb535e85",
             "path": "/sections/5/html/@text/17",
             "source": "رنگ",
-            "translation": ""
+            "translation": "اللون"
           },
           {
             "id": "s_9bbdf06bfc9402bdee91",
             "path": "/sections/5/html/@text/18",
             "source": "شفاف، شیری و رنگی",
-            "translation": ""
+            "translation": "شفاف وحليبي وملون"
           },
           {
             "id": "s_0819a5b9c7b3e20e25fb",
             "path": "/sections/5/html/@text/19",
             "source": "چاپ",
-            "translation": ""
+            "translation": "الطباعة"
           },
           {
             "id": "s_97a091b9db189bf5b40d",
             "path": "/sections/5/html/@text/20",
             "source": "چندرنگ؛ فلکسو و هلیوگراور",
-            "translation": ""
+            "translation": "متعددة الألوان؛ فلكسو وهليوغرافور"
           },
           {
             "id": "s_a72c0bd568650d625de3",
             "path": "/sections/5/html/@text/21",
             "source": "لمینت",
-            "translation": ""
+            "translation": "التغليف المركب"
           },
           {
             "id": "s_5ab4e95a4568886b5175",
             "path": "/sections/5/html/@text/22",
             "source": "امکان لمینت با فیلم‌های دیگر",
-            "translation": ""
+            "translation": "إمكانية دمجه مع أفلام أخرى"
           },
           {
             "id": "s_3cfdb443da9be0362056",
             "path": "/sections/5/html/@text/23",
             "source": "فرم رول",
-            "translation": ""
+            "translation": "شكل اللفة"
           },
           {
             "id": "s_28404b6c73fa1c7e9f18",
             "path": "/sections/5/html/@text/24",
             "source": "ساده، چاپی و لمینتی",
-            "translation": ""
+            "translation": "عادية أو مطبوعة أو مركبة"
           },
           {
             "id": "s_9ec3fc479f069fa5717d",
             "path": "/sections/5/html/@text/25",
             "source": "دوخت حرارتی",
-            "translation": ""
+            "translation": "اللحام الحراري"
           },
           {
             "id": "s_80c8e3058efec4a51ec9",
             "path": "/sections/5/html/@text/26",
             "source": "قابلیت دوخت مطلوب",
-            "translation": ""
+            "translation": "قابلية لحام جيدة"
           },
           {
             "id": "s_9b9bb6da4f3c696127cd",
             "path": "/sections/5/html/@text/27",
             "source": "مقاومت در برابر رطوبت",
-            "translation": ""
+            "translation": "مقاومة الرطوبة"
           },
           {
             "id": "s_c503bbd025fc2f4cca24",
