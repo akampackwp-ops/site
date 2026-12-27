@@ -491,6 +491,11 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows): arr
             || !is_string($row['source_text'] ?? null)
             || !is_string($row['translation'] ?? null)
             || trim($row['translation']) === '') continue;
+        // A source-language string copied into the approved-memory field is not
+        // a completed translation. Re-export Persian/Arabic-script prose instead
+        // of silently treating it as translated and omitting it from future orders.
+        if (hash_equals($row['source_text'], $row['translation'])
+            && preg_match('/\\p{Arabic}/u', $row['source_text']) === 1) continue;
         $fingerprint = cms_multilingual_segment_fingerprint([
             'path' => $row['path'],
             'source' => $row['source_text'],
