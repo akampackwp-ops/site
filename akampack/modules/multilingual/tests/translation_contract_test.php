@@ -679,7 +679,7 @@ $assert(str_contains($serviceSource, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->') && s
 $assert(str_contains($serviceSource, "if (!is_array(\$targetCategoryRow)) continue;") && str_contains($serviceSource, "rawurlencode((string) \$targetCategoryRow['slug'])"), 'missing category translations are omitted instead of falling back to a generic archive or homepage');
 $assert(str_contains($serviceSource, "(\$archivePage > 1 ? '/page/' . \$archivePage : '')") && str_contains($serviceSource, "(\$archivePage > 1 ? 'page/' . \$archivePage . '/' : '')"), 'archive language links preserve the current pagination page for source and translated locales');
 $assert(str_contains($serviceSource, "\$archiveUrls['fa-IR'] = \$origin . \$basePath . '/blog/'"), 'multilingual sitemap uses the Persian blog archive rather than the homepage as its archive hreflang target');
-$assert(str_contains($serviceSource, "\$job['locale'] !== 'fa-IR' && (int) $localeEnabled->fetchColumn() !== 1"), 'Persian source rebuild jobs do not depend on a target-language enablement row');
+$assert(str_contains($serviceSource, "\$job['locale'] !== 'fa-IR' && (int) \$localeEnabled->fetchColumn() !== 1"), 'Persian source rebuild jobs do not depend on a target-language enablement row');
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
 $sitemapEndpointSource = (string) file_get_contents(dirname(__DIR__, 3) . '/sitemap.php');
 $assert(str_contains($rewriteSource, 'RewriteRule ^sitemap_index\\.xml$ sitemap.php?map=index [END]') && str_contains($rewriteSource, 'RewriteRule ^sitemap\\.xml$ sitemap_index.xml [R=301,END]'), 'the canonical sitemap index endpoint follows the standard sitemap_index.xml convention');
