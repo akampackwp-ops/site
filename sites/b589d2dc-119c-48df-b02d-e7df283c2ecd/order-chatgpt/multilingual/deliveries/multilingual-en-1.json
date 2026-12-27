@@ -1,114 +1,114 @@
 {
-  "schema_version": 1,
-  "module": "multilingual",
-  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
-  "site_name": "آکام‌پک",
-  "order_id": "ml-20261227-101032-12859029",
-  "internal_order_id": "ml-20261227-101032-12859029",
-  "request_id": "multilingual-en-1",
-  "remote_order_filename": "multilingual-en-1.json",
-  "package_type": "delivery",
-  "delivery_type": "multilingual_translation_bundle",
-  "status": "ready",
-  "source_bundle_sha256": "c92133d82986312326a08fc1f5666e03d71dd12e2a58e6be27d5a6c7174a2c70",
-  "bundle": {
-    "format": "kaveh-translation-bundle",
-    "schema": 2,
-    "source_locale": "fa-IR",
-    "created_at": "2026-12-27T10:10:32+00:00",
-    "ai_ready": true,
-    "ai_instructions": [
-      "Translate this one source content package into its fixed target.locale.",
-      "This order contains exactly one source-content/target-locale pair. Do not add, omit or combine other pages or languages.",
-      "Translate only the body segments and metadata fields explicitly listed in the delta package; preserve all other approved target metadata exactly.",
-      "Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.",
-      "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.",
-      "Return the same kaveh-translation-bundle structure with every required translation completed."
-    ],
-    "content_packages": [
-      {
-        "format": "kaveh-translation-package",
-        "schema": 3,
-        "delta_segments_only": true,
-        "source": {
-          "content_id": "01MAA794B45VF2W09VJ84AJK0A",
-          "content_type": "page",
-          "slug": "آکام-پک",
-          "locale": "fa-IR",
-          "revision": 35,
-          "sha256": "660d55aba57f1b72fb1edb60afd915f934199a1f8500535ed7b037921ca1da35",
-          "metadata_sha256": "38e9eb3db4cc3967b2e8c5a7c93e4975d80b564ddd7b4df9bd352e1386747c30",
-          "title": "آکام‌پک",
-          "excerpt": null,
-          "seo_title": "آکام‌پک | تولیدکننده فیلم‌های بسته‌بندی",
-          "seo_description": "آکام‌پک، برند وطن گسترده ایرانیان، تولیدکننده فیلم استرچ، شیرینگ، پلی‌اتیلن و استرچ سیلاژ؛ آشنایی با محصولات و راهکارهای بسته‌بندی.",
-          "seo_keyword": "فیلم بسته‌بندی آکام‌پک",
-          "categories": []
-        },
-        "target": {
-          "locale": "en",
-          "title": "AkamPack",
-          "excerpt": "",
-          "slug": "akam-pack",
-          "category": "",
-          "category_slug": "",
-          "source_category_id": null,
-          "seo_title": "AkamPack | Manufacturer of Packaging Films",
-          "seo_description": "AkamPack, the brand of «وطن گسترده ایرانیان», manufactures stretch film, shrink film, polyethylene film and silage stretch film. Explore its products and packaging solutions.",
-          "seo_keyword": "AkamPack packaging film"
-        },
-        "segments": [
-          {
-            "id": "s_e46b5a5dd81dbd751c9f",
-            "path": "/title",
-            "source": "آکام‌پک",
-            "translation": "AkamPack"
-          }
+    "schema_version": 1,
+    "module": "multilingual",
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "site_name": "آکام‌پک",
+    "order_id": "ml-20261227-101032-12859029",
+    "internal_order_id": "ml-20261227-101032-12859029",
+    "request_id": "multilingual-en-1",
+    "remote_order_filename": "multilingual-en-1.json",
+    "package_type": "delivery",
+    "delivery_type": "multilingual_translation_bundle",
+    "status": "ready",
+    "source_bundle_sha256": "c92133d82986312326a08fc1f5666e03d71dd12e2a58e6be27d5a6c7174a2c70",
+    "bundle": {
+        "format": "kaveh-translation-bundle",
+        "schema": 2,
+        "source_locale": "fa-IR",
+        "created_at": "2026-12-27T10:10:32+00:00",
+        "ai_ready": true,
+        "ai_instructions": [
+            "Translate this one source content package into its fixed target.locale.",
+            "This order contains exactly one source-content/target-locale pair. Do not add, omit or combine other pages or languages.",
+            "Translate only the body segments and metadata fields explicitly listed in the delta package; preserve all other approved target metadata exactly.",
+            "Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.",
+            "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.",
+            "Return the same kaveh-translation-bundle structure with every required translation completed."
         ],
-        "metadata_segments": [
-          {
-            "id": "meta_title",
-            "field": "title",
-            "source": "آکام‌پک",
-            "source_hash": "7b04d3250ac556376c87b4478e880ba135ac3c3a99e76452e7d4ac27fa84c198"
-          },
-          {
-            "id": "meta_slug",
-            "field": "slug",
-            "source": "آکام-پک",
-            "source_hash": "7472209ccfcebf81d2daa0649cb9663786d8ee6a41be651f2391efdc618eaa68"
-          },
-          {
-            "id": "meta_seo_title",
-            "field": "seo_title",
-            "source": "آکام‌پک | تولیدکننده فیلم‌های بسته‌بندی",
-            "source_hash": "0bd2c3e5e64b4d1a7b394fd602dae0c65a8f85823e112e234d3c94f6d0f63cc0"
-          },
-          {
-            "id": "meta_seo_description",
-            "field": "seo_description",
-            "source": "آکام‌پک، برند وطن گسترده ایرانیان، تولیدکننده فیلم استرچ، شیرینگ، پلی‌اتیلن و استرچ سیلاژ؛ آشنایی با محصولات و راهکارهای بسته‌بندی.",
-            "source_hash": "23bb520455f24516b27bd321cf2db656302ffcd1c4c03833f865b7ad009c9c1e"
-          },
-          {
-            "id": "meta_seo_keyword",
-            "field": "seo_keyword",
-            "source": "فیلم بسته‌بندی آکام‌پک",
-            "source_hash": "f5d622ec20c1ad95cbbf03924c798b779d542d26e494a21923ad3eb3a13ffe08"
-          }
+        "content_packages": [
+            {
+                "format": "kaveh-translation-package",
+                "schema": 3,
+                "delta_segments_only": true,
+                "source": {
+                    "content_id": "01MAA794B45VF2W09VJ84AJK0A",
+                    "content_type": "page",
+                    "slug": "آکام-پک",
+                    "locale": "fa-IR",
+                    "revision": 35,
+                    "sha256": "660d55aba57f1b72fb1edb60afd915f934199a1f8500535ed7b037921ca1da35",
+                    "metadata_sha256": "38e9eb3db4cc3967b2e8c5a7c93e4975d80b564ddd7b4df9bd352e1386747c30",
+                    "title": "آکام‌پک",
+                    "excerpt": null,
+                    "seo_title": "آکام‌پک | تولیدکننده فیلم‌های بسته‌بندی",
+                    "seo_description": "آکام‌پک، برند وطن گسترده ایرانیان، تولیدکننده فیلم استرچ، شیرینگ، پلی‌اتیلن و استرچ سیلاژ؛ آشنایی با محصولات و راهکارهای بسته‌بندی.",
+                    "seo_keyword": "فیلم بسته‌بندی آکام‌پک",
+                    "categories": []
+                },
+                "target": {
+                    "locale": "en",
+                    "title": "AkamPack",
+                    "excerpt": "",
+                    "slug": "akam-pack",
+                    "category": "",
+                    "category_slug": "",
+                    "source_category_id": null,
+                    "seo_title": "AkamPack | Manufacturer of Packaging Films",
+                    "seo_description": "AkamPack manufactures stretch film, shrink film, polyethylene film and silage stretch film. Explore its products and packaging solutions.",
+                    "seo_keyword": "AkamPack packaging film"
+                },
+                "segments": [
+                    {
+                        "id": "s_e46b5a5dd81dbd751c9f",
+                        "path": "/title",
+                        "source": "آکام‌پک",
+                        "translation": "AkamPack"
+                    }
+                ],
+                "metadata_segments": [
+                    {
+                        "id": "meta_title",
+                        "field": "title",
+                        "source": "آکام‌پک",
+                        "source_hash": "7b04d3250ac556376c87b4478e880ba135ac3c3a99e76452e7d4ac27fa84c198"
+                    },
+                    {
+                        "id": "meta_slug",
+                        "field": "slug",
+                        "source": "آکام-پک",
+                        "source_hash": "7472209ccfcebf81d2daa0649cb9663786d8ee6a41be651f2391efdc618eaa68"
+                    },
+                    {
+                        "id": "meta_seo_title",
+                        "field": "seo_title",
+                        "source": "آکام‌پک | تولیدکننده فیلم‌های بسته‌بندی",
+                        "source_hash": "0bd2c3e5e64b4d1a7b394fd602dae0c65a8f85823e112e234d3c94f6d0f63cc0"
+                    },
+                    {
+                        "id": "meta_seo_description",
+                        "field": "seo_description",
+                        "source": "آکام‌پک، برند وطن گسترده ایرانیان، تولیدکننده فیلم استرچ، شیرینگ، پلی‌اتیلن و استرچ سیلاژ؛ آشنایی با محصولات و راهکارهای بسته‌بندی.",
+                        "source_hash": "23bb520455f24516b27bd321cf2db656302ffcd1c4c03833f865b7ad009c9c1e"
+                    },
+                    {
+                        "id": "meta_seo_keyword",
+                        "field": "seo_keyword",
+                        "source": "فیلم بسته‌بندی آکام‌پک",
+                        "source_hash": "f5d622ec20c1ad95cbbf03924c798b779d542d26e494a21923ad3eb3a13ffe08"
+                    }
+                ],
+                "instructions": [
+                    "The target locale is fixed by target.locale; translate only into that language.",
+                    "Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.",
+                    "Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.",
+                    "Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.",
+                    "Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.",
+                    "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters; never translate or transliterate them.",
+                    "Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged."
+                ]
+            }
         ],
-        "instructions": [
-          "The target locale is fixed by target.locale; translate only into that language.",
-          "Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.",
-          "Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.",
-          "Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.",
-          "Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.",
-          "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters; never translate or transliterate them.",
-          "Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged."
-        ]
-      }
-    ],
-    "shared_packages": [],
-    "pending_count": 1
-  }
+        "shared_packages": [],
+        "pending_count": 1
+    }
 }
