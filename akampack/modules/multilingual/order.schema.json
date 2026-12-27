@@ -279,6 +279,13 @@
                     "pattern": "\\S"
                   }
                 }
+              },
+              "segmenter_version": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ]
               }
             },
             "allOf": [
