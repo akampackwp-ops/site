@@ -924,26 +924,35 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
             || ($local['module'] ?? null) !== $module || ($local['order_id'] ?? null) !== $orderId) {
             throw new RuntimeException('مالکیت سفارش ترجمه برای به‌روزرسانی تأیید نشد.');
         }
-        $status = (string) ($local['status'] ?? '');
-        if (!in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision'], true)) {
-            throw new RuntimeException('این سفارش دیگر باز و قابل به‌روزرسانی نیست؛ سفارش جدید لازم است.');
-        }
-        $wasLocalOutbox = !empty($local['local_outbox']);
-        $remoteUpdate = $status === 'pending' || $status === 'needs_revision'
-            || $status === 'send_failed' || !empty($local['remote_update_pending']);
-        if (!$wasLocalOutbox && !in_array($status, ['pending', 'needs_revision'], true)) {
-            throw new RuntimeException('وضعیت صف محلی سفارش برای جایگزینی معتبر نیست.');
+        $status = (string)($local['status'] ?? '');
+        if (!in_array($status, ['queued', 'send_failed'], true) || empty($local['local_outbox'])) {
+            throw new RuntimeException('فقط سفارش محلیِ هنوز ارسال‌نشده قابل به‌روزرسانی است؛ سفارش منتشرشده تغییرناپذیر است.');
         }
 
         $remoteFilename = $local['remote_order_filename'] ?? null;
-        $expectedOrderPath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . (string) $remoteFilename;
-        $expectedDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . (string) $remoteFilename;
-        $expectedStatusPath = cms_order_chatgpt_remote_directory($module, 'status') . '/' . (string) $remoteFilename;
+        $expectedOrderPath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . (string)$remoteFilename;
+        $expectedDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . (string)$remoteFilename;
+        $expectedStatusPath = cms_order_chatgpt_remote_directory($module, 'status') . '/' . (string)$remoteFilename;
         if (!is_string($remoteFilename) || $remoteFilename === ''
             || ($local['order_path'] ?? null) !== $expectedOrderPath
             || ($local['delivery_path'] ?? null) !== $expectedDeliveryPath
             || ($local['status_path'] ?? null) !== $expectedStatusPath) {
             throw new RuntimeException('مسیر ثابت سفارش قبلی برای به‌روزرسانی معتبر نیست.');
+        }
+
+        $outboxDirectory = cms_order_chatgpt_private_root() . '/outbox/' . $module;
+        $outboxPath = $outboxDirectory . DIRECTORY_SEPARATOR . $orderId . '.json';
+        clearstatcache(true, $outboxPath);
+        $outboxStat = @lstat($outboxPath);
+        if (!is_array($outboxStat) || (($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
+            throw new RuntimeException('فایل صف محلی سفارش برای به‌روزرسانی موجود یا معتبر نیست.');
+        }
+
+        // Even a local send_failed marker may follow a successful remote write.
+        // Confirm exact remote absence before changing the queued payload.
+        $remoteExisting = cms_order_chatgpt_github_read_if_exists($expectedOrderPath);
+        if ($remoteExisting !== null) {
+            throw new RuntimeException('سفارش قبلاً در GitHub منتشر شده و قابل بازنویسی نیست؛ تغییرات باید وارد سفارش تجمیعی شوند.');
         }
 
         $package['schema_version'] = CMS_ORDER_CHATGPT_SCHEMA;
@@ -963,13 +972,10 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
         $package['status'] = 'open';
         $package['queue_status'] = 'pending';
         $package['order_system'] = 'kaveh-order-chatgpt';
-        $package['created_at'] = (string) ($local['created_at'] ?? $package['created_at'] ?? gmdate(DATE_ATOM));
+        $package['created_at'] = (string)($local['created_at'] ?? $package['created_at'] ?? gmdate(DATE_ATOM));
         $package['updated_at'] = gmdate(DATE_ATOM);
-        if ($remoteUpdate) {
-            $package['_kaveh_update_existing'] = true;
-        } else {
-            unset($package['_kaveh_update_existing']);
-        }
+        unset($package['_kaveh_update_existing']);
+
         $task['site_id'] = cms_order_chatgpt_site_id();
         cms_order_chatgpt_attach_brand_reference($package, $task);
         $package['task'] = [
@@ -985,29 +991,27 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
             $package['task']['instructions'] = 'Installation label: ' . $siteName . ". This is a human-readable label only; site_id is the authoritative routing identity.\n\n" . $package['task']['instructions'];
         }
 
-        $outboxDirectory = cms_order_chatgpt_private_root() . '/outbox/' . $module;
         if (is_link(dirname($outboxDirectory)) || is_link($outboxDirectory)) {
             throw new RuntimeException('مسیر صف به‌روزرسانی سفارش امن نیست.');
         }
         if (!is_dir($outboxDirectory) && !@mkdir($outboxDirectory, 0700, true) && !is_dir($outboxDirectory)) {
             throw new RuntimeException('ساخت پوشه صف به‌روزرسانی سفارش ممکن نشد.');
         }
-        $outboxPath = $outboxDirectory . DIRECTORY_SEPARATOR . $orderId . '.json';
         cms_order_chatgpt_json_write($outboxPath, $package);
         $changes = [
             'status' => 'queued',
             'local_outbox' => true,
-            'remote_update_pending' => $remoteUpdate,
+            'remote_update_pending' => false,
             'automation_key' => is_string($package['automation_key'] ?? null) ? substr($package['automation_key'], 0, 512) : '',
-            'source_hash' => (string) ($package['bundle']['content_packages'][0]['source']['sha256'] ?? ''),
-            'content_id' => (string) ($package['bundle']['content_packages'][0]['source']['content_id'] ?? ($local['content_id'] ?? '')),
-            'content_title' => (string) ($package['bundle']['content_packages'][0]['source']['title'] ?? ($local['content_title'] ?? '')),
+            'source_hash' => (string)($package['bundle']['content_packages'][0]['source']['sha256'] ?? ''),
+            'content_id' => (string)($package['bundle']['content_packages'][0]['source']['content_id'] ?? ($local['content_id'] ?? '')),
+            'content_title' => (string)($package['bundle']['content_packages'][0]['source']['title'] ?? ($local['content_title'] ?? '')),
             'target_locales' => is_array($package['target_locales'] ?? null) ? $package['target_locales'] : [],
-            'pending_count' => max(0, (int) ($package['pending_count'] ?? 0)),
-            'bundle_sha256' => (string) ($package['bundle_sha256'] ?? ''),
-            'chunk_index' => max(1, (int) ($package['chunk_index'] ?? 1)),
-            'chunk_count' => max(1, (int) ($package['chunk_count'] ?? 1)),
-            'task_title' => (string) ($package['task']['title'] ?? ''),
+            'pending_count' => max(0, (int)($package['pending_count'] ?? 0)),
+            'bundle_sha256' => (string)($package['bundle_sha256'] ?? ''),
+            'chunk_index' => max(1, (int)($package['chunk_index'] ?? 1)),
+            'chunk_count' => max(1, (int)($package['chunk_count'] ?? 1)),
+            'task_title' => (string)($package['task']['title'] ?? ''),
             'send_attempts' => 0,
             'send_error' => '',
         ];
