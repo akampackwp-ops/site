@@ -130,11 +130,13 @@
         scanForm.addEventListener('submit', async event => {
             event.preventDefault();
             const button = scanForm.querySelector('button[type="submit"]');
+            const status = document.querySelector('[data-media-scan-status]');
             if (!button || scanForm.dataset.submitting === '1') return;
             scanForm.dataset.submitting = '1';
             button.disabled = true;
             const originalLabel = button.textContent;
             button.textContent = 'در حال اسکن…';
+            if (status) { status.hidden = false; status.textContent = 'در حال بررسی پوشه رسانه…'; status.classList.remove('is-error'); }
             window.cmsAdminSaveState?.(button, 'saving');
             let imported = 0;
             let duplicates = 0;
@@ -151,6 +153,7 @@
                     duplicates += Number.isInteger(result.duplicates) ? result.duplicates : 0;
                     failed += Number.isInteger(result.failed) ? result.failed : 0;
                     batches++;
+                    if (status) status.textContent = 'بررسی دسته ' + batches + '؛ ' + imported + ' فایل جدید، ' + duplicates + ' تکراری، ' + failed + ' ناموفق.';
                     hasMore = result.has_more === true && typeof result.next_cursor === 'string' && result.next_cursor !== '';
                     nextCursor = hasMore ? result.next_cursor : '';
                     if (hasMore) {
@@ -177,9 +180,12 @@
                 url.searchParams.set('import_failed', String(failed));
                 url.searchParams.set('more', hasMore ? '1' : '0');
                 if (hasMore && nextCursor) url.searchParams.set('cursor', nextCursor);
+                if (status) status.textContent = 'اسکن تمام شد؛ در حال به‌روزرسانی کتابخانه…';
                 window.location.assign(url.toString());
             } catch (scanError) {
-                window.cmsAdminSaveState?.(button, 'error', scanError instanceof Error ? scanError.message : 'اسکن انجام نشد.');
+                const message = scanError instanceof Error ? scanError.message : 'اسکن انجام نشد.';
+                if (status) { status.hidden = false; status.textContent = message; status.classList.add('is-error'); }
+                window.cmsAdminSaveState?.(button, 'error', message);
                 button.textContent = originalLabel;
             } finally {
                 button.disabled = false;
