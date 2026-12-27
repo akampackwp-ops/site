@@ -309,10 +309,14 @@ try {
     ];
     $remoteFiles[$remoteJoinPath] = json_encode($remoteJoinFixture, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $remoteJoinId = 'ml-lifecycle-remote-join-20261225';
-    cms_order_chatgpt_submit_readable('multilingual', $remoteJoinId, [
+    $remoteJoinIdentity = cms_multilingual_next_join_order_identity('ar');
+    $assert(($remoteJoinIdentity['remote_order_filename'] ?? '') === 'multilingual-join-ar-2.json',
+        'multilingual join allocator skips a remote-only immutable filename');
+    cms_order_chatgpt_queue_local('multilingual', $remoteJoinId, [
         'schema_version' => 1, 'module' => 'multilingual', 'internal_order_id' => $remoteJoinId,
         'package_type' => 'translation_bundle_request', 'created_at' => gmdate(DATE_ATOM),
-        'request_id' => 'multilingual-join-ar',
+        'request_id' => $remoteJoinIdentity['request_id'],
+        'remote_order_filename' => $remoteJoinIdentity['remote_order_filename'],
     ], ['title' => 'Remote-only join collision test']);
     $remoteJoinLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $remoteJoinId));
     $assert(($remoteJoinLocal['remote_order_filename'] ?? '') === 'multilingual-join-ar-2.json',
