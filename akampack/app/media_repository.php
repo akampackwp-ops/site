@@ -338,7 +338,7 @@ function cms_media_repository_import_public_directory(PDO $pdo, int $actorId, in
         $after = $decodedCursor;
     }
 
-    $directories = cms_media_storage_directories();
+    $directories = cms_media_storage_directories(false);
     $publicRoot = realpath($directories['public_files']);
     if ($publicRoot === false || is_link($directories['public_files'])
         || !is_dir($publicRoot) || !is_readable($publicRoot)) {
