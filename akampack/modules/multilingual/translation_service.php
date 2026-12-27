@@ -908,8 +908,8 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
     $targetField = $tokens === [] ? '' : $tokens[count($tokens) - 1];
     if (!in_array($targetField, $translatableFields, true)
         || ($lineIndex !== null && $targetField !== 'body')
-        || ($htmlTextIndex !== null && $targetField !== 'html')
-        || ($htmlAttributeIndex !== null && ($targetField !== 'html' || $htmlAttributeName === null))
+        || ($htmlTextIndex !== null && !in_array($targetField, ['html', 'body'], true))
+        || ($htmlAttributeIndex !== null && (!in_array($targetField, ['html', 'body'], true) || $htmlAttributeName === null))
         || ($targetField === 'html' && $htmlTextIndex === null && $htmlAttributeIndex === null)) {
         throw new InvalidArgumentException('این فیلد ساختاری یا غیرقابل‌ترجمه است.');
     }
