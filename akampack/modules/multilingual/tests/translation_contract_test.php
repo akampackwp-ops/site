@@ -987,6 +987,13 @@ if (is_file($redirectFile)) @unlink($redirectFile);
  $assert(cms_multilingual_segment_field_name('/a~1b~0c/body') === 'body', 'segment fingerprint resolves the terminal semantic field');
 $assert(cms_multilingual_segment_field_name('/sections/9/paragraphs/2') === 'paragraphs', 'segment fingerprints ignore nested numeric list indexes');
 
+$builderHeader = '<div data-cms-builder="1"><div><header class="overlay"><nav class="primary-nav"></nav></header></div></div>';
+$builderHeaderWithSwitcher = cms_multilingual_custom_html_ensure_switcher_slot($builderHeader);
+$assert(cms_multilingual_custom_html_has_root_tag($builderHeader, 'header')
+    && str_contains($builderHeaderWithSwitcher, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')
+    && substr_count($builderHeaderWithSwitcher, '<header') === 1,
+    'a page-builder header wrapped in builder divs remains the single semantic header and receives the language-switcher slot without a nested shell');
+
 $publishService = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $publishStart = strpos($publishService, 'function cms_multilingual_publish_entry_unlocked(');
 $publishEnd = $publishStart === false ? false : strpos($publishService, "\\nfunction ", $publishStart + 10);
