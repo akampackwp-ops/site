@@ -209,6 +209,7 @@ $assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreRep
 
 $localeBackfillStart = strpos($translationOrderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_locale(');
 $localeBackfillEnd = $localeBackfillStart === false ? false : strpos($translationOrderSource, "\nfunction ", $localeBackfillStart + 10);
+if ($localeBackfillStart !== false && $localeBackfillEnd === false) $localeBackfillEnd = strlen($translationOrderSource);
 $localeBackfillCode = $localeBackfillStart !== false && $localeBackfillEnd !== false
     ? substr($translationOrderSource, $localeBackfillStart, $localeBackfillEnd - $localeBackfillStart)
     : '';
