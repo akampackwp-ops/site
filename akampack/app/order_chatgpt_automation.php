@@ -81,6 +81,57 @@ function cms_order_chatgpt_with_content_event_lock(string $contentId, string $fi
     }
 }
 
+
+/** Persist explicit publication authorization separately from routine reconciliation events. */
+function cms_order_chatgpt_publication_marker_path(string $contentId): string
+{
+    if (!cms_content_json_id_is_valid($contentId)) throw new InvalidArgumentException('شناسه محتوای مجوز انتشار معتبر نیست.');
+    cms_order_chatgpt_storage_bootstrap();
+    $directory = cms_order_chatgpt_private_root() . '/events/publication-authorized';
+    if (is_link(dirname($directory)) || is_link($directory)) throw new RuntimeException('مسیر مجوز انتشار امن نیست.');
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) throw new RuntimeException('ساخت فضای مجوز انتشار ممکن نشد.');
+    if (is_link($directory)) throw new RuntimeException('پوشه مجوز انتشار نمی‌تواند symlink باشد.');
+    return $directory . DIRECTORY_SEPARATOR . $contentId . '.json';
+}
+
+function cms_order_chatgpt_publication_marker_exists(string $contentId): bool
+{
+    try {
+        $path = cms_order_chatgpt_publication_marker_path($contentId);
+        if (is_link($path) || !is_file($path)) return false;
+        $marker = cms_order_chatgpt_json_read($path);
+        return ($marker['schema_version'] ?? null) === 1
+            && ($marker['content_id'] ?? null) === $contentId
+            && ($marker['authorized'] ?? null) === true;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
+function cms_order_chatgpt_publication_marker_store(string $contentId, string $fingerprint): void
+{
+    $path = cms_order_chatgpt_publication_marker_path($contentId);
+    if (is_link($path)) throw new RuntimeException('فایل مجوز انتشار معتبر نیست.');
+    cms_order_chatgpt_json_write($path, [
+        'schema_version' => 1,
+        'content_id' => $contentId,
+        'authorized' => true,
+        'publication_fingerprint' => $fingerprint,
+        'updated_at' => gmdate(DATE_ATOM),
+    ]);
+}
+
+function cms_order_chatgpt_publication_marker_clear(string $contentId): void
+{
+    $path = cms_order_chatgpt_publication_marker_path($contentId);
+    clearstatcache(true, $path);
+    $stat = @lstat($path);
+    if ($stat === false) return;
+    if (!is_array($stat) || (($stat['mode'] & 0170000) !== 0100000) || is_link($path) || !@unlink($path)) {
+        throw new RuntimeException('مجوز انتشار محتوای پیش‌نویس پاک نشد.');
+    }
+}
+
 function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?string $revisionKey = null): array
 {
     if (!cms_content_json_id_is_valid($contentId)) {
@@ -97,6 +148,18 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
         return ['queued' => false, 'reason' => 'content-not-eligible'];
     }
     $targetLocales = cms_order_chatgpt_content_event_target_locales($pdo);
+    $eventType = is_string($revisionKey) && str_starts_with($revisionKey, 'publication:')
+        ? 'published_content'
+        : (is_string($revisionKey) && str_starts_with($revisionKey, 'seo-delivery-')
+            ? 'seo_delivery_applied'
+            : (is_string($revisionKey) && str_starts_with($revisionKey, 'translation-reconcile-')
+                ? 'translation_reconcile'
+                : (is_string($revisionKey) && str_starts_with($revisionKey, 'language-enabled:')
+                    ? 'language_enabled'
+                    : (is_string($revisionKey) && str_starts_with($revisionKey, 'seo-score-updated:')
+                        ? 'seo_score_updated' : 'saved_content_changed'))));
+    $targetLocale = $eventType === 'language_enabled' && is_string($revisionKey)
+        ? substr($revisionKey, strlen('language-enabled:')) : '';
     $fingerprintData = cms_order_chatgpt_content_event_fingerprint($content, $targetLocales, $revisionKey);
     $fingerprintInput = $fingerprintData['content'];
     $fingerprint = $fingerprintData['fingerprint'];
@@ -110,11 +173,11 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     }
     $path = $directory . DIRECTORY_SEPARATOR . $contentId . '-' . $fingerprint . '.json';
     return cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint, static function () use (
-        $path, $contentId, $fingerprint, $fingerprintInput, $revisionKey, $content
+        $path, $contentId, $fingerprint, $fingerprintInput, $revisionKey, $content, $eventType, $targetLocale
     ): array {
         if (is_file($path) && !is_link($path)) {
             $existingEvent = cms_order_chatgpt_json_read($path);
-            $retryableProcessedResults = ['waiting-for-seo', 'no-enabled-target-languages'];
+            $retryableProcessedResults = ['waiting-for-seo', 'waiting-for-seo-score-100', 'no-enabled-target-languages'];
             $retryableWaitingResults = ['multilingual-module-update-required-or-inactive'];
             if (($existingEvent['status'] ?? '') === 'failed'
                 || (($existingEvent['status'] ?? '') === 'processed'
@@ -132,13 +195,8 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
         }
         cms_order_chatgpt_json_write($path, [
             'schema_version' => 1,
-            'event_type' => is_string($revisionKey) && str_starts_with($revisionKey, 'publication:')
-                ? 'published_content'
-                : (is_string($revisionKey) && str_starts_with($revisionKey, 'seo-delivery-')
-                    ? 'seo_delivery_applied'
-                    : (is_string($revisionKey) && str_starts_with($revisionKey, 'translation-reconcile-')
-                        ? 'translation_reconcile'
-                        : 'saved_content_changed')),
+            'event_type' => $eventType,
+            'target_locale' => $targetLocale,
             'content_id' => $contentId,
             'fingerprint' => $fingerprint,
             'content' => $fingerprintInput,
@@ -147,6 +205,11 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
             'created_at' => gmdate(DATE_ATOM),
             'updated_at' => gmdate(DATE_ATOM),
         ]);
+        if ($eventType === 'published_content') {
+            cms_order_chatgpt_publication_marker_store($contentId, $fingerprint);
+        } elseif (($content['status'] ?? '') === 'draft') {
+            cms_order_chatgpt_publication_marker_clear($contentId);
+        }
         return ['queued' => true, 'duplicate' => false, 'fingerprint' => $fingerprint];
     });
 }
@@ -234,6 +297,8 @@ function cms_order_chatgpt_content_event_is_processable(array $event): bool
             'published_content',
             'seo_delivery_applied',
             'translation_reconcile',
+            'language_enabled',
+            'seo_score_updated',
         ], true)
         && !in_array(($event['status'] ?? ''), ['processed', 'failed'], true)
         && is_string($event['content_id'] ?? null)
@@ -327,7 +392,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 return;
             }
             $stableWait = ($event['status'] ?? '') === 'waiting'
-                && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'multilingual-module-update-required-or-inactive'], true);
+                && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'waiting-for-seo-score-100', 'multilingual-module-update-required-or-inactive'], true);
             if ($stableWait) {
                 $lastWait = strtotime((string) ($event['updated_at'] ?? ''));
                 if ($lastWait !== false && time() < $lastWait + 600) {
@@ -385,7 +450,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 // order only when at least one of their three required SEO fields is missing.
                 // A fully populated page skips SEO ordering and may proceed to translation.
                 $eventType = (string) ($event['event_type'] ?? '');
-                $shouldCreateSeoOrder = $eventType !== 'seo_delivery_applied'
+                $shouldCreateSeoOrder = !in_array($eventType, ['seo_delivery_applied', 'language_enabled', 'seo_score_updated'], true)
                     && ($eventType !== 'translation_reconcile' || ($current['content_type'] ?? '') === 'page');
                 if ($shouldCreateSeoOrder) {
                     $seoResult = cms_seo_create_auto_chatgpt_order(
@@ -426,11 +491,29 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 if (!function_exists('cms_multilingual_create_auto_chatgpt_orders_for_content')) {
                     throw new RuntimeException('سرویس خودکار سفارش ترجمه در دسترس نیست.');
                 }
+                $targetLocales = null;
+                if ($eventType === 'language_enabled') {
+                    $targetLocale = is_string($event['target_locale'] ?? null) ? $event['target_locale'] : '';
+                    if ($targetLocale === '') throw new RuntimeException('زبان هدف رویداد فعال‌سازی معتبر نیست.');
+                    $targetLocales = [$targetLocale];
+                }
+                $allowInitialCreation = $eventType === 'language_enabled'
+                    || cms_order_chatgpt_publication_marker_exists((string)$event['content_id']);
                 $result = cms_multilingual_create_auto_chatgpt_orders_for_content(
                     $pdo,
                     $event['content_id'],
-                    max(1, (int) ($current['author_id'] ?? 1))
+                    max(1, (int) ($current['author_id'] ?? 1)),
+                    $targetLocales,
+                    $allowInitialCreation
                 );
+                if (($result['status'] ?? '') === 'waiting-for-seo-score-100') {
+                    $event['status'] = 'waiting';
+                    $event['result'] = 'waiting-for-seo-score-100';
+                    $event['updated_at'] = gmdate(DATE_ATOM);
+                    cms_order_chatgpt_json_write($path, $event);
+                    $waiting++;
+                    return;
+                }
                 if (!empty($result['failed'])) {
                     throw new RuntimeException('ارسال یک یا چند سفارش ترجمه ناموفق بود و در اجرای بعدی دوباره تلاش می‌شود.');
                 }
