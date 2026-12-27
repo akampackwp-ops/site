@@ -925,8 +925,14 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
             throw new RuntimeException('مالکیت سفارش ترجمه برای به‌روزرسانی تأیید نشد.');
         }
         $status = (string)($local['status'] ?? '');
-        if (!in_array($status, ['queued', 'send_failed'], true) || empty($local['local_outbox'])) {
-            throw new RuntimeException('فقط سفارش محلیِ هنوز ارسال‌نشده قابل به‌روزرسانی است؛ سفارش منتشرشده تغییرناپذیر است.');
+        if (!in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision', 'processing'], true)
+            || (in_array($status, ['queued', 'send_failed'], true) && empty($local['local_outbox']))) {
+            throw new RuntimeException('فقط سفارش بدون حضور تأییدشده در GitHub قابل به‌روزرسانی است؛ سفارش منتشرشده تغییرناپذیر است.');
+        }
+
+        $deliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $orderId);
+        if (is_link($deliveryPath) || is_file($deliveryPath)) {
+            throw new RuntimeException('سفارش دارای تحویل است و قابل بازنویسی نیست.');
         }
 
         $remoteFilename = $local['remote_order_filename'] ?? null;
@@ -944,12 +950,14 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
         $outboxPath = $outboxDirectory . DIRECTORY_SEPARATOR . $orderId . '.json';
         clearstatcache(true, $outboxPath);
         $outboxStat = @lstat($outboxPath);
-        if (!is_array($outboxStat) || (($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
-            throw new RuntimeException('فایل صف محلی سفارش برای به‌روزرسانی موجود یا معتبر نیست.');
+        if (is_array($outboxStat) && ((($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath))) {
+            throw new RuntimeException('فایل صف محلی سفارش برای به‌روزرسانی معتبر نیست.');
+        }
+        if (!is_array($outboxStat) && in_array($status, ['queued', 'send_failed'], true)) {
+            throw new RuntimeException('فایل صف محلی سفارش برای به‌روزرسانی موجود نیست.');
         }
 
-        // Even a local send_failed marker may follow a successful remote write.
-        // Confirm exact remote absence before changing the queued payload.
+        // A pending local status is not proof of send; the exact remote file must be absent.
         $remoteExisting = cms_order_chatgpt_github_read_if_exists($expectedOrderPath);
         if ($remoteExisting !== null) {
             throw new RuntimeException('سفارش قبلاً در GitHub منتشر شده و قابل بازنویسی نیست؛ تغییرات باید وارد سفارش تجمیعی شوند.');
