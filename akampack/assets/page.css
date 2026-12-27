@@ -3048,7 +3048,7 @@ html[lang="fa"] {
   display:block;
   flex:0 0 calc((100% - (3 * var(--portrait-gap))) / 4);
   width:auto;
-  height:clamp(320px,calc(100dvh - 220px),560px);
+  height:clamp(320px,calc(100dvh - 220px),680px);
   min-width:0;
   min-height:0;
   margin:0;
