@@ -3527,7 +3527,15 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     }
     // Pending values are staged separately so an already-published translation
     // remains live until its replacement has passed validation and is published.
-    $publishSlug = (string) (($entry['pending_slug'] ?? '') !== '' ? $entry['pending_slug'] : $entry['slug']);
+    // Once a locale URL has been published, keep that canonical slug stable.
+    // Body/SEO refreshes must update the existing page in place rather than
+    // silently moving it to a new directory and removing the URL visitors use.
+    $existingPublishedSlug = ($entry['status'] ?? '') === 'published'
+        ? trim((string) ($entry['slug'] ?? ''))
+        : '';
+    $publishSlug = $existingPublishedSlug !== ''
+        ? $existingPublishedSlug
+        : (string) (($entry['pending_slug'] ?? '') !== '' ? $entry['pending_slug'] : $entry['slug']);
     $publishTitle = (string) (($entry['pending_title'] ?? '') !== '' ? $entry['pending_title'] : $entry['title']);
     $publishExcerpt = (string) (($entry['pending_excerpt'] ?? '') !== '' ? $entry['pending_excerpt'] : ($entry['excerpt'] ?? ''));
     $publishSeoTitle = (string) (($entry['pending_seo_title'] ?? '') !== '' ? $entry['pending_seo_title'] : ($entry['seo_title'] ?? ''));
