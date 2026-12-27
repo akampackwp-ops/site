@@ -3,7 +3,7 @@
   "request_id": "multilingual-join-ar-2",
   "internal_order_id": "ml-20261227-151211-ce1e75ec",
   "source_bundle_sha256": "4759a25ee7662437606992f2382626faa164f75a8ff281334c769e943d2af453",
-  "updated_at": "2026-12-27T20:32:50.133Z",
+  "updated_at": "2026-12-27T20:33:22.662Z",
   "bundle": {
     "format": "kaveh-translation-bundle",
     "schema": 2,
@@ -1578,361 +1578,361 @@
             "id": "s_fd33db2b3d253dcaf6a8",
             "path": "/sections/12/html/@text/0",
             "source": "سفارش از آکام‌پک",
-            "translation": ""
+            "translation": "الطلب من AkamPack"
           },
           {
             "id": "s_ea2f0c885f1c00157d9a",
             "path": "/sections/12/html/@text/1",
             "source": "خرید فیلم شیرینگ از آکام‌پک",
-            "translation": ""
+            "translation": "شراء فيلم الانكماش الحراري من AkamPack"
           },
           {
             "id": "s_6796647d5444b31b2c59",
             "path": "/sections/12/html/@text/2",
             "source": "آکام‌پک با تمرکز بر تولید انواع نایلون شیرینگ و محصولات بسته‌بندی صنعتی، امکان سفارش فیلم شیرینگ متناسب با نیاز هر کسب‌وکار را فراهم کرده است.",
-            "translation": ""
+            "translation": "تركز AkamPack على تصنيع أنواع أفلام الانكماش الحراري ومنتجات التغليف الصناعي، وتتيح طلب فيلم انكماش حراري بمواصفات تتناسب مع احتياجات كل نشاط تجاري."
           },
           {
             "id": "s_10cd65a08b5f38a5cbfe",
             "path": "/sections/12/html/@text/3",
             "source": "تولید در عرض و ضخامت سفارشی:",
-            "translation": ""
+            "translation": "الإنتاج بعرض وسماكة حسب الطلب:"
           },
           {
             "id": "s_16d492192177a5cfff92",
             "path": "/sections/12/html/@text/4",
             "source": "رول شیرینگ متناسب با ابعاد محصول و مشخصات خط بسته‌بندی.",
-            "translation": ""
+            "translation": "لفة انكماش حراري تتناسب مع أبعاد المنتج ومواصفات خط التغليف."
           },
           {
             "id": "s_c891ea8059a288b461fc",
             "path": "/sections/12/html/@text/5",
             "source": "چاپ اختصاصی روی نایلون شیرینگ:",
-            "translation": ""
+            "translation": "طباعة مخصصة على فيلم الانكماش الحراري:"
           },
           {
             "id": "s_ce58030225b6a3ad0a35",
             "path": "/sections/12/html/@text/6",
             "source": "امکان درج طرح و نشان تجاری متناسب با سفارش.",
-            "translation": ""
+            "translation": "إمكانية إضافة تصميم وعلامة تجارية وفقاً للطلب."
           },
           {
             "id": "s_f416ec723548ed47e90c",
             "path": "/sections/12/html/@text/7",
             "source": "رول برای کاربردهای متنوع:",
-            "translation": ""
+            "translation": "لفائف لاستخدامات متنوعة:"
           },
           {
             "id": "s_f36f1a9ab0e29c291088",
             "path": "/sections/12/html/@text/8",
             "source": "ارائه فیلم شیرینگ برای مصارف صنعتی و غذایی.",
-            "translation": ""
+            "translation": "توفير فيلم الانكماش الحراري للاستخدامات الصناعية والغذائية."
           },
           {
             "id": "s_3259e271896b3f08c9e2",
             "path": "/sections/12/html/@text/9",
             "source": "مشاوره انتخاب فیلم شیرینگ PE:",
-            "translation": ""
+            "translation": "استشارة لاختيار فيلم الانكماش الحراري PE:"
           },
           {
             "id": "s_c3af8b1373e29365ebef",
             "path": "/sections/12/html/@text/10",
             "source": "راهنمایی برای انتخاب مشخصات مناسب بر اساس نوع محصول و دستگاه.",
-            "translation": ""
+            "translation": "إرشاد لاختيار المواصفات المناسبة وفقاً لنوع المنتج والجهاز."
           },
           {
             "id": "s_418749d447977b8c230d",
             "path": "/sections/12/html/@text/11",
             "source": "مناسب برای بسته‌بندی‌های گوناگون:",
-            "translation": ""
+            "translation": "مناسب لأنواع مختلفة من التغليف:"
           },
           {
             "id": "s_e907ceb323275ef1f014",
             "path": "/sections/12/html/@text/12",
             "source": "قابل استفاده در بسته‌بندی سبک، صنعتی و کشاورزی.",
-            "translation": ""
+            "translation": "قابل للاستخدام في التغليف الخفيف والصناعي والزراعي."
           },
           {
             "id": "s_5cbb9fa31d8cc1f04c0c",
             "path": "/sections/12/html/@text/13",
             "source": "تأمین محصولات مکمل:",
-            "translation": ""
+            "translation": "توفير المنتجات المكملة:"
           },
           {
             "id": "s_68942dbb85a7da5e90b9",
             "path": "/sections/12/html/@text/14",
             "source": "عرضه انواع",
-            "translation": ""
+            "translation": "توفير أنواع"
           },
           {
             "id": "s_0b85b281126c47b9d964",
             "path": "/sections/12/html/@text/15",
             "source": "فیلم استرچ سیلاژ",
-            "translation": ""
+            "translation": "فيلم استرتش السيلاج"
           },
           {
             "id": "s_5ba06642ef1c5b4a2e98",
             "path": "/sections/12/html/@text/16",
             "source": "و پوشش‌های بسته‌بندی حرارتی.",
-            "translation": ""
+            "translation": "وأغلفة التغليف الحراري."
           },
           {
             "id": "s_9c47237bd8ee32ab04b1",
             "path": "/sections/13/html/@text/0",
             "source": "راهنمای مقایسه",
-            "translation": ""
+            "translation": "دليل المقارنة"
           },
           {
             "id": "s_6cb28b9ba4622ebee717",
             "path": "/sections/13/html/@text/1",
             "source": "تفاوت فیلم شیرینگ و استرچ چیست؟",
-            "translation": ""
+            "translation": "ما الفرق بين فيلم الانكماش الحراري وفيلم الاسترتش؟"
           },
           {
             "id": "s_d68f64f2de3c4ee241bd",
             "path": "/sections/13/html/@text/2",
             "source": "هر دو فیلم برای یکپارچه‌سازی و محافظت از بار به کار می‌روند، اما شیوه عملکردشان متفاوت است. فیلم شیرینگ با حرارت جمع می‌شود، در حالی که فیلم استرچ با کشش و پیچیده شدن دور بار، بدون نیاز به حرارت، آن را ثابت نگه می‌دارد.",
-            "translation": ""
+            "translation": "يُستخدم كلا الفيلمين لتجميع الحمولة وحمايتها، لكن طريقة عملهما مختلفة. ينكمش فيلم الانكماش بفعل الحرارة، بينما يثبت فيلم الاسترتش الحمولة من خلال شده ولفه حولها من دون الحاجة إلى حرارة."
           },
           {
             "id": "s_b9bfc91addda1f7640bf",
             "path": "/sections/13/html/@text/3",
             "source": "ویژگی",
-            "translation": ""
+            "translation": "الخاصية"
           },
           {
             "id": "s_342c52953614b2f07b15",
             "path": "/sections/13/html/@text/4",
             "source": "فیلم شیرینگ",
-            "translation": ""
+            "translation": "فيلم الانكماش الحراري"
           },
           {
             "id": "s_e1c9e671bfb348f42201",
             "path": "/sections/13/html/@text/5",
             "source": "فیلم استرچ",
-            "translation": ""
+            "translation": "فيلم الاسترتش"
           },
           {
             "id": "s_698f4048160643346457",
             "path": "/sections/13/html/@text/6",
             "source": "نحوه بسته‌بندی",
-            "translation": ""
+            "translation": "طريقة التغليف"
           },
           {
             "id": "s_254b9512c1acc86e1dbb",
             "path": "/sections/13/html/@text/7",
             "source": "جمع شدن در اثر حرارت",
-            "translation": ""
+            "translation": "الانكماش بفعل الحرارة"
           },
           {
             "id": "s_8a93aafb33606e3e781b",
             "path": "/sections/13/html/@text/8",
             "source": "کشیده و پیچیده شدن",
-            "translation": ""
+            "translation": "الشد واللف"
           },
           {
             "id": "s_dee9cdd6d5dbac6ba320",
             "path": "/sections/13/html/@text/9",
             "source": "نیاز به حرارت",
-            "translation": ""
+            "translation": "الحاجة إلى الحرارة"
           },
           {
             "id": "s_8f38f990766380121a6f",
             "path": "/sections/13/html/@text/10",
             "source": "دارد",
-            "translation": ""
+            "translation": "نعم"
           },
           {
             "id": "s_0f2fe8ff6543711b9f89",
             "path": "/sections/13/html/@text/11",
             "source": "ندارد",
-            "translation": ""
+            "translation": "لا"
           },
           {
             "id": "s_8c6813fd39d07843f91d",
             "path": "/sections/13/html/@text/12",
             "source": "کاربرد رایج",
-            "translation": ""
+            "translation": "الاستخدام الشائع"
           },
           {
             "id": "s_81bb904f49e790ccf04e",
             "path": "/sections/13/html/@text/13",
             "source": "بسته‌بندی تکی و گروهی محصولات",
-            "translation": ""
+            "translation": "التغليف الفردي والجماعي للمنتجات"
           },
           {
             "id": "s_c51eebabe0a130cd3db6",
             "path": "/sections/13/html/@text/14",
             "source": "تثبیت بار و پالت",
-            "translation": ""
+            "translation": "تثبيت الأحمال والمنصات"
           },
           {
             "id": "s_a09cdd7570c6d85ff6ac",
             "path": "/sections/13/html/@text/15",
             "source": "ظاهر بسته",
-            "translation": ""
+            "translation": "مظهر العبوة"
           },
           {
             "id": "s_3c54c013c42de6490907",
             "path": "/sections/13/html/@text/16",
             "source": "یکپارچه و متناسب با شکل محصول",
-            "translation": ""
+            "translation": "متماسك وملائم لشكل المنتج"
           },
           {
             "id": "s_c1b20f50b40fe5778e96",
             "path": "/sections/13/html/@text/17",
             "source": "چند لایه پیچیده‌شده",
-            "translation": ""
+            "translation": "طبقات متعددة ملفوفة"
           },
           {
             "id": "s_ceff1ae247f14dbea188",
             "path": "/sections/13/html/@text/18",
             "source": "تجهیزات",
-            "translation": ""
+            "translation": "المعدات"
           },
           {
             "id": "s_796a0d1f4cd0ad99f80c",
             "path": "/sections/13/html/@text/19",
             "source": "تونل، کابین یا تفنگ حرارتی",
-            "translation": ""
+            "translation": "نفق أو حجرة أو مسدس حراري"
           },
           {
             "id": "s_a1b7a3b6c98a21add044",
             "path": "/sections/13/html/@text/20",
             "source": "دستی یا دستگاه استرچ",
-            "translation": ""
+            "translation": "يدوي أو جهاز استرتش"
           },
           {
             "id": "s_90b4af1694e7266c2ef8",
             "path": "/sections/14/html/@text/0",
             "source": "راهنمای انتخاب فیلم شیرینگ",
-            "translation": ""
+            "translation": "دليل اختيار فيلم الانكماش الحراري"
           },
           {
             "id": "s_e66e7fa18cd6463c4761",
             "path": "/sections/14/html/@text/1",
             "source": "نکات مهم هنگام خرید فیلم شیرینگ",
-            "translation": ""
+            "translation": "نقاط مهمة عند شراء فيلم الانكماش الحراري"
           },
           {
             "id": "s_af1495aa8da018fb1e29",
             "path": "/sections/14/html/@text/2",
             "source": "انتخاب فیلم شیرینگ مناسب تنها به انتخاب متریال آن (PVC، POF یا PE) محدود نمی‌شود. در بسته‌بندی صنعتی، مشخصات فنی فیلم تأثیر مستقیمی بر کیفیت بسته‌بندی، سرعت تولید، میزان مصرف فیلم و ایمنی محصول در زمان حمل‌ونقل و انبارداری دارد. به همین دلیل، پیش از خرید لازم است چند پارامتر مهم فنی را بررسی کنید تا فیلم انتخاب‌شده، با نوع محصول و تجهیزات بسته‌بندی شما کاملاً سازگار باشد.",
-            "translation": ""
+            "translation": "لا يقتصر اختيار فيلم الانكماش الحراري المناسب على تحديد خامته (PVC أو POF أو PE). ففي التغليف الصناعي، تؤثر المواصفات الفنية للفيلم مباشرةً في جودة التغليف وسرعة الإنتاج ومقدار استهلاك الفيلم وسلامة المنتج أثناء النقل والتخزين. لذلك ينبغي مراجعة عدة معايير فنية قبل الشراء لضمان توافق الفيلم المختار مع نوع المنتج ومعدات التغليف المستخدمة."
           },
           {
             "id": "s_905333a542a5af79dd43",
             "path": "/sections/14/html/@text/3",
             "source": "جنس:",
-            "translation": ""
+            "translation": "الخامة:"
           },
           {
             "id": "s_2b993802687b479e18f5",
             "path": "/sections/14/html/@text/4",
             "source": "PE، POF یا PVC را متناسب با محصول تعیین کنید.",
-            "translation": ""
+            "translation": "حدد PE أو POF أو PVC بما يتناسب مع المنتج."
           },
           {
             "id": "s_d42d4b9a2c906e58d848",
             "path": "/sections/14/html/@text/5",
             "source": "ضخامت و عرض رول:",
-            "translation": ""
+            "translation": "سماكة اللفة وعرضها:"
           },
           {
             "id": "s_5a7cf6a86a050a61eae9",
             "path": "/sections/14/html/@text/6",
             "source": "با وزن، ابعاد بسته و دستگاه سازگار باشد؛ عرض نامناسب پرت فیلم را زیاد می‌کند.",
-            "translation": ""
+            "translation": "ينبغي أن يتوافقا مع وزن العبوة وأبعادها والجهاز؛ فالعرض غير المناسب يزيد هدر الفيلم."
           },
           {
             "id": "s_215b1d8d4800416d3111",
             "path": "/sections/14/html/@text/7",
             "source": "نیروی انقباض (Shrink Force):",
-            "translation": ""
+            "translation": "قوة الانكماش (Shrink Force):"
           },
           {
             "id": "s_8219cd495592a571a99d",
             "path": "/sections/14/html/@text/8",
             "source": "برای کالاهای سنگین و صلب بالاتر، برای کالاهای حساس مثل نان و میوه پایین‌تر انتخاب شود.",
-            "translation": ""
+            "translation": "تُختار قوة أعلى للسلع الثقيلة والصلبة، وأقل للسلع الحساسة مثل الخبز والفواكه."
           },
           {
             "id": "s_ea034785f008c078413d",
             "path": "/sections/14/html/@text/9",
             "source": "جهت انقباض:",
-            "translation": ""
+            "translation": "اتجاه الانكماش:"
           },
           {
             "id": "s_a06758edf14fd22eb75d",
             "path": "/sections/14/html/@text/10",
             "source": "فیلم دومحوره (Bi-Axial) در طول و عرض یکنواخت جمع می‌شود؛ فیلم جهت‌دار در یک جهت بیشتر.",
-            "translation": ""
+            "translation": "ينكمش الفيلم ثنائي المحور (Bi-Axial) بصورة متجانسة طولياً وعرضياً؛ أما الفيلم الموجّه فينكمش بدرجة أكبر في اتجاه واحد."
           },
           {
             "id": "s_38706f669f1d2388d2fe",
             "path": "/sections/14/html/@text/11",
             "source": "درصد جمع‌شوندگی آزاد (Free Shrink):",
-            "translation": ""
+            "translation": "نسبة الانكماش الحر (Free Shrink):"
           },
           {
             "id": "s_54934b4ff21185aefc77",
             "path": "/sections/14/html/@text/12",
             "source": "برای کالاهای نامنظم و گوشه‌دار اهمیت بیشتری دارد.",
-            "translation": ""
+            "translation": "تكتسب أهمية أكبر مع المنتجات غير المنتظمة وذات الزوايا."
           },
           {
             "id": "s_ae0d299f07af81118382",
             "path": "/sections/14/html/@text/13",
             "source": "مقاومت پارگی و سوراخ‌شدگی:",
-            "translation": ""
+            "translation": "مقاومة التمزق والثقب:"
           },
           {
             "id": "s_71eb54598ee6e866b467",
             "path": "/sections/14/html/@text/14",
             "source": "این دو با هم فرق دارند و هر دو باید متناسب با محصول بررسی شوند.",
-            "translation": ""
+            "translation": "هاتان خاصيتان مختلفتان، وينبغي تقييم كل منهما بما يتناسب مع المنتج."
           },
           {
             "id": "s_abc5244ee56fa1ec7bfc",
             "path": "/sections/14/html/@text/15",
             "source": "MVTR، Anti-Fog و مانع بو:",
-            "translation": ""
+            "translation": "MVTR وAnti-Fog والحاجز ضد الروائح:"
           },
           {
             "id": "s_92c8fd0f354f5d3a7df6",
             "path": "/sections/14/html/@text/16",
             "source": "برای محصولات غذایی، دارویی و حساس به رطوبت.",
-            "translation": ""
+            "translation": "تُراعى هذه الخصائص للمنتجات الغذائية والدوائية والحساسة للرطوبة."
           },
           {
             "id": "s_e6bf058e9cd52cf4038c",
             "path": "/sections/14/html/@text/17",
             "source": "قابلیت چاپ و رنگ:",
-            "translation": ""
+            "translation": "قابلية الطباعة واللون:"
           },
           {
             "id": "s_bd66f00f2dbc81e73e24",
             "path": "/sections/14/html/@text/18",
             "source": "اگر برند یا اطلاعات محصول روی فیلم درج می‌شود، پیش از سفارش هماهنگ شود.",
-            "translation": ""
+            "translation": "إذا كان سيُطبع اسم العلامة التجارية أو معلومات المنتج على الفيلم، فينبغي التنسيق بشأن ذلك قبل الطلب."
           },
           {
             "id": "s_60139be6fdc2ccb447e5",
             "path": "/sections/14/html/@text/19",
             "source": "سازگاری با دستگاه:",
-            "translation": ""
+            "translation": "التوافق مع الجهاز:"
           },
           {
             "id": "s_f548c67d67406dc3b6a8",
             "path": "/sections/14/html/@text/20",
             "source": "دما، سرعت و نوع تونل یا کابین باید با فیلم همخوانی داشته باشد.",
-            "translation": ""
+            "translation": "يجب أن تتوافق درجة الحرارة والسرعة ونوع النفق أو الحجرة مع الفيلم."
           },
           {
             "id": "s_3f2a0447d45cc5738aa2",
             "path": "/sections/15/html/@text/0",
             "source": "ایمنی و الزامات زیست‌محیطی",
-            "translation": ""
+            "translation": "السلامة والمتطلبات البيئية"
           },
           {
             "id": "s_e1c193c0c1f33d659ac0",
