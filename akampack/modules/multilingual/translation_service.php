@@ -4035,7 +4035,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         if ($entries === []) $body .= '<p>' . cms_content_render_escape($empty) . '</p>';
         $body .= '</div>';
         if ($pages > 1) {
-            $body .= '<nav class="public-pagination" aria-label="صفحه‌بندی">';
+            $body .= '<nav class="public-pagination" aria-label="' . cms_content_render_escape($paginationLabel) . '">';
             if ($page > 1) $body .= '<a rel="prev" href="' . cms_content_render_escape($page === 2 ? $categoryUrl : $categoryUrl . 'page/' . ($page - 1) . '/') . '">' . cms_content_render_escape($previousLabel) . '</a>';
             if ($page < $pages) $body .= '<a rel="next" href="' . cms_content_render_escape($categoryUrl . 'page/' . ($page + 1) . '/') . '">' . cms_content_render_escape($nextLabel) . '</a>';
             $body .= '</nav>';
