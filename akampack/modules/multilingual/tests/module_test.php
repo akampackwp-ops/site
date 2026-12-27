@@ -344,12 +344,12 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_i
     'one unsent locale join merges page packages and shared segments, replacing the same page or key on later edits');
 
 $joinQueueStart = strpos($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(');
-$joinQueueEnd = $joinQueueStart === false ? false : strpos($translationOrderSource, "\\nfunction ", $joinQueueStart + 10);
+$joinQueueEnd = $joinQueueStart === false ? false : strpos($translationOrderSource, "\nfunction ", $joinQueueStart + 10);
 $joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
     ? substr($translationOrderSource, $joinQueueStart, $joinQueueEnd - $joinQueueStart)
     : '';
 $initialQueueStart = strpos($translationOrderSource, 'function cms_multilingual_queue_content_locale_order(');
-$initialQueueEnd = $initialQueueStart === false ? false : strpos($translationOrderSource, "\\nfunction ", $initialQueueStart + 10);
+$initialQueueEnd = $initialQueueStart === false ? false : strpos($translationOrderSource, "\nfunction ", $initialQueueStart + 10);
 $initialQueueCode = $initialQueueStart !== false && $initialQueueEnd !== false
     ? substr($translationOrderSource, $initialQueueStart, $initialQueueEnd - $initialQueueStart)
     : '';
@@ -360,7 +360,7 @@ $assert(str_contains($joinQueueCode, 'سفارش تجمیعی تکراری مح�
     && str_contains($initialQueueCode, 'سفارش اولیه تکراری محلی بدون ارسال'),
     'duplicate unsent locale orders are retired so only one mutable order remains per content or locale join');
 $splitBundleStart = strpos($translationOrderSource, 'function cms_multilingual_order_split_bundle(');
-$splitBundleEnd = $splitBundleStart === false ? false : strpos($translationOrderSource, "\\nfunction ", $splitBundleStart + 10);
+$splitBundleEnd = $splitBundleStart === false ? false : strpos($translationOrderSource, "\nfunction ", $splitBundleStart + 10);
 $splitBundleCode = $splitBundleStart !== false && $splitBundleEnd !== false
     ? substr($translationOrderSource, $splitBundleStart, $splitBundleEnd - $splitBundleStart)
     : '';
