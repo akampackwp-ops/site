@@ -934,6 +934,12 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSour
  $legacySegmenter['content_packages'][0]['segmenter_version'] = 1;
  $assert(cms_multilingual_delivery_matches_order_bundle($deltaRequested, $legacySegmenter),
      'an explicit legacy segmenter version remains equivalent to an omitted version-1 manifest');
+ $versionTwoRequest = $deltaRequested;
+ $versionTwoRequest['content_packages'][0]['segmenter_version'] = 2;
+ $versionTwoDelivery = $deltaDelivered;
+ $versionTwoDelivery['content_packages'][0]['segmenter_version'] = 2;
+ $assert(cms_multilingual_delivery_matches_order_bundle($versionTwoRequest, $versionTwoDelivery),
+     'a current version-2 segmenter manifest is accepted when the order and delivery agree');
  $unexpectedMetadata = $deltaDelivered;
  $unexpectedMetadata['content_packages'][0]['target']['slug'] = 'rewritten-existing-slug';
  $assert(!cms_multilingual_delivery_matches_order_bundle($deltaRequested, $unexpectedMetadata), 'delta delivery cannot rewrite unchanged slug metadata');
