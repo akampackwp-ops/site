@@ -1069,7 +1069,7 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
             $translationText = (string) ($segment['translation'] ?? '');
             if (trim($translationText) === '') $issues[] = $segmentId . ':blank';
             elseif (cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':source-copy';
-            elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText)) $issues[] = $segmentId . ':protected-token-mismatch';
+            elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':protected-token-mismatch';
         }
     }
     $fixtureStatus = (string) ($status['status'] ?? '');
