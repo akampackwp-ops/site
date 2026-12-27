@@ -913,6 +913,54 @@ try {
             && is_file($runtimeOutputFile)
             && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0]),
             'a subsequent locale rebuild preserves the translated body instead of regenerating it from Persian source');
+
+        // Exercise the Arabic filesystem path with a Unicode slug and a locale-specific approved same-spelling memory delta.
+        $runtimeArabicPackage = cms_multilingual_export_package($pdo, $runtimeSourceId, 'ar');
+        $runtimeArabicTargetSlug = 'اختبار-الترجمة-' . substr(hash('sha256', $runtimeSourceId), 0, 8);
+        $runtimeArabicPackage['target']['title'] = 'اختبار الترجمة';
+        $runtimeArabicPackage['target']['slug'] = $runtimeArabicTargetSlug;
+        $runtimeArabicPackage['target']['excerpt'] = 'ملخص اختبار الترجمة';
+        $runtimeArabicPackage['target']['seo_title'] = 'اختبار الترجمة | Kaveh';
+        $runtimeArabicPackage['target']['seo_description'] = 'وصف تجريبي لاختبار الترجمة';
+        $runtimeArabicPackage['target']['seo_keyword'] = 'اختبار الترجمة';
+        $runtimeArabicTranslations = [];
+        foreach ($runtimeArabicPackage['segments'] as $index => &$runtimeArabicSegment) {
+            $runtimeArabicSegment['translation'] = str_contains((string) ($runtimeArabicSegment['source'] ?? ''), '۲۵۰٪')
+                ? 'محتوى تجريبي مترجم؛ أكثر من ۲۵۰٪ وسماكة ۲۵ میکرون'
+                : 'محتوى تجريبي مترجم ' . chr(97 + $index);
+            $runtimeArabicTranslations[] = $runtimeArabicSegment['translation'];
+        }
+        unset($runtimeArabicSegment);
+        $runtimeArabicOutputRelative = 'published/ar/page/' . $runtimeArabicTargetSlug . '/index.html';
+        $runtimeArabicOutputFile = $project . DIRECTORY_SEPARATOR
+            . str_replace('/', DIRECTORY_SEPARATOR, $runtimeArabicOutputRelative);
+        if (is_link($runtimeArabicOutputFile) || file_exists($runtimeArabicOutputFile)) {
+            throw new RuntimeException('Refusing to overwrite an existing runtime Arabic translation integration output.');
+        }
+        $artifactSnapshots[$runtimeArabicOutputFile] = null;
+        $runtimeArabicPageDirectory = dirname($runtimeArabicOutputFile);
+        $runtimeArabicTypeDirectory = dirname($runtimeArabicPageDirectory);
+        if (!is_dir($runtimeArabicTypeDirectory)) $temporaryArtifactDirectories[] = $runtimeArabicTypeDirectory;
+        $temporaryArtifactDirectories[] = $runtimeArabicPageDirectory;
+        $runtimeArabicStored = cms_multilingual_import_and_store($pdo, $runtimeArabicPackage);
+        $runtimeArabicPublish = cms_multilingual_publish_entry($pdo, $runtimeSourceId, 'ar', 0, true);
+        $runtimeArabicEntryQuery = $pdo->prepare(
+            'SELECT * FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+        );
+        $runtimeArabicEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'ar']);
+        $runtimeArabicEntry = $runtimeArabicEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $runtimeArabicHtml = is_file($runtimeArabicOutputFile) ? (string) file_get_contents($runtimeArabicOutputFile) : '';
+        $assert(($runtimeArabicStored['status'] ?? null) === 'review'
+            && ($runtimeArabicPublish['path'] ?? null) === $runtimeArabicOutputRelative
+            && is_array($runtimeArabicEntry)
+            && ($runtimeArabicEntry['status'] ?? null) === 'published'
+            && ($runtimeArabicEntry['html_path'] ?? null) === $runtimeArabicOutputRelative
+            && is_file($runtimeArabicOutputFile)
+            && str_contains($runtimeArabicHtml, 'محتوى تجريبي مترجم')
+            && str_contains($runtimeArabicHtml, '۲۵۰٪')
+            && str_contains($runtimeArabicHtml, '۲۵ میکرون'),
+            'Arabic delivery publishes to a Unicode slug path while retaining locale-specific approved same-spelling memory and exact numeric tokens');
+
         $runtimeChangedContent = $runtimeSourceContent;
         $runtimeChangedContent['sections'][0]['body'] = 'متن فارسی پس از انتشار تغییر کرد';
         $runtimeUpdatedSource = cms_content_json_save('page', $runtimeSourceId, $runtimeChangedContent, $runtimeSaved['hash']);
