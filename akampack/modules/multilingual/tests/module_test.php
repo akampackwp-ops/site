@@ -231,7 +231,7 @@ $assert($matchingOrderCode !== ''
     && str_contains($matchingOrderCode, '!is_file($matchingDeliveryPath)'),
     'an exact automation-key match is reusable only while its order is unfinished and has no returned delivery; completed orders cannot suppress a retry for an incomplete locale');
 
-$assert(($manifest['version'] ?? '') === '1.18.12'
+$assert(($manifest['version'] ?? '') === '1.18.13'
     && str_contains($moduleSource, "'multilingual-upgrade-' . hash('sha256'")
     && str_contains($moduleSource, 'cms_order_chatgpt_enqueue_content_event($pdo, (string) $row[\'public_id\'], $upgradeRevision)'),
     'module upgrade backfills every existing draft and published content item into the durable automation queue');
