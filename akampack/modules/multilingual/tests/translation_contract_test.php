@@ -106,6 +106,9 @@ $assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnical
     'RTL translation keeps native conjunctions separated from protected Latin technical codes');
 $localizedMeasurementSource = 'بیش از ۲۵۰٪، ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر';
 $localizedMeasurementTranslation = 'أكثر من ۲۵۰٪، سماكة ۲۵ ميكرون وعرض ۵۰۰ مم';
+$assert(cms_multilingual_translation_preserves_protected_tokens('۴۵ تا ۱۰۰ گیج و ۱ میل', '45 to 100 gauge and 1 mil', 'en')
+    && !cms_multilingual_translation_preserves_protected_tokens('۴۵ تا ۱۰۰ گیج', '45 to 100 microns', 'en'),
+    'gauge and mil units remain distinct from micron measurements after localization');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'thickness 25 mm', 'en')
     && !cms_multilingual_translation_preserves_protected_tokens('عرض ۵۰۰ میلی‌متر', 'width 500 microns', 'en'),
     'localized measurement units must preserve their physical dimension, not just their numeric value');
