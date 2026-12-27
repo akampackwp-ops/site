@@ -516,12 +516,14 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         // Only ASCII letters/digits define the boundaries of an ASCII technical code.
         'technical_code' => '/(?<![A-Za-z0-9])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![A-Za-z0-9])/u',
         // Accept Persian/Arabic-Indic digits and localized unit names; values are normalized below.
-        'number' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?(?![\p{L}\p{N}])/u',
+        // Numeric glyphs, separators and their order are immutable across locales.
+        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
         'measurement' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?\s*(?:%|٪|percent(?:age)?|mm|cm|m|µm|μm|kg|g|tonnes?|tons?|°C|°F|MPa|bar|microns?|millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|micrometers?|micrometres?|میکرون|ميكرون|میکرومتر|ميكرومتر|میلیمتر|ميليمتر|مليمتر|ملم|میلی‌متر|میلی متر|سانتی‌متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم)(?![\p{L}\p{N}])/iu',
         'dimension' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?\s*[x×]\s*[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?(?:\s*(?:mm|cm|m|میلی‌متر|میلیمتر|میلی متر|سانتی‌متر|سانتیمتر|متر))?(?![\p{L}\p{N}])/iu',
     ];
     $tokens = [];
     $structure = [];
+    $numberSequence = [];
     foreach ($patterns as $kind => $pattern) {
         $count = preg_match_all($pattern, $value, $matches, PREG_OFFSET_CAPTURE);
         if ($count === false) {
@@ -529,28 +531,8 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         }
         foreach ($matches[0] as $match) {
             $token = (string) $match[0];
-            if (in_array($kind, ['number', 'measurement', 'dimension'], true)) {
-                $token = strtr($token, [
-                    '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
-                    '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
-                    '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
-                    '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
-                    '٫' => '.', '٬' => ',', '٪' => '%', '×' => 'x',
-                ]);
-                $token = preg_replace('/[\s\x{200C}\x{200D}]+/u', '', $token) ?? $token;
-                $unitAliases = [
-                    'millimeters' => 'mm', 'millimetres' => 'mm', 'millimeter' => 'mm', 'millimetre' => 'mm',
-                    'centimeters' => 'cm', 'centimetres' => 'cm', 'centimeter' => 'cm', 'centimetre' => 'cm',
-                    'micrometers' => 'micron', 'micrometres' => 'micron', 'microns' => 'micron', 'micron' => 'micron',
-                    'meters' => 'm', 'metres' => 'm', 'meter' => 'm', 'metre' => 'm', 'متر' => 'm',
-                    'kilograms' => 'kg', 'kilogram' => 'kg', 'كيلوغرام' => 'kg', 'کیلوگرم' => 'kg',
-                    'grams' => 'g', 'gram' => 'g', 'غرام' => 'g', 'گرم' => 'g',
-                    'میکرومتر' => 'micron', 'ميكرومتر' => 'micron', 'میکرون' => 'micron', 'ميكرون' => 'micron',
-                    'میلی متر' => 'mm', 'میلی‌متر' => 'mm', 'میلیمتر' => 'mm', 'ميليمتر' => 'mm', 'مليمتر' => 'mm', 'ملم' => 'mm',
-                    'سانتی‌متر' => 'cm', 'سانتیمتر' => 'cm', 'سنتيمتر' => 'cm',
-                    'percentage' => '%', 'percent' => '%',
-                ];
-                $token = str_ireplace(array_keys($unitAliases), array_values($unitAliases), $token);
+            if ($kind === 'number') {
+                $numberSequence[] = $token;
             }
             if (in_array($kind, ['html_comment', 'html_tag'], true)) {
                 $structure[(int) $match[1]] = $kind . "\0" . $token;
@@ -563,6 +545,7 @@ function cms_multilingual_protected_translation_tokens(string $value): array
     sort($tokens, SORT_STRING);
     return [
         'structure' => array_values($structure),
+        'number_sequence' => $numberSequence,
         'tokens' => $tokens,
     ];
 }
