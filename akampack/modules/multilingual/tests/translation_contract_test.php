@@ -882,6 +882,22 @@ if (is_file($redirectFile)) @unlink($redirectFile);
  $assert($merged['sections'][0]['heading'] === 'Fixed heading', 'stored translation overlays its matching source heading');
  $assert($merged['sections'][0]['body'] === 'Unchanged body', 'stored translation overlays its matching source body');
  $assert($merged['sections'][1]['image_alt'] === 'Image description', 'stored translation overlays image alternative text');
+ $unchangedSourceMemory = [
+     ['segment_id' => 's_old_heading', 'path' => '/sections/0/heading', 'source_text' => 'عنوان ثابت', 'source_hash' => hash('sha256', 'عنوان ثابت'), 'translation' => 'عنوان ثابت', 'status' => 'approved'],
+     ['segment_id' => 's_old_body', 'path' => '/sections/0/body', 'source_text' => 'متن ثابت', 'source_hash' => hash('sha256', 'متن ثابت'), 'translation' => 'متن ثابت', 'status' => 'approved'],
+     ['segment_id' => 's_old_alt', 'path' => '/sections/1/image_alt', 'source_text' => 'توضیح تصویر', 'source_hash' => hash('sha256', 'توضیح تصویر'), 'translation' => 'توضیح تصویر', 'status' => 'approved'],
+ ];
+ $unchangedSourceDelta = cms_multilingual_segment_delta($segmentSource, $unchangedSourceMemory);
+ $assert(count($unchangedSourceDelta) === 3, 'source-language strings stored as approved translations are re-queued');
+ $unchangedSourceMerged = cms_multilingual_apply_segment_memory(
+     ['sections' => [['heading' => 'عنوان ثابت', 'body' => 'متن ثابت'], ['image_alt' => 'توضیح تصویر']]],
+     $segmentSource,
+     $unchangedSourceMemory
+ );
+ $assert($unchangedSourceMerged['sections'][0]['heading'] === 'عنوان ثابت'
+     && $unchangedSourceMerged['sections'][0]['body'] === 'متن ثابت'
+     && $unchangedSourceMerged['sections'][1]['image_alt'] === 'توضیح تصویر',
+     'source-language memory is never overlaid into translated output');
  $assert(!array_key_exists('other', $merged['sections'][0]), 'segment merge does not invent unrelated structure');
  $assert(cms_multilingual_segment_field_name('/a~1b~0c/body') === 'body', 'segment fingerprint resolves the terminal semantic field');
 $assert(cms_multilingual_segment_field_name('/sections/9/paragraphs/2') === 'paragraphs', 'segment fingerprints ignore nested numeric list indexes');
