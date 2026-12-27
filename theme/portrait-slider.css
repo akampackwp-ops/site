@@ -12,7 +12,11 @@
   overflow:hidden;
   direction:ltr;
   touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
 }
+.hero.hero-portraits .portrait-window:active{cursor:grabbing}
 .hero.hero-portraits .portrait-track{
   display:flex;
   align-items:stretch;
@@ -23,6 +27,7 @@
   will-change:transform;
 }
 .hero.hero-portraits .portrait-track.is-resetting{transition:none!important}
+.hero.hero-portraits .portrait-track.is-dragging{transition:none!important;cursor:grabbing}
 .hero.hero-portraits .portrait-track>.portrait{
   position:relative;
   display:block;
@@ -33,8 +38,9 @@
   min-height:0;
   margin:0;
   overflow:hidden;
-  cursor:pointer;
+  cursor:grab;
 }
+.hero.hero-portraits .portrait-window:active .portrait-track>.portrait{cursor:grabbing}
 .hero.hero-portraits .portrait-track>.portrait img{
   display:block;
   width:100%;
@@ -45,6 +51,8 @@
   transform:scale(1) translateZ(0);
   transition:transform .75s cubic-bezier(.2,.7,.2,1);
   will-change:transform;
+  pointer-events:none;
+  -webkit-user-drag:none;
 }
 @media(hover:hover) and (pointer:fine){
   .hero.hero-portraits .portrait-track>.portrait:hover img{transform:scale(1.055) translateZ(0)}
