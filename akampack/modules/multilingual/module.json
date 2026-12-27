@@ -4,6 +4,7 @@
   "version": "1.18.18",
   "api": 1,
   "entry": "module.php",
+  "public_entry": "public.php",
   "routes": [],
   "services": [
     "translation.export_package",
