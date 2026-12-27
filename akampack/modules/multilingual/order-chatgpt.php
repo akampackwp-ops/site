@@ -210,7 +210,46 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
             $chunkHash = hash('sha256', json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
             $automationKey = 'multilingual-shared:' . $locale . ':' . $sharedFingerprint;
             $duplicate = false;
-            foreach (cms_order_chatgpt_local_orders('multilingual') as $existingOrder) {
+            $existingMultilingualOrders = cms_order_chatgpt_local_orders('multilingual');
+            // Retire old generic shared-order names globally, even when their legacy
+            // automation key differs from the current shared-string fingerprint.
+            foreach ($existingMultilingualOrders as $legacySharedOrder) {
+                $legacyStatus = (string) ($legacySharedOrder['status'] ?? '');
+                if (!cms_multilingual_order_is_legacy_generic($legacySharedOrder)
+                    || ($legacySharedOrder['order_kind'] ?? '') !== 'shared-strings'
+                    || !in_array($locale, is_array($legacySharedOrder['target_locales'] ?? null) ? $legacySharedOrder['target_locales'] : [], true)
+                    || !in_array($legacyStatus, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
+                    continue;
+                }
+                $legacySharedId = (string) ($legacySharedOrder['order_id'] ?? '');
+                $legacySharedDelivery = $legacySharedId !== ''
+                    ? cms_order_chatgpt_local_path('deliveries', 'multilingual', $legacySharedId)
+                    : '';
+                if ($legacySharedDelivery !== '' && (is_link($legacySharedDelivery) || is_file($legacySharedDelivery))) {
+                    $created[] = $legacySharedId;
+                    $duplicate = true;
+                    break;
+                }
+                $legacyRemotePresence = cms_multilingual_order_remote_presence($legacySharedOrder);
+                if ($legacyRemotePresence === null) {
+                    $failed[] = [
+                        'order_id' => $legacySharedId,
+                        'message' => 'وضعیت سفارش عمومی قدیمی اجزای مشترک در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.',
+                    ];
+                    $duplicate = true;
+                    break;
+                }
+                if ($legacyRemotePresence) {
+                    $created[] = $legacySharedId;
+                    $duplicate = true;
+                    break;
+                }
+                cms_multilingual_retire_unpublished_order(
+                    $legacySharedOrder,
+                    'سفارش عمومی قدیمی اجزای مشترک بدون انتشار یا تحویل معتبر بازنشسته شد.'
+                );
+            }
+            if (!$duplicate) foreach ($existingMultilingualOrders as $existingOrder) {
                 $existingStatus = (string) ($existingOrder['status'] ?? '');
                 if (($existingOrder['automation_key'] ?? '') !== $automationKey
                     || in_array($existingStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
