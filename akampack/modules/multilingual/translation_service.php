@@ -3653,9 +3653,24 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
     // Once a locale URL has been published, keep that canonical slug stable.
     // Body/SEO refreshes must update the existing page in place rather than
     // silently moving it to a new directory and removing the URL visitors use.
-    $existingPublishedSlug = ($entry['status'] ?? '') === 'published'
-        ? trim((string) ($entry['slug'] ?? ''))
-        : '';
+    $existingPublishedSlug = '';
+    if (($entry['status'] ?? '') === 'published') {
+        $storedSlug = trim((string) ($entry['slug'] ?? ''));
+        if (cms_multilingual_slug_is_valid($storedSlug)) {
+            $existingPublishedSlug = $storedSlug;
+        } else {
+            // Recover the exact live URL segment from the previously published
+            // path when legacy SQL metadata contains a malformed slug.
+            $oldPublicPath = (string) ($entry['html_path'] ?? '');
+            $oldPathPattern = '~\\Apublished/' . preg_quote($locale, '~') . '/'
+                . preg_quote((string) $entry['content_type'], '~')
+                . '/([\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*)/index\\.html\\z~uD';
+            if (preg_match($oldPathPattern, $oldPublicPath, $oldPathMatch) === 1
+                && cms_multilingual_slug_is_valid((string) $oldPathMatch[1])) {
+                $existingPublishedSlug = (string) $oldPathMatch[1];
+            }
+        }
+    }
     $publishSlug = $existingPublishedSlug !== ''
         ? $existingPublishedSlug
         : (string) (($entry['pending_slug'] ?? '') !== '' ? $entry['pending_slug'] : $entry['slug']);
