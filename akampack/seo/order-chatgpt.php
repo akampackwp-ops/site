@@ -148,6 +148,77 @@ function cms_seo_page_needs_auto_order(array $content): bool
     return cms_seo_metadata_filled_count($content) < 3;
 }
 
+function cms_seo_page_order_is_superseded_candidate(array $order, string $contentId): bool
+{
+    return ($order['content_id'] ?? '') === $contentId
+        && str_starts_with((string) ($order['automation_key'] ?? ''), 'seo:')
+        && !empty($order['local_outbox'])
+        && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true);
+}
+
+/** Cancel only unsent automatic SEO orders after a page's required metadata is complete. */
+function cms_seo_reconcile_unsent_page_orders_unlocked(PDO $pdo): array
+{
+    $candidates = [];
+    foreach (cms_order_chatgpt_local_orders('seo') as $order) {
+        $contentId = (string) ($order['content_id'] ?? '');
+        if ($contentId !== '' && cms_content_json_id_is_valid($contentId)
+            && cms_seo_page_order_is_superseded_candidate($order, $contentId)) {
+            $candidates[$contentId][] = $order;
+        }
+    }
+    if ($candidates === []) return ['superseded' => [], 'checked' => 0];
+
+    $ids = array_keys($candidates);
+    $placeholders = [];
+    $params = [];
+    foreach ($ids as $index => $contentId) {
+        $placeholder = ':page_' . $index;
+        $placeholders[] = $placeholder;
+        $params['page_' . $index] = $contentId;
+    }
+    $query = $pdo->prepare(
+        'SELECT public_id, content_type, seo_title, seo_description, seo_keyword
+         FROM content_items WHERE public_id IN (' . implode(', ', $placeholders) . ')'
+    );
+    $query->execute($params);
+    $rows = [];
+    foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        if (is_array($row)) $rows[(string) $row['public_id']] = $row;
+    }
+
+    $superseded = [];
+    foreach ($candidates as $contentId => $orders) {
+        $content = $rows[$contentId] ?? null;
+        if (!is_array($content) || ($content['content_type'] ?? '') !== 'page'
+            || cms_seo_page_needs_auto_order($content)) continue;
+        foreach ($orders as $order) {
+            $orderId = (string) ($order['order_id'] ?? '');
+            if (!cms_order_chatgpt_id_valid($orderId)) continue;
+            cms_order_chatgpt_update_local_order('seo', $orderId, [
+                'status' => 'superseded',
+                'local_outbox' => false,
+                'status_note' => 'متادیتای سئوی برگه کامل است؛ سفارش خودکار دیگر لازم نیست.',
+            ]);
+            $outboxPath = cms_order_chatgpt_private_root() . '/outbox/seo/' . $orderId . '.json';
+            if (is_link($outboxPath)) {
+                error_log('SEO superseded order has an unsafe outbox path: ' . $orderId);
+            } elseif (is_file($outboxPath) && !@unlink($outboxPath)) {
+                error_log('SEO superseded order outbox could not be removed: ' . $orderId);
+            }
+            $superseded[] = $orderId;
+        }
+    }
+    return ['superseded' => $superseded, 'checked' => count($ids)];
+}
+
+function cms_seo_reconcile_unsent_page_orders(PDO $pdo): array
+{
+    return cms_seo_with_automation_order_lock(
+        static fn(): array => cms_seo_reconcile_unsent_page_orders_unlocked($pdo)
+    );
+}
+
 /**
  * Create one automatic SEO order for a published content revision.
  * The order is idempotent for the same source and metadata fingerprint.
