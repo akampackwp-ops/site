@@ -41,6 +41,16 @@ $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-jo
     'Arabic shared-string orders include their target locale in the readable prefix');
 $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-join-en-1') === 'multilingual-join-en',
     'English shared-string orders include their target locale in the readable prefix');
+$assert(cms_multilingual_next_join_request_id('ar', [
+    ['request_id' => 'multilingual-join-ar-1', 'remote_order_filename' => 'multilingual-join-ar-1.json'],
+    ['request_id' => 'multilingual-join-ar-3'],
+    ['request_id' => 'multilingual-join-en-8'],
+    ['request_id' => 'multilingual-join-1'],
+]) === 'multilingual-join-ar-4'
+    && cms_multilingual_next_join_request_id('en', [
+        ['request_id' => 'multilingual-join-en-2'],
+    ]) === 'multilingual-join-en-3',
+    'each locale join receives its own increasing immutable request number without colliding with another locale or legacy shared orders');
 $assert(cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-ar-12.json')
     && cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-join-ar-3.json')
     && cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-12.json'),
