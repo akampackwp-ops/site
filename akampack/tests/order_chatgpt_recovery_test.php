@@ -185,10 +185,10 @@ try {
         && ($backfill['duplicates'] ?? 0) === 1 && count($backfilledFiles) === 2,
         'published-page reconciliation backfills a page with no event while preserving an existing article event');
     $backfillAgain = cms_order_chatgpt_reconcile_published_content_events($eventPdo);
-    $assert(($backfillAgain['scanned'] ?? 0) === 2 && ($backfillAgain['queued'] ?? 0) === 0
-        && ($backfillAgain['duplicates'] ?? 0) === 2
+    $assert(($backfillAgain['status'] ?? '') === 'throttled'
+        && ($backfillAgain['scanned'] ?? 0) === 0
         && count(glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: []) === 2,
-        'repeated published-page reconciliation is idempotent and never creates duplicate event files');
+        'published-page reconciliation is throttled between scans and never creates duplicate event files');
 
     $assert(function_exists('proc_open'), 'PHP process control is available for independent lock contention testing');
     $workerScript = __DIR__ . '/order_chatgpt_event_lock_worker.php';
