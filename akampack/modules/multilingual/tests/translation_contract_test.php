@@ -890,6 +890,10 @@ if (is_file($redirectFile)) @unlink($redirectFile);
  ];
  $unchangedSourceDelta = cms_multilingual_segment_delta($segmentSource, $unchangedSourceMemory);
  $assert(count($unchangedSourceDelta) === 3, 'source-language strings stored as approved translations are re-queued');
+ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن فارسی')
+     && !cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان')
+     && !cms_multilingual_translation_is_source_copy('AkamPack', 'AkamPack'),
+     'copied Persian prose is rejected while the exact legal company name and Latin brand name may remain unchanged');
  $unchangedSourceMerged = cms_multilingual_apply_segment_memory(
      ['sections' => [['heading' => 'عنوان ثابت', 'body' => 'متن ثابت'], ['image_alt' => 'توضیح تصویر']]],
      $segmentSource,
