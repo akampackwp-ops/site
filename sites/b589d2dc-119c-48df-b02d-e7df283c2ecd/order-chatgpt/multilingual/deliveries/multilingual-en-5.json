@@ -1,0 +1,1139 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261227-162733-979d97dd",
+  "package_type": "delivery",
+  "delivery_type": "multilingual_translation_bundle",
+  "status": "ready",
+  "source_bundle_sha256": "2c7976021a58c94b215bbcc8451a29c4aa7a0466321e9a0cf27737188a99b9bc",
+  "bundle": {
+    "format": "kaveh-translation-bundle",
+    "schema": 2,
+    "source_locale": "fa-IR",
+    "created_at": "2026-12-27T16:27:33+00:00",
+    "pending_count": 177,
+    "content_packages": [
+      {
+        "format": "kaveh-translation-package",
+        "schema": 3,
+        "delta_segments_only": true,
+        "source": {
+          "content_id": "01MAQ2PQK8KMAG8DW2WTC789RD",
+          "content_type": "page",
+          "slug": "درباره-ما",
+          "locale": "fa-IR",
+          "revision": 10,
+          "sha256": "10cb21503f4e038d03aa7337d6bbebbab4829acf164a1ddb1b67fa5409fc668a",
+          "metadata_sha256": "1f876073f2a7d1b2f7213104659a41f790169709ccf2a34725dfa09774c604a2",
+          "title": "درباره ما",
+          "excerpt": null,
+          "seo_title": "درباره آکام‌پک | وطن گسترده ایرانیان",
+          "seo_description": "با آکام‌پک، برند وطن گسترده ایرانیان، آشنا شوید؛ مجموعه فعال در تولید فیلم‌های استرچ، شیرینگ، پلی‌اتیلن و استرچ سیلاژ از سال ۱۴۰۰.",
+          "seo_keyword": "درباره آکام‌پک",
+          "categories": []
+        },
+        "target": {
+          "locale": "en",
+          "title": "About Us",
+          "excerpt": "",
+          "slug": "about-us",
+          "category": "",
+          "category_slug": "",
+          "source_category_id": null,
+          "seo_title": "About AkamPack | وطن گسترده ایرانیان",
+          "seo_description": "Learn about AkamPack, the brand of وطن گسترده ایرانیان. Discover the company's packaging-film manufacturing journey, which began in 1400 (Solar Hijri), and its focus on industrial needs.",
+          "seo_keyword": "About AkamPack"
+        },
+        "segments": [
+          {
+            "id": "s_e46b5a5dd81dbd751c9f",
+            "path": "/title",
+            "source": "درباره ما",
+            "translation": "About Us"
+          },
+          {
+            "id": "s_ce9450686879c14cd559",
+            "path": "/sections/0/html/@text/0",
+            "source": "03 / THE PEOPLE",
+            "translation": "03 / THE PEOPLE"
+          },
+          {
+            "id": "s_ca74ffe6dafed97f81a9",
+            "path": "/sections/0/html/@text/1",
+            "source": "آدم‌ها، بخش مهمیاز هر دستاوردند.",
+            "translation": "People are an essential part of every achievement."
+          },
+          {
+            "id": "s_dbdd0f4aa689dac23ad6",
+            "path": "/sections/0/html/@text/2",
+            "source": "پشت فرایندهای روزمره، همکاری همکارانی قرار دارد که هرکدام بخشی از حرکت مجموعه را پیش می‌برند.",
+            "translation": "Behind everyday operations is the collaboration of colleagues, each contributing to the organisation's progress."
+          },
+          {
+            "id": "s_ae9afc97c9afcfb45fad",
+            "path": "/sections/0/html/@text/3",
+            "source": "همراهی در کار روزانه",
+            "translation": "Working Together Every Day"
+          },
+          {
+            "id": "s_b440b7a4bad985dfc099",
+            "path": "/sections/0/html/@text/4",
+            "source": "PEOPLE / CULTURE",
+            "translation": "PEOPLE / CULTURE"
+          },
+          {
+            "id": "s_8b95557b22f6112477a9",
+            "path": "/sections/0/html/@text/5",
+            "source": "یک مجموعه،",
+            "translation": "One organisation,"
+          },
+          {
+            "id": "s_4094f801684bdcedf8e1",
+            "path": "/sections/0/html/@text/6",
+            "source": "با تلاش‌های مشترک ساخته می‌شود.",
+            "translation": "built through shared effort."
+          },
+          {
+            "id": "s_80267354ec1fe1e1a37b",
+            "path": "/sections/0/html/@text/7",
+            "source": "AKAM PACK TEAM",
+            "translation": "AKAM PACK TEAM"
+          },
+          {
+            "id": "s_efb4141294181013a8cf",
+            "path": "/sections/0/html/@text/8",
+            "source": "از نزدیک با تیم آشنا شوید",
+            "translation": "Get to know the team"
+          },
+          {
+            "id": "s_64b8ca397cc3bc549887",
+            "path": "/sections/0/html/@text/9",
+            "source": "WATCH TEAM FILM ↗",
+            "translation": "WATCH TEAM FILM ↗"
+          },
+          {
+            "id": "s_e77cb6fe46c3d8a06198",
+            "path": "/sections/1/html/@text/0",
+            "source": "05 / NEXT CHAPTER",
+            "translation": "05 / NEXT CHAPTER"
+          },
+          {
+            "id": "s_830ea29943fec527e9a3",
+            "path": "/sections/1/html/@text/1",
+            "source": "یک افق تازه،",
+            "translation": "A new horizon,"
+          },
+          {
+            "id": "s_637b91ddb2aa3194c90d",
+            "path": "/sections/1/html/@text/2",
+            "source": "در مرحله‌ی آغاز.",
+            "translation": "at the beginning of its journey."
+          },
+          {
+            "id": "s_bf6a478f4749510796bf",
+            "path": "/sections/1/html/@text/3",
+            "source": "سایت تولیدی دوم در حال حاضر در مرحله زمین پروژه قرار دارد و ساخت کارخانه در این محل هنوز آغاز نشده است.",
+            "translation": "The second production site is currently at the project-land stage; construction of the factory at this location has not yet begun."
+          },
+          {
+            "id": "s_8d73e44639b3a797229f",
+            "path": "/sections/1/html/@text/4",
+            "source": "SECOND SITE / CURRENT LAND",
+            "translation": "SECOND SITE / CURRENT LAND"
+          },
+          {
+            "id": "s_933e17f6fabcee40586a",
+            "path": "/sections/1/html/@text/5",
+            "source": "PROJECT 02",
+            "translation": "PROJECT 02"
+          },
+          {
+            "id": "s_619a76b23de3f24bbea2",
+            "path": "/sections/1/html/@text/6",
+            "source": "زیرساختِ توسعه",
+            "translation": "Development infrastructure"
+          },
+          {
+            "id": "s_bc9a77e34382929a738c",
+            "path": "/sections/1/html/@text/7",
+            "source": "از برنامه‌ریزی آغاز می‌شود.",
+            "translation": "begins with planning."
+          },
+          {
+            "id": "s_01fc36a111a62d03f753",
+            "path": "/sections/1/html/@text/8",
+            "source": "تصاویر، وضعیت فعلی زمین پروژه را پیش از شروع ساخت‌وساز نشان می‌دهند.",
+            "translation": "The images show the current condition of the project site before construction begins."
+          },
+          {
+            "id": "s_3c17e258a72f95b9c630",
+            "path": "/sections/1/html/@text/9",
+            "source": "▶ مشاهده ویدئوی بازدید",
+            "translation": "▶ Watch the site-visit video"
+          },
+          {
+            "id": "s_0244a4f09977ffb2acb7",
+            "path": "/sections/2/html/@text/0",
+            "source": "گروه شرکت وطن گستر ایرانیان پارسیان",
+            "translation": "گروه شرکت وطن گسترده ایرانیان پارسیان"
+          },
+          {
+            "id": "s_600108ce113b644b38d3",
+            "path": "/sections/2/html/@text/1",
+            "source": "01 — ABOUT THE COMPANY",
+            "translation": "01 — ABOUT THE COMPANY"
+          },
+          {
+            "id": "s_ae0024c2c607fe2f0534",
+            "path": "/sections/2/html/@text/2",
+            "source": "ABOUT AKAM PACK",
+            "translation": "ABOUT AKAM PACK"
+          },
+          {
+            "id": "s_53ca92e9fe666346c69d",
+            "path": "/sections/2/html/@text/3",
+            "source": "آغاز فعالیت",
+            "translation": "Our Beginnings"
+          },
+          {
+            "id": "s_80b1635ae2f06f3a7a5a",
+            "path": "/sections/2/html/@text/4",
+            "source": "روایت یک مسیر تولیدی",
+            "translation": "The story of a production journey"
+          },
+          {
+            "id": "s_5675917b0c92a2cfda38",
+            "path": "/sections/2/html/@text/5",
+            "source": "از شناخت نیاز،",
+            "translation": "From understanding needs,"
+          },
+          {
+            "id": "s_f57c8166f308d8026ac3",
+            "path": "/sections/2/html/@text/6",
+            "source": "تا ساختن راهکار.",
+            "translation": "to creating solutions."
+          },
+          {
+            "id": "s_8da44da583d7d1aeb364",
+            "path": "/sections/2/html/@text/7",
+            "source": "آکام‌پک از سال ۱۴۰۰ در حوزه تولید فیلم‌های بسته‌بندی فعالیت می‌کند؛ مسیری که با شناخت نیاز صنایع و توسعه گام‌به‌گام شکل گرفته است.",
+            "translation": "AkamPack has been active in packaging-film manufacturing since 1400 (Solar Hijri). Its journey has taken shape through understanding industrial needs and developing step by step."
+          },
+          {
+            "id": "s_39e7c2bad554d80d86a0",
+            "path": "/sections/2/html/@text/8",
+            "source": "داستان آکام‌پک",
+            "translation": "The AkamPack Story"
+          },
+          {
+            "id": "s_47c990ec068cf9b5b037",
+            "path": "/sections/2/html/@text/9",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_e9eefd308a1e99ca6c6e",
+            "path": "/sections/2/html/@text/10",
+            "source": "نگاه مدیریتی",
+            "translation": "A Management Perspective"
+          },
+          {
+            "id": "s_bb51515a3bb0cd9b6a9f",
+            "path": "/sections/2/html/@text/11",
+            "source": "همراهان مسیر",
+            "translation": "The People Behind the Journey"
+          },
+          {
+            "id": "s_5ed087126a66e6b6f4e6",
+            "path": "/sections/2/html/@text/12",
+            "source": "تجربه و تصمیم",
+            "translation": "Experience and Decisions"
+          },
+          {
+            "id": "s_c1b938d6dce5c9baf6c1",
+            "path": "/sections/2/html/@text/13",
+            "source": "فعالیت تولیدی از سال ۱۴۰۰",
+            "translation": "Manufacturing activity since 1400 (Solar Hijri)"
+          },
+          {
+            "id": "s_aa3ad74cb40fd2eea889",
+            "path": "/sections/2/html/@text/14",
+            "source": "گروه شرکت وطن گستر ایرانیان پارسیان",
+            "translation": "گروه شرکت وطن گسترده ایرانیان پارسیان"
+          },
+          {
+            "id": "s_13c6882994ad0161efaa",
+            "path": "/sections/3/html/@text/0",
+            "source": "OUR APPROACH",
+            "translation": "OUR APPROACH"
+          },
+          {
+            "id": "s_cdcad5706a9736219491",
+            "path": "/sections/3/html/@text/1",
+            "source": "نگاه ما به تولید",
+            "translation": "Our Approach to Manufacturing"
+          },
+          {
+            "id": "s_5efcfb87b329a3f59ec7",
+            "path": "/sections/3/html/@text/2",
+            "source": "محصول خوب،",
+            "translation": "A good product"
+          },
+          {
+            "id": "s_7c9643697d5af70f115b",
+            "path": "/sections/3/html/@text/3",
+            "source": "از جزئیات شروع می‌شود.",
+            "translation": "starts with the details."
+          },
+          {
+            "id": "s_04eaaa8bf6f3f85ee976",
+            "path": "/sections/3/html/@text/4",
+            "source": "در آکام‌پک، انتخاب مواد اولیه، شناخت کاربرد و توجه به مشخصات فنی، بخش‌هایی از یک مسیر به‌هم‌پیوسته‌اند. هدف، ارائه فیلم بسته‌بندی متناسب با نیاز واقعی خطوط تولید و زنجیره تأمین است.",
+            "translation": "At AkamPack, raw-material selection, understanding the application and attention to technical specifications are connected parts of one process. The goal is to provide packaging films suited to the actual needs of production lines and supply chains."
+          },
+          {
+            "id": "s_9ca0dac912b89a5bb0c3",
+            "path": "/sections/3/html/@text/5",
+            "source": "شناخت کاربرد",
+            "translation": "Understanding the Application"
+          },
+          {
+            "id": "s_fb0f3d12dae5a1d4fa78",
+            "path": "/sections/3/html/@text/6",
+            "source": "پیش از انتخاب محصول",
+            "translation": "Before Choosing a Product"
+          },
+          {
+            "id": "s_ed75e1c0160ae34a8c30",
+            "path": "/sections/3/html/@text/7",
+            "source": "ENGINEERED FOR USE",
+            "translation": "ENGINEERED FOR USE"
+          },
+          {
+            "id": "s_449d50fe1940051480df",
+            "path": "/sections/4/html/@text/0",
+            "source": "06 / NEXT HORIZON",
+            "translation": "06 / NEXT HORIZON"
+          },
+          {
+            "id": "s_fa3c523fc94b0ef99a79",
+            "path": "/sections/4/html/@text/1",
+            "source": "توسعه، پیش از ساخت با برنامه‌ریزی آغاز می‌شود.",
+            "translation": "Development begins with planning, before construction."
+          },
+          {
+            "id": "s_fd3909eb4716ff0b8068",
+            "path": "/sections/4/html/@text/2",
+            "source": "سایت تولیدی دوم در مرحله زمین پروژه قرار دارد و ساخت کارخانه در این محل هنوز آغاز نشده است.",
+            "translation": "The second production site is at the project-land stage, and construction of the factory at this location has not yet begun."
+          },
+          {
+            "id": "s_1a853a92026faeaa4620",
+            "path": "/sections/4/html/@text/3",
+            "source": "SECOND SITE / CURRENT LAND",
+            "translation": "SECOND SITE / CURRENT LAND"
+          },
+          {
+            "id": "s_21bd955e4d9515edfce8",
+            "path": "/sections/4/html/@text/4",
+            "source": "PROJECT 02",
+            "translation": "PROJECT 02"
+          },
+          {
+            "id": "s_9d1c5137e1b41e1765d1",
+            "path": "/sections/4/html/@text/5",
+            "source": "زیرساختِ توسعه",
+            "translation": "Development infrastructure"
+          },
+          {
+            "id": "s_7573fa65ef13ad01c42d",
+            "path": "/sections/4/html/@text/6",
+            "source": "از برنامه‌ریزی آغاز می‌شود.",
+            "translation": "begins with planning."
+          },
+          {
+            "id": "s_f23f1d417a0ea256a899",
+            "path": "/sections/4/html/@text/7",
+            "source": "تصاویر، وضعیت فعلی زمین پروژه را پیش از شروع ساخت‌وساز نشان می‌دهند.",
+            "translation": "The images show the current condition of the project site before construction begins."
+          },
+          {
+            "id": "s_90086f954460c0c54ba4",
+            "path": "/sections/4/html/@text/8",
+            "source": "▶ مشاهده ویدئوی بازدید",
+            "translation": "▶ Watch the site-visit video"
+          },
+          {
+            "id": "s_f4b29d3bc61ac02a80cc",
+            "path": "/sections/5/html/@text/0",
+            "source": "05 / MANAGEMENT",
+            "translation": "05 / MANAGEMENT"
+          },
+          {
+            "id": "s_deebf6853eb6521f811d",
+            "path": "/sections/5/html/@text/1",
+            "source": "تجربه، تصمیم",
+            "translation": "Experience, decisions"
+          },
+          {
+            "id": "s_aef2fe9b0e1b08104307",
+            "path": "/sections/5/html/@text/2",
+            "source": "و نگاه بلندمدت.",
+            "translation": "and a long-term perspective."
+          },
+          {
+            "id": "s_4fb1f4a58bf95a1d4162",
+            "path": "/sections/5/html/@text/3",
+            "source": "در کنار زیرساخت تولید، نگاه مدیریتی و همراهی اعضای مجموعه، مسیر رشد و توسعه آکام‌پک را شکل می‌دهد.",
+            "translation": "Alongside production infrastructure, the management perspective and the commitment of the team shape AkamPack's path of growth and development."
+          },
+          {
+            "id": "s_d03d0adeeb6d92b5757e",
+            "path": "/sections/5/html/@text/4",
+            "source": "گروه شرکت وطن گستر ایرانیان پارسیان",
+            "translation": "گروه شرکت وطن گسترده ایرانیان پارسیان"
+          },
+          {
+            "id": "s_905ec4a034d0c5ad8eb3",
+            "path": "/sections/5/html/@text/5",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_7efb5c25bd89cf374f4d",
+            "path": "/sections/5/html/@text/6",
+            "source": "همراهی در مسیر توسعه",
+            "translation": "Working Together for Development"
+          },
+          {
+            "id": "s_a6b918d1eac798ccb1cd",
+            "path": "/sections/5/html/@text/7",
+            "source": "ACTIVITY STARTED",
+            "translation": "ACTIVITY STARTED"
+          },
+          {
+            "id": "s_63116d669168e06881f9",
+            "path": "/sections/6/html/@text/0",
+            "source": "همراهی صنایع",
+            "translation": "Working with Industries"
+          },
+          {
+            "id": "s_4812e81e3c015b781b72",
+            "path": "/sections/6/html/@text/1",
+            "source": "محصولی برای زنجیره‌های تولید متنوع",
+            "translation": "Products for Diverse Production Chains"
+          },
+          {
+            "id": "s_3ffd7c9f175270e8b849",
+            "path": "/sections/6/html/@text/2",
+            "source": "آب معدنی و نوشیدنی، دارویی و بهداشتی، خودروسازی، غذایی، پتروشیمی و دیگر مجموعه‌های تولیدی از حوزه‌های مصرف این محصولات هستند.",
+            "translation": "Bottled water and beverages, pharmaceuticals and healthcare, automotive, food, petrochemicals and other manufacturing sectors are among the application areas for these products."
+          },
+          {
+            "id": "s_5ddd716688bb5cb7007c",
+            "path": "/sections/6/html/@text/3",
+            "source": "صنایع",
+            "translation": "Industries"
+          },
+          {
+            "id": "s_33c404a44b2d0598495f",
+            "path": "/sections/6/html/@text/4",
+            "source": "نوشیدنی",
+            "translation": "Beverages"
+          },
+          {
+            "id": "s_9082986c12470e518186",
+            "path": "/sections/6/html/@text/5",
+            "source": "دارویی",
+            "translation": "Pharmaceuticals"
+          },
+          {
+            "id": "s_e04bf85db54b0a660c8e",
+            "path": "/sections/6/html/@text/6",
+            "source": "خودرو",
+            "translation": "Automotive"
+          },
+          {
+            "id": "s_63a81a80575a6b5e51a0",
+            "path": "/sections/6/html/@text/7",
+            "source": "غذایی",
+            "translation": "Food"
+          },
+          {
+            "id": "s_6d1e455dfc3ad4c3fc0b",
+            "path": "/sections/6/html/@text/8",
+            "source": "پتروشیمی",
+            "translation": "Petrochemicals"
+          },
+          {
+            "id": "s_054c85ab57e426083262",
+            "path": "/sections/7/html/@text/0",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_93d24c415a50449ee881",
+            "path": "/sections/7/html/@text/1",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_515cabc8542fd2b5d394",
+            "path": "/sections/7/html/@text/2",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_c83a3046161042b81400",
+            "path": "/sections/7/html/@text/3",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_a5f579117e49b5c2bc3c",
+            "path": "/sections/7/html/@text/4",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_c5bddbacbb6b0d8f8814",
+            "path": "/sections/7/html/@text/5",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_226e3e85630e404eacdb",
+            "path": "/sections/7/html/@text/6",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_594f81482165e2ae7f08",
+            "path": "/sections/7/html/@text/7",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_e62064ad9bf485a9b1d6",
+            "path": "/sections/7/html/@text/8",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_183d863a27fb1702c175",
+            "path": "/sections/7/html/@text/9",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_d008d21e7f3bcd694173",
+            "path": "/sections/7/html/@text/10",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_99c6ce7878d8a635e1ca",
+            "path": "/sections/7/html/@text/11",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_4b6ae4e9234960762d43",
+            "path": "/sections/7/html/@text/12",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_54f5a454dec4b2948fd3",
+            "path": "/sections/7/html/@text/13",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_6004e6b72e58991993ce",
+            "path": "/sections/7/html/@text/14",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_67506014dc84706a6e2c",
+            "path": "/sections/7/html/@text/15",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_4a69abc4dccc4b206524",
+            "path": "/sections/7/html/@text/16",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_55ea981f2e609ab635e8",
+            "path": "/sections/7/html/@text/17",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_db531179c64c890f6358",
+            "path": "/sections/7/html/@text/18",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_b78376696fea2dcaf089",
+            "path": "/sections/7/html/@text/19",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_b7c57dbe8373cbfed39f",
+            "path": "/sections/7/html/@text/20",
+            "source": "مدیریت آکام‌پک",
+            "translation": "AkamPack Management"
+          },
+          {
+            "id": "s_b4c5867030e26583d3f6",
+            "path": "/sections/7/html/@text/21",
+            "source": "فعالیت تولیدی از سال ۱۴۰۰",
+            "translation": "Manufacturing Activity Since 1400 (Solar Hijri)"
+          },
+          {
+            "id": "s_04080b45d217bfd4e284",
+            "path": "/sections/7/html/@text/22",
+            "source": "گروه شرکت وطن گسترده ایرانیان پارسیان",
+            "translation": "گروه شرکت وطن گسترده ایرانیان پارسیان"
+          },
+          {
+            "id": "s_88c8dfe087b48922bbc4",
+            "path": "/sections/8/html/@text/0",
+            "source": "از سال ۱۴۰۰",
+            "translation": "Since 1400 (Solar Hijri)"
+          },
+          {
+            "id": "s_f6458e43a83221a63872",
+            "path": "/sections/8/html/@text/1",
+            "source": "گروه شرکت وطن گستر ایرانیان پارسیان",
+            "translation": "گروه شرکت وطن گسترده ایرانیان پارسیان"
+          },
+          {
+            "id": "s_04f949b40cbba323abd3",
+            "path": "/sections/8/html/@text/2",
+            "source": "تولید، با تکیه بر شناخت و دقت",
+            "translation": "Manufacturing with Understanding and Precision"
+          },
+          {
+            "id": "s_32f97deef017a2ac2a5d",
+            "path": "/sections/8/html/@text/3",
+            "source": "آکام‌پک از سال ۱۴۰۰ مسیر تولید فیلم‌های بسته‌بندی را آغاز کرده است؛ مسیری که بر شناخت نیاز صنایع، توجه به جزئیات فنی و توسعه مرحله‌به‌مرحله استوار است.",
+            "translation": "AkamPack began its packaging-film manufacturing journey in 1400 (Solar Hijri). The journey is built on understanding industrial needs, attention to technical details and step-by-step development."
+          },
+          {
+            "id": "s_22940147a54b2dbb1876",
+            "path": "/sections/8/html/@text/4",
+            "source": "آکامپک انتخابی تک",
+            "translation": "AkamPack: A Choice That Fits"
+          },
+          {
+            "id": "s_ac7a7f5ee41b37ebe881",
+            "path": "/sections/9/html/@text/0",
+            "source": "توسعه پایدار، به تصمیم‌های سنجیده و همراهی مستمر نیاز دارد.",
+            "translation": "Sustainable development requires considered decisions and ongoing commitment."
+          },
+          {
+            "id": "s_4521d11fe57a3a369618",
+            "path": "/sections/9/html/@text/1",
+            "source": "مدیریت مجموعه",
+            "translation": "Company Management"
+          },
+          {
+            "id": "s_4241a13584fb13b32524",
+            "path": "/sections/9/html/@text/2",
+            "source": "تجربه در کنار نگاه بلندمدت",
+            "translation": "Experience with a Long-Term Perspective"
+          },
+          {
+            "id": "s_7c65055ca2b97bec3117",
+            "path": "/sections/9/html/@text/3",
+            "source": "هدایت مسیر توسعه، با توجه به توان تولید، نیاز مشتریان و فرصت‌های پیش‌رو انجام می‌شود.",
+            "translation": "The development path is guided by production capabilities, customer needs and future opportunities."
+          },
+          {
+            "id": "s_b15dc6698c285ba676cf",
+            "path": "/sections/10/html/@text/0",
+            "source": "AKAM PACK",
+            "translation": "AKAM PACK"
+          },
+          {
+            "id": "s_24ce064626c8fc662001",
+            "path": "/sections/10/html/@text/1",
+            "source": "آکام‌پک / 02",
+            "translation": "AKAM PACK / 02"
+          },
+          {
+            "id": "s_af1f2d302e2aaf111359",
+            "path": "/sections/10/html/@text/2",
+            "source": "گام‌هایی که مسیر را ساختند",
+            "translation": "The Steps That Shaped the Journey"
+          },
+          {
+            "id": "s_af3a4e57616644f141f4",
+            "path": "/sections/10/html/@text/3",
+            "source": "توسعه مجموعه با تصمیم‌های مرحله‌ای، شناخت بازار و توجه به کیفیت محصول پیش رفته است.",
+            "translation": "The organisation has developed through phased decisions, market understanding and attention to product quality."
+          },
+          {
+            "id": "s_b8a01be6f0e8cdb42b4b",
+            "path": "/sections/11/html/@text/0",
+            "source": "COMPANY PROFILE",
+            "translation": "COMPANY PROFILE"
+          },
+          {
+            "id": "s_884471993f281c563e78",
+            "path": "/sections/11/html/@text/1",
+            "source": "نگاهی به آکام‌پک",
+            "translation": "An Introduction to AkamPack"
+          },
+          {
+            "id": "s_54f2c62203a7c1883968",
+            "path": "/sections/11/html/@text/2",
+            "source": "تولید با شناخت آغاز می‌شود",
+            "translation": "Manufacturing Begins with Understanding"
+          },
+          {
+            "id": "s_42296f145e9eadf26ed0",
+            "path": "/sections/11/html/@text/3",
+            "source": "هر سفارش، کاربرد و شرایط خاص خود را دارد. شناخت این تفاوت‌ها، نقطه شروع انتخاب راهکار بسته‌بندی است.",
+            "translation": "Every order has its own application and conditions. Understanding these differences is the starting point for choosing a packaging solution."
+          },
+          {
+            "id": "s_fd33db2b3d253dcaf6a8",
+            "path": "/sections/12/html/@text/0",
+            "source": "COMPANY PROFILE",
+            "translation": "COMPANY PROFILE"
+          },
+          {
+            "id": "s_ea2f0c885f1c00157d9a",
+            "path": "/sections/12/html/@text/1",
+            "source": "نگاهی به آکام‌پک",
+            "translation": "An Introduction to AkamPack"
+          },
+          {
+            "id": "s_6796647d5444b31b2c59",
+            "path": "/sections/12/html/@text/2",
+            "source": "هویت یک مجموعه تولیدی",
+            "translation": "The Identity of a Manufacturing Company"
+          },
+          {
+            "id": "s_10cd65a08b5f38a5cbfe",
+            "path": "/sections/12/html/@text/3",
+            "source": "آکام‌پک، برند گروه شرکت وطن گستر ایرانیان پارسیان است؛ فعالیت مجموعه از سال ۱۴۰۰ آغاز شده است.",
+            "translation": "AkamPack is the brand of گروه شرکت وطن گسترده ایرانیان پارسیان; the company's activities began in 1400 (Solar Hijri)."
+          },
+          {
+            "id": "s_16d492192177a5cfff92",
+            "path": "/sections/12/html/@text/4",
+            "source": "آغاز فعالیت",
+            "translation": "Beginning of Operations"
+          },
+          {
+            "id": "s_9c47237bd8ee32ab04b1",
+            "path": "/sections/13/html/@text/0",
+            "source": "AKAM PACK / CONTACT",
+            "translation": "AKAM PACK / CONTACT"
+          },
+          {
+            "id": "s_6cb28b9ba4622ebee717",
+            "path": "/sections/13/html/@text/1",
+            "source": "LET'S MAKE THE CONNECTION",
+            "translation": "LET'S MAKE THE CONNECTION"
+          },
+          {
+            "id": "s_d68f64f2de3c4ee241bd",
+            "path": "/sections/13/html/@text/2",
+            "source": "از یک پرسش ساده،",
+            "translation": "From a simple question,"
+          },
+          {
+            "id": "s_b9bfc91addda1f7640bf",
+            "path": "/sections/13/html/@text/3",
+            "source": "تا یک همکاری ماندگار.",
+            "translation": "to a lasting partnership."
+          },
+          {
+            "id": "s_342c52953614b2f07b15",
+            "path": "/sections/13/html/@text/4",
+            "source": "هر مسیری با شنیدن نیاز شما آغاز می‌شود. برای گفت‌وگو درباره محصولات و همکاری، پیام بگذارید.",
+            "translation": "Every journey begins by listening to your needs. Leave us a message to discuss our products and potential cooperation."
+          },
+          {
+            "id": "s_e1c9e671bfb348f42201",
+            "path": "/sections/13/html/@text/5",
+            "source": "با ما گفت‌وگو کنید",
+            "translation": "Let's Talk"
+          },
+          {
+            "id": "s_90b4af1694e7266c2ef8",
+            "path": "/sections/14/html/@text/0",
+            "source": "۰۲ / فرم ارتباط",
+            "translation": "02 / CONTACT FORM"
+          },
+          {
+            "id": "s_e66e7fa18cd6463c4761",
+            "path": "/sections/14/html/@text/1",
+            "source": "درخواستتان را برای ما بنویسید.",
+            "translation": "Tell us about your request."
+          },
+          {
+            "id": "s_af1495aa8da018fb1e29",
+            "path": "/sections/14/html/@text/2",
+            "source": "اطلاعات تماس خود را وارد کنید تا امکان پیگیری درخواستتان فراهم شود.",
+            "translation": "Enter your contact details so we can follow up on your request."
+          },
+          {
+            "id": "s_905333a542a5af79dd43",
+            "path": "/sections/14/html/@text/3",
+            "source": "در کنار شما هستیم",
+            "translation": "We're Here to Help"
+          },
+          {
+            "id": "s_2b993802687b479e18f5",
+            "path": "/sections/14/html/@text/4",
+            "source": "پاسخ‌گویی و همراهی",
+            "translation": "Response and Support"
+          },
+          {
+            "id": "s_d42d4b9a2c906e58d848",
+            "path": "/sections/14/html/@text/5",
+            "source": "نام و نام خانوادگی",
+            "translation": "Full Name"
+          },
+          {
+            "id": "s_5a7cf6a86a050a61eae9",
+            "path": "/sections/14/html/@text/6",
+            "source": "شماره همراه",
+            "translation": "Mobile Number"
+          },
+          {
+            "id": "s_215b1d8d4800416d3111",
+            "path": "/sections/14/html/@text/7",
+            "source": "موضوع درخواست",
+            "translation": "Request Subject"
+          },
+          {
+            "id": "s_8219cd495592a571a99d",
+            "path": "/sections/14/html/@text/8",
+            "source": "مشاوره و اطلاعات محصول",
+            "translation": "Product Consultation and Information"
+          },
+          {
+            "id": "s_ea034785f008c078413d",
+            "path": "/sections/14/html/@text/9",
+            "source": "همکاری تجاری",
+            "translation": "Business Cooperation"
+          },
+          {
+            "id": "s_a06758edf14fd22eb75d",
+            "path": "/sections/14/html/@text/10",
+            "source": "پیگیری سفارش",
+            "translation": "Order Follow-up"
+          },
+          {
+            "id": "s_38706f669f1d2388d2fe",
+            "path": "/sections/14/html/@text/11",
+            "source": "سایر موارد",
+            "translation": "Other"
+          },
+          {
+            "id": "s_54934b4ff21185aefc77",
+            "path": "/sections/14/html/@text/12",
+            "source": "ایمیل",
+            "translation": "Email"
+          },
+          {
+            "id": "s_ae0d299f07af81118382",
+            "path": "/sections/14/html/@text/13",
+            "source": "متن پیام",
+            "translation": "Message"
+          },
+          {
+            "id": "s_71eb54598ee6e866b467",
+            "path": "/sections/14/html/@text/14",
+            "source": "ارسال درخواست",
+            "translation": "Send Request"
+          },
+          {
+            "id": "s_abc5244ee56fa1ec7bfc",
+            "path": "/sections/14/html/@text/15",
+            "source": "با انتخاب دکمه، نرم‌افزار ایمیل دستگاه شما باز می‌شود.",
+            "translation": "Selecting the button will open your device's email application."
+          },
+          {
+            "id": "s_3f2a0447d45cc5738aa2",
+            "path": "/sections/15/html/@text/0",
+            "source": "۰۳ / نشانی مجموعه",
+            "translation": "03 / COMPANY ADDRESS"
+          },
+          {
+            "id": "s_e1c193c0c1f33d659ac0",
+            "path": "/sections/15/html/@text/1",
+            "source": "میزبان دیدار شما هستیم.",
+            "translation": "We Look Forward to Welcoming You."
+          },
+          {
+            "id": "s_94973e1c415e205c8d84",
+            "path": "/sections/15/html/@text/2",
+            "source": "تهران، شهرستان بهارستان، شهرک صنعتی قلعه‌میر، خیابان شهید شهریاری، پلاک ۱۲۲",
+            "translation": "No. 122, Shahid Shahriari Street, Ghaleh Mir Industrial Estate, Baharestan County, Tehran, Iran"
+          },
+          {
+            "id": "s_40303dc4b289f3fa1c46",
+            "path": "/sections/15/html/@text/3",
+            "source": "مسیریابی",
+            "translation": "Get Directions"
+          },
+          {
+            "id": "s_4e49a18fd74472f29402",
+            "path": "/sections/16/html/@text/0",
+            "source": "ارتباط مستقیم",
+            "translation": "Direct Contact"
+          },
+          {
+            "id": "s_e7bb100f8ea44a5f9646",
+            "path": "/sections/16/html/@text/1",
+            "source": "برای ارتباط،",
+            "translation": "To get in touch,"
+          },
+          {
+            "id": "s_4f5d85615127c490050c",
+            "path": "/sections/16/html/@text/2",
+            "source": "یک مسیر روشن",
+            "translation": "there's a clear way forward."
+          },
+          {
+            "id": "s_74d6fd19548fa41fb2d1",
+            "path": "/sections/16/html/@text/3",
+            "source": "برای گفت‌وگو درباره محصولات و همکاری، از راه ارتباطی زیر با آکام‌پک در تماس باشید.",
+            "translation": "To discuss products and cooperation, contact AkamPack through the channels below."
+          },
+          {
+            "id": "s_251b867c10ab6d2f184f",
+            "path": "/sections/16/html/@text/4",
+            "source": "CONTACT CHANNEL",
+            "translation": "CONTACT CHANNEL"
+          },
+          {
+            "id": "s_78e5c711a929e19a9cec",
+            "path": "/sections/17/html/@text/0",
+            "source": "AKAM PACK / CONTACT",
+            "translation": "AKAM PACK / CONTACT"
+          },
+          {
+            "id": "s_1a294ee9df9f5ce745d2",
+            "path": "/sections/17/html/@text/1",
+            "source": "همیشه راهی",
+            "translation": "There's always a way"
+          },
+          {
+            "id": "s_a5e61e19abf96f08c83b",
+            "path": "/sections/17/html/@text/2",
+            "source": "برای",
+            "translation": "to"
+          },
+          {
+            "id": "s_d3d7576e5b9b16711f8c",
+            "path": "/sections/17/html/@text/3",
+            "source": "ارتباط",
+            "translation": "connect"
+          },
+          {
+            "id": "s_8fac2acc481474ad75dc",
+            "path": "/sections/17/html/@text/4",
+            "source": "هست",
+            "translation": "with us"
+          },
+          {
+            "id": "s_671b1ca6fa44583b0bc7",
+            "path": "/sections/17/html/@text/5",
+            "source": "برای ارتباط با مجموعه آکام‌پک، از مسیرهای مستقیم تلفنی و ایمیل استفاده کنید.",
+            "translation": "To contact AkamPack, use the direct telephone and email channels."
+          },
+          {
+            "id": "s_a9f1ce8b943d05d0529b",
+            "path": "/sections/17/html/@text/6",
+            "source": "CONTACT INFORMATION",
+            "translation": "CONTACT INFORMATION"
+          },
+          {
+            "id": "s_fcf429f277b7a2d1b6c2",
+            "path": "/sections/17/html/@text/7",
+            "source": "مسیر تماس تلفنی",
+            "translation": "Telephone Contact"
+          },
+          {
+            "id": "s_bc51fef74f705d39e9af",
+            "path": "/sections/18/html/@text/0",
+            "source": "راه‌های ارتباطی آکام‌پک",
+            "translation": "AkamPack Contact Details"
+          },
+          {
+            "id": "s_5ba4ec313d15cf0cf40b",
+            "path": "/sections/18/html/@text/1",
+            "source": "یک تماس تا گفت‌وگو",
+            "translation": "One Call Away"
+          },
+          {
+            "id": "s_9cbe69f75df3660e41eb",
+            "path": "/sections/18/html/@text/2",
+            "source": "راه ارتباطی موردنظر خود را انتخاب کنید",
+            "translation": "Choose Your Preferred Contact Method"
+          },
+          {
+            "id": "s_6598189290d27da23be2",
+            "path": "/sections/18/html/@text/3",
+            "source": "تلفن تماس",
+            "translation": "Telephone"
+          },
+          {
+            "id": "s_4dce071a3493bf635d1e",
+            "path": "/sections/18/html/@text/4",
+            "source": "ایمیل عمومی",
+            "translation": "General Email"
+          },
+          {
+            "id": "s_c2ab6ec532bff427d2a6",
+            "path": "/sections/18/html/@text/5",
+            "source": "info@akampack.com",
+            "translation": "info@akampack.com"
+          },
+          {
+            "id": "s_ce96c75635f482f829c2",
+            "path": "/sections/18/html/@text/6",
+            "source": "خط دوم",
+            "translation": "Second Line"
+          },
+          {
+            "id": "s_83170b426eb6bd454e7c",
+            "path": "/sections/18/html/@text/7",
+            "source": "پشتیبانی",
+            "translation": "Support"
+          },
+          {
+            "id": "s_0b4fb41a88bb080218b4",
+            "path": "/sections/18/html/@text/8",
+            "source": "support@akampack.com",
+            "translation": "support@akampack.com"
+          },
+          {
+            "id": "s_9c17340e9410eb83e588",
+            "path": "/sections/19/html/@text/0",
+            "source": "درباره آکام‌پک",
+            "translation": "About AkamPack"
+          },
+          {
+            "id": "s_4c4c4c2eae624aa9e75a",
+            "path": "/sections/19/html/@text/1",
+            "source": "تولید از سال ۱۴۰۰",
+            "translation": "Manufacturing Since 1400 (Solar Hijri)"
+          },
+          {
+            "id": "s_a298fef76e7da34f7b1f",
+            "path": "/sections/19/html/@text/2",
+            "source": "گروه شرکت وطن گستر ایرانیان پارسیان، با برند آکام‌پک، فعالیت خود را از سال ۱۴۰۰ آغاز کرده است. هدف ما تسهیل بسته‌بندی نهایی کالا و ارائه محصولاتی متناسب با نیاز صنایع غذایی، دارویی، نوشیدنی و صنعتی است.",
+            "translation": "گروه شرکت وطن گسترده ایرانیان پارسیان, under the AkamPack brand, began its activities in 1400 (Solar Hijri). Our aim is to facilitate the final packaging of goods and provide products suited to the needs of the food, pharmaceutical, beverage and industrial sectors."
+          },
+          {
+            "id": "s_b843f9df299caea9d399",
+            "path": "/sections/19/html/@text/3",
+            "source": "کیفیت",
+            "translation": "Quality"
+          },
+          {
+            "id": "s_15766bb057c6114e273c",
+            "path": "/sections/19/html/@text/4",
+            "source": "توجه به کشش، چسبندگی، ضخامت و ویژگی‌های موردنیاز",
+            "translation": "Attention to stretch, adhesion, thickness and required properties"
+          },
+          {
+            "id": "s_f97e3571e1a9aafcb407",
+            "path": "/sections/19/html/@text/5",
+            "source": "توان تولید",
+            "translation": "Production Capability"
+          },
+          {
+            "id": "s_76a631e3066f986b7092",
+            "path": "/sections/19/html/@text/6",
+            "source": "تولید چهار خانواده فیلم برای صنایع گوناگون",
+            "translation": "Manufacturing four film product families for diverse industries"
+          },
+          {
+            "id": "s_183a7eb79aeefcc27881",
+            "path": "/sections/19/html/@text/7",
+            "source": "همراهی",
+            "translation": "Collaboration"
+          },
+          {
+            "id": "s_7937ceb8dec29e6c4451",
+            "path": "/sections/19/html/@text/8",
+            "source": "تطبیق ویژگی‌های فیلم با شرایط مصرف",
+            "translation": "Matching film properties to actual use conditions"
+          }
+        ],
+        "metadata_segments": [
+          {
+            "id": "meta_title",
+            "field": "title",
+            "source": "درباره ما",
+            "source_hash": "52de6560b6279056e00758156e9b9be2997a09e75d4d0b96f5086cb866c8aeac"
+          },
+          {
+            "id": "meta_slug",
+            "field": "slug",
+            "source": "درباره-ما",
+            "source_hash": "6fd84af731986507b64d237db7e96899d9b71a45ff82d8060e7cdc04405c29b0"
+          },
+          {
+            "id": "meta_seo_title",
+            "field": "seo_title",
+            "source": "درباره آکام‌پک | وطن گسترده ایرانیان",
+            "source_hash": "99d551d3f4b60ab513f3071676e599fe4814f998c25252f3b62e6ac392203907"
+          },
+          {
+            "id": "meta_seo_description",
+            "field": "seo_description",
+            "source": "با آکام‌پک، برند وطن گسترده ایرانیان، آشنا شوید؛ مجموعه فعال در تولید فیلم‌های استرچ، شیرینگ، پلی‌اتیلن و استرچ سیلاژ از سال ۱۴۰۰.",
+            "source_hash": "de82afce5985804926b5f651628a543f229d4f9ba6ba8ebf51601ac176458d86"
+          },
+          {
+            "id": "meta_seo_keyword",
+            "field": "seo_keyword",
+            "source": "درباره آکام‌پک",
+            "source_hash": "763f531588d327165bfefba0c11b639e2871609ac9a90e99595add36075a82db"
+          }
+        ],
+        "instructions": [
+          "The target locale is fixed by target.locale; translate only into that language.",
+          "Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.",
+          "Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.",
+          "Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.",
+          "Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.",
+          "Preserve technical abbreviations and polymer codes such as LDPE, LLDPE, HDPE and PE exactly in Latin letters; never translate or transliterate them.",
+          "In Arabic and other right-to-left languages, separate Latin technical codes from native-script conjunctions and prepositions with a space (for example, write \"و LDPE\", never \"وLDPE\"). Do not attach native-script letters to a protected Latin code.",
+          "Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged."
+        ]
+      }
+    ],
+    "shared_packages": [],
+    "ai_ready": true,
+    "ai_instructions": [
+      "Translate this one source content package into its fixed target.locale.",
+      "Translate only the body segments and metadata segments included in this package; do not rewrite content outside the package.",
+      "Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.",
+      "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.",
+      "Return the same kaveh-translation-bundle structure with every required translation completed."
+    ]
+  },
+  "internal_order_id": "ml-20261227-162733-979d97dd",
+  "request_id": "multilingual-en-5",
+  "remote_order_filename": "multilingual-en-5.json"
+}
