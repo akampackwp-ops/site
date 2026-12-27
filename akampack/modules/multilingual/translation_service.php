@@ -560,7 +560,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         // Protect recognized technical abbreviations, not all-caps editorial headings.
         'technical_code' => '/(?<![\\p{L}\\p{N}])(?:LLDPE|LDPE|HDPE|BOPP|BOPA|PVDC|PVDF|POF|PVC|PET|CPP|OPP|EVA|TPU|TPE|PE|PP|PA|PS|ISO|MPa)(?![\\p{L}\\p{N}])/u',
         // Numeric glyphs, separators and their order are immutable across locales.
-        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
+        'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?:[%٪])?(?![\\p{Nd}])/u',
     ];
     $tokens = [];
     $structure = [];
@@ -573,6 +573,9 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         foreach ($matches[0] as $match) {
             $token = (string) $match[0];
             if ($kind === 'number') {
+                // Percent glyphs are locale-specific, but their presence is semantic:
+                // 250%, ۲۵۰٪ and 250٪ retain the same percentage marker.
+                $token = str_replace('٪', '%', $token);
                 if (strtolower(explode('-', $locale)[0]) === 'en') {
                     $token = strtr($token, ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9','٫'=>'.','٬'=>',','−'=>'-']);
                 }
