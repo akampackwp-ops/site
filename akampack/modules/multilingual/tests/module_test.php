@@ -431,6 +431,14 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_i
     && str_contains($translationOrderSource, "'multilingual-join-' . \$locale")
     && str_contains($translationOrderSource, "'order_kind' => 'locale-join'"),
     'one unsent locale join merges page packages and shared segments, replacing the same page or key on later edits');
+$joinQueueStart = strpos($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(');
+$joinQueueEnd = $joinQueueStart === false ? false : strpos($translationOrderSource, "\\nfunction ", $joinQueueStart + 10);
+$joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
+    ? substr($translationOrderSource, $joinQueueStart, $joinQueueEnd - $joinQueueStart)
+    : '';
+$assert(str_contains($joinQueueCode, 'if (cms_multilingual_order_delivery_exists($id))')
+    && !str_contains($joinQueueCode, "queue_status'] ?? '') === 'completed'"),
+    'completed immutable locale joins remain eligible for coverage checks and are not duplicated on repeated language saves');
 
 $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
     'both initial and locale-join orders require a real local outbox and a verified absent remote copy before mutation');
