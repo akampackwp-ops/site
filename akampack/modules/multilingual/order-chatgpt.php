@@ -194,8 +194,10 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
                     || !is_string($segment['source_hash'] ?? null) || !is_string($segment['source'] ?? null)) continue;
                 $stored = $known[$segment['key']] ?? null;
                 $copiedSource = is_array($stored)
-                    && hash_equals($segment['source'], (string)$stored['translation'])
-                    && preg_match('/\\p{Arabic}/u', $segment['source']) === 1;
+                    && cms_multilingual_translation_is_source_copy(
+                        (string) $segment['source'],
+                        (string) $stored['translation']
+                    );
                 if (!is_array($stored) || !hash_equals($segment['source_hash'], (string)$stored['source_hash']) || $copiedSource) {
                     $delta[] = $segment;
                 }
