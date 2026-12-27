@@ -29,9 +29,10 @@ $assert(str_contains($menuRepository, "CONCAT('/', p.slug, '/')")
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
 $assert(str_contains($index, "str_contains(\$customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')")
     && str_contains($index, "str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', \$languageSwitcherHtml, \$customMenuHtml)")
-    && str_contains($index, "e.equivalence_verified = 1")
+    && str_contains($index, "e.status = 'published'")
+    && !str_contains($index, 'e.equivalence_verified = 1')
     && str_contains($index, 'class="public-language-switcher"'),
-    'custom authored navigation replaces the supported language-switcher token with verified published locale links');
+    'custom authored navigation shows every published locale link, including published entries awaiting equivalence verification');
 $assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'class="public-nav"') && !str_contains($index, 'nav-template-'), 'public header renders authored HTML with overlay or sticky positioning only');
 $assert(str_contains($index, "if (\$customFooterHtml !== '')") && str_contains($index, '<?= $customFooterHtml ?>') && str_contains($index, 'public-footer-nav') && str_contains($index, '$footerMenuCustomHtml') && !str_contains($index, 'footer-template-'), 'public footer renders authored footer HTML and the selected authored menu without invented presets');
 $assert(str_contains($multilingual, 'menu-overlay') && str_contains($multilingual, 'menu-sticky') && str_contains($multilingual, 'class="public-nav"') && !str_contains($multilingual, 'nav-template-'), 'translated shared headers preserve authored menu HTML and positioning settings');
