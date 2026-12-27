@@ -636,6 +636,18 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
                 ? null : (int) $existingCategory['source_category_id'],
         ];
     }
+    // Existing translated routes are stable identifiers. Keep the current
+    // target slug even when legacy segment memory is incomplete, so a body
+    // backfill cannot silently rename or orphan an already-published page.
+    $existingEntryQuery = $pdo->prepare(
+        'SELECT slug FROM mod_multilingual_entries
+         WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+    );
+    $existingEntryQuery->execute(['source_id' => $sourceContentId, 'locale' => $targetLocale]);
+    $existingEntry = $existingEntryQuery->fetch(PDO::FETCH_ASSOC);
+    $existingTargetSlug = is_array($existingEntry) && is_string($existingEntry['slug'] ?? null)
+        && cms_multilingual_slug_is_valid((string) $existingEntry['slug'])
+        ? (string) $existingEntry['slug'] : null;
     $allSegments = cms_multilingual_collect_segments($loaded['document']['content']);
     $memoryQuery = $pdo->prepare(
         "SELECT segment_id, path, source_hash, source_text, translation, status
@@ -664,6 +676,10 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     $metadataSegments = [];
     foreach ($metadataFields as $field) {
         $sourceValue = (string) ($source[$field] ?? '');
+        if ($field === 'slug' && $existingTargetSlug !== null) {
+            $targetMetadata[$field] = $existingTargetSlug;
+            continue;
+        }
         $known = $metadataMemory[$field] ?? null;
         if ($sourceValue !== '' && is_array($known)
             && ($known['status'] ?? '') === 'approved'
@@ -725,7 +741,8 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'The target locale is fixed by target.locale; translate only into that language.',
             'Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.',
             'Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.',
-            'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.',
+            'If target.slug is already populated for an existing translated entry, preserve it exactly; never rename an existing page or article during a body-translation backfill.',
+            'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters) only when no existing target slug is supplied; if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
             'Preserve technical abbreviations and polymer codes such as LDPE, LLDPE, HDPE and PE exactly in Latin letters; never translate or transliterate them.',
             'In Arabic and other right-to-left languages, separate Latin technical codes from native-script conjunctions and prepositions with a space (for example, write "و LDPE", never "وLDPE"). Do not attach native-script letters to a protected Latin code.',
