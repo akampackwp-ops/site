@@ -5726,7 +5726,7 @@ function cms_multilingual_export_bundle(PDO $pdo): array
             'Preserve every number, range, percentage, measurement, product code, placeholder, Latin technical token and associated unit exactly as in the source. Do not round, convert, localize digits or alter unit expressions.',
             'Keep Latin technical tokens separate from RTL-script letters with spaces. Never transliterate protected abbreviations such as PE, LDPE, LLDPE, HDPE, POF and PVC.',
             'Run a final completeness and consistency check before returning: compare input and output segment IDs one by one, check for accidental duplicate or source-copied translations, and verify all protected tokens, numbers, hashes and source fields remain unchanged.',
-            'If the source snapshot appears inconsistent or a segment cannot be translated reliably, report the exact issue; never fabricate a replacement source or modify source identifiers, revisions or hashes.'
+            'If the source snapshot appears inconsistent or a segment cannot be translated reliably, report the exact issue; never fabricate a replacement source or modify source identifiers, revisions or hashes.',
             'Shared segments are global navigation/footer/site strings. Translate each key once; never duplicate them per page.',
             'Return this exact bundle structure as valid UTF-8 JSON. Do not remove unchanged or unknown fields.',
         ],
