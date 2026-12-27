@@ -387,7 +387,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-8')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-scan-20261227-1')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-scan-20261227-2')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
 </head>
 <body>
