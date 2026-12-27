@@ -1917,6 +1917,10 @@ function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
             'Translate each shared segment exactly once for this locale.',
             'Preserve every id, key and source_hash.',
             'These strings are shared by all pages; do not create page-specific copies.',
+            'Use AkamPack as the brand name; do not invent an official English or Arabic legal company name.',
+            'When the legal company name is relevant, retain the Persian legal name «وطن گسترده ایرانیان» or «گروه شرکت وطن گسترده ایرانیان پارسیان»; never change it to «وطن گستر».',
+            'Keep stretch film, shrink film, polyethylene film and silage stretch film distinct; never translate stretch film as shrink film.',
+            'Preserve polymer codes such as PE, LDPE, LLDPE and HDPE exactly in Latin letters.',
         ],
     ];
 }
