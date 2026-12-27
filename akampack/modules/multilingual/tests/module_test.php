@@ -385,6 +385,22 @@ $completeSentOrder = ['bundle' => ['content_packages' => [$coveragePackage]]];
 $assert(!cms_multilingual_sent_order_covers_package($partialSentOrder, $coveragePackage)
     && cms_multilingual_sent_order_covers_package($completeSentOrder, $coveragePackage),
     'an immutable sent order covers a page only when every required body segment is present');
+$coveragePackage = [
+    'source' => ['content_id' => 'page-a', 'revision' => 7, 'sha256' => str_repeat('a', 64), 'metadata_sha256' => str_repeat('b', 64)],
+    'target' => ['locale' => 'fr-FR'],
+    'segments' => [
+        ['id' => 'seg_heading', 'path' => '/sections/0/heading', 'source' => 'عنوان'],
+        ['id' => 'seg_body', 'path' => '/sections/0/body', 'source' => 'متن'],
+    ],
+    'metadata_segments' => [],
+];
+$partialSentPackage = $coveragePackage;
+$partialSentPackage['segments'] = [$coveragePackage['segments'][0]];
+$partialSentOrder = ['bundle' => ['content_packages' => [$partialSentPackage]]];
+$completeSentOrder = ['bundle' => ['content_packages' => [$coveragePackage]]];
+$assert(!cms_multilingual_sent_order_covers_package($partialSentOrder, $coveragePackage)
+    && cms_multilingual_sent_order_covers_package($completeSentOrder, $coveragePackage),
+    'an immutable sent order covers a page only when every required body segment is present');
 if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $readinessPdo = new PDO('sqlite::memory:');
     $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -448,13 +464,14 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_i
     && str_contains($translationOrderSource, "'order_kind' => 'locale-join'"),
     'one unsent locale join merges page packages and shared segments, replacing the same page or key on later edits');
 $joinQueueStart = strpos($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(');
-$joinQueueEnd = $joinQueueStart === false ? false : strpos($translationOrderSource, "\\nfunction ", $joinQueueStart + 10);
+$joinQueueEnd = $joinQueueStart === false ? false : strpos($translationOrderSource, "\nfunction ", $joinQueueStart + 10);
 $joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
     ? substr($translationOrderSource, $joinQueueStart, $joinQueueEnd - $joinQueueStart)
     : '';
 $assert(str_contains($joinQueueCode, 'if (cms_multilingual_order_delivery_exists($id))')
-    && !str_contains($joinQueueCode, "queue_status'] ?? '') === 'completed'"),
-    'completed immutable locale joins remain eligible for coverage checks and are not duplicated on repeated language saves');
+    && !str_contains($joinQueueCode, "queue_status'] ?? '') === 'completed'")
+    && str_contains($joinQueueCode, 'cms_multilingual_sent_order_covers_package'),
+    'completed immutable locale joins remain eligible for full segment coverage checks and are not duplicated on repeated language saves');
 
 $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
     'both initial and locale-join orders require a real local outbox and a verified absent remote copy before mutation');
