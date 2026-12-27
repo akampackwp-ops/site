@@ -139,6 +139,13 @@ $throws(static function (): void {
     ]);
 }, 'a locale request id cannot point to another locale filename');
 
+$publicIndexSource = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents(dirname(__DIR__, 3) . '/index.php'));
+$assert(str_contains($publicIndexSource, "if (\$customMenuHtml !== '' && !str_contains(\$customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'))")
+    && str_contains($publicIndexSource, "if (\$customMenuHtml !== '' || \$pageBuilderHasSwitcherToken || is_array(\$item))")
+    && str_contains($publicIndexSource, "<?= \$languageSwitcherHtml ?>")
+    && str_contains($publicIndexSource, "\$customMenuHtml === '' ? \$languageSwitcherHtml : ''"),
+    'the public header renders the language switcher automatically for translated content without requiring a manually inserted token and avoids duplicate placements');
+
 $brandLanguageRules = (string) file_get_contents(dirname(__DIR__, 3) . '/docs-brand/website-development/MULTILINGUAL.md');
 $assert(str_contains($brandLanguageRules, 'LDPE') && str_contains($brandLanguageRules, 'LLDPE'),
     'brand translation instructions preserve technical material abbreviations in their original Latin form across all languages');
