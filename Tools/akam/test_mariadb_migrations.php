@@ -975,7 +975,7 @@ try {
         $runtimeArabicTranslations = [];
         foreach ($runtimeArabicPackage['segments'] as $index => &$runtimeArabicSegment) {
             $runtimeArabicSegment['translation'] = str_contains((string) ($runtimeArabicSegment['source'] ?? ''), '۲۵۰٪')
-                ? 'محتوى تجريبي مترجم؛ أكثر من ۲۵۰٪ وسماكة ۲۵ میکرون'
+                ? 'محتوى تجريبي مترجم؛ أكثر من ۲۵۰٪ وسماكة ۲۵ ميكرون'
                 : 'محتوى تجريبي مترجم ' . chr(97 + $index);
             $runtimeArabicTranslations[] = $runtimeArabicSegment['translation'];
         }
@@ -1007,7 +1007,7 @@ try {
             && is_file($runtimeArabicOutputFile)
             && str_contains($runtimeArabicHtml, 'محتوى تجريبي مترجم')
             && str_contains($runtimeArabicHtml, '۲۵۰٪')
-            && str_contains($runtimeArabicHtml, '۲۵ میکرون'),
+            && str_contains($runtimeArabicHtml, '۲۵ ميكرون'),
             'Arabic delivery publishes to a Unicode slug path while retaining locale-specific approved same-spelling memory and exact numeric tokens');
 
         $runtimeChangedContent = $runtimeSourceContent;
@@ -1039,7 +1039,7 @@ try {
             && is_file($runtimeArabicOutputFile)
             && str_contains((string) file_get_contents($runtimeArabicOutputFile), 'محتوى تجريبي مترجم')
             && str_contains((string) file_get_contents($runtimeArabicOutputFile), '۲۵۰٪')
-            && str_contains((string) file_get_contents($runtimeArabicOutputFile), '۲۵ میکرون')
+            && str_contains((string) file_get_contents($runtimeArabicOutputFile), '۲۵ ميكرون')
             && str_contains((string) file_get_contents($runtimeArabicOutputFile), 'noindex,follow'),
             'the stale Arabic translation preserves its Unicode public path and approved translated body while removing indexing eligibility');
         $runtimeBodyPaths = [
