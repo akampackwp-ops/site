@@ -874,6 +874,55 @@ try {
             && $runtimePrivatePageFiles === [],
             'a database failure rolls back segment memory and removes the uncommitted private translated-body file');
 
+        // A delivery exported before a Persian edit must be rejected; a fresh export in the same worker must then succeed.
+        $runtimePreImportChangedContent = $runtimeSourceContent;
+        $runtimePreImportChangedContent['sections'][0]['body'] =
+            'متن فارسی تغییر یافته پیش از ترجمه؛ بیش از ۲۵۰٪ و ضخامت ۲۵ میکرون';
+        $runtimePreImportSaved = cms_content_json_save(
+            'page',
+            $runtimeSourceId,
+            $runtimePreImportChangedContent,
+            $runtimeSaved['hash']
+        );
+        $pdo->prepare('UPDATE content_items SET source_hash = :source_hash WHERE public_id = :source_id')
+            ->execute(['source_hash' => $runtimePreImportSaved['hash'], 'source_id' => $runtimeSourceId]);
+        $runtimeStaleSnapshotRejected = false;
+        try {
+            cms_multilingual_import_and_store($pdo, $runtimePackage);
+        } catch (DomainException) {
+            $runtimeStaleSnapshotRejected = true;
+        }
+        $runtimeEntryCount->execute(['source_id' => $runtimeSourceId]);
+        $runtimeMemoryCount->execute(['source_id' => $runtimeSourceId]);
+        $runtimePrivatePageFiles = glob(
+            $private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
+                . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'page'
+                . DIRECTORY_SEPARATOR . '*.html'
+        ) ?: [];
+        $assert($runtimeStaleSnapshotRejected
+            && (int) $runtimeEntryCount->fetchColumn() === 0
+            && (int) $runtimeMemoryCount->fetchColumn() === 0
+            && $runtimePrivatePageFiles === [],
+            'a Persian source revision after export rejects the stale delivery before SQL memory, pending entries or private HTML are written');
+
+        $runtimeSaved = $runtimePreImportSaved;
+        $runtimeSourceContent = $runtimePreImportChangedContent;
+        $runtimePackage = cms_multilingual_export_package($pdo, $runtimeSourceId, 'en');
+        $runtimePackage['target']['title'] = 'Multilingual Runtime Test';
+        $runtimePackage['target']['slug'] = $runtimeTargetSlug;
+        $runtimePackage['target']['excerpt'] = 'Runtime integration test excerpt';
+        $runtimePackage['target']['seo_title'] = 'Runtime Integration Test | Kaveh';
+        $runtimePackage['target']['seo_description'] = 'A complete runtime test of translated content storage and publication.';
+        $runtimePackage['target']['seo_keyword'] = 'runtime translation integration';
+        $runtimeTranslations = [];
+        foreach ($runtimePackage['segments'] as $index => &$runtimeSegment) {
+            $runtimeSegment['translation'] = str_contains((string) ($runtimeSegment['source'] ?? ''), '۲۵۰٪')
+                ? 'Runtime translated content; بیش از ۲۵۰٪ و ضخامت ۲۵ میکرون'
+                : 'Runtime translated content ' . chr(97 + $index);
+            $runtimeTranslations[] = $runtimeSegment['translation'];
+        }
+        unset($runtimeSegment);
+
         $runtimeStored = cms_multilingual_import_and_store($pdo, $runtimePackage);
         $runtimePendingFile = $private . DIRECTORY_SEPARATOR
             . str_replace('/', DIRECTORY_SEPARATOR, (string) $runtimeStored['pending_body_html_path']);
