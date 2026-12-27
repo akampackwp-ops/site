@@ -173,6 +173,14 @@ $assert(str_contains($translationServiceSource, 'Do not spell out numbers writte
     && str_contains($translationServiceSource, 'no more than about 20% expansion')
     && str_contains($translationServiceSource, 'AkamPack naturally'),
     'manual translation bundles carry the same digit, unit, accessibility, legal-name and page-builder constraints');
+$providerPromptSource = (string) file_get_contents(dirname(__DIR__) . '/provider_adapter.php');
+$assert(str_contains($providerPromptSource, 'English must use ASCII digits')
+    && str_contains($providerPromptSource, 'Türkiye becomes Turkey')
+    && str_contains($providerPromptSource, 'image alt')
+    && str_contains($providerPromptSource, 'role=button')
+    && str_contains($providerPromptSource, 'physical dimension')
+    && str_contains($providerPromptSource, 'AkamPack naturally'),
+    'automatic provider translations enforce the same locale, accessibility, brand and page-builder rules');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders use the same strict source-copy validation as content translations');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
