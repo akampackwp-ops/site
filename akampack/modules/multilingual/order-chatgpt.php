@@ -728,7 +728,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
             'source_hash' => $sourceHash,
             'source_meta_hash' => $sourceMetaHash,
             'target_locales' => [$locale],
-            'pending_count' => 1,
+            'pending_count' => $contentPendingCount,
             'bundle_sha256' => $bundleHash,
             'order_kind' => 'content',
         ]);
