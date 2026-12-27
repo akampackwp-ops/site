@@ -332,6 +332,42 @@ $settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/
 $moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
 $mariaDbIntegrationSource = (string) file_get_contents(dirname(__DIR__, 4) . '/Tools/akam/test_mariadb_migrations.php');
 
+$entryInsertStart = strpos($serviceSource, '"INSERT INTO mod_multilingual_entries');
+$entryInsertEnd = $entryInsertStart === false ? false : strpos($serviceSource, '");', $entryInsertStart);
+$entryInsertSql = $entryInsertStart !== false && $entryInsertEnd !== false
+    ? substr($serviceSource, $entryInsertStart, $entryInsertEnd - $entryInsertStart)
+    : '';
+preg_match_all('/:([a-z][a-z0-9_]*)\\b/i', $entryInsertSql, $entryPlaceholders);
+$assert($entryInsertSql !== ''
+    && count($entryPlaceholders[1] ?? []) === count(array_unique($entryPlaceholders[1] ?? []))
+    && str_contains($entryInsertSql, ':pending_slug')
+    && str_contains($entryInsertSql, ':pending_title')
+    && str_contains($entryInsertSql, ':pending_source_revision')
+    && str_contains($entryInsertSql, ':pending_source_hash'),
+    'multilingual entry insert uses unique named PDO placeholders for repeated values');
+$assert(str_contains($serviceSource, "$filename = 'translation-'")
+    && !str_contains($serviceSource, "$filename = $result['metadata']['slug']"),
+    'private translated HTML filenames are ASCII-safe and independent of Unicode target slugs');
+$assert(str_contains($serviceSource, 'write "و LDPE", never "وLDPE"')
+    && cms_multilingual_translation_preserves_protected_tokens('درجات LDPE، LLDPE و HDPE', 'درجات LDPE و LLDPE و HDPE')
+    && !cms_multilingual_translation_preserves_protected_tokens('درجات LDPE، LLDPE و HDPE', 'درجات LDPE وLLDPE وHDPE'),
+    'RTL translation instructions separate native conjunctions from protected Latin technical codes');
+$receiveInit = strpos($githubAdminSource, '$hasReceiveUpdates = $totalImported > 0');
+$receiveUse = strpos($githubAdminSource, '$hasReceiveUpdates = $hasReceiveUpdates');
+$receiveResult = strpos($githubAdminSource, "'has_updates' => $hasReceiveUpdates");
+$assert($receiveInit !== false && $receiveUse !== false && $receiveResult !== false
+    && $receiveInit < $receiveUse && $receiveUse < $receiveResult,
+    'GitHub receive update state is initialized before accumulation and retained in the AJAX response');
+$assert(str_contains($orderSource, '$remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath)')
+    && str_contains($orderSource, '$remoteBundleSha')
+    && str_contains($orderSource, 'cms_multilingual_delivery_matches_order_bundle($remoteBundle, $delivery[\'bundle\'])'),
+    'multilingual delivery identity is checked against the immutable remote order bundle rather than a stale local snapshot');
+$assert(str_contains($orderSource, "'site_id' => cms_order_chatgpt_site_id()")
+    && str_contains($orderSource, "'internal_order_id' => (string) $orderId")
+    && str_contains($orderSource, "'request_id' => $statusRequestId")
+    && str_contains($orderSource, "'remote_order_filename' => $statusFilename"),
+    'needs-revision status records preserve site and all readable/internal order identities');
+
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
 $saveLanguageEnd = $saveLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $saveLanguageStart + 10);
 $saveLanguageCode = $saveLanguageStart !== false && $saveLanguageEnd !== false
