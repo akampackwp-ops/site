@@ -287,7 +287,7 @@ if (menuToggle && primaryNav && siteHeader) {
 /* Section 09 portrait slider — isolated, supports any number of images */
 (() => {
   const section = document.querySelector('.hero.hero-portraits[data-section-id="section-09"]');
-  if (!section || section.dataset.portraitSliderReady === '1') return;
+  if (!section || section.dataset.portraitSliderInitialized === '1') return;
   const rail = section.querySelector('[data-portrait-slider]');
   const track = section.querySelector('[data-portrait-track]');
   const dotsHost = section.querySelector('[data-portrait-dots]');
@@ -296,10 +296,13 @@ if (menuToggle && primaryNav && siteHeader) {
   const nextButton = section.querySelector('[data-portrait-next]');
   if (!rail || !track) return;
 
-  const originals = [...track.querySelectorAll(':scope > .portrait')];
+  // Ignore any static accessibility clones already present in the authored HTML.
+  const originals = [...track.querySelectorAll(':scope > .portrait:not([aria-hidden="true"])')];
   const count = originals.length;
   if (!count) return;
-  section.dataset.portraitSliderReady = '1';
+  // The slider owns its loop clones; discard markup-provided duplicates before rebuilding.
+  track.replaceChildren(...originals);
+  section.dataset.portraitSliderInitialized = '1';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobileQuery = window.matchMedia('(max-width: 760px)');
