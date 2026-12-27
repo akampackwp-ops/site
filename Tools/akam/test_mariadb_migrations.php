@@ -750,6 +750,66 @@ try {
             $runtimeTranslations[] = $runtimeSegment['translation'];
         }
         unset($runtimeSegment);
+
+        // A later invalid package must reject the whole bundle before any candidate or memory write.
+        $invalidRuntimePackage = $runtimePackage;
+        if (!isset($invalidRuntimePackage['segments'][0])) {
+            throw new RuntimeException('Runtime integration fixture did not produce any translatable body segments.');
+        }
+        $invalidRuntimePackage['segments'][0]['translation'] = '';
+        $invalidBundleRejected = false;
+        try {
+            cms_multilingual_import_bundle($pdo, [
+                'format' => 'kaveh-translation-bundle',
+                'schema' => 2,
+                'source_locale' => 'fa-IR',
+                'content_packages' => [$runtimePackage, $invalidRuntimePackage],
+                'shared_packages' => [],
+            ], $authorId);
+        } catch (InvalidArgumentException) {
+            $invalidBundleRejected = true;
+        }
+        $runtimeEntryCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = :source_id'
+        );
+        $runtimeEntryCount->execute(['source_id' => $runtimeSourceId]);
+        $runtimeMemoryCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_segment_memory WHERE source_content_id = :source_id'
+        );
+        $runtimeMemoryCount->execute(['source_id' => $runtimeSourceId]);
+        $assert($invalidBundleRejected
+            && (int) $runtimeEntryCount->fetchColumn() === 0
+            && (int) $runtimeMemoryCount->fetchColumn() === 0,
+            'the complete bundle is validated before any earlier valid package can write translation memory or pending entries');
+
+        // Force the entry INSERT to fail after memory writes begin; the SQL transaction and candidate file must roll back together.
+        $runtimeFailureTrigger = 'test_multilingual_import_failure_' . bin2hex(random_bytes(4));
+        $pdo->exec('DROP TRIGGER IF EXISTS ' . $runtimeFailureTrigger);
+        $pdo->exec(
+            "CREATE TRIGGER {$runtimeFailureTrigger} BEFORE INSERT ON mod_multilingual_entries
+             FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'simulated multilingual publish candidate failure'"
+        );
+        $runtimeWriteRolledBack = false;
+        try {
+            cms_multilingual_import_and_store($pdo, $runtimePackage);
+        } catch (Throwable) {
+            $runtimeWriteRolledBack = true;
+        } finally {
+            $pdo->exec('DROP TRIGGER IF EXISTS ' . $runtimeFailureTrigger);
+        }
+        $runtimeEntryCount->execute(['source_id' => $runtimeSourceId]);
+        $runtimeMemoryCount->execute(['source_id' => $runtimeSourceId]);
+        $runtimePrivatePageFiles = glob(
+            $private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
+                . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'page'
+                . DIRECTORY_SEPARATOR . '*.html'
+        ) ?: [];
+        $assert($runtimeWriteRolledBack
+            && (int) $runtimeEntryCount->fetchColumn() === 0
+            && (int) $runtimeMemoryCount->fetchColumn() === 0
+            && $runtimePrivatePageFiles === [],
+            'a database failure rolls back segment memory and removes the uncommitted private translated-body file');
+
         $runtimeStored = cms_multilingual_import_and_store($pdo, $runtimePackage);
         $runtimePendingFile = $private . DIRECTORY_SEPARATOR
             . str_replace('/', DIRECTORY_SEPARATOR, (string) $runtimeStored['pending_body_html_path']);
