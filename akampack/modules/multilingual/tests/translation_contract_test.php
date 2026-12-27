@@ -116,6 +116,8 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲�
     'localized measurement units must preserve their physical dimension, not just their numeric value');
 $assert(cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر', '25 microns and 500 mm', 'en'),
     'English may localize measurement units and digits while preserving exact numeric values');
+$assert(cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'a 25-micron film', 'en'),
+    'hyphenated English measurement adjectives retain the same physical unit');
 $assert(cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than 250%', 'en')
     && cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'أكثر من ۲۵۰%', 'ar')
     && !cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than 250', 'en')
