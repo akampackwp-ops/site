@@ -275,16 +275,12 @@ try {
         && str_contains($refreshCode, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 50)')
         && !str_contains($refreshCode, 'cms_order_chatgpt_publish_queued_orders'),
         'receive orders refreshes local automatic events without publishing their outbox');
-    $assert(str_contains($githubAdminSource, "'multilingual_shared' => ['label' => 'اجزای مشترک'")
+    $assert(str_contains($githubAdminSource, "'multilingual' => ['label' => 'ترجمه محتوا'")
+        && !str_contains($githubAdminSource, 'multilingual_shared')
         && str_contains($githubAdminSource, "$" . "countModule = $" . "module")
-        && str_contains($githubAdminSource, "$" . "order['order_kind'] ?? '') === 'shared-strings'"),
-        'GitHub order summary counts content translations and shared-site translations separately');
-
-    $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
-    $assert(str_contains($githubAdminSource, "'multilingual_shared' => ['label' => 'اجزای مشترک'")
-        && str_contains($githubAdminSource, "$" . "countModule = $" . "module")
-        && str_contains($githubAdminSource, "$" . "order['order_kind'] ?? '') === 'shared-strings'"),
-        'GitHub order summary counts content translations and shared-site translations separately');
+        && !str_contains($githubAdminSource, '$isSharedTranslationOrder')
+        && str_contains($githubAdminSource, "$" . "promptActualModule = $" . "moduleSlug"),
+        'GitHub order summary combines content and shared-site translations in one multilingual card');
 
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
 } finally {
