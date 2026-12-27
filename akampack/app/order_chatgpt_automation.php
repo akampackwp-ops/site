@@ -133,7 +133,9 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
                 ? 'published_content'
                 : (is_string($revisionKey) && str_starts_with($revisionKey, 'seo-delivery-')
                     ? 'seo_delivery_applied'
-                    : 'saved_content_changed'),
+                    : (is_string($revisionKey) && str_starts_with($revisionKey, 'translation-reconcile-')
+                        ? 'translation_reconcile'
+                        : 'saved_content_changed')),
             'content_id' => $contentId,
             'fingerprint' => $fingerprint,
             'content' => $fingerprintInput,
@@ -158,7 +160,7 @@ function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo): array
     if ($pdo->inTransaction()) {
         throw new InvalidArgumentException('بازبینی صف ترجمه نباید داخل تراکنش دیتابیس اجرا شود.');
     }
-    $lockPath = cms_order_chatgpt_private_root() . '/locks/published-content-reconcile.lock';
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/published-content-reconcile-v2.lock';
     $handle = cms_order_chatgpt_open_submit_lock($lockPath);
     if (!flock($handle, LOCK_EX | LOCK_NB)) {
         fclose($handle);
@@ -189,7 +191,11 @@ function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo): array
             $contentId = (string) $contentId;
             $scanned++;
             try {
-                $result = cms_order_chatgpt_enqueue_content_event($pdo, $contentId);
+                $result = cms_order_chatgpt_enqueue_content_event(
+                    $pdo,
+                    $contentId,
+                    'translation-reconcile-per-locale-v2'
+                );
                 if (!empty($result['queued']) && empty($result['duplicate'])) {
                     $queued++;
                 } elseif (!empty($result['duplicate'])) {
@@ -366,7 +372,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                 // Articles always receive a full SEO review. Pages receive a metadata-only
                 // order only when at least one of their three required SEO fields is missing.
                 // A fully populated page skips SEO ordering and may proceed to translation.
-                if (($event['event_type'] ?? '') !== 'seo_delivery_applied') {
+                if (!in_array(($event['event_type'] ?? ''), ['seo_delivery_applied', 'translation_reconcile'], true)) {
                     $seoResult = cms_seo_create_auto_chatgpt_order(
                         $pdo,
                         $event['content_id'],
