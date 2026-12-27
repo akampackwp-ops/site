@@ -62,7 +62,9 @@
     "blog:results_heading",
     "blog:no_results",
     "blog:next_page",
-    "blog:previous_page"
+    "blog:previous_page",
+    "blog:page_number",
+    "blog:pagination_label"
   ],
   "admin_permission": "settings.manage",
   "admin_url": "/admin/module.php?module=multilingual"
