@@ -396,6 +396,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                     && $sameLocale
                     && $matchingIsActive
                     && !is_link($deliveryPath)
+                    && !is_file($deliveryPath)
                     && !($matchingStatus === 'queued' && empty($existingOrder['local_outbox']))
                     && !($matchingStatus === 'send_failed' && empty($existingOrder['local_outbox']))) {
                     $matchingOrder = $existingOrder;
