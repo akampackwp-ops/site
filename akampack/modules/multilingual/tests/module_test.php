@@ -348,6 +348,10 @@ $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
 $assert(str_contains($translationOrderSource, 'سفارش تجمیعی تکراری محلی بدون ارسال')
     && str_contains($translationOrderSource, 'سفارش اولیه تکراری محلی بدون ارسال'),
     'duplicate unsent locale orders are retired so only one mutable order remains per content or locale join');
+$assert(str_contains($translationOrderSource, 'if ($sent !== [] && $unsent !== null)')
+    && str_contains($translationOrderSource, 'سفارش اولیه تکراری پس از ارسال نسخه اصلی بازنشسته شد')
+    && str_contains($translationOrderSource, '$unsent = null;'),
+    'a stray duplicate unsent initial order is retired when an immutable sent initial order already exists, so new revisions go to locale join');
 $splitBundleStart = strpos($translationOrderSource, 'function cms_multilingual_order_split_bundle(');
 $splitBundleEnd = $splitBundleStart === false ? false : strpos($translationOrderSource, 'function cms_multilingual_create_chatgpt_orders(', $splitBundleStart);
 $splitBundleCode = $splitBundleStart !== false && $splitBundleEnd !== false
