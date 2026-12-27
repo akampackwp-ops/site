@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261227-172539-42ac8abc",
+  "internal_order_id": "ml-20261227-172539-42ac8abc",
+  "request_id": "multilingual-en-6",
+  "remote_order_filename": "multilingual-en-6.json",
+  "status": "processing",
+  "updated_at": "2026-12-27T20:12:18.384Z",
+  "note": "بسته کامل سفارش و منابع برند در حال بررسی و ترجمه است؛ تطبیق segmentها، metadata و نشانه‌های محافظت‌شده پیش از تحویل انجام می‌شود."
+}
