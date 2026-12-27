@@ -112,12 +112,40 @@ function cms_seo_create_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetIds
  * Pages need an automatic SEO order only when one or more required metadata
  * fields are missing. Articles still receive their full content SEO review.
  */
+function cms_seo_metadata_value_is_present(mixed $value): bool
+{
+    return is_string($value) && preg_match('/\\S/u', $value) === 1;
+}
+
+function cms_seo_metadata_filled_count(array $content): int
+{
+    $count = 0;
+    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
+        if (cms_seo_metadata_value_is_present($content[$field] ?? null)) $count++;
+    }
+    return $count;
+}
+
+function cms_seo_content_category(array $content, ?array $audit, bool $auditIsCurrent): string
+{
+    $filled = cms_seo_metadata_filled_count($content);
+    if ($filled === 0) return 'not_done';
+    if ($filled < 3) return 'weak';
+    if (!$auditIsCurrent || !is_array($audit)) return 'correction';
+
+    $score = filter_var($audit['score'] ?? null, FILTER_VALIDATE_INT);
+    $findings = is_array($audit['findings'] ?? null) ? $audit['findings'] : [];
+    if ($score === false || ($audit['status'] ?? '') !== ($findings === [] ? 'clear' : 'pending')) {
+        return 'correction';
+    }
+    if (($content['content_type'] ?? '') === 'article' && $score < 50) return 'weak';
+    if ($findings !== [] || $score < 80) return 'correction';
+    return 'good';
+}
+
 function cms_seo_page_needs_auto_order(array $content): bool
 {
-    foreach (['seo_title', 'seo_description', 'seo_keyword'] as $field) {
-        if (trim((string) ($content[$field] ?? '')) === '') return true;
-    }
-    return false;
+    return cms_seo_metadata_filled_count($content) < 3;
 }
 
 /**
