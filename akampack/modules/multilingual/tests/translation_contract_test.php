@@ -1054,9 +1054,12 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
     $fixtureStatus = (string) ($status['status'] ?? '');
     $assert(($delivery['status'] ?? null) === 'ready',
         $fixtureId . ' delivery is explicitly ready for CMS validation');
+    $statusNote = (string) ($status['note'] ?? '');
+    $sourceSnapshotStale = str_contains($statusNote, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده');
+    if ($sourceSnapshotStale) $issues[] = 'source_snapshot_stale';
     if ($fixtureStatus === 'needs_revision') {
         $assert($issues !== [],
-            $fixtureId . ' needs_revision status is supported by an independent translation validation failure');
+            $fixtureId . ' needs_revision status is supported by a protected-token, slug or stale-source validation failure');
     }
     $fixtureDiagnostics[$fixtureId] = [
         'status' => $fixtureStatus,
