@@ -1022,7 +1022,11 @@ foreach (['multilingual-ar-6', 'multilingual-en-6', 'multilingual-join-ar-2'] as
     $fixtureStatus = (string) ($status['status'] ?? '');
     $assert($fixtureStatus === 'needs_revision' ? $issues !== [] : $issues === [],
         $fixtureId . ' stored status agrees with the independent translation validator');
-    $fixtureDiagnostics[$fixtureId] = ['status' => $fixtureStatus, 'issues' => $issues];
+    $fixtureDiagnostics[$fixtureId] = [
+        'status' => $fixtureStatus,
+        'issue_count' => count($issues),
+        'samples' => array_slice($issues, 0, 3),
+    ];
 }
 echo 'Multilingual historical delivery diagnostics: '
     . json_encode($fixtureDiagnostics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL;
