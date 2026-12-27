@@ -507,7 +507,8 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows): arr
             || trim($row['translation']) === '') continue;
         // Reject copied source-language prose, but allow the legal company
         // name to remain in Persian as required by the brand translation rules.
-        if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'])) continue;
+        if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'])
+            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'])) continue;
         $fingerprint = cms_multilingual_segment_fingerprint([
             'path' => $row['path'],
             'source' => $row['source_text'],
@@ -546,7 +547,8 @@ function cms_multilingual_apply_segment_memory(array $document, array $segments,
             || !hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])
             // Never overlay copied source-language prose; the exact legal
             // company name is the one intentional Persian-language exception.
-            || cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'])) continue;
+            || cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'])
+            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'])) continue;
         $key = $row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash'];
         $exact[$key] = $row['translation'];
         $fingerprints[cms_multilingual_segment_fingerprint(['path' => $row['path'], 'source' => $row['source_text']])][] = $row;
@@ -2558,7 +2560,8 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
     $translation = $statement->fetchColumn();
     if (!is_string($translation) || $translation === '') return $source;
     // Do not display copied Persian prose, while retaining the legal company name as required.
-    if (cms_multilingual_translation_is_source_copy($source, $translation)) return $source;
+    if (cms_multilingual_translation_is_source_copy($source, $translation)
+        || !cms_multilingual_translation_preserves_protected_tokens($source, $translation)) return $source;
     return $translation;
 }
 
@@ -5512,7 +5515,13 @@ function cms_multilingual_export_bundle(PDO $pdo): array
                     (string) $segment['source'],
                     (string) $known['translation']
                 );
-            if (!is_array($known) || !hash_equals($segment['source_hash'], (string) $known['source_hash']) || $copiedSource) {
+            $invalidStoredTranslation = is_array($known)
+                && !cms_multilingual_translation_preserves_protected_tokens(
+                    (string) $segment['source'],
+                    (string) $known['translation']
+                );
+            if (!is_array($known) || !hash_equals($segment['source_hash'], (string) $known['source_hash'])
+                || $copiedSource || $invalidStoredTranslation) {
                 $deltaSegments[] = $segment;
                 $pending++;
             }
