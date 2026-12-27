@@ -3,7 +3,7 @@
     "module": "multilingual",
     "order_id": "ml-20261227-151211-54ee4ab2",
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
-    "status": "open",
+    "status": "received",
     "created_at": "2026-12-27T15:12:11+00:00",
     "updated_at": "2026-12-27T19:08:30+00:00",
     "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-en-2.json",
@@ -957,7 +957,7 @@
     "chunk_index": 1,
     "chunk_count": 1,
     "expected_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/multilingual-join-en-2.json",
-    "queue_status": "pending",
+    "queue_status": "completed",
     "order_system": "kaveh-order-chatgpt",
     "brand_reference": {
         "folder": "akampack/docs-brand",
@@ -972,5 +972,6 @@
             "If the folder or required evidence is unavailable, report needs_revision instead of guessing."
         ]
     },
-    "site_name": "آکام‌پک"
+    "site_name": "آکام‌پک",
+    "received_at": "2026-12-27T20:46:32+00:00"
 }
