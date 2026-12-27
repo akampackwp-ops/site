@@ -333,7 +333,7 @@ $moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
 $mariaDbIntegrationSource = (string) file_get_contents(dirname(__DIR__, 4) . '/Tools/akam/test_mariadb_migrations.php');
 
 $entryInsertStart = strpos($serviceSource, '"INSERT INTO mod_multilingual_entries');
-$entryInsertEnd = $entryInsertStart === false ? false : strpos($serviceSource, "\n         );", $entryInsertStart);
+$entryInsertEnd = $entryInsertStart === false ? false : strpos($serviceSource, "\n        );", $entryInsertStart);
 $entryInsertSql = $entryInsertStart !== false && $entryInsertEnd !== false
     ? substr($serviceSource, $entryInsertStart, $entryInsertEnd - $entryInsertStart)
     : '';
