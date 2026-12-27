@@ -992,6 +992,8 @@ $publishCode = $publishStart !== false && $publishEnd !== false
 $assert(str_contains($publishCode, '$existingPublishedSlug')
     && str_contains($publishCode, "(\$entry['status'] ?? '') === 'published'")
     && str_contains($publishCode, '$existingPublishedSlug !== \'\'')
+    && str_contains($publishCode, '$oldPathPattern')
+    && str_contains($publishCode, "html_path")
     && str_contains($publishCode, "'pending_slug'"),
     'refreshing an already-published translation preserves its current public slug and updates that page in place');
 
