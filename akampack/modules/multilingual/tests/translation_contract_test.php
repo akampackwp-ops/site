@@ -88,12 +88,12 @@ $assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnical
     'RTL translation keeps native conjunctions separated from protected Latin technical codes');
 $localizedMeasurementSource = 'بیش از ۲۵۰٪، ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر';
 $localizedMeasurementTranslation = 'أكثر من 250%، سماكة 25 microns وعرض 500 mm';
-$assert(cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation),
-    'Persian digits, Arabic percent signs and translated micron/millimeter unit names normalize to the same protected values');
+$assert(!cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation),
+    'Persian digits, percent signs and measurement units cannot be localized or rewritten in translated content');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $localizedMeasurementSource,
     'أكثر من 250%، سماكة 25 microns وعرض 501 mm'
-), 'localized number normalization still rejects a changed measurement value');
+), 'changed numeric values remain rejected even when the target uses localized units');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     'مواد LLDPE و HDPE',
     'مواد LLDPE فقط'
