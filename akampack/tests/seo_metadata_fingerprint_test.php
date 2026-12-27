@@ -34,6 +34,20 @@ $assertPageOrder(['seo_title' => '', 'seo_description' => 'توضیح', 'seo_key
 $assertPageOrder(['seo_title' => 'عنوان', 'seo_description' => '', 'seo_keyword' => 'کلیدواژه'], true, 'missing SEO description requires an order');
 $assertPageOrder(['seo_title' => 'عنوان', 'seo_description' => 'توضیح', 'seo_keyword' => ''], true, 'missing SEO keyword requires an order');
 $assertPageOrder(['seo_title' => "  ", 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'], true, 'whitespace-only metadata is missing');
+if (cms_seo_metadata_value_is_present("\u{00A0}") || cms_seo_metadata_value_is_present("\u{2003}")) {
+    throw new RuntimeException('Unicode whitespace-only SEO metadata must be treated as missing.');
+}
+if (!cms_seo_page_needs_auto_order(['seo_title' => "\u{00A0}", 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'])) {
+    throw new RuntimeException('Unicode whitespace-only page SEO metadata must create an automatic order.');
+}
+$completeArticle = ['content_type' => 'article', 'seo_title' => 'عنوان', 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'];
+if (cms_seo_content_category($completeArticle, null, false) !== 'correction') {
+    throw new RuntimeException('An article without a current full SEO audit must not be classified as good.');
+}
+$currentArticleAudit = ['status' => 'clear', 'score' => 90, 'findings' => []];
+if (cms_seo_content_category($completeArticle, $currentArticleAudit, true) !== 'good') {
+    throw new RuntimeException('A fully audited article with no findings and a strong score may be classified as good.');
+}
 $adminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/seo.php');
 if (!str_contains($adminSource, "$" . "seoPendingPageCount < 1 ? ' disabled' : ''")) {
     throw new RuntimeException('The page SEO order button must be disabled when no published pages have missing metadata.');
