@@ -177,7 +177,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     ): array {
         if ($eventType === 'published_content') {
             cms_order_chatgpt_publication_marker_store($contentId, $fingerprint);
-        } elseif (($content['status'] ?? '') === 'draft') {
+        } elseif (($content['status'] ?? '') !== 'published') {
             cms_order_chatgpt_publication_marker_clear($contentId);
         }
         if (is_file($path) && !is_link($path)) {
