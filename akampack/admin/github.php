@@ -55,6 +55,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             try {
                 $autoEventResult = cms_order_chatgpt_process_auto_events(cms_auth_db(), 5);
             } catch (Throwable $autoEventError) {
+                $autoEventResult = [
+                    'processed' => 0,
+                    'waiting' => 0,
+                    'failed' => 1,
+                    'seo_order_reconciliation' => ['error' => $autoEventError->getMessage()],
+                ];
                 error_log('Manual GitHub order action could not process content automation events: ' . get_class($autoEventError));
             }
             if (!empty($autoEventResult['seo_order_reconciliation']['error'])) {
