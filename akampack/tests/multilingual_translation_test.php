@@ -477,9 +477,11 @@ if (!str_contains($translatedAssetCode, '$loadPageAssets = $contentType ===')
     || !str_contains($translatedAssetCode, 'assets/page.css?v=page-sections-2')
     || !str_contains($translatedAssetCode, 'if ($loadPageAssets) $assetScripts .=')
     || !str_contains($translatedAssetCode, 'assets/page.js?v=page-interactions-1')
+    || !str_contains($translatedAssetCode, 'assets/site.js')
+    || !str_contains($translatedAssetCode, '$sharedChromeUsesBuilder && !str_contains($bodyHtml,')
     || !str_contains($translatedAssetCode, 'if ($loadContentRendererCss) $assetLinks .=')
     || !str_contains($translatedAssetCode, 'assets/content-renderer.css')) {
-    throw new RuntimeException('Translated output must scope page assets to pages or builder-authored shared chrome and retain renderer CSS for structured content.');
+    throw new RuntimeException('Translated output must load builder navigation interactions and scope page/renderer assets correctly.');
 }
 if (strpos($translatedAssetCode, '$loadPageAssets =') > strpos($translatedAssetCode, '$assetLinks =')) {
     throw new RuntimeException('Translated output asset gates must be computed before emitting stylesheet and script links.');
