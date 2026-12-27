@@ -101,7 +101,7 @@ try {
         ];
         if (isset($fixture['request_id'])) $package['request_id'] = $fixture['request_id'];
         if ($module === 'multilingual') {
-            $package['request_id'] = 'multilingual-ar-1';
+            $package['request_id'] = 'multilingual-ar';
             $package['bundle'] = [
                 'format' => 'kaveh-translation-bundle',
                 'schema' => 1,
