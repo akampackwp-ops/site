@@ -584,7 +584,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         // Unicode letter/digit boundaries reject attached forms such as وLLDPE.
         // Protect recognized technical abbreviations, not all-caps editorial headings.
         'technical_code' => '/(?<![\\p{L}\\p{N}])(?:LLDPE|LDPE|HDPE|BOPP|BOPA|PVDC|PVDF|POF|PVC|PET|CPP|OPP|EVA|TPU|TPE|PE|PP|PA|PS|ISO|MPa)(?![\\p{L}\\p{N}])/u',
-        // Numeric glyphs, separators and their order are immutable across locales.
+        // Numeric values and order remain protected; English digits and separators are normalized.
         // Preserve numeric values independently from the localized measurement unit.
         'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
         'measurement' => '/(?<![\\p{Nd}])(?<number>[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*)\\s*(?<unit>%|٪|percent(?:age)?|microns?|micrometers?|micrometres?|µm|μm|mm|millimeters?|millimetres?|cm|centimeters?|centimetres?|kg|kilograms?|g|grams?|tonnes?|tons?|°C|°F|bar|MPa|میلی‌متر|میلی متر|میلیمتر|ميليمتر|مليمتر|ملم|میکرون|ميكرون|میکرومتر|ميكرومتر|سانتی‌متر|سانتی متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم|تن|درجه\\s*سانتی‌گراد|درجة\\s*مئوية|درجه\\s*فارنهایت)(?![\\p{L}\\p{N}])/iu',
