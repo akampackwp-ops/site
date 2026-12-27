@@ -175,9 +175,14 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     return cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint, static function () use (
         $path, $contentId, $fingerprint, $fingerprintInput, $revisionKey, $content, $eventType, $targetLocale
     ): array {
+        if ($eventType === 'published_content') {
+            cms_order_chatgpt_publication_marker_store($contentId, $fingerprint);
+        } elseif (($content['status'] ?? '') === 'draft') {
+            cms_order_chatgpt_publication_marker_clear($contentId);
+        }
         if (is_file($path) && !is_link($path)) {
             $existingEvent = cms_order_chatgpt_json_read($path);
-            $retryableProcessedResults = ['waiting-for-seo', 'waiting-for-seo-score-100', 'no-enabled-target-languages'];
+            $retryableProcessedResults = ['waiting-for-seo', 'waiting-for-seo-metadata', 'waiting-for-seo-score-100', 'no-enabled-target-languages'];
             $retryableWaitingResults = ['multilingual-module-update-required-or-inactive'];
             if (($existingEvent['status'] ?? '') === 'failed'
                 || (($existingEvent['status'] ?? '') === 'processed'
@@ -205,11 +210,6 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
             'created_at' => gmdate(DATE_ATOM),
             'updated_at' => gmdate(DATE_ATOM),
         ]);
-        if ($eventType === 'published_content') {
-            cms_order_chatgpt_publication_marker_store($contentId, $fingerprint);
-        } elseif (($content['status'] ?? '') === 'draft') {
-            cms_order_chatgpt_publication_marker_clear($contentId);
-        }
         return ['queued' => true, 'duplicate' => false, 'fingerprint' => $fingerprint];
     });
 }
@@ -392,7 +392,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 return;
             }
             $stableWait = ($event['status'] ?? '') === 'waiting'
-                && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'waiting-for-seo-score-100', 'multilingual-module-update-required-or-inactive'], true);
+                && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'waiting-for-seo-metadata', 'waiting-for-seo-score-100', 'multilingual-module-update-required-or-inactive'], true);
             if ($stableWait) {
                 $lastWait = strtotime((string) ($event['updated_at'] ?? ''));
                 if ($lastWait !== false && time() < $lastWait + 600) {
@@ -506,9 +506,9 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                     $targetLocales,
                     $allowInitialCreation
                 );
-                if (($result['status'] ?? '') === 'waiting-for-seo-score-100') {
+                if (in_array(($result['status'] ?? ''), ['waiting-for-seo-metadata', 'waiting-for-seo-score-100'], true)) {
                     $event['status'] = 'waiting';
-                    $event['result'] = 'waiting-for-seo-score-100';
+                    $event['result'] = (string)$result['status'];
                     $event['updated_at'] = gmdate(DATE_ATOM);
                     cms_order_chatgpt_json_write($path, $event);
                     $waiting++;
