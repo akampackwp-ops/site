@@ -3006,7 +3006,7 @@ html[lang="fa"] {
   min-height:100svh;
   min-height:100dvh;
   margin:0;
-  padding:clamp(108px,10vh,156px) 0 10px;
+  padding:clamp(108px,10vh,156px) 0 28px;
 }
 .hero.hero-portraits[data-section-id="section-09"]>.wrap{
   display:block;
