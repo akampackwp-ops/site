@@ -331,7 +331,7 @@ $assert(str_contains($publicIndex, '$pageBuilderHasSwitcherToken')
     && str_contains($publicIndex, "str_contains(\$pageBuilderSection['html'], '{{KAVEH_LANGUAGE_SWITCHER}}')"),
     'Public page renderer detects the language switcher token inside page-builder HTML sections');
 $assert(str_contains($publicIndex, '$item[\'source_document\'][\'content\'][\'sections\'][$sectionIndex][\'html\'] = str_replace(')
-    && str_contains($publicIndexNormalized, "'{{KAVEH_LANGUAGE_SWITCHER}}',\n                        \$languageSwitcherHtml"),
+    && str_contains($publicIndexNormalized, "'{{KAVEH_LANGUAGE_SWITCHER}}',\n                        \$customMenuHtml === '' ? \$languageSwitcherHtml : ''"),
     'Public page renderer replaces the page-builder language token with approved language links');
 
 $adminLayout = (string) file_get_contents($root . '/admin/layout-start.php');
