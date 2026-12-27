@@ -179,12 +179,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pageQuery = $pdo->query(
                 "SELECT public_id FROM content_items
                  WHERE content_type = 'page' AND status = 'published'
-                   AND (TRIM(COALESCE(seo_title, '')) = ''
-                     OR TRIM(COALESCE(seo_description, '')) = ''
-                     OR TRIM(COALESCE(seo_keyword, '')) = '')
                  ORDER BY updated_at DESC, id DESC"
             );
-            $pageIds = array_values(array_filter(array_map('strval', $pageQuery->fetchAll(PDO::FETCH_COLUMN)), 'cms_content_json_id_is_valid'));
+            $pageIds = [];
+            $pageLookup = $pdo->prepare(
+                'SELECT seo_title, seo_description, seo_keyword FROM content_items WHERE public_id = :id LIMIT 1'
+            );
+            foreach ($pageQuery->fetchAll(PDO::FETCH_COLUMN) as $pageIdValue) {
+                $pageId = (string) $pageIdValue;
+                if (!cms_content_json_id_is_valid($pageId)) continue;
+                $pageLookup->execute(['id' => $pageId]);
+                $pageMetadata = $pageLookup->fetch(PDO::FETCH_ASSOC);
+                if (is_array($pageMetadata) && cms_seo_page_needs_auto_order($pageMetadata)) $pageIds[] = $pageId;
+            }
             $created = [];
             $alreadyQueued = 0;
             $failed = [];
@@ -284,12 +291,7 @@ $seoPendingOrderCount = 0;
 $seoPendingPageCount = 0;
 $items = [];
 foreach ($contentRows as $contentRow) {
-    $metadataValues = [
-        trim((string) ($contentRow['seo_title'] ?? '')),
-        trim((string) ($contentRow['seo_description'] ?? '')),
-        trim((string) ($contentRow['seo_keyword'] ?? '')),
-    ];
-    $filledMetadata = count(array_filter($metadataValues, static fn(string $value): bool => $value !== ''));
+    $filledMetadata = cms_seo_metadata_filled_count($contentRow);
     if (($contentRow['content_type'] ?? '') === 'page'
         && ($contentRow['status'] ?? '') === 'published'
         && $filledMetadata < 3) {
@@ -299,27 +301,7 @@ foreach ($contentRows as $contentRow) {
     $auditIsCurrent = is_array($audit)
         && hash_equals((string) ($audit['source_sha256'] ?? ''), (string) ($contentRow['source_hash'] ?? ''))
         && hash_equals((string) ($audit['source_metadata_sha256'] ?? ''), cms_seo_source_metadata_hash($contentRow));
-    if (($contentRow['content_type'] ?? '') === 'page') {
-        // Pages use SEO metadata and image accessibility only; page-builder text is never scored.
-        $seoCategory = $filledMetadata === 0
-            ? 'not_done'
-            : ($filledMetadata < 3 ? 'weak' : ((!$auditIsCurrent || !empty($audit['findings']) || (int) ($audit['score'] ?? 0) < 80) ? 'correction' : 'good'));
-        $pageMetrics = is_array($audit['metrics'] ?? null) ? $audit['metrics'] : [];
-        $contentRow['seo_image_audit_checked'] = $auditIsCurrent;
-        $contentRow['seo_featured_image'] = $auditIsCurrent && !empty($pageMetrics['featured_image']);
-        $contentRow['seo_image_count'] = $auditIsCurrent ? (int) ($pageMetrics['image_count'] ?? 0) : 0;
-        $contentRow['seo_missing_alt_count'] = $auditIsCurrent ? (int) ($pageMetrics['missing_alt_count'] ?? 0) : 0;
-    } elseif ($filledMetadata === 0) {
-        $seoCategory = 'not_done';
-    } elseif ($filledMetadata < 3) {
-        $seoCategory = 'weak';
-    } elseif ($auditIsCurrent && ((int) ($audit['score'] ?? 0) < 50)) {
-        $seoCategory = 'weak';
-    } elseif ($auditIsCurrent && (!empty($audit['findings']) || (int) ($audit['score'] ?? 0) < 80)) {
-        $seoCategory = 'correction';
-    } else {
-        $seoCategory = 'good';
-    }
+    $seoCategory = cms_seo_content_category($contentRow, is_array($audit) ? $audit : null, $auditIsCurrent);
     $seoCounts[$seoCategory]++;
     if ($auditIsCurrent && ($audit['status'] ?? '') === 'pending'
         && ($contentRow['content_type'] ?? '') === 'article' && !empty($audit['findings'])) {
