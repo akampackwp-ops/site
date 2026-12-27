@@ -281,6 +281,7 @@ try {
 // Page-builder pages are categorized only by their three SEO metadata fields.
 $seoCounts = ['not_done' => 0, 'weak' => 0, 'correction' => 0, 'good' => 0];
 $seoPendingOrderCount = 0;
+$seoPendingPageCount = 0;
 $items = [];
 foreach ($contentRows as $contentRow) {
     $metadataValues = [
@@ -289,6 +290,11 @@ foreach ($contentRows as $contentRow) {
         trim((string) ($contentRow['seo_keyword'] ?? '')),
     ];
     $filledMetadata = count(array_filter($metadataValues, static fn(string $value): bool => $value !== ''));
+    if (($contentRow['content_type'] ?? '') === 'page'
+        && ($contentRow['status'] ?? '') === 'published'
+        && $filledMetadata < 3) {
+        $seoPendingPageCount++;
+    }
     $audit = $latestAudits[(string) $contentRow['public_id']] ?? null;
     $auditIsCurrent = is_array($audit)
         && hash_equals((string) ($audit['source_sha256'] ?? ''), (string) ($contentRow['source_hash'] ?? ''))
@@ -456,7 +462,7 @@ $redirectRules = cms_redirect_rules_read();
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="enqueue_page_seo_orders">
-<button class="seo-order-button" type="submit">ساخت سفارش سئوی برگه‌ها</button>
+<button class="seo-order-button" type="submit"<?= $seoPendingPageCount < 1 ? ' disabled' : '' ?>>ساخت سفارش سئوی برگه‌ها</button>
 </form>
 </div>
 </div>
