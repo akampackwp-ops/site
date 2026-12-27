@@ -3,7 +3,7 @@
   "request_id": "multilingual-join-ar-2",
   "internal_order_id": "ml-20261227-151211-ce1e75ec",
   "source_bundle_sha256": "4759a25ee7662437606992f2382626faa164f75a8ff281334c769e943d2af453",
-  "updated_at": "2026-12-27T20:32:17.514Z",
+  "updated_at": "2026-12-27T20:32:50.133Z",
   "bundle": {
     "format": "kaveh-translation-bundle",
     "schema": 2,
@@ -900,679 +900,679 @@
             "id": "s_63116d669168e06881f9",
             "path": "/sections/6/html/@text/0",
             "source": "مقایسه مواد",
-            "translation": ""
+            "translation": "مقارنة المواد"
           },
           {
             "id": "s_4812e81e3c015b781b72",
             "path": "/sections/6/html/@text/1",
             "source": "فیلم شیرینگ پلی‌ اتیلن",
-            "translation": ""
+            "translation": "فيلم الانكماش الحراري المصنوع من البولي إيثيلين"
           },
           {
             "id": "s_3ffd7c9f175270e8b849",
             "path": "/sections/6/html/@text/2",
             "source": "فیلم شیرینگ PE مقاومت کششی و پارگی بالا دارد و می‌توان آن را در ضخامت‌های زیاد تولید کرد. همین ویژگی‌ها آن را به گزینه اصلی بسته‌های چندتایی بطری و قوطی، پک آب معدنی و محصولات صنعتی و سنگین تبدیل کرده است. شفافیت PE معمولاً کمتر از POF و PVC است، اما در ازای آن استحکام بیشتری دارد.",
-            "translation": ""
+            "translation": "يتميز فيلم الانكماش الحراري PE بمقاومة عالية للشد والتمزق، ويمكن إنتاجه بسماكات كبيرة. وتجعل هذه الخصائص منه خياراً أساسياً لتغليف عبوات الزجاجات والعلب متعددة القطع، وعبوات المياه المعدنية والمنتجات الصناعية والثقيلة. وتكون شفافية PE عادة أقل من POF وPVC، لكنه يوفر في المقابل متانة أكبر."
           },
           {
             "id": "s_5ddd716688bb5cb7007c",
             "path": "/sections/6/html/@text/3",
             "source": "ویژگی",
-            "translation": ""
+            "translation": "الخاصية"
           },
           {
             "id": "s_33c404a44b2d0598495f",
             "path": "/sections/6/html/@text/4",
             "source": "PVC",
-            "translation": ""
+            "translation": "PVC"
           },
           {
             "id": "s_9082986c12470e518186",
             "path": "/sections/6/html/@text/5",
             "source": "POF",
-            "translation": ""
+            "translation": "POF"
           },
           {
             "id": "s_e04bf85db54b0a660c8e",
             "path": "/sections/6/html/@text/6",
             "source": "PE",
-            "translation": ""
+            "translation": "PE"
           },
           {
             "id": "s_63a81a80575a6b5e51a0",
             "path": "/sections/6/html/@text/7",
             "source": "شفافیت",
-            "translation": ""
+            "translation": "الشفافية"
           },
           {
             "id": "s_6d1e455dfc3ad4c3fc0b",
             "path": "/sections/6/html/@text/8",
             "source": "بالا",
-            "translation": ""
+            "translation": "عالية"
           },
           {
             "id": "s_a8512862f09edc3c68f9",
             "path": "/sections/6/html/@text/9",
             "source": "بسیار بالا",
-            "translation": ""
+            "translation": "عالية جداً"
           },
           {
             "id": "s_0a4f42a10415a2ee1cb6",
             "path": "/sections/6/html/@text/10",
             "source": "متوسط",
-            "translation": ""
+            "translation": "متوسطة"
           },
           {
             "id": "s_6b19bbd846ced0ab7a7a",
             "path": "/sections/6/html/@text/11",
             "source": "مقاومت پارگی",
-            "translation": ""
+            "translation": "مقاومة التمزق"
           },
           {
             "id": "s_58f67c31468116d8820b",
             "path": "/sections/6/html/@text/12",
             "source": "متوسط",
-            "translation": ""
+            "translation": "متوسطة"
           },
           {
             "id": "s_cdfcffcb66530875b1b8",
             "path": "/sections/6/html/@text/13",
             "source": "بالا",
-            "translation": ""
+            "translation": "عالية"
           },
           {
             "id": "s_498a9c214e3bbfd39353",
             "path": "/sections/6/html/@text/14",
             "source": "بسیار بالا",
-            "translation": ""
+            "translation": "عالية جداً"
           },
           {
             "id": "s_a9a8054469b9abd6fbd6",
             "path": "/sections/6/html/@text/15",
             "source": "ضخامت رایج",
-            "translation": ""
+            "translation": "السماكة الشائعة"
           },
           {
             "id": "s_1e8f885647fa496a3a0f",
             "path": "/sections/6/html/@text/16",
             "source": "۱۵ تا ۳۰ میکرون",
-            "translation": ""
+            "translation": "من 15 إلى 30 ميكرون"
           },
           {
             "id": "s_6c47edb0e46defc4a250",
             "path": "/sections/6/html/@text/17",
             "source": "۱۲ تا ۲۵ میکرون",
-            "translation": ""
+            "translation": "من 12 إلى 25 ميكرون"
           },
           {
             "id": "s_627b19808aa0a505d9e0",
             "path": "/sections/6/html/@text/18",
             "source": "۵۰ تا ۱۵۰ میکرون",
-            "translation": ""
+            "translation": "من 50 إلى 150 ميكرون"
           },
           {
             "id": "s_9320b56fe926e5f5f114",
             "path": "/sections/6/html/@text/19",
             "source": "قابلیت چاپ",
-            "translation": ""
+            "translation": "قابلية الطباعة"
           },
           {
             "id": "s_fe66f97824e274531f56",
             "path": "/sections/6/html/@text/20",
             "source": "خوب",
-            "translation": ""
+            "translation": "جيدة"
           },
           {
             "id": "s_1be63d0ae9492ee9a57e",
             "path": "/sections/6/html/@text/21",
             "source": "عالی",
-            "translation": ""
+            "translation": "ممتازة"
           },
           {
             "id": "s_28264e569cf203cda319",
             "path": "/sections/6/html/@text/22",
             "source": "خوب",
-            "translation": ""
+            "translation": "جيدة"
           },
           {
             "id": "s_74d8a79c7e3e55e7a318",
             "path": "/sections/6/html/@text/23",
             "source": "کاربرد اصلی",
-            "translation": ""
+            "translation": "الاستخدام الرئيسي"
           },
           {
             "id": "s_6bcc040d44956cf5888b",
             "path": "/sections/6/html/@text/24",
             "source": "محصولات سبک و فروشگاهی",
-            "translation": ""
+            "translation": "المنتجات الخفيفة والسلع المخصصة للبيع بالتجزئة"
           },
           {
             "id": "s_5541d519727e3884a1cb",
             "path": "/sections/6/html/@text/25",
             "source": "بسته‌بندی نمایشی و خرده‌فروشی",
-            "translation": ""
+            "translation": "التغليف الاستعراضي وتجارة التجزئة"
           },
           {
             "id": "s_b11c4ac722a40a2a2f77",
             "path": "/sections/6/html/@text/26",
             "source": "بسته‌بندی صنعتی، سنگین و چندتایی",
-            "translation": ""
+            "translation": "التغليف الصناعي والثقيل ومتعدد العبوات"
           },
           {
             "id": "s_054c85ab57e426083262",
             "path": "/sections/7/html/@text/0",
             "source": "بسته‌بندی مطمئن و یکپارچه",
-            "translation": ""
+            "translation": "تغليف موثوق ومتكامل"
           },
           {
             "id": "s_93d24c415a50449ee881",
             "path": "/sections/7/html/@text/1",
             "source": "مشخصات فنی فیلم شیرینگ",
-            "translation": ""
+            "translation": "المواصفات الفنية لفيلم الانكماش الحراري"
           },
           {
             "id": "s_515cabc8542fd2b5d394",
             "path": "/sections/7/html/@text/2",
             "source": "فیلم شیرینگ آکام‌پک برای بسته‌بندی و محافظت از محصولات با حرارت، در مشخصات مختلف و به‌صورت سفارشی تولید می‌شود. امکان چاپ رنگی نیز آن را برای بسته‌بندی صنعتی و برندینگ مناسب می‌کند.",
-            "translation": ""
+            "translation": "يُنتج فيلم الانكماش الحراري من AkamPack لتغليف المنتجات وحمايتها بالحرارة، وفق مواصفات متنوعة وبحسب الطلب. كما تتيح إمكانية الطباعة الملونة استخدامه في التغليف الصناعي وتعزيز العلامة التجارية."
           },
           {
             "id": "s_c83a3046161042b81400",
             "path": "/sections/7/html/@text/3",
             "source": "مشخصات فنی",
-            "translation": ""
+            "translation": "المواصفات الفنية"
           },
           {
             "id": "s_a5f579117e49b5c2bc3c",
             "path": "/sections/7/html/@text/4",
             "source": "مقدار استاندارد",
-            "translation": ""
+            "translation": "القيمة القياسية"
           },
           {
             "id": "s_c5bddbacbb6b0d8f8814",
             "path": "/sections/7/html/@text/5",
             "source": "مشخصات فنی",
-            "translation": ""
+            "translation": "المواصفات الفنية"
           },
           {
             "id": "s_226e3e85630e404eacdb",
             "path": "/sections/7/html/@text/6",
             "source": "مقدار استاندارد",
-            "translation": ""
+            "translation": "القيمة القياسية"
           },
           {
             "id": "s_594f81482165e2ae7f08",
             "path": "/sections/7/html/@text/7",
             "source": "نوع فیلم",
-            "translation": ""
+            "translation": "نوع الفيلم"
           },
           {
             "id": "s_e62064ad9bf485a9b1d6",
             "path": "/sections/7/html/@text/8",
             "source": "فیلم شیرینگ حرارتی",
-            "translation": ""
+            "translation": "فيلم الانكماش الحراري"
           },
           {
             "id": "s_183d863a27fb1702c175",
             "path": "/sections/7/html/@text/9",
             "source": "دمای شیرینگ",
-            "translation": ""
+            "translation": "درجة حرارة الانكماش"
           },
           {
             "id": "s_d008d21e7f3bcd694173",
             "path": "/sections/7/html/@text/10",
             "source": "معمولاً ۱۵۰ تا ۲۰۰ درجه سانتی‌گراد",
-            "translation": ""
+            "translation": "عادةً من 150 إلى 200 درجة مئوية"
           },
           {
             "id": "s_99c6ce7878d8a635e1ca",
             "path": "/sections/7/html/@text/11",
             "source": "جنس",
-            "translation": ""
+            "translation": "الخامة"
           },
           {
             "id": "s_4b6ae4e9234960762d43",
             "path": "/sections/7/html/@text/12",
             "source": "پلی‌اتیلن (PE) از نوع LDPE و LLDPE",
-            "translation": ""
+            "translation": "بولي إيثيلين (PE) من نوعي LDPE وLLDPE"
           },
           {
             "id": "s_54f5a454dec4b2948fd3",
             "path": "/sections/7/html/@text/13",
             "source": "مقاومت کششی و پارگی",
-            "translation": ""
+            "translation": "مقاومة الشد والتمزق"
           },
           {
             "id": "s_6004e6b72e58991993ce",
             "path": "/sections/7/html/@text/14",
             "source": "بالا، متناسب با ضخامت و فرمولاسیون",
-            "translation": ""
+            "translation": "مرتفعة، وفقاً للسماكة والتركيبة"
           },
           {
             "id": "s_67506014dc84706a6e2c",
             "path": "/sections/7/html/@text/15",
             "source": "ضخامت",
-            "translation": ""
+            "translation": "السماكة"
           },
           {
             "id": "s_4a69abc4dccc4b206524",
             "path": "/sections/7/html/@text/16",
             "source": "۵۰ تا ۱۵۰ میکرون (۲۰۰ تا ۶۰۰ گیج)",
-            "translation": ""
+            "translation": "من 50 إلى 150 ميكرون (200 إلى 600 Gauge)"
           },
           {
             "id": "s_55ea981f2e609ab635e8",
             "path": "/sections/7/html/@text/17",
             "source": "رنگ",
-            "translation": ""
+            "translation": "اللون"
           },
           {
             "id": "s_db531179c64c890f6358",
             "path": "/sections/7/html/@text/18",
             "source": "شفاف و رنگی",
-            "translation": ""
+            "translation": "شفاف وملون"
           },
           {
             "id": "s_b78376696fea2dcaf089",
             "path": "/sections/7/html/@text/19",
             "source": "عرض رول",
-            "translation": ""
+            "translation": "عرض اللفة"
           },
           {
             "id": "s_b7c57dbe8373cbfed39f",
             "path": "/sections/7/html/@text/20",
             "source": "سفارشی، متناسب با ابعاد بسته و دستگاه",
-            "translation": ""
+            "translation": "حسب الطلب، بما يتناسب مع أبعاد العبوة وجهاز التغليف"
           },
           {
             "id": "s_b4c5867030e26583d3f6",
             "path": "/sections/7/html/@text/21",
             "source": "چاپ",
-            "translation": ""
+            "translation": "الطباعة"
           },
           {
             "id": "s_04080b45d217bfd4e284",
             "path": "/sections/7/html/@text/22",
             "source": "چندرنگ با طرح اختصاصی؛ فلکسو و هلیوگراور",
-            "translation": ""
+            "translation": "متعددة الألوان بتصميم مخصص؛ فلكسو وهليوغرافور"
           },
           {
             "id": "s_326973fea26b54fd2957",
             "path": "/sections/7/html/@text/23",
             "source": "فرم رول",
-            "translation": ""
+            "translation": "شكل اللفة"
           },
           {
             "id": "s_063d3714a2024fd538d7",
             "path": "/sections/7/html/@text/24",
             "source": "ساده (روده‌ای)، بغل‌باز، تک‌لا",
-            "translation": ""
+            "translation": "عادي (أنبوبي)، مفتوح الجانبين، أحادي الطبقة"
           },
           {
             "id": "s_aba2c811e52d2e356c51",
             "path": "/sections/7/html/@text/25",
             "source": "واحد فروش",
-            "translation": ""
+            "translation": "وحدة البيع"
           },
           {
             "id": "s_a5ce60bb284d3450c3ed",
             "path": "/sections/7/html/@text/26",
             "source": "کیلوگرم",
-            "translation": ""
+            "translation": "كيلوغرام"
           },
           {
             "id": "s_181a19c9317aba91a114",
             "path": "/sections/7/html/@text/27",
             "source": "جهت جمع‌شوندگی",
-            "translation": ""
+            "translation": "اتجاه الانكماش"
           },
           {
             "id": "s_e6f1b7d880f98824762b",
             "path": "/sections/7/html/@text/28",
             "source": "طولی و عرضی؛ قابل تنظیم بر اساس کاربرد",
-            "translation": ""
+            "translation": "طولي وعرضي؛ ويمكن ضبطه وفقاً للاستخدام"
           },
           {
             "id": "s_e909047a872752d6b0dd",
             "path": "/sections/7/html/@text/29",
             "source": "سفارش",
-            "translation": ""
+            "translation": "الطلب"
           },
           {
             "id": "s_5c7858614980bcd1af62",
             "path": "/sections/7/html/@text/30",
             "source": "عمده و سفارشی؛ عرض، ضخامت، متراژ و وزن دلخواه",
-            "translation": ""
+            "translation": "بالجملة وحسب الطلب؛ مع تحديد العرض والسماكة والطول والوزن"
           },
           {
             "id": "s_88c8dfe087b48922bbc4",
             "path": "/sections/8/html/@text/0",
             "source": "مزایای استفاده از فیلم شیرینگ",
-            "translation": ""
+            "translation": "مزايا استخدام فيلم الانكماش الحراري"
           },
           {
             "id": "s_f6458e43a83221a63872",
             "path": "/sections/8/html/@text/1",
             "source": "مزایای استفاده از فیلم شیرینگ",
-            "translation": ""
+            "translation": "مزايا استخدام فيلم الانكماش الحراري"
           },
           {
             "id": "s_04f949b40cbba323abd3",
             "path": "/sections/8/html/@text/2",
             "source": "فیلم شیرینگ با جمع‌شدن دور محصول، علاوه بر ایجاد بسته‌بندی منظم، به محافظت و نگهداری بهتر کالا در زمان انبارداری و حمل‌ونقل کمک می‌کند.",
-            "translation": ""
+            "translation": "يساعد فيلم الانكماش الحراري، من خلال انكماشه حول المنتج، على توفير تغليف منظم وتحسين حماية البضائع وحفظها أثناء التخزين والنقل."
           },
           {
             "id": "s_32f97deef017a2ac2a5d",
             "path": "/sections/8/html/@text/3",
             "source": "محافظت در برابر رطوبت و گردوغبار:",
-            "translation": ""
+            "translation": "الحماية من الرطوبة والغبار:"
           },
           {
             "id": "s_22940147a54b2dbb1876",
             "path": "/sections/8/html/@text/4",
             "source": "از محصول در برابر آلودگی، رطوبت و عوامل محیطی محافظت می‌کند.",
-            "translation": ""
+            "translation": "يحمي المنتج من التلوث والرطوبة والعوامل البيئية."
           },
           {
             "id": "s_2bb293d84767c1774cc3",
             "path": "/sections/8/html/@text/5",
             "source": "افزایش زیبایی بسته‌بندی:",
-            "translation": ""
+            "translation": "تحسين مظهر التغليف:"
           },
           {
             "id": "s_24a917d50907f8ea5fa0",
             "path": "/sections/8/html/@text/6",
             "source": "شفافیت فیلم، محصول را بهتر نمایش می‌دهد و ظاهر بسته‌بندی را حرفه‌ای‌تر می‌کند.",
-            "translation": ""
+            "translation": "تُظهر شفافية الفيلم المنتج بصورة أوضح وتمنح العبوة مظهراً أكثر احترافية."
           },
           {
             "id": "s_bb743eda3cd9c59beb49",
             "path": "/sections/8/html/@text/7",
             "source": "جلوگیری از جابه‌جایی محصول:",
-            "translation": ""
+            "translation": "منع تحرك المنتج:"
           },
           {
             "id": "s_5134c5250d76b1ab26ad",
             "path": "/sections/8/html/@text/8",
             "source": "جمع‌شدن فیلم پیرامون کالا به یکپارچگی و پایداری بسته کمک می‌کند.",
-            "translation": ""
+            "translation": "يساعد انكماش الفيلم حول السلعة على تماسك العبوة وثباتها."
           },
           {
             "id": "s_7ed6e024e48d1521cfe1",
             "path": "/sections/8/html/@text/9",
             "source": "امکان چاپ اختصاصی:",
-            "translation": ""
+            "translation": "إمكانية الطباعة المخصصة:"
           },
           {
             "id": "s_dbad3a91e52eebc9ef48",
             "path": "/sections/8/html/@text/10",
             "source": "چاپ طرح، نشان تجاری و اطلاعات محصول برای بسته‌بندی اختصاصی امکان‌پذیر است.",
-            "translation": ""
+            "translation": "يمكن طباعة التصميم والعلامة التجارية ومعلومات المنتج لإعداد عبوات مخصصة."
           },
           {
             "id": "s_b25a059da46f51abe194",
             "path": "/sections/8/html/@text/11",
             "source": "کمک به حفظ کیفیت محصول:",
-            "translation": ""
+            "translation": "المساعدة في الحفاظ على جودة المنتج:"
           },
           {
             "id": "s_52ebaef31d0637700532",
             "path": "/sections/8/html/@text/12",
             "source": "پوشش شیرینگ از تماس مستقیم محصول با گردوغبار و آلودگی‌های محیطی می‌کاهد.",
-            "translation": ""
+            "translation": "يقلل غلاف الانكماش من ملامسة المنتج للغبار والملوثات البيئية."
           },
           {
             "id": "s_02be8ea94c11e8471218",
             "path": "/sections/8/html/@text/13",
             "source": "بسته‌بندی تکی و گروهی:",
-            "translation": ""
+            "translation": "التغليف الفردي والجماعي:"
           },
           {
             "id": "s_85a6891a9afbaa482c69",
             "path": "/sections/8/html/@text/14",
             "source": "از محصولات کوچک تا پک‌های چندتایی و بسته‌های صنعتی قابل استفاده است.",
-            "translation": ""
+            "translation": "يمكن استخدامه للمنتجات الصغيرة وللحزم متعددة القطع والعبوات الصناعية."
           },
           {
             "id": "s_ac7a7f5ee41b37ebe881",
             "path": "/sections/9/html/@text/0",
             "source": "فرایند تولید و عملکرد",
-            "translation": ""
+            "translation": "عملية الإنتاج والأداء"
           },
           {
             "id": "s_4521d11fe57a3a369618",
             "path": "/sections/9/html/@text/1",
             "source": "فیلم شیرینگ چگونه تولید می‌شود؟",
-            "translation": ""
+            "translation": "كيف يُنتج فيلم الانكماش الحراري؟"
           },
           {
             "id": "s_4241a13584fb13b32524",
             "path": "/sections/9/html/@text/2",
             "source": "فیلم شیرینگ در فرایند تولید تحت کشش کنترل‌شده قرار می‌گیرد و در ساختار آن تنش ذخیره می‌شود. با اعمال حرارت، این تنش آزاد شده و فیلم جمع می‌شود تا به شکل محصول درآید.",
-            "translation": ""
+            "translation": "يتعرض فيلم الانكماش الحراري أثناء الإنتاج لشد مضبوط، فتُخزَّن إجهادات داخل بنيته. وعند تطبيق الحرارة تتحرر هذه الإجهادات وينكمش الفيلم ليلائم شكل المنتج."
           },
           {
             "id": "s_7c65055ca2b97bec3117",
             "path": "/sections/9/html/@text/3",
             "source": "در بسته‌بندی صنعتی، رول پس از قرارگیری دور محصول وارد تونل حرارتی می‌شود. تنظیم دما و سرعت خط، جمع‌شوندگی یکنواخت و کیفیت بسته‌بندی را تضمین می‌کند. برخلاف فیلم استرچ که با کشش و پیچش عمل می‌کند، شیرینگ با حرارت جمع می‌شود.",
-            "translation": ""
+            "translation": "في التغليف الصناعي، تُوضع اللفة حول المنتج ثم تمر عبر نفق حراري. ويساعد ضبط درجة الحرارة وسرعة الخط على تحقيق انكماش متجانس وجودة تغليف مناسبة. وعلى خلاف فيلم الاسترتش الذي يعمل بالشد واللف، ينكمش فيلم الانكماش بفعل الحرارة."
           },
           {
             "id": "s_b15dc6698c285ba676cf",
             "path": "/sections/10/html/@text/0",
             "source": "فرم‌های عرضه",
-            "translation": ""
+            "translation": "أشكال التوريد"
           },
           {
             "id": "s_24ce064626c8fc662001",
             "path": "/sections/10/html/@text/1",
             "source": "فرم‌های مختلف رول فیلم شیرینگ",
-            "translation": ""
+            "translation": "الأشكال المختلفة لفائف فيلم الانكماش الحراري"
           },
           {
             "id": "s_af1f2d302e2aaf111359",
             "path": "/sections/10/html/@text/2",
             "source": "رول‌های شیرینگ متناسب با نوع دستگاه بسته‌بندی و شیوه مصرف، در چند فرم تولید می‌شوند. انتخاب فرم مناسب، عملکرد صحیح دستگاه را تضمین کرده و از اتلاف فیلم جلوگیری می‌کند.",
-            "translation": ""
+            "translation": "تُنتج لفائف الانكماش الحراري بأشكال متعددة وفقاً لنوع جهاز التغليف وطريقة الاستخدام. ويساعد اختيار الشكل المناسب على ضمان عمل الجهاز بصورة صحيحة والحد من هدر الفيلم."
           },
           {
             "id": "s_af3a4e57616644f141f4",
             "path": "/sections/10/html/@text/3",
             "source": "رول ساده",
-            "translation": ""
+            "translation": "لفة عادية"
           },
           {
             "id": "s_5b3b6433673ee3e91fee",
             "path": "/sections/10/html/@text/4",
             "source": "رول روده‌ای",
-            "translation": ""
+            "translation": "لفة أنبوبية"
           },
           {
             "id": "s_540683cd1314d1f6eb34",
             "path": "/sections/10/html/@text/5",
             "source": "رول تک‌لا",
-            "translation": ""
+            "translation": "لفة أحادية الطبقة"
           },
           {
             "id": "s_cc5862866ee574e988cd",
             "path": "/sections/10/html/@text/6",
             "source": "رول دولا",
-            "translation": ""
+            "translation": "لفة مزدوجة الطبقة"
           },
           {
             "id": "s_d53a113fc710f1720b69",
             "path": "/sections/10/html/@text/7",
             "source": "رول بغل‌باز",
-            "translation": ""
+            "translation": "لفة مفتوحة الجانبين"
           },
           {
             "id": "s_6122076249cfebf8b6d1",
             "path": "/sections/10/html/@text/8",
             "source": "رول پاکت",
-            "translation": ""
+            "translation": "لفة على شكل أكياس"
           },
           {
             "id": "s_b8a01be6f0e8cdb42b4b",
             "path": "/sections/11/html/@text/0",
             "source": "کاربردهای صنعتی",
-            "translation": ""
+            "translation": "الاستخدامات الصناعية"
           },
           {
             "id": "s_884471993f281c563e78",
             "path": "/sections/11/html/@text/1",
             "source": "کاربرد فیلم شیرینگ در صنایع",
-            "translation": ""
+            "translation": "استخدام فيلم الانكماش الحراري في الصناعات"
           },
           {
             "id": "s_54f2c62203a7c1883968",
             "path": "/sections/11/html/@text/2",
             "source": "تنوع فیلم‌های شیرینگ از نظر ضخامت، جنس و شفافیت، آن را به گزینه‌ای مناسب برای صنایع مختلف تبدیل کرده است. انتخاب نوع فیلم به ویژگی محصول، الزامات بهداشتی، شرایط حمل‌ونقل و ظاهر بسته‌بندی بستگی دارد.",
-            "translation": ""
+            "translation": "إن تنوع أفلام الانكماش الحراري من حيث السماكة والخامة والشفافية يجعلها مناسبة لمختلف الصناعات. ويعتمد اختيار نوع الفيلم على خصائص المنتج والمتطلبات الصحية وظروف النقل ومظهر العبوة."
           },
           {
             "id": "s_42296f145e9eadf26ed0",
             "path": "/sections/11/html/@text/3",
             "source": "صنایع غذایی و نوشیدنی",
-            "translation": ""
+            "translation": "صناعات الأغذية والمشروبات"
           },
           {
             "id": "s_fc809fe3f8284d4a043a",
             "path": "/sections/11/html/@text/4",
             "source": "آب معدنی و محصولات غذایی",
-            "translation": ""
+            "translation": "المياه المعدنية والمنتجات الغذائية"
           },
           {
             "id": "s_f8cce6f9ff8e01831b95",
             "path": "/sections/11/html/@text/5",
             "source": "گروه‌بندی بطری و قوطی و بسته‌های چندتایی",
-            "translation": ""
+            "translation": "تجميع الزجاجات والعلب والحزم متعددة القطع"
           },
           {
             "id": "s_ec694fdda459e31f7f59",
             "path": "/sections/11/html/@text/6",
             "source": "صنایع دارویی",
-            "translation": ""
+            "translation": "الصناعات الدوائية"
           },
           {
             "id": "s_b09db2cf7f91570b4516",
             "path": "/sections/11/html/@text/7",
             "source": "دارویی و بهداشتی",
-            "translation": ""
+            "translation": "المنتجات الدوائية والصحية"
           },
           {
             "id": "s_5165286d0ade7c592d79",
             "path": "/sections/11/html/@text/8",
             "source": "بسته‌بندی ثانویه و گروه‌بندی محصولات.",
-            "translation": ""
+            "translation": "التغليف الثانوي وتجميع المنتجات."
           },
           {
             "id": "s_8341ebef865a2be6acb4",
             "path": "/sections/11/html/@text/9",
             "source": "صنایع خودروسازی",
-            "translation": ""
+            "translation": "صناعة السيارات"
           },
           {
             "id": "s_8acd0fe7cc2cc681095b",
             "path": "/sections/11/html/@text/10",
             "source": "قطعات خودرو",
-            "translation": ""
+            "translation": "قطع غيار السيارات"
           },
           {
             "id": "s_dd148d7b4c364f515148",
             "path": "/sections/11/html/@text/11",
             "source": "محافظت از قطعات در برابر گردوغبار و رطوبت.",
-            "translation": ""
+            "translation": "حماية القطع من الغبار والرطوبة."
           },
           {
             "id": "s_14ed1aff9d659f189c25",
             "path": "/sections/11/html/@text/12",
             "source": "صنایع شیمیایی",
-            "translation": ""
+            "translation": "الصناعات الكيميائية"
           },
           {
             "id": "s_17a603b77bf5c5f82a11",
             "path": "/sections/11/html/@text/13",
             "source": "پتروشیمی، رنگ و شوینده",
-            "translation": ""
+            "translation": "البتروكيماويات والدهانات والمنظفات"
           },
           {
             "id": "s_16d908b51cf89da7693d",
             "path": "/sections/11/html/@text/14",
             "source": "بسته‌بندی گروهی ظروف و پالت‌های سنگین.",
-            "translation": ""
+            "translation": "التغليف الجماعي للعبوات والمنصات الثقيلة."
           },
           {
             "id": "s_999c50fb7233f7adc8a8",
             "path": "/sections/11/html/@text/15",
             "source": "کالاهای مصرفی",
-            "translation": ""
+            "translation": "السلع الاستهلاكية"
           },
           {
             "id": "s_6b70d1a309680ff25b77",
             "path": "/sections/11/html/@text/16",
             "source": "لوازم خانگی و مبلمان",
-            "translation": ""
+            "translation": "الأجهزة المنزلية والأثاث"
           },
           {
             "id": "s_7912a1a0e855d966f536",
             "path": "/sections/11/html/@text/17",
             "source": "حفاظت از محصولات، سرامیک و اسباب‌بازی در انبار و حمل‌ونقل.",
-            "translation": ""
+            "translation": "حماية المنتجات والسيراميك والألعاب أثناء التخزين والنقل."
           },
           {
             "id": "s_c2fafa8ecdef9475f0bc",
             "path": "/sections/11/html/@text/18",
             "source": "صنایع چاپ و فروش",
-            "translation": ""
+            "translation": "صناعات الطباعة والبيع"
           },
           {
             "id": "s_e23a3187465386a6f06a",
             "path": "/sections/11/html/@text/19",
             "source": "کتاب و محصولات چاپی",
-            "translation": ""
+            "translation": "الكتب والمنتجات المطبوعة"
           },
           {
             "id": "s_23a08dcb763180fab1c7",
             "path": "/sections/11/html/@text/20",
             "source": "شیرینگ ساده یا شیرینگ چاپی با برندینگ.",
-            "translation": ""
+            "translation": "فيلم انكماش عادي أو مطبوع يحمل هوية العلامة التجارية."
           },
           {
             "id": "s_3b68fad00ad452375585",
             "path": "/sections/11/html/@text/21",
             "source": "توزیع و لجستیک",
-            "translation": ""
+            "translation": "التوزيع والخدمات اللوجستية"
           },
           {
             "id": "s_46e9d3a0f1f3d68678f0",
             "path": "/sections/11/html/@text/22",
             "source": "شرکت‌های پخش",
-            "translation": ""
+            "translation": "شركات التوزيع"
           },
           {
             "id": "s_39081a9be4621728bf25",
             "path": "/sections/11/html/@text/23",
             "source": "گروه‌بندی محصولات و آماده‌سازی سریع بسته‌ها برای حمل.",
-            "translation": ""
+            "translation": "تجميع المنتجات وتجهيز العبوات بسرعة للنقل."
           },
           {
             "id": "s_b0bd7d3a7254783c9009",
             "path": "/sections/11/html/@text/24",
             "source": "بسته‌بندی صنعتی",
-            "translation": ""
+            "translation": "التغليف الصناعي"
           },
           {
             "id": "s_355c5c09ddf8199e2d8d",
             "path": "/sections/11/html/@text/25",
             "source": "تجهیزات و ماشین‌آلات",
-            "translation": ""
+            "translation": "المعدات والآلات"
           },
           {
             "id": "s_c092ca0d9df1ce52493c",
             "path": "/sections/11/html/@text/26",
             "source": "پوشش و محافظت از قطعات بزرگ در زمان جابه‌جایی.",
-            "translation": ""
+            "translation": "تغطية القطع الكبيرة وحمايتها أثناء المناولة."
           },
           {
             "id": "s_fd33db2b3d253dcaf6a8",
