@@ -561,6 +561,11 @@ function cms_order_chatgpt_brand_reference(): array
     return [
         'folder' => $folder,
         'entrypoint' => $folder.'/README.md',
+        'documents' => [
+            $folder.'/company-info/knowledge/company-core/company-identity-and-name-forms.md',
+            $folder.'/company-info/knowledge/company-core/company-name-translation-variants.md',
+            $folder.'/company-info/knowledge/products/README.md',
+        ],
         'instructions' => [
             'Read the brand-document entrypoint before producing or evaluating brand-specific work.',
             'Follow its source hierarchy and open only the relevant company, product, website, language and evidence files.',
@@ -635,6 +640,8 @@ function cms_order_chatgpt_module_reference_documents(string $module): array
             $brandPath('company-info/COMPANY_KNOWLEDGE.md'),
             $brandPath('company-info/knowledge/README.md'),
             $brandPath('company-info/knowledge/company-core/README.md'),
+            $brandPath('company-info/knowledge/company-core/company-identity-and-name-forms.md'),
+            $brandPath('company-info/knowledge/company-core/company-name-translation-variants.md'),
             $brandPath('company-info/knowledge/products/README.md'),
         ],
         'google_reports' => [
