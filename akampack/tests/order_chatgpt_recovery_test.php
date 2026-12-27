@@ -492,13 +492,7 @@ try {
         && ($joinOneAfterUpdate['request_id'] ?? '') === 'multilingual-join-en-1'
         && count($joinOneAfterUpdate['bundle']['content_packages'] ?? []) === 1
         && ($joinOneAfterUpdate['bundle']['content_packages'][0]['source']['sha256'] ?? '') === hash('sha256', 'translation-revision-three'),
-        'repeated pre-send edits replace the same page package inside the same unsent join order: ' . json_encode([
-            'result' => $joinOneUpdated,
-            'request_id' => $joinOneAfterUpdate['request_id'] ?? null,
-            'package_count' => count($joinOneAfterUpdate['bundle']['content_packages'] ?? []),
-            'source_hash' => $joinOneAfterUpdate['bundle']['content_packages'][0]['source']['sha256'] ?? null,
-            'outbox_exists' => is_file(cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $joinOneId . '.json'),
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        'repeated pre-send edits replace the same page package inside the same unsent join order');
 
     $joinOnePublish = cms_order_chatgpt_publish_queued(50, ['multilingual/' . $joinOneId]);
     $joinOneRemotePath = (string)($joinOneAfterUpdate['order_path'] ?? '');
