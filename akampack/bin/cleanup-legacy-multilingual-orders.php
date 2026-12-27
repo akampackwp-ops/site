@@ -34,15 +34,17 @@ $wanted = [
 ];
 $matches = [];
 foreach (cms_order_chatgpt_local_orders('multilingual') as $order) {
-    $requestId = $order['request_id'] ?? null;
     $filename = $order['remote_order_filename'] ?? null;
+    $requestId = is_string($filename) ? basename($filename, '.json') : null;
     if (!is_string($requestId) || !isset($wanted[$requestId])) {
         continue;
     }
+    $expectedRemotePath = cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/' . $filename;
     if ($filename !== $requestId . '.json'
         || ($order['module'] ?? null) !== 'multilingual'
         || !is_string($order['order_id'] ?? null)
         || !cms_order_chatgpt_id_valid($order['order_id'])
+        || ($order['order_path'] ?? null) !== $expectedRemotePath
         || !cms_order_chatgpt_remote_record_belongs_to_site($order)
         || !cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) {
         fwrite(STDERR, "A matching record failed identity/commit checks. Nothing changed.\n");
@@ -69,8 +71,8 @@ foreach ($matches as $requestId => $target) {
         exit(1);
     }
     $record = cms_order_chatgpt_json_read($path);
-    if (($record['request_id'] ?? null) !== $requestId
-        || ($record['remote_order_filename'] ?? null) !== $requestId . '.json'
+    if (($record['remote_order_filename'] ?? null) !== $requestId . '.json'
+        || ($record['order_path'] ?? null) !== cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/' . $requestId . '.json'
         || !cms_order_chatgpt_commit_is_valid($record['github_commit'] ?? null)
         || !cms_order_chatgpt_remote_record_belongs_to_site($record)) {
         fwrite(STDERR, "Order file changed or does not match {$requestId}. Nothing changed.\n");
