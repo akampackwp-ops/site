@@ -208,13 +208,13 @@ function cms_multilingual_order_is_legacy_generic(array $order): bool
 /** Return true only when the exact immutable order is confirmed in GitHub; null means the remote check failed. */
 function cms_multilingual_order_remote_presence(array $order): ?bool
 {
-    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) return true;
     $path = $order['order_path'] ?? null;
     $filename = $order['remote_order_filename'] ?? null;
     $expectedPath = is_string($filename) && $filename !== ''
         ? cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/' . $filename
         : '';
     if (!is_string($path) || $path === '' || $expectedPath === '' || !hash_equals($expectedPath, $path)) return null;
+    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) return true;
     try {
         $remote = cms_order_chatgpt_github_read_if_exists($path);
         if (!is_array($remote)) return false;
