@@ -33,6 +33,19 @@ if (class_exists(DOMDocument::class)) {
     $assert(str_contains($customFooter, 'src="img/logo.webp" alt=""'), 'footer sanitization preserves the exact relative image path and intentionally empty alt text');
     $assert(!str_contains($customFooter, 'is-builder-selected') && !str_contains($customFooter, 'is-builder-drag-source'), 'footer sanitization never persists transient builder selection classes');
     $assert(cms_content_render_html_has_root_element($customFooter, 'footer'), 'custom footer root detection recognizes a top-level footer element');
+    $contactFormHtml = '<section class="message contact-root back-dark2" data-section-id="section-23"><div class="wrap"><div class="message-grid"><div class="message-photo"><img src="/media/per8.webp" alt="مدیر فروش آکام‌پک"></div><form class="contact-form" action="mailto:info@akampack.com" method="post" enctype="text/plain"><label>نام و نام خانوادگی <input type="text" name="نام و نام خانوادگی" autocomplete="name" required="" placeholder="نام شما"></label><label>شماره همراه <input name="شماره همراه" type="tel" autocomplete="tel" required="" placeholder="شماره تماس"></label><label>موضوع درخواست<select name="موضوع"><option>مشاوره و اطلاعات محصول</option><option>همکاری تجاری</option></select></label><label>ایمیل<input name="ایمیل" type="email" autocomplete="email" placeholder="ایمیل شما"></label><label class="wide">متن پیام <textarea name="متن پیام" rows="4" required="" placeholder="پیام شما..."></textarea></label><div class="submit"><button type="submit">ارسال درخواست <b>↗</b></button></div></form></div></div></section>';
+    $cleanContactForm = cms_content_render_sanitize_html($contactFormHtml);
+    foreach (['<form class="contact-form" action="mailto:info@akampack.com" method="post" enctype="text/plain">', '<label>نام و نام خانوادگی', '<input type="text" name="نام و نام خانوادگی" autocomplete="name" required placeholder="نام شما">', '<select name="موضوع">', '<option>مشاوره و اطلاعات محصول</option>', '<textarea name="متن پیام" rows="4" required placeholder="پیام شما..."></textarea>', '<button type="submit">'] as $formFragment) {
+        $assert(str_contains($cleanContactForm, $formFragment), 'contact form sanitizer preserves authored form structure and attributes: ' . $formFragment);
+    }
+    $assert(!str_contains($cleanContactForm, 'is-builder-selected') && !str_contains($cleanContactForm, 'onclick='), 'contact form sanitizer still strips transient builder classes and executable event attributes');
+    $assert(!cms_content_render_form_action_is_valid('javascript:alert(1)')
+        && !cms_content_render_form_action_is_valid('https://external.example/collect')
+        && !cms_content_render_form_action_is_valid('//external.example/collect')
+        && cms_content_render_form_action_is_valid('mailto:info@akampack.com')
+        && cms_content_render_form_action_is_valid('/contact/submit.php'),
+        'form actions allow validated mailto and local paths while rejecting script and external data sinks');
+
     $assert(!cms_content_render_html_has_root_element('<div><footer>Nested</footer></div>', 'footer'), 'custom footer root detection rejects a nested footer element');
 
     $assert(cms_content_render_html_has_builder_marker('<div data-cms-builder="1"><section>Chrome</section></div>'), 'builder asset detection accepts an exact top-level builder wrapper');
