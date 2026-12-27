@@ -713,7 +713,7 @@ try {
             'sections' => [[
                 'type' => 'hero',
                 'heading' => 'عنوان آزمایشی چندزبانه',
-                'body' => 'متن آزمایشی برای ترجمه پایدار',
+                'body' => 'متن آزمایشی برای ترجمه پایدار؛ بیش از ۲۵۰٪ و ضخامت ۲۵ میکرون',
             ]],
         ];
         $runtimeSaved = cms_content_json_save('page', $runtimeSourceId, $runtimeSourceContent);
@@ -745,11 +745,43 @@ try {
         $runtimePackage['target']['seo_description'] = 'A complete runtime test of translated content storage and publication.';
         $runtimePackage['target']['seo_keyword'] = 'runtime translation integration';
         $runtimeTranslations = [];
+        $numericSegmentIndex = null;
         foreach ($runtimePackage['segments'] as $index => &$runtimeSegment) {
-            $runtimeSegment['translation'] = 'Runtime translated content ' . chr(97 + $index);
+            if (str_contains((string) ($runtimeSegment['source'] ?? ''), '۲۵۰٪')) {
+                $numericSegmentIndex = $index;
+                $runtimeSegment['translation'] = 'Runtime translated content؛ بیش از ۲۵۰٪ و ضخامت ۲۵ میکرون';
+            } else {
+                $runtimeSegment['translation'] = 'Runtime translated content ' . chr(97 + $index);
+            }
             $runtimeTranslations[] = $runtimeSegment['translation'];
         }
         unset($runtimeSegment);
+        $assert(is_int($numericSegmentIndex), 'runtime source fixture includes a segment with Persian digits and measurement units');
+
+        // A delivery that changes Persian digits to Latin digits must be rejected before any database or file write.
+        $invalidNumericPackage = $runtimePackage;
+        $invalidNumericSegmentId = (string) $invalidNumericPackage['segments'][$numericSegmentIndex]['id'];
+        $invalidNumericPackage['segments'][$numericSegmentIndex]['translation'] =
+            'Runtime translated content; more than 250% and thickness 25 microns';
+        $invalidNumericRejected = false;
+        try {
+            cms_multilingual_import_and_store($pdo, $invalidNumericPackage);
+        } catch (Throwable $invalidNumericError) {
+            $invalidNumericRejected = str_contains($invalidNumericError->getMessage(), $invalidNumericSegmentId);
+        }
+        $invalidNumericEntryCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale'
+        );
+        $invalidNumericEntryCount->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $invalidNumericMemoryCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_segment_memory WHERE source_content_id = :source_id AND locale = :locale'
+        );
+        $invalidNumericMemoryCount->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $assert($invalidNumericRejected,
+            'the real MariaDB importer rejects localized numeric glyphs and reports the exact segment ID');
+        $assert((int) $invalidNumericEntryCount->fetchColumn() === 0
+            && (int) $invalidNumericMemoryCount->fetchColumn() === 0,
+            'a rejected numeric delivery writes no translation entry or approved segment memory');
 
         // A later invalid package must reject the whole bundle before any candidate or memory write.
         $invalidRuntimePackage = $runtimePackage;
@@ -841,8 +873,10 @@ try {
             && ($runtimeEntry['html_path'] ?? null) === $runtimeOutputRelative
             && is_file($runtimeOutputFile)
             && hash_equals((string) ($runtimeEntry['html_hash'] ?? ''), hash('sha256', $runtimePublishedHtml))
-            && ($runtimeTranslations !== [] && str_contains($runtimePublishedHtml, $runtimeTranslations[0])),
-            'the real publish transaction atomically exposes the translated HTML and commits matching SQL publication metadata');
+            && ($runtimeTranslations !== [] && str_contains($runtimePublishedHtml, $runtimeTranslations[0]))
+            && str_contains($runtimePublishedHtml, '۲۵۰٪')
+            && str_contains($runtimePublishedHtml, '۲۵ میکرون'),
+            'the real publish transaction atomically exposes translated HTML, preserves exact Persian numeric tokens and commits matching SQL metadata');
         $assert(cms_multilingual_rebuild_published_entry($pdo, $runtimeEntry)
             && is_file($runtimeOutputFile)
             && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0]),
