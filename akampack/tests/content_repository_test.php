@@ -503,6 +503,8 @@ try {
         7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
     );
     $assert($published['status'] === 'published', 'draft can be published with its current source hash');
+    $assert(cms_order_chatgpt_publication_marker_exists($created['public_id']),
+        'the explicit publish action stores durable authorization for translation orders');
     $publicItem = cms_content_repository_find_published_by_slug($pdo, 'page', 'published-edit');
     $assert(is_array($publicItem) && $publicItem['public_id'] === $created['public_id'], 'public lookup returns only the published page with matching slug');
     $assert(cms_content_repository_find_published_by_slug($pdo, 'article', 'about') === null, 'public lookup does not cross content types');
