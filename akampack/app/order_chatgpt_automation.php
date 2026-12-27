@@ -114,10 +114,13 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     ): array {
         if (is_file($path) && !is_link($path)) {
             $existingEvent = cms_order_chatgpt_json_read($path);
-            $retryableProcessedResults = ['waiting-for-seo', 'no-enabled-target-languages', 'multilingual-module-not-ready'];
+            $retryableProcessedResults = ['waiting-for-seo', 'no-enabled-target-languages'];
+            $retryableWaitingResults = ['multilingual-module-update-required-or-inactive'];
             if (($existingEvent['status'] ?? '') === 'failed'
                 || (($existingEvent['status'] ?? '') === 'processed'
-                    && in_array(($existingEvent['result'] ?? ''), $retryableProcessedResults, true))) {
+                    && in_array(($existingEvent['result'] ?? ''), $retryableProcessedResults, true))
+                || (($existingEvent['status'] ?? '') === 'waiting'
+                    && in_array(($existingEvent['result'] ?? ''), $retryableWaitingResults, true))) {
                 $existingEvent['status'] = 'pending';
                 $existingEvent['attempts'] = 0;
                 unset($existingEvent['last_error']);
