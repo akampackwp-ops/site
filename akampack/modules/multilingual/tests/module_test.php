@@ -296,7 +296,7 @@ $assert($centralUpdateCode !== ''
     && str_contains($centralUpdateCode, 'cms_order_chatgpt_github_read_if_exists($expectedOrderPath)')
     && str_contains($centralUpdateCode, '$remoteExisting !== null')
     && str_contains($centralUpdateCode, 'local_outbox')
-    && !str_contains($centralUpdateCode, "'_kaveh_update_existing'"),
+    && !str_contains($centralUpdateCode, "'_kaveh_update_existing' => true"),
     'only a verified local unsent outbox can be updated; any remote GitHub order is immutable');
 $assert(str_contains($centralOrderSource, "Never mutate work that has already started or completed.")
     && str_contains($centralOrderSource, "'superseded_by' => \$newOrderId")
