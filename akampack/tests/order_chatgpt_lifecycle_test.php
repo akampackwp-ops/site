@@ -61,6 +61,7 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
 
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
+require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
 
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
@@ -99,6 +100,24 @@ try {
             'remote_order_filename' => $fixture['filename'],
         ];
         if (isset($fixture['request_id'])) $package['request_id'] = $fixture['request_id'];
+        if ($module === 'multilingual') {
+            $package['request_id'] = 'multilingual-1';
+            $package['bundle'] = [
+                'format' => 'kaveh-translation-bundle',
+                'schema' => 1,
+                'source_locale' => 'fa-IR',
+                'content_packages' => [[
+                    'format' => 'kaveh-translation-package',
+                    'schema' => 1,
+                    'source' => ['content_id' => 'page-lifecycle-1'],
+                    'target' => ['locale' => 'ar', 'title' => 'Original'],
+                    'segments' => [],
+                    'metadata_segments' => [],
+                ]],
+                'shared_packages' => [],
+            ];
+            $package['bundle_sha256'] = hash('sha256', json_encode($package['bundle'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        }
         if (in_array($module, ['seo', 'multilingual'], true)) {
             $package['automation_key'] = $module . ':lifecycle-idempotency:' . $id;
             cms_order_chatgpt_submit_readable($module, $id, $package, ['title' => 'Lifecycle test']);
@@ -169,6 +188,16 @@ try {
         ];
         if ($module === 'google_reports') {
             $delivery['request_id'] = $readableId;
+        } elseif ($module === 'multilingual') {
+            $delivery['order_id'] = $id;
+            $delivery['internal_order_id'] = $id;
+            $delivery['request_id'] = 'multilingual-1';
+            $delivery['remote_order_filename'] = $fixture['filename'];
+            $delivery['delivery_type'] = 'multilingual_translation_bundle';
+            $delivery['status'] = 'ready';
+            $delivery['bundle'] = $remoteOrder['bundle'];
+            $delivery['bundle']['content_packages'][0]['target']['title'] = 'الترجمة';
+            $delivery['source_bundle_sha256'] = $remoteOrder['bundle_sha256'];
         } else {
             $delivery['order_id'] = $id;
             $delivery['delivery_type'] = 'lifecycle_test';
@@ -193,6 +222,12 @@ try {
             unset($legacyLocalOrder['remote_order_filename']);
             cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', $module, $id), $legacyLocalOrder);
         }
+        if ($module === 'multilingual') {
+            // Simulate a stale local copy from an earlier delivery revision.
+            $staleDelivery = $delivery;
+            $staleDelivery['bundle']['content_packages'][0]['target']['title'] = 'نسخه قبلی';
+            cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries', $module, $id), $staleDelivery);
+        }
         $sync = cms_order_chatgpt_sync_module($module);
         $assert(in_array($id, $sync['statuses'] ?? [], true), $module . ' status file resolves to the correct immutable local order ID');
         $assert(in_array($id, $sync['deliveries'] ?? [], true), $module . ' delivery file resolves to the correct immutable local order ID');
@@ -210,6 +245,14 @@ try {
             $received = cms_order_chatgpt_local_delivery($module, $id);
         }
         $assert(($received['module'] ?? '') === $module && ($received['site_id'] ?? '') === CMS_SITE_ID, $module . ' stores the received delivery locally with verified site ownership');
+        if ($module === 'multilingual') {
+            $assert(($received['bundle']['content_packages'][0]['target']['title'] ?? '') === 'الترجمة',
+                'a verified newer multilingual delivery replaces a stale local copy');
+            $conflictDirectory = cms_order_chatgpt_private_root() . '/deliveries/multilingual/.conflicts';
+            $conflictFiles = is_dir($conflictDirectory) ? glob($conflictDirectory . '/' . $id . '-*.json') : [];
+            $assert(is_array($conflictFiles) && count($conflictFiles) === 1,
+                'the previous multilingual delivery is retained in a private conflict archive');
+        }
     }
 
     foreach ($fixtures as $fixture) {
