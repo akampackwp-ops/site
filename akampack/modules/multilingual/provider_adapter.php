@@ -177,7 +177,7 @@ function cms_multilingual_provider_translate(array $package): array
             'Translate measurement units naturally while preserving physical dimension and scale; never convert microns to millimeters, kilograms to grams, gauge to mil, or otherwise change the measurement unit.',
             'Keep Latin technical tokens separate from RTL-script letters with spaces. Never transliterate or alter protected abbreviations such as PE, LDPE, LLDPE, HDPE, POF and PVC.',
             'Translate all visible text and accessibility attributes, including image alt, title, aria-label and placeholder. Translate country names to conventional target-language names (Türkiye becomes Turkey in English).',
-            'Do not leave the Persian legal company name in English or Arabic; no official English/Arabic legal name is confirmed, so use the public brand AkamPack naturally.',
+            'Read the active site brand_reference attached to the order before translating company or brand names. Use only approved public brand and company-name forms from that reference. Do not leave Persian-script company names or other Persian source copy in English or Arabic output. If an official English or Arabic legal name is not confirmed there, do not invent one; use the approved public brand/site name.',
             'Use segment context hints such as role=button and role=heading. For page-builder pages, keep button labels concise and close to source visual width (aim for no more than about 20% expansion when meaning allows), keep headings short and preserve explicit line breaks. Articles may use freer, fuller phrasing.',
             'Never translate URL, href, src, path, slug identifiers or structural values.',
             'Do not add or remove segments or fields.',
