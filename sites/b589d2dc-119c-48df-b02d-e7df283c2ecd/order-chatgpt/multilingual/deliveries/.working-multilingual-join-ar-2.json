@@ -3,7 +3,7 @@
   "request_id": "multilingual-join-ar-2",
   "internal_order_id": "ml-20261227-151211-ce1e75ec",
   "source_bundle_sha256": "4759a25ee7662437606992f2382626faa164f75a8ff281334c769e943d2af453",
-  "updated_at": "2026-12-27T20:36:02.581Z",
+  "updated_at": "2026-12-27T20:36:12.334Z",
   "bundle": {
     "format": "kaveh-translation-bundle",
     "schema": 2,
@@ -4592,97 +4592,97 @@
             "id": "s_b15dc6698c285ba676cf",
             "path": "/sections/10/html/@text/0",
             "source": "تولید و سفارش",
-            "translation": ""
+            "translation": "الإنتاج والطلب"
           },
           {
             "id": "s_24ce064626c8fc662001",
             "path": "/sections/10/html/@text/1",
             "source": "سفارش فیلم پلی‌اتیلن از آکام‌پک",
-            "translation": ""
+            "translation": "طلب فيلم البولي إيثيلين من AkamPack"
           },
           {
             "id": "s_af1f2d302e2aaf111359",
             "path": "/sections/10/html/@text/2",
             "source": "آکام‌پک امکان تولید فیلم پلی‌اتیلن را با مشخصات متناسب با کاربرد و نیاز هر کسب‌وکار فراهم می‌کند. هنگام ثبت سفارش می‌توان ویژگی‌های اصلی رول و خدمات تکمیلی موردنیاز را مشخص کرد.",
-            "translation": ""
+            "translation": "تتيح AkamPack إنتاج فيلم البولي إيثيلين بمواصفات تتناسب مع استخدام كل نشاط تجاري واحتياجاته. وعند تسجيل الطلب، يمكن تحديد الخصائص الأساسية للفة والخدمات الإضافية المطلوبة."
           },
           {
             "id": "s_af3a4e57616644f141f4",
             "path": "/sections/10/html/@text/3",
             "source": "تولید در عرض و ضخامت سفارشی:",
-            "translation": ""
+            "translation": "الإنتاج بعرض وسماكة حسب الطلب:"
           },
           {
             "id": "s_5b3b6433673ee3e91fee",
             "path": "/sections/10/html/@text/4",
             "source": "تعیین ابعاد رول بر اساس نوع کالا و دستگاه بسته‌بندی.",
-            "translation": ""
+            "translation": "تحديد أبعاد اللفة وفقاً لنوع البضاعة وجهاز التغليف."
           },
           {
             "id": "s_540683cd1314d1f6eb34",
             "path": "/sections/10/html/@text/5",
             "source": "انتخاب گرید مواد اولیه:",
-            "translation": ""
+            "translation": "اختيار درجة المواد الأولية:"
           },
           {
             "id": "s_cc5862866ee574e988cd",
             "path": "/sections/10/html/@text/6",
             "source": "بررسی LDPE، LLDPE یا HDPE متناسب با ویژگی موردنیاز فیلم.",
-            "translation": ""
+            "translation": "دراسة LDPE أو LLDPE أو HDPE بما يتناسب مع الخصائص المطلوبة للفيلم."
           },
           {
             "id": "s_d53a113fc710f1720b69",
             "path": "/sections/10/html/@text/7",
             "source": "ساختار تک‌لایه و چندلایه:",
-            "translation": ""
+            "translation": "بنية أحادية أو متعددة الطبقات:"
           },
           {
             "id": "s_6122076249cfebf8b6d1",
             "path": "/sections/10/html/@text/8",
             "source": "امکان انتخاب ساختار از یک تا پنج لایه بر اساس سفارش.",
-            "translation": ""
+            "translation": "إمكانية اختيار بنية من طبقة واحدة إلى خمس طبقات وفقاً للطلب."
           },
           {
             "id": "s_9cfa16fb6c6a012dc3f5",
             "path": "/sections/10/html/@text/9",
             "source": "چاپ اختصاصی:",
-            "translation": ""
+            "translation": "طباعة مخصصة:"
           },
           {
             "id": "s_20f9e54fb54e0ed0fbd6",
             "path": "/sections/10/html/@text/10",
             "source": "امکان چاپ چندرنگ و درج طرح یا نشان تجاری روی فیلم.",
-            "translation": ""
+            "translation": "إمكانية الطباعة متعددة الألوان وإضافة تصميم أو علامة تجارية على الفيلم."
           },
           {
             "id": "s_133bd72ebf4de727815f",
             "path": "/sections/10/html/@text/11",
             "source": "لمینت و خدمات تکمیلی:",
-            "translation": ""
+            "translation": "التغليف المركب والخدمات الإضافية:"
           },
           {
             "id": "s_303583e03c5255b32f52",
             "path": "/sections/10/html/@text/12",
             "source": "امکان بررسی لمینت فیلم با ساختارهای دیگر برای کاربردهای خاص.",
-            "translation": ""
+            "translation": "إمكانية دراسة دمج الفيلم مع بُنى أخرى لتطبيقات خاصة."
           },
           {
             "id": "s_f4f6dec6bc96aa7e3587",
             "path": "/sections/10/html/@text/13",
             "source": "مشاوره فنی پیش از سفارش:",
-            "translation": ""
+            "translation": "استشارة فنية قبل الطلب:"
           },
           {
             "id": "s_57f6bcce5f813a12823b",
             "path": "/sections/10/html/@text/14",
             "source": "برای بررسی مشخصات و امکان تولید، با",
-            "translation": ""
+            "translation": "لمراجعة المواصفات وإمكانية الإنتاج، تواصل مع"
           },
           {
             "id": "s_b5bb3e27e56a7c017a67",
             "path": "/sections/10/html/@text/15",
             "source": "کارشناسان آکام‌پک",
-            "translation": ""
+            "translation": "مختصي AkamPack"
           },
           {
             "id": "s_bdadf6da3dff1242dc21",
