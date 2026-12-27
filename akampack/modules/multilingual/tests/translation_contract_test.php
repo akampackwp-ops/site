@@ -155,8 +155,8 @@ $archiveCode = $archiveStart !== false && $archiveEnd !== false
     ? substr($translationServiceSource, $archiveStart, $archiveEnd - $archiveStart)
     : '';
 $assert(str_contains($archiveCode, "'site:footer:tagline'")
-    && str_contains($archiveCode, "$siteTagline, $body,")
-    && str_contains($archiveCode, "$siteTagline,\n        $homeBody,")
+    && str_contains($archiveCode, '$siteTagline, $body,')
+    && str_contains($archiveCode, '$siteTagline,' . "\n        " . '$homeBody,')
     && str_contains($archiveCode, "'blog:previous_page'")
     && str_contains($archiveCode, "'blog:next_page'")
     && str_contains($archiveCode, "'blog:page_number'")
