@@ -418,5 +418,5 @@ $assert(str_contains($storage, 'function cms_media_storage_directories(bool $req
 $assert(str_contains($repository, "cms_media_storage_directories(false)")
     && str_contains($repository, 'function cms_media_repository_import_public_directory'), 'public media import uses read-only access to the source directory');
 $assert(str_contains($bootstrap, "strtoupper((string) (\$_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET'")
-    && str_contains($bootstrap, "preg_match('~(?:^|/)admin(?:/|$)~i', \\$requestPath) === 1"), 'network-backed multilingual automation runs only after public GET page views and never after admin requests');
+    && str_contains($bootstrap, 'preg_match(\'~(?:^|/)admin(?:/|$)~i\', $requestPath) === 1'), 'network-backed multilingual automation runs only after public GET page views and never after admin requests');
 $assert(str_contains($githubClient, 'CURLOPT_CONNECTTIMEOUT => 2') && str_contains($githubClient, 'CURLOPT_TIMEOUT => 4'), 'GitHub requests remain below the bounded shutdown automation time budget');
