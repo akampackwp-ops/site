@@ -493,7 +493,9 @@ if (!str_contains($sharedSourcesCode, "'primary_menu_slug', 'footer_menu_slug'")
     || !str_contains($sharedSourcesCode, 'WHERE m.slug IN (:primary_slug, :footer_slug)')
     || !str_contains($sharedSourcesCode, "'footer_slug' =>")
     || !str_contains($sharedSourcesCode, 'cms_content_render_sanitize_html($row[\'custom_html\'], true)')
-    || !str_contains($sharedSourcesCode, 'if ($customMenuHtml !== \'\') continue;')
+    || !str_contains($sharedSourcesCode, 'if ($customMenuHtml !== \'\') {')
+    || !str_contains($sharedSourcesCode, 'cms_multilingual_menu_html_key_prefix($menuSlug)')
+    || !str_contains($sharedSourcesCode, 'continue;')
     || !str_contains($sharedSourcesCode, "'nav:menu_toggle' => 'فهرست سایت'")
     || str_contains($sharedSourcesCode, 'if ($key === \'nav:menu_toggle\' && $menuRows === [])')) {
     throw new RuntimeException('Shared translation export must follow sanitized custom-HTML fallback and always include the menu toggle label for custom menus without generated items.');
