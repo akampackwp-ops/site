@@ -164,262 +164,461 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
     $created = [];
     $failed = [];
     foreach ($locales as $localeValue) {
-        $locale = (string) $localeValue;
-        $shared = cms_multilingual_export_shared($pdo, $locale);
-        $knownQuery = $pdo->prepare(
-            "SELECT component_key, source_hash FROM mod_multilingual_shared
-             WHERE locale = :locale AND status = 'approved'"
-        );
-        $knownQuery->execute(['locale' => $locale]);
-        $known = [];
-        foreach ($knownQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $known[(string) $row['component_key']] = (string) $row['source_hash'];
-        }
-        $deltaSegments = [];
-        foreach (($shared['segments'] ?? []) as $segment) {
-            if (!is_array($segment) || !is_string($segment['key'] ?? null) || !is_string($segment['source_hash'] ?? null)) continue;
-            $storedHash = $known[$segment['key']] ?? null;
-            if (!is_string($storedHash) || !hash_equals($segment['source_hash'], $storedHash)) $deltaSegments[] = $segment;
-        }
-        if ($deltaSegments === []) continue;
-        $shared['segments'] = $deltaSegments;
-        $shared['delta'] = true;
-        $bundle = [
-            'format' => 'kaveh-translation-bundle',
-            'schema' => 1,
-            'source_locale' => 'fa-IR',
-            'created_at' => gmdate(DATE_ATOM),
-            'pending_count' => count($deltaSegments),
-            'content_packages' => [],
-            'shared_packages' => [$shared],
-            'ai_ready' => true,
-            'ai_instructions' => [
-                'Translate every included shared segment into the fixed locale.',
-                'These are global navigation, footer and site strings; translate each key once.',
-                'Preserve every segment key, path, source string and source hash exactly.',
-                'Return the same kaveh-translation-bundle structure with all translations completed.',
-            ],
-        ];
-        $chunks = cms_multilingual_order_split_bundle($bundle);
-        foreach ($chunks as $index => $chunk) {
-            $sharedKeys = [];
-            foreach (($chunk['shared_packages'][0]['segments'] ?? []) as $segment) {
-                if (is_array($segment)) $sharedKeys[] = (string) ($segment['key'] ?? '') . ':' . (string) ($segment['source_hash'] ?? '');
+        $locale = (string)$localeValue;
+        try {
+            $shared = cms_multilingual_export_shared($pdo, $locale);
+            $knownQuery = $pdo->prepare(
+                "SELECT component_key, source_hash FROM mod_multilingual_shared
+                 WHERE locale = :locale AND status = 'approved'"
+            );
+            $knownQuery->execute(['locale' => $locale]);
+            $known = [];
+            foreach ($knownQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $known[(string)$row['component_key']] = (string)$row['source_hash'];
             }
-            $sharedFingerprint = hash('sha256', implode('|', $sharedKeys));
-            $chunkHash = hash('sha256', json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
-            $automationKey = 'multilingual-shared:' . $locale . ':' . $sharedFingerprint;
-            $duplicate = false;
-            $existingMultilingualOrders = cms_order_chatgpt_local_orders('multilingual');
-            // Retire old generic shared-order names globally, even when their legacy
-            // automation key differs from the current shared-string fingerprint.
-            foreach ($existingMultilingualOrders as $legacySharedOrder) {
-                $legacyStatus = (string) ($legacySharedOrder['status'] ?? '');
-                if (!cms_multilingual_order_is_legacy_generic($legacySharedOrder)
-                    || ($legacySharedOrder['order_kind'] ?? '') !== 'shared-strings'
-                    || !in_array($locale, is_array($legacySharedOrder['target_locales'] ?? null) ? $legacySharedOrder['target_locales'] : [], true)
-                    || !in_array($legacyStatus, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
-                    continue;
-                }
-                $legacySharedId = (string) ($legacySharedOrder['order_id'] ?? '');
-                $legacySharedDelivery = $legacySharedId !== ''
-                    ? cms_order_chatgpt_local_path('deliveries', 'multilingual', $legacySharedId)
-                    : '';
-                if ($legacySharedDelivery !== '' && (is_link($legacySharedDelivery) || is_file($legacySharedDelivery))) {
-                    $created[] = $legacySharedId;
-                    $duplicate = true;
-                    break;
-                }
-                $legacyRemotePresence = cms_multilingual_order_remote_presence($legacySharedOrder);
-                if ($legacyRemotePresence === null) {
-                    $failed[] = [
-                        'order_id' => $legacySharedId,
-                        'message' => 'وضعیت سفارش عمومی قدیمی اجزای مشترک در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.',
-                    ];
-                    $duplicate = true;
-                    break;
-                }
-                if ($legacyRemotePresence) {
-                    $created[] = $legacySharedId;
-                    $duplicate = true;
-                    break;
-                }
-                cms_multilingual_retire_unpublished_order(
-                    $legacySharedOrder,
-                    'سفارش عمومی قدیمی اجزای مشترک بدون انتشار یا تحویل معتبر بازنشسته شد.'
-                );
+            $delta = [];
+            foreach (($shared['segments'] ?? []) as $segment) {
+                if (!is_array($segment) || !is_string($segment['key'] ?? null) || !is_string($segment['source_hash'] ?? null)) continue;
+                $storedHash = $known[$segment['key']] ?? null;
+                if (!is_string($storedHash) || !hash_equals($segment['source_hash'], $storedHash)) $delta[] = $segment;
             }
-            if (!$duplicate) foreach ($existingMultilingualOrders as $existingOrder) {
-                $existingStatus = (string) ($existingOrder['status'] ?? '');
-                if (($existingOrder['automation_key'] ?? '') !== $automationKey
-                    || in_array($existingStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
-                    || ($existingOrder['queue_status'] ?? '') === 'completed') {
-                    continue;
-                }
-                $existingId = (string) ($existingOrder['order_id'] ?? '');
-                $existingDeliveryPath = $existingId !== ''
-                    ? cms_order_chatgpt_local_path('deliveries', 'multilingual', $existingId)
-                    : '';
-                if ($existingDeliveryPath !== '' && (is_link($existingDeliveryPath) || is_file($existingDeliveryPath))) {
-                    $created[] = $existingId;
-                    $duplicate = true;
-                    break;
-                }
-                $queuedLocally = in_array($existingStatus, ['queued', 'send_failed'], true)
-                    && !empty($existingOrder['local_outbox']);
-                $publishedRemotely = false;
-                if (in_array($existingStatus, ['pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
-                    $remotePresence = cms_multilingual_order_remote_presence($existingOrder);
-                    if ($remotePresence === null) {
-                        $failed[] = ['order_id' => $existingId, 'message' => 'وضعیت سفارش مشترک قبلی در GitHub قابل تأیید نیست؛ سفارش تکراری ساخته نشد.'];
-                        $duplicate = true;
-                        break;
-                    }
-                    $publishedRemotely = $remotePresence;
-                    if (!$publishedRemotely && !$queuedLocally) {
-                        cms_multilingual_retire_unpublished_order(
-                            $existingOrder,
-                            'سفارش مشترک محلی بدون انتشار تأییدشده با سفارش جدید جایگزین شد.'
-                        );
-                    }
-                }
-                if ($queuedLocally || $publishedRemotely) {
-                    $created[] = $existingId;
-                    $duplicate = true;
-                    break;
-                }
-            }
-            if ($duplicate) continue;
-            $orderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
-            $order = [
-                'schema_version' => 1,
-                'module' => 'multilingual',
-                'order_id' => $orderId,
-                'internal_order_id' => $orderId,
-                'request_id' => 'multilingual-join-' . $locale,
-                'order_kind' => 'shared-strings',
-                'package_type' => 'translation_bundle_request',
-                'status' => 'open',
-                'created_at' => gmdate(DATE_ATOM),
-                'automation_key' => $automationKey,
-                'chunk_index' => $index + 1,
-                'chunk_count' => count($chunks),
-                'target_locales' => [$locale],
-                'pending_count' => (int) ($chunk['pending_count'] ?? 0),
-                'bundle_sha256' => $chunkHash,
-                'bundle' => $chunk,
-            ];
-            try {
-                cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, [
-                    'title' => 'ترجمه مشترک · ' . $locale,
-                    'instructions' => 'فقط رشته‌های مشترک بسته را به زبان مقصد ترجمه کن و شناسه‌ها و source hashها را بدون تغییر نگه دار.',
-                ]);
-                cms_order_chatgpt_update_local_order('multilingual', $orderId, [
-                    'actor_id' => $actorId,
-                    'automation_key' => $automationKey,
-                    'target_locales' => [$locale],
-                    'pending_count' => (int) ($chunk['pending_count'] ?? 0),
-                    'bundle_sha256' => $chunkHash,
-                    'order_kind' => 'shared-strings',
-                ]);
-                $created[] = $orderId;
-            } catch (Throwable $exception) {
-                $failed[] = ['order_id' => $orderId, 'message' => substr($exception->getMessage(), 0, 1000)];
-            }
+            if ($delta === []) continue;
+            $shared['segments'] = $delta;
+            $shared['delta'] = true;
+            $result = cms_multilingual_queue_locale_join_bundle($locale, [], [$shared], $actorId);
+            if (is_string($result['order_id'] ?? null) && $result['order_id'] !== '') $created[] = $result['order_id'];
+            foreach (($result['failed'] ?? []) as $failure) if (is_array($failure)) $failed[] = $failure + ['locale' => $locale, 'order_kind' => 'shared-strings'];
+        } catch (Throwable $exception) {
+            $failed[] = ['locale' => $locale, 'order_kind' => 'shared-strings', 'message' => substr($exception->getMessage(), 0, 1000)];
         }
     }
-    return ['created' => $created, 'failed' => $failed];
+    return ['created' => array_values(array_unique($created)), 'failed' => $failed];
 }
 
-/**
- * Queue a translation order for one published Persian item after its SEO is ready.
- * Each enabled target locale is included once; current translations are skipped.
- */
-/** Detect the old non-localized public request IDs that predate per-locale orders. */
-function cms_multilingual_order_is_legacy_generic(array $order): bool
+
+/** A saved editor audit is valid only for the exact current content and metadata revision. */
+function cms_multilingual_content_seo_score_matches(array $source, array $report): bool
 {
-    $requestId = $order['request_id'] ?? null;
-    $filename = $order['remote_order_filename'] ?? null;
-    return (is_string($requestId) && preg_match('/\\Amultilingual-[1-9][0-9]{0,8}\\z/D', $requestId) === 1)
-        || (is_string($filename) && preg_match('/\\Amultilingual-[1-9][0-9]{0,8}\\.json\\z/D', $filename) === 1);
+    $contentId = $source['public_id'] ?? null;
+    $sourceHash = $source['source_hash'] ?? null;
+    if (!is_string($contentId) || !cms_content_json_id_is_valid($contentId)
+        || !is_string($sourceHash) || preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) return false;
+    return ($report['schema_version'] ?? null) === 1
+        && ($report['content_id'] ?? null) === $contentId
+        && ($report['score'] ?? null) === 100
+        && is_string($report['source_sha256'] ?? null)
+        && hash_equals($sourceHash, $report['source_sha256'])
+        && is_string($report['source_metadata_sha256'] ?? null)
+        && hash_equals(cms_multilingual_source_metadata_hash($source), $report['source_metadata_sha256']);
 }
 
-/** Return true only when the exact immutable order is confirmed in GitHub; null means the remote check failed. */
-function cms_multilingual_order_remote_presence(array $order): ?bool
+/** Read the private SEO audit; missing, stale or unreadable reports are never treated as 100%. */
+function cms_multilingual_content_seo_score_is_perfect(array $source): bool
 {
-    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) return true;
-    $path = $order['order_path'] ?? null;
-    if (!is_string($path) || $path === '') return false;
+    $contentId = $source['public_id'] ?? null;
+    if (!is_string($contentId) || !cms_content_json_id_is_valid($contentId)) return false;
+    require_once dirname(__DIR__, 2) . '/seo/editor_audit.php';
+    $path = cms_seo_editor_audit_directory() . DIRECTORY_SEPARATOR . $contentId . '.json';
+    if (is_link($path) || !is_file($path)) return false;
     try {
-        $remote = cms_order_chatgpt_github_read_if_exists($path);
-        if (!is_array($remote)) return false;
-        $orderId = (string) ($order['order_id'] ?? '');
-        $remoteId = (string) ($remote['internal_order_id'] ?? $remote['order_id'] ?? '');
-        if ($orderId === '' || !hash_equals($orderId, $remoteId)
-            || ($remote['module'] ?? null) !== 'multilingual'
-            || !cms_order_chatgpt_remote_record_belongs_to_site($remote)) return null;
-        return true;
+        $report = cms_order_chatgpt_json_read($path);
+        return is_array($report) && cms_multilingual_content_seo_score_matches($source, $report);
     } catch (Throwable) {
-        return null;
+        return false;
     }
 }
 
-/** Retire a stale local-only order without touching a remote copy or an existing delivery. */
-function cms_multilingual_retire_unpublished_order(array $order, string $reason): bool
+function cms_multilingual_order_outbox_exists(string $orderId): bool
 {
-    $orderId = (string) ($order['order_id'] ?? '');
-    $status = (string) ($order['status'] ?? '');
-    if ($orderId === '' || !in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) return false;
-    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)
-        || cms_multilingual_order_remote_presence($order) !== false) return false;
-    $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $orderId);
-    if (is_link($deliveryPath) || is_file($deliveryPath)) return false;
-    cms_order_chatgpt_update_local_order('multilingual', $orderId, [
-        'status' => 'superseded',
-        'local_outbox' => false,
-        'status_note' => $reason,
-    ]);
-    $outboxPath = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $orderId . '.json';
-    clearstatcache(true, $outboxPath);
-    $outboxStat = @lstat($outboxPath);
-    if (is_array($outboxStat) && (($outboxStat['mode'] & 0170000) === 0100000) && !is_link($outboxPath)) {
-        @unlink($outboxPath);
-    }
-    return true;
+    if (!cms_order_chatgpt_id_valid($orderId)) return false;
+    $path = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $orderId . '.json';
+    clearstatcache(true, $path);
+    $stat = @lstat($path);
+    return is_array($stat) && (($stat['mode'] & 0170000) === 0100000) && !is_link($path);
+}
+
+function cms_multilingual_order_delivery_exists(string $orderId): bool
+{
+    if (!cms_order_chatgpt_id_valid($orderId)) return false;
+    $path = cms_order_chatgpt_local_path('deliveries', 'multilingual', $orderId);
+    clearstatcache(true, $path);
+    $stat = @lstat($path);
+    return is_array($stat) && (($stat['mode'] & 0170000) === 0100000) && !is_link($path);
+}
+
+function cms_multilingual_order_is_join_for_locale(array $order, string $locale): bool
+{
+    $requestId = $order['request_id'] ?? null;
+    if (!is_string($requestId) || $requestId === '') return false;
+    return cms_order_chatgpt_readable_order_prefix('multilingual', $requestId) === 'multilingual-join-' . $locale;
 }
 
 /**
- * Only a locale-specific request may be reused. Generic legacy names are
- * retained for immutable published work but never assigned to a new locale order.
+ * Merge page deltas and shared-string deltas into the one unsent locale join.
+ * A remotely published order is immutable; only a verified local outbox can be replaced.
  */
-function cms_multilingual_order_can_reuse_for_locale(array $order, string $locale): bool
-{
-    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
-        || ($order['order_kind'] ?? '') === 'shared-strings') {
-        return false;
+function cms_multilingual_queue_locale_join_bundle(
+    string $locale,
+    array $contentPackages,
+    array $sharedPackages,
+    int $actorId
+): array {
+    if ($actorId < 1 || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) {
+        throw new InvalidArgumentException('زبان سفارش تجمیعی معتبر نیست.');
+    }
+    $orders = cms_order_chatgpt_local_orders('multilingual');
+    usort($orders, static fn(array $a, array $b): int => strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? '')));
+    $mutable = null;
+    $sentOrders = [];
+    foreach ($orders as $candidate) {
+        if (!cms_multilingual_order_is_join_for_locale($candidate, $locale)) continue;
+        $status = (string)($candidate['status'] ?? '');
+        if (in_array($status, ['superseded', 'cancelled', 'rejected'], true)
+            || ($candidate['queue_status'] ?? '') === 'completed') continue;
+        $id = (string)($candidate['order_id'] ?? '');
+        if ($id === '') continue;
+        if (cms_multilingual_order_delivery_exists($id)) {
+            $sentOrders[] = $candidate;
+            continue;
+        }
+        $outboxExists = cms_multilingual_order_outbox_exists($id);
+        if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
+            && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
+            if ($mutable === null) $mutable = $candidate;
+            continue;
+        }
+        if (in_array($status, ['pending', 'processing', 'needs_revision', 'delivery_received', 'completed'], true)
+            || cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
+            $presence = cms_multilingual_order_remote_presence($candidate);
+            if ($presence === null) {
+                return ['status' => 'order-state-unverified', 'order_id' => $id, 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش تجمیعی در GitHub قابل تأیید نیست؛ سفارش تغییر نکرد.']]];
+            }
+            if ($presence) {
+                $sentOrders[] = $candidate;
+                continue;
+            }
+        }
+        if ($outboxExists && !empty($candidate['local_outbox'])) {
+            if ($mutable === null) $mutable = $candidate;
+            continue;
+        }
+        if (in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
+            cms_multilingual_retire_unpublished_order($candidate, 'سفارش تجمیعی محلی بدون انتشار تأییدشده برای بازسازی صف بازنشسته شد.');
+        }
     }
 
-    $targetLocales = is_array($order['target_locales'] ?? null)
-        ? array_values(array_filter($order['target_locales'], 'is_string'))
-        : [];
-    if ($targetLocales !== [] && !in_array($locale, $targetLocales, true)) {
-        return false;
+    $bundleBase = [
+        'format' => 'kaveh-translation-bundle',
+        'schema' => 2,
+        'source_locale' => 'fa-IR',
+        'created_at' => gmdate(DATE_ATOM),
+        'pending_count' => 0,
+        'content_packages' => [],
+        'shared_packages' => [],
+        'ai_ready' => true,
+        'ai_instructions' => [
+            'Translate every included page/article package and every included shared-string package into its fixed target locale.',
+            'This is one locale-specific delta bundle. Keep every source content id, segment id, key, path, source string, source hash and metadata fingerprint unchanged.',
+            'Replace only the translated fields requested by each package; do not omit any included page or shared segment.',
+            'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
+            'Return the same kaveh-translation-bundle structure with every required translation completed.',
+        ],
+    ];
+    $contentMap = [];
+    $sharedMap = [];
+    if (is_array($mutable) && is_array($mutable['bundle'] ?? null)) {
+        foreach (($mutable['bundle']['content_packages'] ?? []) as $package) {
+            if (!is_array($package)) continue;
+            $contentId = (string)($package['source']['content_id'] ?? '');
+            $targetLocale = (string)($package['target']['locale'] ?? '');
+            if ($contentId !== '' && $targetLocale !== '') $contentMap[$contentId . "\0" . $targetLocale] = $package;
+        }
+        foreach (($mutable['bundle']['shared_packages'] ?? []) as $package) {
+            if (!is_array($package) || !is_string($package['target_locale'] ?? null)) continue;
+            $targetLocale = $package['target_locale'];
+            $segments = [];
+            foreach (($package['segments'] ?? []) as $segment) {
+                if (is_array($segment) && is_string($segment['key'] ?? null)) $segments[$segment['key']] = $segment;
+            }
+            $sharedMap[$targetLocale] = $package;
+            $sharedMap[$targetLocale]['segments'] = $segments;
+        }
+    }
+    foreach ($contentPackages as $package) {
+        if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-translation-package'
+            || ($package['target']['locale'] ?? null) !== $locale
+            || !is_string($package['source']['content_id'] ?? null)) {
+            throw new InvalidArgumentException('بسته محتوایی سفارش تجمیعی معتبر نیست.');
+        }
+        $key = $package['source']['content_id'] . "\0" . $locale;
+        $contentMap[$key] = $package;
+    }
+    foreach ($sharedPackages as $package) {
+        if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-shared-translation-package'
+            || ($package['target_locale'] ?? null) !== $locale || !is_array($package['segments'] ?? null)) {
+            throw new InvalidArgumentException('بسته رشته‌های مشترک سفارش تجمیعی معتبر نیست.');
+        }
+        $targetLocale = $locale;
+        $existingSegments = $sharedMap[$targetLocale]['segments'] ?? [];
+        if (!is_array($existingSegments)) $existingSegments = [];
+        foreach ($package['segments'] as $segment) {
+            if (is_array($segment) && is_string($segment['key'] ?? null)) $existingSegments[$segment['key']] = $segment;
+        }
+        $sharedMap[$targetLocale] = $package;
+        $sharedMap[$targetLocale]['segments'] = $existingSegments;
+    }
+    ksort($contentMap);
+    foreach ($sharedMap as &$sharedPackage) {
+        if (is_array($sharedPackage['segments'] ?? null)) {
+            ksort($sharedPackage['segments']);
+            $sharedPackage['segments'] = array_values($sharedPackage['segments']);
+        }
+    }
+    unset($sharedPackage);
+    $bundle = $bundleBase;
+    $bundle['content_packages'] = array_values($contentMap);
+    $bundle['shared_packages'] = array_values($sharedMap);
+    $bundle['pending_count'] = count($bundle['content_packages']);
+    foreach ($bundle['shared_packages'] as $sharedPackage) {
+        $bundle['pending_count'] += count($sharedPackage['segments'] ?? []);
+    }
+    if ($bundle['pending_count'] < 1) return ['status' => 'no-delta', 'order_id' => '', 'failed' => []];
+
+    // Keep a single open locale join below the GitHub Contents API file-size ceiling.
+    if (cms_multilingual_order_bundle_size($bundle) > 700000) {
+        return ['status' => 'join-size-limit', 'order_id' => '', 'failed' => [['locale' => $locale, 'message' => 'حجم سفارش تجمیعی از سقف امن GitHub بیشتر شد؛ سفارش قبلی دست‌نخورده ماند.']]];
     }
 
-    $requestId = $order['request_id'] ?? null;
-    if (!is_string($requestId) || $requestId === '' || cms_multilingual_order_is_legacy_generic($order)) {
-        return false;
+    // A sent join already containing every requested revision is sufficient coverage.
+    foreach ($sentOrders as $sentOrder) {
+        $sentBundle = is_array($sentOrder['bundle'] ?? null) ? $sentOrder['bundle'] : [];
+        $sentContent = [];
+        foreach (($sentBundle['content_packages'] ?? []) as $package) {
+            if (is_array($package)) {
+                $key = (string)($package['source']['content_id'] ?? '') . "\0" . (string)($package['target']['locale'] ?? '');
+                $sentContent[$key] = (string)($package['source']['sha256'] ?? '') . ':' . (string)($package['source']['metadata_sha256'] ?? '');
+            }
+        }
+        $covered = true;
+        foreach ($contentPackages as $package) {
+            $key = (string)($package['source']['content_id'] ?? '') . "\0" . $locale;
+            $fingerprint = (string)($package['source']['sha256'] ?? '') . ':' . (string)($package['source']['metadata_sha256'] ?? '');
+            if (($sentContent[$key] ?? null) !== $fingerprint) { $covered = false; break; }
+        }
+        if ($covered && $contentPackages !== [] && $sharedPackages === []) {
+            return ['status' => 'already-queued', 'order_id' => (string)($sentOrder['order_id'] ?? ''), 'failed' => []];
+        }
     }
 
-    $prefix = cms_order_chatgpt_readable_order_prefix('multilingual', $requestId);
-    if ($prefix === 'multilingual' || $prefix === 'multilingual-join'
-        || str_starts_with($prefix, 'multilingual-join-')) {
-        return false;
+    $orderId = is_array($mutable) ? (string)$mutable['order_id'] : 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+    $chunkJson = json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $bundleHash = hash('sha256', $chunkJson);
+    $order = is_array($mutable) ? $mutable : [
+        'schema_version' => 1,
+        'module' => 'multilingual',
+        'order_id' => $orderId,
+        'internal_order_id' => $orderId,
+        'request_id' => 'multilingual-join-' . $locale,
+        'created_at' => gmdate(DATE_ATOM),
+    ];
+    $order['module'] = 'multilingual';
+    $order['order_id'] = $orderId;
+    $order['internal_order_id'] = $orderId;
+    $order['order_kind'] = 'locale-join';
+    $order['package_type'] = 'translation_bundle_request';
+    $order['status'] = 'open';
+    $order['automation_key'] = 'multilingual-join:' . $locale;
+    $order['target_locales'] = [$locale];
+    $order['pending_count'] = $bundle['pending_count'];
+    $order['bundle_sha256'] = $bundleHash;
+    $order['bundle'] = $bundle;
+    $task = [
+        'title' => 'ترجمه تجمیعی · ' . $locale,
+        'instructions' => 'تمام بسته‌های محتوایی و رشته‌های مشترک داخل این سفارش را فقط به زبان مقصد مشخص‌شده ترجمه کن. شناسه‌ها، ساختار، source hash و metadata fingerprint را تغییر نده.',
+    ];
+    try {
+        if (is_array($mutable)) {
+            if (($mutable['status'] ?? '') === 'send_failed') {
+                cms_order_chatgpt_update_local_order('multilingual', $orderId, ['status' => 'queued']);
+            }
+            cms_order_chatgpt_queue_existing_order_update('multilingual', $orderId, $order, $task);
+        } else {
+            cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, $task);
+        }
+        $firstPackage = $bundle['content_packages'][0] ?? null;
+        cms_order_chatgpt_update_local_order('multilingual', $orderId, [
+            'actor_id' => $actorId,
+            'automation_key' => 'multilingual-join:' . $locale,
+            'order_kind' => 'locale-join',
+            'target_locales' => [$locale],
+            'pending_count' => $bundle['pending_count'],
+            'bundle_sha256' => $bundleHash,
+            'content_id' => is_array($firstPackage) ? (string)($firstPackage['source']['content_id'] ?? '') : '',
+            'content_title' => is_array($firstPackage) ? (string)($firstPackage['source']['title'] ?? '') : '',
+            'source_hash' => is_array($firstPackage) ? (string)($firstPackage['source']['sha256'] ?? '') : '',
+            'source_meta_hash' => is_array($firstPackage) ? (string)($firstPackage['source']['metadata_sha256'] ?? '') : '',
+        ]);
+        return ['status' => is_array($mutable) ? 'order-updated' : 'order-created', 'order_id' => $orderId, 'failed' => []];
+    } catch (Throwable $exception) {
+        return ['status' => 'order-failed', 'order_id' => $orderId, 'failed' => [['order_id' => $orderId, 'message' => substr($exception->getMessage(), 0, 1000)]]];
     }
-    return hash_equals('multilingual-' . $locale, $prefix);
 }
 
-function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId): array
+/** Update the one unsent initial locale order, or append the new page revision to the locale join after publication. */
+function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, string $locale, array $package, int $actorId): array
+{
+    $contentId = (string)($source['public_id'] ?? '');
+    $sourceHash = (string)($source['source_hash'] ?? '');
+    $sourceMetaHash = cms_multilingual_source_metadata_hash($source);
+    $orders = cms_order_chatgpt_local_orders('multilingual');
+    usort($orders, static fn(array $a, array $b): int => strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? '')));
+    $unsent = null;
+    $sent = [];
+    foreach ($orders as $candidate) {
+        if (($candidate['content_id'] ?? '') !== $contentId
+            || !cms_multilingual_order_can_reuse_for_locale($candidate, $locale)) continue;
+        $id = (string)($candidate['order_id'] ?? '');
+        if ($id === '') continue;
+        if (cms_multilingual_order_delivery_exists($id)) {
+            $sent[] = $candidate;
+            continue;
+        }
+        $status = (string)($candidate['status'] ?? '');
+        $outboxExists = cms_multilingual_order_outbox_exists($id);
+        if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
+            && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
+            if ($status === 'send_failed') {
+                $presence = cms_multilingual_order_remote_presence($candidate);
+                if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش ارسال‌نشده در GitHub قابل تأیید نیست.']]];
+                if ($presence) { $sent[] = $candidate; continue; }
+            }
+            if ($unsent === null) $unsent = $candidate;
+            continue;
+        }
+        if (in_array($status, ['pending', 'processing', 'needs_revision', 'delivery_received', 'completed'], true)
+            || cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
+            $presence = cms_multilingual_order_remote_presence($candidate);
+            if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش قبلی در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.']]];
+            if ($presence) { $sent[] = $candidate; continue; }
+        }
+        if ($outboxExists && !empty($candidate['local_outbox'])) {
+            if ($unsent === null) $unsent = $candidate;
+            continue;
+        }
+        if (in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
+            cms_multilingual_retire_unpublished_order($candidate, 'سفارش محلی بدون انتشار تأییدشده برای ساخت نسخه جاری بازنشسته شد.');
+        }
+    }
+
+    foreach ($sent as $sentOrder) {
+        $sentSourceHash = (string)($sentOrder['source_hash'] ?? $sentOrder['bundle']['content_packages'][0]['source']['sha256'] ?? '');
+        $sentMetaHash = (string)($sentOrder['source_meta_hash'] ?? $sentOrder['bundle']['content_packages'][0]['source']['metadata_sha256'] ?? '');
+        if ($sentSourceHash === '' || $sentMetaHash === '') {
+            return ['status' => 'order-state-unverified', 'failed' => [['order_id' => (string)($sentOrder['order_id'] ?? ''), 'message' => 'نسخه مبدأ سفارش منتشرشده قابل تشخیص نیست؛ از ایجاد سفارش تکراری جلوگیری شد.']]];
+        }
+        if (hash_equals($sourceHash, $sentSourceHash) && hash_equals($sourceMetaHash, $sentMetaHash)) {
+            return ['status' => 'already-queued', 'order_id' => (string)($sentOrder['order_id'] ?? ''), 'failed' => []];
+        }
+    }
+
+    $bundle = [
+        'format' => 'kaveh-translation-bundle',
+        'schema' => 2,
+        'source_locale' => 'fa-IR',
+        'created_at' => gmdate(DATE_ATOM),
+        'pending_count' => 1,
+        'content_packages' => [$package],
+        'shared_packages' => [],
+        'ai_ready' => true,
+        'ai_instructions' => [
+            'Translate this one source content package into its fixed target.locale.',
+            'Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.',
+            'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
+            'Return the same kaveh-translation-bundle structure with every required translation completed.',
+        ],
+    ];
+
+    if ($unsent !== null) {
+        $orderId = (string)$unsent['order_id'];
+        $order = $unsent;
+        $order['automation_key'] = 'multilingual-initial:' . $contentId . ':' . $locale;
+        $order['target_locales'] = [$locale];
+        $order['pending_count'] = 1;
+        $order['bundle'] = $bundle;
+        $order['bundle_sha256'] = hash('sha256', json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        $order['status'] = 'open';
+        $task = [
+            'title' => 'ترجمه محتوا · ' . (string)($source['title'] ?? '') . ' · ' . $locale,
+            'instructions' => 'این سفارش فقط برای همین برگه یا مقاله و همین زبان مقصد است. متن، ساختار و همه فیلدهای سئو را فقط برای همین بسته ترجمه کن.',
+        ];
+        try {
+            if (($unsent['status'] ?? '') === 'send_failed') cms_order_chatgpt_update_local_order('multilingual', $orderId, ['status' => 'queued']);
+            cms_order_chatgpt_queue_existing_order_update('multilingual', $orderId, $order, $task);
+            cms_order_chatgpt_update_local_order('multilingual', $orderId, [
+                'actor_id' => $actorId,
+                'automation_key' => 'multilingual-initial:' . $contentId . ':' . $locale,
+                'content_id' => $contentId,
+                'content_title' => (string)($source['title'] ?? ''),
+                'source_hash' => $sourceHash,
+                'source_meta_hash' => $sourceMetaHash,
+                'target_locales' => [$locale],
+                'pending_count' => 1,
+                'bundle_sha256' => $order['bundle_sha256'],
+                'order_kind' => 'content',
+            ]);
+            return ['status' => 'order-updated', 'order_id' => $orderId, 'failed' => []];
+        } catch (Throwable $exception) {
+            return ['status' => 'order-failed', 'order_id' => $orderId, 'failed' => [['order_id' => $orderId, 'message' => substr($exception->getMessage(), 0, 1000)]]];
+        }
+    }
+
+    if ($sent !== []) {
+        $join = cms_multilingual_queue_locale_join_bundle($locale, [$package], [], $actorId);
+        return $join + ['failed' => $join['failed'] ?? []];
+    }
+
+    $orderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+    $bundleHash = hash('sha256', json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    $order = [
+        'schema_version' => 1,
+        'module' => 'multilingual',
+        'order_id' => $orderId,
+        'internal_order_id' => $orderId,
+        'request_id' => 'multilingual-' . $locale,
+        'package_type' => 'translation_bundle_request',
+        'status' => 'open',
+        'created_at' => gmdate(DATE_ATOM),
+        'automation_key' => 'multilingual-initial:' . $contentId . ':' . $locale,
+        'target_locales' => [$locale],
+        'pending_count' => 1,
+        'bundle_sha256' => $bundleHash,
+        'bundle' => $bundle,
+    ];
+    $task = [
+        'title' => 'ترجمه محتوا · ' . (string)($source['title'] ?? '') . ' · ' . $locale,
+        'instructions' => 'این سفارش فقط برای همین برگه یا مقاله و همین زبان مقصد است. متن، ساختار و همه فیلدهای سئو را فقط برای همین بسته ترجمه کن.',
+    ];
+    try {
+        cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, $task);
+        cms_order_chatgpt_update_local_order('multilingual', $orderId, [
+            'actor_id' => $actorId,
+            'automation_key' => 'multilingual-initial:' . $contentId . ':' . $locale,
+            'content_id' => $contentId,
+            'content_title' => (string)($source['title'] ?? ''),
+            'source_hash' => $sourceHash,
+            'source_meta_hash' => $sourceMetaHash,
+            'target_locales' => [$locale],
+            'pending_count' => 1,
+            'bundle_sha256' => $bundleHash,
+            'order_kind' => 'content',
+        ]);
+        return ['status' => 'order-created', 'order_id' => $orderId, 'failed' => []];
+    } catch (Throwable $exception) {
+        return ['status' => 'order-failed', 'order_id' => $orderId, 'failed' => [['order_id' => $orderId, 'message' => substr($exception->getMessage(), 0, 1000)]]];
+    }
+}
+
+function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null): array
 {
     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
     $moduleManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
@@ -446,13 +645,28 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
         return ['status' => 'ignored-content-type', 'created' => [], 'failed' => []];
     }
     if (!cms_multilingual_content_seo_ready($source)) {
-        return ['status' => 'waiting-for-seo', 'created' => [], 'failed' => []];
+        return ['status' => 'waiting-for-seo-metadata', 'created' => [], 'failed' => []];
+    }
+    if (!cms_multilingual_content_seo_score_is_perfect($source)) {
+        return ['status' => 'waiting-for-seo-score-100', 'created' => [], 'failed' => []];
     }
 
-    $locales = array_values(array_map('strval', $pdo->query(
+    $enabledLocales = array_values(array_map('strval', $pdo->query(
         'SELECT locale FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
     )->fetchAll(PDO::FETCH_COLUMN)));
+    if ($targetLocales !== null) {
+        $requested = [];
+        foreach ($targetLocales as $locale) {
+            if (!is_string($locale) || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) {
+                throw new InvalidArgumentException('فهرست زبان‌های هدف سفارش ترجمه معتبر نیست.');
+            }
+            $requested[$locale] = true;
+        }
+        $locales = array_values(array_filter($enabledLocales, static fn(string $locale): bool => isset($requested[$locale])));
+    } else {
+        $locales = $enabledLocales;
+    }
     if ($locales === []) return ['status' => 'no-enabled-target-languages', 'created' => [], 'failed' => []];
 
     $sourceMetaHash = cms_multilingual_source_metadata_hash($source);
@@ -461,313 +675,34 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
          FROM mod_multilingual_entries
          WHERE source_content_id = :id AND locale = :locale LIMIT 1"
     );
-    $existingOrders = cms_order_chatgpt_local_orders('multilingual');
-    foreach ($existingOrders as $existingIndex => $existingOrder) {
-        if (($existingOrder['content_id'] ?? '') === $contentId
-            && cms_multilingual_order_is_legacy_generic($existingOrder)
-            && cms_multilingual_retire_unpublished_order(
-                $existingOrder,
-                'شناسه عمومی قدیمی به سفارش‌های مستقل هر زبان مهاجرت داده شد.'
-            )) {
-            $existingOrders[$existingIndex]['status'] = 'superseded';
-            $existingOrders[$existingIndex]['local_outbox'] = false;
-        }
-    }
-    $usedExistingOrderIds = [];
     $created = [];
     $failed = [];
     $localeResults = [];
-
     foreach ($locales as $locale) {
-        $legacyCoverage = false;
-        $legacyDeliveryPending = false;
-        $legacyRemoteUnknown = false;
-        foreach ($existingOrders as $legacyOrder) {
-            if (!cms_multilingual_order_is_legacy_generic($legacyOrder)
-                || ($legacyOrder['content_id'] ?? '') !== $contentId
-                || !in_array($locale, is_array($legacyOrder['target_locales'] ?? null) ? $legacyOrder['target_locales'] : [], true)
-                || !in_array(($legacyOrder['status'] ?? ''), ['pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
-                continue;
-            }
-            $legacyId = (string) ($legacyOrder['order_id'] ?? '');
-            if ($legacyId !== '') {
-                $legacyDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $legacyId);
-                if (is_link($legacyDeliveryPath) || is_file($legacyDeliveryPath)) {
-                    $legacyDeliveryPending = true;
-                    break;
-                }
-            }
-            $legacyRemotePresence = cms_multilingual_order_remote_presence($legacyOrder);
-            if ($legacyRemotePresence === null) {
-                $legacyRemoteUnknown = true;
-                break;
-            }
-            if ($legacyRemotePresence
-                && (($legacyOrder['source_hash'] ?? '') === '' || hash_equals((string) $source['source_hash'], (string) $legacyOrder['source_hash']))) {
-                $legacyCoverage = true;
-                break;
-            }
-            if (!$legacyRemotePresence) {
-                cms_multilingual_retire_unpublished_order(
-                    $legacyOrder,
-                    'سفارش عمومی قدیمی بدون انتشار یا تحویل معتبر بازنشسته شد.'
-                );
-            }
-        }
-        if ($legacyDeliveryPending) {
-            $localeResults[$locale] = 'legacy-delivery-awaiting-import';
-            continue;
-        }
-        if ($legacyRemoteUnknown) {
-            $failed[] = ['locale' => $locale, 'message' => 'وضعیت سفارش عمومی قدیمی در GitHub قابل تأیید نیست؛ سفارش تکراری ساخته نشد.'];
-            $localeResults[$locale] = 'legacy-order-state-unverified';
-            continue;
-        }
-        if ($legacyCoverage) {
-            $localeResults[$locale] = 'legacy-order-already-published';
-            continue;
-        }
         $currentLookup->execute(['id' => $contentId, 'locale' => $locale]);
         $existingTranslation = $currentLookup->fetch(PDO::FETCH_ASSOC);
         if (is_array($existingTranslation)
             && ($existingTranslation['status'] ?? '') === 'published'
-            && (int) ($existingTranslation['equivalence_verified'] ?? 0) === 1
+            && (int)($existingTranslation['equivalence_verified'] ?? 0) === 1
             && is_string($existingTranslation['source_hash'] ?? null)
-            && hash_equals((string) $source['source_hash'], (string) $existingTranslation['source_hash'])
+            && hash_equals((string)$source['source_hash'], (string)$existingTranslation['source_hash'])
             && is_string($existingTranslation['source_meta_hash'] ?? null)
-            && hash_equals($sourceMetaHash, (string) $existingTranslation['source_meta_hash'])) {
+            && hash_equals($sourceMetaHash, (string)$existingTranslation['source_meta_hash'])) {
             $localeResults[$locale] = 'already-translated';
             continue;
         }
-
         $package = cms_multilingual_export_package($pdo, $contentId, $locale);
         if (($package['segments'] ?? []) === [] && ($package['metadata_segments'] ?? []) === []) {
-            // A non-translatable source change can rebuild translated HTML from approved memory without an AI order.
             cms_multilingual_import_and_store($pdo, $package);
             cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true);
             $localeResults[$locale] = 'rebuilt-from-memory';
             continue;
         }
-
-        // Every automatic request represents exactly one source-content/target-locale pair.
-        // This keeps five published pages × two enabled locales as ten independent orders.
-        $bundle = [
-            'format' => 'kaveh-translation-bundle',
-            'schema' => 2,
-            'source_locale' => 'fa-IR',
-            'created_at' => gmdate(DATE_ATOM),
-            'pending_count' => 1,
-            'content_packages' => [$package],
-            'shared_packages' => [],
-            'ai_ready' => true,
-            'ai_instructions' => [
-                'Translate this one source content package into its fixed target.locale.',
-                'This order contains exactly one source-content/target-locale pair. Do not add, omit or combine other pages or languages.',
-                'Translate only the body segments and metadata fields explicitly listed in the delta package; preserve all other approved target metadata exactly.',
-                'Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.',
-                'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
-                'Return the same kaveh-translation-bundle structure with every required translation completed.',
-            ],
-        ];
-        try {
-            $chunks = cms_multilingual_order_split_bundle($bundle);
-        } catch (Throwable $exception) {
-            $failed[] = ['locale' => $locale, 'message' => substr($exception->getMessage(), 0, 1000)];
-            continue;
-        }
-
-        foreach ($chunks as $index => $chunk) {
-            $chunkKey = 'multilingual:' . $contentId . ':' . $locale . ':' . hash(
-                'sha256',
-                (string) $source['source_hash'] . '|' . $sourceMetaHash . '|' . $locale
-            ) . ':' . ($index + 1);
-
-            $matchingOrder = null;
-            $matchingDeliveryPending = false;
-            $matchingRemoteUnknown = false;
-            foreach ($existingOrders as $existingOrder) {
-                $matchingId = (string) ($existingOrder['order_id'] ?? '');
-                if ($matchingId === '' || isset($usedExistingOrderIds[$matchingId])
-                    || ($existingOrder['automation_key'] ?? '') !== $chunkKey
-                    || ($existingOrder['content_id'] ?? '') !== $contentId
-                    || !in_array($locale, is_array($existingOrder['target_locales'] ?? null) ? $existingOrder['target_locales'] : [], true)) continue;
-                $matchingStatus = (string) ($existingOrder['status'] ?? '');
-                $matchingDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $matchingId);
-                if (is_link($matchingDeliveryPath)) {
-                    $matchingRemoteUnknown = true;
-                    break;
-                }
-                if (is_file($matchingDeliveryPath)) {
-                    $matchingOrder = $existingOrder;
-                    $matchingDeliveryPending = true;
-                    break;
-                }
-                $matchingIsQueued = in_array($matchingStatus, ['queued', 'send_failed'], true)
-                    && !empty($existingOrder['local_outbox']);
-                $matchingRemotePresence = in_array($matchingStatus, ['pending', 'processing', 'needs_revision', 'delivery_received'], true)
-                    ? cms_multilingual_order_remote_presence($existingOrder)
-                    : false;
-                if ($matchingRemotePresence === null) {
-                    $matchingRemoteUnknown = true;
-                    break;
-                }
-                $matchingIsRemote = $matchingRemotePresence === true;
-                if (!$matchingIsRemote && !$matchingIsQueued
-                    && in_array($matchingStatus, ['pending', 'processing', 'needs_revision'], true)) {
-                    cms_multilingual_retire_unpublished_order(
-                        $existingOrder,
-                        'سفارش محلی بدون انتشار تأییدشده برای بازسازی صف بازنشسته شد.'
-                    );
-                }
-                if ($matchingIsQueued || $matchingIsRemote) {
-                    $matchingOrder = $existingOrder;
-                    break;
-                }
-            }
-            if ($matchingRemoteUnknown) {
-                $failed[] = ['locale' => $locale, 'message' => 'وضعیت سفارش قبلی در GitHub قابل تأیید نیست؛ سفارش تکراری ساخته نشد.'];
-                $localeResults[$locale] = 'order-state-unverified';
-                continue;
-            }
-            if (is_array($matchingOrder)) {
-                $orderId = (string) $matchingOrder['order_id'];
-                $created[] = $orderId;
-                $usedExistingOrderIds[$orderId] = true;
-                $localeResults[$locale] = $matchingDeliveryPending ? 'delivery-awaiting-import' : 'already-queued';
-                continue;
-            }
-
-            // An identical order already being processed remotely is immutable;
-            // recognize it as coverage without replacing it or creating a duplicate.
-            $processingOrder = null;
-            foreach ($existingOrders as $existingOrder) {
-                $processingId = (string) ($existingOrder['order_id'] ?? '');
-                if ($processingId === '' || isset($usedExistingOrderIds[$processingId])
-                    || ($existingOrder['content_id'] ?? '') !== $contentId
-                    || ($existingOrder['automation_key'] ?? '') !== $chunkKey
-                    || ($existingOrder['status'] ?? '') !== 'processing'
-                    || cms_multilingual_order_remote_presence($existingOrder) !== true
-                    || !in_array($locale, is_array($existingOrder['target_locales'] ?? null) ? $existingOrder['target_locales'] : [], true)) {
-                    continue;
-                }
-                $processingDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $processingId);
-                if (is_link($processingDeliveryPath) || is_file($processingDeliveryPath)) continue;
-                $processingOrder = $existingOrder;
-                break;
-            }
-            if (is_array($processingOrder)) {
-                $orderId = (string) $processingOrder['order_id'];
-                $created[] = $orderId;
-                $usedExistingOrderIds[$orderId] = true;
-                $localeResults[$locale] = 'already-processing';
-                continue;
-            }
-
-            // Reuse only a matching locale-specific order. Legacy bundled requests
-            // are never rewritten; a returned delivery must be imported first.
-            $replaceable = null;
-            $replaceableRemoteUnknown = false;
-            foreach ($existingOrders as $existingOrder) {
-                $existingId = (string) ($existingOrder['order_id'] ?? '');
-                $existingStatus = (string) ($existingOrder['status'] ?? '');
-                if ($existingId === '' || isset($usedExistingOrderIds[$existingId])
-                    || ($existingOrder['content_id'] ?? '') !== $contentId
-                    || !cms_multilingual_order_can_reuse_for_locale($existingOrder, $locale)
-                    || !in_array($existingStatus, ['queued', 'send_failed', 'pending', 'needs_revision', 'delivery_received'], true)
-                    || (in_array($existingStatus, ['queued', 'send_failed'], true) && empty($existingOrder['local_outbox']))) {
-                    continue;
-                }
-                $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $existingId);
-                if (is_link($deliveryPath)) {
-                    $replaceableRemoteUnknown = true;
-                    break;
-                }
-                if (is_file($deliveryPath)) continue;
-                if (in_array($existingStatus, ['pending', 'needs_revision', 'delivery_received'], true)) {
-                    $replaceablePresence = cms_multilingual_order_remote_presence($existingOrder);
-                    if ($replaceablePresence === null) {
-                        $replaceableRemoteUnknown = true;
-                        break;
-                    }
-                    if (!$replaceablePresence) {
-                        cms_multilingual_retire_unpublished_order(
-                            $existingOrder,
-                            'سفارش locale قدیمی بدون انتشار تأییدشده برای بازسازی صف بازنشسته شد.'
-                        );
-                        continue;
-                    }
-                }
-                $replaceable = $existingOrder;
-                break;
-            }
-            if ($replaceableRemoteUnknown) {
-                $failed[] = ['locale' => $locale, 'message' => 'وضعیت سفارش قبلی در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.'];
-                $localeResults[$locale] = 'replaceable-order-state-unverified';
-                continue;
-            }
-
-            $orderId = is_array($replaceable)
-                ? (string) $replaceable['order_id']
-                : 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
-            $chunkJson = json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-            $bundleHash = hash('sha256', $chunkJson);
-            $order = [
-                'schema_version' => 1,
-                'module' => 'multilingual',
-                'order_id' => $orderId,
-                'internal_order_id' => $orderId,
-                'package_type' => 'translation_bundle_request',
-                'status' => 'open',
-                'created_at' => is_array($replaceable) ? (string) ($replaceable['created_at'] ?? gmdate(DATE_ATOM)) : gmdate(DATE_ATOM),
-                'automation_key' => $chunkKey,
-                'chunk_index' => $index + 1,
-                'chunk_count' => count($chunks),
-                'target_locales' => [$locale],
-                'pending_count' => (int) ($chunk['pending_count'] ?? 1),
-                'bundle_sha256' => $bundleHash,
-                'bundle' => $chunk,
-            ];
-            if (!is_array($replaceable)) {
-                $order['request_id'] = 'multilingual-' . $locale;
-            } elseif (is_string($replaceable['request_id'] ?? null) && $replaceable['request_id'] !== '') {
-                $order['request_id'] = $replaceable['request_id'];
-            }
-            $task = [
-                'title' => 'ترجمه محتوا · ' . (string) $source['title'] . ' · ' . $locale,
-                'instructions' => 'این سفارش فقط برای همین برگه و همین زبان مقصد است. متن، ساختار و همه فیلدهای سئو را فقط برای همین بسته ترجمه کن؛ شناسه‌ها و source hashها نباید تغییر کنند.',
-            ];
-            try {
-                if (is_array($replaceable)) {
-                    cms_order_chatgpt_queue_existing_order_update('multilingual', $orderId, $order, $task);
-                    cms_order_chatgpt_update_local_order('multilingual', $orderId, [
-                        'source_meta_hash' => $sourceMetaHash,
-                        'content_title' => (string) $source['title'],
-                    ]);
-                } else {
-                    cms_order_chatgpt_submit_readable('multilingual', $orderId, $order, $task);
-                    cms_order_chatgpt_update_local_order('multilingual', $orderId, [
-                        'actor_id' => $actorId,
-                        'automation_key' => $chunkKey,
-                        'content_id' => $contentId,
-                        'content_title' => (string) $source['title'],
-                        'source_hash' => (string) $source['source_hash'],
-                        'source_meta_hash' => $sourceMetaHash,
-                        'target_locales' => [$locale],
-                        'pending_count' => (int) ($chunk['pending_count'] ?? 1),
-                        'bundle_sha256' => $bundleHash,
-                        'chunk_index' => $index + 1,
-                        'chunk_count' => count($chunks),
-                    ]);
-                }
-                $created[] = $orderId;
-                $usedExistingOrderIds[$orderId] = true;
-                $localeResults[$locale] = 'order-created';
-            } catch (Throwable $exception) {
-                $failed[] = ['locale' => $locale, 'order_id' => $orderId, 'message' => substr($exception->getMessage(), 0, 1000)];
-            }
-        }
+        $result = cms_multilingual_queue_content_locale_order($pdo, $source, $locale, $package, $actorId);
+        if (is_string($result['order_id'] ?? null) && $result['order_id'] !== '') $created[] = $result['order_id'];
+        if (!empty($result['failed'])) foreach ($result['failed'] as $failure) if (is_array($failure)) $failed[] = $failure + ['locale' => $locale, 'content_id' => $contentId];
+        $localeResults[$locale] = (string)($result['status'] ?? 'checked');
     }
-
     return [
         'status' => $failed === [] ? 'translation-orders-checked' : 'translation-orders-partially-failed',
         'created' => array_values(array_unique($created)),
@@ -1047,9 +982,38 @@ function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actor
     );
 }
 
-function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId): array
+function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null): array
 {
     return cms_multilingual_with_automation_order_lock(
-        static fn(): array => cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId)
+        static fn(): array => cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId, $targetLocales)
     );
+}
+
+/** Backfill one newly enabled locale across already-published, currently SEO-perfect pages and articles. */
+function cms_multilingual_create_auto_chatgpt_orders_for_locale(PDO $pdo, string $locale, int $actorId): array
+{
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1 || $actorId < 1) {
+        throw new InvalidArgumentException('زبان یا مدیر ثبت سفارش ترجمه معتبر نیست.');
+    }
+    $enabled = $pdo->prepare('SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0');
+    $enabled->execute(['locale' => $locale]);
+    if ($enabled->fetchColumn() === false) return ['status' => 'language-not-enabled', 'scanned' => 0, 'created' => [], 'failed' => []];
+    $statement = $pdo->query(\"SELECT public_id FROM content_items WHERE status = 'published' AND content_type IN ('page','article') ORDER BY id ASC\");
+    $created = [];
+    $failed = [];
+    $scanned = 0;
+    $eligible = 0;
+    while (($contentId = $statement->fetchColumn()) !== false) {
+        $scanned++;
+        try {
+            $result = cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, (string)$contentId, $actorId, [$locale]);
+            if (is_array($result['created'] ?? null)) foreach ($result['created'] as $id) if (is_string($id) && $id !== '') $created[] = $id;
+            if (($result['locale_results'][$locale] ?? '') !== 'waiting-for-seo-score-100'
+                && ($result['status'] ?? '') !== 'waiting-for-seo-metadata') $eligible++;
+            foreach (($result['failed'] ?? []) as $failure) if (is_array($failure)) $failed[] = $failure + ['content_id' => (string)$contentId, 'locale' => $locale];
+        } catch (Throwable $exception) {
+            $failed[] = ['content_id' => (string)$contentId, 'locale' => $locale, 'message' => substr($exception->getMessage(), 0, 1000)];
+        }
+    }
+    return ['status' => $failed === [] ? 'locale-backfill-checked' : 'locale-backfill-partially-failed', 'locale' => $locale, 'scanned' => $scanned, 'eligible' => $eligible, 'created' => array_values(array_unique($created)), 'failed' => $failed];
 }
