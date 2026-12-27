@@ -96,7 +96,11 @@ $assert(str_contains($repository, 'content_sha256 IS NULL') && str_contains($rep
 $assert(str_contains($repository, 'function cms_media_repository_filters(mixed $search, mixed $mimeType)') && str_contains($repository, "'video/mp4'") && str_contains($repository, "'video/webm'"), 'media filters accept image and video MIME types');
 $assert(str_contains($repository, "mime_type LIKE 'video/%'") && str_contains($repository, "mime_type LIKE 'image/%'"), 'media library supports image-only and video-only category filters');
 $assert(!str_contains($repository, 'cms_media_repository_update_visibility'), 'media visibility mutation function is removed');
-$assert(str_contains($page, "cms_require_permission('media.manage')") && str_contains($page, 'cms_csrf_valid'), 'media management remains authenticated and CSRF protected');
+$assert(str_contains($page, "cms_require_permission('media.manage')") && str_contains($page, 'cms_csrf_valid')
+    && str_contains($page, 'cms_current_user()')
+    && str_contains($page, 'نشست مدیریت منقضی شده است')
+    && str_contains($page, "cms_user_has_permission((int) \$actor['id'], 'media.manage')"),
+    'media management remains authenticated and CSRF protected while AJAX requests receive JSON for expired sessions and denied permissions');
 $createBegin = strpos($repository, 'function cms_media_repository_create(');
 $createTransaction = strpos($repository, '$pdo->beginTransaction();', $createBegin);
 $createGuard = strpos($repository, "cms_authorization_lock_permission(\$pdo, \$authorId, 'media.manage')", $createBegin);
@@ -268,7 +272,7 @@ $assert(str_contains($builderCss, '.builder-media-item.is-selected') && str_cont
 $assert(str_contains($mediaCss, '.media-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));') && str_contains($mediaCss, '.media-preview{position:relative;width:100%;aspect-ratio:4/3;') && str_contains($mediaCss, '@media(max-width:760px){.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'), 'media library uses its responsive four-column desktop and two-column mobile grid with consistent 4:3 previews');
 $assert(str_contains($mediaCss, 'border:2px dashed'), 'upload target keeps its dashed outline');
 $assert(str_contains($mediaJs, 'media_files[]') && str_contains($mediaJs, 'files.length > 20'), 'batch upload validates the selected image count');
-$assert(str_contains($mediaJs, 'navigateAfterUpload(result)') && str_contains($mediaJs, "url.searchParams.set('uploaded'") && str_contains($page, 'media.js?v=media-layout-6'), 'successful uploads automatically reload the current media library with a fresh first-page view');
+$assert(str_contains($mediaJs, 'navigateAfterUpload(result)') && str_contains($mediaJs, "url.searchParams.set('uploaded'") && str_contains($page, 'media.js?v=media-scan-20261227-1'), 'successful uploads automatically reload the current media library with a fresh first-page view and scan script cache is versioned');
 $assert(str_contains($mediaJs, 'do {') && str_contains($mediaJs, 'batches < 50') && str_contains($mediaJs, "url.searchParams.set('imported'") && str_contains($mediaJs, "url.searchParams.set('cursor'"), 'media scan automatically processes successive bounded batches and preserves a safe continuation cursor');
 $assert(str_contains($mediaJs, "let cursorField = scanForm.querySelector('input[name=\"cursor\"]')") && str_contains($mediaJs, 'cursorField = document.createElement(\'input\')'), 'automatic media scan updates one cursor field across every batch without accumulating duplicate form inputs');
 $assert(str_contains($page, '[0-9]{0,5}') && str_contains($page, '> 100000'), 'media scan summary accepts aggregate counts across automatic batches');
@@ -303,6 +307,9 @@ $assert(str_contains($importSource, 'SELECT public_id FROM media_items WHERE sto
     && str_contains($importSource, 'INSERT INTO media_items')
     && !str_contains($importSource, 'unlink($source)')
     && !str_contains($importSource, 'rename($source'), 'public directory scan is idempotent and never moves or deletes source files');
+$assert(str_contains($mediaJs, 'response.redirected') && str_contains($mediaJs, 'await response.text()')
+    && str_contains($mediaJs, 'JSON.parse(responseText)') && str_contains($mediaJs, 'HTTP '),
+    'media AJAX reports redirects and a bounded response excerpt instead of hiding invalid JSON diagnostics');
 $assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_public_directory(\$pdo"), 'authenticated media page exposes the public media directory scanner');
 $assert(str_contains($page, 'akampack/media') && str_contains($page, 'اسکن پوشه مدیا'), 'media page identifies the public media folder and provides a scan action');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
