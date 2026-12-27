@@ -16,7 +16,7 @@
 
 ## شناسه‌های سفارش
 
-- سفارش محتوایی: `request_id` و نام فایل مانند `multilingual-ar-1`، `multilingual-en-1` یا برای زبان‌های بعدی `multilingual-fr-1`.
+- سفارش محتوایی: `request_id` و نام فایل مانند `multilingual-ar-1`، `multilingual-en-1` یا برای زبان‌های بعدی `multilingual-fr-FR-1` و `multilingual-ru-RU-1`.
 - سفارش اجزای مشترک: `request_id` مانند `multilingual-join-1`.
 - `internal_order_id` شناسه یکتای فنی و ثابت است؛ `order_id` نیز برای سازگاری با هسته همان شناسه داخلی را نگه می‌دارد.
 - فایل JSON با `request_id` نام‌گذاری می‌شود، اما فایل خصوصی محلی، وضعیت و تحویل با `internal_order_id` به هم متصل‌اند.
