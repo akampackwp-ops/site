@@ -228,6 +228,25 @@ function cms_multilingual_content_seo_score_is_perfect(array $source): bool
     }
 }
 
+function cms_multilingual_order_content_revision(array $order, string $contentId, string $locale): array
+{
+    if (($order['content_id'] ?? '') === $contentId) {
+        $sourceHash = (string)($order['source_hash'] ?? '');
+        $metaHash = (string)($order['source_meta_hash'] ?? '');
+        if ($sourceHash !== '' && $metaHash !== '') return ['source_hash' => $sourceHash, 'source_meta_hash' => $metaHash];
+    }
+    foreach (($order['bundle']['content_packages'] ?? []) as $package) {
+        if (!is_array($package)
+            || ($package['source']['content_id'] ?? null) !== $contentId
+            || ($package['target']['locale'] ?? null) !== $locale) continue;
+        return [
+            'source_hash' => (string)($package['source']['sha256'] ?? ''),
+            'source_meta_hash' => (string)($package['source']['metadata_sha256'] ?? ''),
+        ];
+    }
+    return ['source_hash' => '', 'source_meta_hash' => ''];
+}
+
 function cms_multilingual_order_outbox_exists(string $orderId): bool
 {
     if (!cms_order_chatgpt_id_valid($orderId)) return false;
@@ -284,6 +303,14 @@ function cms_multilingual_queue_locale_join_bundle(
         $outboxExists = cms_multilingual_order_outbox_exists($id);
         if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
             && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
+            $presence = cms_multilingual_order_remote_presence($candidate);
+            if ($presence === null) {
+                return ['status' => 'order-state-unverified', 'order_id' => $id, 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش تجمیعی در GitHub قابل تأیید نیست؛ سفارش تغییر نکرد.']]];
+            }
+            if ($presence) {
+                $sentOrders[] = $candidate;
+                continue;
+            }
             if ($mutable === null) $mutable = $candidate;
             continue;
         }
@@ -512,11 +539,9 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         $outboxExists = cms_multilingual_order_outbox_exists($id);
         if (in_array($status, ['queued', 'send_failed'], true) && !empty($candidate['local_outbox']) && $outboxExists
             && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)) {
-            if ($status === 'send_failed') {
-                $presence = cms_multilingual_order_remote_presence($candidate);
-                if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش ارسال‌نشده در GitHub قابل تأیید نیست.']]];
-                if ($presence) { $sent[] = $candidate; continue; }
-            }
+            $presence = cms_multilingual_order_remote_presence($candidate);
+            if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش ارسال‌نشده در GitHub قابل تأیید نیست.']]];
+            if ($presence) { $sent[] = $candidate; continue; }
             if ($unsent === null) $unsent = $candidate;
             continue;
         }
@@ -536,8 +561,9 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     }
 
     foreach ($sent as $sentOrder) {
-        $sentSourceHash = (string)($sentOrder['source_hash'] ?? $sentOrder['bundle']['content_packages'][0]['source']['sha256'] ?? '');
-        $sentMetaHash = (string)($sentOrder['source_meta_hash'] ?? $sentOrder['bundle']['content_packages'][0]['source']['metadata_sha256'] ?? '');
+        $sentRevision = cms_multilingual_order_content_revision($sentOrder, $contentId, $locale);
+        $sentSourceHash = $sentRevision['source_hash'];
+        $sentMetaHash = $sentRevision['source_meta_hash'];
         if ($sentSourceHash === '' || $sentMetaHash === '') {
             return ['status' => 'order-state-unverified', 'failed' => [['order_id' => (string)($sentOrder['order_id'] ?? ''), 'message' => 'نسخه مبدأ سفارش منتشرشده قابل تشخیص نیست؛ از ایجاد سفارش تکراری جلوگیری شد.']]];
         }
