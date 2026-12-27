@@ -3116,7 +3116,7 @@ html[lang="fa"] {
 .hero.hero-portraits[data-section-id="section-09"] .portrait-dots{display:none}
 .hero.hero-portraits[data-section-id="section-09"] .hero-foot{
   width:100%;
-  margin:16px 0 0;
+  margin:23px 0 0;
 }
 @media(max-width:760px){
   .hero.hero-portraits[data-section-id="section-09"]{display:block;height:auto;min-height:0;padding-block:30px 26px}
