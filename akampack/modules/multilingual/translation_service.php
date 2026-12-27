@@ -2858,19 +2858,21 @@ function cms_multilingual_build_document(
         $sourceLocaleIndexable = str_starts_with($sourceRobots, 'index,');
         $currentLocaleIndexable = str_starts_with($robots, 'index,');
         $alternates = $pdo->prepare(
-            "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix, COALESCE(e.robots, l.robots) AS robots
+            "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix, e.equivalence_verified, COALESCE(e.robots, l.robots) AS robots
              FROM mod_multilingual_entries e
              INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
              WHERE e.source_content_id = :source_id AND e.content_type = :content_type
-               AND e.status = 'published' AND e.equivalence_verified = 1
+               AND e.status = 'published'
              ORDER BY e.locale"
         );
         $alternates->execute(['source_id' => $sourceId, 'content_type' => (string) $sourceRow['content_type']]);
         $alternateRows = $alternates->fetchAll(PDO::FETCH_ASSOC);
         $currentLocaleFound = $locale === 'fa-IR';
+        $currentLocaleVerified = $locale === 'fa-IR';
         foreach ($alternateRows as $alternate) {
             if ((string) $alternate['locale'] === $locale) {
                 $currentLocaleFound = true;
+                $currentLocaleVerified = (int) ($alternate['equivalence_verified'] ?? 0) === 1;
                 break;
             }
         }
@@ -2880,7 +2882,7 @@ function cms_multilingual_build_document(
             $languageLinks[] = '<a href="' . cms_content_render_escape($sourceLinkPath) . '" hreflang="fa-IR"'
                 . ($locale === 'fa-IR' ? ' aria-current="page"' : '') . '>'
                 . cms_content_render_escape($sourceName) . '</a>';
-            if ($currentLocaleIndexable && $sourceLocaleIndexable) {
+            if ($currentLocaleVerified && $currentLocaleIndexable && $sourceLocaleIndexable) {
                 $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
                     . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
             }
@@ -2893,7 +2895,8 @@ function cms_multilingual_build_document(
                         ? $canonical
                         : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
                             . cms_multilingual_content_url_path((string) $alternate['url_prefix'], (string) $alternate['content_type'], (string) $alternate['slug']));
-                if ($currentLocaleIndexable && str_starts_with((string) ($alternate['robots'] ?? ''), 'index,')) {
+                if ($currentLocaleVerified && (int) ($alternate['equivalence_verified'] ?? 0) === 1
+                    && $currentLocaleIndexable && str_starts_with((string) ($alternate['robots'] ?? ''), 'index,')) {
                     $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
                         . '" href="' . cms_content_render_escape($path) . '">';
                 }
