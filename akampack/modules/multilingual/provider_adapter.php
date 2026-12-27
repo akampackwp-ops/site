@@ -71,9 +71,22 @@ function cms_multilingual_provider_configuration(): ?array
     return $cached;
 }
 
+function cms_multilingual_provider_brand_reference(): array
+{
+    if (!function_exists('cms_order_chatgpt_brand_reference')) {
+        throw new RuntimeException('مرجع برند نصب فعال در هسته بارگذاری نشده است.');
+    }
+    $reference = cms_order_chatgpt_brand_reference();
+    if (!is_array($reference) || trim((string) ($reference['entrypoint'] ?? '')) === '') {
+        throw new RuntimeException('مرجع برند نصب فعال معتبر نیست.');
+    }
+    return $reference;
+}
+
 /** Translate registered shared navigation/footer strings through the same provider. */
 function cms_multilingual_provider_translate_shared(array $package): array
 {
+    $brandReference = cms_multilingual_provider_brand_reference();
     $config = cms_multilingual_provider_configuration();
     if ($config === null) throw new RuntimeException('سرویس ترجمه خودکار پیکربندی نشده است.');
     if (!function_exists('curl_init')) throw new RuntimeException('افزونه cURL برای اتصال امن سرویس ترجمه فعال نیست.');
@@ -84,6 +97,7 @@ function cms_multilingual_provider_translate_shared(array $package): array
     $instruction = [
         'task' => 'Translate shared website navigation, footer and interface strings.',
         'target_locale' => $locale,
+        'brand_reference' => $brandReference,
         'rules' => [
             'Return only the exact original shared package JSON schema.',
             'Translate only each segments[].translation value.',
@@ -153,6 +167,7 @@ function cms_multilingual_provider_translate_shared(array $package): array
 /** Send one fixed-locale package and accept only a JSON package response. */
 function cms_multilingual_provider_translate(array $package): array
 {
+    $brandReference = cms_multilingual_provider_brand_reference();
     $config = cms_multilingual_provider_configuration();
     if ($config === null) {
         throw new RuntimeException('سرویس ترجمه خودکار پیکربندی نشده است.');
@@ -168,6 +183,7 @@ function cms_multilingual_provider_translate(array $package): array
     $instruction = [
         'task' => 'Translate this CMS content package.',
         'target_locale' => $locale,
+        'brand_reference' => $brandReference,
         'rules' => [
             'Return only a JSON object with the exact original package schema.',
             'Translate target.title, target.excerpt, target.category, target.seo_title, target.seo_description and every segments[].translation.',
