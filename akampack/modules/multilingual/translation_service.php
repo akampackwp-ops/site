@@ -1098,7 +1098,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             throw new InvalidArgumentException('متن فارسی بدون ترجمه در قطعه باقی مانده است: ' . $segmentId);
         }
         if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'])) {
-            throw new InvalidArgumentException('نشانه فنی، عدد، نشانه‌گذاری HTML یا پیوند در قطعه تغییر کرده است: ' . $segmentId);
+            throw new InvalidArgumentException('رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است: ' . $segmentId);
         }
         $seen[$segmentId] = true;
         cms_multilingual_pointer_set($translated, $segmentPath, $segment['translation']);
@@ -1132,7 +1132,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
                 || trim($target[$field]) === ''
                 || cms_multilingual_translation_is_source_copy($sourceValue, $target[$field], $locale)
                 || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field])) {
-                throw new InvalidArgumentException('یکی از فیلدهای metadata ترجمه ناقص، تکراری یا دستکاری‌شده است.');
+                throw new InvalidArgumentException('فیلد metadata ترجمه ناقص، تکراری یا دارای رقم، واحد یا نشانه فنی تغییر یافته است: ' . $field);
             }
             $seenMetadataFields[$field] = true;
         }
@@ -2144,7 +2144,7 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             || preg_match('//u', $segment['translation']) !== 1
             || cms_multilingual_translation_is_source_copy($segment['source'], $segment['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'])) {
-            throw new InvalidArgumentException('یک یا چند ترجمه مشترک ناقص، تکراری یا قدیمی است.');
+            throw new InvalidArgumentException('ترجمه مشترک ناقص، تکراری، قدیمی یا دارای نشانه فنی/عددی تغییر یافته است: ' . (is_array($segment) && is_string($segment['key'] ?? null) ? $segment['key'] : 'unknown'));
         }
         $seen[$segment['key']] = true;
         $validated[] = $segment;
