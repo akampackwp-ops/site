@@ -150,7 +150,7 @@ const composeSections=sections=>{
   const markup=typeof item.html==='string'?item.html:renderStructuredSection(item.section,item.primaryHeading===true);
   if(typeof markup!=='string'||markup==='')return;
   const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+markup+'</body></html>','text/html');
-  parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,form,meta,base').forEach(node=>node.remove());
+  parsed.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,portal,meta,base').forEach(node=>node.remove());
   parsed.querySelectorAll('link').forEach(node=>{
    const href=node.getAttribute('href')||'';
    try{const url=new URL(href,window.location.href);if(node.getAttribute('rel')?.toLowerCase()!=='stylesheet'||url.origin!==window.location.origin||url.username||url.password||url.hash)node.remove();else node.setAttribute('href',url.pathname+url.search);}catch(_){node.remove();}
@@ -160,7 +160,7 @@ const composeSections=sections=>{
   parsed.querySelectorAll('*').forEach(element=>{
    Array.from(element.attributes).forEach(attribute=>{
     const name=attribute.name.toLowerCase(),value=attribute.value.trim();
-    if(name.startsWith('on')||['srcdoc','action','formaction','target','ping','autofocus'].includes(name)||/^javascript:/i.test(value)||/^data:/i.test(value)&&name!=='src')element.removeAttribute(attribute.name);
+    if(name.startsWith('on')||['srcdoc','target','ping','autofocus'].includes(name)||/^javascript:/i.test(value)||/^data:/i.test(value)&&name!=='src')element.removeAttribute(attribute.name);
    });
   });
   Array.from(parsed.body.childNodes).forEach(node=>{
