@@ -445,10 +445,11 @@ $splitBundleCode = $splitBundleStart !== false && $splitBundleEnd !== false
 $assert(str_contains($splitBundleCode, 'count($segmentChunk)')
     && !str_contains($splitBundleCode, '$contentPendingCount'),
     'shared-segment chunk sizing uses its own segment count and never references an undefined content counter');
-$assert(str_contains($settingsSource, 'if ($enabled && empty($current[\'is_enabled\'])) $newlyEnabledLocales[] = $locale;')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $newLocale')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor[\'id\'], [$newLocale])'),
-    'saving language settings backfills only newly enabled locales, including shared strings, without requiring republishing old content');
+$assert(str_contains($settingsSource, 'foreach (array_keys($selected) as $targetLocale)')
+    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $targetLocale')
+    && str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor[\'id\'], [$targetLocale])')
+    && str_contains($settingsSource, 'rechecks already-enabled locales'),
+    'saving language settings rechecks every selected locale for missing page, article and shared-string translations');
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_matches(')
     && str_contains($translationOrderSource, "['score'] ?? null")
