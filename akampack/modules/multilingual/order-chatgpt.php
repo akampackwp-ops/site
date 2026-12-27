@@ -423,6 +423,7 @@ function cms_multilingual_join_bundle_merge(array $existingBundle, array $conten
         'ai_ready' => true,
         'ai_instructions' => [
             'Translate every included page/article package and every included shared-string package into its fixed target locale.',
+            'Translate only the body segments and metadata segments included in each content package; do not rewrite content outside the included packages.',
             'This is one locale-specific delta bundle. Keep every source content id, segment id, key, path, source string, source hash and metadata fingerprint unchanged.',
             'Replace only the translated fields requested by each package; do not omit any included page or shared segment.',
             'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
@@ -658,6 +659,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         'ai_ready' => true,
         'ai_instructions' => [
             'Translate this one source content package into its fixed target.locale.',
+            'Translate only the body segments and metadata segments included in this package; do not rewrite content outside the package.',
             'Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.',
             'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.',
             'Return the same kaveh-translation-bundle structure with every required translation completed.',
