@@ -2998,9 +2998,15 @@ html[lang="fa"] {
 
 /* Section 09 portrait slider — scoped to the new rail markup */
 .hero.hero-portraits[data-section-id="section-09"]{
+  display:flex;
+  align-items:center;
+  box-sizing:border-box;
+  width:100%;
   height:auto;
-  min-height:0;
-  padding:clamp(42px,6vw,76px) 0 28px;
+  min-height:100svh;
+  min-height:100dvh;
+  margin:0;
+  padding:clamp(42px,6vh,76px) 0 28px;
 }
 .hero.hero-portraits[data-section-id="section-09"]>.wrap{
   display:block;
@@ -3042,7 +3048,7 @@ html[lang="fa"] {
   display:block;
   flex:0 0 calc((100% - (3 * var(--portrait-gap))) / 4);
   width:auto;
-  height:clamp(390px,43vw,560px);
+  height:clamp(320px,calc(100dvh - 220px),560px);
   min-width:0;
   min-height:0;
   margin:0;
@@ -3113,7 +3119,7 @@ html[lang="fa"] {
   margin:16px 0 0;
 }
 @media(max-width:760px){
-  .hero.hero-portraits[data-section-id="section-09"]{padding-block:30px 26px}
+  .hero.hero-portraits[data-section-id="section-09"]{display:block;height:auto;min-height:0;padding-block:30px 26px}
   .hero.hero-portraits[data-section-id="section-09"]>.wrap{width:100%;max-width:none}
   .hero.hero-portraits[data-section-id="section-09"] .portrait-rail{
     width:calc(100% - 32px);
