@@ -311,7 +311,7 @@ $assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_is_join_for_locale(')
     && str_contains($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(')
-    && str_contains($translationOrderSource, '$contentMap[$key] = $package')
+    && str_contains($translationOrderSource, '$contentMap[$package')
     && str_contains($translationOrderSource, '$existingSegments[$segment') && str_contains($translationOrderSource, ' = $segment')
     && str_contains($translationOrderSource, "'multilingual-join-' . \$locale")
     && str_contains($translationOrderSource, "'order_kind' => 'locale-join'"),
