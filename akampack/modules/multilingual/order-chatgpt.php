@@ -618,6 +618,50 @@ function cms_multilingual_queue_locale_join_bundle(
 }
 
 /** Update the one unsent initial locale order, or append the new page revision to the locale join after publication. */
+/** Confirm that a sent immutable order actually contains every currently pending segment. */
+function cms_multilingual_sent_order_covers_package(array $order, array $package): bool
+{
+    $bundle = $order['bundle'] ?? null;
+    if (!is_array($bundle) || !is_array($bundle['content_packages'] ?? null)) return false;
+    $sourceId = (string) ($package['source']['content_id'] ?? '');
+    $locale = (string) ($package['target']['locale'] ?? '');
+    foreach ($bundle['content_packages'] as $sentPackage) {
+        if (!is_array($sentPackage)
+            || (string) ($sentPackage['source']['content_id'] ?? '') !== $sourceId
+            || (string) ($sentPackage['target']['locale'] ?? '') !== $locale) continue;
+        foreach (['revision', 'sha256', 'metadata_sha256'] as $field) {
+            if (($sentPackage['source'][$field] ?? null) !== ($package['source'][$field] ?? null)) return false;
+        }
+        $sentSegments = [];
+        foreach (($sentPackage['segments'] ?? []) as $segment) {
+            if (!is_array($segment) || !is_string($segment['id'] ?? null)) continue;
+            $sentSegments[$segment['id']] = $segment;
+        }
+        foreach (($package['segments'] ?? []) as $required) {
+            if (!is_array($required) || !is_string($required['id'] ?? null)) return false;
+            $existing = $sentSegments[$required['id']] ?? null;
+            if (!is_array($existing)
+                || ($existing['path'] ?? null) !== ($required['path'] ?? null)
+                || ($existing['source'] ?? null) !== ($required['source'] ?? null)) return false;
+        }
+        $sentMetadata = [];
+        foreach (($sentPackage['metadata_segments'] ?? []) as $segment) {
+            if (is_array($segment) && is_string($segment['field'] ?? null)) {
+                $sentMetadata[$segment['field']] = $segment;
+            }
+        }
+        foreach (($package['metadata_segments'] ?? []) as $required) {
+            if (!is_array($required) || !is_string($required['field'] ?? null)) return false;
+            $existing = $sentMetadata[$required['field']] ?? null;
+            if (!is_array($existing)
+                || ($existing['source'] ?? null) !== ($required['source'] ?? null)
+                || ($existing['source_hash'] ?? null) !== ($required['source_hash'] ?? null)) return false;
+        }
+        return true;
+    }
+    return false;
+}
+
 function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, string $locale, array $package, int $actorId, bool $allowInitialCreation = false): array
 {
     $contentId = (string)($source['public_id'] ?? '');
@@ -674,7 +718,9 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         if ($sentSourceHash === '' || $sentMetaHash === '') {
             return ['status' => 'order-state-unverified', 'failed' => [['order_id' => (string)($sentOrder['order_id'] ?? ''), 'message' => 'نسخه مبدأ سفارش منتشرشده قابل تشخیص نیست؛ از ایجاد سفارش تکراری جلوگیری شد.']]];
         }
-        if (hash_equals($sourceHash, $sentSourceHash) && hash_equals($sourceMetaHash, $sentMetaHash)) {
+        if (hash_equals($sourceHash, $sentSourceHash)
+            && hash_equals($sourceMetaHash, $sentMetaHash)
+            && cms_multilingual_sent_order_covers_package($sentOrder, $package)) {
             return ['status' => 'already-queued', 'order_id' => (string)($sentOrder['order_id'] ?? ''), 'failed' => []];
         }
     }
