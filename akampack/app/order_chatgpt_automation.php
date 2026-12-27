@@ -353,7 +353,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
             if ($sharedActorId > 0) {
                 $sharedOrders = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, $sharedActorId);
                 if (!empty($sharedOrders['failed'])) {
-                    error_log('Some automatic multilingual shared-string orders could not be sent.');
+                    error_log('Some automatic multilingual shared-string orders could not be sent: ' . substr((string) json_encode($sharedOrders['failed'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 4000));
                 }
             }
         } catch (Throwable $sharedOrderError) {
@@ -515,7 +515,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                     return;
                 }
                 if (!empty($result['failed'])) {
-                    throw new RuntimeException('ارسال یک یا چند سفارش ترجمه ناموفق بود و در اجرای بعدی دوباره تلاش می‌شود.');
+                    throw new RuntimeException('ارسال سفارش ترجمه ناموفق بود؛ جزئیات: ' . substr((string) json_encode($result['failed'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 3000));
                 }
                 $event['result'] = (string) ($result['status'] ?? 'translation-checked');
                 $event['order_ids'] = $result['created'] ?? [];
