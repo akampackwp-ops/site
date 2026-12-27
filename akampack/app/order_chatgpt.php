@@ -925,8 +925,7 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
             throw new RuntimeException('مالکیت سفارش ترجمه برای به‌روزرسانی تأیید نشد.');
         }
         $status = (string)($local['status'] ?? '');
-        if (!in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision', 'processing'], true)
-            || (in_array($status, ['queued', 'send_failed'], true) && empty($local['local_outbox']))) {
+        if (!in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision', 'processing'], true)) {
             throw new RuntimeException('فقط سفارش بدون حضور تأییدشده در GitHub قابل به‌روزرسانی است؛ سفارش منتشرشده تغییرناپذیر است.');
         }
 
@@ -953,9 +952,7 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
         if (is_array($outboxStat) && ((($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath))) {
             throw new RuntimeException('فایل صف محلی سفارش برای به‌روزرسانی معتبر نیست.');
         }
-        if (!is_array($outboxStat) && in_array($status, ['queued', 'send_failed'], true)) {
-            throw new RuntimeException('فایل صف محلی سفارش برای به‌روزرسانی موجود نیست.');
-        }
+        // A missing outbox can be rebuilt after exact remote absence is confirmed.
 
         // A pending local status is not proof of send; the exact remote file must be absent.
         if (cms_order_chatgpt_commit_is_valid($local['github_commit'] ?? null)) {
