@@ -228,6 +228,21 @@ try {
         'content_id' => $fingerprintFixture['public_id'],
         'fingerprint' => str_repeat('a', 64),
     ]), 'unknown event types remain excluded from processing');
+    foreach (['language_enabled', 'seo_score_updated'] as $authorizedEventType) {
+        $assert(cms_order_chatgpt_content_event_is_processable([
+            'schema_version' => 1,
+            'event_type' => $authorizedEventType,
+            'status' => 'pending',
+            'content_id' => $fingerprintFixture['public_id'],
+            'fingerprint' => str_repeat('b', 64),
+        ]), $authorizedEventType . ' events are eligible for the authorized translation retry path');
+    }
+    cms_order_chatgpt_publication_marker_store($fingerprintFixture['public_id'], $fingerprintOne['fingerprint']);
+    $assert(cms_order_chatgpt_publication_marker_exists($fingerprintFixture['public_id']),
+        'an explicit publish event stores durable authorization for later source edits');
+    cms_order_chatgpt_publication_marker_clear($fingerprintFixture['public_id']);
+    $assert(!cms_order_chatgpt_publication_marker_exists($fingerprintFixture['public_id']),
+        'returning content to draft clears the previous publication authorization');
 
     $assert(function_exists('proc_open'), 'PHP process control is available for independent lock contention testing');
     $workerScript = __DIR__ . '/order_chatgpt_event_lock_worker.php';
