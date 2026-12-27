@@ -65,14 +65,18 @@
 {
   "schema_version": 1,
   "module": "module_slug",
-  "order_id": "شناسه دقیق سفارش",
+  "site_id": "شناسه دقیق نصب",
+  "order_id": "شناسه داخلی سفارش",
+  "internal_order_id": "همان شناسه داخلی",
+  "request_id": "شناسه خوانای سفارش، در صورت پشتیبانی ماژول",
+  "remote_order_filename": "نام دقیق فایل سفارش در GitHub",
   "status": "processing",
-  "updated_at": "ISO-8601",
+  "updated_at": "2026-12-27T13:10:48.240Z",
   "note": "توضیح کوتاه و غیرحساس"
 }
 ```
 
-مقادیر وضعیت مجاز برای ثبت توسط ChatGPT: `processing`، `needs_revision` و `failed`. وضعیت `completed` در `queue_status` را سایت پس از اعتبارسنجی و واردکردن تحویل ثبت می‌کند.
+فایل وضعیت باید `site_id`، `order_id`، `internal_order_id` و `remote_order_filename` را دقیقاً از سفارش کپی کند؛ اگر سفارش `request_id` دارد، همان مقدار نیز باید عیناً درج شود. `updated_at` باید تاریخ‌وساعت کامل ISO-8601/RFC3339 همراه منطقه زمانی (`Z` یا offset) باشد؛ مقدار صرفاً تاریخ مانند `2026-12-27` معتبر نیست. مقادیر وضعیت مجاز برای ثبت توسط ChatGPT: `processing`، `needs_revision` و `failed`. وضعیت `completed` را فقط CMS پس از اعتبارسنجی و ورود موفق تحویل ثبت می‌کند.
 
 ## فایل‌های پیوست و خروجی
 
