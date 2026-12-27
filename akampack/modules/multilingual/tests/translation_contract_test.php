@@ -79,9 +79,13 @@ $assert(cms_multilingual_translation_preserves_protected_tokens($protectedSource
     'translated prose may change while HTML, entities, placeholders, URLs, technical codes and measurements stay exact');
 
 $arabicTechnicalSource = 'تتكون المواد من LLDPE، LDPE و HDPE، مع خيارات POF و PVC.';
-$arabicTechnicalTranslation = 'تتكون المواد من LLDPE وLDPE وHDPE، مع خيارات POF وPVC.';
-$assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnicalSource, $arabicTechnicalTranslation),
-    'Arabic conjunctions attached to Latin material codes do not hide protected technical tokens');
+$arabicTechnicalTranslation = 'تتكون المواد من LLDPE، LDPE و HDPE، مع خيارات POF و PVC.';
+$assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnicalSource, $arabicTechnicalTranslation)
+    && !cms_multilingual_translation_preserves_protected_tokens(
+        $arabicTechnicalSource,
+        'تتكون المواد من LLDPE، LDPE وHDPE، مع خيارات POF وPVC.'
+    ),
+    'RTL translation keeps native conjunctions separated from protected Latin technical codes');
 $localizedMeasurementSource = 'بیش از ۲۵۰٪، ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر';
 $localizedMeasurementTranslation = 'أكثر من 250%، سماكة 25 microns وعرض 500 mm';
 $assert(cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation),
