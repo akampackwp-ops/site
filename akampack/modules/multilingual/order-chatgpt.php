@@ -197,6 +197,80 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
 
 
 /** A saved editor audit is valid only for the exact current content and metadata revision. */
+function cms_multilingual_order_is_legacy_generic(array $order): bool
+{
+    $requestId = $order['request_id'] ?? null;
+    $filename = $order['remote_order_filename'] ?? null;
+    return (is_string($requestId) && preg_match('/\Amultilingual-[1-9][0-9]{0,8}\z/D', $requestId) === 1)
+        || (is_string($filename) && preg_match('/\Amultilingual-[1-9][0-9]{0,8}\.json\z/D', $filename) === 1);
+}
+
+/** Return true only when the exact immutable order is confirmed in GitHub; null means the remote check failed. */
+function cms_multilingual_order_remote_presence(array $order): ?bool
+{
+    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) return true;
+    $path = $order['order_path'] ?? null;
+    if (!is_string($path) || $path === '') return false;
+    try {
+        $remote = cms_order_chatgpt_github_read_if_exists($path);
+        if (!is_array($remote)) return false;
+        $orderId = (string)($order['order_id'] ?? '');
+        $remoteId = (string)($remote['internal_order_id'] ?? $remote['order_id'] ?? '');
+        if ($orderId === '' || !hash_equals($orderId, $remoteId)
+            || ($remote['module'] ?? null) !== 'multilingual'
+            || !cms_order_chatgpt_remote_record_belongs_to_site($remote)) return null;
+        return true;
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/** Retire a stale local-only order without touching a remote copy or an existing delivery. */
+function cms_multilingual_retire_unpublished_order(array $order, string $reason): bool
+{
+    $orderId = (string)($order['order_id'] ?? '');
+    $status = (string)($order['status'] ?? '');
+    if ($orderId === '' || !in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) return false;
+    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)
+        || cms_multilingual_order_remote_presence($order) !== false) return false;
+    $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $orderId);
+    if (is_link($deliveryPath) || is_file($deliveryPath)) return false;
+    cms_order_chatgpt_update_local_order('multilingual', $orderId, [
+        'status' => 'superseded',
+        'local_outbox' => false,
+        'status_note' => $reason,
+    ]);
+    $outboxPath = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $orderId . '.json';
+    clearstatcache(true, $outboxPath);
+    $outboxStat = @lstat($outboxPath);
+    if (is_array($outboxStat) && (($outboxStat['mode'] & 0170000) === 0100000) && !is_link($outboxPath)) {
+        @unlink($outboxPath);
+    }
+    return true;
+}
+
+/**
+ * Only a locale-specific request may be reused. Generic legacy names are
+ * retained for immutable published work but never assigned to a new locale order.
+ */
+function cms_multilingual_order_can_reuse_for_locale(array $order, string $locale): bool
+{
+    if (preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
+        || ($order['order_kind'] ?? '') === 'shared-strings') {
+        return false;
+    }
+    $targetLocales = is_array($order['target_locales'] ?? null)
+        ? array_values(array_filter($order['target_locales'], 'is_string'))
+        : [];
+    if ($targetLocales !== [] && !in_array($locale, $targetLocales, true)) return false;
+    $requestId = $order['request_id'] ?? null;
+    if (!is_string($requestId) || $requestId === '' || cms_multilingual_order_is_legacy_generic($order)) return false;
+    $prefix = cms_order_chatgpt_readable_order_prefix('multilingual', $requestId);
+    if ($prefix === 'multilingual' || $prefix === 'multilingual-join'
+        || str_starts_with($prefix, 'multilingual-join-')) return false;
+    return hash_equals('multilingual-' . $locale, $prefix);
+}
+
 function cms_multilingual_content_seo_score_matches(array $source, array $report): bool
 {
     $contentId = $source['public_id'] ?? null;
