@@ -2,7 +2,9 @@
 .hero.hero-portraits .portrait-rail{
   --portrait-gap:14px;
   position:relative;
-  width:min(1320px,calc(100% - 76px));
+  width:100%;
+  max-width:1240px;
+  box-sizing:border-box;
   margin:0 auto;
 }
 .hero.hero-portraits .portrait-window{
@@ -91,7 +93,7 @@
 .hero.hero-portraits .portrait-dots{display:none}
 @media(max-width:760px){
   .hero.hero-portraits{padding-block:30px 26px}
-  .hero.hero-portraits .portrait-rail{width:calc(100% - 32px);--portrait-gap:10px}
+  .hero.hero-portraits .portrait-rail{width:calc(100% - 32px);max-width:none;--portrait-gap:10px}
   .hero.hero-portraits .portrait-track>.portrait{
     flex-basis:calc((100% - var(--portrait-gap)) / 2);
     height:clamp(320px,88vw,410px);
