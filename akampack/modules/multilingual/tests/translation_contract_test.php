@@ -366,6 +366,13 @@ $assert(is_string($unicodePathRealRoot) && is_string($unicodePathRealDirectory)
     && cms_multilingual_path_within($unicodePathRealDirectory, $unicodePathRealRoot)
     && is_file($unicodePathOutput),
     'Arabic translated slugs create and publish a real nested output path inside the configured root');
+$throws(static function () use ($unicodePathTestRoot): void {
+    cms_multilingual_ensure_directory($unicodePathTestRoot, ['published', '..', 'outside']);
+}, 'Unicode path support still rejects parent-directory traversal');
+$throws(static function () use ($unicodePathTestRoot): void {
+    cms_multilingual_ensure_directory($unicodePathTestRoot, ['published', 'ar/article']);
+}, 'Unicode path support still rejects embedded path separators');
+
 @unlink($unicodePathOutput);
 foreach ([
     $unicodePathDirectory,
@@ -376,12 +383,6 @@ foreach ([
 ] as $unicodeCleanupDirectory) {
     @rmdir($unicodeCleanupDirectory);
 }
-$throws(static function () use ($unicodePathTestRoot): void {
-    cms_multilingual_ensure_directory($unicodePathTestRoot, ['published', '..', 'outside']);
-}, 'Unicode path support still rejects parent-directory traversal');
-$throws(static function () use ($unicodePathTestRoot): void {
-    cms_multilingual_ensure_directory($unicodePathTestRoot, ['published', 'ar/article']);
-}, 'Unicode path support still rejects embedded path separators');
 $assert(str_contains($serviceSource, '$filename = \'translation-\'')
     && !str_contains($serviceSource, '$filename = $result[\'metadata\'][\'slug\']'),
     'private translated HTML filenames are ASCII-safe and independent of Unicode target slugs');
