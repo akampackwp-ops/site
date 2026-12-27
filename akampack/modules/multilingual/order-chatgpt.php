@@ -405,7 +405,20 @@ function cms_multilingual_queue_locale_join_bundle(
             $fingerprint = (string)($package['source']['sha256'] ?? '') . ':' . (string)($package['source']['metadata_sha256'] ?? '');
             if (($sentContent[$key] ?? null) !== $fingerprint) { $covered = false; break; }
         }
-        if ($covered && $contentPackages !== [] && $sharedPackages === []) {
+        $sentShared = [];
+        foreach (($sentBundle['shared_packages'] ?? []) as $sentPackage) {
+            foreach (($sentPackage['segments'] ?? []) as $segment) {
+                if (is_array($segment)) $sentShared[(string)($segment['key'] ?? '')] = (string)($segment['source_hash'] ?? '');
+            }
+        }
+        foreach ($sharedPackages as $sharedPackage) {
+            foreach (($sharedPackage['segments'] ?? []) as $segment) {
+                if (!is_array($segment) || ($sentShared[(string)($segment['key'] ?? '')] ?? null) !== (string)($segment['source_hash'] ?? '')) {
+                    $covered = false; break 2;
+                }
+            }
+        }
+        if ($covered && ($contentPackages !== [] || $sharedPackages !== [])) {
             return ['status' => 'already-queued', 'order_id' => (string)($sentOrder['order_id'] ?? ''), 'failed' => []];
         }
     }
@@ -465,7 +478,7 @@ function cms_multilingual_queue_locale_join_bundle(
 }
 
 /** Update the one unsent initial locale order, or append the new page revision to the locale join after publication. */
-function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, string $locale, array $package, int $actorId): array
+function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, string $locale, array $package, int $actorId, bool $allowInitialCreation = true): array
 {
     $contentId = (string)($source['public_id'] ?? '');
     $sourceHash = (string)($source['source_hash'] ?? '');
@@ -475,6 +488,18 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     $unsent = null;
     $sent = [];
     foreach ($orders as $candidate) {
+        if (cms_multilingual_order_is_legacy_generic($candidate)
+            && ($candidate['content_id'] ?? '') === $contentId
+            && in_array($locale, is_array($candidate['target_locales'] ?? null) ? $candidate['target_locales'] : [], true)
+            && in_array(($candidate['status'] ?? ''), ['pending', 'processing', 'needs_revision', 'delivery_received', 'completed'], true)) {
+            $legacyId = (string)($candidate['order_id'] ?? '');
+            if ($legacyId !== '' && cms_multilingual_order_delivery_exists($legacyId)) { $sent[] = $candidate; continue; }
+            $legacyPresence = cms_multilingual_order_remote_presence($candidate);
+            if ($legacyPresence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $legacyId, 'message' => 'وضعیت سفارش عمومی قدیمی در GitHub قابل تأیید نیست.']]];
+            if ($legacyPresence) { $sent[] = $candidate; continue; }
+            cms_multilingual_retire_unpublished_order($candidate, 'سفارش عمومی قدیمی بدون انتشار معتبر بازنشسته شد.');
+            continue;
+        }
         if (($candidate['content_id'] ?? '') !== $contentId
             || !cms_multilingual_order_can_reuse_for_locale($candidate, $locale)) continue;
         $id = (string)($candidate['order_id'] ?? '');
@@ -519,6 +544,10 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         if (hash_equals($sourceHash, $sentSourceHash) && hash_equals($sourceMetaHash, $sentMetaHash)) {
             return ['status' => 'already-queued', 'order_id' => (string)($sentOrder['order_id'] ?? ''), 'failed' => []];
         }
+    }
+
+    if ($sent === [] && $unsent === null && !$allowInitialCreation) {
+        return ['status' => 'publication-required', 'order_id' => '', 'failed' => []];
     }
 
     $bundle = [
@@ -577,6 +606,9 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         return $join + ['failed' => $join['failed'] ?? []];
     }
 
+    if (cms_multilingual_order_bundle_size($bundle) > 700000) {
+        return ['status' => 'order-size-limit', 'failed' => [['locale' => $locale, 'content_id' => $contentId, 'message' => 'حجم بسته ترجمه این محتوا از سقف امن GitHub بیشتر است.']]];
+    }
     $orderId = 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
     $bundleHash = hash('sha256', json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     $order = [
@@ -618,7 +650,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     }
 }
 
-function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null): array
+function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null, bool $allowInitialCreation = true): array
 {
     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
     $moduleManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
@@ -698,7 +730,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
             $localeResults[$locale] = 'rebuilt-from-memory';
             continue;
         }
-        $result = cms_multilingual_queue_content_locale_order($pdo, $source, $locale, $package, $actorId);
+        $result = cms_multilingual_queue_content_locale_order($pdo, $source, $locale, $package, $actorId, $allowInitialCreation);
         if (is_string($result['order_id'] ?? null) && $result['order_id'] !== '') $created[] = $result['order_id'];
         if (!empty($result['failed'])) foreach ($result['failed'] as $failure) if (is_array($failure)) $failed[] = $failure + ['locale' => $locale, 'content_id' => $contentId];
         $localeResults[$locale] = (string)($result['status'] ?? 'checked');
@@ -982,10 +1014,10 @@ function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actor
     );
 }
 
-function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null): array
+function cms_multilingual_create_auto_chatgpt_orders_for_content(PDO $pdo, string $contentId, int $actorId, ?array $targetLocales = null, bool $allowInitialCreation = true): array
 {
     return cms_multilingual_with_automation_order_lock(
-        static fn(): array => cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId, $targetLocales)
+        static fn(): array => cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked($pdo, $contentId, $actorId, $targetLocales, $allowInitialCreation)
     );
 }
 
