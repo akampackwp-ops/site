@@ -256,7 +256,7 @@ $autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(
 $autoTranslationPosition = strpos($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(');
 $assert($autoSeoPosition !== false && $autoTranslationPosition !== false && $autoSeoPosition < $autoTranslationPosition,
     'content automation completes the SEO-order step before checking translation readiness');
-$assert(str_contains($automationSource, "($seoResult['status'] ?? '') === 'order-state-unverified'"),
+$assert(str_contains($automationSource, '($seoResult[\'status\'] ?? \'\') === \'order-state-unverified\''),
     'an unverified legacy SEO order keeps its content event retryable instead of silently consuming the SEO prerequisite');
 $assert(str_contains($automationSource, "'seo_title' => trim")
     && str_contains($automationSource, "'seo_description' => trim")
