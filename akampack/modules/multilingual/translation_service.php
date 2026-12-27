@@ -580,7 +580,8 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.',
             'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
-            'Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters; never translate or transliterate them.',
+            'Preserve technical abbreviations and polymer codes such as LDPE, LLDPE, HDPE and PE exactly in Latin letters; never translate or transliterate them.',
+            'In Arabic and other right-to-left languages, separate Latin technical codes from native-script conjunctions and prepositions with a space (for example, write "و LDPE", never "وLDPE"). Do not attach native-script letters to a protected Latin code.',
             'Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged.',
         ],
     ];
@@ -2115,7 +2116,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         ['modules', 'multilingual', 'translations', $result['locale'], $result['content_type']]
     );
     $htmlHash = hash('sha256', $html);
-    $filename = $result['metadata']['slug'] . '-' . substr($htmlHash, 0, 12) . '-' . bin2hex(random_bytes(4)) . '.html';
+    // Private staging filenames must remain ASCII-safe even when the translated slug uses Arabic or another Unicode script.
+    $filename = 'translation-' . substr($htmlHash, 0, 20) . '-' . bin2hex(random_bytes(4)) . '.html';
     $path = cms_multilingual_write_html($directory, $filename, $html);
     $relative = 'modules/multilingual/translations/' . $result['locale'] . '/' . $result['content_type'] . '/' . $filename;
 
@@ -2256,8 +2258,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
                  pending_source_hash, pending_source_meta_hash, pending_seo_title, pending_seo_description, pending_seo_keyword)
              VALUES
                 (:source_content_id, :content_type, :locale, :slug, :title, :source_revision, :source_hash, 'review',
-                 :category_id, :slug, :title, :excerpt, :body_html_path, :body_html_hash,
-                   :source_revision, :source_hash, :source_meta_hash, :seo_title, :seo_description, :seo_keyword)
+                 :category_id, :pending_slug, :pending_title, :excerpt, :body_html_path, :body_html_hash,
+                   :pending_source_revision, :pending_source_hash, :source_meta_hash, :seo_title, :seo_description, :seo_keyword)
              ON DUPLICATE KEY UPDATE
                 pending_category_id = VALUES(pending_category_id),
                 pending_slug = VALUES(pending_slug),
@@ -2279,11 +2281,15 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             'category_id' => $categoryId,
             'slug' => $result['metadata']['slug'],
             'title' => $result['metadata']['title'],
+            'pending_slug' => $result['metadata']['slug'],
+            'pending_title' => $result['metadata']['title'],
             'excerpt' => $result['metadata']['excerpt'] !== '' ? $result['metadata']['excerpt'] : null,
             'body_html_path' => $relative,
             'body_html_hash' => $htmlHash,
             'source_revision' => $result['source_revision'],
             'source_hash' => $result['source_hash'],
+            'pending_source_revision' => $result['source_revision'],
+            'pending_source_hash' => $result['source_hash'],
             'source_meta_hash' => $result['source_meta_hash'],
             'seo_title' => $result['metadata']['seo_title'] !== '' ? $result['metadata']['seo_title'] : null,
             'seo_description' => $result['metadata']['seo_description'] !== '' ? $result['metadata']['seo_description'] : null,
