@@ -21,7 +21,7 @@ $throws = static function (callable $callback, string $message) use ($assert): v
     $assert(false, $message);
 };
 
-$orderSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$orderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $autoOrderStart = strpos($orderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(');
 $autoOrderEnd = $autoOrderStart === false
     ? false
