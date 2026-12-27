@@ -136,6 +136,22 @@ cms_multilingual_pointer_set($attributeDocument, $attributeSegment['path'], 'Pro
 $assert(str_contains($attributeDocument['sections'][0]['html'], 'alt="Product image"')
     && str_contains($attributeDocument['sections'][0]['html'], 'data-alt="داده"'),
     'importing an alt translation changes only its attribute value in the source HTML');
+
+$htmlBackedDocument = [
+    'sections' => [[
+        'type' => 'custom',
+        'content' => '<div class="custom"><h2>عنوان بخش</h2><p>متن کامل بدنه صفحه</p><img src="/media/example.webp" alt="توضیح تصویر"></div>',
+        'body' => '<p>متن HTML در فیلد بدنه</p>',
+    ]],
+];
+$htmlBackedSegments = cms_multilingual_collect_segments($htmlBackedDocument);
+$htmlBackedSources = array_column($htmlBackedSegments, 'source');
+$assert(in_array('عنوان بخش', $htmlBackedSources, true)
+    && in_array('متن کامل بدنه صفحه', $htmlBackedSources, true)
+    && in_array('توضیح تصویر', $htmlBackedSources, true)
+    && in_array('متن HTML در فیلد بدنه', $htmlBackedSources, true)
+    && count($htmlBackedSegments) === 4,
+    'translation export extracts every visible text node and ALT from custom HTML fields and HTML-backed body fields without translating markup');
 $assert(str_contains($translationServiceSource, '$keyPrefix . \':attr:\' . $attribute')
     && str_contains($translationServiceSource, "'site:footer:custom-html:attr:'")
     && str_contains($translationServiceSource, '$prefix . \':attr:\' . (string) $node[\'attribute\']'),
