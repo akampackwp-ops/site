@@ -119,9 +119,9 @@ function cms_multilingual_provider_brand_reference(): array
 /** Translate registered shared navigation/footer strings through the same provider. */
 function cms_multilingual_provider_translate_shared(array $package): array
 {
-    $brandReference = cms_multilingual_provider_brand_reference();
     $config = cms_multilingual_provider_configuration();
     if ($config === null) throw new RuntimeException('سرویس ترجمه خودکار پیکربندی نشده است.');
+    $brandReference = cms_multilingual_provider_brand_reference();
     if (!function_exists('curl_init')) throw new RuntimeException('افزونه cURL برای اتصال امن سرویس ترجمه فعال نیست.');
     $locale = $package['target_locale'] ?? null;
     if (!is_string($locale) || $locale === '' || !is_array($package['segments'] ?? null)) {
@@ -200,11 +200,11 @@ function cms_multilingual_provider_translate_shared(array $package): array
 /** Send one fixed-locale package and accept only a JSON package response. */
 function cms_multilingual_provider_translate(array $package): array
 {
-    $brandReference = cms_multilingual_provider_brand_reference();
     $config = cms_multilingual_provider_configuration();
     if ($config === null) {
         throw new RuntimeException('سرویس ترجمه خودکار پیکربندی نشده است.');
     }
+    $brandReference = cms_multilingual_provider_brand_reference();
     if (!function_exists('curl_init')) {
         throw new RuntimeException('افزونه cURL برای اتصال امن سرویس ترجمه فعال نیست.');
     }
