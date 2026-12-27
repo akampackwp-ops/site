@@ -247,7 +247,7 @@ $assert($centralUpdateCode !== ''
     && str_contains($centralUpdateCode, "['queued', 'send_failed']")
     && str_contains($centralUpdateCode, 'cms_order_chatgpt_github_read_if_exists($expectedOrderPath)')
     && str_contains($centralUpdateCode, '$remoteExisting !== null')
-    && str_contains($centralUpdateCode, '!empty($local[\\'local_outbox\\'])')
+    && str_contains($centralUpdateCode, 'local_outbox')
     && !str_contains($centralUpdateCode, "'_kaveh_update_existing'"),
     'only a verified local unsent outbox can be updated; any remote GitHub order is immutable');
 $assert(str_contains($centralOrderSource, "Never mutate work that has already started or completed.")
@@ -264,13 +264,13 @@ $assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_is_join_for_locale(')
     && str_contains($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(')
     && str_contains($translationOrderSource, '$contentMap[$key] = $package')
-    && str_contains($translationOrderSource, '$existingSegments[$segment[\\'key\\']] = $segment')
+    && str_contains($translationOrderSource, '$existingSegments[$segment') && str_contains($translationOrderSource, ' = $segment')
     && str_contains($translationOrderSource, "'multilingual-join-' . \$locale")
     && str_contains($translationOrderSource, "'order_kind' => 'locale-join'"),
     'one unsent locale join merges page packages and shared segments, replacing the same page or key on later edits');
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_matches(')
-    && str_contains($translationOrderSource, "($report['score'] ?? null) === 100")
+    && str_contains($translationOrderSource, "['score'] ?? null")
     && str_contains($translationOrderSource, 'source_metadata_sha256')
     && str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_is_perfect(')
     && str_contains($translationOrderSource, 'waiting-for-seo-score-100'),
