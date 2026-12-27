@@ -2184,7 +2184,7 @@ function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
             'Translate each shared segment exactly once for this locale.',
             'Preserve every id, key and source_hash.',
             'These strings are shared by all pages; do not create page-specific copies.',
-            'Read the active site brand_reference attached to this order before translating company or brand names. Use only its approved public brand and company-name forms; do not invent an unconfirmed English or Arabic legal name or leave Persian source copy in non-Persian output.',
+            'Read the active site brand_reference attached to this bundle before translating company or brand names. Use only its approved public brand and company-name forms; do not invent an unconfirmed English or Arabic legal name or leave Persian source copy in non-Persian output.',
             'Follow product terminology in the active site brand_reference. Keep distinct products, materials and applications separate; never conflate one product type with another.',
             'Preserve all technical abbreviations, product codes and Latin tokens found in the source or brand_reference exactly; keep them separate from RTL-script letters with spaces.',
             'Translate each shared segment exactly once: do not omit, duplicate, merge, split, reorder, or invent IDs or keys. Return one non-empty translation per input segment.',
@@ -5753,6 +5753,13 @@ function cms_multilingual_cancel_translation_job(PDO $pdo, int $jobId): bool
 
 function cms_multilingual_export_bundle(PDO $pdo): array
 {
+    if (!function_exists('cms_order_chatgpt_brand_reference')) {
+        throw new RuntimeException('مرجع برند نصب فعال در هسته بارگذاری نشده است؛ تهیه بسته ترجمه متوقف شد.');
+    }
+    $brandReference = cms_order_chatgpt_brand_reference();
+    if (!is_array($brandReference) || trim((string) ($brandReference['entrypoint'] ?? '')) === '') {
+        throw new RuntimeException('مرجع برند نصب فعال معتبر نیست؛ تهیه بسته ترجمه متوقف شد.');
+    }
     if (!cms_multilingual_site_seo_ready($pdo)) {
         throw new RuntimeException('تهیه بسته یکپارچه ترجمه تا تکمیل سئوی همه برگه‌ها و مقاله‌های منتشرشده مجاز نیست.');
     }
@@ -5842,6 +5849,7 @@ function cms_multilingual_export_bundle(PDO $pdo): array
         'schema' => 2,
         'source_locale' => 'fa-IR',
         'created_at' => gmdate('c'),
+        'brand_reference' => $brandReference,
         'pending_count' => $pending,
         'content_packages' => $contentPackages,
         'shared_packages' => $sharedPackages,
