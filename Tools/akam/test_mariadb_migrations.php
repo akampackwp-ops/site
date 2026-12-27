@@ -16,6 +16,7 @@ $password = getenv('MARIADB_PASSWORD') ?: 'root';
 $private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-mariadb-migration-' . bin2hex(random_bytes(8));
 if (!defined('CMS_PRIVATE_PATH')) define('CMS_PRIVATE_PATH', $private);
 if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '');
+if (!defined('CMS_JSON_PATH')) define('CMS_JSON_PATH', $private . DIRECTORY_SEPARATOR . 'json');
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
     $checks++;
@@ -307,6 +308,7 @@ try {
         'migration 021 adds a nullable per-content robots override');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+    require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'content_renderer.php';
     require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'content_repository.php';
     require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'seo.php';
     $pdo->exec('DROP TABLE IF EXISTS mod_multilingual_index_fixture');
@@ -419,6 +421,13 @@ try {
     }
     $artifactSnapshots[$arabicSlugRedirectArtifact] = is_file($arabicSlugRedirectArtifact)
         ? ['content' => (string) file_get_contents($arabicSlugRedirectArtifact), 'mode' => fileperms($arabicSlugRedirectArtifact) & 0777]
+        : null;
+    $englishSlugRedirectArtifact = $publishedPath . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . '_redirects.html';
+    if (is_link($englishSlugRedirectArtifact)) {
+        throw new RuntimeException('Refusing to overwrite a symlinked English slug redirect artifact.');
+    }
+    $artifactSnapshots[$englishSlugRedirectArtifact] = is_file($englishSlugRedirectArtifact)
+        ? ['content' => (string) file_get_contents($englishSlugRedirectArtifact), 'mode' => fileperms($englishSlugRedirectArtifact) & 0777]
         : null;
     $sitemapArtifactPath = $project . DIRECTORY_SEPARATOR . 'sitemap.xml';
     if (is_link($sitemapArtifactPath)) throw new RuntimeException('Refusing to overwrite a symlinked sitemap artifact.');
@@ -697,6 +706,123 @@ try {
             'source_id' => $articlePublicId,
         ]);
         $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale IN ('en', 'ar')");
+
+        // Exercise the real source JSON -> export -> import -> publish -> rebuild lifecycle on MariaDB.
+        $runtimeSourceId = cms_content_json_new_id();
+        $runtimeSourceContent = [
+            'sections' => [[
+                'type' => 'hero',
+                'heading' => 'عنوان آزمایشی چندزبانه',
+                'body' => 'متن آزمایشی برای ترجمه پایدار',
+            ]],
+        ];
+        $runtimeSaved = cms_content_json_save('page', $runtimeSourceId, $runtimeSourceContent);
+        $runtimeSourceSlug = 'runtime-source-' . substr(hash('sha256', $runtimeSourceId), 0, 8);
+        $runtimeTargetSlug = 'runtime-translation-' . substr(hash('sha256', $runtimeSourceId), 0, 8);
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, seo_title, seo_description, seo_keyword,
+                 status, source_json_path, source_hash, author_id, published_at)
+             VALUES (:public_id, 'page', :slug, :title, :excerpt, :seo_title, :seo_description, :seo_keyword,
+                     'published', :source_json_path, :source_hash, :author_id, CURRENT_TIMESTAMP)"
+        )->execute([
+            'public_id' => $runtimeSourceId,
+            'slug' => $runtimeSourceSlug,
+            'title' => 'صفحه آزمایشی چندزبانه',
+            'excerpt' => 'خلاصه آزمایشی محتوای فارسی',
+            'seo_title' => 'عنوان سئوی آزمایشی',
+            'seo_description' => 'توضیحات متای آزمایشی برای آزمون ترجمه',
+            'seo_keyword' => 'کلیدواژه آزمایشی',
+            'source_json_path' => $runtimeSaved['relative_path'],
+            'source_hash' => $runtimeSaved['hash'],
+            'author_id' => $authorId,
+        ]);
+        $runtimePackage = cms_multilingual_export_package($pdo, $runtimeSourceId, 'en');
+        $runtimePackage['target']['title'] = 'Multilingual Runtime Test';
+        $runtimePackage['target']['slug'] = $runtimeTargetSlug;
+        $runtimePackage['target']['excerpt'] = 'Runtime integration test excerpt';
+        $runtimePackage['target']['seo_title'] = 'Runtime Integration Test | Kaveh';
+        $runtimePackage['target']['seo_description'] = 'A complete runtime test of translated content storage and publication.';
+        $runtimePackage['target']['seo_keyword'] = 'runtime translation integration';
+        $runtimeTranslations = [];
+        foreach ($runtimePackage['segments'] as $index => &$runtimeSegment) {
+            $runtimeSegment['translation'] = 'Runtime translated segment ' . ($index + 1);
+            $runtimeTranslations[] = $runtimeSegment['translation'];
+        }
+        unset($runtimeSegment);
+        $runtimeStored = cms_multilingual_import_and_store($pdo, $runtimePackage);
+        $runtimePendingFile = $private . DIRECTORY_SEPARATOR
+            . str_replace('/', DIRECTORY_SEPARATOR, (string) $runtimeStored['pending_body_html_path']);
+        $assert(($runtimeStored['status'] ?? null) === 'review'
+            && is_file($runtimePendingFile)
+            && hash_file('sha256', $runtimePendingFile) === ($runtimeStored['body_html_hash'] ?? null),
+            'a valid delivery is reconstructed from the current source and approved segment memory into a hash-verified private candidate');
+        $runtimeOutputRelative = 'published/en/page/' . $runtimeTargetSlug . '/index.html';
+        $runtimeOutputFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $runtimeOutputRelative);
+        if (is_link($runtimeOutputFile) || file_exists($runtimeOutputFile)) {
+            throw new RuntimeException('Refusing to overwrite an existing runtime translation integration output.');
+        }
+        $artifactSnapshots[$runtimeOutputFile] = null;
+        $runtimePageDirectory = dirname($runtimeOutputFile);
+        $runtimeTypeDirectory = dirname($runtimePageDirectory);
+        $runtimeTypeDirectoryExisted = is_dir($runtimeTypeDirectory);
+        if (!$runtimeTypeDirectoryExisted) $temporaryArtifactDirectories[] = $runtimeTypeDirectory;
+        $temporaryArtifactDirectories[] = $runtimePageDirectory;
+        $runtimePublish = cms_multilingual_publish_entry($pdo, $runtimeSourceId, 'en', 0, true);
+        $runtimeEntryQuery = $pdo->prepare(
+            'SELECT * FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+        );
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $runtimeEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $runtimePublishedHtml = is_file($runtimeOutputFile) ? (string) file_get_contents($runtimeOutputFile) : '';
+        $assert(($runtimePublish['status'] ?? null) === 'published'
+            && is_array($runtimeEntry)
+            && ($runtimeEntry['status'] ?? null) === 'published'
+            && ($runtimeEntry['html_path'] ?? null) === $runtimeOutputRelative
+            && is_file($runtimeOutputFile)
+            && hash_equals((string) ($runtimeEntry['html_hash'] ?? ''), hash('sha256', $runtimePublishedHtml))
+            && ($runtimeTranslations !== [] && str_contains($runtimePublishedHtml, $runtimeTranslations[0])),
+            'the real publish transaction atomically exposes the translated HTML and commits matching SQL publication metadata');
+        $assert(cms_multilingual_rebuild_published_entry($pdo, $runtimeEntry)
+            && is_file($runtimeOutputFile)
+            && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0]),
+            'a subsequent locale rebuild preserves the translated body instead of regenerating it from Persian source');
+        $runtimeChangedContent = $runtimeSourceContent;
+        $runtimeChangedContent['sections'][0]['body'] = 'متن فارسی پس از انتشار تغییر کرد';
+        $runtimeUpdatedSource = cms_content_json_save('page', $runtimeSourceId, $runtimeChangedContent, $runtimeSaved['hash']);
+        $pdo->prepare('UPDATE content_items SET source_hash = :source_hash WHERE public_id = :source_id')
+            ->execute(['source_hash' => $runtimeUpdatedSource['hash'], 'source_id' => $runtimeSourceId]);
+        cms_multilingual_queue_source_changes($pdo, [$runtimeSourceId], 'runtime-source-change');
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $runtimeStaleEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $assert(is_array($runtimeStaleEntry) && (int) ($runtimeStaleEntry['equivalence_verified'] ?? 1) === 0,
+            'a Persian source revision marks the published translation stale without deleting its approved translated record');
+        $assert(cms_multilingual_rebuild_published_entry($pdo, $runtimeStaleEntry)
+            && is_file($runtimeOutputFile)
+            && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0])
+            && str_contains((string) file_get_contents($runtimeOutputFile), 'noindex,follow'),
+            'a stale translation keeps its previous translated body live for review while removing indexing eligibility');
+        $runtimeBodyPath = (string) ($runtimeStaleEntry['body_html_path'] ?? '');
+        $pdo->prepare('DELETE FROM mod_multilingual_build_queue WHERE target_key = :source_id')
+            ->execute(['source_id' => $runtimeSourceId]);
+        $pdo->prepare('DELETE FROM mod_multilingual_translation_jobs WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $runtimeSourceId]);
+        $pdo->prepare('DELETE FROM mod_multilingual_segment_memory WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $runtimeSourceId]);
+        $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $runtimeSourceId]);
+        $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
+            ->execute(['source_id' => $runtimeSourceId]);
+        if ($runtimeBodyPath !== '') {
+            $removeTree($private . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $runtimeBodyPath));
+        }
+        $removeTree($private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
+            . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'page');
+        $removeTree(CMS_JSON_PATH . DIRECTORY_SEPARATOR . 'pages' . DIRECTORY_SEPARATOR . $runtimeSourceId . '.json');
+        $removeTree(CMS_JSON_PATH . DIRECTORY_SEPARATOR . 'pages' . DIRECTORY_SEPARATOR . 'revisions'
+            . DIRECTORY_SEPARATOR . $runtimeSourceId);
+        @unlink(CMS_JSON_PATH . DIRECTORY_SEPARATOR . 'locks' . DIRECTORY_SEPARATOR . $runtimeSourceId . '.lock');
+
         cms_multilingual_build_locale_map($pdo);
         cms_multilingual_record_equivalent_slug_aliases($pdo, $project, [
             'source_content_id' => $articlePublicId,
