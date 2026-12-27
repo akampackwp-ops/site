@@ -593,6 +593,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
     $tokens = [];
     $structure = [];
     $numberSequence = [];
+    $measurementSequence = [];
     foreach ($patterns as $kind => $pattern) {
         if ($kind === 'measurement') {
             $count = preg_match_all($pattern, $value, $measurementMatches, PREG_SET_ORDER);
@@ -636,6 +637,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
     return [
         'structure' => array_values($structure),
         'number_sequence' => $numberSequence,
+        'measurement_sequence' => $measurementSequence,
         'tokens' => $tokens,
     ];
 }
