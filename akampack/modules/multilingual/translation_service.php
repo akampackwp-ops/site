@@ -258,6 +258,45 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
 }
 
 /**
+ * Extract structural and technical tokens that a translation must preserve exactly.
+ * Counts are retained, so duplicated placeholders or codes cannot silently disappear.
+ */
+function cms_multilingual_protected_translation_tokens(string $value): array
+{
+    $patterns = [
+        'html_comment' => '/<!--[\\s\\S]*?-->/u',
+        'html_tag' => '/<(?:\\/?[a-zA-Z][^>]*|![A-Z][^>]*)>/u',
+        'html_entity' => '/&(?:#[0-9]+|#x[0-9a-f]+|[a-z][a-z0-9]+);/iu',
+        'placeholder' => '/\\{\\{[^{}\\r\\n]{1,200}\\}\\}|\\$\\{[^{}\\r\\n]{1,200}\\}|\\{[^{}\\r\\n]{1,200}\\}|\\[\\[[^\\]\\r\\n]{1,200}\\]\\]|%[0-9]*\\$?[a-zA-Z]|\\$[a-z_][a-z0-9_]*/iu',
+        'url' => '/(?:https?:\\/\\/|ftp:\\/\\/|mailto:|www\\.)[^\\s<>"\\']+/iu',
+        'relative_url' => '/(?<![\\p{L}\\p{N}])(?:\\.\\.?\\/[^\\s<>"\\']+|\\/(?:media|uploads|assets|published|modules|article|articles|page|products?)\\/[^\\s<>"\\']+|#[A-Za-z][A-Za-z0-9_.:-]*)/u',
+        'technical_code' => '/(?<![\\p{L}\\p{N}])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![\\p{L}\\p{N}])/u',
+        'measurement' => '/(?<![\\p{L}\\p{N}])\\d+(?:[.,]\\d+)?\\s*(?:%|mm|cm|m|µm|μm|kg|g|tonnes?|tons?|°C|°F|MPa|bar|microns?)(?![\\p{L}\\p{N}])/iu',
+        'dimension' => '/(?<![\\p{L}\\p{N}])\\d+(?:[.,]\\d+)?\\s*[x×]\\s*\\d+(?:[.,]\\d+)?(?:\\s*(?:mm|cm|m))?(?![\\p{L}\\p{N}])/iu',
+    ];
+    $tokens = [];
+    foreach ($patterns as $kind => $pattern) {
+        $count = preg_match_all($pattern, $value, $matches);
+        if ($count === false) {
+            throw new InvalidArgumentException('تشخیص نشانه‌های محافظت‌شده متن ترجمه ممکن نیست.');
+        }
+        foreach ($matches[0] as $token) {
+            $tokens[] = $kind . "\\0" . $token;
+        }
+    }
+    sort($tokens, SORT_STRING);
+    return $tokens;
+}
+
+/** Validate placeholders, HTML, URLs, technical codes and measurements without constraining translated prose. */
+function cms_multilingual_translation_preserves_protected_tokens(string $source, string $translation): bool
+{
+    if (preg_match('//u', $source) !== 1 || preg_match('//u', $translation) !== 1) return false;
+    return cms_multilingual_protected_translation_tokens($source)
+        === cms_multilingual_protected_translation_tokens($translation);
+}
+
+/**
  * Return the translatable field name represented by a JSON Pointer.
  * The field name is part of the fallback fingerprint so identical prose in
  * different semantic fields is never treated as interchangeable.
@@ -695,7 +734,11 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             || $expectedById[$segment['id']]['source'] !== ($segment['source'] ?? null)
             || trim($segment['translation']) === ''
             || strlen($segment['translation']) > 20000
-            || preg_match('//u', $segment['translation']) !== 1) {
+            || preg_match('//u', $segment['translation']) !== 1
+            || !cms_multilingual_translation_preserves_protected_tokens(
+                (string) ($expectedById[$segment['id']]['source'] ?? ''),
+                $segment['translation']
+            )) {
             throw new InvalidArgumentException('یک یا چند قطعه ترجمه ناقص، تکراری یا دستکاری‌شده است.');
         }
         $seen[$segment['id']] = true;
@@ -727,10 +770,23 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
                 || !is_string($metadataSegment['source_hash'] ?? null)
                 || !hash_equals(hash('sha256', $sourceValue), $metadataSegment['source_hash'])
                 || !is_string($target[$field] ?? null)
-                || trim($target[$field]) === '') {
+                || trim($target[$field]) === ''
+                || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field])) {
                 throw new InvalidArgumentException('یکی از فیلدهای metadata ترجمه ناقص، تکراری یا دستکاری‌شده است.');
             }
             $seenMetadataFields[$field] = true;
+        }
+    }
+
+    if (($package['schema'] ?? null) !== 3) {
+        foreach ($allowedMetadataFields as $field) {
+            $sourceValue = $source[$field] ?? null;
+            $targetValue = $target[$field] ?? null;
+            if (is_string($sourceValue) && $sourceValue !== ''
+                && is_string($targetValue) && $targetValue !== ''
+                && !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue)) {
+                throw new InvalidArgumentException('نشانه‌های محافظت‌شده یکی از فیلدهای metadata تغییر کرده است: ' . $field);
+            }
         }
     }
 
@@ -1681,7 +1737,8 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             || $segment['id'] !== 'sh_' . substr(hash('sha256', $segment['key']), 0, 20)
             || trim($segment['translation']) === ''
             || strlen($segment['translation']) > 2000
-            || preg_match('//u', $segment['translation']) !== 1) {
+            || preg_match('//u', $segment['translation']) !== 1
+            || !cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'])) {
             throw new InvalidArgumentException('یک یا چند ترجمه مشترک ناقص، تکراری یا قدیمی است.');
         }
         $seen[$segment['key']] = true;
