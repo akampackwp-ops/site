@@ -228,8 +228,10 @@ $assert(str_contains($rtlCssSource, 'html[dir="rtl"]')
     'shared RTL styles apply to Arabic as well as Persian based on document direction');
 $assert(str_contains($translationServiceSource, '$switcherPath')
     && str_contains($translationServiceSource, 'cms_multilingual_content_url_path(')
-    && str_contains($publicIndexSource, 'defined(\'CMS_BASE_PATH\')'),
-    'language switcher URLs are rooted at the installation path and cannot resolve as a foreign host');
+    && str_contains($publicIndexSource, 'defined(\'CMS_BASE_PATH\')')
+    && str_contains($publicIndexSource, 'assets/site.js')
+    && str_contains($publicIndexSource, 'data-cms-builder'),
+    'language switcher URLs stay on the installation host and builder menus load their required interactions');
 $assert(str_contains($staticSource, '$removeEnd')
     && str_contains($staticSource, 'legacyClose'),
     'static dispatcher removes legacy header closings when replacing a complete shared header');
