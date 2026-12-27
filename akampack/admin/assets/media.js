@@ -10,8 +10,16 @@
             method: 'POST', body: new FormData(targetForm), credentials: 'same-origin', cache: 'no-store',
             headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
         });
+        if (response.redirected) throw new Error('نشست مدیریت منقضی شده است؛ دوباره وارد مدیریت شوید.');
+        const responseText = await response.text();
         let result;
-        try { result = await response.json(); } catch (_) { throw new Error('پاسخ سرور JSON معتبر نیست.'); }
+        try {
+            result = JSON.parse(responseText);
+        } catch (_) {
+            const excerpt = responseText.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 160);
+            const status = response.status ? ' (HTTP ' + response.status + ')' : '';
+            throw new Error('پاسخ سرور JSON معتبر نیست' + status + (excerpt ? ': ' + excerpt : '.'));
+        }
         if (!response.ok || !result || result.ok !== true) throw new Error(result?.message || 'عملیات رسانه انجام نشد.');
         return result;
     };
