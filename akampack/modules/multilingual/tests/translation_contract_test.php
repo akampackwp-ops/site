@@ -84,7 +84,7 @@ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن
 $translationServiceSource = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies the legal-name exception consistently to body, metadata and shared strings');
-$assert(str_contains($sharedOrderCode, 'cms_multilingual_translation_is_source_copy('),
+$assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders do not repeatedly re-queue the protected Persian legal company name');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $protectedSource,
