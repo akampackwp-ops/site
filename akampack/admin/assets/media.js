@@ -16,7 +16,7 @@
         try {
             result = JSON.parse(responseText);
         } catch (_) {
-            const excerpt = responseText.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 160);
+            const excerpt = responseText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
             const status = response.status ? ' (HTTP ' + response.status + ')' : '';
             throw new Error('پاسخ سرور JSON معتبر نیست' + status + (excerpt ? ': ' + excerpt : '.'));
         }
