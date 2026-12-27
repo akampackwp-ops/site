@@ -3966,13 +3966,14 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $categories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
     $settings = cms_settings_repository_get($pdo);
     $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', (string) $settings['site_name']);
+    $siteTagline = cms_multilingual_shared_value($pdo, $locale, 'site:footer:tagline', $siteTagline);
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
 
     $buildOne = static function (?array $category, int $page) use (
         $pdo, $locale, $direction, $basePath, $urlPrefix, $archiveBase, $heading,
         $articleLabel, $searchLabel, $filterLabel, $allLabel, $searchPlaceholder,
-        $searchButton, $empty, $previousLabel, $nextLabel, $pageSize, $settings, $siteName, $root, $categories
+        $searchButton, $empty, $previousLabel, $nextLabel, $pageSize, $siteName, $siteTagline, $root, $categories
     ): string {
         $where = "locale = :locale AND content_type = 'article' AND status = 'published'";
         if ($category !== null) $where .= ' AND category_id = :category_id';
