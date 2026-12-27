@@ -47,6 +47,10 @@ $throws(static function (): void {
     ]);
 }, 'a locale request id cannot point to another locale filename');
 
+$brandLanguageRules = (string) file_get_contents(dirname(__DIR__, 3) . '/docs-brand/website-development/MULTILINGUAL.md');
+$assert(str_contains($brandLanguageRules, 'LDPE') && str_contains($brandLanguageRules, 'LLDPE'),
+    'brand translation instructions preserve technical material abbreviations in their original Latin form across all languages');
+
 $automationSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php'));
 $assert(str_contains($automationSource, "'translation-reconcile-per-locale-v2'")
     && str_contains($automationSource, "'translation_reconcile'")
