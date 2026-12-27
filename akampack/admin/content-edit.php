@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+// Capture every byte emitted by includes during AJAX saves so the shared JSON
+// response can discard accidental output before headers are committed.
+$cmsEarlyAjaxSave = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+    && (strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
+        || str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json'));
+if ($cmsEarlyAjaxSave && ob_get_level() === 0) {
+    ob_start();
+}
+
 require_once dirname(__DIR__) . '/app/assets.php';
 
 require_once dirname(__DIR__) . '/app/authorization.php';
