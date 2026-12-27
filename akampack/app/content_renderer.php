@@ -156,6 +156,18 @@ function cms_content_render_safe_inline_style(mixed $value): string
     return $color === '' ? '' : 'color:' . $color;
 }
 
+/** Accept only local form targets or a validated mailto recipient; never external data sinks. */
+function cms_content_render_form_action_is_valid(string $value): bool
+{
+    if ($value === '' || str_contains($value, chr(92)) || preg_match('/[\\x00-\\x20\\x7f]/', $value) === 1
+        || str_starts_with($value, '//')) return false;
+    if (preg_match('/\\Amailto:([^?\\s]+)\\z/i', $value, $matches) === 1) {
+        return filter_var($matches[1], FILTER_VALIDATE_EMAIL) !== false;
+    }
+    return cms_content_render_image_url_is_valid($value)
+        && !preg_match('/\\A[a-z][a-z0-9+.-]*:/i', $value);
+}
+
 function cms_content_render_sanitize_html(string $source, bool $preserveBuilderMarker = false): string
 {
     // Normalize legacy footer shells before DOM parsing so old database values
@@ -213,8 +225,8 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
             }
             $parent->removeChild($wrapper);
         }
-        $allowed = ['section','div','header','footer','main','article','aside','nav','link','style','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','details','summary','br','hr','table','thead','tbody','tfoot','tr','th','td'];
-        $drop = ['script','iframe','object','embed','form','input','textarea','select','option','meta','base','template','math'];
+        $allowed = ['section','div','header','footer','main','article','aside','nav','link','style','button','video','source','svg','path','circle','rect','line','polyline','polygon','ellipse','g','defs','lineargradient','stop','clippath','h1','h2','h3','h4','h5','h6','p','span','strong','b','em','i','u','s','small','blockquote','ul','ol','li','dl','dt','dd','figure','figcaption','picture','img','a','details','summary','br','hr','table','thead','tbody','tfoot','tr','th','td','form','label','input','textarea','select','option'];
+        $drop = ['script','iframe','object','embed','meta','base','template','math'];
         $walk = static function (DOMNode $parent) use (&$walk, $allowed, $drop, $root, $preserveBuilderMarker): void {
             for ($node = $parent->firstChild; $node !== null;) {
                 $next = $node->nextSibling;
@@ -262,7 +274,7 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                         foreach ($node->attributes as $attribute) {
                             $name = strtolower($attribute->name);
                             $value = trim($attribute->value);
-                            $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','type','rel','rx','controls','autoplay','muted','loop','playsinline','preload','poster','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled'], true)
+                            $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','type','rel','rx','controls','autoplay','muted','loop','playsinline','preload','poster','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled','name','value','placeholder','autocomplete','required','rows','cols','minlength','maxlength','pattern','checked','readonly','multiple','selected','min','max','step','accept','size','inputmode','wrap','for','label','method','enctype','action','formaction'], true)
                                 || str_starts_with($name, 'aria-')
                                 || ($tag === 'details' && $name === 'open')
                                 || (str_starts_with($name, 'data-')
@@ -287,6 +299,17 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                                 // Video sources are consumed by the public interaction script.
                                 // Accept only safe local-root paths or validated HTTPS URLs.
                                 $keep = $keep && cms_content_render_image_url_is_valid($value);
+                            }
+                            if (in_array($name, ['action','formaction'], true)) {
+                                $keep = cms_content_render_form_action_is_valid($value);
+                            }
+                            if ($name === 'method') {
+                                $keep = in_array(strtolower($value), ['get', 'post'], true);
+                            }
+                            if ($name === 'enctype') {
+                                $keep = in_array(strtolower($value), [
+                                    'application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain',
+                                ], true);
                             }
                             if (in_array($name, ['href','src','poster'], true)) {
                                 $safePath = $value !== '' && !str_contains($value, '\\')
