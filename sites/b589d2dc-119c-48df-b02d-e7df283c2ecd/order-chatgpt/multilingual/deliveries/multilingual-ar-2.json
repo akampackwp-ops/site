@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "site_name": "آکام‌پک",
+  "order_id": "ml-20261227-103505-caf83570",
+  "internal_order_id": "ml-20261227-103505-caf83570",
+  "request_id": "multilingual-ar-2",
+  "remote_order_filename": "multilingual-ar-2.json",
+  "package_type": "delivery",
+  "delivery_type": "multilingual_translation_bundle",
+  "status": "ready",
+  "source_bundle_sha256": "df9d36aee1c7fb5a66bb9d14d887e2156830b7ac6ed88dcb7227a8f6950df948",
+  "bundle": {
+    "format": "kaveh-translation-bundle",
+    "schema": 2,
+    "source_locale": "fa-IR",
+    "created_at": "2026-12-27T10:35:05+00:00",
+    "ai_ready": true,
+    "ai_instructions": [
+      "Translate this one source content package into its fixed target.locale.",
+      "This order contains exactly one source-content/target-locale pair. Do not add, omit or combine other pages or languages.",
+      "Translate only the body segments and metadata fields explicitly listed in the delta package; preserve all other approved target metadata exactly.",
+      "Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.",
+      "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.",
+      "Return the same kaveh-translation-bundle structure with every required translation completed."
+    ],
+    "content_packages": [
+      {
+        "format": "kaveh-translation-package",
+        "schema": 3,
+        "delta_segments_only": true,
+        "source": {
+          "content_id": "01MAMNEVED989P3H9TBMVEVD21",
+          "content_type": "page",
+          "slug": "فیلم-شیرینگ",
+          "locale": "fa-IR",
+          "revision": 26,
+          "sha256": "8c9ca2d915960985a2b0a43911fe7ca0d83e113576d76ae0017d7a9d3764649b",
+          "metadata_sha256": "70a29a348cdf2e5911020c5c1927d6d908998f52f2c7a15e7e59f99696548d09",
+          "title": "فیلم شیرینگ",
+          "excerpt": null,
+          "seo_title": "فیلم شیرینگ پلی‌اتیلن | فیلم شرینک آکام‌پک",
+          "seo_description": "فیلم شیرینگ پلی‌اتیلن آکام‌پک برای بسته‌بندی حرارتی و گروه‌بندی محصولات؛ امکان سفارش در عرض و ضخامت سفارشی و رنگ شفاف یا رنگی.",
+          "seo_keyword": "فیلم شیرینگ",
+          "categories": []
+        },
+        "target": {
+          "locale": "ar",
+          "title": "فيلم الانكماش الحراري",
+          "excerpt": "",
+          "slug": "فيلم-الانكماش-الحراري",
+          "category": "",
+          "category_slug": "",
+          "source_category_id": null,
+          "seo_title": "فيلم الانكماش الحراري من AkamPack | فيلم شرنك من البولي إيثيلين",
+          "seo_description": "يُستخدم فيلم الانكماش الحراري المصنوع من البولي إيثيلين من AkamPack للتغليف الحراري وتجميع المنتجات. تتوفر خيارات شفافة وملونة مع إمكانية تخصيص العرض والسماكة.",
+          "seo_keyword": "فيلم الانكماش الحراري"
+        },
+        "segments": [
+          {
+            "id": "s_e46b5a5dd81dbd751c9f",
+            "path": "/title",
+            "source": "فیلم شیرینگ",
+            "translation": "فيلم الانكماش الحراري"
+          }
+        ],
+        "metadata_segments": [
+          {
+            "id": "meta_title",
+            "field": "title",
+            "source": "فیلم شیرینگ",
+            "source_hash": "707c6a53b8f3f2b90c3e5b5ef1ef12c5589a31218a1ff6715477e084fb4e0282"
+          },
+          {
+            "id": "meta_slug",
+            "field": "slug",
+            "source": "فیلم-شیرینگ",
+            "source_hash": "9a17fab7f800b1b5df12f69aa9d371f5ff87f8c1f230b2acf3d4c48b29e06352"
+          },
+          {
+            "id": "meta_seo_title",
+            "field": "seo_title",
+            "source": "فیلم شیرینگ پلی‌اتیلن | فیلم شرینک آکام‌پک",
+            "source_hash": "66050e3fa377431525d0a32d13ccabf5624666b50f9def1bbd4ce99e98f81d07"
+          },
+          {
+            "id": "meta_seo_description",
+            "field": "seo_description",
+            "source": "فیلم شیرینگ پلی‌اتیلن آکام‌پک برای بسته‌بندی حرارتی و گروه‌بندی محصولات؛ امکان سفارش در عرض و ضخامت سفارشی و رنگ شفاف یا رنگی.",
+            "source_hash": "6804075351bc423eae97c88ca49508b39fe2a760e07dde73418b1215e15a7f8f"
+          },
+          {
+            "id": "meta_seo_keyword",
+            "field": "seo_keyword",
+            "source": "فیلم شیرینگ",
+            "source_hash": "707c6a53b8f3f2b90c3e5b5ef1ef12c5589a31218a1ff6715477e084fb4e0282"
+          }
+        ],
+        "instructions": [
+          "The target locale is fixed by target.locale; translate only into that language.",
+          "Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.",
+          "Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.",
+          "Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters); if target.category is used, provide target.category_slug and source_category_id from source.categories.",
+          "Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.",
+          "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters; never translate or transliterate them.",
+          "Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged."
+        ]
+      }
+    ],
+    "shared_packages": [],
+    "pending_count": 1
+  }
+}
