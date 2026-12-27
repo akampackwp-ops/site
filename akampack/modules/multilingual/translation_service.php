@@ -304,7 +304,7 @@ function cms_multilingual_html_attribute_transform(string $html, ?callable $tran
                 $index = $nodeIndex++;
                 $nodes[] = ['index' => $index, 'attribute' => strtolower((string) $match[1]), 'source' => $source];
                 if ($translator === null) return $match[0];
-                $translation = $translator($index, $source);
+                $translation = $translator($index, $source, strtolower((string) $match[1]));
                 if (!is_string($translation) || $translation === '' || $translation === $source) return $match[0];
                 $encoded = $leading . htmlspecialchars($translation, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . $trailing;
                 return $match[1] . $match[2] . $match[3] . $encoded . $match[3];
@@ -333,7 +333,7 @@ function cms_multilingual_html_text_segments(string $html, string $basePath): ar
     }
     $attributes = cms_multilingual_html_attribute_transform($html);
     foreach ($attributes['nodes'] as $node) {
-        $path = $basePath . '/@attr/' . (int) $node['index'];
+        $path = $basePath . '/@attr/' . (string) $node['attribute'] . '/' . (int) $node['index'];
         $segments[] = [
             'id' => 's_' . substr(hash('sha256', $path), 0, 20),
             'path' => $path,
@@ -345,7 +345,7 @@ function cms_multilingual_html_text_segments(string $html, string $basePath): ar
 }
 
 /** Replace exactly one text-bearing HTML attribute while preserving the original tag and all other attributes. */
-function cms_multilingual_html_attribute_replace(string $html, int $targetIndex, string $translation): string
+function cms_multilingual_html_attribute_replace(string $html, int $targetIndex, string $translation, ?string $targetAttribute = null): string
 {
     if ($targetIndex < 0 || $translation === '' || preg_match('//u', $translation) !== 1) {
         throw new InvalidArgumentException('مقصد یا متن جایگزین ویژگی HTML معتبر نیست.');
@@ -353,8 +353,8 @@ function cms_multilingual_html_attribute_replace(string $html, int $targetIndex,
     $found = false;
     $result = cms_multilingual_html_attribute_transform(
         $html,
-        static function (int $index, string $source) use ($targetIndex, $translation, &$found): ?string {
-            if ($index !== $targetIndex) return null;
+        static function (int $index, string $source, string $attribute) use ($targetIndex, $translation, $targetAttribute, &$found): ?string {
+            if ($index !== $targetIndex || ($targetAttribute !== null && $attribute !== $targetAttribute)) return null;
             $found = true;
             return $translation;
         }
@@ -865,6 +865,7 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
     $lineIndex = null;
     $htmlTextIndex = null;
     $htmlAttributeIndex = null;
+    $htmlAttributeName = null;
     $tokenCount = count($tokens);
     if ($tokenCount >= 3 && $tokens[$tokenCount - 2] === '@line'
         && preg_match('/\A(?:0|[1-9][0-9]{0,5})\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
@@ -878,13 +879,19 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
         && preg_match('/\\A(?:0|[1-9][0-9]{0,5})\\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
         $htmlAttributeIndex = (int) $tokens[$tokenCount - 1];
         $tokens = array_slice($tokens, 0, -2);
+    } elseif ($tokenCount >= 4 && $tokens[$tokenCount - 3] === '@attr'
+        && in_array($tokens[$tokenCount - 2], ['alt', 'title', 'aria-label', 'placeholder'], true)
+        && preg_match('/\\A(?:0|[1-9][0-9]{0,5})\\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
+        $htmlAttributeName = $tokens[$tokenCount - 2];
+        $htmlAttributeIndex = (int) $tokens[$tokenCount - 1];
+        $tokens = array_slice($tokens, 0, -3);
     }
     $translatableFields = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption', 'html'];
     $targetField = $tokens === [] ? '' : $tokens[count($tokens) - 1];
     if (!in_array($targetField, $translatableFields, true)
         || ($lineIndex !== null && $targetField !== 'body')
         || ($htmlTextIndex !== null && $targetField !== 'html')
-        || ($htmlAttributeIndex !== null && $targetField !== 'html')
+        || ($htmlAttributeIndex !== null && ($targetField !== 'html' || $htmlAttributeName === null))
         || ($targetField === 'html' && $htmlTextIndex === null && $htmlAttributeIndex === null)) {
         throw new InvalidArgumentException('این فیلد ساختاری یا غیرقابل‌ترجمه است.');
     }
@@ -899,7 +906,7 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
                 return;
             }
             if ($htmlAttributeIndex !== null) {
-                $cursor[$token] = cms_multilingual_html_attribute_replace($cursor[$token], $htmlAttributeIndex, $translation);
+                $cursor[$token] = cms_multilingual_html_attribute_replace($cursor[$token], $htmlAttributeIndex, $translation, $htmlAttributeName);
                 return;
             }
             if ($lineIndex === null) {
