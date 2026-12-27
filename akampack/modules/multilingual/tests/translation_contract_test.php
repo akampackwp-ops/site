@@ -884,6 +884,29 @@ if (is_file($redirectFile)) @unlink($redirectFile);
  $invalidMemory = $segmentMemory;
  $invalidMemory[0]['source_hash'] = str_repeat('0', 64);
  $assert(count(cms_multilingual_segment_delta([$segmentSource[0]], $invalidMemory)) === 1, 'memory rows with a mismatched source hash are never reused');
+ $protectedSegment = [
+     'id' => 's_protected',
+     'path' => '/sections/0/body',
+     'source' => 'LDPE 50 mm {{grade}} https://example.com/product',
+     'translation' => '',
+ ];
+ $invalidTokenMemory = [[
+     'segment_id' => 's_protected',
+     'path' => '/sections/0/body',
+     'source_text' => $protectedSegment['source'],
+     'source_hash' => hash('sha256', $protectedSegment['source']),
+     'translation' => 'LLDPE 50 mm {{grade}} https://example.com/product',
+     'status' => 'approved',
+ ]];
+ $assert(count(cms_multilingual_segment_delta([$protectedSegment], $invalidTokenMemory)) === 1,
+     'legacy approved memory that changes a protected technical code is re-queued for correction');
+ $protectedMerged = cms_multilingual_apply_segment_memory(
+     ['sections' => [['body' => $protectedSegment['source']]]],
+     [$protectedSegment],
+     $invalidTokenMemory
+ );
+ $assert($protectedMerged['sections'][0]['body'] === $protectedSegment['source'],
+     'legacy memory that changes a protected technical code is never applied to a published page');
  $merged = cms_multilingual_apply_segment_memory(
      ['sections' => [['heading' => 'عنوان ثابت', 'body' => 'متن ثابت'], ['image_alt' => 'توضیح تصویر']]],
      $segmentSource,
