@@ -1207,7 +1207,7 @@ $assert($englishSameWordMerged['sections'][0]['heading'] === 'متوسط',
 $assert(str_contains($translationServiceSource,
     "cms_multilingual_translation_is_source_copy(\$row['source_text'], \$row['translation'], \$locale)"),
     'translation memory reconstruction passes the target locale into source-copy validation');
-$orderChatgptSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$orderChatgptSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $assert(str_contains($orderChatgptSource,
     "(string) \$stored['translation'],\n                        \$locale"),
     'shared translation order delta selection passes the target locale into source-copy validation');
