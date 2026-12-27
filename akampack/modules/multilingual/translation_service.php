@@ -514,7 +514,7 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         'relative_url' => '/(?<![\p{L}\p{N}])(?:\.\.?\/[^\s<>"]+|\/(?:media|uploads|assets|published|modules|article|articles|page|products?)\/[^\s<>"]+|#[A-Za-z][A-Za-z0-9_.:-]*)/u',
         // Arabic conjunctions may be attached directly to Latin product codes (وLLDPE).
         // Only ASCII letters/digits define the boundaries of an ASCII technical code.
-        'technical_code' => '/(?<![A-Za-z0-9])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![A-Za-z0-9])/u',
+        'technical_code' => '/(?<![\\p{L}\\p{N}])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![\\p{L}\\p{N}])/u',
         // Accept Persian/Arabic-Indic digits and localized unit names; values are normalized below.
         // Numeric glyphs, separators and their order are immutable across locales.
         'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
