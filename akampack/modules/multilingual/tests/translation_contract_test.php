@@ -163,7 +163,7 @@ $assert(str_contains($automationSource, "'language_enabled'")
     && str_contains($automationSource, "'seo_score_updated'")
     && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_exists')
     && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_store'),
-    'only an explicit publish or a newly enabled language authorizes initial order creation');
+    'explicit publication and saved-language reconciliation can authorize initial order creation while existing orders remain protected from duplication');
 $assert(str_contains($seoAuditSaveSource, 'seo-score-updated:')
     && str_contains($automationSource, 'waiting-for-seo-score-100'),
     'a current 100-point audit can retry a previously authorized publication after SEO completion');
