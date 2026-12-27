@@ -250,6 +250,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 error_log('Core SEO report GitHub refresh failed: ' . get_class($seoReportSyncError));
                 $hasSeoReportUpdate = false;
             }
+            try {
+                $autoEventResult = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50);
+                $results[] = 'صف خودکار محتوا: ' . (int) ($autoEventResult['processed'] ?? 0)
+                    . ' رویداد پردازش شد، ' . (int) ($autoEventResult['waiting'] ?? 0)
+                    . ' مورد در انتظار و ' . (int) ($autoEventResult['failed'] ?? 0) . ' خطا.';
+                if (!empty($autoEventResult['seo_order_reconciliation']['error'])) {
+                    $failedModules[] = 'پاک‌سازی سفارش‌های سئوی برگه‌ها';
+                }
+            } catch (Throwable $autoEventError) {
+                $failedModules[] = 'صف خودکار محتوا (' . get_class($autoEventError) . ')';
+                $results[] = 'صف خودکار محتوا: پردازش ناموفق';
+                error_log('Manual GitHub refresh could not process local content automation events: ' . get_class($autoEventError));
+            }
             cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' تحویل رد یا تکراری و ' . $totalDeferred . ' مورد معوق برای تلاش مجدد بود. ' . implode('؛ ', $results);
             $partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8);
