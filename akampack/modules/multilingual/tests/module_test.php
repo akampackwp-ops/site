@@ -369,6 +369,22 @@ try {
     $joinLocaleRejected = true;
 }
 $assert($joinLocaleRejected, 'a locale join cannot absorb a page package for another target locale');
+$coveragePackage = [
+    'source' => ['content_id' => 'page-a', 'revision' => 7, 'sha256' => str_repeat('a', 64), 'metadata_sha256' => str_repeat('b', 64)],
+    'target' => ['locale' => 'fr-FR'],
+    'segments' => [
+        ['id' => 'seg_heading', 'path' => '/sections/0/heading', 'source' => 'عنوان'],
+        ['id' => 'seg_body', 'path' => '/sections/0/body', 'source' => 'متن'],
+    ],
+    'metadata_segments' => [],
+];
+$partialSentPackage = $coveragePackage;
+$partialSentPackage['segments'] = [$coveragePackage['segments'][0]];
+$partialSentOrder = ['bundle' => ['content_packages' => [$partialSentPackage]]];
+$completeSentOrder = ['bundle' => ['content_packages' => [$coveragePackage]]];
+$assert(!cms_multilingual_sent_order_covers_package($partialSentOrder, $coveragePackage)
+    && cms_multilingual_sent_order_covers_package($completeSentOrder, $coveragePackage),
+    'an immutable sent order covers a page only when every required body segment is present');
 if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $readinessPdo = new PDO('sqlite::memory:');
     $readinessPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
