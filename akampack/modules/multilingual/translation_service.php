@@ -197,6 +197,139 @@ function cms_multilingual_pointer_token(string $token): string
 
 /** Collect user-facing text fields; HTML bodies remain atomic segments so their markup can be preserved exactly. */
 /**
+ * Tokenize sanitized HTML without changing its tags or attributes and expose only visible text nodes.
+ * Script, style, code, preformatted and SVG content is intentionally excluded.
+ */
+function cms_multilingual_html_text_transform(string $html, ?callable $translator = null): array
+{
+    if (strlen($html) > 1_048_576 || preg_match('//u', $html) !== 1) {
+        throw new InvalidArgumentException('HTML متن ترجمه معتبر یا در اندازه مجاز نیست.');
+    }
+    $parts = preg_split('~(<!--.*?-->|<[^>]*>)~s', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if (!is_array($parts)) throw new RuntimeException('تقسیم متن HTML برای ترجمه ناموفق بود.');
+    $skipTags = ['script', 'style', 'code', 'pre', 'textarea', 'svg', 'noscript', 'template'];
+    $skipStack = [];
+    $nodes = [];
+    $nodeIndex = 0;
+    foreach ($parts as $partIndex => $part) {
+        if ($part === '') continue;
+        if ($part[0] === '<') {
+            if (preg_match('~^<\s*(/?)\s*([a-z][a-z0-9:-]*)\b~i', $part, $tagMatch) === 1) {
+                $tagName = strtolower($tagMatch[2]);
+                if (in_array($tagName, $skipTags, true)) {
+                    if ($tagMatch[1] === '/') {
+                        for ($stackIndex = count($skipStack) - 1; $stackIndex >= 0; $stackIndex--) {
+                            if ($skipStack[$stackIndex] === $tagName) {
+                                array_splice($skipStack, $stackIndex, 1);
+                                break;
+                            }
+                        }
+                    } elseif (preg_match('~/\s*>$~', $part) !== 1) {
+                        $skipStack[] = $tagName;
+                    }
+                }
+            }
+            continue;
+        }
+        if ($skipStack !== []) continue;
+        $decoded = html_entity_decode($part, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if (preg_match('/\A\s*/u', $decoded, $leadingMatch) !== 1
+            || preg_match('/\s*\z/u', $decoded, $trailingMatch) !== 1) {
+            throw new InvalidArgumentException('متن HTML شامل UTF-8 معتبر نیست.');
+        }
+        $leading = (string) ($leadingMatch[0] ?? '');
+        $trailing = (string) ($trailingMatch[0] ?? '');
+        $coreLength = strlen($decoded) - strlen($leading) - strlen($trailing);
+        if ($coreLength < 1) continue;
+        $source = substr($decoded, strlen($leading), $coreLength);
+        if ($source === '' || preg_match('/\p{L}/u', $source) !== 1) continue;
+        $nodes[] = ['index' => $nodeIndex, 'source' => $source];
+        if ($translator !== null) {
+            $translation = $translator($nodeIndex, $source);
+            if (is_string($translation) && $translation !== '' && $translation !== $source) {
+                $parts[$partIndex] = $leading
+                    . htmlspecialchars($translation, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    . $trailing;
+            }
+        }
+        $nodeIndex++;
+    }
+    return ['html' => implode('', $parts), 'nodes' => $nodes];
+}
+
+/** Convert visible text nodes in one custom HTML field into stable translation segments. */
+function cms_multilingual_html_text_segments(string $html, string $basePath): array
+{
+    $result = cms_multilingual_html_text_transform($html);
+    $segments = [];
+    foreach ($result['nodes'] as $node) {
+        $path = $basePath . '/@text/' . (int) $node['index'];
+        $segments[] = [
+            'id' => 's_' . substr(hash('sha256', $path), 0, 20),
+            'path' => $path,
+            'source' => (string) $node['source'],
+            'translation' => '',
+        ];
+    }
+    return $segments;
+}
+
+/** Replace exactly one visible text node while preserving every HTML tag, attribute and whitespace boundary. */
+function cms_multilingual_html_text_replace(string $html, int $targetIndex, string $translation): string
+{
+    if ($targetIndex < 0 || $translation === '' || preg_match('//u', $translation) !== 1) {
+        throw new InvalidArgumentException('مقصد یا متن جایگزین HTML معتبر نیست.');
+    }
+    $found = false;
+    $result = cms_multilingual_html_text_transform(
+        $html,
+        static function (int $index, string $source) use ($targetIndex, $translation, &$found): ?string {
+            if ($index !== $targetIndex) return null;
+            $found = true;
+            return $translation;
+        }
+    );
+    if (!$found) throw new InvalidArgumentException('شماره گره متنی HTML با منبع مطابقت ندارد.');
+    return (string) $result['html'];
+}
+
+/** Stable key namespace for one menu's custom HTML text nodes. */
+function cms_multilingual_menu_html_key_prefix(string $menuSlug): string
+{
+    return 'menu:custom-html:' . substr(hash('sha256', $menuSlug), 0, 20);
+}
+
+/** Translate only visible text nodes in reusable custom HTML; markup and destinations remain byte-stable. */
+function cms_multilingual_translate_shared_html(PDO $pdo, string $locale, string $html, string $keyPrefix): string
+{
+    if ($locale === 'fa-IR' || $html === '') return $html;
+    $result = cms_multilingual_html_text_transform(
+        $html,
+        static fn (int $index, string $source): string =>
+            cms_multilingual_shared_value($pdo, $locale, $keyPrefix . ':' . $index, $source)
+    );
+    return (string) $result['html'];
+}
+
+/** Ensure a custom navigation fragment has a switcher slot inside its semantic root. */
+function cms_multilingual_custom_html_ensure_switcher_slot(string $html): string
+{
+    if (str_contains($html, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) return $html;
+    foreach (['</header>', '</nav>'] as $closingTag) {
+        $position = strripos($html, $closingTag);
+        if ($position !== false) return substr_replace($html, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $position, 0);
+    }
+    return $html . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+}
+
+/** Detect a root semantic element without requiring the optional DOM extension. */
+function cms_multilingual_custom_html_has_root_tag(string $html, string $tag): bool
+{
+    if (!in_array($tag, ['header', 'nav', 'footer'], true)) return false;
+    return preg_match('~\A\s*(?:<!--.*?-->\s*)*<' . preg_quote($tag, '~') . '\b~i', $html) === 1;
+}
+
+/**
  * Split multiline body fields without losing their original line separators.
  * A translated line can then be merged without rewriting neighboring paragraphs.
  */
@@ -220,7 +353,10 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
     $segments = [];
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
-        if (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
+        if (is_string($child) && (string) $key === 'html' && trim($child) !== '') {
+            // Translate page-builder text nodes without sending markup or attributes for rewriting.
+            $segments = array_merge($segments, cms_multilingual_html_text_segments($child, $childPath));
+        } elseif (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
             if ((string) $key === 'body' && preg_match('/\r\n|\n|\r/', $child) === 1
                 && preg_match('/<\/?[a-zA-Z][^>]*>/', $child) !== 1) {
                 foreach (cms_multilingual_body_line_parts($child) as $lineIndex => $line) {
@@ -246,22 +382,13 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
         } elseif (is_array($child) && array_is_list($child)) {
             foreach ($child as $index => $item) {
                 if (is_array($item)) {
-                    $segments = array_merge(
-                        $segments,
-                        cms_multilingual_collect_segments($item, $childPath . '/' . $index)
-                    );
+                    $segments = array_merge($segments, cms_multilingual_collect_segments($item, $childPath . '/' . $index));
                 }
             }
         }
     }
     return $segments;
-}
-
-/**
- * Extract structural and technical tokens that a translation must preserve exactly.
- * Counts are retained, so duplicated placeholders or codes cannot silently disappear.
- */
-function cms_multilingual_protected_translation_tokens(string $value): array
+}function cms_multilingual_protected_translation_tokens(string $value): array
 {
     $patterns = [
         'html_comment' => '/<!--[\\s\\S]*?-->/u',
@@ -590,24 +717,29 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
 /** Resolve a JSON Pointer against an array and replace its terminal string value. */
 function cms_multilingual_pointer_set(array &$document, string $pointer, string $translation): void
 {
-    if ($pointer === '' || $pointer[0] !== '/') {
-        throw new InvalidArgumentException('مسیر قطعه ترجمه معتبر نیست.');
-    }
+    if ($pointer === '' || $pointer[0] !== '/') throw new InvalidArgumentException('مسیر قطعه ترجمه معتبر نیست.');
     $tokens = array_map(
         static fn (string $token): string => str_replace(['~1', '~0'], ['/', '~'], $token),
         explode('/', substr($pointer, 1))
     );
     $lineIndex = null;
+    $htmlTextIndex = null;
     $tokenCount = count($tokens);
     if ($tokenCount >= 3 && $tokens[$tokenCount - 2] === '@line'
-        && preg_match('/\\A(?:0|[1-9][0-9]{0,5})\\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
+        && preg_match('/\A(?:0|[1-9][0-9]{0,5})\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
         $lineIndex = (int) $tokens[$tokenCount - 1];
         $tokens = array_slice($tokens, 0, -2);
+    } elseif ($tokenCount >= 3 && $tokens[$tokenCount - 2] === '@text'
+        && preg_match('/\A(?:0|[1-9][0-9]{0,5})\z/D', (string) $tokens[$tokenCount - 1]) === 1) {
+        $htmlTextIndex = (int) $tokens[$tokenCount - 1];
+        $tokens = array_slice($tokens, 0, -2);
     }
-    $translatableFields = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption'];
+    $translatableFields = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption', 'html'];
     $targetField = $tokens === [] ? '' : $tokens[count($tokens) - 1];
     if (!in_array($targetField, $translatableFields, true)
-        || ($lineIndex !== null && $targetField !== 'body')) {
+        || ($lineIndex !== null && $targetField !== 'body')
+        || ($htmlTextIndex !== null && $targetField !== 'html')
+        || ($targetField === 'html' && $htmlTextIndex === null)) {
         throw new InvalidArgumentException('این فیلد ساختاری یا غیرقابل‌ترجمه است.');
     }
     $cursor =& $document;
@@ -615,6 +747,10 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
         if ($index === count($tokens) - 1) {
             if (!array_key_exists($token, $cursor) || !is_string($cursor[$token])) {
                 throw new InvalidArgumentException('مسیر قطعه با ساختار منبع مطابقت ندارد.');
+            }
+            if ($htmlTextIndex !== null) {
+                $cursor[$token] = cms_multilingual_html_text_replace($cursor[$token], $htmlTextIndex, $translation);
+                return;
             }
             if ($lineIndex === null) {
                 $cursor[$token] = $translation;
@@ -625,10 +761,7 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
                 throw new InvalidArgumentException('شماره خط ترجمه با متن منبع مطابقت ندارد.');
             }
             $parts[$lineIndex]['text'] = $translation;
-            $cursor[$token] = implode('', array_map(
-                static fn (array $part): string => $part['text'] . $part['separator'],
-                $parts
-            ));
+            $cursor[$token] = implode('', array_map(static fn (array $part): string => $part['text'] . $part['separator'], $parts));
             return;
         }
         if (!array_key_exists($token, $cursor) || !is_array($cursor[$token])) {
@@ -636,10 +769,7 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
         }
         $cursor =& $cursor[$token];
     }
-}
-
-/** Validate an exchange package against the current source and prepare translated content in memory. */
-function cms_multilingual_import_package(PDO $pdo, array $package): array
+}function cms_multilingual_import_package(PDO $pdo, array $package): array
 {
     if (($package['format'] ?? null) !== 'kaveh-translation-package'
         || !in_array(($package['schema'] ?? null), [1, 2, 3], true)
