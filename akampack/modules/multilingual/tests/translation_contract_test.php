@@ -591,7 +591,7 @@ $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2 [B,QSA,
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=article&slug=$2 [B,QSA,END]'), 'translated articles retain /{prefix}/article/{slug}/');
 $assert(str_contains($rewriteSource, 'locale_prefix=$1&type=page&slug=$2&legacy_page_route=1'), 'legacy /{prefix}/page/{slug}/ routes redirect to the new page URL');
 $assert(str_contains($staticSource, "(\$type === 'article' ? 'article/' : '')"), 'legacy translated page URLs redirect without a /page/ segment while articles keep /article/');
-$assert(str_contains($staticSource, "['locales'][$locale]")
+$assert(str_contains($staticSource, "['locales'][\$locale]")
     && str_contains($staticSource, '$resolvedSelectedHomepage = true;')
     && !str_contains($staticSource, 'cms_db('), 'locale root resolves from the generated map without a database connection');
 $assert(str_contains($staticSource, "'blog_locales'")
