@@ -1937,7 +1937,7 @@ function cms_multilingual_ensure_directory(string $root, array $segments): strin
     $path = rtrim($root, DIRECTORY_SEPARATOR);
     foreach ($segments as $segment) {
         if (!is_string($segment) || $segment === '' || $segment === '.' || $segment === '..'
-            || preg_match('/\\A[a-zA-Z0-9_-]+\\z/D', $segment) !== 1) {
+            || preg_match('/\\A[\\p{L}\\p{N}_-]+\\z/uD', $segment) !== 1) {
             throw new InvalidArgumentException('بخش مسیر فایل ترجمه معتبر نیست.');
         }
         $path .= DIRECTORY_SEPARATOR . $segment;
