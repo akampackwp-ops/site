@@ -130,6 +130,8 @@ assert.doesNotMatch(files.global, /dataset\.portraitSliderReady === '1'/);
 assert.match(files.global, /:scope > \.portrait:not\(\[aria-hidden="true"\]\)/);
 assert.match(files.global, /track\.replaceChildren\(\.\.\.originals\)/);
 assert.ok(files.pageCss.includes('.hero.hero-portraits[data-section-id="section-09"]'));
+assert.ok(files.pageCss.includes('padding:clamp(100px,10vh,132px) 0 28px;'), 'portrait hero must keep a larger top offset');
+assert.ok(files.pageCss.includes('--portrait-gap:16px;'), 'portrait slides must use a 16px gap');
 assert.equal(hasBalancedCssBlocks(files.pageCss), true);
 assert.equal(hasBalancedCssBlocks(files.publicCss), true);
 assert.equal(hasBalancedCssBlocks(files.chatbotCss), true);
