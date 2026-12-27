@@ -195,7 +195,7 @@ function cms_multilingual_pointer_token(string $token): string
     return str_replace(['~', '/'], ['~0', '~1'], $token);
 }
 
-/** Collect user-facing text fields; HTML bodies remain atomic segments so their markup can be preserved exactly. */
+/** Collect user-facing fields and translate page-builder HTML one visible text node at a time. */
 /**
  * Tokenize sanitized HTML without changing its tags or attributes and expose only visible text nodes.
  * Script, style, code, preformatted and SVG content is intentionally excluded.
@@ -326,6 +326,11 @@ function cms_multilingual_custom_html_ensure_switcher_slot(string $html): string
 function cms_multilingual_custom_html_has_root_tag(string $html, string $tag): bool
 {
     if (!in_array($tag, ['header', 'nav', 'footer'], true)) return false;
+    // The builder sanitizer may retain several wrapper divs around a full semantic
+    // header/footer. In that case the semantic element still owns the custom fragment.
+    if (preg_match('/<div\b[^>]*\bdata-cms-builder\s*=\s*(["\x27])1\1/i', $html) === 1) {
+        return preg_match('~<' . preg_quote($tag, '~') . '\b~i', $html) === 1;
+    }
     return preg_match('~\A\s*(?:<!--.*?-->\s*)*<' . preg_quote($tag, '~') . '\b~i', $html) === 1;
 }
 
