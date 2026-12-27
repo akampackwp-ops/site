@@ -162,6 +162,22 @@ try {
         $assert(($remote['status_path'] ?? '') === cms_order_chatgpt_remote_order_path($module, 'status', $id, $local), $module . ' stores the exact matching status path');
     }
 
+    // Compatibility: immutable legacy multilingual records without site_id are
+    // recognized only by exact module + internal ID, never by filename alone.
+    $legacyMultilingual = $remoteOrders['multilingual'];
+    unset($legacyMultilingual['site_id']);
+    $legacyMultilingualPath = cms_order_chatgpt_remote_order_path(
+        'multilingual',
+        'orders',
+        'ml-lifecycle-20261225',
+        cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', 'ml-lifecycle-20261225'))
+    );
+    $remoteFiles[$legacyMultilingualPath] = json_encode($legacyMultilingual, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $legacyLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', 'ml-lifecycle-20261225'));
+    $assert(cms_multilingual_order_remote_presence($legacyLocal) === true,
+        'legacy immutable multilingual orders without site_id remain recognized by their exact internal order ID');
+    $remoteFiles[$legacyMultilingualPath] = json_encode($remoteOrders['multilingual'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
     foreach ($fixtures as $fixture) {
         $module = $fixture['module'];
         $id = $fixture['id'];
@@ -302,7 +318,8 @@ try {
     $remoteJoinFixture = [
         'schema_version' => 1,
         'module' => 'multilingual',
-        'site_id' => CMS_SITE_ID,
+        // Legacy remote orders may not carry site_id; their filename is still
+        // globally occupied and must never be reused by another installation.
         'order_id' => 'ml-remote-only-20261225-abcdef12',
         'internal_order_id' => 'ml-remote-only-20261225-abcdef12',
         'request_id' => 'multilingual-join-ar-1',
