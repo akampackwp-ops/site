@@ -1062,11 +1062,40 @@ function cms_order_chatgpt_import_multilingual(): array
             $localOrder = cms_order_chatgpt_json_read($localOrderPath);
             if (($localOrder['status'] ?? '') === 'completed') continue;
             $delivery = cms_order_chatgpt_local_delivery('multilingual', (string) $orderId);
+
+            // The immutable GitHub order is canonical. A local order snapshot may
+            // predate the final remote metadata normalization; never compare a
+            // delivery against a stale local bundle when the remote order can be
+            // independently verified.
+            $remoteOrderPath = cms_order_chatgpt_remote_order_path('multilingual', 'orders', (string) $orderId, $localOrder);
+            $remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath);
+            $remoteOrderId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+            $remoteRequestId = $remoteOrder['request_id'] ?? null;
+            $remoteFilename = $remoteOrder['remote_order_filename'] ?? null;
+            $remoteBundle = $remoteOrder['bundle'] ?? null;
+            $remoteBundleSha = $remoteOrder['bundle_sha256'] ?? null;
+            $localRequestId = $localOrder['request_id'] ?? null;
+            $localFilename = $localOrder['remote_order_filename'] ?? null;
+            if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+                || ($remoteOrder['module'] ?? null) !== 'multilingual'
+                || $remoteOrderId !== $orderId
+                || !is_string($remoteRequestId)
+                || !is_string($remoteFilename)
+                || $remoteFilename !== $remoteRequestId . '.json'
+                || (is_string($localRequestId) && $localRequestId !== $remoteRequestId)
+                || (is_string($localFilename) && $localFilename !== $remoteFilename)
+                || !is_array($remoteBundle)
+                || !is_string($remoteBundleSha)
+                || preg_match('/\\A[a-f0-9]{64}\\z/D', $remoteBundleSha) !== 1) {
+                throw new InvalidArgumentException('هویت یا بسته سفارش مرجع GitHub معتبر نیست؛ سفارش محلی با نسخه اصلی تطبیق ندارد.');
+            }
             if (($delivery['schema_version'] ?? null) !== 1
                 || ($delivery['module'] ?? null) !== 'multilingual'
-                || ($delivery['order_id'] ?? null) !== $orderId
-                || (isset($delivery['internal_order_id']) && $delivery['internal_order_id'] !== $orderId)
-                || (isset($delivery['request_id']) && $delivery['request_id'] !== ($localOrder['request_id'] ?? null))
+                || ($delivery['site_id'] ?? null) !== cms_order_chatgpt_site_id()
+                || ($delivery['order_id'] ?? null) !== $remoteOrderId
+                || ($delivery['internal_order_id'] ?? null) !== $remoteOrderId
+                || ($delivery['request_id'] ?? null) !== $remoteRequestId
+                || ($delivery['remote_order_filename'] ?? null) !== $remoteFilename
                 || ($delivery['package_type'] ?? '') !== 'delivery'
                 || ($delivery['delivery_type'] ?? '') !== 'multilingual_translation_bundle'
                 || ($delivery['status'] ?? '') !== 'ready'
@@ -1075,17 +1104,14 @@ function cms_order_chatgpt_import_multilingual(): array
                 || !in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)
                 || ($delivery['bundle']['source_locale'] ?? null) !== 'fa-IR'
                 || !is_string($delivery['source_bundle_sha256'] ?? null)
-                || !hash_equals((string) ($localOrder['bundle_sha256'] ?? ''), $delivery['source_bundle_sha256'])
-                || !is_array($localOrder['bundle'] ?? null)
-                || !cms_multilingual_delivery_matches_order_bundle($localOrder['bundle'], $delivery['bundle'])) {
-                throw new InvalidArgumentException('ساختار یا شناسه بسته تحویل ترجمه با سفارش اصلی مطابقت ندارد.');
+                || !hash_equals($remoteBundleSha, $delivery['source_bundle_sha256'])
+                || !cms_multilingual_delivery_matches_order_bundle($remoteBundle, $delivery['bundle'])) {
+                throw new InvalidArgumentException('ساختار یا شناسه بسته تحویل ترجمه با سفارش اصلی GitHub مطابقت ندارد.');
             }
             $actorId = (int) ($localOrder['actor_id'] ?? 0);
             if ($actorId < 1) throw new RuntimeException('مدیر ثبت‌کننده سفارش برای ثبت ممیزی پیدا نشد.');
             $result = cms_multilingual_import_bundle(cms_auth_db(), $delivery['bundle'], $actorId);
-            $remoteOrderPath = cms_order_chatgpt_remote_order_path('multilingual', 'orders', (string) $orderId, $localOrder);
             try {
-                $remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath);
                 $remoteOrder['status'] = 'received';
                 $remoteOrder['queue_status'] = 'completed';
                 $remoteOrder['received_at'] = gmdate(DATE_ATOM);
@@ -1105,9 +1131,23 @@ function cms_order_chatgpt_import_multilingual(): array
                     'status_note' => $note,
                 ]);
                 $revisionOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', (string) $orderId));
+                $statusRequestId = is_string($revisionOrder['request_id'] ?? null) ? $revisionOrder['request_id'] : '';
+                $statusFilename = is_string($revisionOrder['remote_order_filename'] ?? null) ? $revisionOrder['remote_order_filename'] : '';
+                $statusRecord = [
+                    'schema_version' => 1,
+                    'site_id' => cms_order_chatgpt_site_id(),
+                    'module' => 'multilingual',
+                    'order_id' => (string) $orderId,
+                    'internal_order_id' => (string) $orderId,
+                    'request_id' => $statusRequestId,
+                    'remote_order_filename' => $statusFilename,
+                    'status' => 'needs_revision',
+                    'updated_at' => gmdate(DATE_ATOM),
+                    'note' => $note,
+                ];
                 cms_order_chatgpt_github_write(
                     cms_order_chatgpt_remote_order_path('multilingual', 'status', (string) $orderId, $revisionOrder),
-                    ['schema_version' => 1, 'module' => 'multilingual', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
+                    $statusRecord,
                     'Request revision for multilingual order ' . $orderId
                 );
                 } catch (Throwable $statusError) {
