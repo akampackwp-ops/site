@@ -114,6 +114,13 @@ $remove = static function (string $path) use (&$remove): void {
 try {
     $automationSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt_automation.php');
     $assert(is_string($automationSource)
+        && str_contains($automationSource, 'function cms_order_chatgpt_reconcile_published_content_events')
+        && str_contains($automationSource, 'content_type IN (\'page\', \'article\')')
+        && str_contains($automationSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo)')
+        && strpos($automationSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo)') < strpos($automationSource, '$pendingFiles = []'),
+        'worker backfills every published page/article before processing the durable event queue');
+
+    $assert(is_string($automationSource)
         && str_contains($automationSource, 'superseded-by-newer-content-revision')
         && strpos($automationSource, 'superseded-by-newer-content-revision') < strpos($automationSource, 'cms_seo_create_auto_chatgpt_order'),
         'worker skips obsolete queued revisions before creating SEO or translation orders');
@@ -140,7 +147,8 @@ try {
 
     $eventPdo = new PDO('sqlite::memory:');
     $eventPdo->exec('CREATE TABLE content_items (
-        public_id TEXT PRIMARY KEY, content_type TEXT NOT NULL, title TEXT NOT NULL, slug TEXT NOT NULL,
+        id INTEGER PRIMARY KEY AUTOINCREMENT, public_id TEXT NOT NULL UNIQUE,
+        content_type TEXT NOT NULL, title TEXT NOT NULL, slug TEXT NOT NULL,
         excerpt TEXT NOT NULL, status TEXT NOT NULL, source_hash TEXT NOT NULL, seo_title TEXT NOT NULL,
         seo_description TEXT NOT NULL, seo_keyword TEXT NOT NULL, author_id INTEGER NOT NULL
     )');
@@ -164,6 +172,23 @@ try {
     $duplicateEnqueue = cms_order_chatgpt_enqueue_content_event($eventPdo, $fingerprintFixture['public_id']);
     $assert(!empty($duplicateEnqueue['duplicate']) && count(glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: []) === 1,
         're-enqueueing an unchanged content revision deduplicates to the same event file');
+
+    $eventInsert->execute([
+        'id' => '01JGFJJ0000000000000000002', 'type' => 'page', 'title' => 'Previously unqueued published page',
+        'slug' => 'previously-unqueued-page', 'excerpt' => 'Page excerpt', 'status' => 'published',
+        'hash' => hash('sha256', 'previously-unqueued-page'), 'seo_title' => 'Page SEO title',
+        'seo_description' => 'Page SEO description', 'seo_keyword' => 'page keyword', 'author' => 1,
+    ]);
+    $backfill = cms_order_chatgpt_reconcile_published_content_events($eventPdo);
+    $backfilledFiles = glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: [];
+    $assert(($backfill['scanned'] ?? 0) === 2 && ($backfill['queued'] ?? 0) === 1
+        && ($backfill['duplicates'] ?? 0) === 1 && count($backfilledFiles) === 2,
+        'published-page reconciliation backfills a page with no event while preserving an existing article event');
+    $backfillAgain = cms_order_chatgpt_reconcile_published_content_events($eventPdo);
+    $assert(($backfillAgain['scanned'] ?? 0) === 2 && ($backfillAgain['queued'] ?? 0) === 0
+        && ($backfillAgain['duplicates'] ?? 0) === 2
+        && count(glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: []) === 2,
+        'repeated published-page reconciliation is idempotent and never creates duplicate event files');
 
     $assert(function_exists('proc_open'), 'PHP process control is available for independent lock contention testing');
     $workerScript = __DIR__ . '/order_chatgpt_event_lock_worker.php';
