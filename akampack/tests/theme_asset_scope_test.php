@@ -35,5 +35,6 @@ $assert(!str_contains($assetGate, "\$item['content_type'] === 'article'")
     && str_contains($index, "\$isPageContent = is_array(\$item) && (\$item['content_type'] ?? '') === 'page';")
     && str_contains($assetGate, '$loadPageAssets = $isPageContent || $hasBuilderMenuOrFooter;'),
     'ordinary article routes do not independently enable page-only theme assets');
+// Asset cache keys are intentionally variable; the preview must load a versioned page stylesheet.
 $assert(str_contains($builder, "page.css?v="), 'shared page, menu and footer builder preview loads page-only section styles');
 echo 'Theme asset scope tests passed: ' . $assertions . " assertions\n";
