@@ -250,6 +250,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 error_log('Core SEO report GitHub refresh failed: ' . get_class($seoReportSyncError));
                 $hasSeoReportUpdate = false;
             }
+            $hasReceiveUpdates = $totalImported > 0 || !empty($hasSeoReportUpdate);
             try {
                 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
                 $autoEventResult = cms_order_chatgpt_process_auto_events(cms_auth_db(), 50, true);
@@ -272,7 +273,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' تحویل رد یا تکراری و ' . $totalDeferred . ' مورد معوق برای تلاش مجدد بود. ' . implode('؛ ', $results);
             $partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8);
             // Re-listed or re-downloaded files may already be known locally; only a newly imported order counts as a receive update.
-            $hasReceiveUpdates = $totalImported > 0 || !empty($hasSeoReportUpdate);
             $hasReceiveFailures = $partialProblems !== [];
             $ajaxExtra = ['has_updates' => $hasReceiveUpdates, 'has_failures' => $hasReceiveFailures];
             // The receive button remains available; an empty sync is reported without locking the next manual check.
