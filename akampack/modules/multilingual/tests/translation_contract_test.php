@@ -115,11 +115,11 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
     '<p><strong>LDPE</strong></p>',
     '<strong><p>LDPE</p></strong>'
 ), 'reordered HTML elements are rejected');
-$attributeHtml = '<img src="/media/product.webp" alt="تصویر محصول" title="عنوان تصویر" data-alt="داده" /><button aria-label="باز کردن منو">باز کردن</button><input placeholder="عبارت موردنظر"><script><img alt="متن اسکریپت"></script><svg aria-label="متن SVG"></svg>';
+$attributeHtml = '<img src="/media/product.webp" alt="تصویر محصول" title="عنوان تصویر" data-alt="داده" /><button aria-label="باز کردن منو">باز کردن</button><input placeholder="عبارت موردنظر"><script><img alt="متن اسکریپت"></script><svg aria-label="متن SVG"></svg><textarea placeholder="توضیح فرم"></textarea>';
 $attributeResult = cms_multilingual_html_attribute_transform($attributeHtml);
-$assert(count($attributeResult['nodes']) === 4
-    && array_column($attributeResult['nodes'], 'attribute') === ['alt', 'title', 'aria-label', 'placeholder'],
-    'only translatable alt, title, aria-label and placeholder values are extracted; data attributes, scripts and SVG remain untouched');
+$assert(count($attributeResult['nodes']) === 6
+    && array_column($attributeResult['nodes'], 'attribute') === ['alt', 'title', 'aria-label', 'placeholder', 'aria-label', 'placeholder'],
+    'alt, title, aria-label and placeholder values are extracted, including SVG labels and textarea placeholders, while data attributes and scripts remain untouched');
 $attributeReplaced = cms_multilingual_html_attribute_replace($attributeHtml, 0, 'Product image', 'alt');
 $assert(str_contains($attributeReplaced, 'alt="Product image"')
     && str_contains($attributeReplaced, 'title="عنوان تصویر"')
