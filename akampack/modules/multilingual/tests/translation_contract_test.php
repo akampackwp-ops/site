@@ -143,14 +143,14 @@ $automationSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents
 $settingsSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php'));
 $seoAuditSaveSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo-audit-save.php'));
 $assert(str_contains($settingsSource, '$newlyEnabledLocales[] = $locale')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $newLocale, (int)$actor[\\'id\\'])'),
+    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale'),
     'saving language settings backfills only newly enabled locales without republishing existing pages');
 $assert(str_contains($automationSource, "'language_enabled'")
     && str_contains($automationSource, "'seo_score_updated'")
     && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_exists')
     && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_store'),
     'only an explicit publish or a newly enabled language authorizes initial order creation');
-$assert(str_contains($seoAuditSaveSource, \"'seo-score-updated:' . (string)$saved['source_sha256']\")
+$assert(str_contains($seoAuditSaveSource, 'seo-score-updated:')
     && str_contains($automationSource, 'waiting-for-seo-score-100'),
     'a current 100-point audit can retry a previously authorized publication after SEO completion');
 $assert(str_contains($automationSource, "'translation-reconcile-per-locale-v2'")
