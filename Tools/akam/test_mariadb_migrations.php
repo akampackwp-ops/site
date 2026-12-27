@@ -691,6 +691,20 @@ try {
         ]);
         $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale IN ('en', 'ar')");
         cms_multilingual_build_locale_map($pdo);
+        cms_multilingual_record_equivalent_slug_aliases($pdo, $project, [
+            'source_content_id' => $articlePublicId,
+            'content_type' => 'article',
+            'locale' => 'ar',
+            'slug' => 'dalil-arabi',
+        ], 'dalil-arabi');
+        $arabicSlugAliases = json_decode(
+            (string) file_get_contents($project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . '_redirects.html'),
+            true
+        );
+        $assert(is_array($arabicSlugAliases)
+            && ($arabicSlugAliases['article:source-guide']['slug'] ?? null) === 'dalil-arabi'
+            && ($arabicSlugAliases['article:guide-english']['slug'] ?? null) === 'dalil-arabi',
+            'source and sibling-language slugs redirect to the canonical translated slug instead of returning 404');
 
         // Render actual public documents for Persian, English and Arabic against
         // MariaDB rows; verify canonical, hreflang and in-page language switcher output.
