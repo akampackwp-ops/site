@@ -44,7 +44,7 @@ concurrency:
 
 jobs:
   migration-integration:
-    name: MariaDB ${{ matrix.mariadb }} schema and recovery
+    name: MariaDB ${{ matrix.mariadb }} schema, multilingual runtime and recovery
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
