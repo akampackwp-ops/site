@@ -77,6 +77,15 @@ $protectedSource = '<p class="product">LDPE 50 mm {{grade}} &amp; https://exampl
 $protectedTranslation = '<p class="product">فیلم LDPE با عرض 50 mm {{grade}} &amp; https://example.com/product</p>';
 $assert(cms_multilingual_translation_preserves_protected_tokens($protectedSource, $protectedTranslation),
     'translated prose may change while HTML, entities, placeholders, URLs, technical codes and measurements stay exact');
+$assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن فارسی')
+    && !cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان')
+    && !cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'گروه شرکت وطن گسترده ایرانیان پارسیان'),
+    'the legal company name may remain in Persian while unchanged Persian prose is rejected');
+$translationServiceSource = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
+$assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
+    'translation import validation applies the legal-name exception consistently to body, metadata and shared strings');
+$assert(str_contains($sharedOrderCode, 'cms_multilingual_translation_is_source_copy('),
+    'shared locale orders do not repeatedly re-queue the protected Persian legal company name');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $protectedSource,
     '<p class="product">فیلم LDPE با عرض 50 mm &amp; https://example.com/product</p>'
