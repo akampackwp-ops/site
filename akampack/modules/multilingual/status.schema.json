@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kaveh multilingual ChatGPT status",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "module",
+    "site_id",
+    "order_id",
+    "internal_order_id",
+    "request_id",
+    "remote_order_filename",
+    "status",
+    "updated_at",
+    "note"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "module": {
+      "const": "multilingual"
+    },
+    "site_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "internal_order_id": {
+      "type": "string",
+      "pattern": "^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^multilingual-(?:(?:join-)?[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?|join)-[1-9][0-9]{0,8}$"
+    },
+    "remote_order_filename": {
+      "type": "string",
+      "pattern": "^multilingual-(?:(?:join-)?[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?|join)-[1-9][0-9]{0,8}\\.json$"
+    },
+    "status": {
+      "enum": [
+        "processing",
+        "delivery_received",
+        "needs_revision",
+        "failed"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-](?:0\\d|1\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500
+    }
+  },
+  "additionalProperties": true
+}
