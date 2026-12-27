@@ -302,6 +302,9 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
     if (!is_array($source) || ($source['status'] ?? '') !== 'published') {
         return ['status' => 'not-published', 'created' => [], 'failed' => []];
     }
+    if (!in_array(($source['content_type'] ?? ''), ['page', 'article'], true)) {
+        return ['status' => 'ignored-content-type', 'created' => [], 'failed' => []];
+    }
     if (!cms_multilingual_content_seo_ready($source)) {
         return ['status' => 'waiting-for-seo', 'created' => [], 'failed' => []];
     }
@@ -386,10 +389,14 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                 $matchingStatus = (string) ($existingOrder['status'] ?? '');
                 $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $matchingId);
                 $sameLocale = in_array($locale, is_array($existingOrder['target_locales'] ?? null) ? $existingOrder['target_locales'] : [], true);
+                $matchingIsActive = in_array($matchingStatus, ['queued', 'send_failed', 'pending', 'processing', 'delivery_received'], true);
                 if (($existingOrder['automation_key'] ?? '') === $chunkKey
                     && ($existingOrder['content_id'] ?? '') === $contentId
                     && $sameLocale
-                    && !is_link($deliveryPath)) {
+                    && $matchingIsActive
+                    && !is_link($deliveryPath)
+                    && !($matchingStatus === 'queued' && empty($existingOrder['local_outbox']))
+                    && !($matchingStatus === 'send_failed' && empty($existingOrder['local_outbox']))) {
                     $matchingOrder = $existingOrder;
                     break;
                 }
