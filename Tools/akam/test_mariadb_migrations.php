@@ -917,7 +917,7 @@ try {
         $runtimeTranslations = [];
         foreach ($runtimePackage['segments'] as $index => &$runtimeSegment) {
             $runtimeSegment['translation'] = str_contains((string) ($runtimeSegment['source'] ?? ''), '۲۵۰٪')
-                ? 'Runtime translated content; بیش از ۲۵۰٪ و ضخامت ۲۵ میکرون'
+                ? 'Runtime translated content; more than 250% and thickness 25 microns'
                 : 'Runtime translated content ' . chr(97 + $index);
             $runtimeTranslations[] = $runtimeSegment['translation'];
         }
