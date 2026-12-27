@@ -722,6 +722,8 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
             'Preserve technical abbreviations and polymer codes such as LDPE, LLDPE, HDPE and PE exactly in Latin letters; never translate or transliterate them.',
             'In Arabic and other right-to-left languages, separate Latin technical codes from native-script conjunctions and prepositions with a space (for example, write "و LDPE", never "وLDPE"). Do not attach native-script letters to a protected Latin code.',
+            'Use AkamPack as the brand name. Do not invent an official English or Arabic legal company name. When the legal company name is relevant, retain the Persian legal name «وطن گسترده ایرانیان» or «گروه شرکت وطن گسترده ایرانیان پارسیان»; never change it to «وطن گستر».',
+            'Translate every visible prose text segment naturally and completely. Do not leave Persian text unchanged merely because it appears inside custom HTML; preserve all tags, attributes, URLs, classes, IDs, asset paths, order and layout exactly.',
             'Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged.',
         ],
     ];
