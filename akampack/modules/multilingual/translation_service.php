@@ -364,7 +364,7 @@ function cms_multilingual_collect_segments(array $value, string $path = '', ?boo
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
         if ($allowPageBuilderHtml && is_string($child) && (string) $key === 'html'
-            && ($value['type'] ?? null) === 'html' && trim($child) !== '')
+            && ($value['type'] ?? null) === 'html' && trim($child) !== '') {
             // Only the explicit page-builder HTML section type is translated; arbitrary HTML fields stay excluded.
             $segments = array_merge($segments, cms_multilingual_html_text_segments($child, $childPath));
         } elseif (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
@@ -399,7 +399,9 @@ function cms_multilingual_collect_segments(array $value, string $path = '', ?boo
         }
     }
     return $segments;
-}function cms_multilingual_protected_translation_tokens(string $value): array
+}
+
+function cms_multilingual_protected_translation_tokens(string $value): array
 {
     $patterns = [
         'html_comment' => '/<!--[\\s\\S]*?-->/u',
@@ -780,7 +782,9 @@ function cms_multilingual_pointer_set(array &$document, string $pointer, string 
         }
         $cursor =& $cursor[$token];
     }
-}function cms_multilingual_import_package(PDO $pdo, array $package): array
+}
+
+function cms_multilingual_import_package(PDO $pdo, array $package): array
 {
     if (($package['format'] ?? null) !== 'kaveh-translation-package'
         || !in_array(($package['schema'] ?? null), [1, 2, 3], true)
@@ -1834,7 +1838,9 @@ function cms_multilingual_shared_sources(PDO $pdo): array
     return array_values(array_filter($sources, static fn (array $item): bool =>
         cms_multilingual_shared_key_is_registered((string) $item['key'])
     ));
-}function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
+}
+
+function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
 {
     if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $targetLocale) !== 1
         || $targetLocale === 'fa-IR') {
