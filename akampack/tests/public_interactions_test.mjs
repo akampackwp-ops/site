@@ -125,11 +125,11 @@ assert.match(files.endpoint, /'icon' => \[__DIR__ \. '\/img\/icon\.webp', 'image
 assert.match(files.endpoint, /file_get_contents\(\$assetPath\)/);
 assert.match(files.endpoint, /echo \$assetContents/);
 assert.match(files.chatbotCss, /#kaveh-chat-launcher\[hidden\],#kaveh-chat-user\[hidden\]\{display:none!important\}/);
-assert.match(files.global, /dataset\\.portraitSliderInitialized === '1'/);
-assert.doesNotMatch(files.global, /dataset\\.portraitSliderReady === '1'/);
-assert.match(files.global, /:scope > \\.portrait:not\\(\\[aria-hidden="true"\\]\\)/);
-assert.match(files.global, /track\\.replaceChildren\\(\\.\\.\\.originals\\)/);
-assert.match(files.pageCss, /\\.hero\\.hero-portraits\\[data-section-id="section-09"\\]/);
+assert.match(files.global, /dataset\.portraitSliderInitialized === '1'/);
+assert.doesNotMatch(files.global, /dataset\.portraitSliderReady === '1'/);
+assert.match(files.global, /:scope > \.portrait:not\(\[aria-hidden="true"\]\)/);
+assert.match(files.global, /track\.replaceChildren\(\.\.\.originals\)/);
+assert.ok(files.pageCss.includes('.hero.hero-portraits[data-section-id="section-09"]'));
 assert.equal(hasBalancedCssBlocks(files.pageCss), true);
 assert.equal(hasBalancedCssBlocks(files.publicCss), true);
 assert.equal(hasBalancedCssBlocks(files.chatbotCss), true);
