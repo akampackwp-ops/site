@@ -273,20 +273,28 @@ function cms_multilingual_html_attribute_transform(string $html, ?callable $tran
         if ($part === '' || $part[0] !== '<') continue;
         if (preg_match('~^<\\s*(/?)\\s*([a-z][a-z0-9:-]*)\\b~i', $part, $tagMatch) !== 1) continue;
         $tagName = strtolower($tagMatch[2]);
-        if (in_array($tagName, $skipTags, true)) {
-            if ($tagMatch[1] === '/') {
-                for ($stackIndex = count($skipStack) - 1; $stackIndex >= 0; $stackIndex--) {
-                    if ($skipStack[$stackIndex] === $tagName) {
-                        array_splice($skipStack, $stackIndex, 1);
-                        break;
-                    }
+        $isSkipTag = in_array($tagName, $skipTags, true);
+        $isClosingTag = $tagMatch[1] === '/';
+        $isSelfClosingTag = preg_match('~/\\s*>$~', $part) === 1;
+        if ($isSkipTag && $isClosingTag) {
+            for ($stackIndex = count($skipStack) - 1; $stackIndex >= 0; $stackIndex--) {
+                if ($skipStack[$stackIndex] === $tagName) {
+                    array_splice($skipStack, $stackIndex, 1);
+                    break;
                 }
-            } elseif (preg_match('~/\\s*>$~', $part) !== 1) {
-                $skipStack[] = $tagName;
             }
             continue;
         }
-        if ($skipStack !== []) continue;
+        if ($skipStack !== []) {
+            if ($isSkipTag && !$isClosingTag && !$isSelfClosingTag) $skipStack[] = $tagName;
+            continue;
+        }
+        // SVG accessible labels and textarea placeholders are user-facing text;
+        // keep their contents skipped while still translating these opening-tag attributes.
+        if ($isSkipTag && !in_array($tagName, ['svg', 'textarea'], true)) {
+            if (!$isClosingTag && !$isSelfClosingTag) $skipStack[] = $tagName;
+            continue;
+        }
         $updated = preg_replace_callback(
             '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|placeholder)(\\s*=\\s*)(["\\x27])(.*?)\\3/is',
             static function (array $match) use (&$nodes, &$nodeIndex, $translator): string {
@@ -313,6 +321,7 @@ function cms_multilingual_html_attribute_transform(string $html, ?callable $tran
         );
         if (!is_string($updated)) throw new RuntimeException('بازنویسی ویژگی‌های متنی HTML ناموفق بود.');
         $parts[$partIndex] = $updated;
+        if ($isSkipTag && !$isClosingTag && !$isSelfClosingTag) $skipStack[] = $tagName;
     }
     return ['html' => implode('', $parts), 'nodes' => $nodes];
 }
