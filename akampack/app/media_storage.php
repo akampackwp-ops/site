@@ -162,8 +162,14 @@ function cms_media_storage_directories(): array
     $publicReal = realpath($public);
     $appRoot = realpath(dirname(__DIR__));
     $publicInfo = @lstat($public);
-    if (!is_array($publicInfo) || (($publicInfo['mode'] & 0170000) !== 0040000)
-        || $publicReal === false || $appRoot === false || dirname($publicReal) !== $appRoot
+    $publicParent = $publicReal !== false ? dirname($publicReal) : false;
+    $normalizePath = static fn (string $path): string => rtrim(str_replace('\\', '/', $path), '/');
+    $sameAppRoot = is_string($publicParent) && is_string($appRoot)
+        && (PHP_OS_FAMILY === 'Windows'
+            ? strcasecmp($normalizePath($publicParent), $normalizePath($appRoot)) === 0
+            : $normalizePath($publicParent) === $normalizePath($appRoot));
+    if (!is_array($publicInfo) || $publicReal === false || !is_dir($publicReal)
+        || $appRoot === false || !$sameAppRoot
         || is_link($public) || !is_readable($public) || !is_writable($public)) {
         throw new RuntimeException('مسیر عمومی رسانه معتبر نیست.');
     }
