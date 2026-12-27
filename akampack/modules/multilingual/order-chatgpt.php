@@ -678,6 +678,12 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
             return ['status' => 'already-queued', 'order_id' => (string)($sentOrder['order_id'] ?? ''), 'failed' => []];
         }
     }
+    // Once any initial locale order is confirmed sent, a stray duplicate unsent
+    // initial order must not become mutable again; later revisions belong in join.
+    if ($sent !== [] && $unsent !== null) {
+        cms_multilingual_retire_unpublished_order($unsent, 'سفارش اولیه تکراری پس از ارسال نسخه اصلی بازنشسته شد؛ تغییرات بعدی فقط در سفارش تجمیعی ثبت می‌شوند.');
+        $unsent = null;
+    }
 
     if ($sent === [] && $unsent === null && !$allowInitialCreation) {
         return ['status' => 'publication-required', 'order_id' => '', 'failed' => []];
