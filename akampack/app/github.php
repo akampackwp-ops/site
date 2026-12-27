@@ -917,8 +917,9 @@ function cms_github_http_request(string $method, string $url, string $token, arr
         CURLOPT_RETURNTRANSFER => false,
         CURLOPT_CUSTOMREQUEST => $method,
         CURLOPT_HTTPHEADER => $headers,
-        CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 15,
+        // Keep a stalled GitHub request below the CMS shutdown task budget.
+        CURLOPT_CONNECTTIMEOUT => 2,
+        CURLOPT_TIMEOUT => 4,
         CURLOPT_LOW_SPEED_LIMIT => 1,
         CURLOPT_LOW_SPEED_TIME => 5,
         CURLOPT_NOSIGNAL => 1,
