@@ -182,7 +182,7 @@ $assert(str_contains($orderSource, "'status' => 'publication-required'")
     && str_contains($orderSource, '$allowInitialCreation')
     && str_contains($orderSource, 'cms_multilingual_queue_locale_join_bundle')
     && str_contains($orderSource, 'function cms_multilingual_join_bundle_merge(')
-    && str_contains($orderSource, '$contentMap[$key] = $package'),
+    && str_contains($orderSource, '$contentMap[$package'),
     'routine reconciliation cannot create initial orders without authorization and locale joins replace or merge page deltas');
 $manualStart = strpos($orderSource, 'function cms_multilingual_create_chatgpt_orders(');
 $manualEnd = $manualStart === false ? false : strpos($orderSource, "\n/**", $manualStart);
