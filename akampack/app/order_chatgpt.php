@@ -1834,6 +1834,123 @@ function cms_order_chatgpt_timestamp_valid(string $value): bool
         && ($errors === false || (($errors['warning_count'] ?? 1) === 0 && ($errors['error_count'] ?? 1) === 0));
 }
 
+function cms_order_chatgpt_json_equivalent(array $left, array $right): bool
+{
+    $normalize = static function (array $value) use (&$normalize): array {
+        if (array_is_list($value)) {
+            foreach ($value as &$item) {
+                if (is_array($item)) $item = $normalize($item);
+            }
+            unset($item);
+            return $value;
+        }
+        ksort($value, SORT_STRING);
+        foreach ($value as &$item) {
+            if (is_array($item)) $item = $normalize($item);
+        }
+        unset($item);
+        return $value;
+    };
+    return hash_equals(
+        hash('sha256', json_encode($normalize($left), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)),
+        hash('sha256', json_encode($normalize($right), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR))
+    );
+}
+
+/**
+ * A changed local multilingual delivery may be reconciled only against the
+ * immutable GitHub order and its exact source bundle fingerprint.
+ */
+function cms_order_chatgpt_multilingual_delivery_is_authoritative(
+    string $orderId,
+    string $filename,
+    array $localOrder,
+    array $delivery
+): bool {
+    if (!function_exists('cms_multilingual_delivery_matches_order_bundle')) return false;
+    try {
+        $remoteOrderPath = cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/' . $filename;
+        $remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath);
+        $expectedDeliveryPath = cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/' . $filename;
+        $expectedStatusPath = cms_order_chatgpt_remote_directory('multilingual', 'status') . '/' . $filename;
+        $bundle = $remoteOrder['bundle'] ?? null;
+        $bundleHash = $remoteOrder['bundle_sha256'] ?? null;
+        $requestId = $remoteOrder['request_id'] ?? null;
+        if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+            || ($remoteOrder['module'] ?? null) !== 'multilingual'
+            || ($remoteOrder['order_id'] ?? null) !== $orderId
+            || ($remoteOrder['internal_order_id'] ?? null) !== $orderId
+            || ($remoteOrder['remote_order_filename'] ?? null) !== $filename
+            || !is_string($requestId) || $requestId === ''
+            || ($localOrder['request_id'] ?? null) !== $requestId
+            || ($remoteOrder['order_path'] ?? null) !== $remoteOrderPath
+            || ($remoteOrder['expected_delivery_path'] ?? $remoteOrder['delivery_path'] ?? null) !== $expectedDeliveryPath
+            || ($remoteOrder['status_path'] ?? null) !== $expectedStatusPath
+            || !is_array($bundle)
+            || !is_string($bundleHash) || preg_match('/\A[a-f0-9]{64}\z/D', $bundleHash) !== 1
+            || !hash_equals($bundleHash, hash('sha256', json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)))) {
+            return false;
+        }
+        return cms_order_chatgpt_remote_record_belongs_to_site($delivery)
+            && ($delivery['module'] ?? null) === 'multilingual'
+            && ($delivery['order_id'] ?? null) === $orderId
+            && ($delivery['internal_order_id'] ?? null) === $orderId
+            && ($delivery['request_id'] ?? null) === $requestId
+            && ($delivery['remote_order_filename'] ?? null) === $filename
+            && ($delivery['package_type'] ?? null) === 'delivery'
+            && ($delivery['delivery_type'] ?? null) === 'multilingual_translation_bundle'
+            && ($delivery['status'] ?? null) === 'ready'
+            && is_array($delivery['bundle'] ?? null)
+            && ($delivery['bundle']['format'] ?? null) === 'kaveh-translation-bundle'
+            && in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)
+            && ($delivery['bundle']['source_locale'] ?? null) === 'fa-IR'
+            && is_string($delivery['source_bundle_sha256'] ?? null)
+            && hash_equals($bundleHash, $delivery['source_bundle_sha256'])
+            && cms_multilingual_delivery_matches_order_bundle($bundle, $delivery['bundle']);
+    } catch (Throwable $exception) {
+        error_log('Multilingual delivery reconciliation deferred for ' . $orderId . ': ' . get_class($exception));
+        return false;
+    }
+}
+
+function cms_order_chatgpt_quarantine_delivery_conflict(string $module, string $orderId, string $deliveryPath): string
+{
+    $base = cms_order_chatgpt_private_root() . '/deliveries/' . $module;
+    $directory = $base . '/.conflicts';
+    clearstatcache(true, $directory);
+    $stat = @lstat($directory);
+    if ($stat === false) {
+        if (!@mkdir($directory, 0700)) throw new RuntimeException('پوشه نگهداری نسخه متعارض تحویل ساخته نشد.');
+        clearstatcache(true, $directory);
+        $stat = @lstat($directory);
+    }
+    if (!is_array($stat) || (($stat['mode'] & 0170000) !== 0040000) || is_link($directory)) {
+        throw new RuntimeException('پوشه نگهداری نسخه متعارض تحویل معتبر نیست.');
+    }
+    $baseReal = realpath($base);
+    $directoryReal = realpath($directory);
+    if ($baseReal === false || $directoryReal === false
+        || !str_starts_with($directoryReal, rtrim($baseReal, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
+        throw new RuntimeException('مسیر نگهداری نسخه متعارض تحویل خارج از فضای مجاز است.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($directory, 0700) || ((@fileperms($directory) ?: 0) & 0777) !== 0700)) {
+        throw new RuntimeException('مجوز پوشه نسخه متعارض تحویل تأیید نشد.');
+    }
+    $backupPath = $directory . '/' . $orderId . '-' . gmdate('YmdHis') . '-' . bin2hex(random_bytes(6)) . '.json';
+    if (!@rename($deliveryPath, $backupPath)) throw new RuntimeException('نسخه قبلی تحویل بدون حذف در آرشیو تعارض نگهداری نشد.');
+    clearstatcache(true, $backupPath);
+    $backupStat = @lstat($backupPath);
+    if (!is_array($backupStat) || (($backupStat['mode'] & 0170000) !== 0100000) || is_link($backupPath)) {
+        @rename($backupPath, $deliveryPath);
+        throw new RuntimeException('هویت نسخه آرشیوشده تحویل قابل تأیید نیست.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($backupPath, 0600) || ((@fileperms($backupPath) ?: 0) & 0777) !== 0600)) {
+        @rename($backupPath, $deliveryPath);
+        throw new RuntimeException('مجوز نسخه آرشیوشده تحویل تأیید نشد.');
+    }
+    return $backupPath;
+}
+
 function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
