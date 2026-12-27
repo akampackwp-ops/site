@@ -917,11 +917,12 @@ function cms_github_http_request(string $method, string $url, string $token, arr
         CURLOPT_RETURNTRANSFER => false,
         CURLOPT_CUSTOMREQUEST => $method,
         CURLOPT_HTTPHEADER => $headers,
-        // Keep a stalled GitHub request below the CMS shutdown task budget.
-        CURLOPT_CONNECTTIMEOUT => 2,
-        CURLOPT_TIMEOUT => 4,
+        // This runs only during an explicit admin POST; keep each API call bounded while allowing normal network jitter.
+        // The publish action has a 90-second request budget and sends one order per click.
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 12,
         CURLOPT_LOW_SPEED_LIMIT => 1,
-        CURLOPT_LOW_SPEED_TIME => 5,
+        CURLOPT_LOW_SPEED_TIME => 8,
         CURLOPT_NOSIGNAL => 1,
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
