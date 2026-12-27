@@ -37,6 +37,34 @@ $assert(cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingua
     && cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-join-ar-3.json')
     && cms_order_chatgpt_readable_filename_matches('multilingual', 'multilingual-12.json'),
     'GitHub synchronization recognizes locale-specific, shared-locale and legacy multilingual filenames');
+$assert(cms_multilingual_order_can_reuse_for_locale([
+    'request_id' => 'multilingual-en-4',
+    'target_locales' => ['en'],
+], 'en')
+    && !cms_multilingual_order_can_reuse_for_locale([
+        'request_id' => 'multilingual-en-4',
+        'target_locales' => ['en'],
+    ], 'ar'),
+    'a locale-specific content order can only be reused for its own locale');
+$assert(cms_multilingual_order_can_reuse_for_locale([
+    'request_id' => 'multilingual-3',
+    'target_locales' => ['ar', 'en'],
+], 'ar')
+    && cms_multilingual_order_can_reuse_for_locale([
+        'request_id' => 'multilingual-3',
+        'target_locales' => ['ar', 'en'],
+    ], 'en')
+    && !cms_multilingual_order_can_reuse_for_locale([
+        'request_id' => 'multilingual-3',
+        'target_locales' => ['en'],
+    ], 'ar'),
+    'legacy bundles can be migrated only to one of their original target locales');
+$assert(!cms_multilingual_order_can_reuse_for_locale([
+    'request_id' => 'multilingual-join-ar-1',
+    'order_kind' => 'shared-strings',
+    'target_locales' => ['ar'],
+], 'ar'),
+    'shared-string orders are never reused as content translation orders');
 $sharedOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $sharedOrderStart = strpos($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
 $sharedOrderEnd = $sharedOrderStart === false ? false : strpos($sharedOrderSource, "/**", $sharedOrderStart);
