@@ -330,12 +330,9 @@ function cms_multilingual_retire_unpublished_order(array $order, string $reason)
 {
     $orderId = (string) ($order['order_id'] ?? '');
     $status = (string) ($order['status'] ?? '');
-    if ($orderId === '' || !in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision'], true)) return false;
-    $hasLocalOutbox = !empty($order['local_outbox']) && in_array($status, ['queued', 'send_failed'], true);
-    if (!$hasLocalOutbox) {
-        if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)
-            || cms_multilingual_order_remote_presence($order) !== false) return false;
-    }
+    if ($orderId === '' || !in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) return false;
+    if (cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)
+        || cms_multilingual_order_remote_presence($order) !== false) return false;
     $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $orderId);
     if (is_link($deliveryPath) || is_file($deliveryPath)) return false;
     cms_order_chatgpt_update_local_order('multilingual', $orderId, [
@@ -353,8 +350,8 @@ function cms_multilingual_retire_unpublished_order(array $order, string $reason)
 }
 
 /**
- * A pending legacy order may be migrated to one locale only. Never reuse a
- * locale-specific request for a different locale, even when its source ID matches.
+ * Only a locale-specific request may be reused. Generic legacy names are
+ * retained for immutable published work but never assigned to a new locale order.
  */
 function cms_multilingual_order_can_reuse_for_locale(array $order, string $locale): bool
 {
@@ -568,7 +565,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                 }
                 $matchingIsQueued = in_array($matchingStatus, ['queued', 'send_failed'], true)
                     && !empty($existingOrder['local_outbox']);
-                $matchingRemotePresence = in_array($matchingStatus, ['pending', 'processing', 'needs_revision'], true)
+                $matchingRemotePresence = in_array($matchingStatus, ['pending', 'processing', 'needs_revision', 'delivery_received'], true)
                     ? cms_multilingual_order_remote_presence($existingOrder)
                     : false;
                 if ($matchingRemotePresence === null) {
@@ -627,9 +624,8 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                 continue;
             }
 
-            // Migrate one eligible legacy multi-locale order to this locale, then
-            // create separate orders for the remaining locale pairs. A returned
-            // delivery is never overwritten; it must be imported first.
+            // Reuse only a matching locale-specific order. Legacy bundled requests
+            // are never rewritten; a returned delivery must be imported first.
             $replaceable = null;
             $replaceableRemoteUnknown = false;
             foreach ($existingOrders as $existingOrder) {
@@ -638,7 +634,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                 if ($existingId === '' || isset($usedExistingOrderIds[$existingId])
                     || ($existingOrder['content_id'] ?? '') !== $contentId
                     || !cms_multilingual_order_can_reuse_for_locale($existingOrder, $locale)
-                    || !in_array($existingStatus, ['queued', 'send_failed', 'pending', 'needs_revision'], true)
+                    || !in_array($existingStatus, ['queued', 'send_failed', 'pending', 'needs_revision', 'delivery_received'], true)
                     || (in_array($existingStatus, ['queued', 'send_failed'], true) && empty($existingOrder['local_outbox']))) {
                     continue;
                 }
@@ -648,7 +644,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                     break;
                 }
                 if (is_file($deliveryPath)) continue;
-                if (in_array($existingStatus, ['pending', 'needs_revision'], true)) {
+                if (in_array($existingStatus, ['pending', 'needs_revision', 'delivery_received'], true)) {
                     $replaceablePresence = cms_multilingual_order_remote_presence($existingOrder);
                     if ($replaceablePresence === null) {
                         $replaceableRemoteUnknown = true;
