@@ -780,7 +780,7 @@ try {
         foreach ($runtimePackage['segments'] as $index => &$runtimeSegment) {
             if (str_contains((string) ($runtimeSegment['source'] ?? ''), '۲۵۰٪')) {
                 $numericSegmentIndex = $index;
-                $runtimeSegment['translation'] = 'Runtime translated content؛ بیش از ۲۵۰٪ و ضخامت ۲۵ میکرون';
+                $runtimeSegment['translation'] = 'Runtime translated content; more than 251% and thickness 25 microns';
             } else {
                 $runtimeSegment['translation'] = 'Runtime translated content ' . chr(97 + $index);
             }
@@ -809,7 +809,7 @@ try {
         );
         $invalidNumericMemoryCount->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
         $assert($invalidNumericRejected,
-            'the real MariaDB importer rejects localized numeric glyphs and reports the exact segment ID');
+            'the real MariaDB importer rejects changed numeric values and reports the exact segment ID');
         $assert((int) $invalidNumericEntryCount->fetchColumn() === 0
             && (int) $invalidNumericMemoryCount->fetchColumn() === 0,
             'a rejected numeric delivery writes no translation entry or approved segment memory');
