@@ -4,5 +4,9 @@
   "order_id": "ml-20261227-122244-a9c42a4e",
   "status": "processing",
   "updated_at": "2026-12-27",
-  "note": "Translation is being processed against the current order bundle."
+  "note": "Translation is being processed against the current order bundle.",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "internal_order_id": "ml-20261227-122244-a9c42a4e",
+  "request_id": "multilingual-join-en-1",
+  "remote_order_filename": "multilingual-join-en-1.json"
 }
