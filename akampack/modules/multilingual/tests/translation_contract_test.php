@@ -157,6 +157,17 @@ $assert(in_array('عنوان بخش', $htmlBackedSources, true)
     && in_array('متن HTML در فیلد بدنه', $htmlBackedSources, true)
     && count($htmlBackedSegments) === 4,
     'translation export extracts every visible text node and ALT from custom HTML fields and HTML-backed body fields without translating markup');
+
+$htmlBodyDocument = ['sections' => [['type' => 'text', 'body' => '<p class="copy">متن اصلی <strong>مهم</strong></p>']]];
+$htmlBodySegments = cms_multilingual_collect_segments($htmlBodyDocument);
+$bodyTextSegment = array_values(array_filter(
+    $htmlBodySegments,
+    static fn (array $segment): bool => str_ends_with($segment['path'], '/@text/0')
+))[0] ?? null;
+$assert(is_array($bodyTextSegment), 'HTML-backed body text receives a stable segment path');
+cms_multilingual_pointer_set($htmlBodyDocument, $bodyTextSegment['path'], 'Translated body');
+$assert($htmlBodyDocument['sections'][0]['body'] === '<p class="copy">Translated body <strong>مهم</strong></p>',
+    'importing a body HTML text segment changes only that visible text node and preserves all markup');
 $assert(str_contains($translationServiceSource, '$keyPrefix . \':attr:\' . $attribute')
     && str_contains($translationServiceSource, "'site:footer:custom-html:attr:'")
     && str_contains($translationServiceSource, '$prefix . \':attr:\' . (string) $node[\'attribute\']'),
