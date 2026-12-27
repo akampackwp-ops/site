@@ -3046,6 +3046,11 @@ function cms_multilingual_build_document(
     if ($loadContentRendererCss) $assetLinks .= '<link rel="stylesheet" href="assets/content-renderer.css">';
     $assetLinks .= '<link rel="stylesheet" href="assets/public.css">';
     $assetScripts = '<script src="assets/script.js?v=global-page-split-2" defer></script>';
+    // The custom page-builder navigation relies on site.js for its overlay, backdrop and mobile toggle.
+    // Avoid duplicating it when a trusted theme asset profile already added the script to the body.
+    if ($sharedChromeUsesBuilder && !str_contains($bodyHtml, 'assets/site.js')) {
+        $assetScripts .= '<script src="assets/site.js" defer></script>';
+    }
     if ($loadPageAssets) $assetScripts .= '<script src="assets/page.js?v=page-interactions-1" defer></script>';
     $assetScripts .= '<script src="assets/public.js" defer></script>';
     $html .= '<link rel="canonical" href="' . cms_content_render_escape($canonical) . '">' . $alternateLinks
