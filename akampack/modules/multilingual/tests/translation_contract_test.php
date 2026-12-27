@@ -138,11 +138,16 @@ $assert(str_contains($attributeDocument['sections'][0]['html'], 'alt="Product im
     'importing an alt translation changes only its attribute value in the source HTML');
 
 $htmlBackedDocument = [
-    'sections' => [[
-        'type' => 'custom',
-        'content' => '<div class="custom"><h2>عنوان بخش</h2><p>متن کامل بدنه صفحه</p><img src="/media/example.webp" alt="توضیح تصویر"></div>',
-        'body' => '<p>متن HTML در فیلد بدنه</p>',
-    ]],
+    'sections' => [
+        [
+            'type' => 'html',
+            'html' => '<div class="custom"><h2>عنوان بخش</h2><p>متن کامل بدنه صفحه</p><img src="/media/example.webp" alt="توضیح تصویر"></div>',
+        ],
+        [
+            'type' => 'text',
+            'body' => '<p>متن HTML در فیلد بدنه</p>',
+        ],
+    ],
 ];
 $htmlBackedSegments = cms_multilingual_collect_segments($htmlBackedDocument);
 $htmlBackedSources = array_column($htmlBackedSegments, 'source');
