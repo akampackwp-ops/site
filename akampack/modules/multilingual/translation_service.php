@@ -352,20 +352,16 @@ function cms_multilingual_body_line_parts(string $value): array
     return $lines;
 }
 
-function cms_multilingual_collect_segments(array $value, string $path = '', ?bool $allowPageBuilderHtml = null): array
+function cms_multilingual_collect_segments(array $value, string $path = ''): array
 {
-    if ($allowPageBuilderHtml === null) {
-        // Trusted theme asset profiles contain structural HTML, not translatable page-builder content.
-        $allowPageBuilderHtml = !is_string($value['template_assets'] ?? null)
-            || trim((string) $value['template_assets']) === '';
-    }
     $translatable = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption'];
     $segments = [];
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
-        if ($allowPageBuilderHtml && is_string($child) && (string) $key === 'html'
+        if (is_string($child) && (string) $key === 'html'
             && ($value['type'] ?? null) === 'html' && trim($child) !== '') {
-            // Only the explicit page-builder HTML section type is translated; arbitrary HTML fields stay excluded.
+            // Translate only visible text nodes, including inside trusted theme HTML.
+            // Asset tags, URLs, classes, IDs, inline CSS and scripts remain untouched.
             $segments = array_merge($segments, cms_multilingual_html_text_segments($child, $childPath));
         } elseif (is_string($child) && in_array((string) $key, $translatable, true) && trim($child) !== '') {
             if ((string) $key === 'body' && preg_match('/\r\n|\n|\r/', $child) === 1
@@ -389,18 +385,17 @@ function cms_multilingual_collect_segments(array $value, string $path = '', ?boo
                 ];
             }
         } elseif (is_array($child) && !array_is_list($child)) {
-            $segments = array_merge($segments, cms_multilingual_collect_segments($child, $childPath, $allowPageBuilderHtml));
+            $segments = array_merge($segments, cms_multilingual_collect_segments($child, $childPath));
         } elseif (is_array($child) && array_is_list($child)) {
             foreach ($child as $index => $item) {
                 if (is_array($item)) {
-                    $segments = array_merge($segments, cms_multilingual_collect_segments($item, $childPath . '/' . $index, $allowPageBuilderHtml));
+                    $segments = array_merge($segments, cms_multilingual_collect_segments($item, $childPath . '/' . $index));
                 }
             }
         }
     }
     return $segments;
 }
-
 function cms_multilingual_protected_translation_tokens(string $value): array
 {
     $patterns = [
