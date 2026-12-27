@@ -160,7 +160,8 @@ $assert(str_contains($archiveCode, "'site:footer:tagline'")
     && str_contains($archiveCode, "'blog:previous_page'")
     && str_contains($archiveCode, "'blog:next_page'")
     && str_contains($archiveCode, "'blog:page_number'")
-    && str_contains($archiveCode, "'blog:pagination_label'"),
+    && str_contains($archiveCode, "'blog:pagination_label'")
+    && str_contains($archiveCode, "cms_content_render_escape(\$paginationLabel)"),
     'archive meta descriptions, pagination labels and page-number titles use shared translations');
 $multilingualManifest = json_decode((string) file_get_contents(dirname(__DIR__) . '/module.json'), true);
 $assert(is_array($multilingualManifest)
