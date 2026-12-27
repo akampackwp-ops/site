@@ -148,6 +148,12 @@ if (class_exists(DOMDocument::class)) {
     $assert(!str_contains($safeHtml, '<script>') && !str_contains($safeHtml, 'onerror') && !str_contains($safeHtml, 'javascript:'), 'HTML section removes scripts, event handlers and unsafe URLs');
     $coloredText = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<p><span style="color:#1a2b3c;font-weight:bold">متن رنگی</span></p>']]]);
     $assert(str_contains($coloredText, 'style="color:#1a2b3c"') && !str_contains($coloredText, 'font-weight'), 'article HTML keeps only a safe text color declaration');
+    $positionedPortraits = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<figure><img src="/media/ceo1.webp" alt="تصویر مدیر مجموعه" style="object-position:30% 50%"></figure><img src="/media/ceo2.webp" alt="" style="object-position:70% 50%;color:#123456"><p style="object-position:50% 50%">متن</p>']]]);
+    $assert(str_contains($positionedPortraits, 'style="object-position:30% 50%"')
+        && str_contains($positionedPortraits, 'style="object-position:70% 50%;color:#123456"')
+        && !str_contains($positionedPortraits, 'object-position:50% 50%'), 'public HTML renderer preserves safe object-position only on images');
+    $invalidImagePosition = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<img src="/media/ceo1.webp" style="object-position:150% 50%">']]]);
+    $assert(!str_contains($invalidImagePosition, 'object-position'), 'public HTML renderer rejects out-of-range image crop positions');
     $unsafeInlineStyle = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<p><span style="color:#fff;background:url(https://evil.test/a)">متن</span></p>']]]);
     $assert(!str_contains($unsafeInlineStyle, 'style=') && str_contains($unsafeInlineStyle, 'متن'), 'article HTML removes unsafe inline CSS while preserving text');
     $heroVideo = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section id="top" class="hero top"><video class="hero-media" autoplay muted loop playsinline preload="auto"><source src="/akampack/media/header.mp4" type="video/mp4"></video><a href="/akampack/#about">درباره</a></section>']]]);
