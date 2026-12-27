@@ -123,6 +123,16 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $protectedSource,
     '<p class="product">فیلم LDPE با عرض 60 mm {{grade}} &amp; https://example.com/product</p>'
 ), 'changed measurements are rejected');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'أكثر من ٢٥٠٪'),
+    'Arabic-Indic digit substitution is rejected instead of being normalized to Persian digits');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'أكثر من 250٪'),
+    'Latin digit substitution is rejected instead of being normalized to Persian digits');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('مقدار ۱۲٫۵ و ۳۰', 'القيمة ۳۰ و ۱۲٫۵'),
+    'numeric values cannot be reordered within a translated segment');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('عرض ۲۵۰ میلی‌متر', 'العرض ۲۵۰ مليمتر'),
+    'measurement units must remain exactly as supplied in the source');
+$assert(cms_multilingual_translation_preserves_protected_tokens('عرض ۲۵۰ میلی‌متر', 'العرض ۲۵۰ میلی‌متر'),
+    'translated prose may change while exact Persian digits and measurement units remain unchanged');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $protectedSource,
     '<p class="product">فیلم LDPE با عرض 50 mm {{grade}} &amp; https://example.com/other</p>'
