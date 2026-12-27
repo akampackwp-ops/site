@@ -472,9 +472,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
                 foreach (array_values(array_unique($newlyEnabledLocales)) as $newLocale) {
                     $backfill = cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $newLocale, (int)$actor['id']);
+                    $backfill['shared'] = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor['id'], [$newLocale]);
                     $translationBackfill[$newLocale] = $backfill;
-                    if (!empty($backfill['failed'])) {
-                        error_log('Multilingual new-locale backfill partially failed for ' . $newLocale . ': ' . count($backfill['failed']));
+                    $backfillFailed = count($backfill['failed'] ?? []) + count($backfill['shared']['failed'] ?? []);
+                    if ($backfillFailed > 0) {
+                        error_log('Multilingual new-locale backfill partially failed for ' . $newLocale . ': ' . $backfillFailed);
                     }
                 }
             }
@@ -483,8 +485,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $createdCount = 0;
                 $failedCount = 0;
                 foreach ($translationBackfill as $backfill) {
-                    $createdCount += count($backfill['created'] ?? []);
-                    $failedCount += count($backfill['failed'] ?? []);
+                    $createdCount += count($backfill['created'] ?? []) + count($backfill['shared']['created'] ?? []);
+                    $failedCount += count($backfill['failed'] ?? []) + count($backfill['shared']['failed'] ?? []);
                 }
                 $notice .= ' سفارش‌های زبان تازه برای محتوای منتشرشده با سئوی ۱۰۰٪ بررسی و ثبت شدند؛ سفارش جدید: ' . $createdCount . ($failedCount > 0 ? '، خطا: ' . $failedCount : '') . '.';
             }
