@@ -388,17 +388,16 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                 $matchingId = (string) ($existingOrder['order_id'] ?? '');
                 if ($matchingId === '' || isset($usedExistingOrderIds[$matchingId])) continue;
                 $matchingStatus = (string) ($existingOrder['status'] ?? '');
-                $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $matchingId);
+                $matchingDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $matchingId);
                 $sameLocale = in_array($locale, is_array($existingOrder['target_locales'] ?? null) ? $existingOrder['target_locales'] : [], true);
-                $matchingIsActive = in_array($matchingStatus, ['queued', 'send_failed', 'pending', 'processing', 'delivery_received'], true);
+                $matchingIsUnfinished = in_array($matchingStatus, ['pending', 'needs_revision'], true)
+                    || (in_array($matchingStatus, ['queued', 'send_failed'], true) && !empty($existingOrder['local_outbox']));
                 if (($existingOrder['automation_key'] ?? '') === $chunkKey
                     && ($existingOrder['content_id'] ?? '') === $contentId
                     && $sameLocale
-                    && $matchingIsActive
-                    && !is_link($deliveryPath)
-                    && !is_file($deliveryPath)
-                    && !($matchingStatus === 'queued' && empty($existingOrder['local_outbox']))
-                    && !($matchingStatus === 'send_failed' && empty($existingOrder['local_outbox']))) {
+                    && $matchingIsUnfinished
+                    && !is_link($matchingDeliveryPath)
+                    && !is_file($matchingDeliveryPath)) {
                     $matchingOrder = $existingOrder;
                     break;
                 }
@@ -408,6 +407,31 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                 $created[] = $orderId;
                 $usedExistingOrderIds[$orderId] = true;
                 $localeResults[$locale] = 'already-queued';
+                continue;
+            }
+
+            // An identical order already being processed remotely is immutable;
+            // recognize it as coverage without replacing it or creating a duplicate.
+            $processingOrder = null;
+            foreach ($existingOrders as $existingOrder) {
+                $processingId = (string) ($existingOrder['order_id'] ?? '');
+                if ($processingId === '' || isset($usedExistingOrderIds[$processingId])
+                    || ($existingOrder['content_id'] ?? '') !== $contentId
+                    || ($existingOrder['automation_key'] ?? '') !== $chunkKey
+                    || ($existingOrder['status'] ?? '') !== 'processing'
+                    || !in_array($locale, is_array($existingOrder['target_locales'] ?? null) ? $existingOrder['target_locales'] : [], true)) {
+                    continue;
+                }
+                $processingDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $processingId);
+                if (is_link($processingDeliveryPath) || is_file($processingDeliveryPath)) continue;
+                $processingOrder = $existingOrder;
+                break;
+            }
+            if (is_array($processingOrder)) {
+                $orderId = (string) $processingOrder['order_id'];
+                $created[] = $orderId;
+                $usedExistingOrderIds[$orderId] = true;
+                $localeResults[$locale] = 'already-processing';
                 continue;
             }
 
