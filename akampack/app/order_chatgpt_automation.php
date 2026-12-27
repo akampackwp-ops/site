@@ -355,8 +355,9 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
                     return;
                 }
 
-                // SEO is required for every published page and article, even when
-                // the editor already supplied all metadata fields.
+                // Articles always receive a full SEO review. Pages receive a metadata-only
+                // order only when at least one of their three required SEO fields is missing.
+                // A fully populated page skips SEO ordering and may proceed to translation.
                 if (($event['event_type'] ?? '') !== 'seo_delivery_applied') {
                     $seoResult = cms_seo_create_auto_chatgpt_order(
                         $pdo,
