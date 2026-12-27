@@ -1,173 +1,173 @@
 {
-  "schema_version": 1,
-  "module": "multilingual",
-  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
-  "site_name": "آکام‌پک",
-  "order_id": "ml-20261227-122244-a9c42a4e",
-  "internal_order_id": "ml-20261227-122244-a9c42a4e",
-  "request_id": "multilingual-join-en-1",
-  "remote_order_filename": "multilingual-join-en-1.json",
-  "package_type": "delivery",
-  "delivery_type": "multilingual_translation_bundle",
-  "status": "ready",
-  "source_bundle_sha256": "e92519ec45bc6c30e7c8300002874d53f251e11bca8316e907e2e8cb4a0d83f5",
-  "bundle": {
-    "format": "kaveh-translation-bundle",
-    "schema": 2,
-    "source_locale": "fa-IR",
-    "created_at": "2026-12-27T12:22:52+00:00",
-    "pending_count": 18,
-    "content_packages": [],
-    "shared_packages": [
-      {
-        "format": "kaveh-shared-translation-package",
-        "schema": 1,
+    "schema_version": 1,
+    "module": "multilingual",
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "site_name": "آکام‌پک",
+    "order_id": "ml-20261227-122244-a9c42a4e",
+    "internal_order_id": "ml-20261227-122244-a9c42a4e",
+    "request_id": "multilingual-join-en-1",
+    "remote_order_filename": "multilingual-join-en-1.json",
+    "package_type": "delivery",
+    "delivery_type": "multilingual_translation_bundle",
+    "status": "ready",
+    "source_bundle_sha256": "e92519ec45bc6c30e7c8300002874d53f251e11bca8316e907e2e8cb4a0d83f5",
+    "bundle": {
+        "format": "kaveh-translation-bundle",
+        "schema": 2,
         "source_locale": "fa-IR",
-        "target_locale": "en",
-        "segments": [
-          {
-            "id": "sh_38401aa03cf0c6356736",
-            "key": "blog:category_all",
-            "source": "همه دسته‌ها",
-            "source_hash": "b14c30aac2932aa5dc5dbfe848c0237bd167408ef149e38f99056dacc0ad676d",
-            "translation": "All categories"
-          },
-          {
-            "id": "sh_652fbe2fc969bc24f7d5",
-            "key": "blog:empty",
-            "source": "هنوز مطلبی منتشر نشده است.",
-            "source_hash": "4f149353ed77ff4601d5c2d092c17c083c6f432c08bfc1a891223d6ec5dcd6c0",
-            "translation": "No posts have been published yet."
-          },
-          {
-            "id": "sh_2458422bad17bb1dbe2f",
-            "key": "blog:filter_label",
-            "source": "دسته‌بندی",
-            "source_hash": "1e7f4e909f5acd53501151ee87597f092adf3c38e78577adfe7e7aa94fcee3e0",
-            "translation": "Category"
-          },
-          {
-            "id": "sh_53adee737908adf44f22",
-            "key": "blog:next_page",
-            "source": "بعدی",
-            "source_hash": "a381bb5c90e2686df0b999808a8519ebedeb44b5d85a7d24a34ddfc227fbfb40",
-            "translation": "Next"
-          },
-          {
-            "id": "sh_b8793cabca754a1db1b2",
-            "key": "blog:no_results",
-            "source": "نتیجه‌ای پیدا نشد",
-            "source_hash": "b548ad60076f1400e64ca14abca543a20a768bc2c847966d652102b73b0c5763",
-            "translation": "No results found"
-          },
-          {
-            "id": "sh_ffcd5135e03c7174ef4c",
-            "key": "blog:previous_page",
-            "source": "قبلی",
-            "source_hash": "28d94a2716a95c2132ed4a602c90441268cf90d261fd60ab19ed4e9ee357932e",
-            "translation": "Previous"
-          },
-          {
-            "id": "sh_fb10fa5814fde8bf35b7",
-            "key": "blog:published_heading",
-            "source": "مطالب منتشرشده",
-            "source_hash": "d61c514e504296cfc7244e6deec789ea4ef3bfe766a8a8ae44063cfdf7d105d1",
-            "translation": "Published posts"
-          },
-          {
-            "id": "sh_8f83ae5ff7e8b0a7480f",
-            "key": "blog:results_heading",
-            "source": "نتایج جستجو",
-            "source_hash": "464dd8220de86d6e78ad38a5c0a140a3aa54702b59530b45ed75e30cf316c9f0",
-            "translation": "Search results"
-          },
-          {
-            "id": "sh_f41f9af13cea5ac321ea",
-            "key": "blog:search_button",
-            "source": "جستجو",
-            "source_hash": "2a93eb7f06ce04ccb635f72871e95ba1ce08f8f191023b696fb74a41da28db37",
-            "translation": "Search"
-          },
-          {
-            "id": "sh_41d09db02fa7e2feb626",
-            "key": "blog:search_label",
-            "source": "جستجو در مطالب",
-            "source_hash": "0bb6868a17c5627c61dbb8eee135d7b126ee15b49417b73c16abd09db92a79de",
-            "translation": "Search posts"
-          },
-          {
-            "id": "sh_3d09b2a7e46c7fd080eb",
-            "key": "blog:search_placeholder",
-            "source": "عبارت موردنظر",
-            "source_hash": "5038de0e425d7448d55e4e90b28ac3bca74558bb466d35f9fc7d308d327da65c",
-            "translation": "Enter a search term"
-          },
-          {
-            "id": "sh_b10d8d181ff6d0521dc9",
-            "key": "content:article_label",
-            "source": "مقاله",
-            "source_hash": "dda02852aee7c9be4a5d01dc8569db8030b0b5dbd5c953a6f12d515e8edea02b",
-            "translation": "Article"
-          },
-          {
-            "id": "sh_31288ba647b43086d361",
-            "key": "content:not_found",
-            "source": "صفحه پیدا نشد",
-            "source_hash": "f577e362af18fc73e5ff35388bd49263d99055ed72dbed07b73eb4a7cf8500e2",
-            "translation": "Page not found"
-          },
-          {
-            "id": "sh_37c9f2ae4aacc131eee2",
-            "key": "content:page_label",
-            "source": "برگه",
-            "source_hash": "8cb91cd671c02c08232d1c6d0ef2943fdca038b32545500b726c900f33f46fec",
-            "translation": "Page"
-          },
-          {
-            "id": "sh_9ce660e27ec710c1666d",
-            "key": "nav:menu_toggle",
-            "source": "فهرست سایت",
-            "source_hash": "3662c8d65d149b8fbe6f1d8620796c1c2074c677aead65180cd80d1e37edf25f",
-            "translation": "Site menu"
-          },
-          {
-            "id": "sh_eb844aa8a54665c0216e",
-            "key": "navigation:back_home",
-            "source": "بازگشت به صفحه اصلی",
-            "source_hash": "895e8e9654fe35b0fe807abae090c2f9c347218722e046967046e71390bd6b6e",
-            "translation": "Back to home"
-          },
-          {
-            "id": "sh_59fdfda2dfc6643a44bd",
-            "key": "site:footer:site_name",
-            "source": "آکام‌پک | تولیدکننده فیلم استرچ و شیرینگ",
-            "source_hash": "b4eb5baa37817725f5d8060e53f63365306e755f566f872d16e74ac3d4800903",
-            "translation": "AkamPack | Stretch and Shrink Film Manufacturer"
-          },
-          {
-            "id": "sh_11d5610d3efd34d87816",
-            "key": "site:footer:tagline",
-            "source": "آکام‌پک، برند گروه شرکت وطن گسترده ایرانیان پارسیان، تولیدکننده انواع فیلم استرچ و شیرینگ با ماشین‌آلات پیشرفته و مواد اولیه مرغوب برای بسته‌بندی صنعتی.",
-            "source_hash": "37276760b1070bfeddccf5cee2d5c77299df181ccf875c143dc6d1b9b5c4d66e",
-            "translation": "AkamPack, the brand of «وطن گسترده ایرانیان پارسیان», manufactures stretch film, shrink film, polyethylene film and silage stretch film using advanced machinery and high-quality raw materials for industrial packaging."
-          }
+        "created_at": "2026-12-27T12:22:52+00:00",
+        "pending_count": 18,
+        "content_packages": [],
+        "shared_packages": [
+            {
+                "format": "kaveh-shared-translation-package",
+                "schema": 1,
+                "source_locale": "fa-IR",
+                "target_locale": "en",
+                "segments": [
+                    {
+                        "id": "sh_38401aa03cf0c6356736",
+                        "key": "blog:category_all",
+                        "source": "همه دسته‌ها",
+                        "source_hash": "b14c30aac2932aa5dc5dbfe848c0237bd167408ef149e38f99056dacc0ad676d",
+                        "translation": "All categories"
+                    },
+                    {
+                        "id": "sh_652fbe2fc969bc24f7d5",
+                        "key": "blog:empty",
+                        "source": "هنوز مطلبی منتشر نشده است.",
+                        "source_hash": "4f149353ed77ff4601d5c2d092c17c083c6f432c08bfc1a891223d6ec5dcd6c0",
+                        "translation": "No posts have been published yet."
+                    },
+                    {
+                        "id": "sh_2458422bad17bb1dbe2f",
+                        "key": "blog:filter_label",
+                        "source": "دسته‌بندی",
+                        "source_hash": "1e7f4e909f5acd53501151ee87597f092adf3c38e78577adfe7e7aa94fcee3e0",
+                        "translation": "Category"
+                    },
+                    {
+                        "id": "sh_53adee737908adf44f22",
+                        "key": "blog:next_page",
+                        "source": "بعدی",
+                        "source_hash": "a381bb5c90e2686df0b999808a8519ebedeb44b5d85a7d24a34ddfc227fbfb40",
+                        "translation": "Next"
+                    },
+                    {
+                        "id": "sh_b8793cabca754a1db1b2",
+                        "key": "blog:no_results",
+                        "source": "نتیجه‌ای پیدا نشد",
+                        "source_hash": "b548ad60076f1400e64ca14abca543a20a768bc2c847966d652102b73b0c5763",
+                        "translation": "No results found"
+                    },
+                    {
+                        "id": "sh_ffcd5135e03c7174ef4c",
+                        "key": "blog:previous_page",
+                        "source": "قبلی",
+                        "source_hash": "28d94a2716a95c2132ed4a602c90441268cf90d261fd60ab19ed4e9ee357932e",
+                        "translation": "Previous"
+                    },
+                    {
+                        "id": "sh_fb10fa5814fde8bf35b7",
+                        "key": "blog:published_heading",
+                        "source": "مطالب منتشرشده",
+                        "source_hash": "d61c514e504296cfc7244e6deec789ea4ef3bfe766a8a8ae44063cfdf7d105d1",
+                        "translation": "Published posts"
+                    },
+                    {
+                        "id": "sh_8f83ae5ff7e8b0a7480f",
+                        "key": "blog:results_heading",
+                        "source": "نتایج جستجو",
+                        "source_hash": "464dd8220de86d6e78ad38a5c0a140a3aa54702b59530b45ed75e30cf316c9f0",
+                        "translation": "Search results"
+                    },
+                    {
+                        "id": "sh_f41f9af13cea5ac321ea",
+                        "key": "blog:search_button",
+                        "source": "جستجو",
+                        "source_hash": "2a93eb7f06ce04ccb635f72871e95ba1ce08f8f191023b696fb74a41da28db37",
+                        "translation": "Search"
+                    },
+                    {
+                        "id": "sh_41d09db02fa7e2feb626",
+                        "key": "blog:search_label",
+                        "source": "جستجو در مطالب",
+                        "source_hash": "0bb6868a17c5627c61dbb8eee135d7b126ee15b49417b73c16abd09db92a79de",
+                        "translation": "Search posts"
+                    },
+                    {
+                        "id": "sh_3d09b2a7e46c7fd080eb",
+                        "key": "blog:search_placeholder",
+                        "source": "عبارت موردنظر",
+                        "source_hash": "5038de0e425d7448d55e4e90b28ac3bca74558bb466d35f9fc7d308d327da65c",
+                        "translation": "Enter a search term"
+                    },
+                    {
+                        "id": "sh_b10d8d181ff6d0521dc9",
+                        "key": "content:article_label",
+                        "source": "مقاله",
+                        "source_hash": "dda02852aee7c9be4a5d01dc8569db8030b0b5dbd5c953a6f12d515e8edea02b",
+                        "translation": "Article"
+                    },
+                    {
+                        "id": "sh_31288ba647b43086d361",
+                        "key": "content:not_found",
+                        "source": "صفحه پیدا نشد",
+                        "source_hash": "f577e362af18fc73e5ff35388bd49263d99055ed72dbed07b73eb4a7cf8500e2",
+                        "translation": "Page not found"
+                    },
+                    {
+                        "id": "sh_37c9f2ae4aacc131eee2",
+                        "key": "content:page_label",
+                        "source": "برگه",
+                        "source_hash": "8cb91cd671c02c08232d1c6d0ef2943fdca038b32545500b726c900f33f46fec",
+                        "translation": "Page"
+                    },
+                    {
+                        "id": "sh_9ce660e27ec710c1666d",
+                        "key": "nav:menu_toggle",
+                        "source": "فهرست سایت",
+                        "source_hash": "3662c8d65d149b8fbe6f1d8620796c1c2074c677aead65180cd80d1e37edf25f",
+                        "translation": "Site menu"
+                    },
+                    {
+                        "id": "sh_eb844aa8a54665c0216e",
+                        "key": "navigation:back_home",
+                        "source": "بازگشت به صفحه اصلی",
+                        "source_hash": "895e8e9654fe35b0fe807abae090c2f9c347218722e046967046e71390bd6b6e",
+                        "translation": "Back to home"
+                    },
+                    {
+                        "id": "sh_59fdfda2dfc6643a44bd",
+                        "key": "site:footer:site_name",
+                        "source": "آکام‌پک | تولیدکننده فیلم استرچ و شیرینگ",
+                        "source_hash": "b4eb5baa37817725f5d8060e53f63365306e755f566f872d16e74ac3d4800903",
+                        "translation": "AkamPack | Stretch and Shrink Film Manufacturer"
+                    },
+                    {
+                        "id": "sh_11d5610d3efd34d87816",
+                        "key": "site:footer:tagline",
+                        "source": "آکام‌پک، برند گروه شرکت وطن گسترده ایرانیان پارسیان، تولیدکننده انواع فیلم استرچ و شیرینگ با ماشین‌آلات پیشرفته و مواد اولیه مرغوب برای بسته‌بندی صنعتی.",
+                        "source_hash": "37276760b1070bfeddccf5cee2d5c77299df181ccf875c143dc6d1b9b5c4d66e",
+                        "translation": "AkamPack manufactures stretch film, shrink film, polyethylene film and silage stretch film using advanced machinery and high-quality raw materials for industrial packaging."
+                    }
+                ],
+                "instructions": [
+                    "Translate each shared segment exactly once for this locale.",
+                    "Preserve every id, key and source_hash.",
+                    "These strings are shared by all pages; do not create page-specific copies."
+                ],
+                "delta": true
+            }
         ],
-        "instructions": [
-          "Translate each shared segment exactly once for this locale.",
-          "Preserve every id, key and source_hash.",
-          "These strings are shared by all pages; do not create page-specific copies."
-        ],
-        "delta": true
-      }
-    ],
-    "ai_ready": true,
-    "ai_instructions": [
-      "Translate every included page/article package and every included shared-string package into its fixed target locale.",
-      "Translate only the body segments and metadata segments included in each content package; do not rewrite content outside the included packages.",
-      "This is one locale-specific delta bundle. Keep every source content id, segment id, key, path, source string, source hash and metadata fingerprint unchanged.",
-      "Replace only the translated fields requested by each package; do not omit any included page or shared segment.",
-      "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.",
-      "Return the same kaveh-translation-bundle structure with every required translation completed."
-    ]
-  }
+        "ai_ready": true,
+        "ai_instructions": [
+            "Translate every included page/article package and every included shared-string package into its fixed target locale.",
+            "Translate only the body segments and metadata segments included in each content package; do not rewrite content outside the included packages.",
+            "This is one locale-specific delta bundle. Keep every source content id, segment id, key, path, source string, source hash and metadata fingerprint unchanged.",
+            "Replace only the translated fields requested by each package; do not omit any included page or shared segment.",
+            "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.",
+            "Return the same kaveh-translation-bundle structure with every required translation completed."
+        ]
+    }
 }
