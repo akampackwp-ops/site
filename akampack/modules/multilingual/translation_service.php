@@ -2520,7 +2520,10 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
         'source_hash' => hash('sha256', $source),
     ]);
     $translation = $statement->fetchColumn();
-    return is_string($translation) && $translation !== '' ? $translation : $source;
+    if (!is_string($translation) || $translation === '') return $source;
+    // Do not display a copied Persian source string as an approved translation.
+    if (hash_equals($source, $translation) && preg_match('/\\p{Arabic}/u', $source) === 1) return $source;
+    return $translation;
 }
 
 /** Menu destinations are intentionally never localized or translated. */
@@ -5454,18 +5457,24 @@ function cms_multilingual_export_bundle(PDO $pdo): array
     foreach ($locales as $locale) {
         $shared = cms_multilingual_export_shared($pdo, (string) $locale);
         $knownShared = $pdo->prepare(
-            "SELECT component_key, source_hash FROM mod_multilingual_shared
+            "SELECT component_key, source_hash, translation FROM mod_multilingual_shared
              WHERE locale = :locale AND status = 'approved'"
         );
         $knownShared->execute(['locale' => $locale]);
         $knownHashes = [];
         foreach ($knownShared->fetchAll(PDO::FETCH_ASSOC) as $knownRow) {
-            $knownHashes[(string) $knownRow['component_key']] = (string) $knownRow['source_hash'];
+            $knownHashes[(string) $knownRow['component_key']] = [
+                'source_hash' => (string) $knownRow['source_hash'],
+                'translation' => (string) ($knownRow['translation'] ?? ''),
+            ];
         }
         $deltaSegments = [];
         foreach ($shared['segments'] as $segment) {
-            $knownHash = $knownHashes[$segment['key']] ?? null;
-            if (!is_string($knownHash) || !hash_equals($segment['source_hash'], $knownHash)) {
+            $known = $knownHashes[$segment['key']] ?? null;
+            $copiedSource = is_array($known)
+                && hash_equals((string) $segment['source'], (string) $known['translation'])
+                && preg_match('/\\p{Arabic}/u', (string) $segment['source']) === 1;
+            if (!is_array($known) || !hash_equals($segment['source_hash'], (string) $known['source_hash']) || $copiedSource) {
                 $deltaSegments[] = $segment;
                 $pending++;
             }
