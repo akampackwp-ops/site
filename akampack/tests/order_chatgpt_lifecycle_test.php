@@ -266,6 +266,15 @@ try {
     $assert(str_contains($seoSource, "'deferred' => \$deferred") && str_contains($translationSource, "'deferred' => \$deferred") && str_contains($contentSource, "'deferred'=>\$deferred"), 'SEO, Content Studio and multilingual imports keep transient failures retryable instead of counting them as rejected deliveries');
 
     $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
+    $refreshStart = strpos($githubAdminSource, "if ($" . "action === 'refresh_all_orders')");
+    $refreshEnd = $refreshStart === false ? false : strpos($githubAdminSource, "} elseif ($" . "action === 'save_execution_mode')", $refreshStart);
+    $refreshCode = $refreshStart !== false && $refreshEnd !== false
+        ? substr($githubAdminSource, $refreshStart, $refreshEnd - $refreshStart)
+        : '';
+    $assert(str_contains($refreshCode, "app/order_chatgpt_automation.php")
+        && str_contains($refreshCode, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 50)')
+        && !str_contains($refreshCode, 'cms_order_chatgpt_publish_queued_orders'),
+        'receive orders refreshes local automatic events without publishing their outbox');
     $assert(str_contains($githubAdminSource, "'multilingual_shared' => ['label' => 'اجزای مشترک'")
         && str_contains($githubAdminSource, "$" . "countModule = $" . "module")
         && str_contains($githubAdminSource, "$" . "order['order_kind'] ?? '') === 'shared-strings'"),
