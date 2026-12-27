@@ -96,6 +96,8 @@ $assert(cms_multilingual_translation_preserves_protected_tokens($protectedSource
 
 $arabicTechnicalSource = 'تتكون المواد من LLDPE، LDPE و HDPE، مع خيارات POF و PVC.';
 $arabicTechnicalTranslation = 'تتكون المواد من LLDPE، LDPE و HDPE، مع خيارات POF و PVC.';
+$assert(cms_multilingual_translation_preserves_protected_tokens('THE PEOPLE / AKAM PACK', 'فريق العمل / AkamPack', 'ar'),
+    'all-caps editorial headings and brand styling may be translated or normalized');
 $assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnicalSource, $arabicTechnicalTranslation)
     && !cms_multilingual_translation_preserves_protected_tokens(
         $arabicTechnicalSource,
