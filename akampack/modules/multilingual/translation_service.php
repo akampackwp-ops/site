@@ -718,24 +718,28 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         throw new InvalidArgumentException('زبان مقصد فعال نیست.');
     }
 
-    $sourceCacheKey = $connectionKey . ':' . $sourceContentId;
+    $query = $pdo->prepare(
+        'SELECT id, public_id, content_type, slug, title, excerpt, seo_keyword, seo_title, seo_description, status, source_hash
+         FROM content_items WHERE public_id = :public_id LIMIT 1'
+    );
+    $query->execute(['public_id' => $sourceContentId]);
+    $source = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($source)) {
+        throw new RuntimeException('محتوای فارسی موردنظر پیدا نشد.');
+    }
+    if (!cms_multilingual_content_seo_ready($source)) {
+        throw new RuntimeException('تهیه بسته ترجمه تا تکمیل عنوان سئو، توضیحات متا و کلمه کلیدی اصلی مجاز نیست.');
+    }
+    if (!is_string($source['source_hash'] ?? null) || preg_match('/\A[a-f0-9]{64}\z/D', $source['source_hash']) !== 1) {
+        throw new RuntimeException('هش محتوای فارسی در پایگاه داده معتبر نیست.');
+    }
+    // Include the current source hash so a long-running worker cannot reuse a stale JSON snapshot after an edit.
+    $sourceCacheKey = $connectionKey . ':' . $sourceContentId . ':' . $source['source_hash'];
     if (!isset($sourceCache[$sourceCacheKey])) {
-        // Keep only the current source in memory; export rows are ordered by source ID and locale.
+        // Keep only the current source revision in memory; exports are ordered by source ID and locale.
         $sourceCache = [];
-        $query = $pdo->prepare(
-            'SELECT id, public_id, content_type, slug, title, excerpt, seo_keyword, seo_title, seo_description, status, source_hash
-             FROM content_items WHERE public_id = :public_id LIMIT 1'
-        );
-        $query->execute(['public_id' => $sourceContentId]);
-        $source = $query->fetch(PDO::FETCH_ASSOC);
-        if (!is_array($source)) {
-            throw new RuntimeException('محتوای فارسی موردنظر پیدا نشد.');
-        }
-        if (!cms_multilingual_content_seo_ready($source)) {
-            throw new RuntimeException('تهیه بسته ترجمه تا تکمیل عنوان سئو، توضیحات متا و کلمه کلیدی اصلی مجاز نیست.');
-        }
         $loaded = cms_content_json_load((string) $source['content_type'], $sourceContentId);
-        if (!is_string($source['source_hash']) || !hash_equals($source['source_hash'], $loaded['hash'])) {
+        if (!hash_equals($source['source_hash'], $loaded['hash'])) {
             throw new RuntimeException('فراداده SQL با فایل JSON محتوای فارسی همگام نیست.');
         }
         $categoryQuery = $pdo->prepare(
@@ -1038,9 +1042,9 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     if (!$enabledLocaleCache[$localeCacheKey]) {
         throw new InvalidArgumentException('زبان مقصد بسته ترجمه فعال نیست.');
     }
-    $sourceCacheKey = $connectionKey . ':' . $id;
+    $sourceCacheKey = $connectionKey . ':' . $id . ':' . (string) ($sourceRow['source_hash'] ?? '');
     if (!isset($sourceDocumentCache[$sourceCacheKey])) {
-        // Packages are exported in source-ID order; retain only one source document at a time.
+        // Cache by source revision so a changed SQL hash forces a fresh JSON read in a long-running worker.
         $sourceDocumentCache = [];
         $sourceDocumentCache[$sourceCacheKey] = cms_content_json_load($type, $id);
     }
