@@ -177,19 +177,28 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
         try {
             $shared = cms_multilingual_export_shared($pdo, $locale);
             $knownQuery = $pdo->prepare(
-                "SELECT component_key, source_hash FROM mod_multilingual_shared
+                "SELECT component_key, source_hash, translation FROM mod_multilingual_shared
                  WHERE locale = :locale AND status = 'approved'"
             );
             $knownQuery->execute(['locale' => $locale]);
             $known = [];
             foreach ($knownQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                $known[(string)$row['component_key']] = (string)$row['source_hash'];
+                $known[(string)$row['component_key']] = [
+                    'source_hash' => (string)$row['source_hash'],
+                    'translation' => (string)($row['translation'] ?? ''),
+                ];
             }
             $delta = [];
             foreach (($shared['segments'] ?? []) as $segment) {
-                if (!is_array($segment) || !is_string($segment['key'] ?? null) || !is_string($segment['source_hash'] ?? null)) continue;
-                $storedHash = $known[$segment['key']] ?? null;
-                if (!is_string($storedHash) || !hash_equals($segment['source_hash'], $storedHash)) $delta[] = $segment;
+                if (!is_array($segment) || !is_string($segment['key'] ?? null)
+                    || !is_string($segment['source_hash'] ?? null) || !is_string($segment['source'] ?? null)) continue;
+                $stored = $known[$segment['key']] ?? null;
+                $copiedSource = is_array($stored)
+                    && hash_equals($segment['source'], (string)$stored['translation'])
+                    && preg_match('/\\p{Arabic}/u', $segment['source']) === 1;
+                if (!is_array($stored) || !hash_equals($segment['source_hash'], (string)$stored['source_hash']) || $copiedSource) {
+                    $delta[] = $segment;
+                }
             }
             if ($delta === []) continue;
             $shared['segments'] = $delta;
