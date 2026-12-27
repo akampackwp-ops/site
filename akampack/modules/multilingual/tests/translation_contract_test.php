@@ -392,7 +392,7 @@ $assert(str_contains($serviceSource, 'write "و LDPE", never "وLDPE"')
     'RTL translation instructions separate native conjunctions from protected Latin technical codes');
 $receiveInit = strpos($githubAdminSource, '$hasReceiveUpdates = $totalImported > 0');
 $receiveUse = strpos($githubAdminSource, '$hasReceiveUpdates = $hasReceiveUpdates');
-$receiveResult = strpos($githubAdminSource, "'has_updates' => $hasReceiveUpdates");
+$receiveResult = strpos($githubAdminSource, "'has_updates' => $" . "hasReceiveUpdates");
 $assert($receiveInit !== false && $receiveUse !== false && $receiveResult !== false
     && $receiveInit < $receiveUse && $receiveUse < $receiveResult,
     'GitHub receive update state is initialized before accumulation and retained in the AJAX response');
