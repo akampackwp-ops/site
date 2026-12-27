@@ -3,7 +3,7 @@
   "request_id": "multilingual-join-ar-2",
   "internal_order_id": "ml-20261227-151211-ce1e75ec",
   "source_bundle_sha256": "4759a25ee7662437606992f2382626faa164f75a8ff281334c769e943d2af453",
-  "updated_at": "2026-12-27T20:33:51.889Z",
+  "updated_at": "2026-12-27T20:34:27.145Z",
   "bundle": {
     "format": "kaveh-translation-bundle",
     "schema": 2,
@@ -2275,481 +2275,481 @@
             "id": "s_ce9450686879c14cd559",
             "path": "/sections/0/html/@text/0",
             "source": "معرفی محصول آکام‌پک",
-            "translation": ""
+            "translation": "تعريف بمنتج AkamPack"
           },
           {
             "id": "s_ca74ffe6dafed97f81a9",
             "path": "/sections/0/html/@text/1",
             "source": "فیلم",
-            "translation": ""
+            "translation": "فيلم"
           },
           {
             "id": "s_dbdd0f4aa689dac23ad6",
             "path": "/sections/0/html/@text/2",
             "source": "استرچ",
-            "translation": ""
+            "translation": "الاسترتش"
           },
           {
             "id": "s_ae9afc97c9afcfb45fad",
             "path": "/sections/0/html/@text/3",
             "source": "فیلم استرچ آکام‌پک پوششی کشسان و مقاوم برای بسته‌بندی و تثبیت کالا روی پالت است. این محصول با چسبندگی مناسب، از کالاها در برابر گردوغبار و جابه‌جایی هنگام حمل‌ونقل و انبارداری محافظت می‌کند. در انواع دستی و ماشینی، شفاف و رنگی و متناسب با نیاز صنایع تولید می‌شود.",
-            "translation": ""
+            "translation": "فيلم الاسترتش من AkamPack غلاف مرن ومتين لتغليف البضائع وتثبيتها على المنصات. وبفضل التصاقه المناسب، يحمي المنتجات من الغبار والتحرك أثناء النقل والتخزين. ويُنتج بأنواع يدوية وآلية، شفافة وملونة، بما يتناسب مع احتياجات الصناعات."
           },
           {
             "id": "s_b440b7a4bad985dfc099",
             "path": "/sections/0/html/@text/4",
             "source": "مشاوره برای انتخاب رول",
-            "translation": ""
+            "translation": "استشارة لاختيار اللفة"
           },
           {
             "id": "s_8b95557b22f6112477a9",
             "path": "/sections/0/html/@text/5",
             "source": "مشاهده مشخصات فنی",
-            "translation": ""
+            "translation": "عرض المواصفات الفنية"
           },
           {
             "id": "s_4094f801684bdcedf8e1",
             "path": "/sections/0/html/@text/6",
             "source": "تنوع تولید",
-            "translation": ""
+            "translation": "تنوع الإنتاج"
           },
           {
             "id": "s_80267354ec1fe1e1a37b",
             "path": "/sections/0/html/@text/7",
             "source": "دستی، ماشینی، شفاف و رنگی",
-            "translation": ""
+            "translation": "يدوي وآلي، شفاف وملون"
           },
           {
             "id": "s_efb4141294181013a8cf",
             "path": "/sections/0/html/@text/8",
             "source": "کشش برای تثبیت و مهار بار",
-            "translation": ""
+            "translation": "الشد لتثبيت الحمولة وتأمينها"
           },
           {
             "id": "s_e77cb6fe46c3d8a06198",
             "path": "/sections/1/html/@text/0",
             "source": "ضخامت و ابعاد متنوع",
-            "translation": ""
+            "translation": "سماكات وأبعاد متنوعة"
           },
           {
             "id": "s_830ea29943fec527e9a3",
             "path": "/sections/1/html/@text/1",
             "source": "قابل انتخاب برای هر کاربرد",
-            "translation": ""
+            "translation": "يمكن اختيارها لكل استخدام"
           },
           {
             "id": "s_637b91ddb2aa3194c90d",
             "path": "/sections/1/html/@text/2",
             "source": "دو روش مصرف",
-            "translation": ""
+            "translation": "طريقتا استخدام"
           },
           {
             "id": "s_bf6a478f4749510796bf",
             "path": "/sections/1/html/@text/3",
             "source": "دستی و ماشینی",
-            "translation": ""
+            "translation": "يدوي وآلي"
           },
           {
             "id": "s_8d73e44639b3a797229f",
             "path": "/sections/1/html/@text/4",
             "source": "شفاف و رنگی",
-            "translation": ""
+            "translation": "شفاف وملون"
           },
           {
             "id": "s_933e17f6fabcee40586a",
             "path": "/sections/1/html/@text/5",
             "source": "رنگ‌های استاندارد و سفارشی",
-            "translation": ""
+            "translation": "ألوان قياسية ومخصصة"
           },
           {
             "id": "s_619a76b23de3f24bbea2",
             "path": "/sections/1/html/@text/6",
             "source": "فرمولاسیون تخصصی",
-            "translation": ""
+            "translation": "تركيبة متخصصة"
           },
           {
             "id": "s_bc9a77e34382929a738c",
             "path": "/sections/1/html/@text/7",
             "source": "امکان افزودنی‌های ویژه",
-            "translation": ""
+            "translation": "إمكانية استخدام إضافات خاصة"
           },
           {
             "id": "s_0244a4f09977ffb2acb7",
             "path": "/sections/2/html/@text/0",
             "source": "فیلم استرچ چیست؟",
-            "translation": ""
+            "translation": "ما فيلم الاسترتش؟"
           },
           {
             "id": "s_600108ce113b644b38d3",
             "path": "/sections/2/html/@text/1",
             "source": "فیلم استرچ یا Stretch Film نوعی پوشش پلیمری کشسان و انعطاف‌پذیر است که برای بسته‌بندی و تثبیت کالا استفاده می‌شود. این فیلم با کشیده‌شدن و پیچیده‌شدن دور محصول یا پالت، از جابه‌جایی، گردوغبار و آسیب‌های سطحی هنگام حمل‌ونقل و انبارداری جلوگیری می‌کند. فیلم استرچ در انواع دستی و ماشینی و مدل‌های شفاف و رنگی تولید می‌شود و در بسته‌بندی محصولات صنعتی و کالاهای پالت‌شده کاربرد دارد.",
-            "translation": ""
+            "translation": "فيلم الاسترتش أو Stretch Film غلاف بوليمري مرن وقابل للتمدد يُستخدم لتغليف البضائع وتثبيتها. ويُشد هذا الفيلم ويُلف حول المنتج أو المنصة للحد من تحرك الحمولة والغبار والأضرار السطحية أثناء النقل والتخزين. ويُنتج فيلم الاسترتش بأنواع يدوية وآلية، وبنماذج شفافة وملونة، ويُستخدم في تغليف المنتجات الصناعية والبضائع الموضوعة على المنصات."
           },
           {
             "id": "s_13c6882994ad0161efaa",
             "path": "/sections/3/html/@text/0",
             "source": "انواع فیلم استرچ",
-            "translation": ""
+            "translation": "أنواع أفلام الاسترتش"
           },
           {
             "id": "s_cdcad5706a9736219491",
             "path": "/sections/3/html/@text/1",
             "source": "انواع فیلم استرچ بر اساس کاربرد",
-            "translation": ""
+            "translation": "أنواع أفلام الاسترتش حسب الاستخدام"
           },
           {
             "id": "s_5efcfb87b329a3f59ec7",
             "path": "/sections/3/html/@text/2",
             "source": "فیلم‌های استرچ با توجه به روش بسته‌بندی و نوع مصرف، در مدل‌های مختلفی تولید می‌شوند که هرکدام برای کاربردهای مشخصی مناسب هستند.",
-            "translation": ""
+            "translation": "تُنتج أفلام الاسترتش بنماذج متعددة وفقاً لطريقة التغليف ونوع الاستخدام، ويُناسب كل نموذج منها تطبيقات محددة."
           },
           {
             "id": "s_7c9643697d5af70f115b",
             "path": "/sections/3/html/@text/3",
             "source": "H",
-            "translation": ""
+            "translation": "H"
           },
           {
             "id": "s_04eaaa8bf6f3f85ee976",
             "path": "/sections/3/html/@text/4",
             "source": "فیلم استرچ دستی",
-            "translation": ""
+            "translation": "فيلم الاسترتش اليدوي"
           },
           {
             "id": "s_9ca0dac912b89a5bb0c3",
             "path": "/sections/3/html/@text/5",
             "source": "برای بسته‌بندی و تثبیت کالاها با استفاده از نیروی دست طراحی شده است. انعطاف‌پذیری و سهولت استفاده، آن را برای انبارها، فروشگاه‌ها و بسته‌بندی‌های با حجم کم و متوسط مناسب می‌کند.",
-            "translation": ""
+            "translation": "صُمم لتغليف البضائع وتثبيتها باستخدام اليد. وتجعله مرونته وسهولة استخدامه مناسباً للمستودعات والمتاجر وعمليات التغليف ذات الأحجام الصغيرة والمتوسطة."
           },
           {
             "id": "s_fb0f3d12dae5a1d4fa78",
             "path": "/sections/3/html/@text/6",
             "source": "استفاده آسان / بسته‌بندی دستی",
-            "translation": ""
+            "translation": "سهولة الاستخدام / تغليف يدوي"
           },
           {
             "id": "s_ed75e1c0160ae34a8c30",
             "path": "/sections/3/html/@text/7",
             "source": "M",
-            "translation": ""
+            "translation": "M"
           },
           {
             "id": "s_3cde2bccf555c727536a",
             "path": "/sections/3/html/@text/8",
             "source": "فیلم استرچ ماشینی",
-            "translation": ""
+            "translation": "فيلم الاسترتش الآلي"
           },
           {
             "id": "s_22c27b8fa45f94e79ff2",
             "path": "/sections/3/html/@text/9",
             "source": "برای استفاده در دستگاه‌های بسته‌بندی و خطوط تولید طراحی شده است. مقاومت و کشش مناسب آن، امکان بسته‌بندی یکنواخت و سریع پالت‌ها را در حجم بالا فراهم می‌کند.",
-            "translation": ""
+            "translation": "صُمم للاستخدام في أجهزة التغليف وخطوط الإنتاج. وتتيح مقاومته وقابليته المناسبة للتمدد تغليف المنصات بسرعة وبصورة متجانسة وبكميات كبيرة."
           },
           {
             "id": "s_42df622e418359ec5056",
             "path": "/sections/3/html/@text/10",
             "source": "سرعت بالا / بسته‌بندی صنعتی",
-            "translation": ""
+            "translation": "سرعة عالية / تغليف صناعي"
           },
           {
             "id": "s_449d50fe1940051480df",
             "path": "/sections/4/html/@text/0",
             "source": "مشخصات فنی",
-            "translation": ""
+            "translation": "المواصفات الفنية"
           },
           {
             "id": "s_fa3c523fc94b0ef99a79",
             "path": "/sections/4/html/@text/1",
             "source": "مشخصات فنی فیلم استرچ آکام‌پک",
-            "translation": ""
+            "translation": "المواصفات الفنية لفيلم الاسترتش من AkamPack"
           },
           {
             "id": "s_fd3909eb4716ff0b8068",
             "path": "/sections/4/html/@text/2",
             "source": "فیلم استرچ آکام‌پک با مواد اولیه LLDPE و ساختار پنج‌لایه تولید می‌شود. ضخامت، عرض و متراژ رول، میزان چسبندگی و رنگ بر اساس نوع کالا، وزن پالت و دستگاه بسته‌بندی قابل انتخاب است؛ کارشناسان آکام‌پک مشخصات مناسب هر کاربرد را بررسی و پیشنهاد می‌کنند.",
-            "translation": ""
+            "translation": "يُنتج فيلم الاسترتش من AkamPack باستخدام مادة LLDPE وبنية مكونة من خمس طبقات. ويمكن اختيار السماكة والعرض وطول اللفة ومستوى الالتصاق واللون وفقاً لنوع البضاعة ووزن المنصة وجهاز التغليف؛ ويقوم مختصو AkamPack بدراسة المواصفات المناسبة لكل استخدام واقتراحها."
           },
           {
             "id": "s_1a853a92026faeaa4620",
             "path": "/sections/4/html/@text/3",
             "source": "مواد اولیه",
-            "translation": ""
+            "translation": "المواد الأولية"
           },
           {
             "id": "s_21bd955e4d9515edfce8",
             "path": "/sections/4/html/@text/4",
             "source": "LLDPE",
-            "translation": ""
+            "translation": "LLDPE"
           },
           {
             "id": "s_9d1c5137e1b41e1765d1",
             "path": "/sections/4/html/@text/5",
             "source": "پلی‌اتیلن سبک خطی",
-            "translation": ""
+            "translation": "بولي إيثيلين خطي منخفض الكثافة"
           },
           {
             "id": "s_7573fa65ef13ad01c42d",
             "path": "/sections/4/html/@text/6",
             "source": "ساختار",
-            "translation": ""
+            "translation": "البنية"
           },
           {
             "id": "s_f23f1d417a0ea256a899",
             "path": "/sections/4/html/@text/7",
             "source": "۵ لایه",
-            "translation": ""
+            "translation": "5 طبقات"
           },
           {
             "id": "s_90086f954460c0c54ba4",
             "path": "/sections/4/html/@text/8",
             "source": "برای استحکام و چسبندگی یکنواخت",
-            "translation": ""
+            "translation": "لتحقيق المتانة والالتصاق المتجانس"
           },
           {
             "id": "s_cf5cc66704f201e6bff7",
             "path": "/sections/4/html/@text/9",
             "source": "میزان کشش",
-            "translation": ""
+            "translation": "مقدار التمدد"
           },
           {
             "id": "s_540d33fac48c28747ae8",
             "path": "/sections/4/html/@text/10",
             "source": "بیش از ۲۵۰٪",
-            "translation": ""
+            "translation": "أكثر من 250٪"
           },
           {
             "id": "s_e953e0373692b24b2ed2",
             "path": "/sections/4/html/@text/11",
             "source": "متناسب با نوع فیلم و کاربرد",
-            "translation": ""
+            "translation": "وفقاً لنوع الفيلم والاستخدام"
           },
           {
             "id": "s_14a4a3b327d3da184e96",
             "path": "/sections/4/html/@text/12",
             "source": "چسبندگی",
-            "translation": ""
+            "translation": "الالتصاق"
           },
           {
             "id": "s_dc6ee890cc70bae70dcc",
             "path": "/sections/4/html/@text/13",
             "source": "قابل تنظیم",
-            "translation": ""
+            "translation": "قابل للضبط"
           },
           {
             "id": "s_f0b90adf85b5d0a95c2b",
             "path": "/sections/4/html/@text/14",
             "source": "برای تثبیت مناسب لایه‌های فیلم",
-            "translation": ""
+            "translation": "لتثبيت طبقات الفيلم بصورة مناسبة"
           },
           {
             "id": "s_41003104d285112b32b8",
             "path": "/sections/4/html/@text/15",
             "source": "ضخامت",
-            "translation": ""
+            "translation": "السماكة"
           },
           {
             "id": "s_daf330fde46875747283",
             "path": "/sections/4/html/@text/16",
             "source": "متنوع و سفارشی",
-            "translation": ""
+            "translation": "متنوعة وحسب الطلب"
           },
           {
             "id": "s_6f8451fa33013fcd7aae",
             "path": "/sections/4/html/@text/17",
             "source": "بر اساس نوع کالا و وزن پالت",
-            "translation": ""
+            "translation": "وفقاً لنوع البضاعة ووزن المنصة"
           },
           {
             "id": "s_231db41ec920a2a3aaa7",
             "path": "/sections/4/html/@text/18",
             "source": "عرض و متراژ رول",
-            "translation": ""
+            "translation": "عرض اللفة وطولها"
           },
           {
             "id": "s_0fc0ed01d55c50c82c9b",
             "path": "/sections/4/html/@text/19",
             "source": "قابل انتخاب",
-            "translation": ""
+            "translation": "قابلان للاختيار"
           },
           {
             "id": "s_2a7d9103071e45db65f8",
             "path": "/sections/4/html/@text/20",
             "source": "متناسب با دستگاه و خط بسته‌بندی",
-            "translation": ""
+            "translation": "بما يتناسب مع الجهاز وخط التغليف"
           },
           {
             "id": "s_da1a90ff8a06b1eb98a2",
             "path": "/sections/4/html/@text/21",
             "source": "رنگ‌های استاندارد",
-            "translation": ""
+            "translation": "الألوان القياسية"
           },
           {
             "id": "s_d52e58108f04ae8cbde9",
             "path": "/sections/4/html/@text/22",
             "source": "۴ رنگ",
-            "translation": ""
+            "translation": "4 ألوان"
           },
           {
             "id": "s_e07808b099adf8270703",
             "path": "/sections/4/html/@text/23",
             "source": "مشکی، سفید، آبی و سبز",
-            "translation": ""
+            "translation": "الأسود والأبيض والأزرق والأخضر"
           },
           {
             "id": "s_8357447941e6d6c5228c",
             "path": "/sections/4/html/@text/24",
             "source": "رنگ سفارشی",
-            "translation": ""
+            "translation": "لون حسب الطلب"
           },
           {
             "id": "s_2de42b32c62190eb7724",
             "path": "/sections/4/html/@text/25",
             "source": "قابل تولید",
-            "translation": ""
+            "translation": "قابل للإنتاج"
           },
           {
             "id": "s_40d4d961dd1d16eeb5d8",
             "path": "/sections/4/html/@text/26",
             "source": "هماهنگ با رنگ سازمانی یا کدگذاری انبار",
-            "translation": ""
+            "translation": "متوافق مع ألوان الهوية المؤسسية أو ترميز المستودع"
           },
           {
             "id": "s_f4b29d3bc61ac02a80cc",
             "path": "/sections/5/html/@text/0",
             "source": "طیف رنگ استرچ",
-            "translation": ""
+            "translation": "مجموعة ألوان الاسترتش"
           },
           {
             "id": "s_deebf6853eb6521f811d",
             "path": "/sections/5/html/@text/1",
             "source": "رنگ‌های استاندارد و سفارشی آکام‌پک",
-            "translation": ""
+            "translation": "ألوان AkamPack القياسية والمخصصة"
           },
           {
             "id": "s_aef2fe9b0e1b08104307",
             "path": "/sections/5/html/@text/2",
             "source": "استرچ رنگی آکام‌پک در رنگ‌های استاندارد مشکی، سفید، آبی و سبز تولید می‌شود. امکان تولید رنگ سفارشی مطابق رنگ سازمانی برند یا سیستم کدگذاری انبار نیز وجود دارد.",
-            "translation": ""
+            "translation": "يُنتج الاسترتش الملون من AkamPack بالألوان القياسية: الأسود والأبيض والأزرق والأخضر. كما يمكن إنتاج ألوان مخصصة تتوافق مع ألوان الهوية المؤسسية للعلامة التجارية أو نظام ترميز المستودع."
           },
           {
             "id": "s_4fb1f4a58bf95a1d4162",
             "path": "/sections/5/html/@text/3",
             "source": "مشکی",
-            "translation": ""
+            "translation": "الأسود"
           },
           {
             "id": "s_d03d0adeeb6d92b5757e",
             "path": "/sections/5/html/@text/4",
             "source": "پنهان‌سازی محتویات و حفظ محرمانگی",
-            "translation": ""
+            "translation": "إخفاء المحتويات والحفاظ على سريتها"
           },
           {
             "id": "s_905ec4a034d0c5ad8eb3",
             "path": "/sections/5/html/@text/5",
             "source": "سفید",
-            "translation": ""
+            "translation": "الأبيض"
           },
           {
             "id": "s_7efb5c25bd89cf374f4d",
             "path": "/sections/5/html/@text/6",
             "source": "ظاهر مرتب و یکدست پالت",
-            "translation": ""
+            "translation": "مظهر مرتب ومتجانس للمنصة"
           },
           {
             "id": "s_a6b918d1eac798ccb1cd",
             "path": "/sections/5/html/@text/7",
             "source": "آبی",
-            "translation": ""
+            "translation": "الأزرق"
           },
           {
             "id": "s_713f42a19937bd10df39",
             "path": "/sections/5/html/@text/8",
             "source": "تفکیک سفارش‌ها و دسته‌بندی‌ها",
-            "translation": ""
+            "translation": "تمييز الطلبات والفئات"
           },
           {
             "id": "s_d88975f735b22489e54b",
             "path": "/sections/5/html/@text/9",
             "source": "سبز",
-            "translation": ""
+            "translation": "الأخضر"
           },
           {
             "id": "s_c6351916e6538ade5ec7",
             "path": "/sections/5/html/@text/10",
             "source": "کدگذاری انبار و خطوط تولید",
-            "translation": ""
+            "translation": "ترميز المستودعات وخطوط الإنتاج"
           },
           {
             "id": "s_6fc652ef21ba3eecbe0e",
             "path": "/sections/5/html/@text/11",
             "source": "قرمز",
-            "translation": ""
+            "translation": "الأحمر"
           },
           {
             "id": "s_58b2390da0421a1648f8",
             "path": "/sections/5/html/@text/12",
             "source": "نشانه‌گذاری سریع و تفکیک داخلی",
-            "translation": ""
+            "translation": "وضع علامات سريعة والتمييز الداخلي"
           },
           {
             "id": "s_a3b31cc2a65dc4d9ba4c",
             "path": "/sections/5/html/@text/13",
             "source": "سفارشی",
-            "translation": ""
+            "translation": "حسب الطلب"
           },
           {
             "id": "s_6c135029fe2e0caa7a41",
             "path": "/sections/5/html/@text/14",
             "source": "هماهنگ با هویت بصری برند یا کدگذاری",
-            "translation": ""
+            "translation": "متوافق مع الهوية البصرية للعلامة التجارية أو نظام الترميز"
           },
           {
             "id": "s_70ba61d0541b496ba8c7",
             "path": "/sections/5/html/@text/15",
             "source": "نمایش رنگ روی صفحه‌نمایش ممکن است با رنگ واقعی فیلم تفاوت داشته باشد؛ تأیید نهایی رنگ باید بر اساس نمونه فیزیکی انجام شود.",
-            "translation": ""
+            "translation": "قد يختلف ظهور اللون على الشاشة عن اللون الفعلي للفيلم؛ لذا يجب اعتماد اللون النهائي استناداً إلى عينة مادية."
           },
           {
             "id": "s_63116d669168e06881f9",
             "path": "/sections/6/html/@text/0",
             "source": "افزودنی و شرایط محیطی",
-            "translation": ""
+            "translation": "الإضافات والظروف البيئية"
           },
           {
             "id": "s_4812e81e3c015b781b72",
             "path": "/sections/6/html/@text/1",
             "source": "محافظت از فیلم استرچ در برابر نور خورشید",
-            "translation": ""
+            "translation": "حماية فيلم الاسترتش من أشعة الشمس"
           },
           {
             "id": "s_3ffd7c9f175270e8b849",
             "path": "/sections/6/html/@text/2",
             "source": "برای نگهداری طولانی‌مدت پالت‌ها در فضای باز، افزودنی مقاوم در برابر UV به حفظ رنگ و استحکام فیلم کمک می‌کند.",
-            "translation": ""
+            "translation": "عند تخزين المنصات لفترات طويلة في الهواء الطلق، تساعد الإضافة المقاومة للأشعة فوق البنفسجية (UV) على الحفاظ على لون الفيلم ومتانته."
           },
           {
             "id": "s_5ddd716688bb5cb7007c",
             "path": "/sections/6/html/@text/3",
             "source": "استرچ شفاف",
-            "translation": ""
+            "translation": "استرتش شفاف"
           },
           {
             "id": "s_33c404a44b2d0598495f",
             "path": "/sections/6/html/@text/4",
             "source": "برای مشاهده محتویات پالت و کنترل بصری کالا در بسته‌بندی و انبارداری.",
-            "translation": ""
+            "translation": "لرؤية محتويات المنصة والفحص البصري للبضائع أثناء التغليف والتخزين."
           },
           {
             "id": "s_9082986c12470e518186",
             "path": "/sections/6/html/@text/5",
             "source": "استرچ رنگی",
-            "translation": ""
+            "translation": "استرتش ملون"
           },
           {
             "id": "s_e04bf85db54b0a660c8e",
             "path": "/sections/6/html/@text/6",
             "source": "برای کدگذاری، تفکیک محموله و کاهش دید مستقیم به محتویات کالا.",
-            "translation": ""
+            "translation": "لترميز الشحنات وتمييزها وتقليل الرؤية المباشرة لمحتويات البضائع."
           },
           {
             "id": "s_63a81a80575a6b5e51a0",
