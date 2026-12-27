@@ -21,6 +21,10 @@ $throws = static function (callable $callback, string $message) use ($assert): v
     $assert(false, $message);
 };
 
+$assert(cms_order_chatgpt_commit_is_valid(str_repeat('a', 40))
+    && !cms_order_chatgpt_commit_is_valid('pending')
+    && !cms_order_chatgpt_commit_is_valid(str_repeat('a', 39)),
+    'only a 40-character Git commit SHA confirms that an order was sent');
 $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-ar-1') === 'multilingual-ar',
     'Arabic content orders use a locale-specific readable filename prefix');
 $assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-en-1') === 'multilingual-en',

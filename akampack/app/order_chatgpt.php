@@ -173,6 +173,12 @@ function cms_order_chatgpt_remote_record_belongs_to_site(array $record): bool
         && hash_equals(cms_order_chatgpt_site_id(), $record['site_id']);
 }
 
+/** A local status label is not proof of publication; the publisher records GitHub's commit SHA. */
+function cms_order_chatgpt_commit_is_valid(mixed $value): bool
+{
+    return is_string($value) && preg_match('/\A[a-f0-9]{40}\z/iD', $value) === 1;
+}
+
 function cms_order_chatgpt_readable_order_prefix(string $module, ?string $requestId = null): string
 {
     if ($module === 'multilingual' && is_string($requestId) && $requestId !== ''

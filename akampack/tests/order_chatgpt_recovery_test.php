@@ -206,6 +206,26 @@ try {
         && ($backfillAgain['scanned'] ?? 0) === 0
         && count(glob(cms_order_chatgpt_private_root() . '/events/content/*.json') ?: []) === 3,
         'versioned published-content reconciliation is throttled between scans and never creates duplicate event files');
+    $forcedBackfill = cms_order_chatgpt_reconcile_published_content_events($eventPdo, true);
+    $assert(($forcedBackfill['status'] ?? '') === 'reconciled'
+        && ($forcedBackfill['scanned'] ?? 0) === 2
+        && ($forcedBackfill['queued'] ?? 0) === 0
+        && ($forcedBackfill['duplicates'] ?? 0) === 2,
+        'an explicit admin reconciliation bypasses the worker throttle while preserving deterministic event deduplication');
+    $assert(cms_order_chatgpt_content_event_is_processable([
+        'schema_version' => 1,
+        'event_type' => 'translation_reconcile',
+        'status' => 'pending',
+        'content_id' => $fingerprintFixture['public_id'],
+        'fingerprint' => str_repeat('a', 64),
+    ]), 'backfill-created translation_reconcile events are eligible for processing');
+    $assert(!cms_order_chatgpt_content_event_is_processable([
+        'schema_version' => 1,
+        'event_type' => 'unknown_event',
+        'status' => 'pending',
+        'content_id' => $fingerprintFixture['public_id'],
+        'fingerprint' => str_repeat('a', 64),
+    ]), 'unknown event types remain excluded from processing');
 
     $assert(function_exists('proc_open'), 'PHP process control is available for independent lock contention testing');
     $workerScript = __DIR__ . '/order_chatgpt_event_lock_worker.php';

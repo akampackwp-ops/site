@@ -158,7 +158,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
  * or deployed before the automation worker existed. The normal content fingerprint
  * makes repeated scans idempotent and lets a changed source revision create a new event.
  */
-function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo): array
+function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo, bool $force = false): array
 {
     if ($pdo->inTransaction()) {
         throw new InvalidArgumentException('بازبینی صف ترجمه نباید داخل تراکنش دیتابیس اجرا شود.');
@@ -173,7 +173,7 @@ function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo): array
         rewind($handle);
         $lastRunRaw = stream_get_contents($handle);
         $lastRun = is_string($lastRunRaw) ? (int) trim($lastRunRaw) : 0;
-        if ($lastRun > 0 && time() < $lastRun + 300) {
+        if (!$force && $lastRun > 0 && time() < $lastRun + 300) {
             return ['status' => 'throttled', 'scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
         }
         if (!ftruncate($handle, 0) || !rewind($handle)
@@ -225,8 +225,25 @@ function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo): array
     }
 }
 
-/** Process a bounded batch of durable events from the CLI worker only. */
-function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
+/** Validate the durable event envelope before either queue selection or locked processing. */
+function cms_order_chatgpt_content_event_is_processable(array $event): bool
+{
+    return ($event['schema_version'] ?? null) === 1
+        && in_array(($event['event_type'] ?? ''), [
+            'saved_content_changed',
+            'published_content',
+            'seo_delivery_applied',
+            'translation_reconcile',
+        ], true)
+        && !in_array(($event['status'] ?? ''), ['processed', 'failed'], true)
+        && is_string($event['content_id'] ?? null)
+        && cms_content_json_id_is_valid($event['content_id'])
+        && is_string($event['fingerprint'] ?? null)
+        && preg_match('/\A[a-f0-9]{64}\z/D', $event['fingerprint']) === 1;
+}
+
+/** Process a bounded batch of durable events from the CLI worker or explicit admin action. */
+function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $forceReconcile = false): array
 {
     if ($limit < 1 || $limit > 200 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('محدوده پردازش صف خودکار معتبر نیست.');
@@ -244,7 +261,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
     }
     $reconciliation = ['scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
     try {
-        $reconciliation = cms_order_chatgpt_reconcile_published_content_events($pdo);
+        $reconciliation = cms_order_chatgpt_reconcile_published_content_events($pdo, $forceReconcile);
     } catch (Throwable $reconciliationError) {
         error_log('Published content automation reconciliation could not complete: ' . get_class($reconciliationError));
         $reconciliation['failed'][] = ['content_id' => '', 'message' => substr($reconciliationError->getMessage(), 0, 500)];
@@ -288,9 +305,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
         if (is_link($candidatePath) || !is_file($candidatePath)) continue;
         try {
             $candidateEvent = cms_order_chatgpt_json_read($candidatePath);
-            if (($candidateEvent['schema_version'] ?? null) === 1
-                && in_array(($candidateEvent['event_type'] ?? ''), ['saved_content_changed', 'published_content', 'seo_delivery_applied'], true)
-                && !in_array(($candidateEvent['status'] ?? ''), ['processed', 'failed'], true)) {
+            if (cms_order_chatgpt_content_event_is_processable($candidateEvent)) {
                 $pendingFiles[] = $candidatePath;
             }
         } catch (Throwable) {}
@@ -308,13 +323,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50): array
             cms_order_chatgpt_with_content_event_lock($eventLockContentId, $eventLockFingerprint, static function () use ($pdo, $path, &$processed, &$waiting, &$failed): void {
                 try {
                     $event = cms_order_chatgpt_json_read($path);
-            if (($event['schema_version'] ?? null) !== 1
-                || !in_array(($event['event_type'] ?? ''), ['saved_content_changed', 'published_content', 'seo_delivery_applied'], true)
-                || in_array(($event['status'] ?? ''), ['processed', 'failed'], true)
-                || !is_string($event['content_id'] ?? null)
-                || !cms_content_json_id_is_valid($event['content_id'])
-                || !is_string($event['fingerprint'] ?? null)
-                || preg_match('/\A[a-f0-9]{64}\z/D', $event['fingerprint']) !== 1) {
+            if (!cms_order_chatgpt_content_event_is_processable($event)) {
                 return;
             }
             $stableWait = ($event['status'] ?? '') === 'waiting'
