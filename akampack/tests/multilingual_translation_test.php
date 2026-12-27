@@ -511,7 +511,7 @@ $sharedFooterEnd = strpos($serviceSource, 'function cms_multilingual_shared_chro
 $sharedFooterCode = $sharedFooterStart !== false && $sharedFooterEnd !== false
     ? substr($serviceSource, $sharedFooterStart, $sharedFooterEnd - $sharedFooterStart)
     : '';
-if (!str_contains($sharedFooterCode, "cms_content_render_html_has_root_element(\$customFooterHtml, 'footer')")
+if (!str_contains($sharedFooterCode, "cms_multilingual_custom_html_has_root_tag(\$customFooterHtml, 'footer')")
     || !str_contains($sharedFooterCode, '$customFooterOwnsSemanticRoot ? $customFooterHtml : \'<footer class="public-footer">\'')
     || !str_contains($sharedFooterCode, 'if (!$customFooterOwnsSemanticRoot)')) {
     throw new RuntimeException('A custom semantic footer must be emitted directly without an extra wrapper.');
