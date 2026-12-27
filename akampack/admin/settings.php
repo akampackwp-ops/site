@@ -465,6 +465,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'enabled' => false,
                 ]);
             }
+            // Rebuild the static source and translated shells on every non-empty
+            // language save, even when the checkbox state itself did not change.
+            // This refreshes page-specific switcher payloads in already-published HTML.
+            if ($selected !== []) {
+                cms_multilingual_queue_source_chrome($pdo);
+                cms_multilingual_queue_all_switcher_rebuilds($pdo, 'language-list-saved');
+            }
             $translationBackfill = [];
             // Saving the language selection also rechecks already-enabled locales.
             // This repairs older published entries whose locale row exists but whose
