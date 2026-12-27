@@ -104,7 +104,7 @@ $assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnical
     'RTL translation keeps native conjunctions separated from protected Latin technical codes');
 $localizedMeasurementSource = 'بیش از ۲۵۰٪، ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر';
 $localizedMeasurementTranslation = 'أكثر من 250%، سماكة 25 microns وعرض 500 mm';
-$assert(!cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation),
+$assert(cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation, 'ar'),
     'Arabic target may translate unit wording while preserving the exact numeric values and their order');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $localizedMeasurementSource,
@@ -159,10 +159,10 @@ $assert(!cms_multilingual_translation_preserves_protected_tokens('بیش از ۲
     'English target accepts ASCII digits while preserving the exact numeric value');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('مقدار ۱۲٫۵ و ۳۰', 'القيمة ۳۰ و ۱۲٫۵'),
     'numeric values cannot be reordered within a translated segment');
-$assert(!cms_multilingual_translation_preserves_protected_tokens('عرض ۲۵۰ میلی‌متر', 'العرض ۲۵۰ مليمتر'),
-    'measurement units must remain exactly as supplied in the source');
+$assert(cms_multilingual_translation_preserves_protected_tokens('عرض ۲۵۰ میلی‌متر', 'العرض ۲۵۰ مليمتر', 'ar'),
+    'localized measurement units are allowed when numeric values remain unchanged');
 $assert(cms_multilingual_translation_preserves_protected_tokens('عرض ۲۵۰ میلی‌متر', 'العرض ۲۵۰ میلی‌متر'),
-    'translated prose may change while exact Persian digits and measurement units remain unchanged');
+    'translated prose may change while exact Persian digits and numeric values remain unchanged');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $protectedSource,
     '<p class="product">فیلم LDPE با عرض 50 mm {{grade}} &amp; https://example.com/other</p>'
