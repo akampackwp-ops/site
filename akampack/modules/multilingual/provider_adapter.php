@@ -77,9 +77,42 @@ function cms_multilingual_provider_brand_reference(): array
         throw new RuntimeException('مرجع برند نصب فعال در هسته بارگذاری نشده است.');
     }
     $reference = cms_order_chatgpt_brand_reference();
-    if (!is_array($reference) || trim((string) ($reference['entrypoint'] ?? '')) === '') {
+    if (!is_array($reference) || trim((string) ($reference['entrypoint'] ?? '')) === ''
+        || !defined('CMS_BRAND_REFERENCE_PATH') || !is_string(CMS_BRAND_REFERENCE_PATH)) {
         throw new RuntimeException('مرجع برند نصب فعال معتبر نیست.');
     }
+    $root = realpath(CMS_BRAND_REFERENCE_PATH);
+    if ($root === false || !is_dir($root) || is_link(CMS_BRAND_REFERENCE_PATH)) {
+        throw new RuntimeException('مسیر مرجع برند برای سرویس ترجمه معتبر نیست.');
+    }
+
+    // Only send public, translation-relevant reference files; never upload the whole knowledge base.
+    $relativeFiles = [
+        'README.md',
+        'website-development/MULTILINGUAL.md',
+        'company-info/knowledge/company-core/company-name-translation-variants.md',
+        'company-info/knowledge/company-core/company-identity-and-name-forms.md',
+        'company-info/knowledge/company-core/company-product-portfolio-overview.md',
+    ];
+    $files = [];
+    $totalBytes = 0;
+    foreach ($relativeFiles as $relative) {
+        $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        if (!is_file($path) || is_link($path)) continue;
+        $realPath = realpath($path);
+        if ($realPath === false || !str_starts_with($realPath, $root . DIRECTORY_SEPARATOR)) continue;
+        $size = filesize($realPath);
+        if (!is_int($size) || $size < 1 || $size > 12000 || $totalBytes + $size > 30000) continue;
+        $contents = file_get_contents($realPath);
+        if (!is_string($contents) || preg_match('//u', $contents) !== 1) continue;
+        $files[$relative] = $contents;
+        $totalBytes += strlen($contents);
+    }
+    if (!isset($files['README.md'])) {
+        throw new RuntimeException('فایل ورودی مرجع برند برای ترجمه در دسترس نیست.');
+    }
+    $reference['files'] = $files;
+    $reference['content_available'] = count($files) > 1;
     return $reference;
 }
 
@@ -104,9 +137,9 @@ function cms_multilingual_provider_translate_shared(array $package): array
             'Preserve every id, key, source, source_hash and order exactly; translate only the translation value.',
             'Never translate URL, href, src, identifiers, product codes or placeholders.',
             'Preserve numeric values and their order. English must use ASCII digits (30, 250, 1400), never Persian or Arabic-Indic digits; do not convert Solar Hijri dates to Gregorian. If an ordinal is written in source words, translate it in words without adding digits.',
-            'Translate measurement units naturally but preserve their physical dimension and scale; never convert microns to millimeters or kilograms to grams.',
-            'Translate country names and visible accessibility text into the target language. In English, Türkiye is Turkey and «پرچم ترکیه» is Flag of Turkey.',
-            'Read the active site brand_reference attached to the order before translating company or brand names. Use only approved public brand and company-name forms from that reference. Do not leave Persian-script company names or other Persian source copy in English or Arabic output. If an official English or Arabic legal name is not confirmed there, do not invent one; use the approved public brand/site name.',
+            'Translate measurement units naturally but preserve their physical dimension and scale; never convert microns to millimeters, kilograms to grams, gauge to mil or otherwise change the unit. Percent signs may use the target locale glyph, but cannot be omitted or added.',
+            'Translate country names and all visible accessibility text, including image alt, title, aria-label and placeholder. In English, Türkiye is Turkey and «پرچم ترکیه» is Flag of Turkey.',
+            'Use the actual text in brand_reference.files for approved company, brand and product names. Do not leave Persian source copy in non-Persian output; for Arabic, use standard Arabic spellings and do not retain Persian-specific letters. Never invent an unconfirmed legal name.',
             'Keep shared navigation and footer labels short and visually compact.',
             'Do not add, remove or rename segments.',
         ],
@@ -191,9 +224,9 @@ function cms_multilingual_provider_translate(array $package): array
             'Preserve every source field, segment id, path, source, hash, URL, placeholder, HTML tag, entity and ordering exactly. Only target fields and designated translations may change.',
             'Preserve numeric values, order and measurement dimensions. English must use ASCII digits (30, 250, 1400), never Persian or Arabic-Indic digits. Do not spell out numbers written as digits in the source; translate source word ordinals as words and do not introduce new digits. Never convert Solar Hijri dates to Gregorian.',
             'Translate measurement units naturally while preserving physical dimension and scale; never convert microns to millimeters, kilograms to grams, gauge to mil, or otherwise change the measurement unit.',
-            'Keep Latin technical tokens separate from RTL-script letters with spaces. Never transliterate or alter protected abbreviations such as PE, LDPE, LLDPE, HDPE, POF and PVC.',
-            'Translate all visible text and accessibility attributes, including image alt, title, aria-label and placeholder. Translate country names to conventional target-language names (Türkiye becomes Turkey in English).',
-            'Read the active site brand_reference attached to the order before translating company or brand names. Use only approved public brand and company-name forms from that reference. Do not leave Persian-script company names or other Persian source copy in English or Arabic output. If an official English or Arabic legal name is not confirmed there, do not invent one; use the approved public brand/site name.',
+            'Preserve every technical abbreviation, product code and Latin token found in the source or brand_reference.files exactly. In RTL text, separate Latin tokens from native-script letters with spaces; never attach a conjunction or preposition directly to a code.',
+            'Translate all visible text and accessibility attributes, including image alt, title, aria-label and placeholder. Translate country names to conventional target-language names (Türkiye becomes Turkey in English). Do not leave Persian source copy in any non-Persian language; in Arabic use standard Arabic spellings and do not retain Persian-specific letters.',
+            'Use the actual text in brand_reference.files for approved company, brand and product names. If the reference content is unavailable or does not confirm an official legal name, do not invent one; use only the approved public brand or mark the affected segment for review.',
             'Use segment context hints such as role=button and role=heading. For page-builder pages, keep button labels concise and close to source visual width (aim for no more than about 20% expansion when meaning allows), keep headings short and preserve explicit line breaks. Articles may use freer, fuller phrasing.',
             'Never translate URL, href, src, path, slug identifiers or structural values.',
             'Do not add or remove segments or fields.',
