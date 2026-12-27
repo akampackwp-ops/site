@@ -325,7 +325,7 @@ $assert(str_contains($automationSource, "'language_enabled'")
 $assert(str_contains($seoAuditSaveSource, 'seo-score-updated:')
     && str_contains($automationSource, 'waiting-for-seo-score-100'),
     'a current 100-point audit can retry a previously authorized publication after SEO completion');
-$assert(str_contains($automationSource, "'translation-reconcile-per-locale-v2'")
+$assert(str_contains($automationSource, "'translation-reconcile-per-locale-v3'")
     && str_contains($automationSource, "'translation_reconcile'")
     && str_contains($automationSource, "translation_reconcile' ||")
     && str_contains($automationSource, "content_type'] ?? '') === 'page'")
