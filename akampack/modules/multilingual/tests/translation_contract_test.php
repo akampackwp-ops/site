@@ -180,8 +180,10 @@ $assert(str_contains($orderSource, "'request_id' => 'multilingual-' . \$locale")
     'initial and join orders carry locale-specific readable IDs and unique internal order IDs');
 $assert(str_contains($orderSource, "'status' => 'publication-required'")
     && str_contains($orderSource, '$allowInitialCreation')
-    && str_contains($orderSource, 'cms_multilingual_queue_locale_join_bundle'),
-    'routine reconciliation cannot create an initial order without publication authorization and sends post-publication edits to a join');
+    && str_contains($orderSource, 'cms_multilingual_queue_locale_join_bundle')
+    && str_contains($orderSource, 'function cms_multilingual_join_bundle_merge(')
+    && str_contains($orderSource, '$contentMap[$key] = $package'),
+    'routine reconciliation cannot create initial orders without authorization and locale joins replace or merge page deltas');
 $manualStart = strpos($orderSource, 'function cms_multilingual_create_chatgpt_orders(');
 $manualEnd = $manualStart === false ? false : strpos($orderSource, "\n/**", $manualStart);
 $manualCode = $manualStart !== false && $manualEnd !== false ? substr($orderSource, $manualStart, $manualEnd - $manualStart) : '';
