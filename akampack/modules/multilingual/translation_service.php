@@ -612,7 +612,7 @@ function cms_multilingual_translation_is_source_copy(string $source, string $tra
     return !in_array($normalized, $protectedLegalNames, true);
 }
 
-function cms_multilingual_segment_delta(array $segments, array $memoryRows): array
+function cms_multilingual_segment_delta(array $segments, array $memoryRows, string $locale = ''): array
 {
     $exact = [];
     $fingerprints = [];
@@ -627,7 +627,7 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows): arr
             || trim($row['translation']) === '') continue;
         // Reject copied source-language prose, but allow the legal company
         // name to remain in Persian as required by the brand translation rules.
-        if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'])
+        if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'])) continue;
         $fingerprint = cms_multilingual_segment_fingerprint([
             'path' => $row['path'],
@@ -655,7 +655,7 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows): arr
 }
 
 /** Overlay approved translations without changing any source structure or non-text value. */
-function cms_multilingual_apply_segment_memory(array $document, array $segments, array $memoryRows): array
+function cms_multilingual_apply_segment_memory(array $document, array $segments, array $memoryRows, string $locale = ''): array
 {
     $exact = [];
     $fingerprints = [];
@@ -667,7 +667,7 @@ function cms_multilingual_apply_segment_memory(array $document, array $segments,
             || !hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])
             // Never overlay copied source-language prose; the exact legal
             // company name is the one intentional Persian-language exception.
-            || cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'])
+            || cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'])) continue;
         $key = $row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash'];
         $exact[$key] = $row['translation'];
@@ -796,7 +796,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     // From the next source revision onward, only changed/new body segments are exported.
     $segments = $bodyMemoryRows === []
         ? $allSegments
-        : cms_multilingual_segment_delta($allSegments, $bodyMemoryRows);
+        : cms_multilingual_segment_delta($allSegments, $bodyMemoryRows, $targetLocale);
 
     $metadataFields = ['title', 'slug', 'excerpt', 'seo_title', 'seo_description', 'seo_keyword'];
     $metadataMemory = [];
@@ -2491,7 +2491,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     $mergedContent = cms_multilingual_apply_segment_memory(
         $sourceLoaded['document']['content'],
         $currentSourceSegments,
-        $storedBodyMemory
+        $storedBodyMemory,
+        $result['locale']
     );
     foreach (($package['segments'] ?? []) as $incomingSegment) {
         cms_multilingual_pointer_set(
@@ -5721,7 +5722,8 @@ function cms_multilingual_export_bundle(PDO $pdo): array
             $copiedSource = is_array($known)
                 && cms_multilingual_translation_is_source_copy(
                     (string) $segment['source'],
-                    (string) $known['translation']
+                    (string) $known['translation'],
+                    (string) $locale
                 );
             $invalidStoredTranslation = is_array($known)
                 && !cms_multilingual_translation_preserves_protected_tokens(
