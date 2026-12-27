@@ -587,7 +587,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         // Numeric values and order remain protected; English digits and separators are normalized.
         // Preserve numeric values independently from the localized measurement unit.
         'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
-        'measurement' => '/(?<![\\p{Nd}])(?<number>[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*)\\s*(?<unit>%|٪|percent(?:age)?|microns?|micrometers?|micrometres?|µm|μm|mm|millimeters?|millimetres?|cm|centimeters?|centimetres?|kg|kilograms?|g|grams?|tonnes?|tons?|°C|°F|bar|MPa|میلی‌متر|میلی متر|میلیمتر|ميليمتر|مليمتر|ملم|میکرون|ميكرون|میکرومتر|ميكرومتر|سانتی‌متر|سانتی متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم|تن|درجه\\s*سانتی‌گراد|درجة\\s*مئوية|درجه\\s*فارنهایت)(?![\\p{L}\\p{N}])/iu',
+        'measurement' => '/(?<![\\p{Nd}])(?<number>[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*)\\s*(?<unit>%|٪|percent(?:age)?|microns?|micrometers?|micrometres?|µm|μm|mm|millimeters?|millimetres?|cm|centimeters?|centimetres?|m|meters?|metres?|kg|kilograms?|g|grams?|tonnes?|tons?|°C|°F|bar|MPa|میلی‌متر|میلی متر|میلیمتر|ميليمتر|مليمتر|ملم|میکرون|ميكرون|میکرومتر|ميكرومتر|سانتی‌متر|سانتی متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم|تن|درجه\\s*سانتی‌گراد|درجة\\s*مئوية|درجه\\s*فارنهایت)(?![\\p{L}\\p{N}])/iu',
     ];
     $tokens = [];
     $structure = [];
