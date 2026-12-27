@@ -66,7 +66,7 @@
         setPosition(false);
       }
       schedule();
-    }, travelDuration + pauseDelay);
+    }, travelDuration);
   };
   function schedule() {
     clearTimer();
