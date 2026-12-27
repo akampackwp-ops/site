@@ -597,14 +597,16 @@ function cms_multilingual_segment_fingerprint(array $segment): string
  * Exact ID/path matches win; a unique field+source match survives list reordering.
  * Ambiguous duplicate text is deliberately sent again rather than guessed.
  */
-/** Identify a source string copied as its own translation, while allowing the legal company name to remain Persian. */
+/** Identify Persian source text copied unchanged into a target locale. */
 function cms_multilingual_translation_is_source_copy(string $source, string $translation, string $locale = ''): bool
 {
     if (!hash_equals($source, $translation) || preg_match('/\\p{Arabic}/u', $source) !== 1) return false;
     $normalized = preg_replace('/[\\s\\p{Z}\\p{P}\\x{200C}\\x{200D}]+/u', '', trim($source));
     if (!is_string($normalized)) return true;
-    // Identical Arabic-script words are not proof of a translation for any
-    // locale; even legal/company names must be rendered in the target language.
+    // A small set of truly shared Arabic words can be valid unchanged Arabic.
+    // Company names and Persian prose are never exempt from target localization.
+    if (strtolower(explode('-', $locale)[0]) === 'ar'
+        && in_array($normalized, ['متوسط'], true)) return false;
     return true;
 }
 
@@ -2739,7 +2741,7 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
     ]);
     $translation = $statement->fetchColumn();
     if (!is_string($translation) || $translation === '') return $source;
-    // Do not display copied Persian prose, while retaining the legal company name as required.
+    // Do not display copied Persian prose or untranslated legal company names.
     if (cms_multilingual_translation_is_source_copy($source, $translation, $locale)
         || !cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale)) return $source;
     return $translation;
