@@ -6,7 +6,7 @@
     "internal_order_id": "ml-20261227-103505-caf83570",
     "request_id": "multilingual-ar-2",
     "remote_order_filename": "multilingual-ar-2.json",
-    "status": "needs_revision",
-    "updated_at": "2026-12-27T13:33:03+00:00",
-    "note": "بخش مسیر فایل ترجمه معتبر نیست."
+    "status": "processing",
+    "updated_at": "2026-12-27T23:17:52.269Z",
+    "note": "خطای قدیمی مسیر فایل پس از اصلاح و تست زیرساخت مسیرهای Unicode دوباره ارزیابی می‌شود. اعتبارسنجی مستقل بسته، شناسه‌ها، متن قطعه‌ها و metadata را بدون مغایرت یافت؛ تست واقعی MariaDB 10.11 و 11.4 نیز انتشار صفحه با نامک عربی را تأیید کرد. آماده اعتبارسنجی مجدد در CMS است."
 }
