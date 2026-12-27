@@ -265,11 +265,6 @@ function cms_multilingual_retire_unpublished_order(array $order, string $reason)
         if (is_link($deliveryPath) || is_file($deliveryPath)) {
             throw new RuntimeException('سفارش دارای تحویل است و قابل بازنشسته‌سازی نیست.');
         }
-        cms_order_chatgpt_update_local_order_unlocked('multilingual', $orderId, [
-            'status' => 'superseded',
-            'local_outbox' => false,
-            'status_note' => $reason,
-        ]);
         $outboxPath = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $orderId . '.json';
         clearstatcache(true, $outboxPath);
         $outboxStat = @lstat($outboxPath);
@@ -279,6 +274,11 @@ function cms_multilingual_retire_unpublished_order(array $order, string $reason)
             }
             if (!@unlink($outboxPath)) throw new RuntimeException('فایل صف سفارش بازنشسته نشد.');
         }
+        cms_order_chatgpt_update_local_order_unlocked('multilingual', $orderId, [
+            'status' => 'superseded',
+            'local_outbox' => false,
+            'status_note' => $reason,
+        ]);
         return true;
     } finally {
         @flock($lock, LOCK_UN);
