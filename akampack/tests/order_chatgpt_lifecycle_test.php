@@ -296,6 +296,30 @@ try {
     $secondTranslationLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $secondTranslationId));
     $assert(($secondTranslationLocal['remote_order_filename'] ?? '') === 'multilingual-ar-2.json', 'multilingual readable IDs increase monotonically within each locale instead of reusing the first order filename');
 
+    // A site may restore private order storage from backup while its immutable
+    // GitHub orders remain. Allocation must skip a remote-only readable slot.
+    $remoteJoinPath = cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/multilingual-join-ar-1.json';
+    $remoteJoinFixture = [
+        'schema_version' => 1,
+        'module' => 'multilingual',
+        'site_id' => CMS_SITE_ID,
+        'order_id' => 'ml-remote-only-20261225-abcdef12',
+        'internal_order_id' => 'ml-remote-only-20261225-abcdef12',
+        'request_id' => 'multilingual-join-ar-1',
+    ];
+    $remoteFiles[$remoteJoinPath] = json_encode($remoteJoinFixture, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $remoteJoinId = 'ml-lifecycle-remote-join-20261225';
+    cms_order_chatgpt_submit_readable('multilingual', $remoteJoinId, [
+        'schema_version' => 1, 'module' => 'multilingual', 'internal_order_id' => $remoteJoinId,
+        'package_type' => 'translation_bundle_request', 'created_at' => gmdate(DATE_ATOM),
+        'request_id' => 'multilingual-join-ar',
+    ], ['title' => 'Remote-only join collision test']);
+    $remoteJoinLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $remoteJoinId));
+    $assert(($remoteJoinLocal['remote_order_filename'] ?? '') === 'multilingual-join-ar-2.json',
+        'multilingual sequence skips an immutable remote-only join filename after local storage restoration');
+    $assert(($remoteFiles[$remoteJoinPath] ?? '') !== '',
+        'allocating a new multilingual join never overwrites the pre-existing remote order');
+
     $centralSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
     $assert(str_contains($centralSource, "$" . "orderPackage['expected_delivery_path']") && str_contains($centralSource, "$" . "packageDeliveryPath === $" . "expectedDeliveryPath"), 'Google Reports legacy mapping recovery validates the canonical expected_delivery_path field');
     $seoSource = (string) file_get_contents(dirname(__DIR__) . '/seo/order-chatgpt.php');
