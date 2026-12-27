@@ -998,7 +998,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_locale(PDO $pdo, string
     $enabled = $pdo->prepare('SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0');
     $enabled->execute(['locale' => $locale]);
     if ($enabled->fetchColumn() === false) return ['status' => 'language-not-enabled', 'scanned' => 0, 'created' => [], 'failed' => []];
-    $statement = $pdo->query(\"SELECT public_id FROM content_items WHERE status = 'published' AND content_type IN ('page','article') ORDER BY id ASC\");
+    $statement = $pdo->query("SELECT public_id FROM content_items WHERE status = 'published' AND content_type IN ('page','article') ORDER BY id ASC");
     $created = [];
     $failed = [];
     $scanned = 0;
