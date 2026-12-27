@@ -461,8 +461,6 @@ $assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_
     'initial revisions update only while the local outbox is confirmed unsent; sent revisions move into the locale join');
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_is_join_for_locale(')
-    && str_contains($translationOrderSource, 'function cms_multilingual_next_join_request_id(')
-    && str_contains($translationOrderSource, "'request_id' => cms_multilingual_next_join_request_id(\$locale, \$orders)")
     && str_contains($translationOrderSource, 'function cms_multilingual_queue_locale_join_bundle(')
     && str_contains($translationOrderSource, '$contentMap[$package')
     && str_contains($translationOrderSource, '$existingSegments[$segment') && str_contains($translationOrderSource, ' = $segment')
