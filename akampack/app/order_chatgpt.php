@@ -745,22 +745,6 @@ function cms_order_chatgpt_submit_readable(string $module, string $orderId, arra
             $lastNumber = max($lastNumber, (int) $match[1]);
         }
         $nextNumber = $lastNumber + 1;
-        if ($module === 'multilingual') {
-            // Local order storage can be restored independently of GitHub. Never
-            // reuse a readable filename that already belongs to an immutable
-            // remote order, even when its old local record is missing.
-            while ($nextNumber <= 999999999) {
-                $candidateFilename = $prefix . '-' . $nextNumber . '.json';
-                $candidatePath = cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/' . $candidateFilename;
-                $remoteCandidate = cms_order_chatgpt_github_read_if_exists($candidatePath);
-                if ($remoteCandidate === null) break;
-                if (($remoteCandidate['module'] ?? null) !== 'multilingual'
-                    || !cms_order_chatgpt_remote_record_belongs_to_site($remoteCandidate)) {
-                    throw new RuntimeException('مالکیت فایل شماره‌گذاری سفارش ترجمه در GitHub تأیید نشد؛ برای جلوگیری از بازنویسی، شماره بعدی تخصیص نیافت.');
-                }
-                $nextNumber++;
-            }
-        }
         if ($nextNumber > 999999999) throw new RuntimeException('ظرفیت شماره‌گذاری سفارش‌های این گروه تکمیل شده است.');
         $package['internal_order_id'] = $orderId;
         $package['remote_order_filename'] = $prefix . '-' . $nextNumber . '.json';
