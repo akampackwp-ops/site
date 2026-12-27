@@ -879,6 +879,14 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($requested, $changedSour
  $deltaDelivered['content_packages'][0]['target']['title'] = 'New translated title';
  $deltaDelivered['content_packages'][0]['segments'][0]['translation'] = 'Translated changed line';
  $assert(cms_multilingual_delivery_matches_order_bundle($deltaRequested, $deltaDelivered), 'delta delivery may update only metadata and body segments requested');
+ $changedSegmenter = $deltaDelivered;
+ $changedSegmenter['content_packages'][0]['segmenter_version'] = 2;
+ $assert(!cms_multilingual_delivery_matches_order_bundle($deltaRequested, $changedSegmenter),
+     'schema-3 delivery cannot switch the source segmenter version from the immutable order');
+ $legacySegmenter = $deltaDelivered;
+ $legacySegmenter['content_packages'][0]['segmenter_version'] = 1;
+ $assert(cms_multilingual_delivery_matches_order_bundle($deltaRequested, $legacySegmenter),
+     'an explicit legacy segmenter version remains equivalent to an omitted version-1 manifest');
  $unexpectedMetadata = $deltaDelivered;
  $unexpectedMetadata['content_packages'][0]['target']['slug'] = 'rewritten-existing-slug';
  $assert(!cms_multilingual_delivery_matches_order_bundle($deltaRequested, $unexpectedMetadata), 'delta delivery cannot rewrite unchanged slug metadata');
