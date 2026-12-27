@@ -906,6 +906,12 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($sharedDuplicate, $share
 
 $redirectTestRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-redirect-' . bin2hex(random_bytes(6));
 if (!mkdir($redirectTestRoot, 0700, true)) throw new RuntimeException('Could not create multilingual redirect test directory.');
+$unicodeSlugDirectory = cms_multilingual_ensure_directory(
+    $redirectTestRoot,
+    ['published', 'ar', 'page', 'مُنتج‌عربي']
+);
+$assert(is_dir($unicodeSlugDirectory),
+    'safe translated output directories accept Arabic combining marks and Persian zero-width joiners');
 define('CMS_PRIVATE_PATH', $redirectTestRoot);
 $redirectPdo = new PDO('sqlite::memory:');
 $redirectPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
