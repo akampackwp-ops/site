@@ -36,6 +36,14 @@ on:
       - "akampack/seo/review_service.php"
       - "akampack/seo/order-chatgpt.php"
       - "akampack/seo/package_service.php"
+      - "akampack/app/order_chatgpt_automation.php"
+      - "akampack/modules/multilingual/order-chatgpt.php"
+      - "akampack/modules/multilingual/translation_service.php"
+      - "akampack/tests/seo_metadata_fingerprint_test.php"
+      - "akampack/tests/order_chatgpt_recovery_test.php"
+      - "akampack/tests/order_chatgpt_lifecycle_test.php"
+      - "akampack/tests/multilingual_translation_test.php"
+      - "akampack/modules/multilingual/tests/translation_contract_test.php"
       - ".github/workflows/akampack-seo-check.yml"
   workflow_dispatch:
 
@@ -48,6 +56,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: curl, mbstring, pdo_mysql, pdo_sqlite, fileinfo, zip, dom
+          coverage: none
       - name: Verify PHP runtime
         run: php -v
       - uses: actions/setup-node@v6
