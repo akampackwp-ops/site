@@ -266,6 +266,41 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
  * Queue a translation order for one published Persian item after its SEO is ready.
  * Each enabled target locale is included once; current translations are skipped.
  */
+/**
+ * A pending legacy order may be migrated to one locale only. Never reuse a
+ * locale-specific request for a different locale, even when its source ID matches.
+ */
+function cms_multilingual_order_can_reuse_for_locale(array $order, string $locale): bool
+{
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+        || ($order['order_kind'] ?? '') === 'shared-strings') {
+        return false;
+    }
+
+    $targetLocales = is_array($order['target_locales'] ?? null)
+        ? array_values(array_filter($order['target_locales'], 'is_string'))
+        : [];
+    if ($targetLocales !== [] && !in_array($locale, $targetLocales, true)) {
+        return false;
+    }
+
+    $requestId = $order['request_id'] ?? null;
+    if (!is_string($requestId) || $requestId === '') {
+        return true;
+    }
+    // Old bundled orders used a generic multilingual-N identifier.
+    if (preg_match('/\\Amultilingual-[1-9][0-9]{0,8}\\z/D', $requestId) === 1) {
+        return true;
+    }
+
+    $prefix = cms_order_chatgpt_readable_order_prefix('multilingual', $requestId);
+    if ($prefix === 'multilingual' || $prefix === 'multilingual-join'
+        || str_starts_with($prefix, 'multilingual-join-')) {
+        return false;
+    }
+    return hash_equals('multilingual-' . $locale, $prefix);
+}
+
 function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $pdo, string $contentId, int $actorId): array
 {
     $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
@@ -431,6 +466,7 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
                 $existingStatus = (string) ($existingOrder['status'] ?? '');
                 if ($existingId === '' || isset($usedExistingOrderIds[$existingId])
                     || ($existingOrder['content_id'] ?? '') !== $contentId
+                    || !cms_multilingual_order_can_reuse_for_locale($existingOrder, $locale)
                     || !in_array($existingStatus, ['queued', 'send_failed', 'pending', 'needs_revision'], true)
                     || (in_array($existingStatus, ['queued', 'send_failed'], true) && empty($existingOrder['local_outbox']))) {
                     continue;
