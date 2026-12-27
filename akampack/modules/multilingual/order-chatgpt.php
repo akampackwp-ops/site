@@ -1045,6 +1045,8 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
         foreach ($packages as $package) {
             if (!is_array($package) || ($package['format'] ?? null) !== 'kaveh-translation-package'
                 || !in_array(($package['schema'] ?? null), [1, 2, 3], true)
+                || (($package['schema'] ?? null) === 3 && array_key_exists('segmenter_version', $package)
+                    && !in_array($package['segmenter_version'], [1, 2], true))
                 || !is_array($package['source'] ?? null)
                 || !is_array($package['target'] ?? null)
                 || !is_string($package['source']['content_id'] ?? null)
@@ -1106,6 +1108,10 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
                 'schema' => $package['schema'],
                 'source' => $source,
                 'delta_segments_only' => ($package['delta_segments_only'] ?? false) === true,
+                // The segmenter determines the expected source manifest. A delivery
+                // must retain the exact order version; omitted legacy values mean v1.
+                'segmenter_version' => ($package['schema'] ?? null) === 3
+                    ? (int) ($package['segmenter_version'] ?? 1) : null,
                 'segments' => $segmentIdentity,
                 'metadata_segments' => $metadataIdentity,
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
