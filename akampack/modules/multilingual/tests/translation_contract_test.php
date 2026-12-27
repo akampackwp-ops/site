@@ -154,8 +154,11 @@ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن
     && !cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'ar')
     && cms_multilingual_translation_is_source_copy('فیلم استرچ', 'فیلم استرچ', 'ar')
     && cms_multilingual_translation_is_source_copy('وطن گسترده ایرانیان', 'وطن گسترده ایرانیان')
-    && cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'گروه شرکت وطن گسترده ایرانیان پارسیان'),
-    'unchanged Persian company names are rejected in target-language translations');
+    && cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'گروه شرکت وطن گسترده ایرانیان پارسیان')
+    && cms_multilingual_translation_is_source_copy('النص', 'النص پلاس', 'ar')
+    && cms_multilingual_translation_is_source_copy('source text', 'متن فارسی', 'fr')
+    && !cms_multilingual_translation_is_source_copy('متن فارسی', 'النص العربي', 'ar'),
+    'all non-Persian locales reject copied Persian text and Arabic rejects Persian-specific letters without hardcoded company names');
 $translationServiceSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies locale-aware source-copy checks consistently to body, metadata and shared strings');
@@ -181,11 +184,12 @@ $assert(str_contains($providerPromptSource, 'English must use ASCII digits')
     && str_contains($providerPromptSource, 'image alt')
     && str_contains($providerPromptSource, 'role=button')
     && str_contains($providerPromptSource, 'physical dimension')
-    && str_contains($providerPromptSource, 'brand_reference attached to the order')
-    && str_contains($providerPromptSource, 'approved public brand/site name')
+    && str_contains($providerPromptSource, 'Use the actual text in brand_reference.files')
+    && str_contains($providerPromptSource, 'website-development/MULTILINGUAL.md')
+    && str_contains($providerPromptSource, 'company-name-translation-variants.md')
     && str_contains($providerPromptSource, 'function cms_multilingual_provider_brand_reference')
     && substr_count($providerPromptSource, "'brand_reference' => \$brandReference") >= 2,
-    'automatic provider translations enforce the same locale, accessibility, brand and page-builder rules');
+    'automatic provider translations receive bounded, installation-specific brand documents and enforce locale/page-builder rules');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders use the same strict source-copy validation as content translations');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
