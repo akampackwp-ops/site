@@ -277,7 +277,7 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_content
     'translation creation requires a current editor SEO audit score of exactly 100 for the current body and metadata');
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_locale(')
-    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, (string)$contentId, $actorId, [$locale])'),
+    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, (string)$contentId, $actorId, [$locale], true)'),
     'saving a newly enabled language can backfill only that locale for existing published content');
 
 $upgradeBackfillStart = strpos($moduleSource, '$upgradeRevision =');
