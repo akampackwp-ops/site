@@ -164,14 +164,16 @@ $assert(str_contains($promptSource, 'English must use ASCII digits')
     && str_contains($promptSource, 'Flag of Turkey')
     && str_contains($promptSource, 'button labels')
     && str_contains($promptSource, 'image alt')
-    && str_contains($promptSource, 'AkamPack naturally'),
+    && str_contains($promptSource, 'brand_reference attached to this order')
+    && str_contains($promptSource, 'approved public brand/site name'),
     'new multilingual orders require target-locale digits, translated alt/country names and compact page-builder UI copy');
 $assert(str_contains($translationServiceSource, 'Do not spell out numbers written as digits in the source')
     && str_contains($translationServiceSource, 'physical dimension')
     && str_contains($translationServiceSource, 'Flag of Turkey')
     && str_contains($translationServiceSource, 'image alt')
     && str_contains($translationServiceSource, 'no more than about 20% expansion')
-    && str_contains($translationServiceSource, 'AkamPack naturally'),
+    && str_contains($translationServiceSource, 'brand_reference attached to this bundle')
+    && str_contains($translationServiceSource, "'brand_reference' => \$brandReference"),
     'manual translation bundles carry the same digit, unit, accessibility, legal-name and page-builder constraints');
 $providerPromptSource = (string) file_get_contents(dirname(__DIR__) . '/provider_adapter.php');
 $assert(str_contains($providerPromptSource, 'English must use ASCII digits')
@@ -179,7 +181,8 @@ $assert(str_contains($providerPromptSource, 'English must use ASCII digits')
     && str_contains($providerPromptSource, 'image alt')
     && str_contains($providerPromptSource, 'role=button')
     && str_contains($providerPromptSource, 'physical dimension')
-    && str_contains($providerPromptSource, 'AkamPack naturally'),
+    && str_contains($providerPromptSource, 'brand_reference attached to the order')
+    && str_contains($providerPromptSource, 'approved public brand/site name'),
     'automatic provider translations enforce the same locale, accessibility, brand and page-builder rules');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders use the same strict source-copy validation as content translations');
