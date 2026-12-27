@@ -108,6 +108,11 @@ $localizedMeasurementSource = 'بیش از ۲۵۰٪، ضخامت ۲۵ میکرو
 $localizedMeasurementTranslation = 'أكثر من ۲۵۰٪، سماكة ۲۵ ميكرون وعرض ۵۰۰ مم';
 $assert(cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون و عرض ۵۰۰ میلی‌متر', '25 microns and 500 mm', 'en'),
     'English may localize measurement units and digits while preserving exact numeric values');
+$assert(cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than 250%', 'en')
+    && cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'أكثر من ۲۵۰%', 'ar')
+    && !cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰٪', 'More than 250', 'en')
+    && !cms_multilingual_translation_preserves_protected_tokens('بیش از ۲۵۰', 'More than 250%', 'en'),
+    'percentage markers may use locale glyphs but cannot be omitted or invented');
 $assert(cms_multilingual_translation_preserves_protected_tokens($localizedMeasurementSource, $localizedMeasurementTranslation, 'ar'),
     'Arabic target may translate unit wording while preserving the exact numeric values and their order');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
