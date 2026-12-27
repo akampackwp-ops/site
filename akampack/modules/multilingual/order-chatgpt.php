@@ -151,7 +151,7 @@ function cms_multilingual_create_chatgpt_orders(PDO $pdo, int $actorId): array
  * Queue changed global navigation/footer/site strings for each enabled locale.
  * The hash key prevents every content event from resending the same shared data.
  */
-function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, int $actorId): array
+function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, int $actorId, ?array $targetLocales = null): array
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر سفارش ترجمه مشترک معتبر نیست.');
     if (!cms_multilingual_site_seo_ready($pdo)) {
@@ -161,6 +161,15 @@ function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(PDO $pdo, i
         'SELECT locale FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
     )->fetchAll(PDO::FETCH_COLUMN);
+    if ($targetLocales !== null) {
+        $targetSet = [];
+        foreach ($targetLocales as $targetLocale) {
+            if (is_string($targetLocale) && preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $targetLocale) === 1) {
+                $targetSet[$targetLocale] = true;
+            }
+        }
+        $locales = array_values(array_filter($locales, static fn($value): bool => isset($targetSet[(string)$value])));
+    }
     $created = [];
     $failed = [];
     foreach ($locales as $localeValue) {
@@ -1127,10 +1136,10 @@ function cms_multilingual_with_automation_order_lock(callable $callback): array
     }
 }
 
-function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actorId): array
+function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetLocales = null): array
 {
     return cms_multilingual_with_automation_order_lock(
-        static fn(): array => cms_multilingual_create_auto_shared_chatgpt_orders_unlocked($pdo, $actorId)
+        static fn(): array => cms_multilingual_create_auto_shared_chatgpt_orders_unlocked($pdo, $actorId, $targetLocales)
     );
 }
 
