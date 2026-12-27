@@ -399,31 +399,6 @@ function cms_multilingual_order_is_join_for_locale(array $order, string $locale)
     return cms_order_chatgpt_readable_order_prefix('multilingual', $requestId) === 'multilingual-join-' . $locale;
 }
 
-/** Allocate the next human-readable immutable locale-join sequence number. */
-function cms_multilingual_next_join_request_id(string $locale, array $orders): string
-{
-    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
-        throw new InvalidArgumentException('زبان شناسه سفارش تجمیعی معتبر نیست.');
-    }
-    $prefix = 'multilingual-join-' . $locale;
-    $requestPattern = '/\\A' . preg_quote($prefix, '/') . '-([1-9][0-9]{0,8})\\z/D';
-    $filenamePattern = '/\\A' . preg_quote($prefix, '/') . '-([1-9][0-9]{0,8})\\.json\\z/D';
-    $maximum = 0;
-    foreach ($orders as $order) {
-        if (!is_array($order) || !cms_multilingual_order_is_join_for_locale($order, $locale)) continue;
-        $requestId = $order['request_id'] ?? null;
-        if (is_string($requestId) && preg_match($requestPattern, $requestId, $match) === 1) {
-            $maximum = max($maximum, (int) $match[1]);
-        }
-        $filename = $order['remote_order_filename'] ?? null;
-        if (is_string($filename) && preg_match($filenamePattern, basename($filename), $match) === 1) {
-            $maximum = max($maximum, (int) $match[1]);
-        }
-    }
-    if ($maximum >= 999999999) throw new RuntimeException('شماره ترتیبی سفارش‌های این زبان به سقف مجاز رسیده است.');
-    return $prefix . '-' . ($maximum + 1);
-}
-
 /**
  * Merge page deltas and shared-string deltas into the one unsent locale join.
  * A remotely published order is immutable; only a verified local outbox can be replaced.
@@ -616,7 +591,7 @@ function cms_multilingual_queue_locale_join_bundle(
         'module' => 'multilingual',
         'order_id' => $orderId,
         'internal_order_id' => $orderId,
-        'request_id' => cms_multilingual_next_join_request_id($locale, $orders),
+        'request_id' => 'multilingual-join-' . $locale,
         'created_at' => gmdate(DATE_ATOM),
     ];
     $order['module'] = 'multilingual';
