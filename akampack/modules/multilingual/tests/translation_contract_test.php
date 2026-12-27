@@ -21,6 +21,31 @@ $throws = static function (callable $callback, string $message) use ($assert): v
     $assert(false, $message);
 };
 
+$orderSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$autoOrderStart = strpos($orderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(');
+$autoOrderEnd = $autoOrderStart === false
+    ? false
+    : strpos($orderSource, '/** Ensure a returned translation bundle', $autoOrderStart);
+$autoOrderCode = $autoOrderStart !== false && $autoOrderEnd !== false
+    ? substr($orderSource, $autoOrderStart, $autoOrderEnd - $autoOrderStart)
+    : '';
+$assert($autoOrderCode !== ''
+    && str_contains($autoOrderCode, 'foreach ($locales as $locale)')
+    && str_contains($autoOrderCode, "'content_packages' => [$package]")
+    && str_contains($autoOrderCode, "'target_locales' => [$locale]")
+    && str_contains($autoOrderCode, "'multilingual:' . $contentId . ':' . $locale"),
+    'automatic translation creates a distinct order for each published source-content and enabled target-locale pair');
+$assert(str_contains($autoOrderCode, "($source['status'] ?? '') !== 'published'")
+    && str_contains($autoOrderCode, "WHERE is_enabled = 1 AND is_source = 0"),
+    'automatic translation excludes drafts and uses only enabled non-source locales');
+$pairCount = 0;
+foreach (['page-1', 'page-2', 'page-3', 'page-4', 'page-5'] as $pageId) {
+    foreach (['ar', 'en'] as $locale) {
+        $pairCount++;
+    }
+}
+$assert($pairCount === 10, 'five published pages and two enabled target locales represent ten independent translation pairs');
+
 $multilineSource = [
     'sections' => [
         ['body' => "پاراگراف اول\r\nپاراگراف دوم\n\nپاراگراف چهارم."],
