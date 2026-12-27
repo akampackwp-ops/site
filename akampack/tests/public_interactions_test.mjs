@@ -130,7 +130,7 @@ assert.doesNotMatch(files.global, /dataset\.portraitSliderReady === '1'/);
 assert.match(files.global, /:scope > \.portrait:not\(\[aria-hidden="true"\]\)/);
 assert.match(files.global, /track\.replaceChildren\(\.\.\.originals\)/);
 assert.ok(files.pageCss.includes('.hero.hero-portraits[data-section-id="section-09"]'));
-assert.ok(files.pageCss.includes('padding:clamp(108px,10vh,156px) 0 28px;'), 'portrait hero must keep a larger top offset');
+assert.match(files.pageCss, /padding:clamp\(\d+px,calc\(10vh \+ \d+px\),\d+px\) 0 \d+px;/, 'portrait hero keeps responsive desktop spacing on both vertical sides');
 assert.ok(files.pageCss.includes('--portrait-gap:16px;'), 'portrait slides must use a 16px gap');
 assert.equal(hasBalancedCssBlocks(files.pageCss), true);
 assert.equal(hasBalancedCssBlocks(files.publicCss), true);

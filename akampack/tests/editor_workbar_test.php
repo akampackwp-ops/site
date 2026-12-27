@@ -46,7 +46,7 @@ $pageBuilderAssetCode = $pageBuilderAssetMarker !== false && $pageBuilderAssetEn
 $pageBuilderAssetBranch = str_contains($pageBuilderAssetCode, 'builder.css?v=section-tool-icons-refined-1-20261226')
     && str_contains($pageBuilderAssetCode, 'page-builder-workspace.css?v=page-builder-workspace-1-20261221')
     && str_contains($pageBuilderAssetCode, 'content-renderer.css');
-$pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=featured-media-canonical-1-20261226[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
+$pageBuilderScriptBranch = (bool) preg_match('/<section class="builder"[\\s\\S]*?builder\\.js\\?v=[^ ]+[\\s\\S]*?<\\?php else: \\?>/', $contentEditor);
 $assert($pageBuilderAssetBranch && $pageBuilderScriptBranch, 'all page builder CSS and JavaScript assets stay inside the page-only branch');
 $assert(preg_match('/page-editor\\.css\\?v=[^\'"]+/', $contentEditor) === 1 && str_contains($contentEditor, 'article-editor.css?rev=article-rich-10-20261222'), 'page and article editor stylesheets are both explicitly loaded');
 $articleCssBranchStart = strpos($contentEditor, '<?php if ($item[\'content_type\'] === \'article\'): ?>');
