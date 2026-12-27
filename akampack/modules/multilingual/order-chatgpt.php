@@ -498,8 +498,10 @@ function cms_multilingual_queue_locale_join_bundle(
     foreach ($orders as $candidate) {
         if (!cms_multilingual_order_is_join_for_locale($candidate, $locale)) continue;
         $status = (string)($candidate['status'] ?? '');
-        if (in_array($status, ['superseded', 'cancelled', 'rejected'], true)
-            || ($candidate['queue_status'] ?? '') === 'completed') continue;
+        // Completed orders remain immutable, but their delivery must still be
+        // considered for coverage so repeated reconciliation does not create a
+        // duplicate join after the previous join has already been completed.
+        if (in_array($status, ['superseded', 'cancelled', 'rejected'], true)) continue;
         $id = (string)($candidate['order_id'] ?? '');
         if ($id === '') continue;
         if (cms_multilingual_order_delivery_exists($id)) {
