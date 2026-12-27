@@ -2835,6 +2835,13 @@ function cms_multilingual_build_document(
             : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
                 . cms_multilingual_content_url_path('', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
         $sourceName = is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی';
+        $sourceLinkPath = $isSelectedHomepage
+            ? rtrim($basePath, '/') . '/'
+            : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
+                '',
+                (string) $sourceRow['content_type'],
+                (string) $sourceRow['slug']
+            );
         $sourceRobots = is_string($sourceRow['robots'] ?? null) ? (string) $sourceRow['robots'] : (string) ($sourceLanguage['robots'] ?? 'index,follow');
         $sourceLocaleIndexable = str_starts_with($sourceRobots, 'index,');
         $currentLocaleIndexable = str_starts_with($robots, 'index,');
@@ -2858,7 +2865,7 @@ function cms_multilingual_build_document(
         // Keep verified destinations in the user switcher, but advertise only indexable
         // equivalents to search engines. A noindex current page emits no hreflang set.
         if ($currentLocaleFound) {
-            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR"'
+            $languageLinks[] = '<a href="' . cms_content_render_escape($sourceLinkPath) . '" hreflang="fa-IR"'
                 . ($locale === 'fa-IR' ? ' aria-current="page"' : '') . '>'
                 . cms_content_render_escape($sourceName) . '</a>';
             if ($currentLocaleIndexable && $sourceLocaleIndexable) {
@@ -2878,7 +2885,14 @@ function cms_multilingual_build_document(
                     $alternateLinks .= '<link rel="alternate" hreflang="' . cms_content_render_escape($alternate['locale'])
                         . '" href="' . cms_content_render_escape($path) . '">';
                 }
-                $languageLinks[] = '<a href="' . cms_content_render_escape($path) . '" hreflang="'
+                $switcherPath = $isSelectedHomepage
+                    ? rtrim($basePath, '/') . '/' . trim((string) $alternate['url_prefix'], '/') . '/'
+                    : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
+                        (string) $alternate['url_prefix'],
+                        (string) $alternate['content_type'],
+                        (string) $alternate['slug']
+                    );
+                $languageLinks[] = '<a href="' . cms_content_render_escape($switcherPath) . '" hreflang="'
                     . cms_content_render_escape($alternate['locale']) . '"'
                     . ($isCurrentLocale ? ' aria-current="page"' : '') . '>' . cms_content_render_escape($alternate['native_name']) . '</a>';
             }
