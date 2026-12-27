@@ -502,6 +502,9 @@ $assert(str_contains($settingsSource, 'foreach (array_keys($selected) as $target
     && str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor[\'id\'], [$targetLocale])')
     && str_contains($settingsSource, 'rechecks already-enabled locales'),
     'saving language settings rechecks every selected locale for missing page, article and shared-string translations');
+$assert(str_contains($settingsSource, "cms_multilingual_queue_source_chrome(\$pdo)")
+    && str_contains($settingsSource, "cms_multilingual_queue_all_switcher_rebuilds(\$pdo, 'language-list-saved')"),
+    'every non-empty language save queues static source and translated page shells so existing language switchers are refreshed even when selections are unchanged');
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_matches(')
     && str_contains($translationOrderSource, "['score'] ?? null")
