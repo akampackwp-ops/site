@@ -352,6 +352,36 @@ $assert($entryInsertSql !== ''
 $assert(str_contains($serviceSource, "preg_match('/\\\\A[\\\\p{L}\\\\p{N}_-]+\\\\z/uD', \$segment) !== 1")
     && !str_contains($serviceSource, "preg_match('/\\\\A[a-zA-Z0-9_-]+\\\\z/D', \$segment) !== 1"),
     'published multilingual paths accept safe Unicode slug segments while rejecting separators and traversal');
+
+$unicodePathTestRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-unicode-path-' . bin2hex(random_bytes(6));
+if (!mkdir($unicodePathTestRoot, 0700, true)) throw new RuntimeException('Could not create Unicode path test root.');
+$unicodePathDirectory = cms_multilingual_ensure_directory(
+    $unicodePathTestRoot,
+    ['published', 'ar', 'article', 'اختبار-فيلم-استرتش']
+);
+$unicodePathOutput = cms_multilingual_write_html($unicodePathDirectory, 'index.html', '<!doctype html><html lang="ar"><body>اختبار</body></html>');
+$unicodePathRealRoot = realpath($unicodePathTestRoot);
+$unicodePathRealDirectory = realpath($unicodePathDirectory);
+$assert(is_string($unicodePathRealRoot) && is_string($unicodePathRealDirectory)
+    && cms_multilingual_path_within($unicodePathRealDirectory, $unicodePathRealRoot)
+    && is_file($unicodePathOutput),
+    'Arabic translated slugs create and publish a real nested output path inside the configured root');
+@unlink($unicodePathOutput);
+foreach ([
+    $unicodePathDirectory,
+    dirname($unicodePathDirectory),
+    dirname(dirname($unicodePathDirectory)),
+    dirname(dirname(dirname($unicodePathDirectory))),
+    $unicodePathTestRoot,
+] as $unicodeCleanupDirectory) {
+    @rmdir($unicodeCleanupDirectory);
+}
+$throws(static function () use ($unicodePathTestRoot): void {
+    cms_multilingual_ensure_directory($unicodePathTestRoot, ['published', '..', 'outside']);
+}, 'Unicode path support still rejects parent-directory traversal');
+$throws(static function () use ($unicodePathTestRoot): void {
+    cms_multilingual_ensure_directory($unicodePathTestRoot, ['published', 'ar/article']);
+}, 'Unicode path support still rejects embedded path separators');
 $assert(str_contains($serviceSource, '$filename = \'translation-\'')
     && !str_contains($serviceSource, '$filename = $result[\'metadata\'][\'slug\']'),
     'private translated HTML filenames are ASCII-safe and independent of Unicode target slugs');
