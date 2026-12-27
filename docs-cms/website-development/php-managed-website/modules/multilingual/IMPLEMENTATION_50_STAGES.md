@@ -7,7 +7,7 @@
 - **مراحل ۱ تا ۴۹: پیاده‌سازی و آزمون پذیرش موفق.** ممیزی زبان، دیتابیس، حافظه ترجمه، انتشار، GitHub، worker، sitemap و renderer انجام شد. آزمون‌های واجدشرایط‌بودن، deduplication، segmentها، HTML، metadata، دسته‌ها، تصویر، اصطلاحات فنی، تحویل، انتشار، URL، canonical، hreflang، sitemap و robots در CI موفق شدند.
 - **اصلاحات تکمیلی پس از ماتریس قبلی:** جلوگیری از استفاده مجدد سفارش تک‌زبانه برای زبان دیگر (مرحله ۱۸) و کنترل ساختاری HTML، placeholder، URL، کد فنی، entity و اندازه‌گیری (مراحل ۲۲ و ۲۹) اضافه و در تست‌های ماژول/قرارداد تأیید شدند.
 - **مرحله ۵۰: ماتریس کامل موفق.** PHP syntax و isolated tests، تست‌های ماژول، MariaDB 10.11 و 11.4، Windows، SEO، مرورگرهای Firefox و WebKit، تست مرورگر عمومی و sitemap/locale در اجراهای نهایی موفق شدند.
-- **وضعیت مراحل ۵۱ تا ۱۰۰:** پیاده‌سازی و آزمون‌های پذیرش در شاخه main تکمیل شد. ماتریس GitHub Actions روی commit `cf951de20c5881a45b4ac988db9cafa0266646d5` سبز است؛ تنها اعتبارسنجی نصب واقعی و صف خصوصی XAMPP باقی می‌ماند.
+- **وضعیت مراحل ۵۱ تا ۱۰۰:** پیاده‌سازی و آزمون‌های پذیرش در شاخه main تکمیل شد. ماتریس GitHub Actions روی commit `bf65e7321c6190d1e09d70e38304ac8190d41285` سبز است؛ تنها اعتبارسنجی نصب واقعی و صف خصوصی XAMPP باقی می‌ماند.
 - **قاعده گزارش:** موفقیت CI به معنی اجرای خودکار تغییرات روی نصب محلی نیست؛ دریافت سفارش‌ها و بررسی وضعیت واقعی باید پس از همگام‌سازی انجام شود.
 
 ## گروه اول: هویت، سفارش و سازگاری (۱ تا ۱۰)
@@ -168,12 +168,14 @@
 
 ## نتیجه نهایی GitHub Actions
 
-تمام workflowهای پذیرش مراحل ۵۱ تا ۱۰۰ روی commit کد cf951de موفق شدند:
+تمام workflowهای پذیرش مراحل ۵۱ تا ۱۰۰ روی commit کد `bf65e7321c6190d1e09d70e38304ac8190d41285` موفق شدند:
 
-- [PHP syntax and tests](https://github.com/akampackwp-ops/site/actions/runs/52105074022)
-- [PHP module checks](https://github.com/akampackwp-ops/site/actions/runs/52105074002)
-- [Windows tests](https://github.com/akampackwp-ops/site/actions/runs/52105074030)
-- [Expanded UI, SEO, multilingual and browser regression suites](https://github.com/akampackwp-ops/site/actions/runs/52105073982)
-- [MariaDB 10.11 and 11.4 migration integration](https://github.com/akampackwp-ops/site/actions/runs/52105073993)
+- [PHP syntax and tests](https://github.com/akampackwp-ops/site/actions/runs/52105776930) — ۵۳ فایل تست PHP با موفقیت.
+- [PHP module checks](https://github.com/akampackwp-ops/site/actions/runs/52105776936) — قرارداد چندزبانه ۳۹۵ assertion، قرارداد ترجمه ۱۹۵ assertion و smoke قرارداد ماژول‌ها ۴۴۴ assertion.
+- [Windows tests](https://github.com/akampackwp-ops/site/actions/runs/52105776896)
+- [Expanded UI, SEO, multilingual and browser regression suites](https://github.com/akampackwp-ops/site/actions/runs/52105776898)
+- [MariaDB 10.11 and 11.4 migration integration](https://github.com/akampackwp-ops/site/actions/runs/52105776902)
 
-اعتبارسنجی نصب واقعی روی XAMPP هنوز باید انجام شود؛ به‌خصوص بازنشر محتواهای قبلی، بررسی outbox محلی و سناریوی فعال‌سازی یک locale جدید روی مجموعه صفحات منتشرشده.
+در بازبینی نهایی، تغییر سفارش فقط با وجود outbox خصوصی و تأیید نبود نسخه remote مجاز شد؛ سفارش‌های unsent تکراری بازنشسته می‌شوند و ادغام واقعی packageهای چند صفحه و رشته‌های مشترک نیز تست رفتاری دارد. شمارنده تقسیم قطعات shared هم اصلاح شد.
+
+اعتبارسنجی نصب واقعی روی XAMPP هنوز باید انجام شود؛ به‌خصوص بازگرداندن محتواهای پاک‌شده به پیش‌نویس و انتشار دوباره، بررسی outbox محلی و سناریوی فعال‌سازی یک locale جدید روی مجموعه صفحات منتشرشده.
