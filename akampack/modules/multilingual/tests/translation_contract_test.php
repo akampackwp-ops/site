@@ -193,9 +193,11 @@ $assert(str_contains($providerPromptSource, 'English must use ASCII digits')
     && str_contains($providerPromptSource, 'image alt')
     && str_contains($providerPromptSource, 'role=button')
     && str_contains($providerPromptSource, 'physical dimension')
-    && str_contains($providerPromptSource, 'Use the actual text in brand_reference.files')
+    && str_contains($providerPromptSource, 'Use the actual text in brand_reference.document_contents')
     && str_contains($providerPromptSource, 'website-development/MULTILINGUAL.md')
     && str_contains($providerPromptSource, 'company-name-translation-variants.md')
+    && str_contains($providerPromptSource, 'Only send the public, translation-relevant documents explicitly listed by the core')
+    && str_contains($providerPromptSource, "\$reference['documents']")
     && str_contains($providerPromptSource, 'function cms_multilingual_provider_brand_reference')
     && substr_count($providerPromptSource, "'brand_reference' => \$brandReference") >= 2,
     'automatic provider translations receive bounded, installation-specific brand documents and enforce locale/page-builder rules');
