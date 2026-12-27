@@ -114,7 +114,12 @@ jobs:
       - name: Run SEO regression tests
         run: |
           php akampack/tests/seo_editor_audit_test.php
+          php akampack/tests/seo_metadata_fingerprint_test.php
+          php akampack/tests/order_chatgpt_recovery_test.php
+          php akampack/tests/order_chatgpt_lifecycle_test.php
           php akampack/seo/tests/module_test.php
+          php akampack/tests/multilingual_translation_test.php
+          php akampack/modules/multilingual/tests/translation_contract_test.php
       - name: Check SEO analyzer JavaScript
         run: node --check akampack/admin/assets/seo-audit.js
 
