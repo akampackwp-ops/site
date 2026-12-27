@@ -1,12 +1,12 @@
 {
-  "schema_version": 1,
-  "module": "multilingual",
-  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
-  "order_id": "ml-20261227-151211-54ee4ab2",
-  "internal_order_id": "ml-20261227-151211-54ee4ab2",
-  "request_id": "multilingual-join-en-2",
-  "remote_order_filename": "multilingual-join-en-2.json",
-  "status": "processing",
-  "updated_at": "2026-12-27T20:29:18.872Z",
-  "note": "تحویل انگلیسی پس از ممیزی معنایی بازبینی شد؛ چهار موردی که واژه ISO را بدون وجود در متن مبدأ اضافه می‌کردند اصلاح شدند. تطبیق شناسه‌ها، مسیرها، متن مبدأ، hash سفارش و کامل‌بودن ترجمه‌ها برقرار است؛ وضعیت تا ورود موفق CMS در حالت processing باقی می‌ماند."
+    "schema_version": 1,
+    "module": "multilingual",
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "order_id": "ml-20261227-151211-54ee4ab2",
+    "internal_order_id": "ml-20261227-151211-54ee4ab2",
+    "request_id": "multilingual-join-en-2",
+    "remote_order_filename": "multilingual-join-en-2.json",
+    "status": "needs_revision",
+    "updated_at": "2026-12-27T23:08:59.732Z",
+    "note": "اعتبارسنجی مستقل ۱۶ مورد تغییر در نشانه‌های محافظت‌شده را پیدا کرد؛ از جمله تبدیل رقم‌های فارسی سال‌ها و استانداردها به رقم لاتین و تبدیل تاریخ جلالی به میلادی. همچنین متن مبدأ در چند بخش نام شرکت را «وطن گستر» ثبت کرده، در حالی که نام صحیح «وطن گسترده ایرانیان» است. این سفارش تا اصلاح متن مبدأ فارسی و صدور بسته تازه قابل ورود یا انتشار نیست."
 }
