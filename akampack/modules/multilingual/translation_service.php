@@ -555,13 +555,13 @@ function cms_multilingual_measurement_unit_key(string $unit): string
         'micrometre' => 'micron', 'micrometres' => 'micron', 'µm' => 'micron', 'μm' => 'micron',
         'میکرون' => 'micron', 'ميكرون' => 'micron', 'میکرومتر' => 'micron', 'ميكرومتر' => 'micron',
         'mm' => 'mm', 'millimeter' => 'mm', 'millimeters' => 'mm', 'millimetre' => 'mm', 'millimetres' => 'mm',
-        'میلی‌متر' => 'mm', 'میلی متر' => 'mm', 'میلیمتر' => 'mm', 'ميليمتر' => 'mm', 'مليمتر' => 'mm', 'ملم' => 'mm',
+        'میلی‌متر' => 'mm', 'میلی متر' => 'mm', 'میلیمتر' => 'mm', 'ميليمتر' => 'mm', 'مليمتر' => 'mm', 'ملم' => 'mm', 'مم' => 'mm',
         'cm' => 'cm', 'centimeter' => 'cm', 'centimeters' => 'cm', 'centimetre' => 'cm', 'centimetres' => 'cm',
         'سانتی‌متر' => 'cm', 'سانتی متر' => 'cm', 'سانتیمتر' => 'cm', 'سنتيمتر' => 'cm',
         'm' => 'm', 'meter' => 'm', 'meters' => 'm', 'metre' => 'm', 'metres' => 'm', 'متر' => 'm',
-        'kg' => 'kg', 'kilogram' => 'kg', 'kilograms' => 'kg', 'کیلوگرم' => 'kg', 'كيلوغرام' => 'kg',
-        'g' => 'g', 'gram' => 'g', 'grams' => 'g', 'گرم' => 'g',
-        'ton' => 'tonne', 'tons' => 'tonne', 'tonne' => 'tonne', 'tonnes' => 'tonne', 'تن' => 'tonne',
+        'kg' => 'kg', 'kilogram' => 'kg', 'kilograms' => 'kg', 'کیلوگرم' => 'kg', 'كيلوغرام' => 'kg', 'كغ' => 'kg',
+        'g' => 'g', 'gram' => 'g', 'grams' => 'g', 'گرم' => 'g', 'غرام' => 'g',
+        'ton' => 'tonne', 'tons' => 'tonne', 'tonne' => 'tonne', 'tonnes' => 'tonne', 'تن' => 'tonne', 'طن' => 'tonne',
         '°c' => 'celsius', 'celsius' => 'celsius', 'درجة مئوية' => 'celsius', 'درجة مئويه' => 'celsius',
         'درجه سانتی‌گراد' => 'celsius', 'درجه سانتی گراد' => 'celsius',
         '°f' => 'fahrenheit', 'fahrenheit' => 'fahrenheit', 'درجه فارنهایت' => 'fahrenheit',
@@ -587,7 +587,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         // Numeric values and order remain protected; English digits and separators are normalized.
         // Preserve numeric values independently from the localized measurement unit.
         'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
-        'measurement' => '/(?<![\\p{Nd}])(?<number>[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*)\\s*(?<unit>%|٪|percent(?:age)?|microns?|micrometers?|micrometres?|µm|μm|mm|millimeters?|millimetres?|cm|centimeters?|centimetres?|m|meters?|metres?|kg|kilograms?|g|grams?|tonnes?|tons?|°C|°F|bar|MPa|میلی‌متر|میلی متر|میلیمتر|ميليمتر|مليمتر|ملم|میکرون|ميكرون|میکرومتر|ميكرومتر|سانتی‌متر|سانتی متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم|تن|درجه\\s*سانتی‌گراد|درجة\\s*مئوية|درجه\\s*فارنهایت)(?![\\p{L}\\p{N}])/iu',
+        'measurement' => '/(?<![\\p{Nd}])(?<number>[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*)\\s*(?<unit>%|٪|percent(?:age)?|microns?|micrometers?|micrometres?|µm|μm|mm|millimeters?|millimetres?|cm|centimeters?|centimetres?|m|meters?|metres?|kg|kilograms?|g|grams?|tonnes?|tons?|°C|°F|bar|MPa|میلی‌متر|میلی متر|میلیمتر|ميليمتر|مليمتر|ملم|مم|میکرون|ميكرون|میکرومتر|ميكرومتر|سانتی‌متر|سانتی متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|كغ|گرم|غرام|تن|طن|درجه\\s*سانتی‌گراد|درجة\\s*مئوية|درجه\\s*فارنهایت)(?![\\p{L}\\p{N}])/iu',
     ];
     $tokens = [];
     $structure = [];
