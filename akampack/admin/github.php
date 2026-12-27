@@ -606,7 +606,7 @@ foreach ($orders as $promptOrder) {
     $promptSlotPrefix = cms_order_chatgpt_readable_order_prefix($promptActualModule);
     $promptSlotPattern = in_array($moduleSlug, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
     if (is_string($promptSlotFilename) && preg_match('/\\A' . preg_quote($promptSlotPrefix, '/') . '-' . $promptSlotPattern . '\\.json\\z/D', $promptSlotFilename) === 1) {
-        $promptOrderPath = cms_order_chatgpt_remote_directory($moduleSlug, 'orders') . '/' . $promptSlotFilename;
+        $promptOrderPath = cms_order_chatgpt_remote_directory($promptActualModule, 'orders') . '/' . $promptSlotFilename;
     }
     $promptOrders[] = [
         'id' => $promptOrderId,
