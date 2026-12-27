@@ -21,6 +21,32 @@ $throws = static function (callable $callback, string $message) use ($assert): v
     $assert(false, $message);
 };
 
+$assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-ar-1') === 'multilingual-ar',
+    'Arabic content orders use a locale-specific readable filename prefix');
+$assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-en-1') === 'multilingual-en',
+    'English content orders use an independent readable filename prefix');
+$assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-fr-FR-2') === 'multilingual-fr-FR',
+    'future regional locales remain visible in request identifiers');
+$assert(cms_order_chatgpt_readable_order_prefix('multilingual', 'multilingual-join-1') === 'multilingual-join',
+    'shared-string orders use the dedicated join prefix');
+$assert(cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140240-c202eb1d', [
+    'request_id' => 'multilingual-ar-1',
+    'remote_order_filename' => 'multilingual-ar-1.json',
+]) === 'multilingual-ar-1.json', 'locale request id and remote filename must match');
+$assert(cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140240-c202eb1d', [
+    'request_id' => 'multilingual-join-1',
+    'remote_order_filename' => 'multilingual-join-1.json',
+]) === 'multilingual-join-1.json', 'shared request id and remote filename must match');
+$assert(cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140240-c202eb1d', [
+    'remote_order_filename' => 'multilingual-3.json',
+]) === 'multilingual-3.json', 'legacy multilingual filenames remain readable during migration');
+$throws(static function (): void {
+    cms_order_chatgpt_remote_order_filename('multilingual', 'ml-20261227-140240-c202eb1d', [
+        'request_id' => 'multilingual-ar-1',
+        'remote_order_filename' => 'multilingual-en-1.json',
+    ]);
+}, 'a locale request id cannot point to another locale filename');
+
 $automationSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php'));
 $assert(str_contains($automationSource, "'translation-reconcile-per-locale-v2'")
     && str_contains($automationSource, "'translation_reconcile'")
@@ -46,6 +72,20 @@ $assert(str_contains($autoOrderCode, '$source')
     && str_contains($autoOrderCode, "!== 'published'")
     && str_contains($autoOrderCode, "WHERE is_enabled = 1 AND is_source = 0"),
     'automatic translation excludes drafts and uses only enabled non-source locales');
+$assert(str_contains($autoOrderCode, "\$order['request_id'] = 'multilingual-' . \$locale")
+    && str_contains($autoOrderCode, "'internal_order_id' => " . '$orderId'),
+    'new content orders carry a readable locale request id and a unique internal order id');
+$manualStart = strpos($orderSource, 'function cms_multilingual_create_chatgpt_orders(');
+$manualEnd = $manualStart === false ? false : strpos($orderSource, "\n/**", $manualStart);
+$manualCode = $manualStart !== false && $manualEnd !== false ? substr($orderSource, $manualStart, $manualEnd - $manualStart) : '';
+$assert($manualCode !== ''
+    && str_contains($manualCode, 'cms_multilingual_create_auto_chatgpt_orders_for_content')
+    && str_contains($manualCode, 'cms_multilingual_create_auto_shared_chatgpt_orders')
+    && !str_contains($manualCode, 'cms_multilingual_export_bundle'),
+    'manual queue creation delegates to the per-content/per-locale path');
+$githubAdminSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php'));
+$assert(!str_contains($githubAdminSource, 'multilingual_shared'),
+    'shared-string orders are counted and listed inside the single multilingual summary card');
 $pairCount = 0;
 foreach (['page-1', 'page-2', 'page-3', 'page-4', 'page-5'] as $pageId) {
     foreach (['ar', 'en'] as $locale) {

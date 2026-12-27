@@ -419,7 +419,6 @@ $moduleDefinitions = [
     'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
     'seo' => ['label' => 'سئو', 'always' => true],
     'multilingual' => ['label' => 'ترجمه محتوا', 'always' => false],
-    'multilingual_shared' => ['label' => 'اجزای مشترک', 'always' => false, 'package' => 'multilingual'],
     'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
 ];
 $moduleCounts = [];
@@ -431,11 +430,6 @@ foreach ($moduleDefinitions as $module => $definition) {
 foreach ($orders as $order) {
     $module = (string) ($order['module'] ?? '');
     $countModule = $module;
-    if ($module === 'multilingual'
-        && (($order['order_kind'] ?? '') === 'shared-strings'
-            || str_starts_with((string) ($order['automation_key'] ?? ''), 'multilingual-shared:'))) {
-        $countModule = 'multilingual_shared';
-    }
     if (!isset($moduleCounts[$countModule])) continue;
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
     $orderStatus = (string) ($order['status'] ?? 'pending');
@@ -612,13 +606,9 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
 <?php
 $promptOrders = [];
-$promptActualModule = $moduleSlug === 'multilingual_shared' ? 'multilingual' : $moduleSlug;
+$promptActualModule = $moduleSlug;
 foreach ($orders as $promptOrder) {
     if (($promptOrder['module'] ?? '') !== $promptActualModule) continue;
-    $isSharedTranslationOrder = ($promptOrder['order_kind'] ?? '') === 'shared-strings'
-        || str_starts_with((string) ($promptOrder['automation_key'] ?? ''), 'multilingual-shared:');
-    if ($moduleSlug === 'multilingual_shared' && !$isSharedTranslationOrder) continue;
-    if ($moduleSlug === 'multilingual' && $isSharedTranslationOrder) continue;
     $promptStatus = (string) ($promptOrder['status'] ?? 'pending');
     if (in_array($promptStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($promptOrder['queue_status'] ?? '') === 'completed'
@@ -630,13 +620,16 @@ foreach ($orders as $promptOrder) {
         $promptOrderPath = cms_order_chatgpt_remote_directory($promptActualModule, 'orders') . '/' . $promptOrderId . '.json';
     }
     $promptSlotFilename = $promptOrder['remote_order_filename'] ?? null;
-    $promptSlotPrefix = cms_order_chatgpt_readable_order_prefix($promptActualModule);
+    $promptRequestId = is_string($promptOrder['request_id'] ?? null) ? $promptOrder['request_id'] : null;
+    $promptSlotPrefix = cms_order_chatgpt_readable_order_prefix($promptActualModule, $promptRequestId);
     $promptSlotPattern = in_array($moduleSlug, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
     if (is_string($promptSlotFilename) && preg_match('/\\A' . preg_quote($promptSlotPrefix, '/') . '-' . $promptSlotPattern . '\\.json\\z/D', $promptSlotFilename) === 1) {
         $promptOrderPath = cms_order_chatgpt_remote_directory($promptActualModule, 'orders') . '/' . $promptSlotFilename;
     }
     $promptOrders[] = [
         'id' => $promptOrderId,
+        'request_id' => is_string($promptOrder['request_id'] ?? null) ? $promptOrder['request_id'] : '',
+        'internal_order_id' => is_string($promptOrder['internal_order_id'] ?? null) ? $promptOrder['internal_order_id'] : $promptOrderId,
         'title' => (string) ($promptOrder['task_title'] ?? $promptOrder['title'] ?? $moduleCount['label']),
         'status' => $labels[$promptStatus] ?? $promptStatus,
         'path' => $promptOrderPath,
@@ -655,11 +648,21 @@ $promptLines = [
 ];
 foreach ($promptOrders as $promptOrder) {
     $promptLines[] = '- نام سفارش: ' . $promptOrder['title'];
-    $promptLines[] = '  شناسه: ' . $promptOrder['id'];
+    if ($promptOrder['request_id'] !== '') $promptLines[] = '  شناسه درخواست: ' . $promptOrder['request_id'];
+    $promptLines[] = '  شناسه داخلی: ' . $promptOrder['internal_order_id'];
     $promptLines[] = '  وضعیت: ' . $promptOrder['status'];
     $promptLines[] = '  مسیر کامل فایل سفارش در مخزن: ' . $promptOrder['path'];
 }
 if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
+if ($moduleSlug === 'multilingual') {
+    $promptLines = array_merge($promptLines, [
+        '',
+        '## قرارداد شناسه سفارش‌های ترجمه',
+        'هر سفارش محتوایی فقط یک محتوای منتشرشده و یک زبان مقصد دارد. شناسه درخواست و نام فایل به‌شکل multilingual-<locale>-<number> است؛ برای نمونه multilingual-ar-1 و multilingual-en-1. سفارش اجزای مشترک با multilingual-join-<number> مشخص می‌شود و زبان مقصد آن در target_locales و task.title درج می‌شود.',
+        'internal_order_id شناسه یکتای فنی و ثابت سفارش است و order_id نیز برای سازگاری با هسته همان شناسه داخلی را نگه می‌دارد. request_id فقط شناسه خوانا و نام فایل را مشخص می‌کند. این دو شناسه را با هم جایگزین نکن و در تحویل، هر شناسه‌ای که سفارش دارد را عیناً بازگردان.',
+        'ترجمه برگه‌ها، مقاله‌ها و اجزای مشترک همگی یک ماژول و یک باکس «ترجمه محتوا» هستند؛ اجزای مشترک را جداگانه در شمارش یا باکس دیگری قرار نده.',
+    ]);
+}
 $promptLines = array_merge($promptLines, [
     '',
     '## ادامه گفت‌وگوی جاری',
@@ -728,7 +731,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 ?>
 <?php if (!$visibleOrders): ?><div class="github-empty">سفارش باز یا ناموفقی برای نمایش وجود ندارد.</div><?php else: ?>
 <?php foreach ($visibleOrders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = $labels[$state] ?? $state; $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=!empty($order['local_outbox'])||in_array($state,['queued','send_failed'],true); $canViewOrder=$orderUrl!==''&&!$contentQueued&&!in_array($state,['failed'],true); ?>
-<?php $slotFilename=$order['remote_order_filename']??null;$slotPrefix=cms_order_chatgpt_readable_order_prefix($module);$slotNumberPattern=in_array($module,['content_studio','google_reports'],true)?'[1-5]':'[1-9][0-9]{0,8}';if(is_string($slotFilename)&&preg_match('/\\A'.preg_quote($slotPrefix,'/').'-'.$slotNumberPattern.'\\.json\\z/D',$slotFilename)===1){$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$slotFilename;$orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):'';$displayOrderId=substr($slotFilename,0,-5);}else{$displayOrderId=$orderId;}$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=$module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT'))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
+<?php $slotFilename=$order['remote_order_filename']??null;$slotRequestId=is_string($order['request_id']??null)?$order['request_id']:null;$slotPrefix=cms_order_chatgpt_readable_order_prefix($module,$slotRequestId);$slotNumberPattern=in_array($module,['content_studio','google_reports'],true)?'[1-5]':'[1-9][0-9]{0,8}';if(is_string($slotFilename)&&preg_match('/\\A'.preg_quote($slotPrefix,'/').'-'.$slotNumberPattern.'\\.json\\z/D',$slotFilename)===1){$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$slotFilename;$orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):'';$displayOrderId=substr($slotFilename,0,-5);}else{$displayOrderId=$orderId;}$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=$module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT'))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
 <?php if (!empty($order['status_note']) || !empty($order['error']) || !empty($order['send_error'])): ?><details><summary>جزئیات وضعیت</summary><p><?= cms_escape((string) ($order['status_note'] ?? $order['error'] ?? $order['send_error'])) ?></p></details><?php endif; ?>
 </div><div class="github-order-side"><?php $displayState=$contentQueued?'unsent':($state==='failed'?'failed':$state);$displayStateLabel=$contentQueued?'ارسال نشده':($labels[$state]??$state); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
 <?php endforeach; endif; ?>

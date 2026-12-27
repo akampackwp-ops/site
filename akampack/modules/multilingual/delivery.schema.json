@@ -24,6 +24,14 @@
       "type": "string",
       "pattern": "^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
     },
+    "internal_order_id": {
+      "type": "string",
+      "pattern": "^ml-[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^multilingual-(?:join|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)-[1-9][0-9]{0,8}$"
+    },
     "package_type": {
       "const": "delivery"
     },
