@@ -58,13 +58,20 @@ const extract=()=>{
    if(key==='featured_image'&&typeof node.url==='string'){
     addPageImage(node.url,node.alt_text||node.alt||'',true,false);
    }
-   const imageUrl=typeof node.image_url==='string'?node.image_url:(typeof node.src==='string'?node.src:'');
+   const imageUrl=typeof node.image_url==='string'?node.image_url:(typeof node.src==='string'?node.src:(typeof node.file_url==='string'?node.file_url:(key==='image'&&typeof node.url==='string'?node.url:'')));
    if(imageUrl){
     const alt=node.image_alt??node.alt_text??node.alt??'';
-    addPageImage(imageUrl,alt,false,(node.image_alt!==undefined||node.alt_text!==undefined||node.alt!==undefined)&&String(alt).trim()==='');
+    const decorative=node.decorative===true||node.role==='presentation'||node.aria_hidden===true;
+    addPageImage(imageUrl,alt,false,decorative);
+   }
+   if(typeof node.image==='string'){
+    const alt=node.image_alt??node.alt_text??node.alt??'';
+    const decorative=node.decorative===true||node.role==='presentation'||node.aria_hidden===true;
+    addPageImage(node.image,alt,false,decorative);
    }
    Object.entries(node).forEach(([childKey,child])=>{
-    if(['src','image_url','image','file_url','image_alt','alt_text','alt'].includes(childKey))return;
+    if(['src','image_url','file_url','image_alt','alt_text','alt'].includes(childKey))return;
+    if(childKey==='image'&&typeof child!=='object')return;
     if(key==='featured_image'&&childKey==='url')return;
     collectPageImages(child,childKey,depth+1);
    });
