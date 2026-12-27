@@ -44,7 +44,6 @@
     "status": {
       "enum": [
         "processing",
-        "delivery_received",
         "needs_revision",
         "failed"
       ]
