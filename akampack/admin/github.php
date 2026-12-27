@@ -259,6 +259,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (!empty($autoEventResult['seo_order_reconciliation']['error'])) {
                     $failedModules[] = 'پاک‌سازی سفارش‌های سئوی برگه‌ها';
                 }
+                $hasReceiveUpdates = $hasReceiveUpdates
+                    || (int) ($autoEventResult['processed'] ?? 0) > 0
+                    || !empty($autoEventResult['seo_order_reconciliation']['superseded']);
+                $ajaxExtra['has_updates'] = $hasReceiveUpdates;
             } catch (Throwable $autoEventError) {
                 $failedModules[] = 'صف خودکار محتوا (' . get_class($autoEventError) . ')';
                 $results[] = 'صف خودکار محتوا: پردازش ناموفق';
