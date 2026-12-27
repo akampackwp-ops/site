@@ -515,7 +515,6 @@ function cms_multilingual_protected_translation_tokens(string $value): array
         // Arabic conjunctions may be attached directly to Latin product codes (وLLDPE).
         // Only ASCII letters/digits define the boundaries of an ASCII technical code.
         'technical_code' => '/(?<![\\p{L}\\p{N}])[A-Z][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*(?![\\p{L}\\p{N}])/u',
-        // Accept Persian/Arabic-Indic digits and localized unit names; values are normalized below.
         // Numeric glyphs, separators and their order are immutable across locales.
         'number' => '/(?<![\\p{Nd}])[+\\-−]?[\\p{Nd}]+(?:[.,٫٬][\\p{Nd}]+)*(?![\\p{Nd}])/u',
         'measurement' => '/(?<![\p{L}\p{N}])[\p{Nd}]+(?:[.,٫٬][\p{Nd}]+)?\s*(?:%|٪|percent(?:age)?|mm|cm|m|µm|μm|kg|g|tonnes?|tons?|°C|°F|MPa|bar|microns?|millimeters?|millimetres?|centimeters?|centimetres?|meters?|metres?|micrometers?|micrometres?|میکرون|ميكرون|میکرومتر|ميكرومتر|میلیمتر|ميليمتر|مليمتر|ملم|میلی‌متر|میلی متر|سانتی‌متر|سانتیمتر|سنتيمتر|متر|کیلوگرم|كيلوغرام|گرم)(?![\p{L}\p{N}])/iu',
