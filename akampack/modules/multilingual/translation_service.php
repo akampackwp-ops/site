@@ -455,13 +455,13 @@ function cms_multilingual_body_line_parts(string $value): array
     return $lines;
 }
 
-function cms_multilingual_collect_segments(array $value, string $path = ''): array
+function cms_multilingual_collect_segments(array $value, string $path = '', bool $legacySchema3 = false): array
 {
     $translatable = ['title', 'eyebrow', 'heading', 'body', 'image_alt', 'image_caption'];
     $segments = [];
     foreach ($value as $key => $child) {
         $childPath = $path . '/' . cms_multilingual_pointer_token((string) $key);
-        $containsHtml = is_string($child)
+        $containsHtml = !$legacySchema3 && is_string($child)
             && in_array((string) $key, $translatable, true)
             && preg_match('~</?[a-z][^>]*>~i', $child) === 1;
         if (is_string($child) && trim($child) !== ''
@@ -492,11 +492,11 @@ function cms_multilingual_collect_segments(array $value, string $path = ''): arr
                 ];
             }
         } elseif (is_array($child) && !array_is_list($child)) {
-            $segments = array_merge($segments, cms_multilingual_collect_segments($child, $childPath));
+            $segments = array_merge($segments, cms_multilingual_collect_segments($child, $childPath, $legacySchema3));
         } elseif (is_array($child) && array_is_list($child)) {
             foreach ($child as $index => $item) {
                 if (is_array($item)) {
-                    $segments = array_merge($segments, cms_multilingual_collect_segments($item, $childPath . '/' . $index));
+                    $segments = array_merge($segments, cms_multilingual_collect_segments($item, $childPath . '/' . $index, $legacySchema3));
                 }
             }
         }
@@ -586,11 +586,15 @@ function cms_multilingual_segment_fingerprint(array $segment): string
  * Ambiguous duplicate text is deliberately sent again rather than guessed.
  */
 /** Identify a source string copied as its own translation, while allowing the legal company name to remain Persian. */
-function cms_multilingual_translation_is_source_copy(string $source, string $translation): bool
+function cms_multilingual_translation_is_source_copy(string $source, string $translation, string $locale = ''): bool
 {
     if (!hash_equals($source, $translation) || preg_match('/\\p{Arabic}/u', $source) !== 1) return false;
     $normalized = preg_replace('/[\\s\\p{Z}\\p{P}\\x{200C}\\x{200D}]+/u', '', trim($source));
     if (!is_string($normalized)) return true;
+    // Some Arabic words are spelled identically in Persian and Arabic. They are
+    // valid unchanged translations only for Arabic; do not weaken other locales.
+    if (strtolower(explode('-', $locale)[0]) === 'ar'
+        && in_array($normalized, ['متوسط'], true)) return false;
     $protectedLegalNames = [
         'وطنگستردهایرانیان',
         'وطنگستردهایرانیانپارسیان',
@@ -807,7 +811,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             && ($known['source_text'] ?? null) === $sourceValue
             && is_string($known['translation'] ?? null)
             && trim($known['translation']) !== ''
-            && !cms_multilingual_translation_is_source_copy($sourceValue, $known['translation'])) {
+            && !cms_multilingual_translation_is_source_copy($sourceValue, $known['translation'], $targetLocale)) {
             $targetMetadata[$field] = (string) $known['translation'];
             continue;
         }
@@ -825,6 +829,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     return [
         'format' => 'kaveh-translation-package',
         'schema' => 3,
+        'segmenter_version' => 2,
         'delta_segments_only' => true,
         'source' => [
             'content_id' => $sourceContentId,
@@ -963,6 +968,8 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         || (($package['schema'] ?? null) === 3 && (!is_array($package['metadata_segments'] ?? null)
             || !array_is_list($package['metadata_segments'])))
         || (($package['schema'] ?? null) === 3 && ($package['delta_segments_only'] ?? null) !== true)
+        || (($package['schema'] ?? null) === 3 && array_key_exists('segmenter_version', $package)
+            && !in_array($package['segmenter_version'], [1, 2], true))
         || (($package['schema'] ?? null) !== 3 && array_key_exists('delta_segments_only', $package))) {
         throw new InvalidArgumentException('ساختار فایل تبادل ترجمه معتبر نیست.');
     }
@@ -1035,14 +1042,19 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         throw new DomainException('منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است؛ خروجی جدید بگیرید.');
     }
 
-    $expected = cms_multilingual_collect_segments($loaded['document']['content']);
+    // Schema-3 packages created before segmenter_version was introduced used
+    // the original collector. Keep that manifest stable for old deliveries.
+    $segmenterVersion = ($package['schema'] ?? null) === 3
+        ? (int) ($package['segmenter_version'] ?? 1) : 1;
+    $expected = cms_multilingual_collect_segments($loaded['document']['content'], '', $segmenterVersion < 2);
     $expectedById = [];
     foreach ($expected as $segment) $expectedById[$segment['id']] = $segment;
 
     $deltaSegmentsOnly = ($package['schema'] ?? null) === 3 && ($package['delta_segments_only'] ?? null) === true;
     if ((!$deltaSegmentsOnly && count($package['segments']) !== count($expectedById))
         || count($package['segments']) > count($expectedById)) {
-        throw new InvalidArgumentException('تعداد قطعه‌های فایل ترجمه با نسخه منبع برابر نیست.');
+        throw new InvalidArgumentException('تعداد قطعه‌های فایل ترجمه با نسخه منبع برابر نیست (دریافتی: '
+            . count($package['segments']) . '، مورد انتظار: ' . count($expectedById) . ').');
     }
 
     $seen = [];
@@ -1051,26 +1063,36 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         if (!is_array($segment)
             || !is_string($segment['id'] ?? null)
             || !is_string($segment['path'] ?? null)
-            || !is_string($segment['translation'] ?? null)
-            || !isset($expectedById[$segment['id']])
-            || isset($seen[$segment['id']])
-            || $expectedById[$segment['id']]['path'] !== $segment['path']
-            || $expectedById[$segment['id']]['source'] !== ($segment['source'] ?? null)
-            || trim($segment['translation']) === ''
-            || strlen($segment['translation']) > 20000
-            || preg_match('//u', $segment['translation']) !== 1
-            || cms_multilingual_translation_is_source_copy(
-                (string) ($expectedById[$segment['id']]['source'] ?? ''),
-                $segment['translation']
-            )
-            || !cms_multilingual_translation_preserves_protected_tokens(
-                (string) ($expectedById[$segment['id']]['source'] ?? ''),
-                $segment['translation']
-            )) {
-            throw new InvalidArgumentException('یک یا چند قطعه ترجمه ناقص، تکراری یا دستکاری‌شده است.');
+            || !is_string($segment['translation'] ?? null)) {
+            throw new InvalidArgumentException('ساختار یکی از قطعه‌های ترجمه معتبر نیست.');
         }
-        $seen[$segment['id']] = true;
-        cms_multilingual_pointer_set($translated, $segment['path'], $segment['translation']);
+        $segmentId = $segment['id'];
+        $segmentPath = $segment['path'];
+        if (!isset($expectedById[$segmentId])) {
+            throw new InvalidArgumentException('شناسه قطعه در نسخه منبع این سفارش وجود ندارد: ' . $segmentId);
+        }
+        if (isset($seen[$segmentId])) {
+            throw new InvalidArgumentException('شناسه قطعه ترجمه تکراری است: ' . $segmentId);
+        }
+        if ($expectedById[$segmentId]['path'] !== $segmentPath) {
+            throw new InvalidArgumentException('مسیر قطعه با نسخه منبع مطابقت ندارد: ' . $segmentId . ' (' . $segmentPath . ')');
+        }
+        if ($expectedById[$segmentId]['source'] !== ($segment['source'] ?? null)) {
+            throw new InvalidArgumentException('متن مبدأ قطعه با نسخه ثبت‌شده مطابقت ندارد: ' . $segmentId);
+        }
+        if (trim($segment['translation']) === '' || strlen($segment['translation']) > 20000
+            || preg_match('//u', $segment['translation']) !== 1) {
+            throw new InvalidArgumentException('ترجمه قطعه خالی، بیش‌ازحد بلند یا UTF-8 نامعتبر است: ' . $segmentId);
+        }
+        $sourceText = (string) $expectedById[$segmentId]['source'];
+        if (cms_multilingual_translation_is_source_copy($sourceText, $segment['translation'], $locale)) {
+            throw new InvalidArgumentException('متن فارسی بدون ترجمه در قطعه باقی مانده است: ' . $segmentId);
+        }
+        if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'])) {
+            throw new InvalidArgumentException('نشانه فنی، عدد، نشانه‌گذاری HTML یا پیوند در قطعه تغییر کرده است: ' . $segmentId);
+        }
+        $seen[$segmentId] = true;
+        cms_multilingual_pointer_set($translated, $segmentPath, $segment['translation']);
     }
 
     foreach (['title', 'slug'] as $required) {
@@ -1099,7 +1121,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
                 || !hash_equals(hash('sha256', $sourceValue), $metadataSegment['source_hash'])
                 || !is_string($target[$field] ?? null)
                 || trim($target[$field]) === ''
-                || cms_multilingual_translation_is_source_copy($sourceValue, $target[$field])
+                || cms_multilingual_translation_is_source_copy($sourceValue, $target[$field], $locale)
                 || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field])) {
                 throw new InvalidArgumentException('یکی از فیلدهای metadata ترجمه ناقص، تکراری یا دستکاری‌شده است.');
             }
@@ -2111,7 +2133,7 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             || trim($segment['translation']) === ''
             || strlen($segment['translation']) > 2000
             || preg_match('//u', $segment['translation']) !== 1
-            || cms_multilingual_translation_is_source_copy($segment['source'], $segment['translation'])
+            || cms_multilingual_translation_is_source_copy($segment['source'], $segment['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'])) {
             throw new InvalidArgumentException('یک یا چند ترجمه مشترک ناقص، تکراری یا قدیمی است.');
         }
@@ -2711,7 +2733,7 @@ function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, st
     $translation = $statement->fetchColumn();
     if (!is_string($translation) || $translation === '') return $source;
     // Do not display copied Persian prose, while retaining the legal company name as required.
-    if (cms_multilingual_translation_is_source_copy($source, $translation)
+    if (cms_multilingual_translation_is_source_copy($source, $translation, $locale)
         || !cms_multilingual_translation_preserves_protected_tokens($source, $translation)) return $source;
     return $translation;
 }
