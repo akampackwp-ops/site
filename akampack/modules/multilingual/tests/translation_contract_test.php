@@ -936,7 +936,57 @@ $sharedChanged['shared_packages'][0]['segments'][0]['source_hash'] = str_repeat(
 $assert(!cms_multilingual_delivery_matches_order_bundle($sharedRequest, $sharedChanged), 'shared delivery cannot change source fingerprint');
 $sharedDuplicate = $sharedRequest;
 $sharedDuplicate['shared_packages'][0]['segments'][] = $sharedDuplicate['shared_packages'][0]['segments'][0];
+
 $assert(!cms_multilingual_delivery_matches_order_bundle($sharedDuplicate, $sharedDuplicate), 'duplicate shared-string identities are rejected');
+
+// Keep representative historical deliveries as regression fixtures. These files
+// exercise the real order/delivery contract and every translated segment without
+// requiring a live CMS database or mutating the site's stored content.
+$multilingualFixtureRoot = dirname(__DIR__, 4)
+    . '/sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual';
+foreach (['multilingual-ar-6', 'multilingual-en-6', 'multilingual-join-ar-2'] as $fixtureId) {
+    $orderPath = $multilingualFixtureRoot . '/orders/' . $fixtureId . '.json';
+    $deliveryPath = $multilingualFixtureRoot . '/deliveries/' . $fixtureId . '.json';
+    if (!is_file($orderPath) || !is_file($deliveryPath)) continue;
+    $order = json_decode((string) file_get_contents($orderPath), true);
+    $delivery = json_decode((string) file_get_contents($deliveryPath), true);
+    $assert(is_array($order) && is_array($delivery)
+        && is_array($order['bundle'] ?? null) && is_array($delivery['bundle'] ?? null),
+        $fixtureId . ' fixture files decode into complete order and delivery records');
+    $assert(cms_multilingual_delivery_matches_order_bundle($order['bundle'], $delivery['bundle']),
+        $fixtureId . ' delivery preserves the exact immutable order identity');
+    foreach (($delivery['bundle']['content_packages'] ?? []) as $package) {
+        $locale = (string) ($package['target']['locale'] ?? '');
+        foreach (($package['segments'] ?? []) as $segment) {
+            $segmentId = (string) ($segment['id'] ?? 'unknown');
+            $sourceText = (string) ($segment['source'] ?? '');
+            $translationText = (string) ($segment['translation'] ?? '');
+            $assert($translationText !== '' && !cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale),
+                $fixtureId . ' segment ' . $segmentId . ' contains a real target-language translation');
+            $assert(cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText),
+                $fixtureId . ' segment ' . $segmentId . ' preserves protected technical tokens');
+        }
+        foreach (($package['metadata_segments'] ?? []) as $metadataSegment) {
+            $field = (string) ($metadataSegment['field'] ?? '');
+            $value = $package['target'][$field] ?? null;
+            $assert(is_string($value) && trim($value) !== '',
+                $fixtureId . ' metadata field ' . $field . ' has a non-empty translated value');
+        }
+    }
+    foreach (($delivery['bundle']['shared_packages'] ?? []) as $package) {
+        $locale = (string) ($package['target_locale'] ?? '');
+        foreach (($package['segments'] ?? []) as $segment) {
+            $segmentId = (string) ($segment['id'] ?? 'unknown');
+            $sourceText = (string) ($segment['source'] ?? '');
+            $translationText = (string) ($segment['translation'] ?? '');
+            $assert($translationText !== '' && !cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale),
+                $fixtureId . ' shared segment ' . $segmentId . ' contains a real target-language translation');
+            $assert(cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText),
+                $fixtureId . ' shared segment ' . $segmentId . ' preserves protected technical tokens');
+        }
+    }
+}
+
 
 $redirectTestRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-redirect-' . bin2hex(random_bytes(6));
 if (!mkdir($redirectTestRoot, 0700, true)) throw new RuntimeException('Could not create multilingual redirect test directory.');
