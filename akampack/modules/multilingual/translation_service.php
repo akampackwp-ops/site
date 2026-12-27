@@ -1743,6 +1743,16 @@ function cms_multilingual_shared_sources(PDO $pdo): array
             $value = trim((string) ($settings[$field] ?? ''));
             if ($value !== '') $sources[] = ['key' => $key, 'source' => $value];
         }
+        $footerHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
+            ? cms_content_render_sanitize_html($settings['footer_html'], true) : '';
+        if ($footerHtml !== '') {
+            foreach (cms_multilingual_html_text_transform($footerHtml)['nodes'] as $node) {
+                $sources[] = [
+                    'key' => 'site:footer:custom-html:' . (int) $node['index'],
+                    'source' => (string) $node['source'],
+                ];
+            }
+        }
     }
     $menuSlugs = [];
     foreach (['primary_menu_slug', 'footer_menu_slug'] as $settingKey) {
@@ -1753,9 +1763,9 @@ function cms_multilingual_shared_sources(PDO $pdo): array
     if ($menuSlugs !== []) {
         $menuQuery = $pdo->prepare(
             "SELECT m.slug, m.custom_html, i.id, i.title
-             FROM site_menus m INNER JOIN site_menu_items i ON i.menu_id = m.id
-             WHERE m.slug IN (:primary_slug, :footer_slug)
-               AND m.status = 'published' AND i.status = 'active'
+             FROM site_menus m LEFT JOIN site_menu_items i
+               ON i.menu_id = m.id AND i.status = 'active'
+             WHERE m.slug IN (:primary_slug, :footer_slug) AND m.status = 'published'
              ORDER BY m.slug, i.sort_order, i.id"
         );
         $menuQuery->execute([
@@ -1764,17 +1774,31 @@ function cms_multilingual_shared_sources(PDO $pdo): array
         ]);
         $menuRows = $menuQuery->fetchAll(PDO::FETCH_ASSOC);
     }
+    $customMenusProcessed = [];
     foreach ($menuRows as $row) {
+        $menuSlug = (string) $row['slug'];
         $customMenuHtml = is_string($row['custom_html'] ?? null)
             && trim($row['custom_html']) !== ''
             ? cms_content_render_sanitize_html($row['custom_html'], true) : '';
-        // Match the public renderer: generated item labels are used when custom HTML
-        // sanitizes to an empty fragment, even if the stored source was non-empty.
-        if ($customMenuHtml !== '') continue;
-        $sources[] = [
-            'key' => 'menu:' . $row['slug'] . ':item:' . (int) $row['id'] . ':title',
-            'source' => (string) $row['title'],
-        ];
+        if ($customMenuHtml !== '') {
+            if (!isset($customMenusProcessed[$menuSlug])) {
+                $prefix = cms_multilingual_menu_html_key_prefix($menuSlug);
+                foreach (cms_multilingual_html_text_transform($customMenuHtml)['nodes'] as $node) {
+                    $sources[] = [
+                        'key' => $prefix . ':' . (int) $node['index'],
+                        'source' => (string) $node['source'],
+                    ];
+                }
+                $customMenusProcessed[$menuSlug] = true;
+            }
+            continue;
+        }
+        if ($row['id'] !== null) {
+            $sources[] = [
+                'key' => 'menu:' . $menuSlug . ':item:' . (int) $row['id'] . ':title',
+                'source' => (string) $row['title'],
+            ];
+        }
     }
     foreach ([
         'nav:menu_toggle' => 'فهرست سایت',
@@ -1799,10 +1823,7 @@ function cms_multilingual_shared_sources(PDO $pdo): array
     return array_values(array_filter($sources, static fn (array $item): bool =>
         cms_multilingual_shared_key_is_registered((string) $item['key'])
     ));
-}
-
-/** Export one translation bundle for all reusable site chrome, including each menu only once. */
-function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
+}function cms_multilingual_export_shared(PDO $pdo, string $targetLocale): array
 {
     if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $targetLocale) !== 1
         || $targetLocale === 'fa-IR') {
