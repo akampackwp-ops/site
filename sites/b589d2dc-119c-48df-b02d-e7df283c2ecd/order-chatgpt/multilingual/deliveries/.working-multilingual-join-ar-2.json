@@ -3,7 +3,7 @@
   "request_id": "multilingual-join-ar-2",
   "internal_order_id": "ml-20261227-151211-ce1e75ec",
   "source_bundle_sha256": "4759a25ee7662437606992f2382626faa164f75a8ff281334c769e943d2af453",
-  "updated_at": "2026-12-27T20:35:05.000Z",
+  "updated_at": "2026-12-27T20:35:19.641Z",
   "bundle": {
     "format": "kaveh-translation-bundle",
     "schema": 2,
@@ -3235,445 +3235,445 @@
             "id": "s_c3af8b1373e29365ebef",
             "path": "/sections/12/html/@text/10",
             "source": "شفاف یا رنگی بودن، رنگ سفارشی و تعداد رول یا حجم سفارش.",
-            "translation": ""
+            "translation": "شفاف أم ملون، واللون المخصص وعدد اللفات أو حجم الطلب."
           },
           {
             "id": "s_9c47237bd8ee32ab04b1",
             "path": "/sections/13/html/@text/0",
             "source": "راهنمای انتخاب محصول",
-            "translation": ""
+            "translation": "دليل اختيار المنتج"
           },
           {
             "id": "s_6cb28b9ba4622ebee717",
             "path": "/sections/13/html/@text/1",
             "source": "انتخاب فیلم استرچ متناسب با نوع بار",
-            "translation": ""
+            "translation": "اختيار فيلم الاسترتش المناسب لنوع الحمولة"
           },
           {
             "id": "s_d68f64f2de3c4ee241bd",
             "path": "/sections/13/html/@text/2",
             "source": "برای انتخاب فیلم استرچ مناسب، تنها وزن کالا اهمیت ندارد. شکل بار، میزان لبه‌های تیز، شرایط جابه‌جایی و مدت‌زمان نگهداری نیز در انتخاب ضخامت و ویژگی‌های فیلم مؤثر هستند. توجه به این عوامل به تثبیت بهتر بار و کاهش مصرف غیرضروری فیلم کمک می‌کند.",
-            "translation": ""
+            "translation": "لا يقتصر اختيار فيلم الاسترتش المناسب على وزن البضاعة وحده. فشكل الحمولة وعدد الحواف الحادة وظروف المناولة ومدة التخزين تؤثر أيضاً في اختيار سماكة الفيلم وخصائصه. ويساعد أخذ هذه العوامل في الاعتبار على تثبيت الحمولة بشكل أفضل وتقليل الاستهلاك غير الضروري للفيلم."
           },
           {
             "id": "s_b9bfc91addda1f7640bf",
             "path": "/sections/13/html/@text/3",
             "source": "نوع بار",
-            "translation": ""
+            "translation": "نوع الحمولة"
           },
           {
             "id": "s_342c52953614b2f07b15",
             "path": "/sections/13/html/@text/4",
             "source": "ویژگی موردنیاز فیلم",
-            "translation": ""
+            "translation": "الخاصية المطلوبة في الفيلم"
           },
           {
             "id": "s_e1c9e671bfb348f42201",
             "path": "/sections/13/html/@text/5",
             "source": "نکته در انتخاب",
-            "translation": ""
+            "translation": "ملاحظة عند الاختيار"
           },
           {
             "id": "s_698f4048160643346457",
             "path": "/sections/13/html/@text/6",
             "source": "کالاهای سبک و کوچک",
-            "translation": ""
+            "translation": "السلع الخفيفة والصغيرة"
           },
           {
             "id": "s_254b9512c1acc86e1dbb",
             "path": "/sections/13/html/@text/7",
             "source": "انعطاف‌پذیری و چسبندگی مناسب",
-            "translation": ""
+            "translation": "مرونة والتصاق مناسبان"
           },
           {
             "id": "s_8a93aafb33606e3e781b",
             "path": "/sections/13/html/@text/8",
             "source": "جلوگیری از جابه‌جایی بسته‌ها",
-            "translation": ""
+            "translation": "منع تحرك العبوات"
           },
           {
             "id": "s_dee9cdd6d5dbac6ba320",
             "path": "/sections/13/html/@text/9",
             "source": "کارتن‌های چندتایی",
-            "translation": ""
+            "translation": "الكراتين متعددة القطع"
           },
           {
             "id": "s_8f38f990766380121a6f",
             "path": "/sections/13/html/@text/10",
             "source": "کشش مناسب و نگهداری یکنواخت",
-            "translation": ""
+            "translation": "تمدد مناسب وتثبيت متجانس"
           },
           {
             "id": "s_0f2fe8ff6543711b9f89",
             "path": "/sections/13/html/@text/11",
             "source": "تثبیت مجموعه کارتن‌ها روی پالت",
-            "translation": ""
+            "translation": "تثبيت مجموعة الكراتين على المنصة"
           },
           {
             "id": "s_8c6813fd39d07843f91d",
             "path": "/sections/13/html/@text/12",
             "source": "بارهای سنگین",
-            "translation": ""
+            "translation": "الأحمال الثقيلة"
           },
           {
             "id": "s_81bb904f49e790ccf04e",
             "path": "/sections/13/html/@text/13",
             "source": "استحکام کششی و مقاومت در برابر پارگی",
-            "translation": ""
+            "translation": "مقاومة الشد والتمزق"
           },
           {
             "id": "s_c51eebabe0a130cd3db6",
             "path": "/sections/13/html/@text/14",
             "source": "توجه به وزن و پایداری بار",
-            "translation": ""
+            "translation": "مراعاة وزن الحمولة وثباتها"
           },
           {
             "id": "s_a09cdd7570c6d85ff6ac",
             "path": "/sections/13/html/@text/15",
             "source": "بارهای دارای گوشه تیز",
-            "translation": ""
+            "translation": "الأحمال ذات الزوايا الحادة"
           },
           {
             "id": "s_3c54c013c42de6490907",
             "path": "/sections/13/html/@text/16",
             "source": "مقاومت مناسب در برابر سوراخ‌شدگی",
-            "translation": ""
+            "translation": "مقاومة مناسبة للثقب"
           },
           {
             "id": "s_c1b20f50b40fe5778e96",
             "path": "/sections/13/html/@text/17",
             "source": "استفاده از محافظ گوشه در صورت نیاز",
-            "translation": ""
+            "translation": "استخدام واقيات الزوايا عند الحاجة"
           },
           {
             "id": "s_ceff1ae247f14dbea188",
             "path": "/sections/13/html/@text/18",
             "source": "بارهای نامنظم",
-            "translation": ""
+            "translation": "الأحمال غير المنتظمة"
           },
           {
             "id": "s_796a0d1f4cd0ad99f80c",
             "path": "/sections/13/html/@text/19",
             "source": "انعطاف‌پذیری و قابلیت انطباق با شکل بار",
-            "translation": ""
+            "translation": "مرونة وقدرة على التكيف مع شكل الحمولة"
           },
           {
             "id": "s_a1b7a3b6c98a21add044",
             "path": "/sections/13/html/@text/20",
             "source": "پوشش مناسب قسمت‌های مختلف پالت",
-            "translation": ""
+            "translation": "تغطية مناسبة لمختلف أجزاء المنصة"
           },
           {
             "id": "s_53e6a5f865a175973d85",
             "path": "/sections/13/html/@text/21",
             "source": "بارهای انبارش طولانی‌مدت",
-            "translation": ""
+            "translation": "الأحمال المخزنة لفترات طويلة"
           },
           {
             "id": "s_4c94decec56a09ad4900",
             "path": "/sections/13/html/@text/22",
             "source": "چسبندگی و حفظ استحکام بسته‌بندی",
-            "translation": ""
+            "translation": "التصاق والحفاظ على متانة التغليف"
           },
           {
             "id": "s_268d2dc75bd2c1681ba7",
             "path": "/sections/13/html/@text/23",
             "source": "توجه به شرایط محیط نگهداری",
-            "translation": ""
+            "translation": "مراعاة ظروف بيئة التخزين"
           },
           {
             "id": "s_90b4af1694e7266c2ef8",
             "path": "/sections/14/html/@text/0",
             "source": "مقایسه انواع فیلم",
-            "translation": ""
+            "translation": "مقارنة الأنواع"
           },
           {
             "id": "s_e66e7fa18cd6463c4761",
             "path": "/sections/14/html/@text/1",
             "source": "تفاوت فیلم استرچ دستی و ماشینی",
-            "translation": ""
+            "translation": "الفرق بين فيلم الاسترتش اليدوي والآلي"
           },
           {
             "id": "s_af1495aa8da018fb1e29",
             "path": "/sections/14/html/@text/2",
             "source": "فیلم استرچ دستی و ماشینی هر دو برای تثبیت و محافظت از کالا استفاده می‌شوند، اما از نظر روش مصرف، میزان کشش و سرعت بسته‌بندی تفاوت دارند. انتخاب نوع مناسب به حجم بسته‌بندی، وزن بار و تجهیزات موجود بستگی دارد.",
-            "translation": ""
+            "translation": "يُستخدم كل من فيلم الاسترتش اليدوي والآلي لتثبيت البضائع وحمايتها، لكنهما يختلفان في طريقة الاستخدام ومقدار التمدد وسرعة التغليف. ويعتمد اختيار النوع المناسب على حجم عمليات التغليف ووزن الحمولة والمعدات المتاحة."
           },
           {
             "id": "s_905333a542a5af79dd43",
             "path": "/sections/14/html/@text/3",
             "source": "ویژگی",
-            "translation": ""
+            "translation": "الخاصية"
           },
           {
             "id": "s_2b993802687b479e18f5",
             "path": "/sections/14/html/@text/4",
             "source": "استرچ دستی",
-            "translation": ""
+            "translation": "استرتش يدوي"
           },
           {
             "id": "s_d42d4b9a2c906e58d848",
             "path": "/sections/14/html/@text/5",
             "source": "استرچ ماشینی",
-            "translation": ""
+            "translation": "استرتش آلي"
           },
           {
             "id": "s_5a7cf6a86a050a61eae9",
             "path": "/sections/14/html/@text/6",
             "source": "روش استفاده",
-            "translation": ""
+            "translation": "طريقة الاستخدام"
           },
           {
             "id": "s_215b1d8d4800416d3111",
             "path": "/sections/14/html/@text/7",
             "source": "پیچیدن دستی به دور کالا یا پالت",
-            "translation": ""
+            "translation": "لف يدوي حول السلعة أو المنصة"
           },
           {
             "id": "s_8219cd495592a571a99d",
             "path": "/sections/14/html/@text/8",
             "source": "استفاده با دستگاه استرچ پالت",
-            "translation": ""
+            "translation": "الاستخدام بواسطة جهاز لف المنصات"
           },
           {
             "id": "s_ea034785f008c078413d",
             "path": "/sections/14/html/@text/9",
             "source": "سرعت بسته‌بندی",
-            "translation": ""
+            "translation": "سرعة التغليف"
           },
           {
             "id": "s_a06758edf14fd22eb75d",
             "path": "/sections/14/html/@text/10",
             "source": "وابسته به نیروی انسانی",
-            "translation": ""
+            "translation": "تعتمد على الجهد البشري"
           },
           {
             "id": "s_38706f669f1d2388d2fe",
             "path": "/sections/14/html/@text/11",
             "source": "مناسب بسته‌بندی سریع و پیوسته",
-            "translation": ""
+            "translation": "مناسب للتغليف السريع والمتواصل"
           },
           {
             "id": "s_54934b4ff21185aefc77",
             "path": "/sections/14/html/@text/12",
             "source": "میزان کشش",
-            "translation": ""
+            "translation": "مقدار التمدد"
           },
           {
             "id": "s_ae0d299f07af81118382",
             "path": "/sections/14/html/@text/13",
             "source": "وابسته به مهارت اپراتور",
-            "translation": ""
+            "translation": "يعتمد على مهارة المشغل"
           },
           {
             "id": "s_71eb54598ee6e866b467",
             "path": "/sections/14/html/@text/14",
             "source": "قابل تنظیم بر اساس دستگاه و نوع فیلم",
-            "translation": ""
+            "translation": "يمكن ضبطه وفقاً للجهاز ونوع الفيلم"
           },
           {
             "id": "s_abc5244ee56fa1ec7bfc",
             "path": "/sections/14/html/@text/15",
             "source": "یکنواختی بسته‌بندی",
-            "translation": ""
+            "translation": "تجانس التغليف"
           },
           {
             "id": "s_92c8fd0f354f5d3a7df6",
             "path": "/sections/14/html/@text/16",
             "source": "متأثر از نحوه پیچیدن فیلم",
-            "translation": ""
+            "translation": "يتأثر بطريقة لف الفيلم"
           },
           {
             "id": "s_e6bf058e9cd52cf4038c",
             "path": "/sections/14/html/@text/17",
             "source": "قابل کنترل با تنظیمات دستگاه",
-            "translation": ""
+            "translation": "يمكن التحكم به عبر إعدادات الجهاز"
           },
           {
             "id": "s_bd66f00f2dbc81e73e24",
             "path": "/sections/14/html/@text/18",
             "source": "کاربرد رایج",
-            "translation": ""
+            "translation": "الاستخدام الشائع"
           },
           {
             "id": "s_60139be6fdc2ccb447e5",
             "path": "/sections/14/html/@text/19",
             "source": "انبارها و بسته‌بندی با حجم محدود",
-            "translation": ""
+            "translation": "المستودعات وعمليات التغليف محدودة الحجم"
           },
           {
             "id": "s_f548c67d67406dc3b6a8",
             "path": "/sections/14/html/@text/20",
             "source": "خطوط تولید و انبارهای پرتردد",
-            "translation": ""
+            "translation": "خطوط الإنتاج والمستودعات كثيفة الحركة"
           },
           {
             "id": "s_0185861a1d86bced90b8",
             "path": "/sections/14/html/@text/21",
             "source": "تجهیزات موردنیاز",
-            "translation": ""
+            "translation": "المعدات المطلوبة"
           },
           {
             "id": "s_03e672d871fc5edd6411",
             "path": "/sections/14/html/@text/22",
             "source": "رول‌گیر دستی یا استفاده مستقیم",
-            "translation": ""
+            "translation": "حامل لفة يدوي أو استخدام مباشر"
           },
           {
             "id": "s_4c5e27c13521fb636b42",
             "path": "/sections/14/html/@text/23",
             "source": "دستگاه استرچ پالت",
-            "translation": ""
+            "translation": "جهاز لف المنصات"
           },
           {
             "id": "s_3f2a0447d45cc5738aa2",
             "path": "/sections/15/html/@text/0",
             "source": "راهنمای سفارش",
-            "translation": ""
+            "translation": "دليل الطلب"
           },
           {
             "id": "s_e1c193c0c1f33d659ac0",
             "path": "/sections/15/html/@text/1",
             "source": "نکات مهم پیش از سفارش فیلم استرچ",
-            "translation": ""
+            "translation": "نقاط مهمة قبل طلب فيلم الاسترتش"
           },
           {
             "id": "s_94973e1c415e205c8d84",
             "path": "/sections/15/html/@text/2",
             "source": "برای انتخاب رول مناسب، علاوه بر نوع کالا باید روش بسته‌بندی، ظرفیت مصرف و شرایط نگهداری محموله مشخص باشد. بررسی این موارد به انتخاب دقیق‌تر مشخصات رول و جلوگیری از مصرف نامتناسب فیلم کمک می‌کند.",
-            "translation": ""
+            "translation": "لاختيار اللفة المناسبة، ينبغي تحديد طريقة التغليف وسعة الاستهلاك وظروف تخزين الشحنة، إلى جانب نوع البضائع. وتساعد مراجعة هذه الجوانب على تحديد مواصفات اللفة بدقة أكبر وتجنب استخدام فيلم لا يتناسب مع الحاجة."
           },
           {
             "id": "s_40303dc4b289f3fa1c46",
             "path": "/sections/15/html/@text/3",
             "source": "روش مصرف و دستگاه",
-            "translation": ""
+            "translation": "طريقة الاستخدام والجهاز"
           },
           {
             "id": "s_c43581edd187c377ec2e",
             "path": "/sections/15/html/@text/4",
             "source": "مشخص کنید بسته‌بندی با نیروی دست انجام می‌شود یا دستگاه پالت‌پیچ دارید. عرض، وزن و مشخصات رول باید با روش مصرف و قابلیت دستگاه سازگار باشد.",
-            "translation": ""
+            "translation": "حدد ما إذا كان التغليف سيتم يدوياً أم باستخدام جهاز لف المنصات. ويجب أن يتوافق عرض اللفة ووزنها ومواصفاتها مع طريقة الاستخدام وإمكانات الجهاز."
           },
           {
             "id": "s_c4bd7388dd4e15aa3404",
             "path": "/sections/15/html/@text/5",
             "source": "حجم مصرف روزانه",
-            "translation": ""
+            "translation": "حجم الاستهلاك اليومي"
           },
           {
             "id": "s_036f107558ea4df2104d",
             "path": "/sections/15/html/@text/6",
             "source": "تعداد پالت‌ها و میزان مصرف روزانه را در نظر بگیرید. حجم عملیات به انتخاب نوع رول، برنامه تأمین و صرفه اقتصادی سفارش کمک می‌کند.",
-            "translation": ""
+            "translation": "ضع عدد المنصات ومقدار الاستهلاك اليومي في الاعتبار. إذ يساعد حجم التشغيل على اختيار نوع اللفة وخطة التوريد والكمية الاقتصادية للطلب."
           },
           {
             "id": "s_8936545bf266e82ab96b",
             "path": "/sections/15/html/@text/7",
             "source": "شرایط نگهداری محموله",
-            "translation": ""
+            "translation": "ظروف تخزين الشحنة"
           },
           {
             "id": "s_4f9ee8c27ef751847212",
             "path": "/sections/15/html/@text/8",
             "source": "مدت انبارداری، قرارگیری در فضای باز و احتمال تابش مستقیم آفتاب را مشخص کنید تا در صورت نیاز، ویژگی‌هایی مانند افزودنی مقاوم در برابر UV بررسی شود.",
-            "translation": ""
+            "translation": "حدد مدة التخزين وما إذا كانت الشحنة ستوضع في الهواء الطلق أو ستتعرض لأشعة الشمس المباشرة، حتى يمكن دراسة خصائص مثل الإضافة المقاومة للأشعة فوق البنفسجية (UV) عند الحاجة."
           },
           {
             "id": "s_1184a963b85d62ca8944",
             "path": "/sections/15/html/@text/9",
             "source": "مشخصات سفارش",
-            "translation": ""
+            "translation": "مواصفات الطلب"
           },
           {
             "id": "s_37179cfc6f38bdf1fc90",
             "path": "/sections/15/html/@text/10",
             "source": "ضخامت، عرض، متراژ یا وزن رول، رنگ و تعداد موردنیاز را مشخص کنید تا امکان تولید و قیمت‌گذاری متناسب با نیازتان بررسی شود.",
-            "translation": ""
+            "translation": "حدد السماكة والعرض وطول اللفة أو وزنها واللون والكمية المطلوبة، حتى يمكن دراسة إمكانية الإنتاج والتسعير بما يتناسب مع احتياجاتك."
           },
           {
             "id": "s_4e49a18fd74472f29402",
             "path": "/sections/16/html/@text/0",
             "source": "پرسش‌های متداول",
-            "translation": ""
+            "translation": "الأسئلة الشائعة"
           },
           {
             "id": "s_e7bb100f8ea44a5f9646",
             "path": "/sections/16/html/@text/1",
             "source": "پاسخ به پرسش‌های شما درباره فیلم استرچ",
-            "translation": ""
+            "translation": "إجابات عن أسئلتكم حول فيلم الاسترتش"
           },
           {
             "id": "s_4f5d85615127c490050c",
             "path": "/sections/16/html/@text/2",
             "source": "فیلم استرچ چیست و چه کاربردی دارد؟",
-            "translation": ""
+            "translation": "ما فيلم الاسترتش وما استخدامه؟"
           },
           {
             "id": "s_74d6fd19548fa41fb2d1",
             "path": "/sections/16/html/@text/3",
             "source": "فیلم استرچ پوششی پلیمری و کشسان است که برای تثبیت کالا و پالت در انبارداری و حمل‌ونقل استفاده می‌شود.",
-            "translation": ""
+            "translation": "فيلم الاسترتش غلاف بوليمري مرن وقابل للتمدد يُستخدم لتثبيت البضائع والمنصات أثناء التخزين والنقل."
           },
           {
             "id": "s_251b867c10ab6d2f184f",
             "path": "/sections/16/html/@text/4",
             "source": "فیلم استرچ آکام‌پک در چه ضخامت‌هایی عرضه می‌شود؟",
-            "translation": ""
+            "translation": "ما السماكات التي توفرها AkamPack لفيلم الاسترتش؟"
           },
           {
             "id": "s_fd94408c6a03938a9a2f",
             "path": "/sections/16/html/@text/5",
             "source": "ضخامت‌های قابل سفارش از ۲۰ تا ۵۰ میکرون است و انتخاب آن به وزن بار و شرایط بسته‌بندی بستگی دارد.",
-            "translation": ""
+            "translation": "تتراوح السماكات المتاحة للطلب من 20 إلى 50 ميكرون، ويعتمد اختيارها على وزن الحمولة وظروف التغليف."
           },
           {
             "id": "s_95617531c6271760fc46",
             "path": "/sections/16/html/@text/6",
             "source": "تفاوت فیلم استرچ دستی و ماشینی چیست؟",
-            "translation": ""
+            "translation": "ما الفرق بين فيلم الاسترتش اليدوي والآلي؟"
           },
           {
             "id": "s_206dbc41b17eea18ecab",
             "path": "/sections/16/html/@text/7",
             "source": "نوع دستی با نیروی اپراتور و نوع ماشینی با دستگاه استرچ‌پیچ استفاده می‌شود. مشخصات رول باید با روش مصرف هماهنگ باشد.",
-            "translation": ""
+            "translation": "يُستخدم النوع اليدوي بقوة المشغل، بينما يُستخدم النوع الآلي بواسطة جهاز لف الاسترتش. وينبغي أن تتوافق مواصفات اللفة مع طريقة الاستخدام."
           },
           {
             "id": "s_8c8c1d4006c9d5369c02",
             "path": "/sections/16/html/@text/8",
             "source": "تفاوت فیلم استرچ رنگی و شفاف چیست؟",
-            "translation": ""
+            "translation": "ما الفرق بين فيلم الاسترتش الملون والشفاف؟"
           },
           {
             "id": "s_714cffe91229dfb74ed0",
             "path": "/sections/16/html/@text/9",
             "source": "استرچ شفاف برای مشاهده محتویات پالت و نوع رنگی برای تفکیک محموله‌ها، شناسایی کالا و کاهش دید مستقیم به محتویات کاربرد دارد.",
-            "translation": ""
+            "translation": "يُستخدم الاسترتش الشفاف لرؤية محتويات المنصة، بينما يُستخدم النوع الملون لتمييز الشحنات والتعرف على البضائع وتقليل الرؤية المباشرة للمحتويات."
           },
           {
             "id": "s_58a522308d5f5c207fb6",
             "path": "/sections/16/html/@text/10",
             "source": "آیا فیلم استرچ برای نگهداری در فضای باز مناسب است؟",
-            "translation": ""
+            "translation": "هل يناسب فيلم الاسترتش التخزين في الهواء الطلق؟"
           },
           {
             "id": "s_37c6cb9abbec33051bbf",
             "path": "/sections/16/html/@text/11",
             "source": "برای نگهداری طولانی‌مدت زیر تابش مستقیم آفتاب، باید افزودنی مقاوم در برابر UV به‌صورت جداگانه بررسی و در سفارش مشخص شود.",
-            "translation": ""
+            "translation": "للتخزين طويل الأمد تحت أشعة الشمس المباشرة، ينبغي دراسة إضافة مقاومة للأشعة فوق البنفسجية (UV) بشكل منفصل وتحديدها في الطلب."
           },
           {
             "id": "s_cd78497c9f2dd88bea4a",
             "path": "/sections/16/html/@text/12",
             "source": "برای استعلام قیمت و ثبت سفارش چه اطلاعاتی لازم است؟",
-            "translation": ""
+            "translation": "ما المعلومات المطلوبة للاستفسار عن السعر وتسجيل الطلب؟"
           },
           {
             "id": "s_bc765e19f456650dd6fb",
             "path": "/sections/16/html/@text/13",
             "source": "ضخامت، عرض، وزن یا متراژ رول، نوع مصرف، رنگ، مقدار سفارش و محل تحویل را اعلام کنید تا قیمت و امکان تولید بررسی شود.",
-            "translation": ""
+            "translation": "يرجى تحديد السماكة والعرض ووزن اللفة أو طولها ونوع الاستخدام واللون والكمية ومكان التسليم، حتى يمكن مراجعة السعر وإمكانية الإنتاج."
           }
         ],
         "metadata_segments": [],
