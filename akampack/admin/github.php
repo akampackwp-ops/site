@@ -401,7 +401,7 @@ $labels = [
 ];
 $moduleLabels = [
     'google_reports' => 'گزارش و تحلیل گوگل',
-    'multilingual' => 'زبان‌ها و ترجمه‌ها',
+    'multilingual' => 'ترجمه محتوا',
     'seo' => 'سئو',
     'content_studio' => 'استودیو محتوا و مقالات',
     'languages' => 'مدیریت زبان‌ها',
