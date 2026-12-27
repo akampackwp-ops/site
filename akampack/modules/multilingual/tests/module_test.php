@@ -168,6 +168,52 @@ $assert(str_contains($translationServiceSource, 'ورود ترجمه اجزای 
     && str_contains($translationServiceSource, 'cms_multilingual_site_seo_ready($pdo)'),
     'an already-created shared translation delivery cannot be imported before site-wide SEO is complete');
 require_once $root . '/order-chatgpt.php';
+
+$htmlSource = '<header class="overlay"><h1>عنوان فارسی</h1><p>متن <strong>برجسته</strong> و LDPE</p><a href="/fa/page/">پیوند</a><svg><title>آیکن ثابت</title></svg><style>.x{color:red}</style></header>';
+$htmlDocument = ['sections' => [['type' => 'html', 'html' => $htmlSource]]];
+$htmlSegments = cms_multilingual_collect_segments($htmlDocument);
+$assert(count($htmlSegments) === 5, 'page-builder HTML exposes visible text nodes while excluding SVG and style internals');
+$assert(str_starts_with((string) ($htmlSegments[0]['path'] ?? ''), '/sections/0/html/@text/')
+    && str_contains((string) ($htmlSegments[4]['path'] ?? ''), '/html/@text/'),
+    'HTML text segments use stable JSON-pointer paths without replacing the HTML field as a whole');
+$translatedHtmlDocument = $htmlDocument;
+foreach ($htmlSegments as $htmlIndex => $htmlSegment) {
+    $replacement = $htmlIndex === 3 ? 'and LDPE' : 'Translated ' . ($htmlIndex + 1);
+    cms_multilingual_pointer_set($translatedHtmlDocument, $htmlSegment['path'], $replacement);
+}
+$translatedHtml = $translatedHtmlDocument['sections'][0]['html'];
+$assert(str_contains($translatedHtml, '<header class="overlay">')
+    && str_contains($translatedHtml, '<strong>Translated 3</strong>')
+    && str_contains($translatedHtml, 'href="/fa/page/"')
+    && str_contains($translatedHtml, '<svg><title>آیکن ثابت</title></svg>')
+    && str_contains($translatedHtml, '<style>.x{color:red}</style>'),
+    'HTML text-node import preserves original tags, classes, URLs, SVG and inline CSS byte-for-byte');
+$assert(!str_contains($translatedHtml, 'عنوان فارسی')
+    && !str_contains($translatedHtml, 'برجسته')
+    && str_contains($translatedHtml, 'and LDPE'),
+    'visible page-builder text is translated while protected polymer codes remain unchanged');
+$assert(str_contains($translationServiceSource, 'site:footer:custom-html:')
+    && str_contains($translationServiceSource, 'cms_multilingual_menu_html_key_prefix')
+    && str_contains($translationServiceSource, 'cms_multilingual_translate_shared_html'),
+    'custom navigation and footer HTML text nodes are included in shared translation memory');
+$autoContentOrderStart = strpos($translationOrderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(');
+$autoContentOrderEnd = $autoContentOrderStart === false ? false : strpos($translationOrderSource, "\nfunction ", $autoContentOrderStart + 10);
+$autoContentOrderCode = $autoContentOrderStart !== false && $autoContentOrderEnd !== false
+    ? substr($translationOrderSource, $autoContentOrderStart, $autoContentOrderEnd - $autoContentOrderStart)
+    : '';
+$assert(strpos($autoContentOrderCode, '$package = cms_multilingual_export_package($pdo, $contentId, $locale);') !== false
+    && strpos($autoContentOrderCode, '$package = cms_multilingual_export_package($pdo, $contentId, $locale);')
+        < strpos($autoContentOrderCode, 'if ($existingIsCurrent')
+    && str_contains($autoContentOrderCode, "($package['segments'] ?? []) === []"),
+    'published translations are not skipped when a newly supported HTML text segment is still missing');
+$assert(str_contains($translationServiceSource, 'function cms_multilingual_record_equivalent_slug_aliases(')
+    && str_contains($translationServiceSource, 'cms_multilingual_record_equivalent_slug_aliases($pdo, $publicRoot, $entry, $publishSlug)')
+    && str_contains($translationServiceSource, 'cms_multilingual_record_equivalent_slug_aliases($pdo, $root, $entry, (string) $entry[\'slug\'])'),
+    'source and other-locale slugs resolve to the current locale canonical URL after publish and rebuild');
+$assert(str_contains($translationServiceSource, "cms_multilingual_custom_html_has_root_tag($customMenuHtml, 'header')")
+    && str_contains($translationServiceSource, "$header .= '</header>';"),
+    'a custom page-builder header is not nested inside the generic public header shell');
+
 $completeSeo = ['seo_title' => 'SEO title', 'seo_description' => 'SEO description', 'seo_keyword' => 'focus keyword'];
 $assert(cms_multilingual_content_seo_ready($completeSeo), 'translation SEO gate accepts a source with all required SEO fields');
 foreach (['seo_title', 'seo_description', 'seo_keyword'] as $missingSeoField) {
