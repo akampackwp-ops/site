@@ -22,6 +22,7 @@
 .media-heading{align-items:center!important;margin-bottom:24px!important}
 .media-heading h1{margin:0}
 .media-scan-form{margin:0}
+.media-scan-status{margin:10px 0 0;padding:9px 12px;border:1px solid #d8e5e9;border-radius:8px;background:#f4f8fa;color:#31566a;font-size:12px;line-height:1.8}.media-scan-status.is-error{border-color:#f0d4d4;background:#fff5f4;color:#a52a22}
 .media-scan-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 16px;border:1px solid #245568;border-radius:9px;background:#245568;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
 .media-scan-button:hover{border-color:#1b454f;background:#1b454f}
 .media-scan-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
