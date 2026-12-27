@@ -959,8 +959,10 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
 
         // A pending local status is not proof of send; the exact remote file must be absent.
         $remoteExisting = cms_order_chatgpt_github_read_if_exists($expectedOrderPath);
-        if ($remoteExisting !== null) {
-            throw new RuntimeException('سفارش قبلاً در GitHub منتشر شده و قابل بازنویسی نیست؛ تغییرات باید وارد سفارش تجمیعی شوند.');
+        $remoteDelivery = cms_order_chatgpt_github_read_if_exists($expectedDeliveryPath);
+        $remoteStatus = cms_order_chatgpt_github_read_if_exists($expectedStatusPath);
+        if ($remoteExisting !== null || $remoteDelivery !== null || $remoteStatus !== null) {
+            throw new RuntimeException('سفارش یا تحویل آن قبلاً در GitHub منتشر شده و قابل بازنویسی نیست؛ تغییرات باید وارد سفارش تجمیعی شوند.');
         }
 
         $package['schema_version'] = CMS_ORDER_CHATGPT_SCHEMA;
