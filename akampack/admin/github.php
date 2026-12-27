@@ -391,26 +391,34 @@ foreach (cms_modules_catalog() as $modulePackage) {
 $moduleDefinitions = [
     'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
     'seo' => ['label' => 'سئو', 'always' => true],
-    'multilingual' => ['label' => 'ترجمه', 'always' => false],
+    'multilingual' => ['label' => 'ترجمه محتوا', 'always' => false],
+    'multilingual_shared' => ['label' => 'اجزای مشترک', 'always' => false, 'package' => 'multilingual'],
     'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
 ];
 $moduleCounts = [];
 foreach ($moduleDefinitions as $module => $definition) {
-    if (!$definition['always'] && !isset($modulePackages[$module])) continue;
+    $packageSlug = (string) ($definition['package'] ?? $module);
+    if (!$definition['always'] && !isset($modulePackages[$packageSlug])) continue;
     $moduleCounts[$module] = ['label' => $definition['label'], 'unsent' => 0, 'sent' => 0];
 }
 foreach ($orders as $order) {
     $module = (string) ($order['module'] ?? '');
-    if (!isset($moduleCounts[$module])) continue;
+    $countModule = $module;
+    if ($module === 'multilingual'
+        && (($order['order_kind'] ?? '') === 'shared-strings'
+            || str_starts_with((string) ($order['automation_key'] ?? ''), 'multilingual-shared:'))) {
+        $countModule = 'multilingual_shared';
+    }
+    if (!isset($moduleCounts[$countModule])) continue;
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
     $orderStatus = (string) ($order['status'] ?? 'pending');
     if (in_array($orderStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($order['queue_status'] ?? '') === 'completed'
         || (in_array($module, ['content_studio', 'google_reports'], true) && $orderStatus === 'delivery_received')) continue;
     if (!empty($order['local_outbox']) || in_array($orderStatus, ['queued', 'send_failed'], true)) {
-        $moduleCounts[$module]['unsent'] += $units;
+        $moduleCounts[$countModule]['unsent'] += $units;
     } elseif (!empty($order['github_commit']) || in_array($orderStatus, ['pending', 'processing', 'needs_revision', 'delivery_received', 'failed'], true)) {
-        $moduleCounts[$module]['sent'] += $units;
+        $moduleCounts[$countModule]['sent'] += $units;
     }
 }
 function cms_github_order_readable_datetime(mixed $value): string {
@@ -577,8 +585,13 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
 <?php
 $promptOrders = [];
+$promptActualModule = $moduleSlug === 'multilingual_shared' ? 'multilingual' : $moduleSlug;
 foreach ($orders as $promptOrder) {
-    if (($promptOrder['module'] ?? '') !== $moduleSlug) continue;
+    if (($promptOrder['module'] ?? '') !== $promptActualModule) continue;
+    $isSharedTranslationOrder = ($promptOrder['order_kind'] ?? '') === 'shared-strings'
+        || str_starts_with((string) ($promptOrder['automation_key'] ?? ''), 'multilingual-shared:');
+    if ($moduleSlug === 'multilingual_shared' && !$isSharedTranslationOrder) continue;
+    if ($moduleSlug === 'multilingual' && $isSharedTranslationOrder) continue;
     $promptStatus = (string) ($promptOrder['status'] ?? 'pending');
     if (in_array($promptStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($promptOrder['queue_status'] ?? '') === 'completed'
@@ -587,10 +600,10 @@ foreach ($orders as $promptOrder) {
     if ($promptOrderId === '') continue;
     $promptOrderPath = is_string($promptOrder['order_path'] ?? null) ? (string) $promptOrder['order_path'] : '';
     if (!str_starts_with($promptOrderPath, 'akampack/order-chatgpt/') && !str_starts_with($promptOrderPath, '.kaveh/')) {
-        $promptOrderPath = cms_order_chatgpt_remote_directory($moduleSlug, 'orders') . '/' . $promptOrderId . '.json';
+        $promptOrderPath = cms_order_chatgpt_remote_directory($promptActualModule, 'orders') . '/' . $promptOrderId . '.json';
     }
     $promptSlotFilename = $promptOrder['remote_order_filename'] ?? null;
-    $promptSlotPrefix = cms_order_chatgpt_readable_order_prefix($moduleSlug);
+    $promptSlotPrefix = cms_order_chatgpt_readable_order_prefix($promptActualModule);
     $promptSlotPattern = in_array($moduleSlug, ['content_studio', 'google_reports'], true) ? '[1-5]' : '[1-9][0-9]{0,8}';
     if (is_string($promptSlotFilename) && preg_match('/\\A' . preg_quote($promptSlotPrefix, '/') . '-' . $promptSlotPattern . '\\.json\\z/D', $promptSlotFilename) === 1) {
         $promptOrderPath = cms_order_chatgpt_remote_directory($moduleSlug, 'orders') . '/' . $promptSlotFilename;
@@ -602,13 +615,13 @@ foreach ($orders as $promptOrder) {
         'path' => $promptOrderPath,
     ];
 }
-$moduleSourcePath = $moduleSlug === 'seo' ? 'akampack/seo/' : 'akampack/modules/' . $moduleSlug . '/';
+$moduleSourcePath = $promptActualModule === 'seo' ? 'akampack/seo/' : 'akampack/modules/' . $promptActualModule . '/';
 $promptLines = [
     '# دستورکار انجام سفارش‌های Kaveh CMS',
     '',
     'مخزن: akampackwp-ops/site',
     'شاخه: main',
-    'ماژول: ' . $moduleCount['label'] . ' (' . $moduleSlug . ')',
+    'ماژول: ' . $moduleCount['label'] . ' (' . $promptActualModule . ')',
     'مسیر کد ماژول برای بررسی: ' . $moduleSourcePath,
     '',
     '## سفارش‌های فعال این ماژول',
