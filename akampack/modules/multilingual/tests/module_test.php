@@ -49,7 +49,12 @@ $requestIdPattern = '^multilingual-(?:(?:join-)?[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:
 $assert(($order['properties']['request_id']['pattern'] ?? null) === $requestIdPattern, 'request id identifies locale or shared order type');
 $assert(($delivery['properties']['request_id']['pattern'] ?? null) === $requestIdPattern, 'delivery can echo the readable request id');
 $assert(($delivery['properties']['internal_order_id']['pattern'] ?? null) === $idPattern, 'delivery can echo the internal order id');
-$assert(($order['properties']['remote_order_filename']['pattern'] ?? null) === '^multilingual-(?:(?:join-)?[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?|join)-[1-9][0-9]{0,8}\.json$assert(($order['properties']['package_type']['const'] ?? null) === 'translation_bundle_request', 'order package type is fixed');
+$remoteFilenamePattern = substr($requestIdPattern, 0, -1) . '\\.json$';
+$assert(($order['properties']['remote_order_filename']['pattern'] ?? null) === $remoteFilenamePattern
+    && ($delivery['properties']['remote_order_filename']['pattern'] ?? null) === $remoteFilenamePattern
+    && ($status['properties']['remote_order_filename']['pattern'] ?? null) === $remoteFilenamePattern,
+    'order, delivery and status preserve the same locale-aware readable filename contract');
+$assert(($order['properties']['package_type']['const'] ?? null) === 'translation_bundle_request', 'order package type is fixed');
 $assert(($order['properties']['order_system']['const'] ?? null) === 'kaveh-order-chatgpt', 'order uses the central order system');
 $assert(($delivery['properties']['package_type']['const'] ?? null) === 'delivery', 'delivery package type is fixed');
 $assert(($delivery['properties']['delivery_type']['const'] ?? null) === 'multilingual_translation_bundle', 'delivery type is fixed');
