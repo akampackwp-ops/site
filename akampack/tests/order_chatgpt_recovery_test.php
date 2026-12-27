@@ -60,6 +60,7 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
+require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
 
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
@@ -392,7 +393,7 @@ try {
     $assert(($completedAfterRecovery['remote_completion_pending'] ?? true) === false, 'successful reconciliation clears the local retry marker');
     $assert($putCount === 2, 'recovery reads the accepted completion marker without issuing a duplicate remote write');
 
-    // A changed source revision must refresh the same unfinished multilingual order.
+    // A sent initial order is immutable; subsequent source revisions belong in a locale join.
     $translationOrderId = 'ml-20261227-120000-a1b2c3d4';
     $translationPackage = [
         'module' => 'multilingual',
@@ -417,6 +418,7 @@ try {
                 'source' => [
                     'content_id' => '01JGFJJ0000000000000000001',
                     'sha256' => hash('sha256', 'translation-revision-one'),
+                    'metadata_sha256' => hash('sha256', 'translation-metadata'),
                     'title' => 'Translation revision one',
                 ],
                 'target' => ['locale' => 'en'],
@@ -441,103 +443,74 @@ try {
         && in_array($translationOrderId, $translationInitialPublish['published'] ?? [], true)
         && is_array($translationRemoteBefore),
         'first multilingual revision is queued locally and published as one remote order');
-    $translationSecondPackage = $translationPackage;
-    $translationSecondPackage['automation_key'] = 'multilingual:source-one:revision-two:1';
-    $translationSecondPackage['bundle']['content_packages'][0]['source']['sha256'] = hash('sha256', 'translation-revision-two');
-    $translationSecondPackage['bundle']['content_packages'][0]['source']['title'] = 'Translation revision two';
-    $translationSecondPackage['bundle']['content_packages'][0]['segments'][0]['source'] = 'متن اصلاح‌شده';
-    $translationSecondPackage['bundle_sha256'] = hash(
-        'sha256',
-        json_encode($translationSecondPackage['bundle'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
-    );
-    $beforeTranslationUpdatePuts = $putCount;
-    $translationUpdateQueued = cms_order_chatgpt_queue_existing_order_update(
-        'multilingual',
-        $translationOrderId,
-        $translationSecondPackage,
-        ['title' => 'Translation revision two', 'instructions' => 'Translate the latest revision only.']
-    );
-    $translationRemoteUnchanged = json_decode((string) ($remoteFiles[$translationRemotePath] ?? ''), true);
-    $assert(($translationUpdateQueued['status'] ?? '') === 'queued'
-        && !empty($translationUpdateQueued['local_outbox'])
-        && !empty($translationUpdateQueued['remote_update_pending'])
-        && $putCount === $beforeTranslationUpdatePuts
-        && ($translationRemoteUnchanged['bundle_sha256'] ?? '') === ($translationPackage['bundle_sha256'] ?? ''),
-        'source revision update is staged locally without a GitHub request or a second order');
-    $translationUpdatePublish = cms_order_chatgpt_publish_queued(50, ['multilingual/' . $translationOrderId]);
-    $translationRemoteAfter = json_decode((string) ($remoteFiles[$translationRemotePath] ?? ''), true);
-    $translationLocalAfter = cms_order_chatgpt_json_read($translationLocalPath);
-    $assert(in_array($translationOrderId, $translationUpdatePublish['published'] ?? [], true)
-        && ($translationRemoteAfter['bundle_sha256'] ?? '') === $translationSecondPackage['bundle_sha256']
-        && ($translationRemoteAfter['bundle']['content_packages'][0]['source']['title'] ?? '') === 'Translation revision two'
-        && !isset($translationRemoteAfter['_kaveh_update_existing'])
-        && ($translationLocalAfter['status'] ?? '') === 'pending'
-        && empty($translationLocalAfter['local_outbox'])
-        && empty($translationLocalAfter['remote_update_pending'])
-        && count(array_filter(array_keys($remoteFiles), static fn(string $key): bool => str_contains($key, '/multilingual/orders/'))) === 1,
-        'GitHub refresh replaces the existing pending order in place and preserves its order ID and path');
-    // If remote work has already started, never overwrite it; create and publish a new revision order.
-    $translationRemoteProcessing = $translationRemoteAfter;
-    $translationRemoteProcessing['queue_status'] = 'processing';
-    $remoteFiles[$translationRemotePath] = json_encode($translationRemoteProcessing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    $translationThirdPackage = $translationSecondPackage;
-    $translationThirdPackage['automation_key'] = 'multilingual:source-one:revision-three:1';
-    $translationThirdPackage['bundle']['content_packages'][0]['source']['sha256'] = hash('sha256', 'translation-revision-three');
-    $translationThirdPackage['bundle']['content_packages'][0]['source']['title'] = 'Translation revision three';
-    $translationThirdPackage['bundle']['content_packages'][0]['segments'][0]['source'] = 'متن نهایی اصلاح‌شده';
-    $translationThirdPackage['bundle_sha256'] = hash(
-        'sha256',
-        json_encode($translationThirdPackage['bundle'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
-    );
-    cms_order_chatgpt_queue_existing_order_update(
-        'multilingual',
-        $translationOrderId,
-        $translationThirdPackage,
-        ['title' => 'Translation revision three', 'instructions' => 'Translate the latest revision only.']
-    );
-    $translationThirdPublish = cms_order_chatgpt_publish_queued(50);
-    $translationSupersededLocal = cms_order_chatgpt_json_read($translationLocalPath);
-    $replacementOrderId = (string) ($translationSupersededLocal['superseded_by'] ?? '');
-    $replacementLocalPath = $replacementOrderId !== ''
-        ? cms_order_chatgpt_local_path('orders', 'multilingual', $replacementOrderId)
-        : '';
-    $replacementLocal = $replacementLocalPath !== '' && is_file($replacementLocalPath)
-        ? cms_order_chatgpt_json_read($replacementLocalPath)
-        : [];
-    $replacementRemotePath = (string) ($replacementLocal['order_path'] ?? '');
-    $replacementRemote = json_decode((string) ($remoteFiles[$replacementRemotePath] ?? ''), true);
-    $assert(in_array($replacementOrderId, $translationThirdPublish['published'] ?? [], true)
-        && ($translationSupersededLocal['status'] ?? '') === 'superseded'
-        && ($translationSupersededLocal['superseded_by'] ?? '') === $replacementOrderId
-        && $replacementOrderId !== $translationOrderId
-        && ($replacementLocal['status'] ?? '') === 'pending'
-        && ($replacementLocal['source_hash'] ?? '') === hash('sha256', 'translation-revision-three')
-        && ($replacementRemote['bundle']['content_packages'][0]['source']['title'] ?? '') === 'Translation revision three'
-        && ($remoteFiles[$translationRemotePath] ?? '') !== '',
-        'an in-progress remote translation is preserved and the latest source revision is published as a new order: ' . json_encode([
-            'published' => $translationThirdPublish['published'] ?? [],
-            'failed' => $translationThirdPublish['failed'] ?? [],
-            'old_status' => $translationSupersededLocal['status'] ?? null,
-            'superseded_by' => $replacementOrderId,
-            'new_local' => $replacementLocal,
-            'new_remote' => $replacementRemote,
-            'old_remote' => $translationRemoteProcessing,
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
-    $translationCompleted = cms_order_chatgpt_mark_completed('multilingual', $replacementOrderId, ['integration_test' => true]);
-    $completedUpdateRejected = false;
+    $translationSecondPackage = $translationPackage['bundle']['content_packages'][0];
+    $translationSecondPackage['source']['sha256'] = hash('sha256', 'translation-revision-two');
+    $translationSecondPackage['source']['title'] = 'Translation revision two';
+    $translationSecondPackage['segments'][0]['source'] = 'متن اصلاح‌شده';
+    $beforeTranslationUpdatePuts = $putCount;
+    $sentInitialUpdateRejected = false;
     try {
         cms_order_chatgpt_queue_existing_order_update(
             'multilingual',
-            $replacementOrderId,
-            $translationThirdPackage,
-            ['title' => 'Must not reopen completed order', 'instructions' => '']
+            $translationOrderId,
+            $translationPackage,
+            ['title' => 'Must not rewrite sent order', 'instructions' => '']
         );
     } catch (RuntimeException $exception) {
-        $completedUpdateRejected = str_contains($exception->getMessage(), 'قابل به‌روزرسانی نیست');
+        $sentInitialUpdateRejected = str_contains($exception->getMessage(), 'تغییرناپذیر');
     }
-    $assert(($translationCompleted['status'] ?? '') === 'completed' && $completedUpdateRejected,
-        'a completed translation order is immutable and a later source revision must use a new order ID');
+    $translationRemoteUnchanged = json_decode((string) ($remoteFiles[$translationRemotePath] ?? ''), true);
+    $assert($sentInitialUpdateRejected
+        && $putCount === $beforeTranslationUpdatePuts
+        && ($translationRemoteUnchanged['bundle_sha256'] ?? '') === ($translationPackage['bundle_sha256'] ?? ''),
+        'a sent initial multilingual order is immutable and cannot be staged for an in-place remote update');
+
+    $joinOne = cms_multilingual_queue_locale_join_bundle('en', [$translationSecondPackage], [], 1);
+    $joinOneId = (string)($joinOne['order_id'] ?? '');
+    $joinOnePath = $joinOneId !== '' ? cms_order_chatgpt_local_path('orders', 'multilingual', $joinOneId) : '';
+    $joinOneLocal = $joinOnePath !== '' && is_file($joinOnePath) ? cms_order_chatgpt_json_read($joinOnePath) : [];
+    $assert(($joinOne['status'] ?? '') === 'order-created'
+        && ($joinOneLocal['request_id'] ?? '') === 'multilingual-join-en-1'
+        && !empty($joinOneLocal['local_outbox']),
+        'the first post-send content revision creates the locale-specific join order');
+
+    $translationThirdPackage = $translationSecondPackage;
+    $translationThirdPackage['source']['sha256'] = hash('sha256', 'translation-revision-three');
+    $translationThirdPackage['source']['title'] = 'Translation revision three';
+    $translationThirdPackage['segments'][0]['source'] = 'متن نهایی اصلاح‌شده';
+    $joinOneUpdated = cms_multilingual_queue_locale_join_bundle('en', [$translationThirdPackage], [], 1);
+    $joinOneAfterUpdate = cms_order_chatgpt_json_read($joinOnePath);
+    $assert(($joinOneUpdated['status'] ?? '') === 'order-updated'
+        && ($joinOneUpdated['order_id'] ?? '') === $joinOneId
+        && ($joinOneAfterUpdate['request_id'] ?? '') === 'multilingual-join-en-1'
+        && count($joinOneAfterUpdate['bundle']['content_packages'] ?? []) === 1
+        && ($joinOneAfterUpdate['bundle']['content_packages'][0]['source']['sha256'] ?? '') === hash('sha256', 'translation-revision-three'),
+        'repeated pre-send edits replace the same page package inside the same unsent join order');
+
+    $joinOnePublish = cms_order_chatgpt_publish_queued(50, ['multilingual/' . $joinOneId]);
+    $joinOneRemotePath = (string)($joinOneAfterUpdate['order_path'] ?? '');
+    $joinOneRemote = json_decode((string)($remoteFiles[$joinOneRemotePath] ?? ''), true);
+    $assert(in_array($joinOneId, $joinOnePublish['published'] ?? [], true)
+        && ($joinOneRemote['bundle']['content_packages'][0]['source']['sha256'] ?? '') === hash('sha256', 'translation-revision-three'),
+        'publishing a locale join sends the merged latest page revision');
+
+    $translationFourthPackage = $translationThirdPackage;
+    $translationFourthPackage['source']['sha256'] = hash('sha256', 'translation-revision-four');
+    $translationFourthPackage['source']['title'] = 'Translation revision four';
+    $translationFourthPackage['segments'][0]['source'] = 'نسخه چهارم';
+    $joinTwo = cms_multilingual_queue_locale_join_bundle('en', [$translationFourthPackage], [], 1);
+    $joinTwoId = (string)($joinTwo['order_id'] ?? '');
+    $joinTwoLocalPath = $joinTwoId !== '' ? cms_order_chatgpt_local_path('orders', 'multilingual', $joinTwoId) : '';
+    $joinTwoLocal = $joinTwoLocalPath !== '' && is_file($joinTwoLocalPath) ? cms_order_chatgpt_json_read($joinTwoLocalPath) : [];
+    $assert(($joinTwo['status'] ?? '') === 'order-created'
+        && $joinTwoId !== $joinOneId
+        && ($joinTwoLocal['request_id'] ?? '') === 'multilingual-join-en-2',
+        'a sent join is immutable and the next page revision creates the next numbered join');
+    $joinTwoPublish = cms_order_chatgpt_publish_queued(50, ['multilingual/' . $joinTwoId]);
+    $assert(in_array($joinTwoId, $joinTwoPublish['published'] ?? [], true)
+        && count(array_filter(array_keys($remoteFiles), static fn(string $key): bool => str_contains($key, '/multilingual/orders/'))) === 3,
+        'successive locale joins publish as distinct immutable GitHub order files');
 
     // A queued order that has not yet been sent must also be updated in place.
     $preSendOrderId = 'ml-20261227-140000-b1c2d3e4';
