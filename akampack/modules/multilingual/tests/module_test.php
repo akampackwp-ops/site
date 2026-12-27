@@ -133,6 +133,10 @@ $assert(str_contains($translationServiceSource, 'Never reuse a Persian/Arabic-sc
     && str_contains($translationServiceSource, "hash_equals(\$row['source_text'], \$row['translation'])")
     && str_contains($translationServiceSource, "hash_equals(\$sourceValue, \$known['translation'])"),
     'untranslated Persian source strings are neither treated as completed memory nor reapplied to target pages and metadata');
+$assert(str_contains($translationServiceSource, 'SELECT slug FROM mod_multilingual_entries')
+    && str_contains($translationServiceSource, "\$field === 'slug' && \$existingTargetSlug !== null")
+    && str_contains($translationServiceSource, 'never rename an existing page or article during a body-translation backfill'),
+    'translation backfills preserve the existing public slug instead of renaming or orphaning published locale pages');
 $assert(str_contains($translationOrderSource, 'non-translatable source change')
     && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
     && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true)'),
