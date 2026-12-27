@@ -1,12 +1,12 @@
 {
-  "schema_version": 1,
-  "module": "multilingual",
-  "order_id": "ml-20261227-103505-caf83570",
-  "status": "processing",
-  "updated_at": "2026-12-27T13:10:48.240Z",
-  "note": "Retry after multilingual import validation and persistence fixes.",
-  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
-  "internal_order_id": "ml-20261227-103505-caf83570",
-  "request_id": "multilingual-ar-2",
-  "remote_order_filename": "multilingual-ar-2.json"
+    "schema_version": 1,
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "module": "multilingual",
+    "order_id": "ml-20261227-103505-caf83570",
+    "internal_order_id": "ml-20261227-103505-caf83570",
+    "request_id": "multilingual-ar-2",
+    "remote_order_filename": "multilingual-ar-2.json",
+    "status": "needs_revision",
+    "updated_at": "2026-12-27T13:33:03+00:00",
+    "note": "بخش مسیر فایل ترجمه معتبر نیست."
 }
