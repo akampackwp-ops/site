@@ -6569,7 +6569,8 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     }
     foreach ($bundle['content_packages'] as $package) {
         // Re-read and validate one source at a time so memory remains bounded for large bundles.
-        cms_multilingual_import_and_store($pdo, $package);
+        $result = cms_multilingual_import_and_store($pdo, $package);
+        $localesToRefresh[$result['locale']] = true;
     }
 
     // One locale fragment serves every page. Rebuild it once, even if thousands
