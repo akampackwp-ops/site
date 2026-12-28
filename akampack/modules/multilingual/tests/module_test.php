@@ -277,6 +277,10 @@ $assert(str_contains($translationServiceSource, '// Validate every populated tar
     && str_contains($translationServiceSource, 'cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)'),
     'all populated metadata values are checked for untranslated source text and protected tokens, including legacy bundles and reused values');
 
+$assert(str_contains($translationServiceSource, '$sharedChromeResult = cms_multilingual_build_shared_chrome($pdo, $locale)')
+    && str_contains($translationServiceSource, 'هدر یا فوتر زبان مقصد هنوز ترجمه کامل ندارد'),
+    'the canonical document builder refuses to publish a page while its shared header or footer remains untranslated');
+
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
     && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)'),
     'every page and article translation order is blocked until all three SEO metadata fields are complete');
