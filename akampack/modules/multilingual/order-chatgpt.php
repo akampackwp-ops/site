@@ -1901,53 +1901,17 @@ function cms_multilingual_order_needs_revision_rebuild(array $order, array $loca
     if ($status === 'needs_revision') return true;
     if ($status !== 'returned') return false;
 
-    $replacementId = $order['revision_replacement_order_id'] ?? null;
-    if (!is_string($replacementId) || !cms_order_chatgpt_id_valid($replacementId)) return true;
-    $replacement = $localOrdersById[$replacementId] ?? null;
-    if (!is_array($replacement)
-        || ($replacement['module'] ?? '') !== 'multilingual'
-        || !is_array($replacement['bundle'] ?? null)) return true;
-
-    $replacementStatus = (string) ($replacement['status'] ?? '');
-    if (in_array($replacementStatus, [
-        'needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed',
-    ], true)) return true;
-
-    $requiredLocales = [];
-    foreach (is_array($order['target_locales'] ?? null) ? $order['target_locales'] : [] as $targetLocale) {
-        if (is_string($targetLocale) && $targetLocale !== '') $requiredLocales[$targetLocale] = true;
-    }
-    foreach (($order['bundle']['content_packages'] ?? []) as $package) {
-        $targetLocale = is_array($package) ? ($package['target']['locale'] ?? null) : null;
-        if (is_string($targetLocale) && $targetLocale !== '') $requiredLocales[$targetLocale] = true;
-    }
-    foreach (($order['bundle']['shared_packages'] ?? []) as $package) {
-        $targetLocale = is_array($package) ? ($package['target_locale'] ?? null) : null;
-        if (is_string($targetLocale) && $targetLocale !== '') $requiredLocales[$targetLocale] = true;
-    }
-    $replacementLocales = is_array($replacement['target_locales'] ?? null) ? $replacement['target_locales'] : [];
-    if ($requiredLocales === []) return true;
-    foreach (array_keys($requiredLocales) as $requiredLocale) {
-        if (!in_array($requiredLocale, $replacementLocales, true)) return true;
-    }
-
-    // A linked replacement is reusable only when its lifecycle has real evidence:
-    // a remote order/delivery, or a verified local queued outbox. A stale local
-    // pending/processing label without either must be reconciled, never trusted.
-    $presence = cms_multilingual_order_remote_presence($replacement);
-    if ($presence === null) return true;
-    if ($presence === true || cms_multilingual_order_delivery_exists($replacementId)) return false;
-    return !(
-        $presence === false
-        && in_array($replacementStatus, ['queued', 'send_failed'], true)
-        && !empty($replacement['local_outbox'])
-        && cms_multilingual_order_outbox_exists($replacementId)
-    );
+    // Every returned order is re-evaluated against freshly exported source
+    // packages by the reconciliation routine below. A remote order or delivery
+    // proves existence, not that the replacement still covers the latest source
+    // revision, metadata, segments, and every locale. Reuse is decided only by
+    // the immutable-bundle coverage checks before a new replacement is created.
+    return true;
 }
 
 /**
- * Rebuild missing translations for rejected orders and returned orders whose
- * replacement is missing or terminal. Failed deliveries remain immutable.
+ * Rebuild missing translations for needs-revision orders and revalidate every
+ * returned order against current source-package coverage. Failed deliveries remain immutable.
  */
 function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array
 {
