@@ -2098,13 +2098,18 @@ try {
         $staleRecoveryResult = cms_multilingual_with_publish_lock(
             static fn (): array => cms_multilingual_recover_stale_build_jobs($pdo)
         );
-        $staleProbeStates = $pdo->query(
+        $staleProbeRows = $pdo->query(
             "SELECT target_key, status FROM mod_multilingual_build_queue
              WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'"
-        )->fetchAll(PDO::FETCH_KEY_PAIR);
-        $assert(($staleProbeStates['worker-recovery-probe-requeue'] ?? null) === 'pending'
-            && ($staleProbeStates['worker-recovery-probe-max-attempts'] ?? null) === 'failed'
-            && ($staleProbeStates['worker-recovery-probe-pending-duplicate'] ?? null) === 'pending'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $staleProbeStates = [];
+        foreach ($staleProbeRows as $staleProbeRow) {
+            $staleProbeStates[(string) $staleProbeRow['target_key']][(string) $staleProbeRow['status']] = true;
+        }
+        $assert(isset($staleProbeStates['worker-recovery-probe-requeue']['pending'])
+            && isset($staleProbeStates['worker-recovery-probe-max-attempts']['failed'])
+            && isset($staleProbeStates['worker-recovery-probe-pending-duplicate']['failed'])
+            && isset($staleProbeStates['worker-recovery-probe-pending-duplicate']['pending'])
             && (int) ($staleRecoveryResult['requeued'] ?? 0) >= 1
             && (int) ($staleRecoveryResult['failed'] ?? 0) >= 2,
             'a stopped worker requeues recoverable jobs but fails exhausted or superseded processing rows without losing the newer pending job');
