@@ -3023,7 +3023,14 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
 
     $email = (string) ($settings['contact_email'] ?? '');
     $phone = (string) ($settings['contact_phone'] ?? '');
-    $phoneLink = preg_replace('/[^+0-9]/', '', $phone) ?: '';
+    $phoneAscii = strtr($phone, [
+        '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+        '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+        '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+    ]);
+    $phoneLink = preg_replace('/[^+0-9]/', '', $phoneAscii) ?: '';
+    if (strtolower(explode('-', $locale)[0]) === 'en') $phone = $phoneAscii;
     $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
         ? cms_content_render_sanitize_html($settings['footer_html'], true) : '';
     $customFooterHtml = cms_multilingual_translate_shared_html($pdo, $locale, $customFooterHtml, 'site:footer:custom-html');
