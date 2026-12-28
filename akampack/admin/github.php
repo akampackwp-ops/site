@@ -278,9 +278,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 is_array($syncResult['revision_orders_created'] ?? null) ? $syncResult['revision_orders_created'] : [],
                 static fn($id): bool => is_string($id) && $id !== ''
             )));
+            $revisionReturnedCount = count(array_unique(array_filter(
+                is_array($syncResult['revision_orders_returned'] ?? null) ? $syncResult['revision_orders_returned'] : [],
+                static fn($id): bool => is_string($id) && $id !== ''
+            )));
+            $returnedCount = max((int) $returnedImportIssues['count'], $revisionReturnedCount);
             $notice = 'دریافت سفارش‌های ترجمه انجام شد. ' . $downloadedCount . ' فایل دانلود و '
                 . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل نادیده‌گرفته‌شده، '
-                . $deferredCount . ' مورد معوق و ' . (int) $returnedImportIssues['count'] . ' مرجوعی ثبت شد.'
+                . $deferredCount . ' مورد معوق و ' . $returnedCount . ' مرجوعی ثبت شد.'
                 . ($revisionOrderCount > 0 ? ' ' . $revisionOrderCount . ' سفارش اصلاحی جدید نیز ساخته شد؛ اکنون آن‌ها را ارسال کنید.' : '');
             // Keep the complete issue list visible; do not silently truncate status details.
             $partialProblems = $moduleIssues;
