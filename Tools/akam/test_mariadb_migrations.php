@@ -1010,6 +1010,152 @@ try {
             && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0]),
             'a subsequent locale rebuild preserves the translated body instead of regenerating it from Persian source');
 
+        // Exercise real multi-package staging failure, partial publication failure,
+        // and replay of the exact same delivery against MariaDB.
+        $faultSourceId = cms_content_json_new_id();
+        $faultSourceContent = [
+            'sections' => [[
+                'type' => 'hero',
+                'heading' => 'صفحه دوم آزمایشی',
+                'body' => 'متن مستقل صفحه دوم برای آزمون بازیابی سفارش چندمحتوایی',
+            ]],
+        ];
+        $faultSaved = cms_content_json_save('page', $faultSourceId, $faultSourceContent);
+        $faultSourceSlug = 'runtime-fault-source-' . substr(hash('sha256', $faultSourceId), 0, 8);
+        $faultTargetSlug = 'runtime-fault-target-' . substr(hash('sha256', $faultSourceId), 0, 8);
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, seo_title, seo_description, seo_keyword,
+                 status, source_json_path, source_hash, author_id, published_at)
+             VALUES (:public_id, 'page', :slug, :title, :excerpt, :seo_title, :seo_description, :seo_keyword,
+                     'published', :source_json_path, :source_hash, :author_id, CURRENT_TIMESTAMP)"
+        )->execute([
+            'public_id' => $faultSourceId,
+            'slug' => $faultSourceSlug,
+            'title' => 'صفحه دوم آزمایشی',
+            'excerpt' => 'خلاصه صفحه دوم',
+            'seo_title' => 'عنوان سئوی صفحه دوم',
+            'seo_description' => 'توضیحات متای صفحه دوم برای آزمون بازیابی',
+            'seo_keyword' => 'آزمون بازیابی چندمحتوایی',
+            'source_json_path' => $faultSaved['relative_path'],
+            'source_hash' => $faultSaved['hash'],
+            'author_id' => $authorId,
+        ]);
+        $faultPackage = cms_multilingual_export_package($pdo, $faultSourceId, 'en');
+        $faultPackage['target']['title'] = 'Second Runtime Recovery Page';
+        $faultPackage['target']['slug'] = $faultTargetSlug;
+        $faultPackage['target']['excerpt'] = 'Second runtime recovery excerpt';
+        $faultPackage['target']['seo_title'] = 'Second Runtime Recovery | Kaveh';
+        $faultPackage['target']['seo_description'] = 'A second page for multi-content delivery recovery tests.';
+        $faultPackage['target']['seo_keyword'] = 'multi content recovery';
+        foreach ($faultPackage['segments'] as $index => &$faultSegment) {
+            $faultSegment['translation'] = 'Second page translated segment ' . ($index + 1);
+        }
+        unset($faultSegment);
+        $faultBundle = [
+            'format' => 'kaveh-translation-bundle',
+            'schema' => 2,
+            'source_locale' => 'fa-IR',
+            'content_packages' => [$runtimePackage, $faultPackage],
+            'shared_packages' => [],
+        ];
+        $faultEntryQuery = $pdo->prepare(
+            'SELECT * FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+        );
+        $faultSecondOutput = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . $faultTargetSlug . DIRECTORY_SEPARATOR . 'index.html';
+        $faultRuntimeOutputBefore = (string) file_get_contents($runtimeOutputFile);
+
+        $stageFailureTrigger = 'test_multilingual_stage_fail_' . bin2hex(random_bytes(4));
+        $pdo->exec(
+            "CREATE TRIGGER {$stageFailureTrigger} BEFORE INSERT ON mod_multilingual_entries
+             FOR EACH ROW
+             BEGIN
+                 IF NEW.source_content_id = " . $pdo->quote($faultSourceId) . " THEN
+                     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'simulated second package staging failure';
+                 END IF;
+             END"
+        );
+        $stageFailureObserved = false;
+        try {
+            cms_multilingual_import_bundle($pdo, $faultBundle, $authorId);
+        } catch (Throwable $stageError) {
+            $stageFailureObserved = str_contains($stageError->getMessage(), 'simulated second package staging failure');
+        } finally {
+            $pdo->exec('DROP TRIGGER IF EXISTS ' . $stageFailureTrigger);
+        }
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $afterFirstStageFailure = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $faultEntryQuery->execute(['source_id' => $faultSourceId, 'locale' => 'en']);
+        $afterSecondStageFailure = $faultEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $assert($stageFailureObserved
+            && is_array($afterFirstStageFailure)
+            && ($afterFirstStageFailure['status'] ?? '') === 'published'
+            && (string) ($afterFirstStageFailure['pending_body_html_path'] ?? '') !== ''
+            && $afterSecondStageFailure === false
+            && (string) file_get_contents($runtimeOutputFile) === $faultRuntimeOutputBefore
+            && !file_exists($faultSecondOutput),
+            'a real failure while staging package two preserves package one as a pending candidate, leaves package two unwritten, and does not change either public page');
+
+        $publishFailureTrigger = 'test_multilingual_publish_fail_' . bin2hex(random_bytes(4));
+        $pdo->exec(
+            "CREATE TRIGGER {$publishFailureTrigger} BEFORE UPDATE ON mod_multilingual_entries
+             FOR EACH ROW
+             BEGIN
+                 IF NEW.source_content_id = " . $pdo->quote($faultSourceId) . "
+                    AND NEW.status = 'published' AND OLD.status <> 'published' THEN
+                     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'simulated second page publication failure';
+                 END IF;
+             END"
+        );
+        $publishFailureObserved = false;
+        try {
+            // Retry the identical delivery: both candidates stage, page one publishes,
+            // and the injected failure stops page two without undoing page one.
+            cms_multilingual_import_bundle($pdo, $faultBundle, $authorId);
+        } catch (Throwable $publishError) {
+            $publishFailureObserved = str_contains($publishError->getMessage(), 'simulated second page publication failure');
+        } finally {
+            $pdo->exec('DROP TRIGGER IF EXISTS ' . $publishFailureTrigger);
+        }
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $afterFirstPublished = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $faultEntryQuery->execute(['source_id' => $faultSourceId, 'locale' => 'en']);
+        $afterSecondPublishFailure = $faultEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $assert($publishFailureObserved
+            && is_array($afterFirstPublished)
+            && ($afterFirstPublished['status'] ?? '') === 'published'
+            && is_file($runtimeOutputFile)
+            && is_array($afterSecondPublishFailure)
+            && ($afterSecondPublishFailure['status'] ?? '') === 'review'
+            && (string) ($afterSecondPublishFailure['pending_body_html_path'] ?? '') !== ''
+            && !file_exists($faultSecondOutput),
+            'a real failure publishing package two keeps package one published and package two safely in review with its pending candidate intact');
+
+        // Replay the exact same delivery once more. Existing entries and approved
+        // memory must be updated in place, not duplicated, and both pages must converge.
+        $faultRetryResult = cms_multilingual_import_bundle($pdo, $faultBundle, $authorId);
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $afterFinalRuntimeRetry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $faultEntryQuery->execute(['source_id' => $faultSourceId, 'locale' => 'en']);
+        $afterFinalFaultRetry = $faultEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $faultPairCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id IN (:first_id, :second_id) AND locale = :locale'
+        );
+        $faultPairCount->execute(['first_id' => $runtimeSourceId, 'second_id' => $faultSourceId, 'locale' => 'en']);
+        $faultMemoryCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_segment_memory WHERE source_content_id IN (:first_id, :second_id) AND locale = :locale'
+        );
+        $faultMemoryCount->execute(['first_id' => $runtimeSourceId, 'second_id' => $faultSourceId, 'locale' => 'en']);
+        $assert(($faultRetryResult['content_count'] ?? 0) === 2
+            && is_array($afterFinalRuntimeRetry) && ($afterFinalRuntimeRetry['status'] ?? '') === 'published'
+            && is_array($afterFinalFaultRetry) && ($afterFinalFaultRetry['status'] ?? '') === 'published'
+            && is_file($runtimeOutputFile) && is_file($faultSecondOutput)
+            && (int) $faultPairCount->fetchColumn() === 2
+            && (int) $faultMemoryCount->fetchColumn() === count($runtimePackage['segments']) + count($faultPackage['segments'])
+                + 12,
+            'replaying the same delivery after partial staging and publication converges both pages without duplicate entries or approved memory');
+
         // A legacy published body with an untranslated accessibility attribute must be retained but removed from the index.
         $runtimeEntryId = (int) ($runtimeEntry['id'] ?? 0);
         $runtimeBodyPath = $private . DIRECTORY_SEPARATOR
