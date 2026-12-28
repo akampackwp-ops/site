@@ -1464,6 +1464,7 @@ function cms_order_chatgpt_import_multilingual(): array
     $deferred = [];
     $resolvedRevisionOrders = [];
     $revisionOrdersCreated = [];
+    $revisionOrdersReturned = [];
 
     // Rebuild corrections for previously rejected deliveries before sync's
     // unchanged-file shortcut can classify those same files as ignored.
@@ -1481,6 +1482,18 @@ function cms_order_chatgpt_import_multilingual(): array
             $revisionResult = cms_multilingual_requeue_needs_revision_orders(cms_auth_db(), (int) $revisionActorId);
             foreach (($revisionResult['created'] ?? []) as $revisionOrderId) {
                 if (is_string($revisionOrderId) && $revisionOrderId !== '') $revisionOrdersCreated[] = $revisionOrderId;
+            }
+            foreach (($revisionResult['returned'] ?? []) as $returnedOrderId) {
+                if (is_string($returnedOrderId) && $returnedOrderId !== '') $revisionOrdersReturned[] = $returnedOrderId;
+            }
+            foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
+                if (is_array($revisionFailure)) {
+                    $failures[] = [
+                        'order_id' => (string) ($revisionFailure['order_id'] ?? ''),
+                        'type' => 'RevisionOrderCreationFailure',
+                        'message' => (string) ($revisionFailure['message'] ?? 'ساخت سفارش جایگزین ناموفق بود.'),
+                    ];
+                }
             }
             foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
                 if (is_array($revisionFailure)) {
@@ -1696,6 +1709,20 @@ function cms_order_chatgpt_import_multilingual(): array
                                 $revisionOrdersCreated[] = $revisionOrderId;
                             }
                         }
+                        foreach (($revisionResult['returned'] ?? []) as $returnedOrderId) {
+                            if (is_string($returnedOrderId) && $returnedOrderId !== '') {
+                                $revisionOrdersReturned[] = $returnedOrderId;
+                            }
+                        }
+                        foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
+                            if (is_array($revisionFailure)) {
+                                $failures[] = [
+                                    'order_id' => (string) ($revisionFailure['order_id'] ?? $orderId),
+                                    'type' => 'RevisionOrderCreationFailure',
+                                    'message' => (string) ($revisionFailure['message'] ?? 'ساخت سفارش جایگزین ناموفق بود.'),
+                                ];
+                            }
+                        }
                         foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
                             if (is_array($revisionFailure)) {
                                 error_log('Multilingual correction order could not be created: '
@@ -1713,7 +1740,7 @@ function cms_order_chatgpt_import_multilingual(): array
             }
         }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
+    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'revision_orders_returned' => array_values(array_unique($revisionOrdersReturned)), 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
 
 /**
