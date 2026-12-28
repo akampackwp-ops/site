@@ -2163,37 +2163,42 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
     cms_order_chatgpt_json_write($localReasonPath, $record);
 
     if ($publishRemote) {
-        try {
-            if (is_array($delivery)) {
+        if (is_array($delivery)) {
+            try {
                 cms_order_chatgpt_github_write(
                     $remoteArchiveCandidate,
                     $delivery,
                     'Archive returned delivery for ' . $module . ' order ' . $orderId
                 );
                 $remoteArchivePath = $remoteArchiveCandidate;
+            } catch (Throwable $remotePayloadError) {
+                $archiveError = substr($remotePayloadError->getMessage(), 0, 500);
+                error_log('Returned delivery payload archive deferred for ' . $module . '/' . $orderId . ': ' . get_class($remotePayloadError));
             }
-            // Even when the original JSON cannot be decoded, publish its durable
-            // return reason and original source path so ChatGPT can repair the file.
-            $remoteReasonPath = $remoteReasonCandidate;
-            $record['returned_delivery_path'] = $remoteArchivePath;
-            $record['returned_reason_path'] = $remoteReasonPath;
+        }
+        // Even when the original JSON cannot be decoded or its payload archive
+        // fails, publish the durable reason and original source path separately.
+        $remoteReasonPath = $remoteReasonCandidate;
+        $record['returned_delivery_path'] = $remoteArchivePath;
+        $record['returned_reason_path'] = $remoteReasonPath;
+        if ($archiveError !== '') $record['archive_error'] = $archiveError;
+        try {
             cms_order_chatgpt_github_write(
                 $remoteReasonPath,
                 $record,
                 'Record return reason for ' . $module . ' order ' . $orderId
             );
-            cms_order_chatgpt_json_write($localReasonPath, $record);
-        } catch (Throwable $remoteArchiveError) {
-            $archiveError = substr($remoteArchiveError->getMessage(), 0, 500);
+        } catch (Throwable $remoteReasonError) {
+            $archiveError = trim($archiveError . ' / ' . substr($remoteReasonError->getMessage(), 0, 500), ' /');
             $remoteReasonPath = '';
-            $record['returned_delivery_path'] = $remoteArchivePath;
             $record['returned_reason_path'] = '';
             $record['archive_error'] = $archiveError;
-            try { cms_order_chatgpt_json_write($localReasonPath, $record); }
-            catch (Throwable $localArchiveError) {
-                error_log('Returned delivery local reason update deferred for ' . $module . '/' . $orderId . ': ' . get_class($localArchiveError));
-            }
-            error_log('Returned delivery GitHub archive deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteArchiveError));
+            error_log('Returned delivery reason publication deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteReasonError));
+        }
+        try {
+            cms_order_chatgpt_json_write($localReasonPath, $record);
+        } catch (Throwable $localArchiveError) {
+            error_log('Returned delivery local reason update deferred for ' . $module . '/' . $orderId . ': ' . get_class($localArchiveError));
         }
     }
 
