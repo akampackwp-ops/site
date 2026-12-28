@@ -96,6 +96,47 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
     $basePath = defined('CMS_BASE_PATH')
         ? rtrim((string) CMS_BASE_PATH, '/')
         : rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
+
+    // Publish the actual active locale on the document so browser validation
+    // and assistive technology use the translated page's language.
+    $documentLanguage = $language;
+    try {
+        if (function_exists('cms_multilingual_content_url_path')) {
+            $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+            if (is_string($requestPath)) {
+                $relativePath = $requestPath;
+                if ($basePath !== '' && str_starts_with($relativePath, $basePath . '/')) {
+                    $relativePath = substr($relativePath, strlen($basePath) + 1);
+                } else {
+                    $relativePath = ltrim($relativePath, '/');
+                }
+                $firstSegment = explode('/', trim($relativePath, '/'))[0] ?? '';
+                $localeRows = $pdo->query(
+                    "SELECT locale, url_prefix, is_source
+                     FROM mod_multilingual_languages
+                     WHERE is_enabled = 1"
+                )->fetchAll(PDO::FETCH_ASSOC);
+                $sourceLocale = '';
+                foreach ($localeRows as $localeRow) {
+                    $candidateLocale = is_string($localeRow['locale'] ?? null) ? trim($localeRow['locale']) : '';
+                    $candidatePrefix = is_string($localeRow['url_prefix'] ?? null) ? trim($localeRow['url_prefix'], '/') : '';
+                    if ($candidateLocale === '' || preg_match('/\\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\\z/iD', $candidateLocale) !== 1) continue;
+                    if ((int) ($localeRow['is_source'] ?? 0) === 1) $sourceLocale = $candidateLocale;
+                    if ($candidatePrefix !== '' && hash_equals($candidatePrefix, $firstSegment)) {
+                        $documentLanguage = $candidateLocale;
+                        break;
+                    }
+                }
+                if ($firstSegment === '' && $sourceLocale !== '') $documentLanguage = $sourceLocale;
+            }
+        }
+    } catch (Throwable $localeException) {
+        error_log('Public document locale could not be resolved: ' . get_class($localeException));
+    }
+    $documentLanguage = preg_match('/\\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\\z/iD', $documentLanguage) === 1
+        ? $documentLanguage : $language;
+    $documentLanguageBase = strtolower(substr($documentLanguage, 0, 2));
+    $direction = in_array($documentLanguageBase, ['fa', 'ar', 'ur', 'he'], true) ? 'rtl' : 'ltr';
     $pageSlug = $_GET['page'] ?? null;
     $articleSlug = $_GET['article'] ?? null;
     if (($pageSlug !== null && !is_string($pageSlug))
@@ -340,7 +381,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 }
 ?>
 <!doctype html>
-<html lang="<?= $escape($language) ?>" dir="<?= $direction ?>">
+<html lang="<?= $escape($documentLanguage) ?>" dir="<?= $direction ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
