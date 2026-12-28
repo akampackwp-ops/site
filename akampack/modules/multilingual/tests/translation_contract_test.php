@@ -316,6 +316,28 @@ $attributeSegment = array_values(array_filter($attributeSegments, static fn(arra
 $assert(is_array($attributeSegment)
     && str_contains($attributeSegment['path'], '/@attr/alt/0'),
     'HTML alt attributes are exported as stable, independently addressable translation segments');
+
+$themeHomePath = dirname(__DIR__, 4) . '/theme/home.html';
+$themeHomeHtml = file_get_contents($themeHomePath);
+if (!is_string($themeHomeHtml)) throw new RuntimeException('The real AkamPack theme HTML fixture is unavailable.');
+$themeHomeSegments = cms_multilingual_html_text_segments($themeHomeHtml, '/theme/home');
+$themeAltSegments = array_values(array_filter(
+    $themeHomeSegments,
+    static fn (array $segment): bool => str_contains((string) ($segment['path'] ?? ''), '/@attr/alt/')
+));
+$themeHasTurkeyFlagAlt = array_filter(
+    $themeAltSegments,
+    static fn (array $segment): bool => ($segment['source'] ?? '') === 'پرچم ترکیه'
+) !== [];
+$themeHomeGuardRejected = false;
+try {
+    cms_multilingual_assert_target_html_localized($themeHomeHtml, 'en');
+} catch (DomainException) {
+    $themeHomeGuardRejected = true;
+}
+$assert($themeHasTurkeyFlagAlt && $themeHomeGuardRejected,
+    'the real AkamPack theme HTML exports image alt text as translation segments and cannot pass English import while Persian content remains');
+
 cms_multilingual_pointer_set($attributeDocument, $attributeSegment['path'], 'Product image');
 $assert(str_contains($attributeDocument['sections'][0]['html'], 'alt="Product image"')
     && str_contains($attributeDocument['sections'][0]['html'], 'data-alt="داده"'),
