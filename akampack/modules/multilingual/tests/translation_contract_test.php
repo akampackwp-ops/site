@@ -350,8 +350,8 @@ $sharedChromeCode = $sharedChromeStart !== false && $sharedChromeEnd !== false
     : '';
 $assert(str_contains($sharedSourcesCode, "'nav:primary_label' => 'ناوبری اصلی'")
     && str_contains($sharedSourcesCode, "'nav:footer_label' => 'پیوندهای فوتر'")
-    && str_contains($sharedChromeCode, "cms_multilingual_assert_target_html_localized($header, $locale)")
-    && str_contains($sharedChromeCode, "cms_multilingual_assert_target_html_localized($footer, $locale)")
+    && str_contains($sharedChromeCode, 'cms_multilingual_assert_target_html_localized($header, $locale)')
+    && str_contains($sharedChromeCode, 'cms_multilingual_assert_target_html_localized($footer, $locale)')
     && str_contains($sharedChromeCode, "'status' => 'needs_translation'"),
     'shared navigation accessibility labels are translated and incomplete shared header/footer fragments are not overwritten');
 
