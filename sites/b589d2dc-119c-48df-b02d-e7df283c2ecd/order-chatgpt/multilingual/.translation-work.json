@@ -2394,5 +2394,405 @@
   "قابل انتخاب": [
     "قابل للاختيار",
     "Selectable"
+  ],
+  "ساختار پنج‌لایه": [
+    "تركيب خماسي الطبقات",
+    "Five-Layer Structure"
+  ],
+  "بررسی LDPE، LLDPE یا HDPE متناسب با ویژگی موردنیاز فیلم.": [
+    "اختر LDPE أو LLDPE أو HDPE وفقاً للخصائص المطلوبة للفيلم.",
+    "Select LDPE, LLDPE, or HDPE according to the required film properties."
+  ],
+  "ساختار تک‌لایه و چندلایه:": [
+    "التركيب أحادي الطبقة ومتعدد الطبقات:",
+    "Single-Layer and Multilayer Structure:"
+  ],
+  "امکان انتخاب ساختار از یک تا پنج لایه بر اساس سفارش.": [
+    "إمكانية اختيار تركيب من طبقة واحدة إلى خمس طبقات حسب الطلب.",
+    "Structures from one to five layers can be selected to order."
+  ],
+  "چاپ اختصاصی:": [
+    "الطباعة المخصصة:",
+    "Custom Printing:"
+  ],
+  "امکان چاپ چندرنگ و درج طرح یا نشان تجاری روی فیلم.": [
+    "إمكانية الطباعة متعددة الألوان وإضافة تصميم أو علامة تجارية على الفيلم.",
+    "Multicolor printing and adding a design or brand mark to the film are available."
+  ],
+  "لمینت و خدمات تکمیلی:": [
+    "التصفيح والخدمات الإضافية:",
+    "Lamination and Additional Services:"
+  ],
+  "امکان بررسی لمینت فیلم با ساختارهای دیگر برای کاربردهای خاص.": [
+    "يمكن دراسة تصفيح الفيلم مع تراكيب أخرى لتطبيقات خاصة.",
+    "Film lamination with other structures can be considered for specific applications."
+  ],
+  "مشاوره فنی پیش از سفارش:": [
+    "استشارة فنية قبل الطلب:",
+    "Technical Consultation Before Ordering:"
+  ],
+  "برای بررسی مشخصات و امکان تولید، با": [
+    "لمراجعة المواصفات وإمكانية الإنتاج، تواصلوا مع",
+    "To review specifications and production feasibility, contact"
+  ],
+  "کارشناسان آکام‌پک": [
+    "خبراء AkamPack",
+    "AkamPack Specialists"
+  ],
+  "در ارتباط باشید.": [
+    "يرجى التواصل معنا.",
+    "Please get in touch."
+  ],
+  "ساختار فیلم": [
+    "تركيب الفيلم",
+    "Film Structure"
+  ],
+  "تفاوت ساختار تک‌لایه، سه‌لایه و پنج‌لایه": [
+    "الفرق بين التركيب أحادي الطبقة وثلاثي الطبقات وخماسي الطبقات",
+    "Differences Between Single-, Three-, and Five-Layer Structures"
+  ],
+  "فیلم پلی‌اتیلن می‌تواند به‌صورت تک‌لایه یا چندلایه تولید شود. افزایش تعداد لایه‌ها امکان استفاده از ترکیب‌های متفاوت مواد اولیه را فراهم می‌کند؛ انتخاب ساختار باید بر اساس خواص موردنیاز، نوع محصول و شرایط تولید انجام شود.": [
+    "يمكن إنتاج فيلم البولي إيثيلين بطبقة واحدة أو عدة طبقات. وتتيح زيادة عدد الطبقات استخدام تركيبات مختلفة من المواد الخام؛ وينبغي اختيار التركيب وفقاً للخصائص المطلوبة ونوع المنتج وظروف الإنتاج.",
+    "Polyethylene film can be manufactured as a single-layer or multilayer film. More layers allow different raw-material combinations; the structure should be selected according to required properties, product type, and production conditions."
+  ],
+  "ویژگی اصلی": [
+    "الخاصية الرئيسية",
+    "Main Characteristic"
+  ],
+  "کاربرد و انتخاب": [
+    "الاستخدام والاختيار",
+    "Application and Selection"
+  ],
+  "تک‌لایه": [
+    "أحادي الطبقة",
+    "Single-Layer"
+  ],
+  "ساختار ساده با یک لایه مواد": [
+    "تركيب بسيط بطبقة واحدة من المواد",
+    "A Simple Structure with One Material Layer"
+  ],
+  "کاربردهای عمومی با نیازهای حفاظتی متعارف": [
+    "الاستخدامات العامة ذات متطلبات الحماية المعتادة",
+    "General Applications with Standard Protection Requirements"
+  ],
+  "سه‌لایه": [
+    "ثلاثي الطبقات",
+    "Three-Layer"
+  ],
+  "ترکیب چند لایه با امکان انتخاب مواد متفاوت": [
+    "تركيب من عدة طبقات مع إمكانية اختيار مواد مختلفة",
+    "Multiple Layers with Different Material Options"
+  ],
+  "زمانی که به تعادل خواص مکانیکی و عملکردی نیاز است": [
+    "عندما تكون هناك حاجة إلى توازن بين الخصائص الميكانيكية والتشغيلية",
+    "When a Balance of Mechanical and Functional Properties Is Needed"
+  ],
+  "پنج‌لایه": [
+    "خماسي الطبقات",
+    "Five-Layer"
+  ],
+  "امکان ترکیب چند ویژگی در ساختار واحد": [
+    "إمكانية الجمع بين عدة خصائص في تركيب واحد",
+    "Combining Multiple Properties in One Structure"
+  ],
+  "کاربردهای تخصصی با نیازهای فنی متنوع": [
+    "التطبيقات المتخصصة ذات المتطلبات الفنية المتنوعة",
+    "Specialized Applications with Diverse Technical Requirements"
+  ],
+  "ترکیب مواد": [
+    "تركيبة المواد",
+    "Material Combination"
+  ],
+  "انتخاب گریدهای مناسب برای هر لایه": [
+    "اختيار الدرجات المناسبة لكل طبقة",
+    "Selecting Suitable Grades for Each Layer"
+  ],
+  "بهبود ویژگی‌های موردنیاز بر اساس طراحی فنی": [
+    "تحسين الخصائص المطلوبة وفقاً للتصميم الفني",
+    "Improving Required Properties Through Technical Design"
+  ],
+  "معیار انتخاب": [
+    "معيار الاختيار",
+    "Selection Criteria"
+  ],
+  "نوع کالا، خواص موردنیاز و شرایط تولید": [
+    "نوع البضائع والخصائص المطلوبة وظروف الإنتاج",
+    "Goods Type, Required Properties, and Production Conditions"
+  ],
+  "تعیین ساختار با توجه به عملکرد و هزینه نهایی": [
+    "تحديد التركيب وفقاً للأداء والتكلفة النهائية",
+    "Choosing the Structure Based on Performance and Final Cost"
+  ],
+  "راهنمای انتخاب": [
+    "دليل الاختيار",
+    "Selection Guide"
+  ],
+  "نکات مهم هنگام خرید فیلم پلی‌اتیلن": [
+    "نقاط مهمة عند شراء فيلم البولي إيثيلين",
+    "Key Considerations When Buying Polyethylene Film"
+  ],
+  "انتخاب فیلم پلی‌اتیلن فقط به تعیین نام گرید محدود نمی‌شود. ضخامت، عرض، تعداد لایه‌ها، نوع دوخت، چاپ یا لمینت و شرایط مصرف بر عملکرد بسته‌بندی اثر می‌گذارند. پیش از سفارش، مشخصات محصول و الزامات خط تولید را بررسی کنید تا ساختار فیلم با کاربرد موردنظر هماهنگ باشد.": [
+    "لا يقتصر اختيار فيلم البولي إيثيلين على تحديد اسم الدرجة فقط. فالسماكة والعرض وعدد الطبقات ونوع اللحام والطباعة أو التصفيح وظروف الاستخدام تؤثر جميعها في أداء التغليف. قبل الطلب، راجع مواصفات المنتج ومتطلبات خط الإنتاج لضمان توافق تركيب الفيلم مع الاستخدام المقصود.",
+    "Choosing polyethylene film involves more than selecting a grade. Thickness, width, number of layers, sealing method, printing or lamination, and operating conditions all affect packaging performance. Before ordering, review product specifications and production-line requirements to ensure the film structure suits its intended application."
+  ],
+  "گرید مواد اولیه:": [
+    "درجة المواد الخام:",
+    "Raw Material Grade:"
+  ],
+  "LDPE، LLDPE یا HDPE را بر اساس انعطاف‌پذیری، استحکام و شفافیت موردنیاز انتخاب کنید.": [
+    "اختر LDPE أو LLDPE أو HDPE وفقاً للمرونة والمتانة والشفافية المطلوبة.",
+    "Choose LDPE, LLDPE, or HDPE according to the required flexibility, strength, and clarity."
+  ],
+  "ابعاد را با وزن محصول، اندازه بسته و دستگاه یا روش مصرف هماهنگ کنید.": [
+    "نسّق الأبعاد مع وزن المنتج وحجم العبوة والآلة أو طريقة الاستخدام.",
+    "Match dimensions to product weight, package size, and the machine or application method."
+  ],
+  "تعداد لایه‌ها:": [
+    "عدد الطبقات:",
+    "Number of Layers:"
+  ],
+  "ساختار تک‌لایه، سه‌لایه یا پنج‌لایه را بر اساس خواص موردنیاز و طراحی فنی بررسی کنید.": [
+    "ادرس التركيب أحادي الطبقة أو ثلاثي الطبقات أو خماسي الطبقات وفقاً للخصائص المطلوبة والتصميم الفني.",
+    "Consider single-, three-, or five-layer structures according to the required properties and technical design."
+  ],
+  "قابلیت دوخت حرارتی:": [
+    "قابلية اللحام الحراري:",
+    "Heat-Sealability:"
+  ],
+  "دمای دوخت و نوع دستگاه باید با گرید و ضخامت فیلم سازگار باشد.": [
+    "يجب أن تتوافق درجة حرارة اللحام ونوع الآلة مع درجة الفيلم وسماكته.",
+    "The sealing temperature and machine type must be compatible with the film grade and thickness."
+  ],
+  "رنگ و شفافیت:": [
+    "اللون والشفافية:",
+    "Color and Clarity:"
+  ],
+  "شفاف، شیری یا رنگی بودن را متناسب با نمایش کالا و نیاز بسته‌بندی مشخص کنید.": [
+    "حدد ما إذا كان الفيلم شفافاً أو حليبياً أو ملوناً بما يناسب عرض المنتج ومتطلبات التغليف.",
+    "Specify whether the film should be clear, milky, or colored to suit product visibility and packaging needs."
+  ],
+  "در صورت نیاز به درج لوگو یا اطلاعات محصول، روش چاپ و تعداد رنگ را پیش از سفارش هماهنگ کنید.": [
+    "إذا لزم طباعة الشعار أو معلومات المنتج، فنسّق طريقة الطباعة وعدد الألوان قبل الطلب.",
+    "If a logo or product information is required, agree on the printing method and number of colors before ordering."
+  ],
+  "لمینت:": [
+    "التصفيح:",
+    "Lamination:"
+  ],
+  "اگر فیلم باید با لایه دیگری ترکیب شود، نوع ساختار و کاربرد نهایی را مشخص کنید.": [
+    "إذا كان يجب دمج الفيلم مع طبقة أخرى، فحدد نوع التركيب والاستخدام النهائي.",
+    "If the film needs to be combined with another layer, specify the structure and final application."
+  ],
+  "گرید تماس با غذا:": [
+    "درجة ملامسة الغذاء:",
+    "Food-Contact Grade:"
+  ],
+  "برای تماس مستقیم با مواد غذایی، گرید و مدارک انطباق مربوط باید جداگانه تأیید شود.": [
+    "عند ملامسة الغذاء مباشرةً، يجب التحقق بشكل منفصل من الدرجة والوثائق ذات الصلة بالمطابقة.",
+    "For direct food contact, the grade and relevant compliance documentation must be verified separately."
+  ],
+  "حجم سفارش:": [
+    "حجم الطلب:",
+    "Order Volume:"
+  ],
+  "مقدار مصرف و تیراژ موردنیاز را برای بررسی تولید و قیمت اعلام کنید.": [
+    "حدد معدل الاستهلاك والكمية المطلوبة لمراجعة الإنتاج والتسعير.",
+    "Provide the consumption rate and required quantity for production and pricing review."
+  ],
+  "قیمت فیلم پلی‌اتیلن به چه عواملی بستگی دارد؟": [
+    "ما العوامل التي يعتمد عليها سعر فيلم البولي إيثيلين؟",
+    "What Factors Affect Polyethylene Film Pricing?"
+  ],
+  "قیمت فیلم پلی‌اتیلن به نوع رزین، ضخامت، عرض رول، تعداد لایه‌ها و خدمات تکمیلی وابسته است. به همین دلیل برای هر سفارش باید مشخصات فنی و حجم موردنیاز بررسی شود:": [
+    "يعتمد سعر فيلم البولي إيثيلين على نوع الراتنج والسماكة وعرض اللفة وعدد الطبقات والخدمات الإضافية. لذلك يجب مراجعة المواصفات الفنية والكمية المطلوبة لكل طلب:",
+    "Polyethylene film pricing depends on resin type, thickness, roll width, number of layers, and additional services. Technical specifications and required volume should therefore be reviewed for each order:"
+  ],
+  "نوع مواد اولیه": [
+    "نوع المادة الخام",
+    "Raw Material Type"
+  ],
+  "گرید LDPE، LLDPE یا HDPE و ترکیب مواد مورد استفاده.": [
+    "درجة LDPE أو LLDPE أو HDPE ومزيج المواد المستخدمة.",
+    "LDPE, LLDPE, or HDPE grade and the material blend used."
+  ],
+  "میزان مواد مصرفی و ضخامت انتخاب‌شده برای کاربرد.": [
+    "كمية المواد المستهلكة والسماكة المختارة للاستخدام.",
+    "Material consumption and the thickness selected for the application."
+  ],
+  "عرض، وزن و متراژ موردنیاز هر رول.": [
+    "العرض والوزن والطول المطلوب لكل لفة.",
+    "Required width, weight, and length of each roll."
+  ],
+  "تعداد لایه‌ها": [
+    "عدد الطبقات",
+    "Number of Layers"
+  ],
+  "ساختار تک‌لایه یا چندلایه و ترکیب مواد هر لایه.": [
+    "التركيب أحادي الطبقة أو متعدد الطبقات ومزيج المواد في كل طبقة.",
+    "Single-layer or multilayer structure and the material blend in each layer."
+  ],
+  "چاپ و رنگ": [
+    "الطباعة واللون",
+    "Printing and Color"
+  ],
+  "رنگ فیلم، تعداد رنگ چاپ و طرح اختصاصی.": [
+    "لون الفيلم وعدد ألوان الطباعة والتصميم المخصص.",
+    "Film color, number of print colors, and custom design."
+  ],
+  "لمینت و حجم سفارش": [
+    "التصفيح وحجم الطلب",
+    "Lamination and Order Volume"
+  ],
+  "خدمات لمینت و مقدار سفارش در قیمت نهایی اثر دارند.": [
+    "تؤثر خدمات التصفيح وكمية الطلب في السعر النهائي.",
+    "Lamination services and order quantity affect the final price."
+  ],
+  "قیمت را با مشخصات فنی مقایسه کنید": [
+    "قارن السعر بالمواصفات الفنية",
+    "Compare Price with Technical Specifications"
+  ],
+  "هنگام مقایسه قیمت، گرید مواد اولیه، ضخامت، عرض، تعداد لایه‌ها و خدمات چاپ یا لمینت را نیز یکسان‌سازی کنید تا مقایسه سفارش‌ها بر اساس مشخصات هم‌سطح انجام شود.": [
+    "عند مقارنة الأسعار، وحّد أيضاً درجة المواد الخام والسماكة والعرض وعدد الطبقات وخدمات الطباعة أو التصفيح، حتى تتم مقارنة الطلبات على أساس مواصفات متكافئة.",
+    "When comparing prices, standardize the raw-material grade, thickness, width, number of layers, and printing or lamination services so orders are compared on an equivalent specification basis."
+  ],
+  "پاسخ به پرسش‌های شما درباره فیلم پلی‌اتیلن": [
+    "إجابات عن أسئلتكم حول فيلم البولي إيثيلين",
+    "Answers to Your Questions About Polyethylene Film"
+  ],
+  "فیلم پلی‌اتیلن چیست و چه کاربردی دارد؟": [
+    "ما هو فيلم البولي إيثيلين وما استخداماته؟",
+    "What Is Polyethylene Film and What Is It Used For?"
+  ],
+  "فیلم پلی‌اتیلن یک فیلم پلیمری انعطاف‌پذیر است که در بسته‌بندی غذایی، صنعتی، بهداشتی و کشاورزی و نیز در تولید کیسه‌ها، لفاف‌ها و پوشش‌های محافظ استفاده می‌شود.": [
+    "فيلم البولي إيثيلين فيلم بوليمري مرن يُستخدم في تغليف المنتجات الغذائية والصناعية والصحية والزراعية، وكذلك في إنتاج الأكياس والأغلفة والكسوات الواقية.",
+    "Polyethylene film is a flexible polymer film used in food, industrial, hygiene, and agricultural packaging, as well as in the production of bags, wrappers, and protective covers."
+  ],
+  "تفاوت LDPE، LLDPE و HDPE چیست؟": [
+    "ما الفرق بين LDPE و LLDPE و HDPE؟",
+    "What Is the Difference Between LDPE, LLDPE, and HDPE?"
+  ],
+  "LDPE معمولاً انعطاف‌پذیرتر و شفاف‌تر است؛ LLDPE مقاومت کششی و پارگی بالاتری دارد؛ و HDPE به‌دلیل چگالی بیشتر، استحکام و سفتی بالاتری ارائه می‌کند و ظاهر آن معمولاً مات‌تر است.": [
+    "يتميز LDPE عادةً بمرونة وشفافية أكبر؛ ويوفر LLDPE مقاومة أعلى للشد والتمزق؛ أما HDPE فيقدم متانة وصلابة أكبر بسبب كثافته الأعلى، ويكون مظهره عادةً أكثر عتامة.",
+    "LDPE is generally more flexible and clearer; LLDPE offers higher tensile and tear resistance; and HDPE provides greater strength and rigidity due to its higher density, with a generally more opaque appearance."
+  ],
+  "آیا ضخامت و عرض فیلم پلی‌اتیلن قابل سفارش است؟": [
+    "هل يمكن طلب سماكة وعرض مخصصين لفيلم البولي إيثيلين؟",
+    "Can Polyethylene Film Thickness and Width Be Customized?"
+  ],
+  "بله. ضخامت و عرض رول می‌تواند بر اساس نوع محصول، وزن بسته و دستگاه بسته‌بندی تعیین شود. بازه رایج ضخامت در اطلاعات معرفی محصول آکام‌پک ۲۰ تا ۲۰۰ میکرون ذکر شده است.": [
+    "نعم. يمكن تحديد سماكة اللفة وعرضها وفقاً لنوع المنتج ووزن العبوة وآلة التغليف. ويُذكر في معلومات منتج AkamPack أن نطاق السماكة الشائع يتراوح من ٢٠ إلى ٢٠٠ ميكرون.",
+    "Yes. Roll thickness and width can be specified based on product type, package weight, and packaging machine. AkamPack product information lists a common thickness range of 20 to 200 microns."
+  ],
+  "فیلم پلی‌اتیلن در چند لایه تولید می‌شود؟": [
+    "بكم طبقة يُنتج فيلم البولي إيثيلين؟",
+    "How Many Layers Can Polyethylene Film Have?"
+  ],
+  "فیلم پلی‌اتیلن می‌تواند به‌صورت تک‌لایه یا چندلایه تولید شود. ساختارهای یک‌لایه تا پنج‌لایه بر اساس خواص موردنیاز و ترکیب مواد اولیه انتخاب می‌شوند.": [
+    "يمكن إنتاج فيلم البولي إيثيلين بطبقة واحدة أو عدة طبقات. وتُختار التراكيب من طبقة واحدة إلى خمس طبقات وفقاً للخصائص المطلوبة ومزيج المواد الخام.",
+    "Polyethylene film can be produced as a single-layer or multilayer film. Structures from one to five layers are selected according to the required properties and raw-material blend."
+  ],
+  "آیا امکان چاپ و لمینت فیلم پلی‌اتیلن وجود دارد؟": [
+    "هل تتوفر إمكانية طباعة وتصفيح فيلم البولي إيثيلين؟",
+    "Can Polyethylene Film Be Printed and Laminated?"
+  ],
+  "بله. امکان چاپ اختصاصی با روش‌های فلکسو و هلیوگراور و نیز لمینت فیلم با لایه‌های دیگر، متناسب با سفارش و کاربرد نهایی قابل بررسی است.": [
+    "نعم. يمكن دراسة الطباعة المخصصة باستخدام طريقتَي الفلكسو والغرافيور، وكذلك تصفيح الفيلم بطبقات أخرى وفقاً للطلب والاستخدام النهائي.",
+    "Yes. Custom flexographic and gravure printing, as well as lamination with other layers, can be considered according to the order and final application."
+  ],
+  "استرچ سیلاژ": [
+    "استرتش السيلاج",
+    "Silage Stretch"
+  ],
+  "فیلم استرچ سیلاژ آکام‌پک برای بسته‌بندی رول‌های یونجه،\n        ذرت سیلویی و علوفه طراحی شده است. این فیلم با مواد اولیه\n        LLDPE و ساختار پنج‌لایه تولید می‌شود و برای پیچش چندلایه\n        و ایجاد پوشش محافظ پیرامون بسته علوفه به کار می‌رود.\n        ضخامت، عرض، متراژ و رنگ رول با توجه به نیاز سفارش و\n        دستگاه بسته‌بندی قابل بررسی است.": [
+    "صُمم فيلم استرتش السيلاج من AkamPack لتغليف لفائف البرسيم والذرة المخصصة للسيلاج والأعلاف. ويُنتج هذا الفيلم من مادة LLDPE وبتركيب خماسي الطبقات، ويُستخدم للّف متعدد الطبقات وإنشاء غلاف واقٍ حول حزمة العلف. ويمكن مراجعة سماكة اللفة وعرضها وطولها ولونها وفقاً لمتطلبات الطلب وآلة التغليف.",
+    "AkamPack silage stretch film is designed for wrapping rolls of alfalfa, silage corn, and forage. Made from LLDPE with a five-layer structure, it is used for multilayer wrapping to create a protective covering around forage bales. Roll thickness, width, length, and color can be assessed according to order requirements and packaging equipment."
+  ],
+  "مشاوره برای انتخاب فیلم": [
+    "استشارة لاختيار الفيلم",
+    "Film Selection Advice"
+  ],
+  "LLDPE / پنج‌لایه": [
+    "LLDPE / ٥ طبقات",
+    "LLDPE / 5 Layers"
+  ],
+  "پوشش رول‌های علوفه برای نگهداری": [
+    "تغليف لفائف الأعلاف لحفظها",
+    "Wrapping Forage Rolls for Storage"
+  ],
+  "فیلم استرچ سیلاژ آکام‌پک": [
+    "فيلم استرتش السيلاج من AkamPack",
+    "AkamPack Silage Stretch Film"
+  ],
+  "فیلم استرچ سیلاژ برای علوفه": [
+    "فيلم استرتش السيلاج للأعلاف",
+    "Silage Stretch Film for Forage"
+  ],
+  "فیلم استرچ سیلاژ پوشش رول‌های علوفه": [
+    "فيلم استرتش السيلاج لتغليف لفائف الأعلاف",
+    "Silage Stretch Film Covering Forage Rolls"
+  ],
+  "فیلم استرچ سیلاژ برای نگهداری علوفه": [
+    "فيلم استرتش السيلاج لحفظ الأعلاف",
+    "Silage Stretch Film for Forage Preservation"
+  ],
+  "تصویر اول": [
+    "الصورة الأولى",
+    "Image One"
+  ],
+  "تصویر دوم": [
+    "الصورة الثانية",
+    "Image Two"
+  ],
+  "تصویر سوم": [
+    "الصورة الثالثة",
+    "Image Three"
+  ],
+  "تولید با مواد اولیه LLDPE": [
+    "يُنتج باستخدام مادة LLDPE الخام",
+    "Manufactured with LLDPE Raw Material"
+  ],
+  "ابعاد قابل سفارش": [
+    "أبعاد قابلة للتخصيص",
+    "Customizable Dimensions"
+  ],
+  "بررسی عرض و ضخامت موردنیاز": [
+    "مراجعة العرض والسماكة المطلوبين",
+    "Reviewing Required Width and Thickness"
+  ],
+  "رنگ‌بندی محصول": [
+    "ألوان المنتج",
+    "Product Color Options"
+  ],
+  "رنگ‌های اعلام‌شده و سفارش سفارشی": [
+    "الألوان المحددة وإمكانية طلب ألوان مخصصة",
+    "Specified Colors and Custom Color Orders"
+  ],
+  "کاربرد کشاورزی": [
+    "استخدام زراعي",
+    "Agricultural Application"
+  ],
+  "برای یونجه، ذرت و علوفه": [
+    "للبرسيم والذرة والأعلاف",
+    "For Alfalfa, Corn, and Forage"
+  ],
+  "فیلم استرچ سیلاژ چیست؟": [
+    "ما هو فيلم استرتش السيلاج؟",
+    "What Is Silage Stretch Film?"
+  ],
+  "فیلم استرچ سیلاژ که با نام‌هایی مانند فیلم استرچ علوفه، فیلم استرچ سیلو و نایلون سیلاژ نیز شناخته می‌شود، نوعی فیلم کشسان برای پوشش و بسته‌بندی علوفه است. این فیلم به دور بسته‌های فشرده یونجه، ذرت سیلویی و سایر علوفه‌ها پیچیده می‌شود و با چسبیدن لایه‌ها به یکدیگر، پوششی پیوسته پیرامون بسته ایجاد می‌کند.": [
+    "يُعرف فيلم استرتش السيلاج أيضاً بأسماء مثل فيلم استرتش الأعلاف وفيلم استرتش الصوامع ونايلون السيلاج، وهو فيلم قابل للتمدد يُستخدم لتغطية الأعلاف وتغليفها. يُلف حول حزم البرسيم المضغوطة والذرة المخصصة للسيلاج وغيرها من الأعلاف، وتلتصق طبقاته بعضها ببعض لتشكّل غلافاً متصلاً حول الحزمة.",
+    "Silage stretch film, also known as forage stretch film, silage film, or silage plastic, is an elastic film used to cover and package forage. It is wrapped around compressed bales of alfalfa, silage corn, and other forage; its layers cling together to form a continuous covering around the bale."
+  ],
+  "هدف از بسته‌بندی سیلاژ، محدودکردن تماس علوفه با هوای بیرون و فراهم‌کردن شرایط مناسب برای فرایند تخمیر است. سلامت بسته، کیفیت علوفه در زمان بسته‌بندی، نحوه پیچش و شرایط نگهداری همگی در نتیجه نهایی اثرگذارند؛ بنابراین انتخاب فیلم مناسب باید همراه با اجرای صحیح فرایند سیلوکردن باشد.": [
+    "يهدف تغليف السيلاج إلى الحد من ملامسة العلف للهواء الخارجي وتهيئة الظروف المناسبة لعملية التخمر. وتؤثر سلامة الحزمة وجودة العلف وقت التغليف وطريقة اللف وظروف التخزين جميعها في النتيجة النهائية؛ لذلك يجب أن يقترن اختيار الفيلم المناسب بتنفيذ عملية إعداد السيلاج بصورة صحيحة.",
+    "Silage wrapping aims to limit forage exposure to outside air and create suitable conditions for fermentation. Bale integrity, forage quality at wrapping, wrapping method, and storage conditions all affect the final result; selecting the right film must therefore be accompanied by proper silage-making practices."
+  ],
+  "مزیت‌های کاربردی": [
+    "المزايا العملية",
+    "Practical Benefits"
+  ],
+  "ویژگی‌های مهم فیلم استرچ علوفه": [
+    "الخصائص المهمة لفيلم استرتش الأعلاف",
+    "Key Features of Forage Stretch Film"
   ]
 }
