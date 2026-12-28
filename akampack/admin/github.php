@@ -802,10 +802,20 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
 <?php
 $promptOrders = [];
+$revisionPromptOrders = [];
 $promptActualModule = $moduleSlug;
+$localPromptOrdersById = [];
+foreach (cms_order_chatgpt_local_orders($promptActualModule) as $localPromptOrder) {
+    $localPromptId = (string) ($localPromptOrder['order_id'] ?? '');
+    if ($localPromptId !== '') $localPromptOrdersById[$localPromptId] = $localPromptOrder;
+}
 foreach ($orders as $promptOrder) {
     if (($promptOrder['module'] ?? '') !== $promptActualModule) continue;
     $promptStatus = (string) ($promptOrder['status'] ?? 'pending');
+    if ($promptActualModule === 'multilingual' && $promptStatus === 'needs_revision') {
+        $revisionPromptOrders[] = $promptOrder;
+        continue;
+    }
     if ($promptStatus === 'returned' || in_array($promptStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($promptOrder['queue_status'] ?? '') === 'completed'
         || (in_array($moduleSlug, ['content_studio', 'google_reports'], true) && $promptStatus === 'delivery_received')) continue;
@@ -855,16 +865,48 @@ foreach ($promptOrders as $promptOrder) {
     if ($promptOrder['delivery_path'] !== '') $promptLines[] = '  مسیر کامل فایل تحویل در مخزن: ' . $promptOrder['delivery_path'];
 }
 if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
+if ($moduleSlug === 'multilingual') {
+    $promptLines[] = 'پیش از پردازش هر سفارش فعال، فایل status_path همان سفارش را مستقیماً از GitHub دوباره بخوان. اگر وضعیت remote برابر needs_revision است، آن سفارش دیگر فعال برای ترجمه نیست؛ برای آن تحویل تازه نساز و فقط سفارش جایگزین با شناسه جدید را پردازش کن.';
+}
+if ($revisionPromptOrders !== []) {
+    $promptLines[] = '';
+    $promptLines[] = '## سفارش‌های ترجمه نیازمند مرجوعی و جایگزینی';
+    $promptLines[] = 'این سفارش‌ها نباید دوباره ترجمه یا در مسیر تحویل قبلی بازنویسی شوند. ابتدا سفارش جایگزین را از صف محلی/فهرست سفارش‌ها پیدا کن؛ اگر هنوز ساخته نشده، چرخه بازسازی CMS باید آن را در اجرای دریافت ترجمه ایجاد کند.';
+    foreach ($revisionPromptOrders as $revisionPromptOrder) {
+        $revisionId = (string) ($revisionPromptOrder['order_id'] ?? '');
+        $revisionLocal = $localPromptOrdersById[$revisionId] ?? [];
+        $promptLines[] = '- سفارش نیازمند مرجوعی: ' . $revisionId;
+        if (!empty($revisionPromptOrder['request_id'])) $promptLines[] = '  شناسه درخواست: ' . (string) $revisionPromptOrder['request_id'];
+        if (!empty($revisionPromptOrder['status_path'])) $promptLines[] = '  مسیر وضعیت برای تأیید: ' . (string) $revisionPromptOrder['status_path'];
+        if (!empty($revisionPromptOrder['expected_delivery_path'])) $promptLines[] = '  مسیر تحویل قبلی: ' . (string) $revisionPromptOrder['expected_delivery_path'];
+        if (!empty($revisionLocal['revision_replacement_order_id'])) $promptLines[] = '  شناسه جایگزین ثبت‌شده: ' . (string) $revisionLocal['revision_replacement_order_id'];
+        if (!empty($revisionPromptOrder['status_note'])) $promptLines[] = '  علت نیاز به اصلاح: ' . (string) $revisionPromptOrder['status_note'];
+    }
+}
 if ($returnedPromptRecords !== []) {
     $promptLines[] = '';
     $promptLines[] = 'پوشه مرجوعی در GitHub: ' . cms_order_chatgpt_remote_directory($promptActualModule, 'deliveries') . '/returned/';
     $promptLines[] = '## پوشه مرجوعی و تحویل‌های نیازمند اصلاح';
-    $promptLines[] = 'این موارد به‌دلیل خطای دائمی یا ناسازگاری در دریافت/اعتبارسنجی به چرخه مرجوعی منتقل شده‌اند. علت و مسیر منبع هر مورد را بررسی کن و فقط همان فایل مربوط را اصلاح کن؛ هیچ شناسه، مسیر، source hash یا فیلد ساختاری سفارش اصلی را تغییر نده.';
+    $promptLines[] = $moduleSlug === 'multilingual'
+        ? 'در ماژول ترجمه، سفارش مرجوعی immutable است و هرگز نباید فایل سفارش یا expected_delivery_path قبلی آن را اصلاح/بازنویسی کنی. تحویل ردشده فقط برای ممیزی در returned/ نگهداری می‌شود؛ CMS پس از ساخت موفق سفارش جایگزین، سفارش قبلی را returned می‌کند. فقط سفارش جایگزین با شناسه و مسیر تازه قابل پردازش است.'
+        : 'این موارد به‌دلیل خطای دائمی یا ناسازگاری در دریافت/اعتبارسنجی به چرخه مرجوعی منتقل شده‌اند. علت و مسیر منبع هر مورد را بررسی کن و فقط همان فایل مربوط را اصلاح کن؛ هیچ شناسه، مسیر، source hash یا فیلد ساختاری سفارش اصلی را تغییر نده.';
     foreach ($returnedPromptRecords as $returnedRecord) {
-        $promptLines[] = '- سفارش مرجوعی: ' . (string) ($returnedRecord['order_id'] ?? '');
+        $returnedOrderId = (string) ($returnedRecord['order_id'] ?? '');
+        $returnedLocalOrder = $localPromptOrdersById[$returnedOrderId] ?? [];
+        $replacementOrderId = (string) ($returnedLocalOrder['revision_replacement_order_id'] ?? '');
+        $promptLines[] = '- سفارش مرجوعی: ' . $returnedOrderId;
         if (!empty($returnedRecord['orphan'])) {
             $promptLines[] = '  نوع مرجوعی: فایل ناشناس یا بدون اتصال قطعی به سفارش محلی.';
             $promptLines[] = '  دستور اصلاح: شناسه سفارش یا مسیر مقصد نساز و هیچ سفارش دیگری را بازنویسی نکن. فقط فایل دقیق مسیر منبع را بررسی کن؛ اگر اتصال آن به سفارش اصلی قابل اثبات نیست، علت و راه بازیابی را گزارش بده و هیچ فایل دیگری را تغییر نده.';
+        } elseif ($moduleSlug === 'multilingual') {
+            $promptLines[] = '  دستور: این سفارش فقط سابقه مرجوعی است؛ آن را ترجمه یا در مسیر قبلی بازنویسی نکن. سفارش جایگزین را با شناسه مستقل پردازش کن.';
+            if ($replacementOrderId !== '') {
+                $promptLines[] = '  شناسه سفارش جایگزین: ' . $replacementOrderId;
+                $replacementLocalOrder = $localPromptOrdersById[$replacementOrderId] ?? [];
+                if (!empty($replacementLocalOrder['order_path'])) $promptLines[] = '  مسیر سفارش جایگزین: ' . (string) $replacementLocalOrder['order_path'];
+            } else {
+                $promptLines[] = '  سفارش جایگزین هنوز در اطلاعات محلی ثبت نشده؛ سفارش جدید نساز و موضوع را برای اجرای بازسازی CMS گزارش کن.';
+            }
         } else {
             $promptLines[] = '  دستور اصلاح: فایل تحویل آرشیوشده را اصلاح کن و نسخه معتبر را فقط در expected_delivery_path اصلی همین سفارش ثبت کن.';
         }
