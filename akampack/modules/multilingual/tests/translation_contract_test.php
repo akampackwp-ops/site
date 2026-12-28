@@ -1003,6 +1003,39 @@ $assert(str_contains($orderSource, 'bool $forceNew = false')
     && str_contains($orderSource, "'returned' => array_values(array_unique($" . "returned))"),
     'a rejected order is returned only after a validated, fully covering replacement is created or reused');
 
+$retireStart = strpos($orderSource, 'function cms_multilingual_retire_unpublished_order(');
+$retireEnd = $retireStart === false ? false : strpos($orderSource, "\nfunction ", $retireStart + 10);
+$retireCode = $retireStart !== false && $retireEnd !== false
+    ? substr($orderSource, $retireStart, $retireEnd - $retireStart)
+    : '';
+$joinQueueStart = strpos($orderSource, 'function cms_multilingual_queue_locale_join_bundle(');
+$joinQueueEnd = $joinQueueStart === false ? false : strpos($orderSource, "\nfunction ", $joinQueueStart + 10);
+$joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
+    ? substr($orderSource, $joinQueueStart, $joinQueueEnd - $joinQueueStart)
+    : '';
+$initialQueueStart = strpos($orderSource, 'function cms_multilingual_queue_content_order(');
+$initialQueueEnd = $initialQueueStart === false ? false : strpos($orderSource, "\nfunction ", $initialQueueStart + 10);
+$initialQueueCode = $initialQueueStart !== false && $initialQueueEnd !== false
+    ? substr($orderSource, $initialQueueStart, $initialQueueEnd - $initialQueueStart)
+    : '';
+$assert($retireCode !== ''
+    && str_contains($retireCode, "['queued', 'send_failed']")
+    && str_contains($retireCode, "!empty(\$local['local_outbox'])")
+    && str_contains($retireCode, "cms_multilingual_order_remote_presence(\$local) !== false")
+    && str_contains($retireCode, "if (!is_array(\$outboxStat)")
+    && str_contains($retireCode, "cms_multilingual_order_delivery_exists")
+    && !str_contains($retireCode, "'pending', 'processing'"),
+    'retirement requires a verified local queued/send_failed outbox, exact remote absence and no delivery; pending/processing are never retired');
+$assert($joinQueueCode !== ''
+    && str_contains($joinQueueCode, "['queued', 'send_failed']")
+    && str_contains($joinQueueCode, "['pending', 'processing', 'delivery_received']")
+    && str_contains($joinQueueCode, "'order-state-conflict'")
+    && str_contains($joinQueueCode, "!empty(\$candidate['local_outbox'])")
+    && $initialQueueCode !== ''
+    && str_contains($initialQueueCode, "['pending', 'processing', 'delivery_received']")
+    && str_contains($initialQueueCode, "'order-state-conflict'"),
+    'initial and locale-join queues fail closed on inconsistent pending/processing/delivery states instead of superseding or duplicating them');
+
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
 $saveLanguageEnd = $saveLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $saveLanguageStart + 10);
 $saveLanguageCode = $saveLanguageStart !== false && $saveLanguageEnd !== false
