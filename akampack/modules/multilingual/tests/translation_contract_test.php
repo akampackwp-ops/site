@@ -918,6 +918,7 @@ $assert(str_contains($orderSource, 'bool $forceNew = false')
     && str_contains($orderSource, 'cms_multilingual_sent_order_covers_package(')
     && str_contains($orderSource, "in_array($" . "resultStatus, ['order-created', 'order-updated', 'already-queued'], true)")
     && str_contains($orderSource, 'count($existingReplacementIds) > 1')
+    && str_contains($orderSource, "['superseded', 'cancelled', 'rejected', 'needs_revision', 'returned', 'failed']")
     && str_contains($orderSource, "'revision_replacement_order_id' => $" . "replacementId")
     && str_contains($orderSource, "cms_order_chatgpt_mark_delivery_returned(")
     && str_contains($orderSource, "'returned' => array_values(array_unique($" . "returned))"),
