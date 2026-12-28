@@ -445,6 +445,57 @@ try {
         'first multilingual revision is queued locally and published as one remote order');
     $assert(cms_multilingual_order_remote_presence($translationLocal) === true,
         'a valid GitHub commit confirms the initial locale order is immutable');
+
+    $authoritativeDelivery = [
+        'site_id' => CMS_SITE_ID,
+        'module' => 'multilingual',
+        'order_id' => $translationOrderId,
+        'internal_order_id' => $translationOrderId,
+        'request_id' => $translationLocal['request_id'],
+        'remote_order_filename' => $translationLocal['remote_order_filename'],
+        'package_type' => 'delivery',
+        'delivery_type' => 'multilingual_translation_bundle',
+        'status' => 'ready',
+        'source_bundle_sha256' => $translationLocal['bundle_sha256'],
+        'bundle' => $translationPackage['bundle'],
+    ];
+    $assert(cms_order_chatgpt_multilingual_delivery_is_authoritative(
+        $translationOrderId,
+        (string) $translationLocal['remote_order_filename'],
+        $translationLocal,
+        $authoritativeDelivery
+    ), 'an updated remote translation delivery is authoritative only when it matches the original site-scoped order bundle');
+    $tamperedDelivery = $authoritativeDelivery;
+    $tamperedDelivery['bundle']['content_packages'][0]['segments'][0]['source'] = 'tampered source';
+    $assert(!cms_order_chatgpt_multilingual_delivery_is_authoritative(
+        $translationOrderId,
+        (string) $translationLocal['remote_order_filename'],
+        $translationLocal,
+        $tamperedDelivery
+    ), 'a delivery that changes an immutable source segment cannot replace a local delivery');
+
+    $localDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $translationOrderId);
+    $oldLocalDelivery = [
+        'site_id' => CMS_SITE_ID,
+        'module' => 'multilingual',
+        'order_id' => $translationOrderId,
+        'status' => 'ready',
+        'bundle' => ['legacy' => true],
+    ];
+    cms_order_chatgpt_json_write($localDeliveryPath, $oldLocalDelivery);
+    $conflictBackupPath = cms_order_chatgpt_quarantine_delivery_conflict(
+        'multilingual',
+        $translationOrderId,
+        $localDeliveryPath
+    );
+    cms_order_chatgpt_json_write($localDeliveryPath, $authoritativeDelivery);
+    $reconciledLocalDelivery = cms_order_chatgpt_json_read($localDeliveryPath);
+    $assert(is_file($conflictBackupPath)
+        && is_array($reconciledLocalDelivery)
+        && ($reconciledLocalDelivery['source_bundle_sha256'] ?? null) === $translationLocal['bundle_sha256']
+        && cms_order_chatgpt_json_read($conflictBackupPath) === $oldLocalDelivery,
+        'authoritative delivery replacement quarantines the previous local file and keeps it recoverable');
+
     $malformedRemoteOrder = $translationLocal;
     $malformedRemoteOrder['order_path'] = 'sites/another-site/order-chatgpt/multilingual/orders/' . (string)($translationLocal['remote_order_filename'] ?? '');
     $assert(cms_multilingual_order_remote_presence($malformedRemoteOrder) === null,
