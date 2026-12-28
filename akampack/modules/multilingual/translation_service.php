@@ -3756,8 +3756,8 @@ function cms_multilingual_recover_all_publish_journals(PDO $pdo): int
     return $recovered;
 }
 
-/** Serialize journal recovery and publication across all multilingual writers. */
-function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
+/** Serialize every publisher and builder with journal recovery under one process lock. */
+function cms_multilingual_with_publish_lock(callable $callback): mixed
 {
     $directory = cms_multilingual_publish_journal_directory();
     $lockPath = $directory . DIRECTORY_SEPARATOR . 'publish.lock';
@@ -3769,12 +3769,20 @@ function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $loca
     try {
         if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
         if (!flock($lock, LOCK_EX)) throw new RuntimeException('دریافت قفل انتشار ترجمه ناموفق بود.');
-        cms_multilingual_recover_all_publish_journals($pdo);
-        return cms_multilingual_publish_entry_unlocked($pdo, $sourceId, $locale, $actorId, $deferRelatedBuilds);
+        return $callback();
     } finally {
         @flock($lock, LOCK_UN);
         fclose($lock);
     }
+}
+
+/** Publish a reviewed translation only after reconciling every interrupted publication. */
+function cms_multilingual_publish_entry(PDO $pdo, string $sourceId, string $locale, int $actorId, bool $deferRelatedBuilds = false): array
+{
+    return cms_multilingual_with_publish_lock(static function () use ($pdo, $sourceId, $locale, $actorId, $deferRelatedBuilds): array {
+        cms_multilingual_recover_all_publish_journals($pdo);
+        return cms_multilingual_publish_entry_unlocked($pdo, $sourceId, $locale, $actorId, $deferRelatedBuilds);
+    });
 }
 
 /** Publish a reviewed translation into a locale-specific static HTML path. */
@@ -5070,6 +5078,18 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
 
 /** Process a bounded batch of rebuild jobs; invoke from a scheduled CLI worker, not a web request. */
 function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
+{
+    if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
+    }
+    return cms_multilingual_with_publish_lock(static function () use ($pdo, $limit): array {
+        cms_multilingual_recover_all_publish_journals($pdo);
+        return cms_multilingual_process_queue_unlocked($pdo, $limit);
+    });
+}
+
+/** Process a bounded queue batch while the caller holds the shared publication lock. */
+function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): array
 {
     if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
