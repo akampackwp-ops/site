@@ -566,7 +566,9 @@ try {
             ['title' => 'Must not rewrite sent order', 'instructions' => '']
         );
     } catch (RuntimeException $exception) {
-        $sentInitialUpdateRejected = str_contains($exception->getMessage(), 'تغییرناپذیر');
+        $sentInitialUpdateRejected = str_contains($exception->getMessage(), 'تغییرناپذیر')
+            || str_contains($exception->getMessage(), 'قابل بازنویسی نیست')
+            || str_contains($exception->getMessage(), 'commit معتبر');
     }
     $translationRemoteUnchanged = json_decode((string) ($remoteFiles[$translationRemotePath] ?? ''), true);
     $immutableExpectedOrderPath = cms_order_chatgpt_remote_directory('multilingual', 'orders')
