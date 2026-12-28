@@ -2298,12 +2298,25 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
                 if (is_array($sourcePackage[$payloadKey] ?? null)) $order[$payloadKey] = $sourcePackage[$payloadKey];
             }
         }
-        if ($module === 'seo' && !is_array($order['seo_package']['items'] ?? null)
-            && !is_array($order['seo_content_ids'] ?? null)) {
-            throw new RuntimeException('بسته اصلی سئو برای تشخیص محتوای نیازمند سفارش مجدد در دسترس نیست؛ حذف متوقف شد.');
+        if ($module === 'seo') {
+            $seoItems = is_array($order['seo_package']['items'] ?? null) ? $order['seo_package']['items'] : [];
+            $savedSeoIds = is_array($order['seo_content_ids'] ?? null) ? $order['seo_content_ids'] : [];
+            $hasSeoIdentity = $savedSeoIds !== [];
+            foreach ($seoItems as $seoItem) {
+                if (is_array($seoItem) && is_string($seoItem['content_id'] ?? null) && trim($seoItem['content_id']) !== '') {
+                    $hasSeoIdentity = true;
+                    break;
+                }
+            }
+            if (!$hasSeoIdentity) throw new RuntimeException('شناسه محتوای بسته سئو برای تشخیص سفارش جایگزین در دسترس نیست؛ حذف متوقف شد.');
         }
-        if ($module === 'multilingual' && !is_array($order['bundle'] ?? null)) {
-            throw new RuntimeException('بسته اصلی ترجمه برای تشخیص زبان‌ها و محتوای نیازمند اصلاح در دسترس نیست؛ حذف متوقف شد.');
+        if ($module === 'multilingual') {
+            $bundle = is_array($order['bundle'] ?? null) ? $order['bundle'] : [];
+            $contentPackages = is_array($bundle['content_packages'] ?? null) ? $bundle['content_packages'] : [];
+            $sharedPackages = is_array($bundle['shared_packages'] ?? null) ? $bundle['shared_packages'] : [];
+            if ($contentPackages === [] && $sharedPackages === []) {
+                throw new RuntimeException('بسته اصلی ترجمه برای تشخیص زبان‌ها و محتوای نیازمند اصلاح در دسترس نیست؛ حذف متوقف شد.');
+            }
         }
 
         $remoteRoot = cms_order_chatgpt_remote_directory($module, 'orders');
