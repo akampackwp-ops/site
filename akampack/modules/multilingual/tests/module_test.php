@@ -474,10 +474,13 @@ $assert($centralUpdateCode !== ''
     && str_contains($centralUpdateCode, 'local_outbox')
     && !str_contains($centralUpdateCode, "'_kaveh_update_existing' => true"),
     'only an order with verified absence of remote order, delivery and status files can be updated; any remote GitHub order is immutable');
-$assert(str_contains($centralOrderSource, "Never mutate work that has already started or completed.")
-    && str_contains($centralOrderSource, "'superseded_by' => \$newOrderId")
+$assert(str_contains($centralOrderSource, 'in-flight/sent')
+    && str_contains($centralOrderSource, "'status' => \$remoteQueueStatus")
+    && str_contains($centralOrderSource, "'local_outbox' => false")
+    && str_contains($centralOrderSource, "'source_revision_followup_order_id' => \$newOrderId")
+    && !str_contains($centralOrderSource, "'superseded_by' => \$newOrderId")
     && str_contains($centralOrderSource, '$queue[] = $newLocal'),
-    'a translation already processing remotely is preserved and its newest source revision is issued as a separate order');
+    'a remote pending/processing/completed order retains its lifecycle state while the newer source revision receives a separate order');
 $assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_order_update('multilingual', \$orderId, \$order, \$task)")
     && str_contains($translationOrderSource, 'cms_multilingual_order_outbox_exists($id)')
     && str_contains($translationOrderSource, 'cms_multilingual_order_remote_presence($candidate)')
