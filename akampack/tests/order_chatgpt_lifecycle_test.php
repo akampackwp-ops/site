@@ -476,8 +476,10 @@ try {
     $remoteFiles[$deleteStatusPath] = $staleStatusRaw;
     $remoteFiles[$deleteDeliveryPath] = $staleDeliveryRaw;
     $deletedSync = cms_order_chatgpt_sync_module('seo');
+    $ignoredDeletedStatuses = array_filter($deletedSync['ignored_statuses'] ?? [], static fn($name): bool => $name === $deletedFilename);
+    $ignoredDeletedDeliveries = array_filter($deletedSync['ignored'] ?? [], static fn($name): bool => $name === $deletedFilename);
     $assert(!is_file(cms_order_chatgpt_local_path('orders', 'seo', $deleteId))
-        && count(array_filter($deletedSync['ignored'] ?? [], static fn($name): bool => $name === $deletedFilename)) === 2,
+        && count($ignoredDeletedStatuses) === 1 && count($ignoredDeletedDeliveries) === 1,
         'sync ignores reappearing status and delivery files for a tombstoned order without resurrecting it');
 
     $centralSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
