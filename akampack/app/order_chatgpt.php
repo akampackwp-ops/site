@@ -2391,7 +2391,6 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
         ]);
 
         $localPaths = [
-            $orderPath,
             cms_order_chatgpt_local_path('deliveries', $module, $orderId),
             cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json',
         ];
@@ -2403,6 +2402,9 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
                 $localPaths[] = cms_order_chatgpt_private_root() . '/' . $relative;
             }
         }
+        // Remove the compact local order index last, so a failed ancillary-file
+        // cleanup can be retried using the durable tombstone and saved payload.
+        $localPaths[] = $orderPath;
         foreach (array_unique($localPaths) as $localPath) {
             clearstatcache(true, $localPath);
             $stat = @lstat($localPath);
