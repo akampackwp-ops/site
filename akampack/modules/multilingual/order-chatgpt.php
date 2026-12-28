@@ -1464,10 +1464,13 @@ function cms_order_chatgpt_import_multilingual(): array
     // Rebuild corrections for previously rejected deliveries before sync's
     // unchanged-file shortcut can classify those same files as ignored.
     $revisionActors = [];
+    $currentActor = function_exists('cms_current_user') ? cms_current_user() : null;
+    $fallbackActorId = is_array($currentActor) ? (int) ($currentActor['id'] ?? 0) : 0;
     foreach (cms_order_chatgpt_local_orders('multilingual') as $candidateOrder) {
         if (($candidateOrder['status'] ?? '') !== 'needs_revision') continue;
         $candidateActorId = (int) ($candidateOrder['actor_id'] ?? 0);
         if ($candidateActorId > 0) $revisionActors[$candidateActorId] = true;
+        elseif ($fallbackActorId > 0) $revisionActors[$fallbackActorId] = true;
     }
     foreach (array_keys($revisionActors) as $revisionActorId) {
         try {
@@ -1789,8 +1792,9 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای بازسازی سفارش ترجمه معتبر نیست.');
     $targets = [];
     foreach (cms_order_chatgpt_local_orders('multilingual') as $order) {
+        $orderActorId = (int) ($order['actor_id'] ?? 0);
         if (($order['status'] ?? '') !== 'needs_revision'
-            || (int) ($order['actor_id'] ?? 0) !== $actorId) continue;
+            || ($orderActorId > 0 && $orderActorId !== $actorId)) continue;
         $bundle = $order['bundle'] ?? null;
         if (!is_array($bundle)) continue;
         foreach (($bundle['content_packages'] ?? []) as $package) {
