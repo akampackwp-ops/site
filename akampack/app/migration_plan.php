@@ -1534,6 +1534,20 @@ function cms_migration_site_favicon_schema_state(PDO $pdo): string
         : 'inconsistent';
 }
 
+/** Verify migration 026's dedicated contact-form recipient column. */
+function cms_migration_contact_form_email_schema_state(PDO $pdo): string
+{
+    $rows = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND COLUMN_NAME = 'contact_form_email'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (count($rows) === 0) return 'missing';
+    if (count($rows) !== 1) return 'inconsistent';
+    return cms_migration_optional_column_state($rows[0], 'varchar(254)');
+}
+
 /** Verify migration 024's default article category column, lookup index and FK. */
 function cms_migration_default_article_category_schema_state(PDO $pdo): string
 {
