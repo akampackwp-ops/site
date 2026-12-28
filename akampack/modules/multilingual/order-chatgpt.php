@@ -1563,8 +1563,6 @@ function cms_order_chatgpt_import_multilingual(): array
     // Also retry returned source orders whose recorded replacement is missing or terminal.
     // Do this before the delivery loop; rejected/returned source deliveries are skipped below.
     $revisionActors = [];
-    $currentActor = function_exists('cms_current_user') ? cms_current_user() : null;
-    $fallbackActorId = is_array($currentActor) ? (int) ($currentActor['id'] ?? 0) : 0;
     $localRevisionOrders = cms_order_chatgpt_local_orders('multilingual');
     $localRevisionOrdersById = [];
     foreach ($localRevisionOrders as $candidateOrder) {
@@ -1576,8 +1574,16 @@ function cms_order_chatgpt_import_multilingual(): array
     foreach ($localRevisionOrders as $candidateOrder) {
         if (!cms_multilingual_order_needs_revision_rebuild($candidateOrder, $localRevisionOrdersById)) continue;
         $candidateActorId = (int) ($candidateOrder['actor_id'] ?? 0);
+        // Legacy orders without a recorded actor have no provable owner. Do not
+        // assign them to whichever administrator happens to refresh the queue.
         if ($candidateActorId > 0) $revisionActors[$candidateActorId] = true;
-        elseif ($fallbackActorId > 0) $revisionActors[$fallbackActorId] = true;
+        else {
+            $failures[] = [
+                'order_id' => (string) ($candidateOrder['order_id'] ?? ''),
+                'type' => 'LegacyRevisionOrderOwnershipUnknown',
+                'message' => 'مالک سفارش ترجمه قدیمی ثبت نشده است؛ برای جلوگیری از اتصال سفارش مدیر دیگر، بازسازی خودکار متوقف شد.',
+            ];
+        }
     }
     foreach (array_keys($revisionActors) as $revisionActorId) {
         try {
@@ -2032,8 +2038,10 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
     }
     foreach ($localOrders as $order) {
         $orderActorId = (int) ($order['actor_id'] ?? 0);
-        if (!cms_multilingual_order_needs_revision_rebuild($order, $localOrdersById)
-            || ($orderActorId > 0 && $orderActorId !== $actorId)) continue;
+        // An actor-less legacy order cannot safely be assigned to the caller.
+        // Fail closed; the importer reports the ownership issue once.
+        if ($orderActorId < 1 || $orderActorId !== $actorId
+            || !cms_multilingual_order_needs_revision_rebuild($order, $localOrdersById)) continue;
         if ($completedReplacementId !== null
             && (($order['status'] ?? '') !== 'returned'
                 || ($order['revision_replacement_order_id'] ?? null) !== $completedReplacementId)) continue;
