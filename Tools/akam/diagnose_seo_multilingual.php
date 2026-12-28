@@ -37,7 +37,7 @@ try {
 
     $privateRoot = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . 'order-chatgpt';
     $auditDirectory = $privateRoot . DIRECTORY_SEPARATOR . 'seo' . DIRECTORY_SEPARATOR . 'editor-audits';
-    $mediaQuery = $pdo->prepare('SELECT mime_type FROM media_items WHERE public_id = :id LIMIT 1');
+    $mediaQuery = $pdo->prepare('SELECT mime_type, alt_text FROM media_items WHERE public_id = :id LIMIT 1');
     $multilingualOrders = cms_order_chatgpt_local_orders('multilingual');
     $seoOrders = cms_order_chatgpt_local_orders('seo');
     $multilingualById = [];
@@ -66,10 +66,14 @@ try {
         $featured = is_array($document['featured_image'] ?? null) ? $document['featured_image'] : null;
         $mediaId = is_array($featured) ? (string) ($featured['id'] ?? '') : '';
         $mediaMime = null;
+        $mediaLibraryAlt = null;
         if ($mediaId !== '') {
             $mediaQuery->execute(['id' => $mediaId]);
-            $mime = $mediaQuery->fetchColumn();
-            $mediaMime = is_string($mime) ? $mime : null;
+            $mediaRecord = $mediaQuery->fetch(PDO::FETCH_ASSOC);
+            if (is_array($mediaRecord)) {
+                $mediaMime = is_string($mediaRecord['mime_type'] ?? null) ? $mediaRecord['mime_type'] : null;
+                $mediaLibraryAlt = is_string($mediaRecord['alt_text'] ?? null) ? $mediaRecord['alt_text'] : null;
+            }
         }
 
         $auditPath = $auditDirectory . DIRECTORY_SEPARATOR . $id . '.json';
@@ -189,6 +193,10 @@ try {
             'featured_image' => [
                 'media_id' => $mediaId !== '' ? $mediaId : null,
                 'alt_text' => is_array($featured) ? (string) ($featured['alt_text'] ?? $featured['alt'] ?? '') : null,
+                'media_library_alt_text' => $mediaLibraryAlt,
+                'alt_text_matches_media_library' => is_array($featured) && is_string($mediaLibraryAlt)
+                    ? hash_equals((string) ($featured['alt_text'] ?? $featured['alt'] ?? ''), $mediaLibraryAlt)
+                    : null,
                 'mime_type' => $mediaMime,
                 'media_record_valid' => in_array($mediaMime, ['image/jpeg', 'image/png', 'image/webp'], true),
             ],
