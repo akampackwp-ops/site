@@ -36,7 +36,15 @@
 
 - [ ] **تست end-to-end بازسازی سفارش ترجمه:** وضعیت‌های returned و needs_revision، جایگزین فعال/پایان‌یافته، چند شناسه جایگزین، زبان، bundle، hash منبع و idempotency با داده‌های واقعی و بدون سفارش تکراری پوشش داده شوند.
 
-- [ ] **تأیید داده نصب محلی:** وجود تصویر شاخص، Alt، رکورد audit خصوصی، hash محتوا/متادیتا، شناسه‌های public و وضعیت واقعی outbox برای برگه‌ها و سفارش‌های مورد اشاره فقط با دسترسی به XAMPP/DB قابل اثبات است؛ دستورهای CMD و SQL لازم پس از تکمیل ممیزی GitHub در همین فایل یک‌جا اضافه شوند.
+- [ ] **تأیید داده نصب محلی:** وجود تصویر شاخص، Alt، رکورد audit خصوصی، hash محتوا/متادیتا، شناسه‌های public و وضعیت واقعی outbox برای برگه‌ها و سفارش‌های مورد اشاره فقط با داده نصب XAMPP قابل اثبات است. ابزار تشخیصی زیر فقط داده محلی را می‌خواند و هیچ سفارش/محتوایی را تغییر نمی‌دهد؛ readerهای CMS ممکن است lock یا پوشه خصوصیِ مفقود را بسازند. خروجی JSON را برای بررسی نهایی نگه دار.
+
+  **یک‌بار اجرا در CMD از مسیر ریشه مخزن:**
+
+  ```bat
+  cd /d C:\xampp\htdocs && git fetch --no-tags origin main && git show FETCH_HEAD:Tools/akam/diagnose_seo_multilingual.php > Tools\akam\diagnose_seo_multilingual.php.download && move /y Tools\akam\diagnose_seo_multilingual.php.download Tools\akam\diagnose_seo_multilingual.php && C:\xampp\php\php.exe C:\xampp\htdocs\Tools\akam\diagnose_seo_multilingual.php
+  ```
+
+  این ابزار به SQL دستی نیاز ندارد؛ اتصال را از تنظیمات همان نصب می‌گیرد و هیچ توکن یا رمز عبوری چاپ نمی‌کند.
 
 ## P1 — SEO، ترجمه و ماژول‌ها
 
