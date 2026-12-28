@@ -883,6 +883,32 @@ $assert(str_contains($translationOrderSource, '$memoryPackagesToPublish[] = [')
     && str_contains($translationOrderSource, 'If shared strings still have a correction delta, defer these'),
     'complete pages from memory wait until the locale shared-header/footer correction is imported');
 
+$memoryQueueStart = strpos($translationOrderSource, '$memoryPackagesToPublish[] = [');
+$memoryQueueElse = $memoryQueueStart === false
+    ? false
+    : strpos($translationOrderSource, '} else {', $memoryQueueStart);
+$memoryQueueBranch = $memoryQueueStart !== false && $memoryQueueElse !== false
+    ? substr($translationOrderSource, $memoryQueueStart, $memoryQueueElse - $memoryQueueStart)
+    : '';
+$memoryPublishCall = strpos($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, (string) $locale, $actorId, true)');
+$memoryPublishDone = $memoryPublishCall === false
+    ? false
+    : strpos($translationOrderSource, "SET status = 'done', last_error = NULL", $memoryPublishCall);
+$memoryPublishCatch = $memoryPublishCall === false
+    ? false
+    : strpos($translationOrderSource, 'catch (Throwable $exception)', $memoryPublishCall);
+$memoryPublishFailed = $memoryPublishCatch === false
+    ? false
+    : strpos($translationOrderSource, "SET status = 'failed', last_error = :error", $memoryPublishCatch);
+$assert($memoryQueueBranch !== ''
+    && !str_contains($memoryQueueBranch, "SET status = 'done'")
+    && $memoryPublishCall !== false && $memoryPublishDone !== false
+    && $memoryPublishDone > $memoryPublishCall
+    && $memoryPublishCatch !== false && $memoryPublishFailed !== false
+    && $memoryPublishFailed > $memoryPublishCatch
+    && str_contains($translationOrderSource, "'source_hash' => (string) $source['source_hash']"),
+    'memory-recovered translation jobs become done only after publication succeeds and become failed with an error when recovery throws');
+
 $assert(str_contains($translationOrderSource, 'No delta means every current body and metadata segment has')
     && str_contains($translationOrderSource, '$memoryPublishedLocales[(string) $locale] = true;')
     && str_contains($translationOrderSource, '$memoryPublishedSources[$contentId] = true;')
