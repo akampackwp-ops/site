@@ -11,6 +11,12 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
         throw new RuntimeException('Multilingual translation contract failed: ' . $message);
     }
 };
+$importerSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$assert(str_contains($importerSource, "'revision_orders_returned' => array_values(array_unique(\$revisionOrdersReturned))")
+    && str_contains($importerSource, "\$revisionResult['returned']")
+    && str_contains($importerSource, "'RevisionOrderCreationFailure'"),
+    'multilingual import exposes returned rejected orders and correction-order creation failures to the status UI');
+
 $throws = static function (callable $callback, string $message) use ($assert): void {
     try {
         $callback();
