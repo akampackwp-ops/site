@@ -2096,6 +2096,21 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
     if ($sourceBlobSha === null && is_string($order['delivery_remote_blob_sha'] ?? null)) $sourceBlobSha = $order['delivery_remote_blob_sha'];
     $payloadHash = is_array($delivery) ? cms_order_chatgpt_delivery_payload_sha256($delivery) : '';
     if (($order['status'] ?? '') === 'returned'
+        && is_string($sourceBlobSha) && preg_match('/\A[a-f0-9]{40}\z/iD', $sourceBlobSha) === 1
+        && is_string($order['returned_remote_blob_sha'] ?? null)
+        && preg_match('/\A[a-f0-9]{40}\z/iD', $order['returned_remote_blob_sha']) === 1
+        && hash_equals(strtolower($order['returned_remote_blob_sha']), strtolower($sourceBlobSha))) {
+        return [
+            'module' => $module,
+            'order_id' => $orderId,
+            'reason' => (string) ($order['return_reason'] ?? $reason),
+            'delivery_path' => (string) ($order['returned_delivery_path'] ?? ''),
+            'reason_path' => (string) ($order['returned_reason_path'] ?? ''),
+            'delivery_sha256' => '',
+            'already_returned' => true,
+        ];
+    }
+    if (($order['status'] ?? '') === 'returned'
         && $payloadHash !== ''
         && is_string($order['returned_delivery_sha256'] ?? null)
         && hash_equals($order['returned_delivery_sha256'], $payloadHash)) {
