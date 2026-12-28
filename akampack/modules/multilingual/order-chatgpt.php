@@ -1459,6 +1459,7 @@ function cms_order_chatgpt_import_multilingual(): array
     $failures = [];
     $deferred = [];
     $resolvedRevisionOrders = [];
+    $revisionOrdersCreated = [];
     foreach ($sync['deliveries'] ?? [] as $orderId) {
         $remoteOrder = null;
         $remoteOrderPath = null;
@@ -1643,13 +1644,40 @@ function cms_order_chatgpt_import_multilingual(): array
                     error_log('Multilingual needs-revision status could not be saved: ' . get_class($statusError));
                 }
                 $ignored[] = $orderId;
+                // A permanent translation-content failure immediately creates a fresh
+                // delta order from the current source and approved memory. The rejected
+                // delivery and its immutable source order remain untouched.
+                if (is_array($remoteBundle)
+                    && is_array($remoteBundle['content_packages'] ?? null)
+                    && (int) ($localOrder['actor_id'] ?? 0) > 0) {
+                    try {
+                        $revisionResult = cms_multilingual_requeue_needs_revision_orders(
+                            cms_auth_db(),
+                            (int) $localOrder['actor_id']
+                        );
+                        foreach (($revisionResult['created'] ?? []) as $revisionOrderId) {
+                            if (is_string($revisionOrderId) && $revisionOrderId !== '') {
+                                $revisionOrdersCreated[] = $revisionOrderId;
+                            }
+                        }
+                        foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
+                            if (is_array($revisionFailure)) {
+                                error_log('Multilingual correction order could not be created: '
+                                    . substr((string) ($revisionFailure['message'] ?? 'unknown error'), 0, 500));
+                            }
+                        }
+                    } catch (Throwable $revisionError) {
+                        error_log('Multilingual correction-order rebuild deferred: '
+                            . get_class($revisionError) . ' / ' . substr($revisionError->getMessage(), 0, 500));
+                    }
+                }
             } else {
                 $deferred[] = $orderId;
                 error_log('Multilingual delivery import deferred: ' . get_class($exception) . ' / ' . $note);
             }
         }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
+    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
 
 /**
