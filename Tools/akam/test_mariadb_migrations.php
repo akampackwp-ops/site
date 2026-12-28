@@ -1002,6 +1002,41 @@ try {
             && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0]),
             'a subsequent locale rebuild preserves the translated body instead of regenerating it from Persian source');
 
+        // A legacy published body with an untranslated accessibility attribute must be retained but removed from the index.
+        $runtimeBodyPath = $private . DIRECTORY_SEPARATOR
+            . str_replace('/', DIRECTORY_SEPARATOR, (string) ($runtimeEntry['body_html_path'] ?? ''));
+        $runtimeOriginalBody = is_file($runtimeBodyPath) ? (string) file_get_contents($runtimeBodyPath) : '';
+        if ($runtimeOriginalBody === '') throw new RuntimeException('Runtime translated body fixture is unavailable for coverage audit.');
+        $runtimeIncompleteBody = $runtimeOriginalBody . '<img src="/media/k7.webp" alt="پرچم ترکیه">';
+        cms_multilingual_write_html(dirname($runtimeBodyPath), basename($runtimeBodyPath), $runtimeIncompleteBody);
+        $pdo->prepare('UPDATE mod_multilingual_entries SET body_html_hash = :hash WHERE id = :id')
+            ->execute(['hash' => hash('sha256', $runtimeIncompleteBody), 'id' => $publishEntryId]);
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $runtimeIncompleteEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $runtimeIncompleteRebuilt = is_array($runtimeIncompleteEntry)
+            && cms_multilingual_rebuild_published_entry($pdo, $runtimeIncompleteEntry);
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $runtimeAfterCoverageAudit = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $runtimeNoindexHtml = is_file($runtimeOutputFile) ? (string) file_get_contents($runtimeOutputFile) : '';
+        $assert($runtimeIncompleteRebuilt
+            && is_array($runtimeAfterCoverageAudit)
+            && (int) ($runtimeAfterCoverageAudit['equivalence_verified'] ?? 1) === 0
+            && str_contains($runtimeNoindexHtml, 'noindex,follow')
+            && str_contains($runtimeNoindexHtml, 'alt="پرچم ترکیه"'),
+            'an existing published translation with Persian image alt is preserved for review but automatically removed from the index');
+
+        cms_multilingual_write_html(dirname($runtimeBodyPath), basename($runtimeBodyPath), $runtimeOriginalBody);
+        $pdo->prepare('UPDATE mod_multilingual_entries SET body_html_hash = :hash, equivalence_verified = 1 WHERE id = :id')
+            ->execute(['hash' => hash('sha256', $runtimeOriginalBody), 'id' => $publishEntryId]);
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $runtimeRestoredEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $runtimeRestoredRebuilt = is_array($runtimeRestoredEntry)
+            && cms_multilingual_rebuild_published_entry($pdo, $runtimeRestoredEntry);
+        $runtimeRestoredHtml = is_file($runtimeOutputFile) ? (string) file_get_contents($runtimeOutputFile) : '';
+        $assert($runtimeRestoredRebuilt && str_contains($runtimeRestoredHtml, 'index,follow'),
+            'a fully localized restored body can be verified and indexed again after its translation is repaired');
+
+
         // Simulate both crash windows around the file/SQL publication commit.
         // A committed row must restore the new artifact from its stage file.
         $publishJournalDirectory = cms_multilingual_publish_journal_directory();
