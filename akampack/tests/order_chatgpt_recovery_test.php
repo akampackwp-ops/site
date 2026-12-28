@@ -403,6 +403,7 @@ try {
         'queue_status' => 'pending',
         'created_at' => gmdate(DATE_ATOM),
         'automation_key' => 'multilingual:source-one:revision-one:1',
+        'request_id' => 'multilingual-en',
         'chunk_index' => 1,
         'chunk_count' => 1,
         'target_locales' => ['en'],
