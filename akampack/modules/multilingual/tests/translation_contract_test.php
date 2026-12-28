@@ -900,6 +900,15 @@ $assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
     && str_contains($orderSource, "'revision_orders_created' => array_values(array_unique(\$revisionOrdersCreated))"),
     'permanent multilingual delivery validation failures automatically create fresh correction deltas without mutating rejected deliveries');
 
+$assert(str_contains($orderSource, 'bool $forceNew = false')
+    && str_contains($orderSource, 'if ($forceNew) continue;')
+    && str_contains($orderSource, 'cms_multilingual_queue_locale_join_bundle(')
+    && str_contains($orderSource, 'cms_multilingual_export_package($pdo')
+    && str_contains($orderSource, "'revision_replacement_order_id' => $replacementId")
+    && str_contains($orderSource, "cms_order_chatgpt_mark_delivery_returned(")
+    && str_contains($orderSource, "'returned' => array_values(array_unique($returned))"),
+    'each rejected locale delivery creates one fresh immutable locale-join correction and archives the previous delivery as returned');
+
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
 $saveLanguageEnd = $saveLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $saveLanguageStart + 10);
 $saveLanguageCode = $saveLanguageStart !== false && $saveLanguageEnd !== false
