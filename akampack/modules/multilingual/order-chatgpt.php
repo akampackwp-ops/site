@@ -559,7 +559,8 @@ function cms_multilingual_queue_locale_join_bundle(
     string $locale,
     array $contentPackages,
     array $sharedPackages,
-    int $actorId
+    int $actorId,
+    bool $forceNew = false
 ): array {
     if ($actorId < 1 || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) {
         throw new InvalidArgumentException('زبان سفارش تجمیعی معتبر نیست.');
@@ -569,6 +570,9 @@ function cms_multilingual_queue_locale_join_bundle(
     $mutable = null;
     $sentOrders = [];
     foreach ($orders as $candidate) {
+        // A correction for a returned delivery is a new immutable request.
+        // Never mutate, reuse, retire, or treat an earlier locale join as coverage.
+        if ($forceNew) continue;
         if (!cms_multilingual_order_is_join_for_locale($candidate, $locale)) continue;
         $status = (string)($candidate['status'] ?? '');
         // Completed orders remain immutable, but their delivery must still be
@@ -1795,6 +1799,9 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
         $orderActorId = (int) ($order['actor_id'] ?? 0);
         if (($order['status'] ?? '') !== 'needs_revision'
             || ($orderActorId > 0 && $orderActorId !== $actorId)) continue;
+        $orderId = (string) ($order['order_id'] ?? '');
+        if (!cms_order_chatgpt_id_valid($orderId)) continue;
+        $replacementId = $order['revision_replacement_order_id'] ?? null;
         $bundle = $order['bundle'] ?? null;
         if (!is_array($bundle)) continue;
         foreach (($bundle['content_packages'] ?? []) as $package) {
@@ -1803,56 +1810,110 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             $locale = $package['target']['locale'] ?? null;
             if (!is_string($contentId) || !cms_content_json_id_is_valid($contentId)
                 || !is_string($locale)
-                || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
-                continue;
-            }
+                || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) continue;
             $targets[$locale]['content'][$contentId] = true;
+            $targets[$locale]['orders'][$orderId] = $order;
+            if (is_string($replacementId) && cms_order_chatgpt_id_valid($replacementId)) {
+                $targets[$locale]['existing_replacements'][$orderId] = $replacementId;
+            }
         }
         foreach (($bundle['shared_packages'] ?? []) as $package) {
             $locale = is_array($package) ? ($package['target_locale'] ?? null) : null;
             if (is_string($locale)
                 && preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) === 1) {
                 $targets[$locale]['shared'] = true;
+                $targets[$locale]['orders'][$orderId] = $order;
+                if (is_string($replacementId) && cms_order_chatgpt_id_valid($replacementId)) {
+                    $targets[$locale]['existing_replacements'][$orderId] = $replacementId;
+                }
             }
         }
     }
 
     $created = [];
     $failed = [];
+    $returned = [];
     $checked = 0;
     foreach ($targets as $locale => $target) {
+        $contentPackages = [];
         foreach (array_keys($target['content'] ?? []) as $contentId) {
             $checked++;
             try {
-                $result = cms_multilingual_create_auto_chatgpt_orders_for_content(
-                    $pdo,
-                    (string) $contentId,
-                    $actorId,
-                    [$locale],
-                    true
+                $sourceQuery = $pdo->prepare(
+                    "SELECT public_id, content_type, title, slug, excerpt, source_hash, status,
+                            seo_title, seo_description, seo_keyword
+                     FROM content_items WHERE public_id = :id LIMIT 1"
                 );
-                foreach (($result['created'] ?? []) as $orderId) {
-                    if (is_string($orderId) && $orderId !== '') $created[] = $orderId;
+                $sourceQuery->execute(['id' => (string) $contentId]);
+                $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
+                if (!is_array($source) || ($source['status'] ?? '') !== 'published'
+                    || !in_array(($source['content_type'] ?? ''), ['page', 'article'], true)
+                    || !cms_multilingual_content_seo_ready($source)
+                    || !cms_multilingual_content_seo_score_is_perfect($source)) {
+                    $failed[] = [
+                        'content_id' => (string) $contentId,
+                        'locale' => $locale,
+                        'message' => 'محتوای مبدأ منتشرشده یا امتیاز سئوی ۱۰۰ برای سفارش اصلاحی آماده نیست.',
+                    ];
+                    continue;
                 }
-                foreach (($result['failed'] ?? []) as $failure) {
-                    if (is_array($failure)) $failed[] = $failure + ['content_id' => $contentId, 'locale' => $locale];
+                $package = cms_multilingual_export_package($pdo, (string) $contentId, (string) $locale);
+                if (!is_array($package)) throw new RuntimeException('بسته تازه ترجمه ساخته نشد.');
+                if (($package['segments'] ?? []) !== [] || ($package['metadata_segments'] ?? []) !== []) {
+                    $contentPackages[] = $package;
                 }
             } catch (Throwable $exception) {
                 $failed[] = [
-                    'content_id' => $contentId,
+                    'content_id' => (string) $contentId,
                     'locale' => $locale,
                     'message' => substr($exception->getMessage(), 0, 1000),
                 ];
             }
         }
+
+        $sharedPackages = [];
         if (!empty($target['shared'])) {
             try {
-                $result = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, $actorId, [$locale]);
-                foreach (($result['created'] ?? []) as $orderId) {
-                    if (is_string($orderId) && $orderId !== '') $created[] = $orderId;
+                $shared = cms_multilingual_export_shared($pdo, (string) $locale);
+                $knownQuery = $pdo->prepare(
+                    "SELECT component_key, source_hash, translation FROM mod_multilingual_shared
+                     WHERE locale = :locale AND status = 'approved'"
+                );
+                $knownQuery->execute(['locale' => (string) $locale]);
+                $known = [];
+                foreach ($knownQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    $known[(string) $row['component_key']] = [
+                        'source_hash' => (string) $row['source_hash'],
+                        'translation' => (string) ($row['translation'] ?? ''),
+                    ];
                 }
-                foreach (($result['failed'] ?? []) as $failure) {
-                    if (is_array($failure)) $failed[] = $failure + ['locale' => $locale, 'order_kind' => 'shared-strings'];
+                $delta = [];
+                foreach (($shared['segments'] ?? []) as $segment) {
+                    if (!is_array($segment) || !is_string($segment['key'] ?? null)
+                        || !is_string($segment['source_hash'] ?? null)
+                        || !is_string($segment['source'] ?? null)) continue;
+                    $stored = $known[$segment['key']] ?? null;
+                    $copiedSource = is_array($stored)
+                        && cms_multilingual_translation_is_source_copy(
+                            (string) $segment['source'],
+                            (string) $stored['translation'],
+                            (string) $locale
+                        );
+                    $invalidStored = is_array($stored)
+                        && (!cms_multilingual_target_translation_is_valid((string) $stored['translation'], (string) $locale)
+                            || !cms_multilingual_translation_preserves_protected_tokens(
+                                (string) $segment['source'],
+                                (string) $stored['translation'],
+                                (string) $locale
+                            ));
+                    if (!is_array($stored)
+                        || !hash_equals((string) $segment['source_hash'], (string) $stored['source_hash'])
+                        || $copiedSource || $invalidStored) $delta[] = $segment;
+                }
+                if ($delta !== []) {
+                    $shared['segments'] = $delta;
+                    $shared['delta'] = true;
+                    $sharedPackages[] = $shared;
                 }
             } catch (Throwable $exception) {
                 $failed[] = [
@@ -1862,10 +1923,75 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 ];
             }
         }
+
+        $replacementId = '';
+        if ($contentPackages !== [] || $sharedPackages !== []) {
+            try {
+                $result = cms_multilingual_queue_locale_join_bundle(
+                    (string) $locale,
+                    $contentPackages,
+                    $sharedPackages,
+                    $actorId,
+                    true
+                );
+                if (is_string($result['order_id'] ?? null) && $result['order_id'] !== '') {
+                    $replacementId = $result['order_id'];
+                    $created[] = $replacementId;
+                } else {
+                    foreach (($result['failed'] ?? []) as $failure) {
+                        if (is_array($failure)) $failed[] = $failure + ['locale' => $locale];
+                    }
+                    if (($result['status'] ?? '') === 'no-delta') {
+                        $failed[] = ['locale' => $locale, 'message' => 'برای این زبان قطعه اصلاحی تازه‌ای باقی نمانده است.'];
+                    }
+                }
+            } catch (Throwable $exception) {
+                $failed[] = ['locale' => $locale, 'message' => substr($exception->getMessage(), 0, 1000)];
+            }
+        } else {
+            $failed[] = ['locale' => $locale, 'message' => 'هیچ قطعه ترجمه اصلاح‌پذیری برای ساخت سفارش تازه پیدا نشد.'];
+        }
+
+        if ($replacementId !== '') {
+            foreach (($target['orders'] ?? []) as $oldOrderId => $oldOrder) {
+                if (isset($target['existing_replacements'][$oldOrderId])) {
+                    $returned[] = (string) $oldOrderId;
+                    continue;
+                }
+                try {
+                    // Persist the replacement identity first so a retry cannot
+                    // create another correction if archiving the old delivery fails.
+                    cms_order_chatgpt_update_local_order('multilingual', (string) $oldOrderId, [
+                        'revision_replacement_order_id' => $replacementId,
+                        'revision_replacement_created_at' => gmdate(DATE_ATOM),
+                    ]);
+                    $reason = (string) ($oldOrder['status_note'] ?? 'تحویل ترجمه ناقص یا دارای متن زبان مبدأ بود.');
+                    cms_order_chatgpt_mark_delivery_returned(
+                        'multilingual',
+                        (string) $oldOrderId,
+                        $reason,
+                        'TranslationValidationFailure',
+                        null,
+                        is_string($oldOrder['remote_order_filename'] ?? null) ? (string) $oldOrder['remote_order_filename'] : null,
+                        true
+                    );
+                    $returned[] = (string) $oldOrderId;
+                } catch (Throwable $exception) {
+                    $failed[] = [
+                        'order_id' => (string) $oldOrderId,
+                        'locale' => $locale,
+                        'replacement_order_id' => $replacementId,
+                        'message' => substr($exception->getMessage(), 0, 1000),
+                    ];
+                }
+            }
+        }
     }
     return [
         'checked' => $checked,
         'created' => array_values(array_unique($created)),
+        'returned' => array_values(array_unique($returned)),
         'failed' => $failed,
     ];
 }
+
