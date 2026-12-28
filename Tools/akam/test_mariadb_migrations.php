@@ -1088,14 +1088,17 @@ try {
         $afterFirstStageFailure = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
         $faultEntryQuery->execute(['source_id' => $faultSourceId, 'locale' => 'en']);
         $afterSecondStageFailure = $faultEntryQuery->fetch(PDO::FETCH_ASSOC);
-        $assert($stageFailureObserved
-            && is_array($afterFirstStageFailure)
-            && ($afterFirstStageFailure['status'] ?? '') === 'published'
-            && (string) ($afterFirstStageFailure['pending_body_html_path'] ?? '') !== ''
-            && $afterSecondStageFailure === false
-            && (string) file_get_contents($runtimeOutputFile) === $faultRuntimeOutputBefore
+        $assert($stageFailureObserved,
+            'the injected database trigger really interrupts staging package two');
+        $assert(is_array($afterFirstStageFailure) && ($afterFirstStageFailure['status'] ?? '') === 'published',
+            'staging failure leaves package one live in its prior published state');
+        $assert(is_array($afterFirstStageFailure) && (string) ($afterFirstStageFailure['pending_body_html_path'] ?? '') !== '',
+            'staging failure retains package one as a pending correction candidate');
+        $assert($afterSecondStageFailure === false,
+            'staging failure leaves package two without a SQL translation entry');
+        $assert((string) file_get_contents($runtimeOutputFile) === $faultRuntimeOutputBefore
             && !file_exists($faultSecondOutput),
-            'a real failure while staging package two preserves package one as a pending candidate, leaves package two unwritten, and does not change either public page');
+            'staging failure does not change either public page');
 
         $publishFailureTrigger = 'test_multilingual_publish_fail_' . bin2hex(random_bytes(4));
         $pdo->exec(
