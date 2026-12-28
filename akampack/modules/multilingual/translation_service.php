@@ -6549,6 +6549,8 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     $localesToRefresh = [];
     $localesWithSharedChanges = [];
     $sourceIdsToRefresh = [];
+    $publishedPackages = [];
+    $publishFailure = null;
     foreach ($bundle['shared_packages'] as $package) {
         $sharedCount += cms_multilingual_import_shared($pdo, $package, true);
         $locale = (string) $package['target_locale'];
@@ -6568,10 +6570,7 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     }
     foreach ($bundle['content_packages'] as $package) {
         // Re-read and validate one source at a time so memory remains bounded for large bundles.
-        $result = cms_multilingual_import_and_store($pdo, $package);
-        $localesToRefresh[$result['locale']] = true;
-        $sourceIdsToRefresh[$result['source_content_id']] = true;
-        $published++;
+        cms_multilingual_import_and_store($pdo, $package);
     }
 
     // One locale fragment serves every page. Rebuild it once, even if thousands
@@ -6579,24 +6578,37 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     foreach (array_keys($localesToRefresh) as $locale) {
         cms_multilingual_build_shared_chrome($pdo, $locale, isset($localesWithSharedChanges[$locale]));
     }
+    // Each page publication has its own filesystem journal and database
+    // transaction. If a later page fails, finalize every earlier successful
+    // publication before propagating the original failure so its sitemap,
+    // archives and source-language alternates are not left stale.
     foreach ($bundle['content_packages'] as $package) {
-        cms_multilingual_publish_entry(
-            $pdo,
-            (string) $package['source']['content_id'],
-            (string) $package['target']['locale'],
-            $actorId,
-            true
-        );
-        $pdo->prepare(
-            "UPDATE mod_multilingual_translation_jobs
-             SET status = 'done', last_error = NULL
-             WHERE source_content_id = :source_id AND locale = :locale
-               AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
-        )->execute([
-            'source_id' => (string) $package['source']['content_id'],
-            'locale' => (string) $package['target']['locale'],
-            'source_hash' => (string) $package['source']['sha256'],
-        ]);
+        try {
+            cms_multilingual_publish_entry(
+                $pdo,
+                (string) $package['source']['content_id'],
+                (string) $package['target']['locale'],
+                $actorId,
+                true
+            );
+            $publishedPackages[] = $package;
+            $published++;
+            $localesToRefresh[(string) $package['target']['locale']] = true;
+            $sourceIdsToRefresh[(string) $package['source']['content_id']] = true;
+            $pdo->prepare(
+                "UPDATE mod_multilingual_translation_jobs
+                 SET status = 'done', last_error = NULL
+                 WHERE source_content_id = :source_id AND locale = :locale
+                   AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
+            )->execute([
+                'source_id' => (string) $package['source']['content_id'],
+                'locale' => (string) $package['target']['locale'],
+                'source_hash' => (string) $package['source']['sha256'],
+            ]);
+        } catch (Throwable $exception) {
+            $publishFailure = $exception;
+            break;
+        }
     }
     foreach (array_keys($localesToRefresh) as $locale) {
         if ($locale === 'fa-IR') continue;
@@ -6631,6 +6643,10 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
              VALUES ('site', 'sitemap-refresh', 'fa-IR', 'sitemap-refresh', 'pending')
              ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
         )->execute();
+    }
+
+    if ($publishFailure instanceof Throwable) {
+        throw $publishFailure;
     }
 
     return [
