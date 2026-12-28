@@ -36,26 +36,6 @@
 .public-nav>.public-language-switcher a{font-weight:600;white-space:nowrap}
 .public-language-switcher a[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
 
-/* Language links belong to the authored header control, not the primary navigation. */
-.public-language-control{position:relative;display:inline-flex;align-items:center;flex:0 0 auto}
-.public-language-control>summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;user-select:none}
-.public-language-control>summary::-webkit-details-marker{display:none}
-.public-language-control>summary::marker{content:""}
-.public-language-dropdown{position:absolute;z-index:1200;inset-block-start:calc(100% + 9px);inset-inline-end:0;min-width:150px;padding:8px;background:#fff;border:1px solid #dce5eb;color:#203746}
-.public-language-dropdown .public-language-switcher{display:grid;gap:2px;margin:0;padding:0;list-style:none}
-.public-language-dropdown .public-language-switcher a{display:block;padding:8px 10px;color:#203746;text-decoration:none;white-space:nowrap;font-size:12px}
-.public-language-dropdown .public-language-switcher a:hover,.public-language-dropdown .public-language-switcher a:focus-visible{background:#f1f5f8}
-.public-language-dropdown .public-language-switcher a[aria-current="page"]{font-weight:700;text-decoration:none}
-.public-language-control:not([open])>.public-language-dropdown{display:none}
-.public-language-control[open]>.public-language-dropdown{display:block}
-.public-language-control>summary:focus-visible,.public-language-dropdown a:focus-visible{outline:2px solid #2f66fd;outline-offset:2px}
-.public-site.menu-overlay .public-language-control>summary{color:#fff}
-@media(max-width:760px){
-.public-language-control{align-self:flex-start}
-.public-language-dropdown{inset-inline-end:auto;inset-inline-start:0}
-}
-
-
 
 .public-menu-toggle{display:none;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border:1px solid #d5e0e6;border-radius:6px;background:#fff;color:#294657;font:inherit;cursor:pointer}
 .public-menu-toggle:focus-visible,.public-nav a:focus-visible{outline:3px solid #2879b7;outline-offset:3px}
