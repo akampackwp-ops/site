@@ -938,6 +938,22 @@ $assert($memoryQueueBranch !== ''
     && str_contains($translationOrderSource, '\'source_hash\' => (string) $source[\'source_hash\']'),
     'memory-recovered translation jobs become done only after publication succeeds and become failed with an error when recovery throws');
 
+$assert(cms_multilingual_memory_recovery_can_close_orders([], [], [], false),
+    'an unchanged complete package set backed by approved memory can close its returned source order without a replacement');
+$assert(!cms_multilingual_memory_recovery_can_close_orders([['content_id' => 'pending']], [], [], false),
+    'a remaining content correction delta prevents memory-only closure');
+$assert(!cms_multilingual_memory_recovery_can_close_orders([], [['locale' => 'en']], [], false),
+    'a remaining shared-string delta prevents memory-only closure');
+$assert(!cms_multilingual_memory_recovery_can_close_orders([], [], ['old-order' => true], false),
+    'a blocked source order cannot be archived while another package failed readiness');
+$assert(!cms_multilingual_memory_recovery_can_close_orders([], [], [], true),
+    'a failed memory publication cannot close the source order; a later retry can close it after all deltas are current');
+$assert(str_contains($translationOrderSource, "'revision_resolution' => 'approved_memory'")
+    && str_contains($translationOrderSource, "'TranslationMemoryRecovery'")
+    && str_contains($translationOrderSource, 'cms_order_chatgpt_mark_delivery_returned(')
+    && str_contains($translationOrderSource, '$memoryOnlyRecoveryComplete'),
+    'memory-only recovery archives the original source order and records its resolution without inventing a replacement order ID');
+
 $assert(str_contains($translationOrderSource, 'No delta means every current body and metadata segment has')
     && str_contains($translationOrderSource, '$memoryPublishedLocales[(string) $locale] = true;')
     && str_contains($translationOrderSource, '$memoryPublishedSources[$contentId] = true;')
