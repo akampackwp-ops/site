@@ -584,6 +584,10 @@ function cms_multilingual_queue_locale_join_bundle(
     $mutable = null;
     $sentOrders = [];
     foreach ($orders as $candidate) {
+        // A locale join belongs to the actor who created it. Never append a
+        // different administrator's translation work to that order or treat
+        // their immutable delivery as coverage for this actor's correction.
+        if ((int) ($candidate['actor_id'] ?? 0) !== $actorId) continue;
         // Callers that explicitly require a fresh immutable request bypass all
         // existing joins. The revision reconciler may reuse one only after the
         // complete current delta has been proven present below.
