@@ -444,10 +444,12 @@ $assert(count($invalidEnglishDelta) === 1 && ($invalidEnglishOverlay['title'] ??
 
 $completeSourceSegments = cms_multilingual_collect_segments(['title' => 'متوسط']);
 $completeTargetAccepted = true;
+$completeTargetError = '';
 try {
     cms_multilingual_assert_complete_target_segments($completeSourceSegments, ['title' => 'متوسط'], ['title' => 'Average'], 'en');
-} catch (Throwable) {
+} catch (Throwable $completeError) {
     $completeTargetAccepted = false;
+    $completeTargetError = $completeError->getMessage();
 }
 $incompleteTargetRejected = false;
 try {
@@ -463,7 +465,8 @@ try {
     $arabicSameWordRejected = true;
 }
 $assert($completeTargetAccepted && $incompleteTargetRejected && $arabicSameWordRejected,
-    'complete segment coverage accepts a valid translation and rejects omitted English and Arabic source-copy text even when the script is shared');
+    'complete segment coverage accepts a valid translation and rejects omitted English and Arabic source-copy text even when the script is shared: '
+    . $completeTargetError . ' ' . json_encode($completeSourceSegments, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
 
 
