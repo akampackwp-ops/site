@@ -416,6 +416,8 @@ try {
             'content_packages' => [[
                 'format' => 'kaveh-translation-package',
                 'schema' => 3,
+                'segmenter_version' => 2,
+                'delta_segments_only' => true,
                 'source' => [
                     'content_id' => '01JGFJJ0000000000000000001',
                     'sha256' => hash('sha256', 'translation-revision-one'),
