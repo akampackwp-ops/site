@@ -639,7 +639,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
     ];
 }
 
-/** Validate numeric values, placeholders, HTML, URLs and technical codes without constraining localized unit wording. */
+/** Validate numeric values, physical measurement dimensions, placeholders, HTML, URLs and technical codes while accepting localized unit spellings. */
 function cms_multilingual_translation_preserves_protected_tokens(string $source, string $translation, string $locale = ''): bool
 {
     if (preg_match('//u', $source) !== 1 || preg_match('//u', $translation) !== 1) return false;
