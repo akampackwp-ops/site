@@ -2071,6 +2071,16 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                         $memoryPublishedLocales[(string) $locale] = true;
                         $memoryPublishedSources[(string) $contentId] = true;
                     }
+                    $pdo->prepare(
+                        "UPDATE mod_multilingual_translation_jobs
+                         SET status = 'done', last_error = NULL
+                         WHERE source_content_id = :source_id AND locale = :locale
+                           AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
+                    )->execute([
+                        'source_id' => (string) $contentId,
+                        'locale' => (string) $locale,
+                        'source_hash' => (string) $source['source_hash'],
+                    ]);
                 }
             } catch (Throwable $exception) {
                 foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
