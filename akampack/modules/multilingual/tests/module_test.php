@@ -481,6 +481,11 @@ $assert(str_contains($centralOrderSource, 'in-flight/sent')
     && !str_contains($centralOrderSource, "'superseded_by' => \$newOrderId")
     && str_contains($centralOrderSource, '$queue[] = $newLocal'),
     'a remote pending/processing/completed order retains its lifecycle state while the newer source revision receives a separate order');
+$assert(str_contains($centralOrderSource, "in_array((\$fresh['status'] ?? ''), ['queued', 'send_failed'], true)")
+    && str_contains($centralOrderSource, "!empty(\$fresh['local_outbox'])")
+    && str_contains($centralOrderSource, 'Preserved existing ChatGPT remote lifecycle state after publisher exception')
+    && str_contains($centralOrderSource, "'outbox_cleanup_pending' => true"),
+    'publisher cleanup and exceptions never downgrade an in-flight remote order to local send_failed; orphaned outbox cleanup is deferred safely');
 $assert(str_contains($translationOrderSource, "cms_order_chatgpt_queue_existing_order_update('multilingual', \$orderId, \$order, \$task)")
     && str_contains($translationOrderSource, 'cms_multilingual_order_outbox_exists($id)')
     && str_contains($translationOrderSource, 'cms_multilingual_order_remote_presence($candidate)')
