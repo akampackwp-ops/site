@@ -60,7 +60,7 @@ assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/asset
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /portrait-slider-fix-1-20261228/);
 assert.match(files.index, /faq-motion-1-20261226/);
-assert.match(files.index, /public-isolated-2/);
+assert.match(files.index, /public-isolated-3/);
 
 assert.match(files.page, /template\.innerHTML =/);
 assert.match(files.page, /certificate-lightbox/);
