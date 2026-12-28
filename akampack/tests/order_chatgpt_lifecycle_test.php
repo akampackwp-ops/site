@@ -579,6 +579,25 @@ try {
             ], array_values(array_filter(cms_order_chatgpt_local_orders('multilingual'), static fn(array $order): bool => in_array($order['order_id'] ?? '', [$actorAJoinId, $actorBJoinId], true)))),
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
+    $actorALocalOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $actorAJoinId));
+    $assert(!array_key_exists('bundle', $actorALocalOrder)
+        && cms_multilingual_order_immutable_bundle($actorALocalOrder) === $actorIsolationBundle,
+        'the immutable bundle helper restores the exact source bundle from GitHub when the local order index stores metadata only');
+    $actorBLocalOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $actorBJoinId));
+    $actorBRemotePath = (string) ($actorBLocalOrder['order_path'] ?? '');
+    $actorBRemoteRaw = $remoteFiles[$actorBRemotePath] ?? null;
+    if (!is_string($actorBRemoteRaw)) throw new RuntimeException('Actor B immutable remote order fixture is missing.');
+    $actorBCorruptRemote = json_decode($actorBRemoteRaw, true, 64, JSON_THROW_ON_ERROR);
+    $actorBCorruptRemote['bundle']['content_packages'][0]['source']['sha256'] = str_repeat('d', 64);
+    $remoteFiles[$actorBRemotePath] = json_encode($actorBCorruptRemote, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $actorOrderCountBeforeCorruptRead = count(cms_order_chatgpt_local_orders('multilingual'));
+    $actorBCorruptResult = cms_multilingual_queue_locale_join_bundle('ar', [$actorIsolationPackage], [], 99);
+    $actorOrderCountAfterCorruptRead = count(cms_order_chatgpt_local_orders('multilingual'));
+    $remoteFiles[$actorBRemotePath] = $actorBRemoteRaw;
+    $assert(($actorBCorruptResult['status'] ?? '') === 'order-state-unverified'
+        && $actorOrderCountAfterCorruptRead === $actorOrderCountBeforeCorruptRead,
+        'a sent join with a mismatched immutable bundle hash is not reused and cannot trigger a duplicate replacement order');
+
     // Rejected-order deletion must remove only its own records, return every SEO
     // content identity from the nested package, and prevent stale remote files
     // from recreating the deleted local order on the next synchronization.
