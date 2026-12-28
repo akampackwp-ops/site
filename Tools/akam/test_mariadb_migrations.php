@@ -1926,16 +1926,27 @@ try {
         $localeMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-map.html';
         $localeRedirectsPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-redirects.html';
         $localeMap = json_decode((string) file_get_contents($localeMapPath), true);
-        $localeRedirects = json_decode((string) file_get_contents($localeRedirectsPath), true);
-        $assert(($localeMap['eng'] ?? null) === 'en'
-            && !isset($localeMap['en'])
-            && ($localeRedirects['en'] ?? null) === 'eng',
-            'changing a locale prefix updates active routes and retains its previous prefix as a redirect alias');
+        $localeReadiness = $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn();
+        $assert((int) $localeReadiness === 0 && !isset($localeMap['eng'])
+            && !is_file($localeRedirectsPath),
+            'changing a locale prefix keeps its new route and old-prefix redirect unpublished until its output rebuild finishes');
         $renamedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $renamedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
-        $assert(isset($renamedSitemap[$renamedArticleUrl])
+        $assert(!isset($renamedSitemap[$renamedArticleUrl]),
+            'renaming an unready locale prefix does not expose translated sitemap locations prematurely');
+        // Subsequent redirect and sitemap assertions use a ready locale fixture.
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale = 'en'");
+        cms_multilingual_build_locale_map($pdo);
+        cms_multilingual_build_sitemap($pdo);
+        $localeMap = json_decode((string) file_get_contents($localeMapPath), true);
+        $localeRedirects = json_decode((string) file_get_contents($localeRedirectsPath), true);
+        $renamedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
+        $assert(($localeMap['eng'] ?? null) === 'en'
+            && !isset($localeMap['en'])
+            && ($localeRedirects['en'] ?? null) === 'eng'
+            && isset($renamedSitemap[$renamedArticleUrl])
             && ($renamedSitemap[$sourceArticleUrl]['en'] ?? null) === $renamedArticleUrl,
-            'renaming a locale prefix rebuilds translated sitemap locations and reciprocal hreflang targets');
+            'after readiness is restored, the new prefix, old-prefix redirect and reciprocal sitemap hreflang are published together');
 
         $preservedEnglishRows = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = 'en'"
