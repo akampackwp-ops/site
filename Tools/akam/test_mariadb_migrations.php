@@ -1003,6 +1003,7 @@ try {
             'a subsequent locale rebuild preserves the translated body instead of regenerating it from Persian source');
 
         // A legacy published body with an untranslated accessibility attribute must be retained but removed from the index.
+        $runtimeEntryId = (int) ($runtimeEntry['id'] ?? 0);
         $runtimeBodyPath = $private . DIRECTORY_SEPARATOR
             . str_replace('/', DIRECTORY_SEPARATOR, (string) ($runtimeEntry['body_html_path'] ?? ''));
         $runtimeOriginalBody = is_file($runtimeBodyPath) ? (string) file_get_contents($runtimeBodyPath) : '';
@@ -1010,7 +1011,7 @@ try {
         $runtimeIncompleteBody = $runtimeOriginalBody . '<img src="/media/k7.webp" alt="پرچم ترکیه">';
         cms_multilingual_write_html(dirname($runtimeBodyPath), basename($runtimeBodyPath), $runtimeIncompleteBody);
         $pdo->prepare('UPDATE mod_multilingual_entries SET body_html_hash = :hash WHERE id = :id')
-            ->execute(['hash' => hash('sha256', $runtimeIncompleteBody), 'id' => $publishEntryId]);
+            ->execute(['hash' => hash('sha256', $runtimeIncompleteBody), 'id' => $runtimeEntryId]);
         $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
         $runtimeIncompleteEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
         $runtimeIncompleteRebuilt = is_array($runtimeIncompleteEntry)
@@ -1027,7 +1028,7 @@ try {
 
         cms_multilingual_write_html(dirname($runtimeBodyPath), basename($runtimeBodyPath), $runtimeOriginalBody);
         $pdo->prepare('UPDATE mod_multilingual_entries SET body_html_hash = :hash, equivalence_verified = 1 WHERE id = :id')
-            ->execute(['hash' => hash('sha256', $runtimeOriginalBody), 'id' => $publishEntryId]);
+            ->execute(['hash' => hash('sha256', $runtimeOriginalBody), 'id' => $runtimeEntryId]);
         $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
         $runtimeRestoredEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
         $runtimeRestoredRebuilt = is_array($runtimeRestoredEntry)
