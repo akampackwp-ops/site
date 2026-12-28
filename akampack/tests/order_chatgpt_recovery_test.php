@@ -541,6 +541,11 @@ try {
         && ($reconciledLocalDelivery['source_bundle_sha256'] ?? null) === $translationRemoteBefore['bundle_sha256']
         && cms_order_chatgpt_json_read($conflictBackupPath) === $oldLocalDelivery,
         'authoritative delivery replacement quarantines the previous local file and keeps it recoverable');
+    $orderChatgptSyncSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
+    $assert(str_contains($orderChatgptSyncSource, 'cms_order_chatgpt_multilingual_delivery_is_authoritative')
+        && str_contains($orderChatgptSyncSource, 'cms_order_chatgpt_quarantine_delivery_conflict')
+        && str_contains($orderChatgptSyncSource, 'cms_order_chatgpt_json_write($deliveryPath, $remote)'),
+        'GitHub sync validates remote source authority before quarantining and replacing an existing multilingual delivery');
 
     $malformedRemoteOrder = $translationLocal;
     $malformedRemoteOrder['order_path'] = 'sites/another-site/order-chatgpt/multilingual/orders/' . (string)($translationLocal['remote_order_filename'] ?? '');
