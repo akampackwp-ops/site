@@ -1297,7 +1297,9 @@ function cms_order_chatgpt_import_multilingual(): array
             $deliverySha = is_file($deliveryPath) ? hash_file('sha256', $deliveryPath) : false;
             $staleSourceSnapshot = $exception instanceof DomainException
                 && str_contains($note, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است');
-            if ($staleSourceSnapshot) {
+            $invalidProtectedTokens = $exception instanceof InvalidArgumentException
+                && str_contains($note, 'رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است');
+            if ($staleSourceSnapshot || $invalidProtectedTokens) {
                 try {
                     cms_order_chatgpt_update_local_order('multilingual', (string) $orderId, [
                         'status' => 'superseded',
