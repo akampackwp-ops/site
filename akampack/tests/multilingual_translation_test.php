@@ -218,6 +218,33 @@ if (!hash_equals($emptyMetadataHash, cms_multilingual_source_metadata_hash($empt
     throw new RuntimeException('Null and empty source metadata must have the same normalized fingerprint.');
 }
 
+// Approved memory is not reusable merely because its source hash is current:
+ // the target text must still satisfy the current locale script policy.
+$memoryProbeDocument = ['title' => 'Packaging film'];
+$memoryProbeSegments = cms_multilingual_collect_segments($memoryProbeDocument);
+$memoryProbe = $memoryProbeSegments[0];
+$invalidEnglishMemory = [[
+    'segment_id' => $memoryProbe['id'],
+    'path' => $memoryProbe['path'],
+    'source_hash' => hash('sha256', $memoryProbe['source']),
+    'source_text' => $memoryProbe['source'],
+    'translation' => 'فيلم التغليف',
+    'status' => 'approved',
+]];
+if (cms_multilingual_segment_delta($memoryProbeSegments, $invalidEnglishMemory, 'en') !== $memoryProbeSegments) {
+    throw new RuntimeException('Arabic-script legacy memory must be re-requested for English instead of suppressing the translation delta.');
+}
+$memoryOverlay = cms_multilingual_apply_segment_memory($memoryProbeDocument, $memoryProbeSegments, $invalidEnglishMemory, 'en');
+if ($memoryOverlay !== $memoryProbeDocument) {
+    throw new RuntimeException('Arabic-script legacy memory must never be overlaid into an English target document.');
+}
+$invalidArabicMemory = $invalidEnglishMemory;
+$invalidArabicMemory[0]['translation'] = 'پلاستیک التغليف';
+if (cms_multilingual_segment_delta($memoryProbeSegments, $invalidArabicMemory, 'ar') !== $memoryProbeSegments
+    || cms_multilingual_apply_segment_memory($memoryProbeDocument, $memoryProbeSegments, $invalidArabicMemory, 'ar') !== $memoryProbeDocument) {
+    throw new RuntimeException('Persian-specific letters in legacy Arabic memory must be re-requested and excluded from publication.');
+}
+
 $segments = cms_multilingual_collect_segments($source);
 if (count($segments) !== 6) {
     throw new RuntimeException('Expected six user-facing translation segments.');
