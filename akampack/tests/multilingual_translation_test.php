@@ -165,21 +165,29 @@ if (($isolatedMerged['content_packages'][0]['source'] ?? null) !== $isolatedRequ
     || !cms_multilingual_delivery_matches_order_bundle($isolatedRequest, $isolatedMerged)) {
     throw new RuntimeException('An isolated translation response must merge only by ID while every source field remains byte-for-byte unchanged.');
 }
+$assertResponseRejected = static function (callable $callback, string $message): void {
+    try {
+        $callback();
+    } catch (Throwable) {
+        return;
+    }
+    throw new RuntimeException($message);
+};
 $badResponseHash = $isolatedResponse;
 $badResponseHash['source_bundle_sha256'] = str_repeat('0', 64);
-$throws(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $badResponseHash, $isolatedHash),
+$assertResponseRejected(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $badResponseHash, $isolatedHash),
     'isolated translation responses are bound to the exact immutable source bundle hash');
 $missingResponseSegment = $isolatedResponse;
 array_pop($missingResponseSegment['content'][0]['translations']);
-$throws(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $missingResponseSegment, $isolatedHash),
+$assertResponseRejected(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $missingResponseSegment, $isolatedHash),
     'isolated translation responses cannot omit a requested body or metadata ID');
 $duplicateResponseSegment = $isolatedResponse;
 $duplicateResponseSegment['content'][0]['translations'][] = $duplicateResponseSegment['content'][0]['translations'][0];
-$throws(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $duplicateResponseSegment, $isolatedHash),
+$assertResponseRejected(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $duplicateResponseSegment, $isolatedHash),
     'isolated translation responses reject duplicate IDs');
 $unknownResponseSegment = $isolatedResponse;
 $unknownResponseSegment['content'][0]['translations'][0]['id'] = 's_forged';
-$throws(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $unknownResponseSegment, $isolatedHash),
+$assertResponseRejected(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $unknownResponseSegment, $isolatedHash),
     'isolated translation responses reject IDs not present in the immutable request');
 
 
