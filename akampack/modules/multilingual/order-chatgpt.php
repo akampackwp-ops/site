@@ -765,6 +765,9 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     $unsent = null;
     $sent = [];
     foreach ($orders as $candidate) {
+        // A terminally superseded/rejected order must never count as a sent translation,
+        // even when its rejected delivery file is intentionally retained for audit.
+        if (in_array(($candidate['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) continue;
         if (cms_multilingual_order_is_legacy_generic($candidate)
             && ($candidate['content_id'] ?? '') === $contentId
             && in_array($locale, is_array($candidate['target_locales'] ?? null) ? $candidate['target_locales'] : [], true)
