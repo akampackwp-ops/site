@@ -1908,18 +1908,41 @@ function cms_multilingual_order_needs_revision_rebuild(array $order, array $loca
         || ($replacement['module'] ?? '') !== 'multilingual'
         || !is_array($replacement['bundle'] ?? null)) return true;
 
-    $locale = '';
+    $replacementStatus = (string) ($replacement['status'] ?? '');
+    if (in_array($replacementStatus, [
+        'needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed',
+    ], true)) return true;
+
+    $requiredLocales = [];
     foreach (is_array($order['target_locales'] ?? null) ? $order['target_locales'] : [] as $targetLocale) {
-        if (is_string($targetLocale) && $targetLocale !== '') { $locale = $targetLocale; break; }
+        if (is_string($targetLocale) && $targetLocale !== '') $requiredLocales[$targetLocale] = true;
     }
-    if ($locale === ''
-        || !in_array($locale, is_array($replacement['target_locales'] ?? null) ? $replacement['target_locales'] : [], true)) {
-        return true;
+    foreach (($order['bundle']['content_packages'] ?? []) as $package) {
+        $targetLocale = is_array($package) ? ($package['target']['locale'] ?? null) : null;
+        if (is_string($targetLocale) && $targetLocale !== '') $requiredLocales[$targetLocale] = true;
+    }
+    foreach (($order['bundle']['shared_packages'] ?? []) as $package) {
+        $targetLocale = is_array($package) ? ($package['target_locale'] ?? null) : null;
+        if (is_string($targetLocale) && $targetLocale !== '') $requiredLocales[$targetLocale] = true;
+    }
+    $replacementLocales = is_array($replacement['target_locales'] ?? null) ? $replacement['target_locales'] : [];
+    if ($requiredLocales === []) return true;
+    foreach (array_keys($requiredLocales) as $requiredLocale) {
+        if (!in_array($requiredLocale, $replacementLocales, true)) return true;
     }
 
-    return in_array((string) ($replacement['status'] ?? ''), [
-        'needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed',
-    ], true);
+    // A linked replacement is reusable only when its lifecycle has real evidence:
+    // a remote order/delivery, or a verified local queued outbox. A stale local
+    // pending/processing label without either must be reconciled, never trusted.
+    $presence = cms_multilingual_order_remote_presence($replacement);
+    if ($presence === null) return true;
+    if ($presence === true || cms_multilingual_order_delivery_exists($replacementId)) return false;
+    return !(
+        $presence === false
+        && in_array($replacementStatus, ['queued', 'send_failed'], true)
+        && !empty($replacement['local_outbox'])
+        && cms_multilingual_order_outbox_exists($replacementId)
+    );
 }
 
 /**
