@@ -160,6 +160,7 @@ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن
     && cms_multilingual_translation_is_source_copy('گروه شرکت وطن گسترده ایرانیان پارسیان', 'گروه شرکت وطن گسترده ایرانیان پارسیان')
     && cms_multilingual_translation_is_source_copy('النص', 'النص پلاس', 'ar')
     && cms_multilingual_translation_is_source_copy('source text', 'متن فارسی', 'fr')
+    && !cms_multilingual_translation_is_source_copy('Persian source', 'شركة أكامباك', 'en')
     && !cms_multilingual_translation_is_source_copy('متن فارسی', 'النص العربي', 'ar'),
     'all non-Persian locales reject copied Persian text and Arabic rejects Persian-specific letters without hardcoded company names');
 $translationServiceSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
