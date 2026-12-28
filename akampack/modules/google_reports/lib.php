@@ -1634,7 +1634,7 @@ function google_reports_migrate_legacy_orders(): array
 
         // Repository-global legacy deliveries have no verified site owner; never import them.
         try {
-            $snapshot = google_reports_json_read($snapshotPath);
+            $snapshot = google_reports_delivery_read_local_state($snapshotPath, 'فایل آمار محلی سفارش قابل خواندن نیست؛ تحویل برای تلاش مجدد نگه داشته شد.');
             $package = google_reports_analysis_package_build($snapshot, $id, (string) ($request['trigger'] ?? 'manual'));
             cms_order_chatgpt_submit('google_reports', $id, $package, [
                 'title' => 'تحلیل گزارش تلفیقی گوگل',
@@ -1654,6 +1654,15 @@ function google_reports_migrate_legacy_orders(): array
         }
     }
     return $result;
+}
+
+function google_reports_delivery_read_local_state(string $path, string $context): array
+{
+    try {
+        return google_reports_json_read($path);
+    } catch (Throwable $readError) {
+        throw new RuntimeException($context, 0, $readError);
+    }
 }
 
 function google_reports_sync_deliveries_unlocked(): array {
@@ -1774,7 +1783,7 @@ function google_reports_sync_deliveries_unlocked(): array {
                 continue;
             }
             try {
-            $local = google_reports_json_read($requestPath);
+            $local = google_reports_delivery_read_local_state($requestPath, 'فایل درخواست محلی گزارش قابل خواندن نیست؛ تحویل برای تلاش مجدد نگه داشته شد.');
                 if (($local['request_id'] ?? '') !== $delivery['request_id']) { $message='شناسه درخواست با آرشیو محلی مطابقت ندارد.'; google_reports_mark_order_needs_revision((string) $delivery['request_id'], $message); $ignored[] = $name; $failures[]=['file'=>$name,'type'=>'RequestIdentityMismatch','message'=>$message]; continue; }
                 if (!empty($local['imported'])) {
                     $historyOrderId = (string) ($local['internal_order_id'] ?? '');
@@ -1783,7 +1792,7 @@ function google_reports_sync_deliveries_unlocked(): array {
                     $historyReady = false;
                     if (!is_link($historyPath) && is_file($historyPath)) {
                         try {
-                            $existingHistory = google_reports_json_read($historyPath);
+                            $existingHistory = google_reports_delivery_read_local_state($historyPath, 'تاریخچه محلی گزارش قابل خواندن نیست؛ بازیابی برای تلاش مجدد نگه داشته شد.');
                             $historyAnalysis = $existingHistory['analysis'] ?? null;
                             $expectedSourceFile = cms_order_chatgpt_remote_directory('google_reports', 'deliveries') . '/' . $name;
                             $historyReady = ($existingHistory['schema_version'] ?? null) === 1
@@ -1868,7 +1877,8 @@ function google_reports_sync_deliveries_unlocked(): array {
                 if (($delivery['site'] ?? null) != ($snapshot['site'] ?? null) || ($delivery['period'] ?? null) != ($snapshot['period'] ?? null)) { $message='مشخصات سایت یا بازه زمانی تحویل با سفارش اصلی یکسان نیست.'; google_reports_mark_order_needs_revision((string) $delivery['request_id'], $message); $ignored[] = $name; $failures[]=['file'=>$name,'type'=>'SnapshotIdentityMismatch','message'=>$message]; continue; }
                 $orderId=(string)($local['internal_order_id']??$local['order_id']??'');if(!cms_order_chatgpt_id_valid($orderId))throw new RuntimeException('شناسه داخلی سفارش گزارش معتبر نیست.');
                 $readableOrderId=(string)($local['request_id']??'');if($readableOrderId!==$delivery['request_id'])throw new RuntimeException('شناسه قابل‌نمایش سفارش با فایل تحویل مطابقت ندارد.');
-                $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', $orderId));
+                try { $centralOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'google_reports', $orderId)); }
+                catch (Throwable $localOrderReadError) { throw new RuntimeException('رکورد سفارش گزارش در فضای خصوصی قابل خواندن نیست؛ تحویل برای تلاش مجدد نگه داشته شد.', 0, $localOrderReadError); }
                 $artifactMetadata = is_array($centralOrder['artifacts'] ?? null) ? $centralOrder['artifacts'] : [];
                 if (array_key_exists('artifacts', $delivery)) {
                     $artifactMetadata = cms_order_chatgpt_save_artifacts('google_reports', $orderId, $delivery);
