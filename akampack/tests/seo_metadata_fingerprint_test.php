@@ -106,8 +106,10 @@ if (cms_seo_content_category($completeArticle, $currentArticleAudit, true) !== '
     throw new RuntimeException('A fully audited article with no findings and a strong score may be classified as good.');
 }
 $adminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/seo.php');
-if (!str_contains($adminSource, "$" . "seoPendingPageCount < 1 ? ' disabled' : ''")) {
-    throw new RuntimeException('The page SEO order button must be disabled when no published pages have missing metadata.');
+if (!str_contains($adminSource, "$" . "seoPendingPageCount < 1 ? ' disabled' : ''")
+    || !str_contains($adminSource, "'unchecked' => 0")
+    || !str_contains($adminSource, "$" . "seoCounts['unchecked']")) {
+    throw new RuntimeException('The page SEO dashboard must keep unchecked audits separate from good pages and disable empty order actions.');
 }
 
 $nullValue = $source;
