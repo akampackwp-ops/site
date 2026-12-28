@@ -789,6 +789,39 @@ try {
         unset($runtimeSegment);
         $assert(is_int($numericSegmentIndex), 'runtime source fixture includes a segment with Persian digits and measurement units');
 
+        // A delta delivery may omit a segment only when approved memory already covers it.
+        // Never reconstruct a publishable body by silently copying an omitted Persian source segment.
+        $omittedPersianSegmentPackage = $runtimePackage;
+        $omittedPersianSegmentIndex = null;
+        foreach ($omittedPersianSegmentPackage['segments'] as $index => $segment) {
+            if (preg_match('/[پچژگکیۀ]/u', (string) ($segment['source'] ?? '')) === 1) {
+                $omittedPersianSegmentIndex = $index;
+                break;
+            }
+        }
+        if (!is_int($omittedPersianSegmentIndex)) {
+            throw new RuntimeException('Runtime source fixture did not produce a Persian-specific text segment.');
+        }
+        array_splice($omittedPersianSegmentPackage['segments'], $omittedPersianSegmentIndex, 1);
+        $omittedPersianSegmentRejected = false;
+        try {
+            cms_multilingual_import_and_store($pdo, $omittedPersianSegmentPackage);
+        } catch (DomainException $omittedSegmentError) {
+            $omittedPersianSegmentRejected = str_contains($omittedSegmentError->getMessage(), 'متن فارسی');
+        }
+        $runtimeEntryCount->execute(['source_id' => $runtimeSourceId]);
+        $runtimeMemoryCount->execute(['source_id' => $runtimeSourceId]);
+        $runtimePrivatePageFiles = glob(
+            $private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
+                . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'page'
+                . DIRECTORY_SEPARATOR . '*.html'
+        ) ?: [];
+        $assert($omittedPersianSegmentRejected
+            && (int) $runtimeEntryCount->fetchColumn() === 0
+            && (int) $runtimeMemoryCount->fetchColumn() === 0
+            && $runtimePrivatePageFiles === [],
+            'a delta delivery that omits an untranslated Persian source segment is rejected before SQL memory, pending entries or private HTML are written');
+
         // A delivery that changes the numeric value must be rejected before any database or file write.
         $invalidNumericPackage = $runtimePackage;
         $invalidNumericSegmentId = (string) $invalidNumericPackage['segments'][$numericSegmentIndex]['id'];
