@@ -348,13 +348,27 @@ function cms_multilingual_content_seo_score_matches(array $source, array $report
     $sourceHash = $source['source_hash'] ?? null;
     if (!is_string($contentId) || !cms_content_json_id_is_valid($contentId)
         || !is_string($sourceHash) || preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) return false;
-    return ($report['schema_version'] ?? null) === 1
-        && ($report['content_id'] ?? null) === $contentId
-        && ($report['score'] ?? null) === 100
-        && is_string($report['source_sha256'] ?? null)
-        && hash_equals($sourceHash, $report['source_sha256'])
-        && is_string($report['source_metadata_sha256'] ?? null)
-        && hash_equals(cms_multilingual_source_metadata_hash($source), $report['source_metadata_sha256']);
+    $findings = $report['findings'] ?? null;
+    if (($report['schema_version'] ?? null) !== 1
+        || ($report['content_id'] ?? null) !== $contentId
+        || ($report['score'] ?? null) !== 100
+        || ($report['status'] ?? null) !== 'clear'
+        || !is_array($findings) || $findings !== []
+        || (isset($source['content_type']) && ($report['content_type'] ?? null) !== $source['content_type'])
+        || !is_string($report['source_sha256'] ?? null)
+        || !hash_equals($sourceHash, $report['source_sha256'])
+        || !is_string($report['source_metadata_sha256'] ?? null)
+        || !hash_equals(cms_multilingual_source_metadata_hash($source), $report['source_metadata_sha256'])) {
+        return false;
+    }
+    if (($source['content_type'] ?? null) === 'page') {
+        $metrics = $report['metrics'] ?? null;
+        if (!is_array($metrics) || ($metrics['featured_image'] ?? null) !== true
+            || ($metrics['missing_alt_count'] ?? null) !== 0) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /** Read the private SEO audit; missing, stale or unreadable reports are never treated as 100%. */
