@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
+require_once $root . '/order-chatgpt.php';
 $order = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 64, JSON_THROW_ON_ERROR);
 $delivery = json_decode((string) file_get_contents($root . '/delivery.schema.json'), true, 64, JSON_THROW_ON_ERROR);
 $status = json_decode((string) file_get_contents($root . '/status.schema.json'), true, 64, JSON_THROW_ON_ERROR);
@@ -267,8 +268,6 @@ $assert(str_contains($translationServiceSource, "preg_match('/\\\\S/u', \$value)
 $assert(str_contains($translationServiceSource, 'ورود ترجمه اجزای مشترک سایت تا تکمیل سئوی همه برگه‌ها')
     && str_contains($translationServiceSource, 'cms_multilingual_site_seo_ready($pdo)'),
     'an already-created shared translation delivery cannot be imported before site-wide SEO is complete');
-require_once $root . '/order-chatgpt.php';
-
 $htmlSource = '<header class="overlay"><h1>عنوان فارسی</h1><p>متن <strong>برجسته</strong> و LDPE</p><a href="/fa/page/">پیوند</a><svg><title>آیکن ثابت</title></svg><style>.x{color:red}</style></header>';
 $htmlDocument = ['sections' => [['type' => 'html', 'html' => $htmlSource]]];
 $htmlSegments = cms_multilingual_collect_segments($htmlDocument);
