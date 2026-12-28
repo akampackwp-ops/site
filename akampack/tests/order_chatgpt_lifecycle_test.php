@@ -513,6 +513,45 @@ try {
         && count(array_filter(cms_order_chatgpt_list_returned_deliveries('seo'), static fn(array $r): bool => ($r['order_id'] ?? '') === $archiveRetryId)) === 1,
         'archive retry reuses one local immutable return record without duplicating quarantine files');
 
+    // Payload-free returns (used by multilingual revision rebuilding) must also
+    // recover by order identity if the local order-index update was interrupted.
+    $payloadFreeReturnId = 'seo-payload-free-return-20261228';
+    $payloadFreePackage = [
+        'schema_version' => 1,
+        'module' => 'seo',
+        'internal_order_id' => $payloadFreeReturnId,
+        'package_type' => 'seo_package_request',
+        'created_at' => gmdate(DATE_ATOM),
+        'remote_order_filename' => 'seo-payload-free-return-1.json',
+    ];
+    cms_order_chatgpt_submit_readable('seo', $payloadFreeReturnId, $payloadFreePackage, ['title' => 'Payload-free return recovery']);
+    $payloadFreePublish = cms_order_chatgpt_publish_queued(1);
+    $assert(count($payloadFreePublish['published'] ?? []) === 1,
+        'payload-free return fixture is published before simulating a local index interruption');
+    cms_order_chatgpt_mark_delivery_returned(
+        'seo', $payloadFreeReturnId, 'Payload-free immutable return.', 'TranslationValidationFailure',
+        null, 'seo-payload-free-return-1.json', false
+    );
+    $payloadFreeOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $payloadFreeReturnId));
+    $payloadFreeOrder['status'] = 'needs_revision';
+    foreach (['returned_at', 'returned_delivery_sha256', 'returned_delivery_path', 'returned_reason_path',
+        'returned_delivery_local_path', 'returned_remote_blob_sha', 'return_archive_error'] as $field) unset($payloadFreeOrder[$field]);
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', 'seo', $payloadFreeReturnId), $payloadFreeOrder);
+    $payloadFreeRetry = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $payloadFreeReturnId, 'Retry payload-free return.', 'TranslationValidationFailure',
+        null, 'seo-payload-free-return-1.json', false
+    );
+    $payloadFreeOrderAfter = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $payloadFreeReturnId));
+    $payloadFreeRecords = array_values(array_filter(
+        cms_order_chatgpt_list_returned_deliveries('seo'),
+        static fn(array $r): bool => ($r['order_id'] ?? '') === $payloadFreeReturnId
+    ));
+    $assert(($payloadFreeOrderAfter['status'] ?? '') === 'returned'
+        && !empty($payloadFreeRetry['already_returned'])
+        && count($payloadFreeRecords) === 1
+        && empty($payloadFreeRecords[0]['delivery_available']),
+        'payload-free return retry restores the order status from its one immutable record without requiring a delivery hash');
+
     // Simulate a crash after the durable quarantine record is written but before
     // the compact local order index reaches status=returned.
     $interruptedOrder = $archiveRetryOrderAfter;
