@@ -216,6 +216,15 @@ try {
         && ($orphanReturn['site_id'] ?? '') === CMS_SITE_ID
         && count($orphanRecords) === 1 && ($orphanReturn['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/unmapped-delivery.json',
         'unmapped malformed/duplicate files enter the returned queue once with their original path and reason');
+    $deferredLocalRequest = cms_order_chatgpt_capture_returned_import_issues('google_reports', [
+        'deferred' => ['google-reports-1.json'],
+        'failures' => [[
+            'file' => 'google-reports-1.json', 'type' => 'LocalRequestMissing',
+            'message' => 'درخواست محلی گزارش پیدا نشد.',
+        ]],
+    ], false);
+    $assert($deferredLocalRequest['records'] === [],
+        'missing local Google Reports request state remains deferred and is not misclassified as a bad ChatGPT delivery');
     $deferredPermanent = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
         'deferred' => ['multilingual-en-93.json'],
         'failures' => [[
