@@ -2353,9 +2353,9 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
         $seoContentIds = [];
         foreach (($order['seo_package']['items'] ?? []) as $seoItem) {
             $contentId = is_array($seoItem) ? ($seoItem['content_id'] ?? null) : null;
-            if (is_string($contentId) && function_exists('cms_content_json_id_is_valid') && cms_content_json_id_is_valid($contentId)) $seoContentIds[$contentId] = true;
+            if (is_string($contentId) && trim($contentId) !== '') $seoContentIds[$contentId] = true;
         }
-        if (is_string($order['content_id'] ?? null) && function_exists('cms_content_json_id_is_valid') && cms_content_json_id_is_valid($order['content_id'])) $seoContentIds[$order['content_id']] = true;
+        if (is_string($order['content_id'] ?? null) && trim($order['content_id']) !== '') $seoContentIds[$order['content_id']] = true;
         $seoContentIds = array_keys($seoContentIds);
 
         $deletedRoot = cms_order_chatgpt_private_root() . '/deleted/' . $module;
