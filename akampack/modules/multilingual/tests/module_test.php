@@ -233,8 +233,8 @@ $assert(str_contains($translationOrderSource, 'non-translatable source change')
     'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
 $bundleImportStart = strpos($translationServiceSource, 'function cms_multilingual_import_bundle(');
 $bundleImportEnd = $bundleImportStart === false ? false : strpos($translationServiceSource, "\nfunction ", $bundleImportStart + 20);
-$bundleImportSource = $bundleImportStart !== false && $bundleImportEnd !== false
-    ? substr($translationServiceSource, $bundleImportStart, $bundleImportEnd - $bundleImportStart)
+$bundleImportSource = $bundleImportStart !== false
+    ? substr($translationServiceSource, $bundleImportStart, $bundleImportEnd !== false ? $bundleImportEnd - $bundleImportStart : null)
     : '';
 $storePhase = strpos($bundleImportSource, 'cms_multilingual_import_and_store($pdo, $package)');
 $publishPhase = strpos($bundleImportSource, 'cms_multilingual_publish_entry(');
