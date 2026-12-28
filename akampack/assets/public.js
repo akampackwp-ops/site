@@ -57,42 +57,6 @@ const formMessages = {
 
 const language = (document.documentElement.lang || 'fa').toLowerCase().split('-')[0];
 
- // English pages display Latin digits without changing stored content or form values.
-if (language === 'en') {
-  const latinizeDigits = value => value.replace(/[۰-۹٠-٩]/g, digit => {
-    const code = digit.charCodeAt(0);
-    return String(code >= 0x06F0 && code <= 0x06F9 ? code - 0x06F0 : code - 0x0660);
-  });
-  const ignoredTextParents = 'script,style,noscript,textarea,input,select,option';
-  const normalizeText = root => {
-    if (!root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        if (!node.nodeValue || !/[۰-۹٠-٩]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
-        return node.parentElement?.closest(ignoredTextParents)
-          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
-      }
-    });
-    const textNodes = [];
-    while (walker.nextNode()) textNodes.push(walker.currentNode);
-    textNodes.forEach(node => { node.nodeValue = latinizeDigits(node.nodeValue); });
-  };
-  normalizeText(document.body);
-  if (document.body && typeof MutationObserver === 'function') {
-    const digitObserver = new MutationObserver(records => {
-      records.forEach(record => {
-        record.addedNodes.forEach(node => {
-          if (node.nodeType === Node.TEXT_NODE) {
-            if (!node.parentElement?.closest(ignoredTextParents)) node.nodeValue = latinizeDigits(node.nodeValue || '');
-          } else if (node.nodeType === Node.ELEMENT_NODE) {
-            normalizeText(node);
-          }
-        });
-      });
-    });
-    digitObserver.observe(document.body, { childList: true, subtree: true });
-  }
-}
 const messages = formMessages[language] || formMessages.en;
 
 // Resolve the form endpoint from this installation's public asset URL so
