@@ -131,7 +131,7 @@ assert.ok(footerPage.includes('data-content-builder') && footerPage.includes('da
 assert.ok(menuPage.includes('visual-preview.js?v=shared-preview-22') && menuPage.includes('builder.js?v=target-blank-preview-2-20261228'), 'menu page must load the current shared preview assets');
 assert.ok(footerPage.includes('visual-preview.js?v=shared-preview-22') && footerPage.includes('builder.js?v=section-drag-wheel-parent-1-20261226'), 'footer page must load the current shared preview assets');
 assert.ok(contentEdit.includes('visual-preview.js?v=shared-preview-22'), 'page editor must load the current shared preview engine');
-assert.ok(contentEdit.includes('builder.js?v=portrait-hero-viewport-2-20261228'), 'page editor must load the builder with shared edit lifecycle');
+assert.ok(contentEdit.includes('builder.js?v=target-blank-preview-2-20261228'), 'page editor must load the builder with shared edit lifecycle');
 assert.ok(builder.includes('Math.round(window.innerHeight||720)') && builder.includes('--builder-viewport-height:') && builder.includes('@media(min-width:761px){.hero.hero-portraits[data-section-id=\"section-09\"]'), 'portrait hero preview must use a stable desktop viewport height without forcing mobile preview height');
 assert.ok(!articleEdit.includes('visual-preview.js') && !articleEdit.includes('builder.js'), 'article editor must remain independent from the page builder');
 assert.ok(menuRepository.includes('cms_content_render_sanitize_html($html, true)'), 'custom menu HTML must pass through the server-side sanitizer while retaining the trusted builder wrapper');
