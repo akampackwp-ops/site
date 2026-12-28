@@ -754,8 +754,36 @@ function cms_multilingual_target_translation_is_valid(string $translation, strin
     }
 }
 
-function cms_multilingual_assert_complete_target_segments(array $sourceSegments, array $targetContent, string $locale): void
+function cms_multilingual_assert_html_fields_preserve_protected_tokens(array $source, array $target, string $locale): void
 {
+    foreach ($source as $key => $sourceValue) {
+        if (!array_key_exists($key, $target)) {
+            throw new DomainException('ساختار محتوای ترجمه‌شده با منبع یکسان نیست.');
+        }
+        $targetValue = $target[$key];
+        if (is_array($sourceValue)) {
+            if (($sourceValue['type'] ?? null) === 'html' && is_string($sourceValue['html'] ?? null)) {
+                $targetHtml = is_array($targetValue) ? ($targetValue['html'] ?? null) : null;
+                if (!is_string($targetHtml)
+                    || !cms_multilingual_translation_preserves_protected_tokens($sourceValue['html'], $targetHtml, $locale)) {
+                    throw new DomainException('عدد، واحد، کد فنی یا ساختار HTML در بخش سفارشی تغییر کرده است.');
+                }
+            }
+            if (is_array($targetValue)) {
+                cms_multilingual_assert_html_fields_preserve_protected_tokens($sourceValue, $targetValue, $locale);
+            }
+        }
+    }
+}
+
+function cms_multilingual_assert_complete_target_segments(
+    array $sourceSegments,
+    array $sourceContent,
+    array $targetContent,
+    string $locale
+): void
+{
+    cms_multilingual_assert_html_fields_preserve_protected_tokens($sourceContent, $targetContent, $locale);
     $targetSegments = cms_multilingual_collect_segments($targetContent);
     $sourceById = [];
     $targetById = [];
@@ -2688,6 +2716,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     }
     cms_multilingual_assert_complete_target_segments(
         $currentSourceSegments,
+        $sourceLoaded['document']['content'],
         $mergedContent,
         $result['locale']
     );
