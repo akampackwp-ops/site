@@ -490,13 +490,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // skipped automatically when all three metadata fields are already filled.
             if ($moduleToDelete === 'seo') {
                 require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
-                $sourceId = (string) ($orderToDelete !== '' ? ($deleted['content_id'] ?? '') : '');
+                $sourceId = (string) ($deleted['content_id'] ?? '');
                 $pdo = cms_auth_db();
-                $lookup = $pdo->prepare("SELECT content_id FROM (SELECT :id AS content_id) x");
-                $lookup->execute(['id' => $sourceId]);
-                foreach (cms_order_chatgpt_local_orders('seo') as $candidateOrder) {
-                    if (($candidateOrder['order_id'] ?? '') === $orderToDelete) $sourceId = (string) ($candidateOrder['content_id'] ?? '');
-                }
                 if ($sourceId !== '' && cms_content_json_id_is_valid($sourceId)) {
                     $regenerated = cms_seo_create_auto_chatgpt_order($pdo, $sourceId, (int) ($actor['id'] ?? 0));
                     if (($regenerated['status'] ?? '') === 'seo-order-created') $notice .= ' سفارش سئوی لازم دوباره ساخته شد.';
