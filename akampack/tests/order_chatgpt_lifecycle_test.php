@@ -33,7 +33,7 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
             if (!str_starts_with($remotePath, $prefix)) continue;
             $name = substr($remotePath, strlen($prefix));
             if ($name === '' || str_contains($name, '/')) continue;
-            $entries[] = ['name' => $name, 'path' => $remotePath, 'type' => 'file'];
+            $entries[] = ['name' => $name, 'path' => $remotePath, 'type' => 'file', 'sha' => sha1('blob ' . strlen($_raw) . "\\0" . $_raw)];
         }
         return $entries;
     }
