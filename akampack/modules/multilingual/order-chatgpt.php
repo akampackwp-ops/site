@@ -1059,6 +1059,7 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
         || ($response['schema'] ?? null) !== 1
         || !is_string($response['source_bundle_sha256'] ?? null)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $bundleHash) !== 1
+        || !hash_equals($bundleHash, hash('sha256', json_encode($requested, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)))
         || !hash_equals($bundleHash, (string) $response['source_bundle_sha256'])
         || !is_array($response['content'] ?? null) || !array_is_list($response['content'])
         || !is_array($response['shared'] ?? null) || !array_is_list($response['shared'])) {
@@ -1456,7 +1457,8 @@ function cms_order_chatgpt_import_multilingual(): array
                     $remoteBundleSha
                 );
             } else {
-                if (!is_array($delivery['bundle'] ?? null)
+                if (array_key_exists('translation_response', $delivery)
+                    || !is_array($delivery['bundle'] ?? null)
                     || ($delivery['bundle']['format'] ?? null) !== 'kaveh-translation-bundle'
                     || !in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)) {
                     throw new InvalidArgumentException('بسته تحویل قدیمی ترجمه معتبر نیست.');
