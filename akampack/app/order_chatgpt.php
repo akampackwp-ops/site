@@ -2090,7 +2090,7 @@ function cms_order_chatgpt_mark_delivery_returned(
     $remoteArchivePath = '';
     $remoteReasonPath = '';
     $archiveError = '';
-    $remoteDirectory = cms_order_chatgpt_remote_root() . '/' . $module . '/returned';
+    $remoteDirectory = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned';
     $remoteArchiveCandidate = $remoteDirectory . '/' . $archiveFilename;
     $remoteReasonCandidate = $remoteArchiveCandidate . '.return.json';
     $returnedAt = gmdate(DATE_ATOM);
