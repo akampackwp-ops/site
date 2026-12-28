@@ -1911,22 +1911,32 @@ function cms_order_chatgpt_multilingual_delivery_is_authoritative(
             || !hash_equals($bundleHash, hash('sha256', json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)))) {
             return false;
         }
-        return cms_order_chatgpt_remote_record_belongs_to_site($delivery)
-            && ($delivery['module'] ?? null) === 'multilingual'
-            && ($delivery['order_id'] ?? null) === $orderId
-            && ($delivery['internal_order_id'] ?? null) === $orderId
-            && ($delivery['request_id'] ?? null) === $requestId
-            && ($delivery['remote_order_filename'] ?? null) === $filename
-            && ($delivery['package_type'] ?? null) === 'delivery'
-            && ($delivery['delivery_type'] ?? null) === 'multilingual_translation_bundle'
-            && ($delivery['status'] ?? null) === 'ready'
-            && is_array($delivery['bundle'] ?? null)
-            && ($delivery['bundle']['format'] ?? null) === 'kaveh-translation-bundle'
-            && in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)
-            && ($delivery['bundle']['source_locale'] ?? null) === 'fa-IR'
-            && is_string($delivery['source_bundle_sha256'] ?? null)
-            && hash_equals($bundleHash, $delivery['source_bundle_sha256'])
-            && cms_multilingual_delivery_matches_order_bundle($bundle, $delivery['bundle']);
+        if (!cms_order_chatgpt_remote_record_belongs_to_site($delivery)
+            || ($delivery['module'] ?? null) !== 'multilingual'
+            || ($delivery['order_id'] ?? null) !== $orderId
+            || ($delivery['internal_order_id'] ?? null) !== $orderId
+            || ($delivery['request_id'] ?? null) !== $requestId
+            || ($delivery['remote_order_filename'] ?? null) !== $filename
+            || ($delivery['package_type'] ?? null) !== 'delivery'
+            || !in_array(($delivery['delivery_type'] ?? null), ['multilingual_translation_bundle', 'multilingual_translation_response'], true)
+            || ($delivery['status'] ?? null) !== 'ready'
+            || !is_string($delivery['source_bundle_sha256'] ?? null)
+            || !hash_equals($bundleHash, $delivery['source_bundle_sha256'])) {
+            return false;
+        }
+        if (($delivery['delivery_type'] ?? null) === 'multilingual_translation_response') {
+            if (!function_exists('cms_multilingual_translation_response_to_bundle')
+                || !is_array($delivery['translation_response'] ?? null)
+                || array_key_exists('bundle', $delivery)) return false;
+            $normalized = cms_multilingual_translation_response_to_bundle($bundle, $delivery['translation_response'], $bundleHash);
+        } else {
+            $normalized = $delivery['bundle'] ?? null;
+        }
+        return is_array($normalized)
+            && ($normalized['format'] ?? null) === 'kaveh-translation-bundle'
+            && in_array(($normalized['schema'] ?? null), [1, 2], true)
+            && ($normalized['source_locale'] ?? null) === 'fa-IR'
+            && cms_multilingual_delivery_matches_order_bundle($bundle, $normalized);
     } catch (Throwable $exception) {
         error_log('Multilingual delivery reconciliation deferred for ' . $orderId . ': ' . get_class($exception));
         return false;
