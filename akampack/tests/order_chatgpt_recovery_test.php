@@ -573,7 +573,13 @@ try {
         'JsonException', null, 'multilingual-en-94.json', true, str_repeat('9', 40)
     );
     $remoteMalformedReason = json_decode($remoteFiles[$remoteMalformedReturn['reason_path']] ?? '', true);
+    $remoteMalformedReturnAgain = cms_order_chatgpt_mark_delivery_returned(
+        'multilingual', $remoteMalformedOrderId, 'فایل JSON تحویل قابل خواندن نیست.',
+        'JsonException', null, 'multilingual-en-94.json', true, str_repeat('9', 40)
+    );
     $assert(empty($remoteMalformedReturn['delivery_path']) && !empty($remoteMalformedReturn['reason_path'])
+        && ($remoteMalformedReturnAgain['reason_path'] ?? '') === $remoteMalformedReturn['reason_path']
+        && !empty($remoteMalformedReturnAgain['already_returned'])
         && ($remoteMalformedReason['delivery_available'] ?? true) === false
         && ($remoteMalformedReason['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/multilingual-en-94.json',
         'malformed JSON still publishes its return reason and original source path even when no decoded archive payload exists');
