@@ -1230,5 +1230,405 @@
   "چه عواملی قیمت فیلم استرچ را تعیین می‌کنند؟": [
     "ما العوامل التي تحدد سعر فيلم الاسترتش؟",
     "What Determines Stretch Film Pricing?"
+  ],
+  "قیمت فیلم استرچ به مشخصات فنی، نوع مواد اولیه و کاربرد بسته‌بندی بستگی دارد. برای استعلام دقیق باید نوع فیلم و مشخصات رول موردنیاز بررسی شود.": [
+    "يعتمد سعر فيلم الاسترتش على المواصفات الفنية ونوع المواد الخام واستخدامات التغليف. وللحصول على عرض سعر دقيق، يجب مراجعة نوع الفيلم ومواصفات اللفة المطلوبة.",
+    "Stretch film pricing depends on technical specifications, raw material type, and packaging application. An accurate quote requires reviewing the film type and required roll specifications."
+  ],
+  "ضخامت موردنیاز با توجه به نوع کالا، وزن پالت و مقاومت مورد انتظار.": [
+    "السماكة المطلوبة وفقاً لنوع البضائع ووزن المنصة ومستوى المقاومة المطلوب.",
+    "Required thickness based on the goods, pallet weight, and expected strength."
+  ],
+  "وزن و ابعاد رول": [
+    "وزن اللفة وأبعادها",
+    "Roll Weight and Dimensions"
+  ],
+  "عرض، متراژ و وزن رول متناسب با دستگاه یا روش مصرف.": [
+    "عرض اللفة وطولها ووزنها بما يتناسب مع الآلة أو طريقة الاستخدام.",
+    "Roll width, length, and weight to suit the machine or method of use."
+  ],
+  "مواد اولیه و ویژگی‌ها": [
+    "المواد الخام والخصائص",
+    "Raw Materials and Properties"
+  ],
+  "گرید مواد اولیه، میزان کشش، چسبندگی و ویژگی‌های فنی فیلم.": [
+    "درجة المواد الخام ومقدار الاستطالة والالتصاق والخصائص الفنية للفيلم.",
+    "Raw material grade, stretch level, cling, and film technical properties."
+  ],
+  "رنگ و حجم سفارش": [
+    "اللون وحجم الطلب",
+    "Color and Order Volume"
+  ],
+  "شفاف یا رنگی بودن، رنگ سفارشی و تعداد رول یا حجم سفارش.": [
+    "شفافية الفيلم أو لونه، واللون المخصص، وعدد اللفات أو حجم الطلب.",
+    "Clear or colored film, custom color, and the number of rolls or order volume."
+  ],
+  "راهنمای انتخاب محصول": [
+    "دليل اختيار المنتج",
+    "Product Selection Guide"
+  ],
+  "انتخاب فیلم استرچ متناسب با نوع بار": [
+    "اختيار فيلم الاسترتش بما يناسب نوع الحمولة",
+    "Choosing Stretch Film for the Load Type"
+  ],
+  "برای انتخاب فیلم استرچ مناسب، تنها وزن کالا اهمیت ندارد. شکل بار، میزان لبه‌های تیز، شرایط جابه‌جایی و مدت‌زمان نگهداری نیز در انتخاب ضخامت و ویژگی‌های فیلم مؤثر هستند. توجه به این عوامل به تثبیت بهتر بار و کاهش مصرف غیرضروری فیلم کمک می‌کند.": [
+    "لا يقتصر اختيار فيلم الاسترتش المناسب على وزن البضائع وحده؛ فشكل الحمولة وعدد الحواف الحادة وظروف المناولة ومدة التخزين تؤثر أيضاً في اختيار سماكة الفيلم وخصائصه. ويساعد أخذ هذه العوامل في الاعتبار على تثبيت الحمولة بشكل أفضل وتقليل الاستهلاك غير الضروري للفيلم.",
+    "Choosing the right stretch film depends on more than product weight. Load shape, sharp edges, handling conditions, and storage duration also affect the required thickness and film properties. Considering these factors helps secure the load more effectively and reduce unnecessary film consumption."
+  ],
+  "نوع بار": [
+    "نوع الحمولة",
+    "Load Type"
+  ],
+  "ویژگی موردنیاز فیلم": [
+    "خصائص الفيلم المطلوبة",
+    "Required Film Properties"
+  ],
+  "نکته در انتخاب": [
+    "ملاحظة عند الاختيار",
+    "Selection Note"
+  ],
+  "کالاهای سبک و کوچک": [
+    "المنتجات الخفيفة والصغيرة",
+    "Lightweight and Small Goods"
+  ],
+  "انعطاف‌پذیری و چسبندگی مناسب": [
+    "مرونة والتصاق مناسبين",
+    "Suitable Flexibility and Cling"
+  ],
+  "جلوگیری از جابه‌جایی بسته‌ها": [
+    "منع تحرك العبوات",
+    "Preventing Package Movement"
+  ],
+  "کارتن‌های چندتایی": [
+    "الكراتين متعددة القطع",
+    "Multipack Cartons"
+  ],
+  "کشش مناسب و نگهداری یکنواخت": [
+    "استطالة مناسبة وتثبيت متجانس",
+    "Suitable Stretch and Uniform Holding"
+  ],
+  "تثبیت مجموعه کارتن‌ها روی پالت": [
+    "تثبيت مجموعة الكراتين على المنصة",
+    "Securing Cartons Together on a Pallet"
+  ],
+  "بارهای سنگین": [
+    "الأحمال الثقيلة",
+    "Heavy Loads"
+  ],
+  "استحکام کششی و مقاومت در برابر پارگی": [
+    "متانة الشد ومقاومة التمزق",
+    "Tensile Strength and Tear Resistance"
+  ],
+  "توجه به وزن و پایداری بار": [
+    "مراعاة وزن الحمولة وثباتها",
+    "Consider Load Weight and Stability"
+  ],
+  "بارهای دارای گوشه تیز": [
+    "الأحمال ذات الزوايا الحادة",
+    "Loads with Sharp Edges"
+  ],
+  "مقاومت مناسب در برابر سوراخ‌شدگی": [
+    "مقاومة مناسبة للثقب",
+    "Suitable Puncture Resistance"
+  ],
+  "استفاده از محافظ گوشه در صورت نیاز": [
+    "استخدام واقيات الزوايا عند الحاجة",
+    "Use Corner Protectors When Needed"
+  ],
+  "بارهای نامنظم": [
+    "الأحمال غير المنتظمة",
+    "Irregularly Shaped Loads"
+  ],
+  "انعطاف‌پذیری و قابلیت انطباق با شکل بار": [
+    "المرونة والقدرة على التكيف مع شكل الحمولة",
+    "Flexibility and Conformability to the Load Shape"
+  ],
+  "پوشش مناسب قسمت‌های مختلف پالت": [
+    "تغطية مناسبة لمختلف أجزاء المنصة",
+    "Suitable Coverage of Different Pallet Areas"
+  ],
+  "بارهای انبارش طولانی‌مدت": [
+    "الأحمال المخصصة للتخزين طويل الأمد",
+    "Loads for Long-Term Storage"
+  ],
+  "چسبندگی و حفظ استحکام بسته‌بندی": [
+    "الالتصاق والحفاظ على متانة التغليف",
+    "Cling and Packaging Integrity"
+  ],
+  "توجه به شرایط محیط نگهداری": [
+    "مراعاة ظروف بيئة التخزين",
+    "Consider Storage Environment Conditions"
+  ],
+  "مقایسه انواع فیلم": [
+    "مقارنة أنواع الأفلام",
+    "Film Type Comparison"
+  ],
+  "تفاوت فیلم استرچ دستی و ماشینی": [
+    "الفرق بين فيلم الاسترتش اليدوي والآلي",
+    "Difference Between Hand and Machine Stretch Film"
+  ],
+  "فیلم استرچ دستی و ماشینی هر دو برای تثبیت و محافظت از کالا استفاده می‌شوند، اما از نظر روش مصرف، میزان کشش و سرعت بسته‌بندی تفاوت دارند. انتخاب نوع مناسب به حجم بسته‌بندی، وزن بار و تجهیزات موجود بستگی دارد.": [
+    "يُستخدم كل من فيلم الاسترتش اليدوي والآلي لتثبيت البضائع وحمايتها، لكنهما يختلفان في طريقة الاستخدام ومقدار الاستطالة وسرعة التغليف. ويتوقف اختيار النوع المناسب على حجم عمليات التغليف ووزن الحمولة والمعدات المتاحة.",
+    "Both hand and machine stretch films are used to secure and protect goods, but they differ in application method, stretch level, and packaging speed. The right type depends on packaging volume, load weight, and available equipment."
+  ],
+  "استرچ دستی": [
+    "استرتش يدوي",
+    "Hand Stretch Film"
+  ],
+  "استرچ ماشینی": [
+    "استرتش آلي",
+    "Machine Stretch Film"
+  ],
+  "روش استفاده": [
+    "طريقة الاستخدام",
+    "Method of Use"
+  ],
+  "پیچیدن دستی به دور کالا یا پالت": [
+    "اللف اليدوي حول البضائع أو المنصة",
+    "Manually Wrapped Around Goods or a Pallet"
+  ],
+  "استفاده با دستگاه استرچ پالت": [
+    "يُستخدم مع آلة لف المنصات",
+    "Used with a Pallet Stretch Wrapper"
+  ],
+  "سرعت بسته‌بندی": [
+    "سرعة التغليف",
+    "Packaging Speed"
+  ],
+  "وابسته به نیروی انسانی": [
+    "تعتمد على الجهد البشري",
+    "Depends on Manual Labor"
+  ],
+  "مناسب بسته‌بندی سریع و پیوسته": [
+    "مناسب للتغليف السريع والمتواصل",
+    "Suitable for Fast, Continuous Packaging"
+  ],
+  "وابسته به مهارت اپراتور": [
+    "تعتمد على مهارة المشغل",
+    "Depends on Operator Skill"
+  ],
+  "قابل تنظیم بر اساس دستگاه و نوع فیلم": [
+    "قابلة للضبط وفقاً للآلة ونوع الفيلم",
+    "Adjustable to the Machine and Film Type"
+  ],
+  "یکنواختی بسته‌بندی": [
+    "تجانس التغليف",
+    "Packaging Consistency"
+  ],
+  "متأثر از نحوه پیچیدن فیلم": [
+    "تتأثر بطريقة لف الفيلم",
+    "Affected by the Wrapping Technique"
+  ],
+  "قابل کنترل با تنظیمات دستگاه": [
+    "يمكن التحكم بها من خلال إعدادات الآلة",
+    "Controlled Through Machine Settings"
+  ],
+  "انبارها و بسته‌بندی با حجم محدود": [
+    "المستودعات وعمليات التغليف محدودة الحجم",
+    "Warehouses and Low-Volume Packaging"
+  ],
+  "خطوط تولید و انبارهای پرتردد": [
+    "خطوط الإنتاج والمستودعات عالية الحركة",
+    "Production Lines and High-Traffic Warehouses"
+  ],
+  "تجهیزات موردنیاز": [
+    "المعدات المطلوبة",
+    "Required Equipment"
+  ],
+  "رول‌گیر دستی یا استفاده مستقیم": [
+    "حامل لفة يدوي أو استخدام مباشر",
+    "Manual Roll Dispenser or Direct Use"
+  ],
+  "دستگاه استرچ پالت": [
+    "آلة لف المنصات بفيلم الاسترتش",
+    "Pallet Stretch-Wrapping Machine"
+  ],
+  "راهنمای سفارش": [
+    "دليل الطلب",
+    "Ordering Guide"
+  ],
+  "نکات مهم پیش از سفارش فیلم استرچ": [
+    "نقاط مهمة قبل طلب فيلم الاسترتش",
+    "Important Considerations Before Ordering Stretch Film"
+  ],
+  "برای انتخاب رول مناسب، علاوه بر نوع کالا باید روش بسته‌بندی، ظرفیت مصرف و شرایط نگهداری محموله مشخص باشد. بررسی این موارد به انتخاب دقیق‌تر مشخصات رول و جلوگیری از مصرف نامتناسب فیلم کمک می‌کند.": [
+    "لاختيار اللفة المناسبة، يجب تحديد طريقة التغليف ومعدل الاستهلاك وظروف تخزين الشحنة، إلى جانب نوع البضائع. وتساعد مراجعة هذه الأمور على اختيار مواصفات اللفة بدقة أكبر وتجنب الاستهلاك غير الملائم للفيلم.",
+    "To choose the right roll, the packaging method, consumption rate, and shipment storage conditions should be established alongside the goods type. Reviewing these factors helps select roll specifications more accurately and avoid unsuitable film consumption."
+  ],
+  "روش مصرف و دستگاه": [
+    "طريقة الاستخدام والآلة",
+    "Application Method and Machine"
+  ],
+  "مشخص کنید بسته‌بندی با نیروی دست انجام می‌شود یا دستگاه پالت‌پیچ دارید. عرض، وزن و مشخصات رول باید با روش مصرف و قابلیت دستگاه سازگار باشد.": [
+    "حدد ما إذا كان التغليف سيتم يدوياً أم باستخدام آلة لف المنصات. ويجب أن يتوافق عرض اللفة ووزنها ومواصفاتها مع طريقة الاستخدام وقدرات الآلة.",
+    "Specify whether wrapping will be done by hand or with a pallet wrapper. Roll width, weight, and specifications must suit the application method and machine capabilities."
+  ],
+  "حجم مصرف روزانه": [
+    "معدل الاستهلاك اليومي",
+    "Daily Consumption Volume"
+  ],
+  "تعداد پالت‌ها و میزان مصرف روزانه را در نظر بگیرید. حجم عملیات به انتخاب نوع رول، برنامه تأمین و صرفه اقتصادی سفارش کمک می‌کند.": [
+    "ضع في الاعتبار عدد المنصات ومعدل الاستهلاك اليومي. ويساعد حجم العمليات على اختيار نوع اللفة وتخطيط التوريد وتقييم الجدوى الاقتصادية للطلب.",
+    "Consider the number of pallets and daily consumption. Operational volume helps determine the roll type, supply plan, and order economics."
+  ],
+  "شرایط نگهداری محموله": [
+    "ظروف تخزين الشحنة",
+    "Shipment Storage Conditions"
+  ],
+  "مدت انبارداری، قرارگیری در فضای باز و احتمال تابش مستقیم آفتاب را مشخص کنید تا در صورت نیاز، ویژگی‌هایی مانند افزودنی مقاوم در برابر UV بررسی شود.": [
+    "حدد مدة التخزين وما إذا كانت الشحنة ستوضع في الهواء الطلق أو ستتعرض لأشعة الشمس المباشرة، حتى يمكن دراسة خصائص مثل الإضافات المقاومة للأشعة فوق البنفسجية (UV) عند الحاجة.",
+    "Specify storage duration, outdoor exposure, and the likelihood of direct sunlight so features such as UV-resistant additives can be considered when needed."
+  ],
+  "مشخصات سفارش": [
+    "مواصفات الطلب",
+    "Order Specifications"
+  ],
+  "ضخامت، عرض، متراژ یا وزن رول، رنگ و تعداد موردنیاز را مشخص کنید تا امکان تولید و قیمت‌گذاری متناسب با نیازتان بررسی شود.": [
+    "حدد السماكة والعرض والطول أو الوزن واللون والكمية المطلوبة للفة، حتى يمكن دراسة إمكانية الإنتاج والتسعير بما يناسب احتياجاتك.",
+    "Specify the required roll thickness, width, length or weight, color, and quantity so production feasibility and pricing can be assessed."
+  ],
+  "پاسخ به پرسش‌های شما درباره فیلم استرچ": [
+    "إجابات عن أسئلتكم حول فيلم الاسترتش",
+    "Answers to Your Questions About Stretch Film"
+  ],
+  "فیلم استرچ چیست و چه کاربردی دارد؟": [
+    "ما هو فيلم الاسترتش وما استخداماته؟",
+    "What Is Stretch Film and What Is It Used For?"
+  ],
+  "فیلم استرچ پوششی پلیمری و کشسان است که برای تثبیت کالا و پالت در انبارداری و حمل‌ونقل استفاده می‌شود.": [
+    "فيلم الاسترتش غلاف بوليمري قابل للتمدد يُستخدم لتثبيت البضائع والمنصات أثناء التخزين والنقل.",
+    "Stretch film is an elastic polymer wrap used to secure goods and pallets during storage and transportation."
+  ],
+  "فیلم استرچ آکام‌پک در چه ضخامت‌هایی عرضه می‌شود؟": [
+    "ما السماكات التي يتوفر بها فيلم الاسترتش من AkamPack؟",
+    "What Thicknesses Does AkamPack Stretch Film Come In?"
+  ],
+  "ضخامت‌های قابل سفارش از ۲۰ تا ۵۰ میکرون است و انتخاب آن به وزن بار و شرایط بسته‌بندی بستگی دارد.": [
+    "تتراوح السماكات المتاحة حسب الطلب من ٢٠ إلى ٥٠ ميكرون، ويعتمد اختيارها على وزن الحمولة وظروف التغليف.",
+    "Available custom thicknesses range from 20 to 50 microns; the choice depends on load weight and packaging conditions."
+  ],
+  "تفاوت فیلم استرچ دستی و ماشینی چیست؟": [
+    "ما الفرق بين فيلم الاسترتش اليدوي والآلي؟",
+    "What Is the Difference Between Hand and Machine Stretch Film?"
+  ],
+  "نوع دستی با نیروی اپراتور و نوع ماشینی با دستگاه استرچ‌پیچ استفاده می‌شود. مشخصات رول باید با روش مصرف هماهنگ باشد.": [
+    "يُستخدم النوع اليدوي بقوة المشغل، بينما يُستخدم النوع الآلي مع آلة لف الاسترتش. ويجب أن تتوافق مواصفات اللفة مع طريقة الاستخدام.",
+    "Hand stretch film is applied by an operator, while machine film is used with a stretch wrapper. Roll specifications must match the application method."
+  ],
+  "تفاوت فیلم استرچ رنگی و شفاف چیست؟": [
+    "ما الفرق بين فيلم الاسترتش الملون والشفاف؟",
+    "What Is the Difference Between Colored and Clear Stretch Film?"
+  ],
+  "استرچ شفاف برای مشاهده محتویات پالت و نوع رنگی برای تفکیک محموله‌ها، شناسایی کالا و کاهش دید مستقیم به محتویات کاربرد دارد.": [
+    "يُستخدم فيلم الاسترتش الشفاف لمعاينة محتويات المنصة، بينما يُستخدم الملون لتمييز الشحنات والتعرف على البضائع وتقليل الرؤية المباشرة للمحتويات.",
+    "Clear stretch film is used to view pallet contents; colored film helps separate shipments, identify goods, and reduce direct visibility of contents."
+  ],
+  "آیا فیلم استرچ برای نگهداری در فضای باز مناسب است؟": [
+    "هل يناسب فيلم الاسترتش التخزين في الهواء الطلق؟",
+    "Is Stretch Film Suitable for Outdoor Storage?"
+  ],
+  "برای نگهداری طولانی‌مدت زیر تابش مستقیم آفتاب، باید افزودنی مقاوم در برابر UV به‌صورت جداگانه بررسی و در سفارش مشخص شود.": [
+    "للتخزين طويل الأمد تحت أشعة الشمس المباشرة، يجب دراسة الحاجة إلى مادة مضافة مقاومة للأشعة فوق البنفسجية (UV) وتحديدها في الطلب بشكل منفصل.",
+    "For long-term storage in direct sunlight, a UV-resistant additive should be evaluated separately and specified in the order."
+  ],
+  "برای استعلام قیمت و ثبت سفارش چه اطلاعاتی لازم است؟": [
+    "ما المعلومات المطلوبة للاستفسار عن السعر وتقديم الطلب؟",
+    "What Information Is Needed for a Quote and Order?"
+  ],
+  "ضخامت، عرض، وزن یا متراژ رول، نوع مصرف، رنگ، مقدار سفارش و محل تحویل را اعلام کنید تا قیمت و امکان تولید بررسی شود.": [
+    "يرجى تحديد سماكة اللفة وعرضها ووزنها أو طولها ونوع الاستخدام واللون والكمية ومكان التسليم، حتى يمكن مراجعة السعر وإمكانية الإنتاج.",
+    "Provide the roll thickness, width, weight or length, application type, color, order quantity, and delivery location so pricing and production feasibility can be reviewed."
+  ],
+  "پلی‌اتیلن": [
+    "البولي إيثيلين",
+    "Polyethylene"
+  ],
+  "فیلم پلی‌اتیلن آکام‌پک در گریدهای LDPE، LLDPE و HDPE و ساختارهای تک‌لایه و چندلایه تولید می‌شود. ضخامت، عرض و رنگ فیلم متناسب با نوع محصول و کاربرد آن قابل انتخاب است. همچنین امکان سفارش با چاپ اختصاصی یا لمینت برای هماهنگی بیشتر با نیاز خط بسته‌بندی وجود دارد.": [
+    "تُنتج أفلام البولي إيثيلين من AkamPack بدرجات LDPE و LLDPE و HDPE، وبتركيبات أحادية الطبقة أو متعددة الطبقات. ويمكن اختيار سماكة الفيلم وعرضه ولونه بما يتناسب مع نوع المنتج واستخدامه. كما تتوفر إمكانية الطلب بطباعة مخصصة أو بتصفيح يتوافق بصورة أكبر مع متطلبات خط التغليف.",
+    "AkamPack polyethylene film is manufactured in LDPE, LLDPE, and HDPE grades, in single-layer and multilayer structures. Film thickness, width, and color can be selected to suit the product and its application. Custom printing or lamination can also be ordered to better match packaging-line requirements."
+  ],
+  "گریدهای قابل تولید": [
+    "الدرجات المتاحة للإنتاج",
+    "Available Grades"
+  ],
+  "LDPE / LLDPE / HDPE": [
+    "LDPE / LLDPE / HDPE",
+    "LDPE / LLDPE / HDPE"
+  ],
+  "تولید سفارشی فیلم پلی‌اتیلن": [
+    "إنتاج فيلم البولي إيثيلين حسب الطلب",
+    "Custom Polyethylene Film Manufacturing"
+  ],
+  "فیلم پلی‌اتیلن آکام‌پک": [
+    "فيلم البولي إيثيلين من AkamPack",
+    "AkamPack Polyethylene Film"
+  ],
+  "st13": [
+    "st13",
+    "st13"
+  ],
+  "st17": [
+    "st17",
+    "st17"
+  ],
+  "سه گرید اصلی": [
+    "ثلاث درجات رئيسية",
+    "Three Main Grades"
+  ],
+  "LDPE، LLDPE و HDPE": [
+    "LDPE و LLDPE و HDPE",
+    "LDPE, LLDPE, and HDPE"
+  ],
+  "ضخامت و عرض متناسب با سفارش": [
+    "السماكة والعرض وفقاً للطلب",
+    "Thickness and Width to Order"
+  ],
+  "چاپ و لمینت": [
+    "الطباعة والتصفيح",
+    "Printing and Lamination"
+  ],
+  "امکان سفارش با طرح اختصاصی": [
+    "إمكانية الطلب بتصميم مخصص",
+    "Custom Design Available on Request"
+  ],
+  "ساختار چندلایه": [
+    "تركيب متعدد الطبقات",
+    "Multilayer Structure"
+  ],
+  "از تک‌لایه تا پنج‌لایه": [
+    "من طبقة واحدة إلى خمس طبقات",
+    "From Single-Layer to Five-Layer"
+  ],
+  "فیلم پلی‌اتیلن چیست؟": [
+    "ما هو فيلم البولي إيثيلين؟",
+    "What Is Polyethylene Film?"
+  ],
+  "فیلم پلی‌اتیلن (PE) یک فیلم پلیمری انعطاف‌پذیر است که از رزین پلی‌اتیلن و با فرایندهایی مانند اکستروژن فیلم دمشی تولید می‌شود. این فیلم می‌تواند به‌صورت رول ساده، چاپی یا لمینتی و در ضخامت‌ها و عرض‌های متنوع عرضه شود.\n\nنوع مواد اولیه و ساختار فیلم، ویژگی‌هایی مانند انعطاف‌پذیری، استحکام، شفافیت و قابلیت دوخت حرارتی را تعیین می‌کند. به همین دلیل فیلم پلی‌اتیلن در بسته‌بندی غذایی، صنعتی، بهداشتی و کشاورزی و نیز در تولید برخی فیلم‌های بسته‌بندی دیگر کاربرد دارد.": [
+    "فيلم البولي إيثيلين (PE) هو فيلم بوليمري مرن يُنتج من راتنج البولي إيثيلين باستخدام عمليات مثل بثق الفيلم بالنفخ. ويمكن توفيره على شكل لفائف عادية أو مطبوعة أو مغلفة بطبقات أخرى، وبسماكات وعروض متنوعة.\n\nويحدد نوع المواد الخام وتركيب الفيلم خصائص مثل المرونة والمتانة والشفافية وقابلية اللحام الحراري. لذلك يُستخدم فيلم البولي إيثيلين في تغليف المنتجات الغذائية والصناعية والصحية والزراعية، وكذلك في تصنيع بعض أنواع أفلام التغليف الأخرى.",
+    "Polyethylene (PE) film is a flexible polymer film made from polyethylene resin through processes such as blown-film extrusion. It can be supplied in plain, printed, or laminated rolls and in a range of thicknesses and widths.\n\nThe raw material and film structure determine properties such as flexibility, strength, clarity, and heat-sealability. Polyethylene film is therefore used in food, industrial, hygiene, and agricultural packaging, as well as in the production of other packaging films."
+  ],
+  "گریدهای مواد اولیه": [
+    "درجات المواد الخام",
+    "Raw Material Grades"
+  ],
+  "انواع گرید پلی‌اتیلن و تفاوت آن‌ها": [
+    "أنواع درجات البولي إيثيلين والاختلافات بينها",
+    "Polyethylene Grades and Their Differences"
+  ],
+  "فیلم پلی‌اتیلن بر اساس چگالی و ساختار مولکولی در گریدهای LDPE، LLDPE و HDPE عرضه می‌شود. هر گرید رفتار متفاوتی از نظر انعطاف‌پذیری، شفافیت، استحکام و دوخت‌پذیری دارد؛ بنابراین انتخاب آن باید با نوع محصول و شرایط بسته‌بندی هماهنگ باشد.": [
+    "يتوفر فيلم البولي إيثيلين وفقاً للكثافة والتركيب الجزيئي بدرجات LDPE و LLDPE و HDPE. ولكل درجة خصائص مختلفة من حيث المرونة والشفافية والمتانة وقابلية اللحام الحراري؛ لذلك يجب أن يتوافق اختيارها مع نوع المنتج وظروف التغليف.",
+    "Polyethylene film is available in LDPE, LLDPE, and HDPE grades according to density and molecular structure. Each grade differs in flexibility, clarity, strength, and heat-sealability, so the choice should match the product and packaging conditions."
+  ],
+  "LLDPE؛ مقاومت کششی و پارگی بالا و انعطاف‌پذیری مناسب": [
+    "LLDPE؛ مقاومة شد وتمزق عالية ومرونة مناسبة",
+    "LLDPE: High Tensile and Tear Strength with Suitable Flexibility"
+  ],
+  "LDPE؛ نرمی، شفافیت و دوخت‌پذیری مطلوب": [
+    "LDPE؛ ليونة وشفافية وقابلية لحام جيدة",
+    "LDPE: Softness, Clarity, and Good Heat-Sealability"
+  ],
+  "HDPE؛ چگالی و استحکام کششی بالاتر و ظاهر مات‌تر": [
+    "HDPE؛ كثافة ومقاومة شد أعلى ومظهر أكثر عتامة",
+    "HDPE: Higher Density and Tensile Strength with a More Opaque Appearance"
   ]
 }
