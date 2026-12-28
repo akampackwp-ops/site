@@ -279,6 +279,37 @@ try {
         }
     }
 
+    // A rejected multilingual delivery is synchronized again on every refresh.
+    // Its exact failed payload must not overwrite needs_revision before the
+    // multilingual adapter has a chance to create the replacement order.
+    $translationFixture = $fixtures[3];
+    $translationId = $translationFixture['id'];
+    $translationOrderPath = cms_order_chatgpt_local_path('orders', 'multilingual', $translationId);
+    $translationDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $translationId);
+    $translationLocal = cms_order_chatgpt_json_read($translationOrderPath);
+    $translationLocal['status'] = 'needs_revision';
+    $translationLocal['status_updated_at'] = gmdate(DATE_ATOM, time() - 60);
+    $translationLocal['failed_delivery_sha256'] = hash_file('sha256', $translationDeliveryPath);
+    cms_order_chatgpt_json_write($translationOrderPath, $translationLocal);
+    $translationRemoteStatusPath = cms_order_chatgpt_remote_order_path('multilingual', 'status', $translationId, $remoteOrders['multilingual']);
+    cms_order_chatgpt_github_write($translationRemoteStatusPath, [
+        'schema_version' => 1,
+        'site_id' => CMS_SITE_ID,
+        'module' => 'multilingual',
+        'order_id' => $translationId,
+        'status' => 'needs_revision',
+        'updated_at' => gmdate(DATE_ATOM),
+        'note' => 'Rejected translation fixture',
+    ], 'Lifecycle rejected translation status fixture');
+    $rejectedSync = cms_order_chatgpt_sync_module('multilingual');
+    $translationAfterSync = cms_order_chatgpt_json_read($translationOrderPath);
+    $assert(in_array($translationId, $rejectedSync['statuses'] ?? [], true),
+        'the rejected multilingual status is synchronized from GitHub');
+    $assert(in_array($translationId, $rejectedSync['deliveries'] ?? [], true),
+        'the unchanged rejected multilingual delivery remains visible to the importer');
+    $assert(($translationAfterSync['status'] ?? '') === 'needs_revision',
+        'resynchronizing the exact failed delivery cannot overwrite needs_revision before replacement-order rebuilding');
+
     foreach ($fixtures as $fixture) {
         $sync = cms_order_chatgpt_sync_module($fixture['module']);
         $assert(($sync['errors'] ?? []) === [], $fixture['module'] . ' repeat synchronization is idempotent for an identical delivery');
