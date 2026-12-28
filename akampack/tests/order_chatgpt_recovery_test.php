@@ -279,6 +279,11 @@ try {
         && str_contains($githubAdminSource, "\$canViewOrder=empty(\$order['is_returned_orphan'])"),
         'unmapped returned files appear in the order list without linking to a fabricated order file');
 
+    $assert(str_contains($githubAdminSource, 'تحویل نادیده‌گرفته‌شده')
+        && str_contains($githubAdminSource, '$totalReturned += (int) ($returnedImportIssues[\'count\'] ?? 0)')
+        && str_contains($githubAdminSource, "$"."returnedImportIssues['keys'][$identity]"),
+        'manual refresh summaries separate returned files from ignored files and report the active returned total');
+
 
     $automationSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt_automation.php');
     $assert(is_string($automationSource)
