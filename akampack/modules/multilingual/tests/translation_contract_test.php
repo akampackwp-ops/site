@@ -205,6 +205,10 @@ $assert(str_contains($providerPromptSource, 'English must use ASCII digits')
     && str_contains($providerPromptSource, 'function cms_multilingual_provider_brand_reference')
     && substr_count($providerPromptSource, "'brand_reference' => \$brandReference") >= 2,
     'automatic provider translations receive bounded, installation-specific brand documents and enforce locale/page-builder rules');
+$assert(!str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'public brand AkamPack')
+    && !str_contains($translationServiceSource, 'Use AkamPack as the brand name')
+    && !str_contains($providerPromptSource, 'AkamPack naturally'),
+    'Kaveh multilingual core does not hardcode the AkamPack client brand');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders use the same strict source-copy validation as content translations');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
