@@ -330,6 +330,42 @@ try {
         $assert(($sync['ignored'] ?? []) === [], $fixture['module'] . ' stale status markers are not counted as rejected or duplicate deliveries');
     }
 
+    // A completed multilingual order is an immutable import receipt. A later
+    // valid-looking delivery with the same source bundle must not replace the
+    // exact response whose translations were already imported.
+    $completedDeliveryPath = cms_order_chatgpt_remote_order_path(
+        'multilingual',
+        'deliveries',
+        $translationId,
+        $remoteOrders['multilingual']
+    );
+    $completedDeliveryRaw = $remoteFiles[$completedDeliveryPath];
+    $completedDeliveryLocalRaw = file_get_contents($translationDeliveryPath);
+    $completedLocalOrder = cms_order_chatgpt_json_read($translationOrderPath);
+    cms_order_chatgpt_update_local_order('multilingual', $translationId, [
+        'status' => 'completed',
+        'status_updated_at' => gmdate(DATE_ATOM, time() + 3600),
+    ]);
+    $changedCompletedDelivery = json_decode($completedDeliveryRaw, true, 64, JSON_THROW_ON_ERROR);
+    $changedCompletedDelivery['bundle']['content_packages'][0]['target']['title'] = 'نسخه متفاوت پس از تکمیل';
+    $remoteFiles[$completedDeliveryPath] = json_encode(
+        $changedCompletedDelivery,
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+    );
+    $completedSync = cms_order_chatgpt_sync_module('multilingual');
+    $preservedCompletedDelivery = file_get_contents($translationDeliveryPath);
+    $assert(is_string($completedDeliveryLocalRaw) && is_string($preservedCompletedDelivery)
+        && hash_equals($completedDeliveryLocalRaw, $preservedCompletedDelivery),
+        'a changed remote delivery cannot overwrite the exact local multilingual delivery already marked completed');
+    $assert(count($completedSync['errors'] ?? []) === 1
+        && str_contains((string) ($completedSync['errors'][0]['message'] ?? ''), 'تکمیل‌شده'),
+        'a changed delivery for a completed multilingual order is rejected with an explicit immutable-history diagnostic');
+    $remoteFiles[$completedDeliveryPath] = $completedDeliveryRaw;
+    cms_order_chatgpt_update_local_order('multilingual', $translationId, [
+        'status' => 'delivery_received',
+        'status_updated_at' => $completedLocalOrder['status_updated_at'] ?? gmdate(DATE_ATOM),
+    ]);
+
     $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
         'multilingual',
         $translationId,
