@@ -2231,17 +2231,10 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
     $payloadHash = is_array($delivery) ? cms_order_chatgpt_delivery_payload_sha256($delivery) : '';
     foreach (cms_order_chatgpt_list_returned_deliveries($module) as $priorReturn) {
         if (($priorReturn['order_id'] ?? '') !== $orderId) continue;
-        $priorSourceSha = $priorReturn['source_blob_sha'] ?? '';
-        $sameSource = is_string($sourceBlobSha) && preg_match('/\\A[a-f0-9]{40}\\z/iD', $sourceBlobSha) === 1
-            && is_string($priorSourceSha) && preg_match('/\\A[a-f0-9]{40}\\z/iD', $priorSourceSha) === 1
-            && hash_equals(strtolower($priorSourceSha), strtolower($sourceBlobSha));
-        $priorPayloadHash = $priorReturn['delivery_sha256'] ?? '';
-        $samePayload = $payloadHash !== '' && is_string($priorPayloadHash)
-            && preg_match('/\\A[a-f0-9]{64}\\z/iD', $priorPayloadHash) === 1
-            && hash_equals($priorPayloadHash, $payloadHash);
-        if ($sameSource || $samePayload) {
-            return cms_order_chatgpt_retry_returned_archive_unlocked($module, $orderId, $order, $publishRemote);
-        }
+        // One source order has one immutable return record. This also covers
+        // payload-free multilingual returns, where neither a source blob SHA nor
+        // a delivery payload hash is available to identify a retry after a crash.
+        return cms_order_chatgpt_retry_returned_archive_unlocked($module, $orderId, $order, $publishRemote);
     }
     if (($order['status'] ?? '') === 'returned'
         && is_string($sourceBlobSha) && preg_match('/\A[a-f0-9]{40}\z/iD', $sourceBlobSha) === 1
