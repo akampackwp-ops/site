@@ -137,6 +137,10 @@ assert.equal(hasBalancedCssBlocks(files.publicCss), true);
 assert.equal(hasBalancedCssBlocks(files.chatbotCss), true);
 assert.match(files.chatbotCss, /@media\(max-width:600px\)/);
 assert.match(files.pageCss, /\.certificate-lightbox,\.video-popup\{padding:60px 16px\}/);
+assert.ok(files.publicCss.includes('.public-language-control>summary')
+  && files.publicCss.includes('.public-language-control[open]>.public-language-dropdown')
+  && files.publicCss.includes('.public-language-control:not([open])>.public-language-dropdown'),
+  'the language picker uses a native accessible disclosure control with a hidden-by-default dropdown');
 assert.ok(files.publicCss.includes('.public-nav>.public-language-switcher')
   && files.publicCss.includes('.public-header>.public-language-switcher'),
   'language switcher has styled primary-navigation and no-menu header layouts');
