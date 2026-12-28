@@ -292,10 +292,14 @@ try {
     $translationLocal['status'] = 'delivery_received';
     $translationLocal['delivery_received_at'] = gmdate(DATE_ATOM, time() - 120);
     $translationLocal['status_updated_at'] = gmdate(DATE_ATOM, time() + 60);
-    // Older rejected orders may not have a persisted failed-delivery hash.
-    // The identical already-stored payload must still preserve needs_revision.
+    // Older rejected orders may not have a persisted failed-delivery hash,
+    // and a local delivery file may be absent after a partial/failed sync.
+    // The remote needs_revision marker must survive either condition.
     unset($translationLocal['failed_delivery_sha256']);
     cms_order_chatgpt_json_write($translationOrderPath, $translationLocal);
+    if (is_file($translationDeliveryPath) && !@unlink($translationDeliveryPath)) {
+        throw new RuntimeException('Could not remove the stale local rejected delivery fixture.');
+    }
     $translationRemoteStatusPath = cms_order_chatgpt_remote_order_path('multilingual', 'status', $translationId, $remoteOrders['multilingual']);
     cms_order_chatgpt_github_write($translationRemoteStatusPath, [
         'schema_version' => 1,
@@ -311,9 +315,30 @@ try {
     $assert(in_array($translationId, $rejectedSync['statuses'] ?? [], true),
         'the rejected multilingual status is synchronized from GitHub');
     $assert(in_array($translationId, $rejectedSync['deliveries'] ?? [], true),
-        'the unchanged rejected multilingual delivery remains visible to the importer');
+        'the rejected multilingual delivery remains visible to the replacement reconciler');
+    $assert(is_file($translationDeliveryPath) && !is_link($translationDeliveryPath),
+        'a missing local rejected delivery is restored from its exact GitHub payload');
     $assert(($translationAfterSync['status'] ?? '') === 'needs_revision',
-        'resynchronizing the exact failed delivery cannot overwrite needs_revision before replacement-order rebuilding');
+        'a missing local delivery and absent failed hash cannot overwrite authoritative needs_revision');
+
+    $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
+        'multilingual',
+        $translationId,
+        'Rejected translation fixture archived after replacement queueing.',
+        'TranslationValidationFailure',
+        null,
+        (string) ($translationLocal['remote_order_filename'] ?? $translationFixture['filename']),
+        false
+    );
+    $assert(($returnedRecord['order_id'] ?? '') === $translationId
+        && !empty($returnedRecord['delivery_available']),
+        'the rejected multilingual payload is durably archived in the returned area');
+    $returnedSync = cms_order_chatgpt_sync_module('multilingual');
+    $translationAfterReturnSync = cms_order_chatgpt_json_read($translationOrderPath);
+    $assert(($translationAfterReturnSync['status'] ?? '') === 'returned',
+        'late needs_revision status and delivery files cannot revive a returned multilingual order');
+    $assert(!in_array($translationId, $returnedSync['deliveries'] ?? [], true),
+        'returned multilingual deliveries are terminal and excluded from subsequent imports');
 
     foreach ($fixtures as $fixture) {
         $sync = cms_order_chatgpt_sync_module($fixture['module']);
