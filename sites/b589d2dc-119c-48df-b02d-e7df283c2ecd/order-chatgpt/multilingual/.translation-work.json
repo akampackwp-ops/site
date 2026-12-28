@@ -3194,5 +3194,405 @@
   "تمام سطح بسته را از نظر پارگی، سوراخ، بازشدگی لایه‌ها و نواحی بدون پوشش بررسی کنید.": [
     "افحص كامل سطح الحزمة بحثاً عن التمزقات والثقوب وانفصال الطبقات والمناطق غير المغطاة.",
     "Inspect the entire bale surface for tears, holes, layer separation, and uncovered areas."
+  ],
+  "نگهداری و پایش": [
+    "التخزين والمتابعة",
+    "Storage and Monitoring"
+  ],
+  "بسته‌ها را در محل مناسب قرار دهید و در دوره نگهداری، سلامت پوشش را بررسی و آسیب‌های احتمالی را سریع ترمیم کنید.": [
+    "ضع الحزم في مكان مناسب، وافحص سلامة الغلاف أثناء فترة التخزين، وأصلح أي تلف محتمل بسرعة.",
+    "Store the bales in a suitable location, inspect the wrap during storage, and promptly repair any damage."
+  ],
+  "قیمت فیلم استرچ سیلاژ به چه عواملی بستگی دارد؟": [
+    "ما العوامل التي يعتمد عليها سعر فيلم استرتش السيلاج؟",
+    "What Factors Affect Silage Stretch Film Pricing?"
+  ],
+  "قیمت نهایی بر اساس مشخصات فنی و شرایط سفارش تعیین می‌شود. برای دریافت استعلام دقیق، اطلاعات دستگاه و ابعاد رول موردنیاز را آماده کنید.": [
+    "يُحدد السعر النهائي وفقاً للمواصفات الفنية وظروف الطلب. وللحصول على عرض سعر دقيق، جهّز معلومات الآلة وأبعاد اللفة المطلوبة.",
+    "The final price is determined by technical specifications and order conditions. For an accurate quote, prepare the machine details and required roll dimensions."
+  ],
+  "ضخامت درخواستی و مقدار مواد اولیه مصرفی در هر رول.": [
+    "السماكة المطلوبة وكمية المواد الخام المستخدمة في كل لفة.",
+    "Required thickness and raw material used per roll."
+  ],
+  "عرض و متراژ": [
+    "العرض والطول",
+    "Width and Length"
+  ],
+  "ابعاد رول و متراژ موردنیاز متناسب با دستگاه و حجم عملیات.": [
+    "أبعاد اللفة وطولها المطلوب بما يتناسب مع الآلة وحجم التشغيل.",
+    "Roll dimensions and required length to suit the machine and operating volume."
+  ],
+  "رنگ و فرمولاسیون": [
+    "اللون والتركيبة",
+    "Color and Formulation"
+  ],
+  "رنگ انتخابی و ویژگی‌ها یا افزودنی‌های موردنیاز که باید تأیید شوند.": [
+    "اللون المختار والخصائص أو الإضافات المطلوبة التي يجب تأكيدها.",
+    "Selected color and any required properties or additives, subject to confirmation."
+  ],
+  "حجم سفارش": [
+    "حجم الطلب",
+    "Order Volume"
+  ],
+  "تعداد رول، مقدار سفارش و برنامه تأمین مورد انتظار.": [
+    "عدد اللفات وكمية الطلب وخطة التوريد المتوقعة.",
+    "Roll count, order quantity, and expected supply schedule."
+  ],
+  "پاسخ به پرسش‌های شما درباره فیلم استرچ سیلاژ": [
+    "إجابات عن أسئلتكم حول فيلم استرتش السيلاج",
+    "Answers to Your Questions About Silage Stretch Film"
+  ],
+  "فیلم استرچ سیلاژ چیست و چه کاربردی دارد؟": [
+    "ما هو فيلم استرتش السيلاج وما استخداماته؟",
+    "What Is Silage Stretch Film and What Is It Used For?"
+  ],
+  "فیلم استرچ سیلاژ یک فیلم کشسان برای پوشش و بسته‌بندی رول‌های یونجه، ذرت سیلویی و علوفه است. این فیلم با پیچیده‌شدن چندلایه دور بسته، پوششی محافظ ایجاد می‌کند و در مدیریت تماس علوفه با هوای بیرون نقش دارد.": [
+    "فيلم استرتش السيلاج هو فيلم قابل للتمدد يُستخدم لتغطية وتغليف لفائف البرسيم والذرة المخصصة للسيلاج والأعلاف. ويُلف حول الحزمة بعدة طبقات ليشكّل غلافاً واقياً ويساعد على التحكم في تعرض العلف للهواء الخارجي.",
+    "Silage stretch film is an elastic film used to cover and wrap rolls of alfalfa, silage corn, and forage. Multiple layers are wrapped around the bale to create a protective covering and help manage the forage's exposure to outside air."
+  ],
+  "فیلم استرچ سیلاژ آکام‌پک از چه مواد اولیه‌ای تولید می‌شود؟": [
+    "ما المواد الخام المستخدمة في فيلم استرتش السيلاج من AkamPack؟",
+    "What Raw Materials Are Used in AkamPack Silage Stretch Film?"
+  ],
+  "در مشخصات منتشرشده محصول، مواد اولیه LLDPE و ساختار پنج‌لایه اعلام شده است.": [
+    "وفقاً لمواصفات المنتج المنشورة، تُستخدم مادة LLDPE وتركيبة خماسية الطبقات.",
+    "The published product specifications state that it uses LLDPE and a five-layer structure."
+  ],
+  "ضخامت و عرض استاندارد فیلم سیلاژ چقدر است؟": [
+    "ما السماكة والعرض القياسيان لفيلم السيلاج؟",
+    "What Are the Standard Thickness and Width of Silage Film?"
+  ],
+  "ضخامت استاندارد اعلام‌شده ۲۵ میکرون و عرض استاندارد ۵۰۰ میلی‌متر است. ابعاد دیگر باید با توجه به دستگاه و امکان تولید، پیش از سفارش تأیید شوند.": [
+    "السماكة القياسية المعلنة هي ٢٥ ميكرون والعرض القياسي ٥٠٠ مم. ويجب تأكيد الأبعاد الأخرى قبل الطلب وفقاً للآلة وإمكانية الإنتاج.",
+    "The stated standard thickness is 25 microns and the standard width is 500 mm. Other dimensions must be confirmed before ordering based on the machine and production feasibility."
+  ],
+  "آیا امکان سفارش رنگ یا ابعاد دیگر وجود دارد؟": [
+    "هل يمكن طلب ألوان أو أبعاد أخرى؟",
+    "Can Other Colors or Dimensions Be Ordered?"
+  ],
+  "در اطلاعات محصول، امکان بررسی سفارش سفارشی برای ضخامت، عرض، متراژ و رنگ مطرح شده است. رنگ‌ها و مشخصات نهایی باید هنگام ثبت سفارش با واحد فروش تأیید شوند.": [
+    "تشير معلومات المنتج إلى إمكانية دراسة الطلبات المخصصة من حيث السماكة والعرض والطول واللون. ويجب تأكيد الألوان والمواصفات النهائية مع قسم المبيعات عند تقديم الطلب.",
+    "The product information indicates that custom thickness, width, length, and color requests can be considered. Final colors and specifications must be confirmed with the sales team when ordering."
+  ],
+  "آیا فیلم استرچ سیلاژ برای نگهداری در فضای باز مناسب است؟": [
+    "هل يناسب فيلم استرتش السيلاج التخزين في الهواء الطلق؟",
+    "Is Silage Stretch Film Suitable for Outdoor Storage?"
+  ],
+  "در معرفی محصول به افزودنی ضد UV اشاره شده است؛ با این حال مدت مقاومت، روش آزمون و شرایط تضمین عملکرد مشخص نشده‌اند. برای نگهداری در فضای باز، مشخصات موردنیاز را پیش از خرید با واحد فروش بررسی کنید.": [
+    "تشير معلومات المنتج إلى إمكانية استخدام إضافات مقاومة للأشعة فوق البنفسجية (UV)، إلا أن مدة المقاومة وطريقة الاختبار وشروط ضمان الأداء غير محددة. وللتخزين في الهواء الطلق، راجع المواصفات المطلوبة مع قسم المبيعات قبل الشراء.",
+    "The product description mentions UV-resistant additives; however, resistance duration, test method, and performance-guarantee conditions are not specified. For outdoor storage, review the required specifications with the sales team before purchase."
+  ],
+  "برای بسته‌بندی علوفه چند لایه فیلم لازم است؟": [
+    "كم طبقة من الفيلم تلزم لتغليف الأعلاف؟",
+    "How Many Film Layers Are Needed to Wrap Forage?"
+  ],
+  "تعداد لایه‌ها به نوع علوفه، فشردگی بسته، دستگاه، کشش و شرایط نگهداری وابسته است. مقدار مناسب را باید بر اساس دستورالعمل دستگاه و توصیه فنی معتبر تعیین کرد.": [
+    "يعتمد عدد الطبقات على نوع العلف ومدى ضغط الحزمة والآلة والشد وظروف التخزين. وينبغي تحديد العدد المناسب وفقاً لدليل الآلة والتوصيات الفنية المعتمدة.",
+    "The number of layers depends on forage type, bale compaction, machine, tension, and storage conditions. The appropriate amount should be determined according to the machine manual and reliable technical recommendations."
+  ],
+  "چه عواملی بر کیفیت نگهداری سیلاژ اثر می‌گذارند؟": [
+    "ما العوامل التي تؤثر في جودة حفظ السيلاج؟",
+    "What Factors Affect Silage Preservation Quality?"
+  ],
+  "کیفیت علوفه هنگام بسته‌بندی، رطوبت، فشردگی، سلامت و پیوستگی پوشش، نحوه جابه‌جایی و شرایط محل نگهداری در نتیجه مؤثر هستند. فیلم به‌تنهایی تضمین‌کننده مدت مشخصی از نگهداری نیست.": [
+    "تؤثر جودة العلف وقت التغليف ورطوبته ومدى ضغطه وسلامة الغلاف واستمراريته وطريقة المناولة وظروف التخزين في النتيجة. ولا يضمن الفيلم وحده مدة حفظ محددة.",
+    "Forage quality at wrapping, moisture, compaction, wrap integrity and continuity, handling, and storage conditions all affect the result. Film alone does not guarantee a specific preservation period."
+  ],
+  "برای استعلام قیمت چه اطلاعاتی لازم است؟": [
+    "ما المعلومات المطلوبة للاستفسار عن السعر؟",
+    "What Information Is Needed for a Price Quote?"
+  ],
+  "نوع علوفه، نوع دستگاه، عرض و ضخامت موردنیاز، متراژ یا وزن رول، رنگ، مقدار سفارش و محل تحویل را اعلام کنید تا مشخصات و قیمت بررسی شود.": [
+    "يرجى تحديد نوع العلف والآلة والعرض والسماكة المطلوبين وطول اللفة أو وزنها واللون وكمية الطلب ومكان التسليم لمراجعة المواصفات والسعر.",
+    "Provide the forage type, machine, required width and thickness, roll length or weight, color, order quantity, and delivery location so specifications and pricing can be reviewed."
+  ],
+  "فیلم-استرچ-سیلاژ": [
+    "silage-stretch-film",
+    "silage-stretch-film"
+  ],
+  "معرفی فیلم استرچ سیلاژ آکام‌پک برای بسته‌بندی یونجه، ذرت سیلویی و علوفه؛ بررسی مشخصات فنی، کاربرد، روش انتخاب و عوامل قیمت.": [
+    "تعرّف على فيلم استرتش السيلاج من AkamPack لتغليف البرسيم والذرة المخصصة للسيلاج والأعلاف، مع استعراض المواصفات الفنية والاستخدامات وطريقة الاختيار وعوامل السعر.",
+    "Discover AkamPack silage stretch film for wrapping alfalfa, silage corn, and forage, including technical specifications, applications, selection guidance, and pricing factors."
+  ],
+  "فیلم استرچ سیلاژ آکام‌پک | خرید و مشخصات فنی": [
+    "فيلم استرتش السيلاج من AkamPack | الشراء والمواصفات الفنية",
+    "AkamPack Silage Stretch Film | Buying and Technical Specifications"
+  ],
+  "فیلم استرچ سیلاژ آکام‌پک با مواد LLDPE و ساختار پنج‌لایه؛ آشنایی با ضخامت ۲۵ میکرون، عرض ۵۰۰ میلی‌متر، کاربرد علوفه و راهنمای سفارش.": [
+    "فيلم استرتش السيلاج من AkamPack مصنوع من LLDPE بتركيب خماسي الطبقات؛ تعرّف على سماكة ٢٥ ميكرون وعرض ٥٠٠ مم واستخداماته للأعلاف ودليل الطلب.",
+    "AkamPack silage stretch film uses LLDPE in a five-layer structure; learn about its 25-micron thickness, 500 mm width, forage applications, and ordering guidance."
+  ],
+  "گروه شرکت وطن گستر ایرانیان پارسیان": [
+    "مجموعة شركات AkamPack",
+    "AkamPack group of companies"
+  ],
+  "آکام‌پک، برند گروه شرکت وطن گسترده ایرانیان پارسیان، تولیدکننده انواع فیلم استرچ و شیرینگ با ماشین‌آلات پیشرفته و مواد اولیه مرغوب برای بسته‌بندی صنعتی.": [
+    "AkamPack علامة متخصصة في تصنيع أفلام الاسترتش والانكماش الحراري باستخدام معدات متطورة ومواد خام عالية الجودة لتطبيقات التغليف الصناعي.",
+    "AkamPack is a specialized brand producing stretch and shrink films with advanced machinery and high-quality raw materials for industrial packaging."
+  ],
+  "تولید فیلم‌های پلیمری بسته‌بندی": [
+    "إنتاج أفلام بوليمرية للتغليف",
+    "Manufacturing Polymer Packaging Films"
+  ],
+  "از نخستین گام،": [
+    "من الخطوة الأولى،",
+    "From the First Step,"
+  ],
+  "تا افق‌های تازه تولید": [
+    "نحو آفاق جديدة في التصنيع",
+    "Toward New Horizons in Manufacturing"
+  ],
+  "آکام‌پک، برند گروه شرکت وطن گستر ایرانیان پارسیان، از سال ۱۴۰۰ فعالیت تولیدی خود را در زمینه فیلم‌های پلیمری و تولید محصولات بسته‌بندی برای کاربردهای صنعتی، تجاری و کشاورزی آغاز کرده است.": [
+    "بدأت AkamPack نشاطها الإنتاجي في عام ۱۴۰۰ في مجال الأفلام البوليمرية وتصنيع منتجات التغليف للتطبيقات الصناعية والتجارية والزراعية.",
+    "AkamPack began its manufacturing activities in 1400 in polymer films and packaging products for industrial, commercial, and agricultural applications."
+  ],
+  "شکل‌گیری آکام‌پک": [
+    "نشأة AkamPack",
+    "The Formation of AkamPack"
+  ],
+  "توان تولید آکام‌پک": [
+    "القدرة الإنتاجية لـ AkamPack",
+    "AkamPack Production Capabilities"
+  ],
+  "از ۱۴۰۰": [
+    "منذ عام ۱۴۰۰",
+    "Since 1400"
+  ],
+  "آغاز فعالیت تولیدی": [
+    "بداية النشاط الإنتاجي",
+    "Start of Manufacturing"
+  ],
+  "در صنعت فیلم‌های بسته‌بندی": [
+    "في صناعة أفلام التغليف",
+    "In the Packaging Film Industry"
+  ],
+  "تولید تخصصی": [
+    "تصنيع متخصص",
+    "Specialized Manufacturing"
+  ],
+  "تولید انواع فیلم‌های پلیمری با تمرکز بر پاسخ‌گویی به نیازهای متنوع صنایع": [
+    "إنتاج أنواع مختلفة من الأفلام البوليمرية مع التركيز على تلبية احتياجات الصناعات المتنوعة",
+    "Manufacturing Various Polymer Films to Meet Diverse Industrial Needs"
+  ],
+  "توجه به کیفیت": [
+    "التركيز على الجودة",
+    "Focus on Quality"
+  ],
+  "توجه به کیفیت مواد و نظارت بر فرایند تولید برای ارائه محصولی قابل‌اعتماد": [
+    "الاهتمام بجودة المواد ومراقبة عملية الإنتاج لتقديم منتج موثوق",
+    "Attention to Material Quality and Production Oversight for Reliable Products"
+  ],
+  "همراهی با صنعت": [
+    "الشراكة مع الصناعة",
+    "Working Alongside Industry"
+  ],
+  "تأمین محصولات بسته‌بندی متناسب با کاربردهای صنعتی، تجاری و کشاورزی": [
+    "توفير منتجات تغليف تناسب التطبيقات الصناعية والتجارية والزراعية",
+    "Supplying Packaging Products for Industrial, Commercial, and Agricultural Applications"
+  ],
+  "محصولات آکام‌پک": [
+    "منتجات AkamPack",
+    "AkamPack Products"
+  ],
+  "چهار خانواده، چهار کارکرد": [
+    "أربع عائلات، أربع وظائف",
+    "Four Product Families, Four Functions"
+  ],
+  "چهار خانواده محصول، با کاربردها و ویژگی‌هایی متمایز، برای پاسخ‌گویی به نیازهای متنوع بسته‌بندی در صنایع مختلف، بازارهای تجاری و بخش کشاورزی.": [
+    "أربع عائلات من المنتجات بخصائص واستخدامات متميزة لتلبية احتياجات التغليف المتنوعة في مختلف الصناعات والأسواق التجارية والقطاع الزراعي.",
+    "Four product families with distinct features and applications, serving diverse packaging needs across industries, commercial markets, and agriculture."
+  ],
+  "فیلم پلی‌اتیلن": [
+    "فيلم البولي إيثيلين",
+    "Polyethylene Film"
+  ],
+  "برای پوشش و بسته‌بندی محصولات در کاربردهای گوناگون؛ با امکان انتخاب ضخامت، رنگ و قابلیت چاپ متناسب.": [
+    "لتغطية المنتجات وتغليفها في استخدامات متنوعة، مع إمكانية اختيار السماكة واللون وخيارات الطباعة المناسبة.",
+    "For covering and packaging products in a range of applications, with suitable thickness, color, and printing options."
+  ],
+  "بررسی مشخصات ←": [
+    "عرض المواصفات ←",
+    "View Specifications ←"
+  ],
+  "برای مهار و تثبیت بار روی پالت؛ با پوششی شفاف و کشسان برای حفظ یکپارچگی محموله در انبارداری.": [
+    "لتأمين الحمولة وتثبيتها على المنصات بغلاف شفاف وقابل للتمدد للحفاظ على تماسك الشحنة أثناء التخزين.",
+    "For securing and stabilizing pallet loads with a clear, stretchable wrap that keeps shipments together during storage."
+  ],
+  "فیلم سیلاژ": [
+    "فيلم السيلاج",
+    "Silage Film"
+  ],
+  "برای بسته‌بندی و تثبیت بار با پوشش رنگی؛ مناسب تفکیک و شناسایی محموله‌ها در فرایند انبارداری.": [
+    "لتغليف الحمولة وتثبيتها بغلاف ملون يساعد على تمييز الشحنات والتعرف عليها أثناء التخزين.",
+    "For wrapping and securing loads with colored film that helps separate and identify shipments during storage."
+  ],
+  "برای بسته‌بندی حرارتی و ایجاد پوششی پیرامون محصولات؛ با مشخصاتی متناسب با نوع کالا و دستگاه بسته‌بندی.": [
+    "للتغليف الحراري وإنشاء غلاف حول المنتجات، بمواصفات تناسب نوع البضائع وآلة التغليف.",
+    "For heat-shrink packaging and creating a covering around products, with specifications suited to the goods and packaging machine."
+  ],
+  "مدیریت و نظارت بر تولید": [
+    "إدارة الإنتاج والإشراف عليه",
+    "Production Management and Oversight"
+  ],
+  "کیفیت، حاصل نظارت و دقت در تولید": [
+    "الجودة ثمرة الإشراف والدقة في التصنيع",
+    "Quality Through Production Oversight and Precision"
+  ],
+  "از بررسی عملکرد تجهیزات تا نظارت بر مراحل تولید، هر بخش از فرایند با هدف حفظ کیفیت محصولات و بهبود مستمر عملکرد خطوط تولید دنبال می‌شود.": [
+    "من فحص أداء المعدات إلى مراقبة مراحل الإنتاج، تُدار كل خطوة بهدف الحفاظ على جودة المنتجات والتحسين المستمر لأداء خطوط الإنتاج.",
+    "From equipment performance checks to monitoring production stages, each part of the process is managed to maintain product quality and continually improve production-line performance."
+  ],
+  "حضور مدیر شرکت آکام پک در خط تولید": [
+    "زيارة مدير AkamPack لخط الإنتاج",
+    "AkamPack Company Manager at the Production Line"
+  ],
+  "حضور قائم مقام شرکت آکام پک در خط تولید": [
+    "زيارة نائب مدير AkamPack لخط الإنتاج",
+    "AkamPack Deputy Manager at the Production Line"
+  ],
+  "دیدار مدیر فروش و مدیر عامل آکام پک": [
+    "اجتماع مدير المبيعات والرئيس التنفيذي لـ AkamPack",
+    "Meeting of AkamPack Sales Manager and CEO"
+  ],
+  "راه اندازی سایت تولیدی شماره دو آکام‌ پک": [
+    "افتتاح موقع الإنتاج الثاني لـ AkamPack",
+    "Launch of AkamPack Production Site No. 2"
+  ],
+  "مدیر مجموعه در کنار تجهیزات خط تولید": [
+    "مدير المنشأة بجوار معدات خط الإنتاج",
+    "Facility Manager Beside Production-Line Equipment"
+  ],
+  "بازدید قائم‌مقام آکام‌پک از کارخانه جدید": [
+    "زيارة نائب مدير AkamPack للمصنع الجديد",
+    "AkamPack Deputy Manager Visiting the New Factory"
+  ],
+  "بازدید قائم‌مقام مجموعه آکام‌ پک": [
+    "زيارة نائب مدير AkamPack",
+    "AkamPack Deputy Manager Visit"
+  ],
+  "بازدید مدیرعامل آکام‌پک از کارخانه جدید": [
+    "زيارة الرئيس التنفيذي لـ AkamPack للمصنع الجديد",
+    "AkamPack CEO Visits the New Factory"
+  ],
+  "بازدید از سایت تولیدی شماره 2 آکام‌ پک": [
+    "زيارة موقع الإنتاج رقم ٢ لـ AkamPack",
+    "Visit to AkamPack Production Site No. 2"
+  ],
+  "سایت تولیدی شماره 2 آکام‌ پک": [
+    "موقع الإنتاج رقم ٢ لـ AkamPack",
+    "AkamPack Production Site No. 2"
+  ],
+  "بازدید مدیرعامل مجموعه آکام‌پک از کارخانه": [
+    "زيارة الرئيس التنفيذي لـ AkamPack للمصنع",
+    "AkamPack CEO Visits the Factory"
+  ],
+  "مدیر فروش مجموعه آکام‌پک": [
+    "مدير المبيعات في AkamPack",
+    "AkamPack Sales Manager"
+  ],
+  "قائم‌مقام مجموعه آکام‌پک": [
+    "نائب مدير AkamPack",
+    "AkamPack Deputy Manager"
+  ],
+  "مدیرعامل مجموعه آکام‌پک": [
+    "الرئيس التنفيذي لـ AkamPack",
+    "AkamPack CEO"
+  ],
+  "بازارهای منطقه‌ای": [
+    "الأسواق الإقليمية",
+    "Regional Markets"
+  ],
+  "حضور در بازارهای منطقه‌ای": [
+    "الحضور في الأسواق الإقليمية",
+    "Presence in Regional Markets"
+  ],
+  "همکاری با بازارهای بین‌المللی و تأمین نیاز مشتریان در کشورهای مختلف، افقی تازه‌ برای حضور آکام‌پک در بازارهای جهانی رقم می‌زند.": [
+    "يفتح التعاون مع الأسواق الدولية وتلبية احتياجات العملاء في بلدان مختلفة آفاقاً جديدة أمام AkamPack لتعزيز حضورها في الأسواق العالمية.",
+    "Cooperation with international markets and meeting customer needs in different countries opens new horizons for AkamPack's presence in global markets."
+  ],
+  "عراق": [
+    "العراق",
+    "Iraq"
+  ],
+  "تن در ماه": [
+    "طن شهرياً",
+    "Tons per Month"
+  ],
+  "افغانستان": [
+    "أفغانستان",
+    "Afghanistan"
+  ],
+  "روسیه": [
+    "روسيا",
+    "Russia"
+  ],
+  "گرجستان": [
+    "جورجيا",
+    "Georgia"
+  ],
+  "ارمنستان": [
+    "أرمينيا",
+    "Armenia"
+  ],
+  "ترکمنستان": [
+    "تركمانستان",
+    "Turkmenistan"
+  ],
+  "ترکیه": [
+    "تركيا",
+    "Türkiye"
+  ],
+  "پرچم عراق": [
+    "علم العراق",
+    "Flag of Iraq"
+  ],
+  "پرچم افغانستان": [
+    "علم أفغانستان",
+    "Flag of Afghanistan"
+  ],
+  "پرچم روسیه": [
+    "علم روسيا",
+    "Flag of Russia"
+  ],
+  "پرچم گرجستان": [
+    "علم جورجيا",
+    "Flag of Georgia"
+  ],
+  "پرچم ارمنستان": [
+    "علم أرمينيا",
+    "Flag of Armenia"
+  ],
+  "پرچم ترکمنستان": [
+    "علم تركمانستان",
+    "Flag of Turkmenistan"
+  ],
+  "پرچم ترکیه": [
+    "علم تركيا",
+    "Flag of Türkiye"
+  ],
+  "استانداردهای تولید": [
+    "معايير الإنتاج",
+    "Manufacturing Standards"
+  ],
+  "ویژگی محصولات آکام‌پک": [
+    "خصائص منتجات AkamPack",
+    "AkamPack Product Features"
+  ],
+  "محصولات با بهره‌گیری از فناوری تولید پیشرفته و مواد اولیه باکیفیت، برای ارائه عملکردی مطمئن، دوام بالا و بسته‌بندی مؤثر طراحی و تولید می‌شوند.": [
+    "تُصمم المنتجات وتُصنع باستخدام تقنيات إنتاج متقدمة ومواد خام عالية الجودة لتوفير أداء موثوق ومتانة عالية وتغليف فعّال.",
+    "Products are designed and manufactured using advanced production technology and high-quality raw materials to provide reliable performance, durability, and effective packaging."
+  ],
+  "بسته‌بندی بهینه": [
+    "تغليف محسّن",
+    "Optimized Packaging"
+  ],
+  "صرفه‌جویی در زمان و هزینه": [
+    "توفير الوقت والتكلفة",
+    "Saving Time and Cost"
+  ],
+  "دوام در برابر پارگی": [
+    "مقاومة التمزق",
+    "Tear Resistance"
   ]
 }
