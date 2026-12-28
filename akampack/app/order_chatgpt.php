@@ -2232,6 +2232,134 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
     ];
 }
 
+
+/**
+ * Permanently remove a rejected order and only the files owned by that order.
+ * Remote files are deleted first; local records are removed only after GitHub confirms
+ * each remote path is absent. A private tombstone prevents accidental local resurrection.
+ */
+function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId): array
+{
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('شناسه سفارش برای حذف معتبر نیست.');
+    }
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/delete-' . $module . '-' . $orderId . '.lock';
+    $lock = cms_order_chatgpt_open_submit_lock($lockPath);
+    if (!flock($lock, LOCK_EX | LOCK_NB)) {
+        fclose($lock);
+        throw new RuntimeException('سفارش هم‌اکنون در حال تغییر است؛ کمی بعد دوباره تلاش کنید.');
+    }
+    try {
+        $orderPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+        $order = cms_order_chatgpt_json_read($orderPath);
+        if (!cms_order_chatgpt_remote_record_belongs_to_site($order)
+            || ($order['module'] ?? null) !== $module || ($order['order_id'] ?? null) !== $orderId) {
+            throw new RuntimeException('مالکیت سفارش برای حذف تأیید نشد.');
+        }
+        if (!in_array(($order['status'] ?? ''), ['returned', 'needs_revision'], true)) {
+            throw new RuntimeException('فقط سفارش‌های مرجوعی یا نیازمند اصلاح قابل حذف هستند.');
+        }
+
+        $remoteRoot = cms_order_chatgpt_remote_directory($module, 'orders');
+        $remotePaths = [];
+        foreach (['order_path', 'status_path', 'expected_delivery_path', 'delivery_path', 'remote_delivery_path',
+                     'returned_delivery_path', 'returned_reason_path'] as $key) {
+            $candidate = $order[$key] ?? null;
+            if (!is_string($candidate) || $candidate === '') continue;
+            $allowedRoots = [
+                cms_order_chatgpt_remote_directory($module, 'orders') . '/',
+                cms_order_chatgpt_remote_directory($module, 'status') . '/',
+                cms_order_chatgpt_remote_directory($module, 'deliveries') . '/',
+                cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/',
+            ];
+            foreach ($allowedRoots as $allowedRoot) {
+                if (str_starts_with($candidate, $allowedRoot) && !str_contains($candidate, '..')) {
+                    $remotePaths[] = $candidate;
+                    break;
+                }
+            }
+        }
+        if (is_string($order['remote_order_filename'] ?? null)
+            && preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\.json\z/D', $order['remote_order_filename']) === 1) {
+            $remotePaths[] = $remoteRoot . '/' . $order['remote_order_filename'];
+            $remotePaths[] = cms_order_chatgpt_remote_directory($module, 'status') . '/' . $order['remote_order_filename'];
+            $remotePaths[] = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $order['remote_order_filename'];
+        }
+
+        $returnedRecords = [];
+        foreach (cms_order_chatgpt_list_returned_deliveries($module) as $record) {
+            if (($record['order_id'] ?? '') !== $orderId) continue;
+            $returnedRecords[] = $record;
+            foreach (['returned_delivery_path', 'returned_reason_path'] as $key) {
+                $candidate = $record[$key] ?? null;
+                $returnedRoot = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/';
+                if (is_string($candidate) && str_starts_with($candidate, $returnedRoot) && !str_contains($candidate, '..')) {
+                    $remotePaths[] = $candidate;
+                }
+            }
+        }
+        $remotePaths = array_values(array_unique($remotePaths));
+        $deletedRemote = [];
+        foreach ($remotePaths as $remotePath) {
+            $response = cms_github_workspace_request('GET', $remotePath);
+            if ($response === []) continue;
+            $sha = $response['sha'] ?? null;
+            if (!is_string($sha) || preg_match('/\A[a-f0-9]{40}\z/iD', $sha) !== 1) {
+                throw new RuntimeException('نسخه فایل مرتبط در GitHub قابل تأیید نیست؛ حذف متوقف شد.');
+            }
+            cms_github_workspace_request('DELETE', $remotePath, [
+                'message' => 'Delete rejected order ' . $module . '/' . $orderId,
+                'sha' => $sha,
+            ]);
+            $deletedRemote[] = $remotePath;
+        }
+
+        $localPaths = [
+            $orderPath,
+            cms_order_chatgpt_local_path('deliveries', $module, $orderId),
+            cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json',
+        ];
+        foreach ($returnedRecords as $record) {
+            foreach (['local_delivery_path', 'reason_file'] as $key) {
+                $relative = $record[$key] ?? null;
+                if (!is_string($relative) || $relative === '' || str_contains($relative, '..')
+                    || str_starts_with($relative, '/') || str_contains($relative, '\\')) continue;
+                $localPaths[] = cms_order_chatgpt_private_root() . '/' . $relative;
+            }
+        }
+        foreach (array_unique($localPaths) as $localPath) {
+            clearstatcache(true, $localPath);
+            $stat = @lstat($localPath);
+            if ($stat === false) continue;
+            if (!is_array($stat) || (($stat['mode'] & 0170000) !== 0100000) || is_link($localPath)) {
+                throw new RuntimeException('یکی از فایل‌های محلی سفارش ساختار امنی ندارد؛ حذف متوقف شد.');
+            }
+            if (!@unlink($localPath)) throw new RuntimeException('حذف یکی از فایل‌های محلی سفارش انجام نشد.');
+        }
+
+        $deletedRoot = cms_order_chatgpt_private_root() . '/deleted/' . $module;
+        if (is_link(cms_order_chatgpt_private_root() . '/deleted') || is_link($deletedRoot)) {
+            throw new RuntimeException('مسیر نشانگر حذف سفارش معتبر نیست.');
+        }
+        if (!is_dir($deletedRoot) && !@mkdir($deletedRoot, 0700, true) && !is_dir($deletedRoot)) {
+            throw new RuntimeException('ثبت نشانگر حذف سفارش ممکن نشد.');
+        }
+        $tombstone = $deletedRoot . '/' . $orderId . '.json';
+        cms_order_chatgpt_json_write($tombstone, [
+            'schema_version' => 1,
+            'site_id' => cms_order_chatgpt_site_id(),
+            'module' => $module,
+            'order_id' => $orderId,
+            'deleted_at' => gmdate(DATE_ATOM),
+            'remote_paths' => $deletedRemote,
+        ]);
+        return ['module' => $module, 'order_id' => $orderId, 'deleted_remote' => count($deletedRemote)];
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
 function cms_order_chatgpt_list_returned_deliveries(string $module): array
 {
     $directory = cms_order_chatgpt_returned_delivery_directory($module);
