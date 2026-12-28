@@ -275,3 +275,24 @@ Commits:
 Theme browser tests روی SHA `df30da71` نیز موفق شدند. اجرای Expanded UI روی SHA `5c94d98a` هنگام ثبت این گزارش هنوز در صف GitHub Actions بود؛ آخرین اجرای کامل Expanded UI روی SHA `f0a719c5` موفق بود و پس از آن فقط ابزار تشخیصی/تست آن و مستندات تغییر کرده‌اند.
 
 دستور یک‌باره دریافت ابزار و اجرای آن با PHP XAMPP در `Remaining work.md` قرار دارد. نتیجه واقعی دو برگه و سفارش‌های نصب محلی تا اجرای آن ابزار همچنان تأییدنشده است.
+
+
+## ۱۴۰۵/۱۰/۰۷ — اصلاح و تأیید نهایی ابزار تشخیص JSON تو در تو
+
+Commits:
+- `5dd3714f2f908a30e19742df2d842c5f4266e1c2` — خواندن تصویر شاخص از `document.content.featured_image` مطابق envelope واقعی `cms_content_json_load()`.
+- `486b585bac3c285000ba8eec079c9bb396f8a6a1` — افزودن assertion برای مسیر JSON تو در تو.
+- `ec5d9734dfa850fd450b3ff2f1342f3d207677c3` — اصلاح escape رشته‌های PHP تست قراردادی.
+
+روی SHA نهایی `ec5d9734dfa850fd450b3ff2f1342f3d207677c3`:
+- PHP syntax and tests — run `52342163790`: موفق.
+- Windows tests — run `52342163750`: موفق.
+- Expanded UI / SEO / multilingual / browsers — run `52342163781`: موفق؛ تمام ۶ Job موفق شدند، شامل Builder/editor JS، SEO/package، sitemap چندزبانه، رابط عمومی و مرورگرهای WebKit و Firefox.
+- PHP lint: **۲۲۱/۲۲۱**.
+- PHP tests: **۵۴/۵۴**.
+- Node syntax: **۳۷/۳۷**.
+- Node tests: **۶/۶**.
+
+در بازبینی ابزار مشخص شد `cms_content_json_load()` محتوای اصلی را در `document.content` برمی‌گرداند، نه در سطح envelope. مسیر تصویر شاخص اصلاح شد و تست قرارداد اکنون همین مسیر واقعی را assert می‌کند. یک خطای escaping در خود تست نیز پیش از اجرای نهایی سبز اصلاح شد.
+
+این شواهد، صحت کد و قرارداد ابزار را در CI تأیید می‌کنند؛ داده‌های واقعی برگه‌ها، audit خصوصی و چرخه سفارش‌ها در نصب XAMPP هنوز با اجرای محلی ابزار تأیید نشده‌اند.
