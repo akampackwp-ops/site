@@ -882,6 +882,7 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_n
     && str_contains($translationOrderSource, "shared_orders")
     && str_contains($translationOrderSource, '$blockedOrders[(string) $blockedOrderId] = true;')
     && str_contains($translationOrderSource, 'if (isset($blockedOrders[(string) $oldOrderId])) continue;')
+    && str_contains($translationOrderSource, "(int) (\$candidate['actor_id'] ?? 0) === \$actorId")
     && str_contains($translationOrderSource, '($contentPackages !== [] || $sharedPackages !== [])')
     && str_contains($translationOrderSource, 'cms_multilingual_sent_order_covers_package(')
     && str_contains($translationOrderSource, "if ((\$oldOrder['status'] ?? '') !== 'returned')")
