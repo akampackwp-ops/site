@@ -3201,7 +3201,9 @@ function cms_order_chatgpt_sync_module(string $module): array
                             && ($currentOrder['status'] ?? '') === 'completed';
                         if ($completedMultilingualOrder
                             && (!is_string($currentOrder['delivery_remote_blob_sha'] ?? null)
+                                || preg_match('/\\A[a-f0-9]{40}\\z/iD', (string) $currentOrder['delivery_remote_blob_sha']) !== 1
                                 || !is_string($remoteBlobSha ?? null)
+                                || preg_match('/\\A[a-f0-9]{40}\\z/iD', (string) $remoteBlobSha) !== 1
                                 || !hash_equals((string) $currentOrder['delivery_remote_blob_sha'], (string) $remoteBlobSha))) {
                             throw new RuntimeException('تحویل سفارش ترجمه تکمیل‌شده با اثرانگشت ثبت‌شده هنگام تکمیل متفاوت است؛ سابقه تحویل اصلی حفظ شد.');
                         }
