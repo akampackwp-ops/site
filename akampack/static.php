@@ -662,6 +662,34 @@ if ($canServe) {
         $adminTools .= '</div></details>';
         $html = preg_replace_callback('~<body\\b[^>]*>~i', static fn(array $m): string => $m[0] . $adminTools, $html, 1) ?? $html;
     }
+    // Normalize digits for English output on the server, before the browser can paint it.
+    // Only HTML text nodes are changed; tags, attributes, scripts, styles and stored content remain untouched.
+    if (strtolower(explode('-', $locale)[0]) === 'en') {
+        $htmlParts = preg_split('~(<!--.*?-->|<[^>]*>)~s', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (is_array($htmlParts)) {
+            $rawTextTag = null;
+            foreach ($htmlParts as $partIndex => $htmlPart) {
+                if ($htmlPart === '' || str_starts_with($htmlPart, '<!--')) continue;
+                if (str_starts_with($htmlPart, '<')) {
+                    if (preg_match('~^<\\s*(/?)\\s*(script|style|noscript|textarea|title)\\b~i', $htmlPart, $tagMatch) === 1) {
+                        $tagName = strtolower($tagMatch[2]);
+                        if ($tagMatch[1] === '/') {
+                            if ($rawTextTag === $tagName) $rawTextTag = null;
+                        } elseif (!preg_match('~/\\s*>$~', $htmlPart)) {
+                            $rawTextTag = $tagName;
+                        }
+                    }
+                    continue;
+                }
+                if ($rawTextTag !== null) continue;
+                $htmlParts[$partIndex] = strtr($htmlPart, [
+                    '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+                    '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9',
+                ]);
+            }
+            $html = implode('', $htmlParts);
+        }
+    }
     $html = cms_public_html_rebase_legacy_paths($html);
     $html = cms_asset_version_html($html);
     header('X-Content-Type-Options: nosniff');
