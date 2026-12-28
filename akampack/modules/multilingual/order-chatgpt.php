@@ -1683,6 +1683,41 @@ function cms_order_chatgpt_import_multilingual(): array
             }
             cms_order_chatgpt_mark_completed('multilingual', (string) $orderId, $result);
             $imported[] = $orderId;
+            // A completed correction may have contained only the shared-string
+            // delta. Reconcile only the returned source orders linked to this
+            // replacement now that its delivery is fully imported.
+            try {
+                $postDeliveryRecovery = cms_multilingual_requeue_needs_revision_orders(
+                    cms_auth_db(),
+                    $actorId,
+                    (string) $orderId
+                );
+                foreach (($postDeliveryRecovery['created'] ?? []) as $revisionOrderId) {
+                    if (is_string($revisionOrderId) && $revisionOrderId !== '') $revisionOrdersCreated[] = $revisionOrderId;
+                }
+                foreach (($postDeliveryRecovery['returned'] ?? []) as $returnedOrderId) {
+                    if (is_string($returnedOrderId) && $returnedOrderId !== '') $revisionOrdersReturned[] = $returnedOrderId;
+                }
+                foreach (($postDeliveryRecovery['replacement_links'] ?? []) as $replacementLink) {
+                    if (is_array($replacementLink)
+                        && is_string($replacementLink['returned_order_id'] ?? null)
+                        && is_string($replacementLink['replacement_order_id'] ?? null)) {
+                        $revisionOrderLinks[] = $replacementLink;
+                    }
+                }
+                foreach (($postDeliveryRecovery['failed'] ?? []) as $revisionFailure) {
+                    if (is_array($revisionFailure)) {
+                        $failures[] = [
+                            'order_id' => (string) ($revisionFailure['order_id'] ?? $orderId),
+                            'type' => 'PostDeliveryRevisionRecoveryFailure',
+                            'message' => (string) ($revisionFailure['message'] ?? 'بازیابی سفارش اصلاحی پس از دریافت موفق ناموفق بود.'),
+                        ];
+                    }
+                }
+            } catch (Throwable $recoveryError) {
+                error_log('Post-delivery multilingual correction recovery deferred: '
+                    . get_class($recoveryError) . ' / ' . substr($recoveryError->getMessage(), 0, 500));
+            }
         } catch (Throwable $exception) {
             $note = substr($exception->getMessage(), 0, 1500);
             $deliverySha = is_file($deliveryPath) ? hash_file('sha256', $deliveryPath) : false;
@@ -1913,9 +1948,11 @@ function cms_multilingual_order_needs_revision_rebuild(array $order, array $loca
  * Rebuild missing translations for needs-revision orders and revalidate every
  * returned order against current source-package coverage. Failed deliveries remain immutable.
  */
-function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array
+function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, ?string $completedReplacementId = null): array
 {
-    if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای بازسازی سفارش ترجمه معتبر نیست.');
+    if ($actorId < 1 || ($completedReplacementId !== null && !cms_order_chatgpt_id_valid($completedReplacementId))) {
+        throw new InvalidArgumentException('شناسه مدیر یا سفارش اصلاحی تکمیل‌شده برای بازسازی سفارش ترجمه معتبر نیست.');
+    }
     $targets = [];
     $preflightFailed = [];
     $localOrders = cms_order_chatgpt_local_orders('multilingual');
@@ -1928,6 +1965,9 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
         $orderActorId = (int) ($order['actor_id'] ?? 0);
         if (!cms_multilingual_order_needs_revision_rebuild($order, $localOrdersById)
             || ($orderActorId > 0 && $orderActorId !== $actorId)) continue;
+        if ($completedReplacementId !== null
+            && (($order['status'] ?? '') !== 'returned'
+                || ($order['revision_replacement_order_id'] ?? null) !== $completedReplacementId)) continue;
         $orderId = (string) ($order['order_id'] ?? '');
         if (!cms_order_chatgpt_id_valid($orderId)) continue;
         $replacementId = $order['revision_replacement_order_id'] ?? null;
@@ -2278,7 +2318,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             } catch (Throwable $exception) {
                 $failed[] = ['locale' => $locale, 'message' => substr($exception->getMessage(), 0, 1000)];
             }
-        } elseif ($replacementId === '') {
+        } elseif ($replacementId === '' && $completedReplacementId === null) {
             $failed[] = ['locale' => $locale, 'message' => 'هیچ قطعه ترجمه اصلاح‌پذیری برای ساخت سفارش تازه پیدا نشد.'];
         }
 
