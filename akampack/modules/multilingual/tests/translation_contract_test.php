@@ -464,6 +464,29 @@ $invalidEnglishOverlay = cms_multilingual_apply_segment_memory(
 $assert(count($invalidEnglishDelta) === 1 && ($invalidEnglishOverlay['title'] ?? '') === 'متوسط',
     'legacy approved memory containing Arabic-script copy is not reused and is emitted again as a missing translation delta');
 
+$invalidEnglishDigitMemory = [[
+    'segment_id' => 's_invalid_english_digits',
+    'path' => '/body',
+    'source_hash' => hash('sha256', 'بیش از ۲۵۰٪'),
+    'source_text' => 'بیش از ۲۵۰٪',
+    'translation' => 'More than ۲۵۰%',
+    'status' => 'approved',
+]];
+$invalidEnglishDigitDelta = cms_multilingual_segment_delta([[
+    'id' => 's_invalid_english_digits',
+    'path' => '/body',
+    'source' => 'بیش از ۲۵۰٪',
+]], $invalidEnglishDigitMemory, 'en');
+$invalidEnglishDigitOverlay = cms_multilingual_apply_segment_memory(
+    ['body' => 'بیش از ۲۵۰٪'],
+    [['id' => 's_invalid_english_digits', 'path' => '/body', 'source' => 'بیش از ۲۵۰٪']],
+    $invalidEnglishDigitMemory,
+    'en'
+);
+$assert(count($invalidEnglishDigitDelta) === 1
+    && ($invalidEnglishDigitOverlay['body'] ?? '') === 'بیش از ۲۵۰٪',
+    'legacy approved English translation memory containing Persian digits is rejected, not overlaid, and queued again for correction');
+
 $completeSourceSegments = cms_multilingual_collect_segments(['title' => 'متوسط']);
 $completeTargetAccepted = true;
 $completeTargetError = '';
