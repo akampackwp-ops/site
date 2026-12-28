@@ -855,6 +855,14 @@ $assert($postRecoveryCatchCode !== ''
     'unexpected exceptions in both post-delivery and immediate correction rebuilds are surfaced to the GitHub admin result instead of being log-only');
 
 
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_order_immutable_bundle(array $order): array')
+    && str_contains($translationOrderSource, '$sentBundle = cms_multilingual_order_immutable_bundle($sentOrder)')
+    && str_contains($translationOrderSource, '$candidateBundle = cms_multilingual_order_immutable_bundle($candidate)')
+    && str_contains($translationOrderSource, '$bundle = cms_multilingual_order_immutable_bundle($order)')
+    && str_contains($translationOrderSource, 'bundle_sha256')
+    && str_contains($translationOrderSource, 'remote_order_filename'),
+    'correction recovery and sent-join coverage load the immutable GitHub bundle and verify its site identity and SHA instead of assuming it exists in the local order index');
+
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, ?string $completedReplacementId = null): array')
     && str_contains($translationOrderSource, '$result = cms_multilingual_with_automation_order_lock(')
     && str_contains($translationOrderSource, 'static fn(): array => cms_multilingual_queue_locale_join_bundle(')
