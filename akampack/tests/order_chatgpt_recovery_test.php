@@ -569,10 +569,31 @@ try {
         $sentInitialUpdateRejected = str_contains($exception->getMessage(), 'تغییرناپذیر');
     }
     $translationRemoteUnchanged = json_decode((string) ($remoteFiles[$translationRemotePath] ?? ''), true);
+    $immutableExpectedOrderPath = cms_order_chatgpt_remote_directory('multilingual', 'orders')
+        . '/' . (string) ($translationLocal['remote_order_filename'] ?? '');
+    $immutableExpectedDeliveryPath = cms_order_chatgpt_remote_directory('multilingual', 'deliveries')
+        . '/' . (string) ($translationLocal['remote_order_filename'] ?? '');
+    $immutableExpectedStatusPath = cms_order_chatgpt_remote_directory('multilingual', 'status')
+        . '/' . (string) ($translationLocal['remote_order_filename'] ?? '');
+    $immutableDiagnostics = [
+        'rejected' => $sentInitialUpdateRejected,
+        'put_count_unchanged' => $putCount === $beforeTranslationUpdatePuts,
+        'bundle_hash_unchanged' => ($translationRemoteUnchanged['bundle_sha256'] ?? '') === ($translationPackage['bundle_sha256'] ?? ''),
+        'local_status' => $translationLocal['status'] ?? null,
+        'local_github_commit' => $translationLocal['github_commit'] ?? null,
+        'github_commit_valid' => cms_order_chatgpt_commit_is_valid($translationLocal['github_commit'] ?? null),
+        'remote_order_exists' => cms_order_chatgpt_github_read_if_exists($immutableExpectedOrderPath) !== null,
+        'remote_delivery_exists' => cms_order_chatgpt_github_read_if_exists($immutableExpectedDeliveryPath) !== null,
+        'remote_status_exists' => cms_order_chatgpt_github_read_if_exists($immutableExpectedStatusPath) !== null,
+        'local_order_path' => $translationLocal['order_path'] ?? null,
+        'expected_order_path' => $immutableExpectedOrderPath,
+        'request_id' => $translationLocal['request_id'] ?? null,
+    ];
     $assert($sentInitialUpdateRejected
         && $putCount === $beforeTranslationUpdatePuts
         && ($translationRemoteUnchanged['bundle_sha256'] ?? '') === ($translationPackage['bundle_sha256'] ?? ''),
-        'a sent initial multilingual order is immutable and cannot be staged for an in-place remote update');
+        'a sent initial multilingual order is immutable and cannot be staged for an in-place remote update: '
+        . json_encode($immutableDiagnostics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
     $joinOne = cms_multilingual_queue_locale_join_bundle('en', [$translationSecondPackage], [], 1);
     $joinOneId = (string)($joinOne['order_id'] ?? '');
