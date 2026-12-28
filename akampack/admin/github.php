@@ -798,6 +798,7 @@ if ($returnedPromptRecords !== []) {
         if (!empty($returnedRecord['returned_delivery_path'])) $promptLines[] = '  فایل تحویل مرجوعی در GitHub: ' . (string) $returnedRecord['returned_delivery_path'];
         if (!empty($returnedRecord['returned_reason_path'])) $promptLines[] = '  فایل علت مرجوعی در GitHub: ' . (string) $returnedRecord['returned_reason_path'];
         if (!empty($returnedRecord['source_delivery_path'])) $promptLines[] = '  مسیر اصلی تحویل برای ثبت نسخه اصلاح‌شده: ' . (string) $returnedRecord['source_delivery_path'];
+        if (!empty($returnedRecord['source_path']) && empty($returnedRecord['source_delivery_path'])) $promptLines[] = '  مسیر فایل اصلی GitHub برای اصلاح: ' . (string) $returnedRecord['source_path'];
         if (empty($returnedRecord['returned_delivery_path'])) $promptLines[] = '  آرشیو GitHub آماده نیست؛ مسیر اصلی تحویل را بررسی کن: ' . (string) ($returnedRecord['source_delivery_path'] ?? '');
     }
 }
