@@ -569,6 +569,20 @@ try {
         && is_int($activeDeliveryReusePosition)
         && $terminalOrderFilterPosition < $activeDeliveryReusePosition,
         'superseded, cancelled and rejected deliveries are excluded before existing-delivery reuse can block a fresh translation order');
+    $disabledLocaleClassificationPosition = strpos($multilingualOrderSource, '$localeTemporarilyDisabled =');
+    $disabledLocaleDeferPosition = is_int($disabledLocaleClassificationPosition)
+        ? strpos($multilingualOrderSource, '$deferred[] = $orderId;', $disabledLocaleClassificationPosition)
+        : false;
+    $disabledLocaleFailurePosition = is_int($disabledLocaleClassificationPosition)
+        ? strpos($multilingualOrderSource, '$failures[] =', $disabledLocaleClassificationPosition)
+        : false;
+    $assert(is_int($disabledLocaleClassificationPosition)
+        && is_int($disabledLocaleDeferPosition)
+        && is_int($disabledLocaleFailurePosition)
+        && $disabledLocaleDeferPosition < $disabledLocaleFailurePosition
+        && str_contains($multilingualOrderSource, 'زبان مقصد هنگام ورود ترجمه غیرفعال شده است')
+        && str_contains($multilingualOrderSource, 'زبان مشترک بسته فعال نیست'),
+        'deliveries for temporarily disabled locales are deferred without being marked as failed, so they remain importable after re-enabling');
 
     $malformedRemoteOrder = $translationLocal;
     $malformedRemoteOrder['order_path'] = 'sites/another-site/order-chatgpt/multilingual/orders/' . (string)($translationLocal['remote_order_filename'] ?? '');
