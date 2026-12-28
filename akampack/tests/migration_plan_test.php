@@ -78,6 +78,9 @@ if (!is_string($runnerSource) || !is_string($planSource)
     || !str_contains($runnerSource, 'Migration 019 does not contain its two reviewed ALTER statements')
     || !str_contains($runnerSource, 'Migration 019 ran but its exact menu/footer appearance schema postcondition could not be verified')
     || !str_contains($runnerSource, 'Migration 019 repair failed its exact schema postcondition')
+    || !str_contains($runnerSource, '$contactFormEmailMigration')
+    || !str_contains($runnerSource, 'cms_migration_contact_form_email_schema_state')
+    || !str_contains($runnerSource, 'Migration 026 ran but its exact contact form email column postcondition could not be verified')
     || !str_contains($runnerSource, 'Migration 019 is recorded but its schema is missing')
     || !str_contains($runnerSource, 'cms_migration_navigation_appearance_schema_state($pdo)')
     || !str_contains($runnerSource, 'information_schema.REFERENTIAL_CONSTRAINTS')
@@ -319,6 +322,10 @@ $optionalColumnCases = [
         'COLUMN_TYPE' => 'mediumtext', 'IS_NULLABLE' => 'YES',
         'COLUMN_DEFAULT' => null, 'EXTRA' => '',
     ], 'mediumtext', 'present'],
+    ['exact nullable contact form email column', [
+        'COLUMN_TYPE' => 'varchar(254)', 'IS_NULLABLE' => 'YES',
+        'COLUMN_DEFAULT' => null, 'EXTRA' => '',
+    ], 'varchar(254)', 'present'],
     ['wrong optional type', [
         'COLUMN_TYPE' => 'text', 'IS_NULLABLE' => 'YES',
         'COLUMN_DEFAULT' => null, 'EXTRA' => '',
