@@ -155,6 +155,13 @@ try {
     ], false);
     $assert(($capturedIssue['count'] ?? 0) === 0,
         'capturing the same already-returned payload is idempotent and does not create duplicate return records');
+    $resolvedReturnCount = cms_order_chatgpt_resolve_returned_deliveries('multilingual', $returnOrderId);
+    $activeReturnedRecords = array_filter(
+        cms_order_chatgpt_list_returned_deliveries('multilingual'),
+        static fn(array $item): bool => ($item['order_id'] ?? '') === $returnOrderId
+    );
+    $assert($resolvedReturnCount === 1 && $activeReturnedRecords === [],
+        'a corrected delivery closes the previous return record while preserving its archived file and reason history');
 
     $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
     $assert(str_contains($githubAdminSource, 'cms_order_chatgpt_capture_returned_import_issues')
