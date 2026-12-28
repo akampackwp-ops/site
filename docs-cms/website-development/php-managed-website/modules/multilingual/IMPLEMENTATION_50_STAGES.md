@@ -229,7 +229,7 @@
 
 ### نتیجه GitHub Actions
 
-<badge color="success">تمام اجراهای این commit موفق</badge>
+**نتیجه: تمام اجراهای این commit موفق**
 
 کد روی شاخه `main` در commit `68aef581caf47c443345c3de79164ab874a61f11` آزمایش شد:
 
