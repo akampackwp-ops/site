@@ -557,9 +557,15 @@ try {
         && str_contains($multilingualOrderSource, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است')
         && str_contains($multilingualOrderSource, 'رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است'),
         'unchanged rejected deliveries are not retried, while stale source snapshots are superseded instead of remaining active failures');
-    $terminalOrderFilterPosition = strpos($multilingualOrderSource, "['superseded', 'cancelled', 'rejected']");
-    $activeDeliveryReusePosition = strpos($multilingualOrderSource, 'cms_multilingual_order_delivery_exists($id)');
-    $assert(is_int($terminalOrderFilterPosition)
+    $queueContentOrderPosition = strpos($multilingualOrderSource, 'function cms_multilingual_queue_content_locale_order');
+    $terminalOrderFilterPosition = is_int($queueContentOrderPosition)
+        ? strpos($multilingualOrderSource, "['superseded', 'cancelled', 'rejected']", $queueContentOrderPosition)
+        : false;
+    $activeDeliveryReusePosition = is_int($queueContentOrderPosition)
+        ? strpos($multilingualOrderSource, 'cms_multilingual_order_delivery_exists($id)', $queueContentOrderPosition)
+        : false;
+    $assert(is_int($queueContentOrderPosition)
+        && is_int($terminalOrderFilterPosition)
         && is_int($activeDeliveryReusePosition)
         && $terminalOrderFilterPosition < $activeDeliveryReusePosition,
         'superseded, cancelled and rejected deliveries are excluded before existing-delivery reuse can block a fresh translation order');
