@@ -859,6 +859,11 @@ $assert($memoryRecoveryStart !== false && $memoryRecoveryEnd !== false
     && !str_contains($memoryRecoveryBranch, '$failed[]'),
     'a fully translated package is not treated as an export failure or used to block its multi-content source order');
 
+$assert(str_contains($translationOrderSource, '$memoryPackagesToPublish[] = [')
+    && str_contains($translationOrderSource, 'if ($sharedPackages === [])')
+    && str_contains($translationOrderSource, 'If shared strings still have a correction delta, defer these'),
+    'complete pages from memory wait until the locale shared-header/footer correction is imported');
+
 $assert(str_contains($translationOrderSource, 'No delta means every current body and metadata segment has')
     && str_contains($translationOrderSource, '$memoryPublishedLocales[(string) $locale] = true;')
     && str_contains($translationOrderSource, '$memoryPublishedSources[(string) $contentId] = true;')
