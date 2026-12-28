@@ -3,6 +3,15 @@
 
 document.documentElement.classList.add('js');
 
+document.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+  const option = event.target.closest('.hem2-language-option');
+  if (!option || option instanceof HTMLAnchorElement) return;
+  const destination = option.dataset.href;
+  if (destination) window.location.assign(destination);
+});
+
+
 const toggle = document.querySelector('.public-menu-toggle');
 const header = toggle?.closest('.public-header');
 const navigation = document.getElementById('public-navigation');
