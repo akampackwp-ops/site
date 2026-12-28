@@ -535,6 +535,8 @@ $assert(($manifest['version'] ?? '') === '1.18.21'
     && str_contains($upgradeBackfillCode, 'cms_order_chatgpt_enqueue_content_event')
     && str_contains($upgradeBackfillCode, '$upgradeRevision'),
     'module upgrade backfills every existing draft and published content item into the durable automation queue');
+$assert(str_contains($moduleSource, 'cms_multilingual_queue_rebuild($pdo, true);'),
+    'module upgrade queues a bounded audit of every published translation so incomplete legacy HTML is removed from the index until repaired');
 $seoCommitPosition = strpos($seoOrderSource, '$pdo->commit();');
 $seoQueuePosition = strpos($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event($pdo, $contentId,');
 $assert($seoCommitPosition !== false && $seoQueuePosition !== false && $seoCommitPosition < $seoQueuePosition,
