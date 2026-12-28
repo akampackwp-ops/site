@@ -2392,7 +2392,10 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                         $publishRemote
                     );
                     $keys[$orphan['order_id']] = true;
+                    if ($orderId !== '') $keys[$orderId] = true;
+                    if ($file !== '') $keys[$file] = true;
                     if ($filename !== '') $keys[$filename] = true;
+                    if (is_string($issue['remote_path'] ?? null) && $issue['remote_path'] !== '') $keys[$issue['remote_path']] = true;
                     $returned[$orphan['order_id']] = $orphan;
                 } catch (Throwable $returnError) {
                     error_log('Could not quarantine unmapped returned ' . $module . ' delivery: ' . get_class($returnError));
