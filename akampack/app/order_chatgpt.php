@@ -2098,12 +2098,20 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
                 }
             }
             cms_order_chatgpt_json_write($localReasonPath, $record);
-            cms_order_chatgpt_update_local_order($module, $orderId, [
-                'returned_delivery_path' => $record['returned_delivery_path'],
-                'returned_reason_path' => $record['returned_reason_path'],
-                'return_archive_error' => $archiveError,
-            ]);
         }
+        cms_order_chatgpt_update_local_order($module, $orderId, [
+            'status' => 'returned',
+            'status_note' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
+            'return_reason' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
+            'return_error_type' => (string) ($record['error_type'] ?? 'DeliveryValidationFailure'),
+            'returned_at' => (string) ($record['returned_at'] ?? ''),
+            'returned_delivery_sha256' => (string) ($record['delivery_sha256'] ?? ''),
+            'returned_delivery_path' => (string) ($record['returned_delivery_path'] ?? ''),
+            'returned_reason_path' => (string) ($record['returned_reason_path'] ?? ''),
+            'returned_delivery_local_path' => (string) ($record['local_delivery_path'] ?? ''),
+            'returned_remote_blob_sha' => (string) ($record['source_blob_sha'] ?? ''),
+            'return_archive_error' => (string) ($record['archive_error'] ?? ''),
+        ]);
         return [
             'module' => $module,
             'order_id' => $orderId,
@@ -2208,6 +2216,20 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
 
     if ($sourceBlobSha === null && is_string($order['delivery_remote_blob_sha'] ?? null)) $sourceBlobSha = $order['delivery_remote_blob_sha'];
     $payloadHash = is_array($delivery) ? cms_order_chatgpt_delivery_payload_sha256($delivery) : '';
+    foreach (cms_order_chatgpt_list_returned_deliveries($module) as $priorReturn) {
+        if (($priorReturn['order_id'] ?? '') !== $orderId) continue;
+        $priorSourceSha = $priorReturn['source_blob_sha'] ?? '';
+        $sameSource = is_string($sourceBlobSha) && preg_match('/\\A[a-f0-9]{40}\\z/iD', $sourceBlobSha) === 1
+            && is_string($priorSourceSha) && preg_match('/\\A[a-f0-9]{40}\\z/iD', $priorSourceSha) === 1
+            && hash_equals(strtolower($priorSourceSha), strtolower($sourceBlobSha));
+        $priorPayloadHash = $priorReturn['delivery_sha256'] ?? '';
+        $samePayload = $payloadHash !== '' && is_string($priorPayloadHash)
+            && preg_match('/\\A[a-f0-9]{64}\\z/iD', $priorPayloadHash) === 1
+            && hash_equals($priorPayloadHash, $payloadHash);
+        if ($sameSource || $samePayload) {
+            return cms_order_chatgpt_retry_returned_archive_unlocked($module, $orderId, $order, $publishRemote);
+        }
+    }
     if (($order['status'] ?? '') === 'returned'
         && is_string($sourceBlobSha) && preg_match('/\A[a-f0-9]{40}\z/iD', $sourceBlobSha) === 1
         && is_string($order['returned_remote_blob_sha'] ?? null)
