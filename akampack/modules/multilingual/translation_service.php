@@ -1552,7 +1552,7 @@ function cms_multilingual_content_url_path(string $prefix, string $contentType, 
     return $path . rawurlencode($slug) . '/';
 }
 
-/** Write the small public-prefix to locale map consumed by static.php without bootstrapping PHP. */
+/** Promote a re-enabled locale only after all current translations and public-output jobs succeed. */
 function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
 {
     if ($pdo->inTransaction()) throw new RuntimeException('نهایی‌سازی آمادگی زبان به اتصال بدون تراکنش نیاز دارد.');
@@ -1616,6 +1616,7 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
     return $ready;
 }
 
+/** Write the small public-prefix to locale map consumed by static.php without bootstrapping PHP. */
 function cms_multilingual_build_locale_map(PDO $pdo): string
 {
     $rows = $pdo->query(
