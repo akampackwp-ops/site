@@ -5471,6 +5471,12 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                     cms_multilingual_build_homepage_map($pdo);
                     $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                         ->execute(['id' => (int) $job['id']]);
+                    $pdo->prepare("DELETE FROM mod_multilingual_build_queue
+                        WHERE target_type = :type AND target_key = :target AND locale = :locale
+                          AND status = 'failed' AND id <> :id")->execute([
+                        'type' => $job['target_type'], 'target' => $job['target_key'],
+                        'locale' => $job['locale'], 'id' => (int) $job['id'],
+                    ]);
                     $pdo->commit();
                     $completed++;
                     continue;
@@ -5529,6 +5535,12 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
             cms_multilingual_build_homepage_map($pdo);
             $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                 ->execute(['id' => (int) $job['id']]);
+            $pdo->prepare("DELETE FROM mod_multilingual_build_queue
+                WHERE target_type = :type AND target_key = :target AND locale = :locale
+                  AND status = 'failed' AND id <> :id")->execute([
+                'type' => $job['target_type'], 'target' => $job['target_key'],
+                'locale' => $job['locale'], 'id' => (int) $job['id'],
+            ]);
             if ($entryTransaction) $pdo->commit();
             $completed++;
         } catch (Throwable $exception) {
@@ -5962,6 +5974,12 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                     "UPDATE mod_multilingual_translation_jobs
                      SET status = 'done', last_error = NULL WHERE id = :id AND status = 'processing'"
                 )->execute(['id' => (int) $job['id']]);
+                $pdo->prepare("DELETE FROM mod_multilingual_translation_jobs
+                    WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
+                      AND status = 'failed' AND id <> :id")->execute([
+                    'source_id' => $job['source_content_id'], 'locale' => $job['locale'],
+                    'source_hash' => $job['source_hash'], 'id' => (int) $job['id'],
+                ]);
                 $completed++;
                 continue;
             }
@@ -6014,6 +6032,12 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                 "UPDATE mod_multilingual_translation_jobs
                  SET status = 'done', last_error = NULL WHERE id = :id AND status = 'processing'"
             )->execute(['id' => (int) $job['id']]);
+            $pdo->prepare("DELETE FROM mod_multilingual_translation_jobs
+                WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
+                  AND status = 'failed' AND id <> :id")->execute([
+                'source_id' => $job['source_content_id'], 'locale' => $job['locale'],
+                'source_hash' => $job['source_hash'], 'id' => (int) $job['id'],
+            ]);
             $completed++;
         } catch (Throwable $exception) {
             error_log('Multilingual translation job failed: ' . $exception->getMessage());
