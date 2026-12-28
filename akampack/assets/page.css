@@ -3178,6 +3178,3 @@ html[lang="fa"] {
   .hero.hero-portraits[data-section-id="section-09"] .portrait-track,
   .hero.hero-portraits[data-section-id="section-09"] .portrait-track>.portrait img{transition:none!important}
 }
-/* English pages: keep numeric glyphs Latin while retaining Dana for surrounding text. */
-html[lang="en"] .export-summary b,
-html[lang="en"] .market-grid strong{font-family:Arial,Tahoma,sans-serif;font-variant-numeric:lining-nums;}
