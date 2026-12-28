@@ -2111,11 +2111,20 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             $candidateStatus = is_array($candidate) ? (string) ($candidate['status'] ?? '') : '';
             $candidateLocales = is_array($candidate) ? ($candidate['target_locales'] ?? []) : [];
             $candidateBundle = is_array($candidate) ? ($candidate['bundle'] ?? null) : null;
+            $candidatePresence = is_array($candidate) ? cms_multilingual_order_remote_presence($candidate) : null;
+            $candidateHasDelivery = is_array($candidate) && cms_multilingual_order_delivery_exists($replacementId);
+            $candidateHasOutbox = is_array($candidate)
+                && $candidatePresence === false
+                && in_array($candidateStatus, ['queued', 'send_failed'], true)
+                && !empty($candidate['local_outbox'])
+                && cms_multilingual_order_outbox_exists($replacementId);
+            $candidateHasLifecycleEvidence = $candidatePresence === true || $candidateHasDelivery || $candidateHasOutbox;
             $candidateValid = is_array($candidate)
                 && ($candidate['module'] ?? '') === 'multilingual'
                 && !isset($target['orders'][$replacementId])
                 && is_array($candidateLocales) && in_array((string) $locale, $candidateLocales, true)
                 && is_array($candidateBundle)
+                && $candidateHasLifecycleEvidence
                 && !in_array($candidateStatus, ['needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed'], true);
             if ($candidateValid) {
                 foreach ($contentPackages as $requiredPackage) {
