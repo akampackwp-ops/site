@@ -75,6 +75,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $publishResult = cms_order_chatgpt_publish_queued(1, $multilingualKeys);
             $publishedCount = count($publishResult['published'] ?? []);
             $failedCount = count($publishResult['failed'] ?? []);
+            $failedOrderDetails = [];
+            if ($failedCount > 0) {
+                $failedIds = array_fill_keys(array_filter(
+                    $publishResult['failed'] ?? [],
+                    static fn($id): bool => is_string($id) && cms_order_chatgpt_id_valid($id)
+                ), true);
+                foreach (cms_order_chatgpt_local_orders('multilingual') as $failedOrder) {
+                    $failedId = (string) ($failedOrder['order_id'] ?? '');
+                    if (!isset($failedIds[$failedId])) continue;
+                    $failedOrderDetails[] = [
+                        'order_id' => $failedId,
+                        'request_id' => (string) ($failedOrder['request_id'] ?? ''),
+                        'error' => substr((string) ($failedOrder['send_error'] ?? 'خطای ارسال ثبت شد اما شرح آن در سفارش موجود نیست.'), 0, 1000),
+                    ];
+                }
+            }
             $remaining = array_filter(cms_order_chatgpt_local_orders('multilingual'), static fn(array $order): bool =>
                 !empty($order['local_outbox']) && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
             );
@@ -83,6 +99,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'has_more' => $hasMore,
                 'published_count' => $publishedCount,
                 'failed_count' => $failedCount,
+                'failed_orders' => $failedOrderDetails,
             ];
             $repairCreated = count($translationRepair['created'] ?? []);
             $repairFailed = count($translationRepair['failed'] ?? []);
@@ -91,7 +108,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $notice = $publishedCount . ' سفارش ترجمه در این مرحله به GitHub ارسال شد.'
                 . ($repairCreated > 0 ? ' ' . $repairCreated . ' سفارش اصلاحی نیز به‌صورت خودکار ساخته شد.' : '')
                 . ($repairFailed > 0 ? ' بازسازی ' . $repairFailed . ' مورد به بررسی نیاز دارد.' : '')
-                . ($failedCount > 0 ? ' ارسال یک سفارش ترجمه ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
+                . ($failedCount > 0 ? ' خطای ارسال: ' . (string) ($failedOrderDetails[0]['error'] ?? 'شرح خطا در سفارش ثبت نشده است.') : '');
             if ($publishedCount === 0 && $failedCount === 0 && $remaining !== []) {
                 $notice = 'سفارش‌های ترجمه باقی‌مانده در حال پردازش یا نیازمند بررسی هستند؛ کمی بعد دوباره تلاش کنید.';
             } elseif ($publishedCount === 0 && $failedCount === 0) {
