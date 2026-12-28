@@ -1463,6 +1463,7 @@ function cms_order_chatgpt_import_multilingual(): array
     foreach ($sync['deliveries'] ?? [] as $orderId) {
         $remoteOrder = null;
         $remoteOrderPath = null;
+        $bundleReadyForImport = false;
         $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', (string) $orderId);
         try {
             $localOrderPath = cms_order_chatgpt_local_path('orders', 'multilingual', (string) $orderId);
@@ -1551,6 +1552,7 @@ function cms_order_chatgpt_import_multilingual(): array
             }
             $actorId = (int) ($localOrder['actor_id'] ?? 0);
             if ($actorId < 1) throw new RuntimeException('مدیر ثبت‌کننده سفارش برای ثبت ممیزی پیدا نشد.');
+            $bundleReadyForImport = true;
             $result = cms_multilingual_import_bundle(cms_auth_db(), $importBundle, $actorId);
             $resolvedRevisionOrders = array_merge(
                 $resolvedRevisionOrders,
@@ -1647,7 +1649,8 @@ function cms_order_chatgpt_import_multilingual(): array
                 // A permanent translation-content failure immediately creates a fresh
                 // delta order from the current source and approved memory. The rejected
                 // delivery and its immutable source order remain untouched.
-                if (is_array($remoteBundle)
+                if ($bundleReadyForImport
+                    && is_array($remoteBundle)
                     && is_array($remoteBundle['content_packages'] ?? null)
                     && (int) ($localOrder['actor_id'] ?? 0) > 0) {
                     try {
