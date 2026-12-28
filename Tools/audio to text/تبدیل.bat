@@ -1,3 +1,4 @@
+
 @echo off
 setlocal
 chcp 65001 >nul
@@ -7,36 +8,36 @@ cd /d "%~dp0"
 set "OUTDIR=%~dp0output"
 if not exist "%OUTDIR%" mkdir "%OUTDIR%"
 
-where python >nul 2>nul
-if errorlevel 1 (
-    echo ERROR: Python was not found in PATH.
+set "PYTHON=C:\Users\ali\AppData\Local\Programs\Python\Python310\python.exe"
+
+if not exist "%PYTHON%" (
+    echo Python not found!
     pause
     exit /b 1
 )
 
 where ffmpeg >nul 2>nul
 if errorlevel 1 (
-    echo ERROR: FFmpeg was not found in PATH.
+    echo ERROR: FFmpeg not found in PATH.
     pause
     exit /b 1
 )
 
-python -m whisper --help >nul 2>nul
+"%PYTHON%" -c "import whisper; print('Whisper OK')" 
 if errorlevel 1 (
-    echo ERROR: OpenAI Whisper is not installed for this Python.
+    echo ERROR: Whisper import failed.
     pause
     exit /b 1
 )
 
 set "FOUND=0"
+
 for %%F in (*.mp3 *.wav *.m4a *.mp4 *.flac *.ogg *.wma *.aac *.webm *.mpeg *.mpga) do (
     if exist "%%~fF" (
         set "FOUND=1"
         echo.
-        echo ==========================================
-        echo Transcribing: %%~nxF
-        echo ==========================================
-        python -m whisper "%%~fF" --model large-v3 --language fa --task transcribe --device cuda --output_format txt --output_dir "%OUTDIR%"
+        echo Processing: %%~nxF
+        "%PYTHON%" -m whisper "%%~fF" --model large-v3 --language fa --task transcribe --device cuda --output_format txt --output_dir "%OUTDIR%"
         if errorlevel 1 (
             echo FAILED: %%~nxF
         ) else (
@@ -45,10 +46,8 @@ for %%F in (*.mp3 *.wav *.m4a *.mp4 *.flac *.ogg *.wma *.aac *.webm *.mpeg *.mpg
     )
 )
 
-if "%FOUND%"=="0" (
-    echo No supported audio files found in this folder.
-)
+if "%FOUND%"=="0" echo No audio files found.
 
 echo.
-echo Finished. Text files are in the output folder.
+echo Finished. Check output folder.
 pause
