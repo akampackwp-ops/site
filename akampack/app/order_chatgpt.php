@@ -2431,6 +2431,7 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
             $message = trim((string) ($issue['message'] ?? $issue['note'] ?? ''));
             $file = (string) ($issue['file'] ?? $issue['path'] ?? '');
             $orderId = (string) ($issue['order_id'] ?? $issue['internal_order_id'] ?? '');
+            $reportedOrderId = $orderId;
             $filename = $file !== '' ? basename($file) : '';
             if (($orderId === '' || !isset($byId[$orderId])) && $filename !== '') {
                 $matched = $byFilename[$filename] ?? null;
@@ -2480,6 +2481,7 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                     is_string($issue['remote_blob_sha'] ?? null) ? $issue['remote_blob_sha'] : null
                 );
                 $keys[$orderId] = true;
+                if ($reportedOrderId !== '') $keys[$reportedOrderId] = true;
                 if ($filename !== '') $keys[$filename] = true;
                 if (empty($record['already_returned'])) $returned[$orderId] = $record;
             } catch (Throwable $returnError) {
