@@ -98,6 +98,8 @@ $arabicTechnicalSource = 'تتكون المواد من LLDPE، LDPE و HDPE، م
 $arabicTechnicalTranslation = 'تتكون المواد من LLDPE، LDPE و HDPE، مع خيارات POF و PVC.';
 $assert(cms_multilingual_translation_preserves_protected_tokens('THE PEOPLE / AKAM PACK', 'فريق العمل / AkamPack', 'ar'),
     'all-caps editorial headings and brand styling may be translated or normalized');
+$assert(cms_multilingual_translation_preserves_protected_tokens('فیلم پلی‌اتیلن PE آکام‌پک، گریدهای LDPE، LLDPE و HDPE، ضخامت ۲۰ تا ۲۰۰ میکرون', 'فيلم البولي إيثيلين PE من AkamPack، ودرجات LDPE و LLDPE و HDPE، بسماكات من ۲۰ إلى ۲۰۰ ميكرون', 'ar'),
+    'Arabic SEO metadata preserves source digit glyphs, equivalent micron units and spaced polymer codes');
 $assert(cms_multilingual_translation_preserves_protected_tokens($arabicTechnicalSource, $arabicTechnicalTranslation)
     && !cms_multilingual_translation_preserves_protected_tokens(
         $arabicTechnicalSource,
