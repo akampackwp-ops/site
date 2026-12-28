@@ -558,7 +558,7 @@ function cms_order_chatgpt_import_seo(): array
                     $revisionOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
                     cms_order_chatgpt_github_write(
                         cms_order_chatgpt_remote_order_path('seo', 'status', (string) $orderId, $revisionOrder),
-                        ['schema_version' => 1, 'module' => 'seo', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
+                        ['schema_version' => 1, 'site_id' => cms_order_chatgpt_site_id(), 'module' => 'seo', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
                         'Request revision for SEO order ' . $orderId
                     );
                 } catch (Throwable $statusError) {
