@@ -2046,6 +2046,12 @@ try {
             && ($reenabledPending['en'] ?? null) === 'en'
             && !is_file($localeRedirectsPath),
             'a re-enabled locale remains absent from public routing and redirects until every translated output is rebuilt');
+        $reenabledQueueStatus = cms_multilingual_locale_queue_status($pdo);
+        $assert(!empty($reenabledQueueStatus['en']['is_enabled'])
+            && empty($reenabledQueueStatus['en']['is_public_ready'])
+            && (int) $reenabledQueueStatus['en']['build_pending'] > 0
+            && (int) $reenabledQueueStatus['en']['translation_pending'] > 0,
+            'the language settings status reports current translation and output queues while a locale is being reactivated');
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(!isset($reenabledSitemap[$renamedArticleUrl])
             && cms_multilingual_finalize_locale_readiness($pdo) === 0,
