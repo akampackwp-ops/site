@@ -431,6 +431,10 @@ try {
             'shared_packages' => [],
         ],
     ];
+    $translationPackage['bundle_sha256'] = hash('sha256', json_encode(
+        $translationPackage['bundle'],
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+    ));
     $translationQueued = cms_order_chatgpt_submit_readable(
         'multilingual',
         $translationOrderId,
