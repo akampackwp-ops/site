@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "module": "seo",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "seo-20261228-105830-ff811a44",
+  "internal_order_id": "seo-20261228-105830-ff811a44",
+  "remote_order_filename": "seo-9.json",
+  "status": "processing",
+  "updated_at": "2026-12-28T11:01:48.285Z",
+  "note": "در حال تکمیل فقط metadata سئو؛ محتوای برگه‌ساز، بدنه و ساختار صفحه بدون تغییر می‌ماند."
+}
