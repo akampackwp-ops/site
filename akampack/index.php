@@ -222,10 +222,9 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                         ? '<img src="' . $escape(rtrim($basePath, '/') . '/media/' . $flagCode . '.webp')
                             . '" alt="" loading="lazy">'
                         : '';
-                    $languageOptions[] = '<a class="hem2-language-option" href="' . $escape($targetPath)
-                        . '" hreflang="' . $escape((string) $alternate['locale'])
-                        . '" lang="' . $escape((string) $alternate['locale']) . '">'
-                        . $flag . $escape((string) $alternate['native_name']) . '</a>';
+                    $languageOptions[] = '<button class="hem2-language-option" type="button" data-href="'
+                        . $escape($targetPath) . '" lang="' . $escape((string) $alternate['locale']) . '">'
+                        . $flag . $escape((string) $alternate['native_name']) . '</button>';
                 }
                 if ($languageOptions !== []) {
                     $languageSwitcherHtml = '<div class="hem2-actions">'
