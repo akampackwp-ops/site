@@ -1465,6 +1465,7 @@ function cms_order_chatgpt_import_multilingual(): array
     $resolvedRevisionOrders = [];
     $revisionOrdersCreated = [];
     $revisionOrdersReturned = [];
+    $revisionOrderLinks = [];
 
     // Rebuild corrections for previously rejected deliveries before sync's
     // unchanged-file shortcut can classify those same files as ignored.
@@ -1485,6 +1486,13 @@ function cms_order_chatgpt_import_multilingual(): array
             }
             foreach (($revisionResult['returned'] ?? []) as $returnedOrderId) {
                 if (is_string($returnedOrderId) && $returnedOrderId !== '') $revisionOrdersReturned[] = $returnedOrderId;
+            }
+            foreach (($revisionResult['replacement_links'] ?? []) as $replacementLink) {
+                if (is_array($replacementLink)
+                    && is_string($replacementLink['returned_order_id'] ?? null)
+                    && is_string($replacementLink['replacement_order_id'] ?? null)) {
+                    $revisionOrderLinks[] = $replacementLink;
+                }
             }
             foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
                 if (is_array($revisionFailure)) {
@@ -1727,6 +1735,13 @@ function cms_order_chatgpt_import_multilingual(): array
                                 $revisionOrdersReturned[] = $returnedOrderId;
                             }
                         }
+                        foreach (($revisionResult['replacement_links'] ?? []) as $replacementLink) {
+                            if (is_array($replacementLink)
+                                && is_string($replacementLink['returned_order_id'] ?? null)
+                                && is_string($replacementLink['replacement_order_id'] ?? null)) {
+                                $revisionOrderLinks[] = $replacementLink;
+                            }
+                        }
                         foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
                             if (is_array($revisionFailure)) {
                                 $failures[] = [
@@ -1753,7 +1768,7 @@ function cms_order_chatgpt_import_multilingual(): array
             }
         }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'revision_orders_returned' => array_values(array_unique($revisionOrdersReturned)), 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
+    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'revision_orders_returned' => array_values(array_unique($revisionOrdersReturned)), 'revision_order_links' => $revisionOrderLinks, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
 
 /**
@@ -1873,6 +1888,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
     $created = [];
     $failed = [];
     $returned = [];
+    $replacementLinks = [];
     $checked = 0;
     foreach ($targets as $locale => $target) {
         $contentPackages = [];
@@ -2016,6 +2032,11 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                         true
                     );
                     $returned[] = (string) $oldOrderId;
+                    $replacementLinks[] = [
+                        'locale' => (string) $locale,
+                        'returned_order_id' => (string) $oldOrderId,
+                        'replacement_order_id' => $replacementId,
+                    ];
                 } catch (Throwable $exception) {
                     $failed[] = [
                         'order_id' => (string) $oldOrderId,
@@ -2031,6 +2052,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
         'checked' => $checked,
         'created' => array_values(array_unique($created)),
         'returned' => array_values(array_unique($returned)),
+        'replacement_links' => $replacementLinks,
         'failed' => $failed,
     ];
 }
