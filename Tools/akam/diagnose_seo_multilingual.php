@@ -200,6 +200,12 @@ try {
                 'mime_type' => $mediaMime,
                 'media_record_valid' => in_array($mediaMime, ['image/jpeg', 'image/png', 'image/webp'], true),
             ],
+            'seo_metadata' => [
+                'keyword_present' => cms_seo_metadata_value_is_present($row['seo_keyword'] ?? null),
+                'title_present' => cms_seo_metadata_value_is_present($row['seo_title'] ?? null),
+                'description_present' => cms_seo_metadata_value_is_present($row['seo_description'] ?? null),
+                'filled_count' => cms_seo_metadata_filled_count($row),
+            ],
             'seo_audit' => [
                 'file_exists' => is_file($auditPath) && !is_link($auditPath),
                 'audit_error' => $auditError,
