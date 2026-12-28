@@ -210,6 +210,14 @@ try {
         && ($orphanReturn['site_id'] ?? '') === CMS_SITE_ID
         && count($orphanRecords) === 1 && ($orphanReturn['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/unmapped-delivery.json',
         'unmapped malformed/duplicate files enter the returned queue once with their original path and reason');
+    $nonDeliveryFailure = cms_order_chatgpt_capture_returned_import_issues('google_reports', [
+        'failures' => [[
+            'type' => 'core_seo_report_publish',
+            'message' => 'گزارش در سئوی لوکال ذخیره شد، اما انتشار آن در GitHub ناموفق بود.',
+        ]],
+    ], false);
+    $assert($nonDeliveryFailure['records'] === [],
+        'non-delivery failures such as core SEO report publication are not mislabeled as returned ChatGPT files');
     $deferredLocalRequest = cms_order_chatgpt_capture_returned_import_issues('google_reports', [
         'deferred' => ['google-reports-1.json'],
         'failures' => [[
