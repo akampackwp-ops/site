@@ -1553,11 +1553,74 @@ function cms_multilingual_content_url_path(string $prefix, string $contentType, 
 }
 
 /** Write the small public-prefix to locale map consumed by static.php without bootstrapping PHP. */
+function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
+{
+    if ($pdo->inTransaction()) throw new RuntimeException('نهایی‌سازی آمادگی زبان به اتصال بدون تراکنش نیاز دارد.');
+    $locales = $pdo->query(
+        'SELECT locale FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_source = 0 AND is_public_ready = 0 ORDER BY locale'
+    )->fetchAll(PDO::FETCH_COLUMN);
+    if ($locales === []) return 0;
+
+    $outstandingTranslations = $pdo->prepare(
+        "SELECT COUNT(*) FROM mod_multilingual_translation_jobs j
+         WHERE j.locale = :locale AND j.status IN ('pending','processing','failed')
+           AND (j.source_content_id = :shared_id OR EXISTS (
+               SELECT 1 FROM content_items c
+               WHERE c.public_id = j.source_content_id AND c.status = 'published'
+                 AND c.source_hash = j.source_hash
+           ))"
+    );
+    $missingEntries = $pdo->prepare(
+        "SELECT COUNT(*) FROM content_items c
+         LEFT JOIN mod_multilingual_entries e
+           ON e.source_content_id = c.public_id AND e.locale = :locale
+         WHERE c.status = 'published'
+           AND (e.id IS NULL OR e.status <> 'published' OR e.equivalence_verified <> 1
+                OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
+                OR e.source_meta_hash IS NULL
+                OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
+    );
+    $outstandingBuilds = $pdo->prepare(
+        "SELECT COUNT(*) FROM mod_multilingual_build_queue
+         WHERE locale = :locale AND status IN ('pending','processing','failed')"
+    );
+    $markReady = $pdo->prepare(
+        'UPDATE mod_multilingual_languages SET is_public_ready = 1
+         WHERE locale = :locale AND is_enabled = 1 AND is_public_ready = 0'
+    );
+    $ready = 0;
+    foreach ($locales as $localeValue) {
+        $locale = (string) $localeValue;
+        $outstandingTranslations->execute(['locale' => $locale, 'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID]);
+        if ((int) $outstandingTranslations->fetchColumn() !== 0) continue;
+        $missingEntries->execute(['locale' => $locale]);
+        if ((int) $missingEntries->fetchColumn() !== 0) continue;
+        $outstandingBuilds->execute(['locale' => $locale]);
+        if ((int) $outstandingBuilds->fetchColumn() !== 0) continue;
+        $markReady->execute(['locale' => $locale]);
+        $ready += $markReady->rowCount();
+    }
+    if ($ready > 0) {
+        try {
+            cms_multilingual_build_locale_map($pdo);
+            cms_multilingual_build_sitemap($pdo);
+        } catch (Throwable $exception) {
+            $pdo->prepare('UPDATE mod_multilingual_languages SET is_public_ready = 0 WHERE is_enabled = 1 AND locale IN ('
+                . implode(',', array_fill(0, count($locales), '?')) . ')')->execute(array_map('strval', $locales));
+            try { cms_multilingual_build_locale_map($pdo); } catch (Throwable $ignored) { error_log('Locale map rollback after readiness publication failed: ' . $ignored->getMessage()); }
+            try { cms_multilingual_build_sitemap($pdo); } catch (Throwable $ignored) { error_log('Sitemap rollback after readiness publication failed: ' . $ignored->getMessage()); }
+            throw $exception;
+        }
+    }
+    return $ready;
+}
+
 function cms_multilingual_build_locale_map(PDO $pdo): string
 {
     $rows = $pdo->query(
         'SELECT locale, url_prefix FROM mod_multilingual_languages
-         WHERE is_enabled = 1 AND is_source = 0 ORDER BY url_prefix'
+         WHERE is_enabled = 1 AND is_source = 0 AND is_public_ready = 1 ORDER BY url_prefix'
     )->fetchAll(PDO::FETCH_ASSOC);
     $map = [];
     $reservedPrefixes = ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','article','page','uploads','storage','app','docs','modules','favicon','index','home'];
@@ -1766,7 +1829,7 @@ function cms_multilingual_build_homepage_map(PDO $pdo): string
                 "SELECT e.locale, e.slug
                  FROM mod_multilingual_entries e
                  INNER JOIN mod_multilingual_languages l
-                   ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
+                   ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_public_ready = 1 AND l.is_source = 0
                  WHERE e.source_content_id = :source_id
                    AND e.content_type = 'page' AND e.status = 'published'
                    AND e.equivalence_verified = 1
@@ -2002,7 +2065,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     if ($aliasOwner !== false || $redirectTargetOwner->fetchColumn() !== false) {
         throw new InvalidArgumentException('این پیشوند در تاریخچه تغییر مسیر زبان دیگری استفاده شده و قابل استفاده مجدد نیست.');
     }
-    $existing = $pdo->prepare('SELECT is_enabled, url_prefix, direction, robots, native_name, english_name FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
+    $existing = $pdo->prepare('SELECT is_enabled, is_public_ready, url_prefix, direction, robots, native_name, english_name FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1');
     $existing->execute(['locale' => $locale]);
     $existingRow = $existing->fetch(PDO::FETCH_ASSOC);
     $wasEnabled = is_array($existingRow) ? $existingRow['is_enabled'] : false;
@@ -2036,6 +2099,14 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         'robots' => $robots,
         'enabled' => $enabled ? 1 : 0,
     ]);
+    $needsFreshPublicBuild = !$enabled
+        || !is_array($existingRow)
+        || (int) $wasEnabled !== 1
+        || ($oldPrefix !== null && $oldPrefix !== $urlPrefix);
+    if ($needsFreshPublicBuild) {
+        $pdo->prepare('UPDATE mod_multilingual_languages SET is_public_ready = 0 WHERE locale = :locale')
+            ->execute(['locale' => $locale]);
+    }
     if ($oldPrefix !== null && $oldPrefix !== $urlPrefix) {
         $pdo->prepare(
             "INSERT INTO mod_multilingual_prefix_redirects (old_prefix, locale)
@@ -5184,7 +5255,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     $includeSource = str_starts_with($sourceDefaultRobots, 'index,');
     $languages = $includeTargets ? $pdo->query(
         "SELECT locale, url_prefix, robots FROM mod_multilingual_languages
-         WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
+         WHERE is_enabled = 1 AND is_public_ready = 1 AND is_source = 0 ORDER BY locale"
     )->fetchAll(PDO::FETCH_ASSOC) : [];
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, slug, robots FROM content_items
@@ -5195,7 +5266,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
                  COALESCE(e.robots, l.robots) AS robots
          FROM mod_multilingual_entries e
          INNER JOIN mod_multilingual_languages l
-           ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
+           ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_public_ready = 1 AND l.is_source = 0
          WHERE e.status = 'published' AND e.equivalence_verified = 1
            AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
          ORDER BY e.source_content_id, e.locale"
@@ -5501,6 +5572,11 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
         } catch (Throwable $exception) {
             error_log('Multilingual sitemap rebuild failed: ' . $exception->getMessage());
         }
+    }
+    try {
+        cms_multilingual_finalize_locale_readiness($pdo);
+    } catch (Throwable $exception) {
+        error_log('Multilingual locale readiness finalization failed: ' . $exception->getMessage());
     }
     return ['processed' => $completed, 'failed' => $failed, 'remaining' => (int) $pdo->query(
         "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'pending'"
