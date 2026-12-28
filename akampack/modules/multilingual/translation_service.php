@@ -1648,6 +1648,33 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory($root, ['published']);
+    $pendingRows = $pdo->query(
+        "SELECT r.old_prefix AS prefix, l.locale
+         FROM mod_multilingual_prefix_redirects r
+         INNER JOIN mod_multilingual_languages l
+           ON l.locale = r.locale AND l.is_enabled = 1 AND l.is_public_ready = 0 AND l.is_source = 0
+         UNION
+         SELECT url_prefix AS prefix, locale FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_public_ready = 0 AND is_source = 0
+         ORDER BY prefix"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $pendingMap = [];
+    foreach ($pendingRows as $pendingRow) {
+        $pendingPrefix = (string) ($pendingRow['prefix'] ?? '');
+        $pendingLocale = (string) ($pendingRow['locale'] ?? '');
+        if ($pendingPrefix !== '' && $pendingLocale !== '') $pendingMap[$pendingPrefix] = $pendingLocale;
+    }
+    $pendingPath = $directory . DIRECTORY_SEPARATOR . 'locale-pending.html';
+    if ($pendingMap === []) {
+        if (is_link($pendingPath)) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی symlink است.');
+        if (is_file($pendingPath) && !@unlink($pendingPath)) {
+            throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی پاک نشد.');
+        }
+    } else {
+        $pendingJson = json_encode($pendingMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        if (strlen($pendingJson) > 1_048_576) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی از اندازه مجاز عبور کرده است.');
+        cms_multilingual_write_html($directory, 'locale-pending.html', $pendingJson);
+    }
     $json = json_encode($map, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     if (strlen($json) > 1_048_576) throw new RuntimeException('نقشه زبان‌ها از اندازه مجاز عبور کرده است.');
     $mapPath = cms_multilingual_write_html($directory, 'locale-map.html', $json);
@@ -1693,33 +1720,6 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
         $unavailableJson = json_encode($unavailableMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         if (strlen($unavailableJson) > 1_048_576) throw new RuntimeException('نقشه زبان‌های غیرفعال از اندازه مجاز عبور کرده است.');
         cms_multilingual_write_html($directory, 'locale-unavailable.html', $unavailableJson);
-    }
-    $pendingRows = $pdo->query(
-        "SELECT r.old_prefix AS prefix, l.locale
-         FROM mod_multilingual_prefix_redirects r
-         INNER JOIN mod_multilingual_languages l
-           ON l.locale = r.locale AND l.is_enabled = 1 AND l.is_public_ready = 0 AND l.is_source = 0
-         UNION
-         SELECT url_prefix AS prefix, locale FROM mod_multilingual_languages
-         WHERE is_enabled = 1 AND is_public_ready = 0 AND is_source = 0
-         ORDER BY prefix"
-    )->fetchAll(PDO::FETCH_ASSOC);
-    $pendingMap = [];
-    foreach ($pendingRows as $pendingRow) {
-        $pendingPrefix = (string) ($pendingRow['prefix'] ?? '');
-        $pendingLocale = (string) ($pendingRow['locale'] ?? '');
-        if ($pendingPrefix !== '' && $pendingLocale !== '') $pendingMap[$pendingPrefix] = $pendingLocale;
-    }
-    $pendingPath = $directory . DIRECTORY_SEPARATOR . 'locale-pending.html';
-    if ($pendingMap === []) {
-        if (is_link($pendingPath)) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی symlink است.');
-        if (is_file($pendingPath) && !@unlink($pendingPath)) {
-            throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی پاک نشد.');
-        }
-    } else {
-        $pendingJson = json_encode($pendingMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        if (strlen($pendingJson) > 1_048_576) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی از اندازه مجاز عبور کرده است.');
-        cms_multilingual_write_html($directory, 'locale-pending.html', $pendingJson);
     }
     cms_multilingual_build_homepage_map($pdo);
     return $mapPath;
