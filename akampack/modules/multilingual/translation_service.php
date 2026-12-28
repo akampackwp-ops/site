@@ -5058,13 +5058,25 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
                 $equivalenceVerified = false;
             } else {
                 cms_multilingual_assert_target_html_localized($body, (string) $entry['locale']);
-                $coveragePackage = cms_multilingual_export_package(
-                    $pdo,
-                    (string) $entry['source_content_id'],
-                    (string) $entry['locale']
+                $sourceContent = cms_content_json_load(
+                    (string) $entry['content_type'],
+                    (string) $entry['source_content_id']
                 );
-                if (($coveragePackage['segments'] ?? []) !== []
-                    || ($coveragePackage['metadata_segments'] ?? []) !== []) {
+                if (!is_array($sourceContent) || !is_array($sourceContent['document']['content'] ?? null)) {
+                    throw new RuntimeException('محتوای فعلی منبع برای ممیزی پوشش ترجمه در دسترس نیست.');
+                }
+                $sourceSegments = cms_multilingual_collect_segments($sourceContent['document']['content']);
+                $memoryQuery = $pdo->prepare(
+                    'SELECT segment_id, path, source_hash, source_text, translation, status
+                     FROM mod_multilingual_segment_memory
+                     WHERE source_content_id = :source_id AND locale = :locale'
+                );
+                $memoryQuery->execute([
+                    'source_id' => (string) $entry['source_content_id'],
+                    'locale' => (string) $entry['locale'],
+                ]);
+                $memoryRows = $memoryQuery->fetchAll(PDO::FETCH_ASSOC);
+                if (cms_multilingual_segment_delta($sourceSegments, $memoryRows, (string) $entry['locale']) !== []) {
                     $equivalenceVerified = false;
                 }
             }
