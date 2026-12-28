@@ -1606,7 +1606,7 @@ function content_studio_sync_unlocked():array {
         $remoteOrderPath=cms_order_chatgpt_remote_order_path('content_studio','orders',$id,$localOrder);
         $remoteDeliveryPath=cms_order_chatgpt_remote_order_path('content_studio','deliveries',$id,$localOrder);
         $remoteStatusPath=cms_order_chatgpt_remote_order_path('content_studio','status',$id,$localOrder);
-        if(($localOrder['status']??'')!=='delivery_received'&&!is_file($localDeliveryPath))continue;
+        if(!is_file($localDeliveryPath))continue;
         if(($localOrder['status']??'')==='needs_revision'&&is_file($localDeliveryPath)){
             try{if((cms_order_chatgpt_local_delivery('content_studio',$id)['status']??'')==='duplicate_rejected')continue;}catch(Throwable $readDeliveryError){}
         }
