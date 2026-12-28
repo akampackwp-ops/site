@@ -12,10 +12,12 @@ if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
 header('Cache-Control: no-store, private, max-age=0');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
-header('Content-Type: application/json; charset=utf-8');
-
 $localeInput = is_string($_POST['_locale'] ?? null) ? strtolower(trim($_POST['_locale'])) : '';
 $locale = preg_match('/\\A[a-z]{2,3}\\z/D', $localeInput) === 1 ? $localeInput : 'fa';
+if (!isset($_POST['_locale']) && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null)
+    && preg_match('/\\A\\s*([a-z]{2,3})/i', $_SERVER['HTTP_ACCEPT_LANGUAGE'], $localeMatch) === 1) {
+    $locale = strtolower($localeMatch[1]);
+}
 $messages = [
     'fa' => [
         'sent' => 'درخواست شما با موفقیت ارسال شد. کارشناسان آکام‌پک با شما تماس می‌گیرند.',
@@ -76,10 +78,21 @@ $messages = [
 ];
 $t = $messages[$locale] ?? $messages['en'];
 
-$respond = static function (bool $ok, string $message, int $status) use ($locale): never {
+$wantsJson = str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json')
+    || strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
+$respond = static function (bool $ok, string $message, int $status) use ($locale, $wantsJson): never {
     http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($wantsJson) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    } else {
+        header('Content-Type: text/html; charset=utf-8');
+        $safeMessage = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeLocale = htmlspecialchars($locale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $backUrl = htmlspecialchars((defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        echo '<!doctype html><html lang="' . $safeLocale . '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
+            . ($ok ? 'Success' : 'Request error') . '</title><body><main><p>' . $safeMessage . '</p><a href="' . $backUrl . '">Back to website</a></main></body></html>';
+    }
     exit;
 };
 
