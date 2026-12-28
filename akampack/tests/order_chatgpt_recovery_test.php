@@ -153,7 +153,8 @@ try {
         'failures' => [['order_id' => $returnOrderId, 'type' => 'DomainException', 'message' => 'قطعه ناقص است.']],
         'deferred' => [],
     ], false);
-    $assert(($capturedIssue['count'] ?? 0) === 0,
+    $assert(($capturedIssue['count'] ?? 0) === 1
+        && count(array_filter(cms_order_chatgpt_list_returned_deliveries('multilingual'), static fn(array $item): bool => ($item['order_id'] ?? '') === $returnOrderId)) === 1,
         'capturing the same already-returned payload is idempotent and does not create duplicate return records');
     $resolvedReturnCount = cms_order_chatgpt_resolve_returned_deliveries('multilingual', $returnOrderId);
     $activeReturnedRecords = array_filter(
