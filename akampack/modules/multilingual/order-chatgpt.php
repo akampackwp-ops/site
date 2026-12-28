@@ -1719,8 +1719,13 @@ function cms_order_chatgpt_import_multilingual(): array
                     }
                 }
             } catch (Throwable $recoveryError) {
-                error_log('Post-delivery multilingual correction recovery deferred: '
-                    . get_class($recoveryError) . ' / ' . substr($recoveryError->getMessage(), 0, 500));
+                $recoveryMessage = get_class($recoveryError) . ': ' . substr($recoveryError->getMessage(), 0, 1000);
+                $failures[] = [
+                    'order_id' => (string) $orderId,
+                    'type' => 'PostDeliveryRevisionRecoveryFailure',
+                    'message' => $recoveryMessage,
+                ];
+                error_log('Post-delivery multilingual correction recovery deferred: ' . $recoveryMessage);
             }
         } catch (Throwable $exception) {
             $note = substr($exception->getMessage(), 0, 1500);
@@ -1845,8 +1850,13 @@ function cms_order_chatgpt_import_multilingual(): array
                             }
                         }
                     } catch (Throwable $revisionError) {
-                        error_log('Multilingual correction-order rebuild deferred: '
-                            . get_class($revisionError) . ' / ' . substr($revisionError->getMessage(), 0, 500));
+                        $revisionMessage = get_class($revisionError) . ': ' . substr($revisionError->getMessage(), 0, 1000);
+                        $failures[] = [
+                            'order_id' => (string) $orderId,
+                            'type' => 'RevisionOrderRebuildFailure',
+                            'message' => $revisionMessage,
+                        ];
+                        error_log('Multilingual correction-order rebuild deferred: ' . $revisionMessage);
                     }
                 }
             } else {
