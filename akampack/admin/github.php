@@ -786,7 +786,7 @@ foreach ($promptOrders as $promptOrder) {
 if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
 if ($returnedPromptRecords !== []) {
     $promptLines[] = '';
-    $promptLines[] = 'پوشه مرجوعی در GitHub: ' . cms_order_chatgpt_remote_root() . '/' . $promptActualModule . '/returned/';
+    $promptLines[] = 'پوشه مرجوعی در GitHub: ' . cms_order_chatgpt_remote_directory($promptActualModule, 'deliveries') . '/returned/';
     $promptLines[] = '## پوشه مرجوعی و تحویل‌های نیازمند اصلاح';
     $promptLines[] = 'این سفارش‌ها قبلاً دریافت شده‌اند اما اعتبارسنجی CMS آن‌ها را مرجوع کرده است. علت هر مورد را از فایل return.json بخوان، فایل تحویل آرشیوشده را اصلاح کن و نسخه اصلاح‌شده را فقط در expected_delivery_path اصلی همان سفارش ثبت کن. فایل سفارش اصلی، شناسه‌ها، مسیرها، source hashها و فیلدهای ساختاری را تغییر نده. اگر آرشیو GitHub هنوز آماده نشده، فایل تحویل اصلی را با احتیاط و طبق علت مرجوعی بررسی کن.';
     foreach ($returnedPromptRecords as $returnedRecord) {
