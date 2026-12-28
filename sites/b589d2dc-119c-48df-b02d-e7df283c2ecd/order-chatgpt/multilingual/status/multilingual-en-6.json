@@ -6,7 +6,7 @@
     "internal_order_id": "ml-20261227-172539-42ac8abc",
     "request_id": "multilingual-en-6",
     "remote_order_filename": "multilingual-en-6.json",
-    "status": "processing",
-    "updated_at": "2026-12-27T23:40:56.854Z",
-    "note": "تحویل قدیمی اصلاح شد: متن، اعداد انگلیسی ASCII، واحدهای ترجمه‌شده، توضیح سئو، ساختار HTML، کدهای فنی، شناسه‌ها و metadata با مبدأ تطبیق داده شدند. ممیزی مستقل هر ۱۶ تحویل نیز بدون مغایرت در محتوا و metadata گذشت؛ آماده اعتبارسنجی مجدد در CMS است."
+    "status": "needs_revision",
+    "updated_at": "2026-12-28T07:34:34+00:00",
+    "note": "قطعه ترجمه‌شده ناقص است یا متن فارسی/عربی منبع در خروجی مقصد باقی مانده است: s_a1c0da35adb3b4e176e8"
 }
