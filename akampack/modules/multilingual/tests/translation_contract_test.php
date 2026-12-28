@@ -878,6 +878,19 @@ $assert(str_contains($orderSource, "'site_id' => cms_order_chatgpt_site_id()")
     && str_contains($orderSource, "'remote_order_filename' => " . '$statusFilename'),
     'needs-revision status records preserve site and all readable/internal order identities');
 
+$importStart = strpos($orderSource, 'function cms_order_chatgpt_import_multilingual()');
+$importEnd = $importStart === false ? false : strpos($orderSource, "\n/**", $importStart + 10);
+$importCode = $importStart !== false && $importEnd !== false
+    ? substr($orderSource, $importStart, $importEnd - $importStart)
+    : '';
+$requeueAt = strpos($importCode, 'cms_multilingual_requeue_needs_revision_orders(');
+$deliveryLoopAt = strpos($importCode, "foreach (\$sync['deliveries'] ?? [] as \$orderId)");
+$failedHashShortcutAt = strpos($importCode, "failed_delivery_sha256");
+$assert($importCode !== '' && $requeueAt !== false && $deliveryLoopAt !== false
+    && $failedHashShortcutAt !== false && $requeueAt < $deliveryLoopAt
+    && $requeueAt < $failedHashShortcutAt,
+    'previously rejected multilingual deliveries are requeued before unchanged failed-delivery files are skipped');
+
 $assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
     && str_contains($orderSource, 'cms_multilingual_requeue_needs_revision_orders(')
     && str_contains($orderSource, '$bundleReadyForImport = true;')
