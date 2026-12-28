@@ -1812,7 +1812,7 @@ main .cta{padding:34px 15px}
 .cl-contact.mosaic .grid>a:nth-child(2),.cl-contact.mosaic .grid>a:nth-child(3){background:#fff;color:#3d749a;border:1px solid #d4dfe6}
 .cl-contact.mosaic .grid>a>span:first-child{display:grid;place-items:center;min-height:70px;margin:0;padding:0;border:0;border-radius:0;background:0 0;box-shadow:none;color:inherit!important;font:400 46px/1.1 Arial,sans-serif}
 .cl-contact.mosaic .grid>a>span:nth-child(2),.cl-contact.options a>span:nth-child(2){color:#b6c4cf;font:400 12px/1.8 Dana,sans-serif}
-.cl-contact.mosaic .grid>a>strong,.cl-contact.options a>strong{display:block;max-inline-size:100%;overflow-wrap:anywhere;color:#fff;font:700 15px/1.7 Dana,sans-serif}
+.cl-contact.mosaic .grid>a>strong,.cl-contact.options a>strong{display:block;max-inline-size:100%;overflow-wrap:anywhere;color:#fff;font:700 15px/1.7 Dana,sans-serif;direction: ltr;}
 .cl-contact.mosaic .grid>a:nth-child(2)>span:nth-child(2),.cl-contact.mosaic .grid>a:nth-child(3)>span:nth-child(2){color:#71808d}
 .cl-contact.mosaic .grid>a:nth-child(2)>strong,.cl-contact.mosaic .grid>a:nth-child(3)>strong{color:#38566b}
 .cl-contact.mosaic .grid>a>span:last-child{position:absolute;inset-inline-start:16px;bottom:13px;color:inherit!important;font:400 17px/1 Arial,sans-serif}
