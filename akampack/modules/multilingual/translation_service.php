@@ -754,6 +754,40 @@ function cms_multilingual_target_translation_is_valid(string $translation, strin
     }
 }
 
+function cms_multilingual_assert_complete_target_segments(array $sourceSegments, array $targetContent, string $locale): void
+{
+    $targetSegments = cms_multilingual_collect_segments($targetContent);
+    $sourceById = [];
+    $targetById = [];
+    foreach ($sourceSegments as $segment) {
+        if (!is_array($segment) || !is_string($segment['id'] ?? null)) {
+            throw new InvalidArgumentException('شناسه قطعه منبع برای بررسی کامل‌بودن ترجمه معتبر نیست.');
+        }
+        $sourceById[$segment['id']] = $segment;
+    }
+    foreach ($targetSegments as $segment) {
+        if (!is_array($segment) || !is_string($segment['id'] ?? null) || isset($targetById[$segment['id']])) {
+            throw new DomainException('ساختار قطعه‌های ترجمه‌شده تکراری یا نامعتبر است.');
+        }
+        $targetById[$segment['id']] = $segment;
+    }
+    if (count($sourceById) !== count($targetById)) {
+        throw new DomainException('یک یا چند قطعه از محتوای فارسی در خروجی زبان مقصد ترجمه نشده است؛ بسته کامل و تازه لازم است.');
+    }
+    foreach ($sourceById as $id => $sourceSegment) {
+        $targetSegment = $targetById[$id] ?? null;
+        if (!is_array($targetSegment)
+            || ($targetSegment['path'] ?? null) !== ($sourceSegment['path'] ?? null)
+            || !is_string($sourceSegment['source'] ?? null)
+            || !is_string($targetSegment['source'] ?? null)
+            || cms_multilingual_translation_is_source_copy($sourceSegment['source'], $targetSegment['source'], $locale)
+            || !cms_multilingual_translation_preserves_protected_tokens($sourceSegment['source'], $targetSegment['source'], $locale)
+            || !cms_multilingual_target_translation_is_valid($targetSegment['source'], $locale)) {
+            throw new DomainException('قطعه ترجمه‌شده ناقص است یا متن فارسی/عربی منبع در خروجی مقصد باقی مانده است: ' . $id);
+        }
+    }
+}
+
 function cms_multilingual_segment_delta(array $segments, array $memoryRows, string $locale = ''): array
 {
     $exact = [];
@@ -2652,6 +2686,11 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
             (string) $incomingSegment['translation']
         );
     }
+    cms_multilingual_assert_complete_target_segments(
+        $currentSourceSegments,
+        $mergedContent,
+        $result['locale']
+    );
     $result['content'] = $mergedContent;
 
     $html = cms_content_render_document($result['content']);
