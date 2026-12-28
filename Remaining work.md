@@ -36,12 +36,12 @@
 
 - [ ] **تست end-to-end بازسازی سفارش ترجمه:** تست‌های قراردادی و قفل هم‌زمانی در CI موفق‌اند؛ هنوز باید با داده‌های واقعی نصب، تحویل ناقص/جزئی، وضعیت‌های returned و needs_revision، replacement فعال/پایان‌یافته و چند شناسه جایگزین، زبان، bundle، hash منبع و idempotency بدون سفارش تکراری اثبات شوند.
 
-- [ ] **تأیید داده نصب محلی:** وجود تصویر شاخص، Alt، رکورد audit خصوصی، hash محتوا/متادیتا، شناسه‌های public و وضعیت واقعی outbox برای برگه‌ها و سفارش‌های مورد اشاره فقط با داده نصب XAMPP قابل اثبات است. ابزار تشخیصی زیر فقط داده محلی را می‌خواند و هیچ سفارش/محتوایی را تغییر نمی‌دهد؛ readerهای CMS ممکن است lock یا پوشه خصوصیِ مفقود را بسازند. خروجی JSON را برای بررسی نهایی نگه دار.
+- [ ] **تأیید داده نصب محلی:** وجود تصویر شاخص، Alt، رکورد audit خصوصی، hash محتوا/متادیتا، شناسه‌های public و وضعیت واقعی outbox برای برگه‌ها و سفارش‌های مورد اشاره فقط با داده نصب XAMPP قابل اثبات است. ابزار تشخیصی زیر فقط داده محلی را می‌خواند و هیچ سفارش/محتوایی را تغییر نمی‌دهد؛ readerهای CMS ممکن است lock یا پوشه خصوصیِ مفقود را بسازند. خروجی JSON به‌صورت خودکار در دسکتاپ با نام `kaveh-seo-multilingual-diagnostic.json` ذخیره می‌شود؛ همان فایل را برای بررسی نهایی ارسال کن.
 
   **یک‌بار اجرا در CMD از مسیر ریشه مخزن:**
 
   ```bat
-  cd /d C:\xampp\htdocs && git fetch --no-tags origin main && git show FETCH_HEAD:Tools/akam/diagnose_seo_multilingual.php > Tools\akam\diagnose_seo_multilingual.php.download && move /y Tools\akam\diagnose_seo_multilingual.php.download Tools\akam\diagnose_seo_multilingual.php && C:\xampp\php\php.exe -l C:\xampp\htdocs\Tools\akam\diagnose_seo_multilingual.php && C:\xampp\php\php.exe C:\xampp\htdocs\Tools\akam\diagnose_seo_multilingual.php
+  cd /d C:\xampp\htdocs && git fetch --no-tags origin main && git show FETCH_HEAD:Tools/akam/diagnose_seo_multilingual.php > Tools\akam\diagnose_seo_multilingual.php.download && move /y Tools\akam\diagnose_seo_multilingual.php.download Tools\akam\diagnose_seo_multilingual.php && C:\xampp\php\php.exe -l C:\xampp\htdocs\Tools\akam\diagnose_seo_multilingual.php && C:\xampp\php\php.exe C:\xampp\htdocs\Tools\akam\diagnose_seo_multilingual.php > "%USERPROFILE%\Desktop\kaveh-seo-multilingual-diagnostic.json" && echo Diagnostic saved to "%USERPROFILE%\Desktop\kaveh-seo-multilingual-diagnostic.json"
   ```
 
   این ابزار به SQL دستی نیاز ندارد؛ اتصال را از تنظیمات همان نصب می‌گیرد و هیچ توکن یا رمز عبوری چاپ نمی‌کند.
