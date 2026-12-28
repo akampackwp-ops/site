@@ -1045,6 +1045,155 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
 }
 
 /**
+ * Rebuild a canonical bundle from a translation-only response and the immutable
+ * request. The model never gets to rewrite source JSON, IDs, paths or metadata.
+ */
+function cms_multilingual_translation_response_to_bundle(array $requested, array $response, string $bundleHash): array
+{
+    if (($response['format'] ?? null) !== 'kaveh-translation-response'
+        || ($response['schema'] ?? null) !== 1
+        || !is_string($response['source_bundle_sha256'] ?? null)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $bundleHash) !== 1
+        || !hash_equals($bundleHash, (string) $response['source_bundle_sha256'])
+        || !is_array($response['content'] ?? null) || !array_is_list($response['content'])
+        || !is_array($response['shared'] ?? null) || !array_is_list($response['shared'])) {
+        throw new InvalidArgumentException('قالب پاسخ مستقل ترجمه یا اثرانگشت سفارش معتبر نیست.');
+    }
+
+    $bundle = $requested;
+    $expectedContent = [];
+    foreach (($bundle['content_packages'] ?? []) as $index => $package) {
+        if (!is_array($package)) throw new InvalidArgumentException('بسته محتوایی مرجع معتبر نیست.');
+        $contentId = (string) ($package['source']['content_id'] ?? '');
+        $locale = (string) ($package['target']['locale'] ?? '');
+        $key = $contentId . "\\0" . $locale;
+        if ($contentId === '' || $locale === '' || isset($expectedContent[$key])) {
+            throw new InvalidArgumentException('هویت بسته محتوایی مرجع تکراری یا ناقص است.');
+        }
+        $expected = [];
+        foreach (($package['segments'] ?? []) as $segment) {
+            if (!is_array($segment) || !is_string($segment['id'] ?? null) || $segment['id'] === '' || isset($expected[$segment['id']])) {
+                throw new InvalidArgumentException('شناسه قطعه متن مرجع معتبر یا یکتا نیست.');
+            }
+            $expected[$segment['id']] = ['kind' => 'body', 'index' => null];
+        }
+        foreach (($package['metadata_segments'] ?? []) as $metadata) {
+            if (!is_array($metadata) || !is_string($metadata['id'] ?? null)
+                || !is_string($metadata['field'] ?? null) || $metadata['id'] !== 'meta_' . $metadata['field']
+                || isset($expected[$metadata['id']])) {
+                throw new InvalidArgumentException('شناسه فیلد فراداده مرجع معتبر یا یکتا نیست.');
+            }
+            $expected[$metadata['id']] = ['kind' => 'metadata', 'field' => $metadata['field']];
+        }
+        $expectedContent[$key] = ['index' => $index, 'ids' => $expected];
+    }
+
+    if (count($response['content']) !== count($expectedContent)) {
+        throw new InvalidArgumentException('تعداد بسته‌های ترجمه پاسخ با سفارش اصلی برابر نیست.');
+    }
+    $seenContent = [];
+    foreach ($response['content'] as $record) {
+        if (!is_array($record) || !is_string($record['content_id'] ?? null)
+            || !is_string($record['locale'] ?? null)
+            || !is_array($record['translations'] ?? null) || !array_is_list($record['translations'])) {
+            throw new InvalidArgumentException('رکورد ترجمه محتوا در پاسخ مستقل معتبر نیست.');
+        }
+        $key = $record['content_id'] . "\\0" . $record['locale'];
+        $expectedPackage = $expectedContent[$key] ?? null;
+        if (!is_array($expectedPackage) || isset($seenContent[$key])) {
+            throw new InvalidArgumentException('پاسخ شامل بسته محتوایی ناشناخته یا تکراری است.');
+        }
+        $seenContent[$key] = true;
+        $expectedIds = $expectedPackage['ids'];
+        $seenIds = [];
+        foreach ($record['translations'] as $translation) {
+            if (!is_array($translation) || !is_string($translation['id'] ?? null)
+                || !is_string($translation['text'] ?? null) || trim($translation['text']) === ''
+                || preg_match('//u', $translation['text']) !== 1
+                || !array_key_exists($translation['id'], $expectedIds)
+                || isset($seenIds[$translation['id']])) {
+                throw new InvalidArgumentException('پاسخ شامل ترجمه خالی، تکراری یا شناسه خارج از سفارش است.');
+            }
+            $seenIds[$translation['id']] = true;
+            $targetIndex = $expectedPackage['index'];
+            $descriptor = $expectedIds[$translation['id']];
+            if ($descriptor['kind'] === 'body') {
+                foreach ($bundle['content_packages'][$targetIndex]['segments'] as &$segment) {
+                    if (($segment['id'] ?? null) === $translation['id']) {
+                        $segment['translation'] = $translation['text'];
+                        break;
+                    }
+                }
+                unset($segment);
+            } else {
+                $bundle['content_packages'][$targetIndex]['target'][$descriptor['field']] = $translation['text'];
+            }
+        }
+        if (count($seenIds) !== count($expectedIds)) {
+            throw new InvalidArgumentException('یک یا چند قطعه ترجمه در پاسخ مستقل جا افتاده است.');
+        }
+    }
+
+    $expectedShared = [];
+    foreach (($bundle['shared_packages'] ?? []) as $package) {
+        if (!is_array($package)) throw new InvalidArgumentException('بسته رشته‌های مشترک مرجع معتبر نیست.');
+        $locale = (string) ($package['target_locale'] ?? '');
+        foreach (($package['segments'] ?? []) as $segment) {
+            if (!is_array($segment) || !is_string($segment['key'] ?? null)
+                || !is_string($segment['id'] ?? null)) {
+                throw new InvalidArgumentException('شناسه رشته مشترک مرجع معتبر نیست.');
+            }
+            $key = $locale . "\\0" . $segment['key'];
+            if (isset($expectedShared[$key])) throw new InvalidArgumentException('رشته مشترک مرجع تکراری است.');
+            $expectedShared[$key] = ['locale' => $locale, 'key' => $segment['key'], 'id' => $segment['id']];
+        }
+    }
+    $expectedSharedLocales = [];
+    foreach ($expectedShared as $entry) $expectedSharedLocales[$entry['locale']] = true;
+    if (count($response['shared']) !== count($expectedSharedLocales)) {
+        throw new InvalidArgumentException('تعداد بسته‌های رشته مشترک پاسخ با سفارش اصلی برابر نیست.');
+    }
+    $seenSharedLocales = [];
+    $seenSharedKeys = [];
+    foreach ($response['shared'] as $record) {
+        if (!is_array($record) || !is_string($record['locale'] ?? null)
+            || !is_array($record['translations'] ?? null) || !array_is_list($record['translations'])
+            || !isset($expectedSharedLocales[$record['locale']]) || isset($seenSharedLocales[$record['locale']])) {
+            throw new InvalidArgumentException('بسته رشته‌های مشترک پاسخ ناشناخته یا تکراری است.');
+        }
+        $seenSharedLocales[$record['locale']] = true;
+        foreach ($record['translations'] as $translation) {
+            if (!is_array($translation) || !is_string($translation['key'] ?? null)
+                || !is_string($translation['id'] ?? null) || !is_string($translation['text'] ?? null)
+                || trim($translation['text']) === '' || preg_match('//u', $translation['text']) !== 1) {
+                throw new InvalidArgumentException('ترجمه رشته مشترک پاسخ ناقص یا نامعتبر است.');
+            }
+            $key = $record['locale'] . "\\0" . $translation['key'];
+            $expected = $expectedShared[$key] ?? null;
+            if (!is_array($expected) || $expected['id'] !== $translation['id'] || isset($seenSharedKeys[$key])) {
+                throw new InvalidArgumentException('کلید یا شناسه رشته مشترک پاسخ با سفارش اصلی مطابقت ندارد.');
+            }
+            $seenSharedKeys[$key] = true;
+            foreach ($bundle['shared_packages'] as &$package) {
+                if (($package['target_locale'] ?? null) !== $record['locale']) continue;
+                foreach ($package['segments'] as &$segment) {
+                    if (($segment['key'] ?? null) === $translation['key']) {
+                        $segment['translation'] = $translation['text'];
+                        break;
+                    }
+                }
+                unset($segment);
+            }
+            unset($package);
+        }
+    }
+    if (count($seenSharedKeys) !== count($expectedShared)) {
+        throw new InvalidArgumentException('یک یا چند رشته مشترک در پاسخ مستقل جا افتاده است.');
+    }
+    return $bundle;
+}
+
+/**
  * Ensure a returned translation bundle contains every source package and
  * shared segment from the immutable local request. Translation fields may
  * change; source identities and source fingerprints may not.
