@@ -2109,19 +2109,21 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
                     if (!$existingIsCurrent) {
                         $memoryPackagesToPublish[] = [
                             'content_id' => (string) $contentId,
+                            'source_hash' => (string) $source['source_hash'],
                             'package' => $package,
                         ];
+                    } else {
+                        $pdo->prepare(
+                            "UPDATE mod_multilingual_translation_jobs
+                             SET status = 'done', last_error = NULL
+                             WHERE source_content_id = :source_id AND locale = :locale
+                               AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
+                        )->execute([
+                            'source_id' => (string) $contentId,
+                            'locale' => (string) $locale,
+                            'source_hash' => (string) $source['source_hash'],
+                        ]);
                     }
-                    $pdo->prepare(
-                        "UPDATE mod_multilingual_translation_jobs
-                         SET status = 'done', last_error = NULL
-                         WHERE source_content_id = :source_id AND locale = :locale
-                           AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
-                    )->execute([
-                        'source_id' => (string) $contentId,
-                        'locale' => (string) $locale,
-                        'source_hash' => (string) $source['source_hash'],
-                    ]);
                 }
             } catch (Throwable $exception) {
                 foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
@@ -2202,7 +2204,32 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
                     cms_multilingual_publish_entry($pdo, $contentId, (string) $locale, $actorId, true);
                     $memoryPublishedLocales[(string) $locale] = true;
                     $memoryPublishedSources[$contentId] = true;
+                    $pdo->prepare(
+                        "UPDATE mod_multilingual_translation_jobs
+                         SET status = 'done', last_error = NULL
+                         WHERE source_content_id = :source_id AND locale = :locale
+                           AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
+                    )->execute([
+                        'source_id' => $contentId,
+                        'locale' => (string) $locale,
+                        'source_hash' => (string) ($memoryPackage['source_hash'] ?? ''),
+                    ]);
                 } catch (Throwable $exception) {
+                    try {
+                        $pdo->prepare(
+                            "UPDATE mod_multilingual_translation_jobs
+                             SET status = 'failed', last_error = :error
+                             WHERE source_content_id = :source_id AND locale = :locale
+                               AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
+                        )->execute([
+                            'source_id' => $contentId,
+                            'locale' => (string) $locale,
+                            'source_hash' => (string) ($memoryPackage['source_hash'] ?? ''),
+                            'error' => substr($exception->getMessage(), 0, 500),
+                        ]);
+                    } catch (Throwable $jobUpdateError) {
+                        error_log('Multilingual memory-recovery job status update failed: ' . substr($jobUpdateError->getMessage(), 0, 500));
+                    }
                     foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
                         $blockedOrders[(string) $blockedOrderId] = true;
                     }
