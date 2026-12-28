@@ -497,7 +497,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     if (($regenerated['status'] ?? '') === 'seo-order-created') $notice .= ' سفارش سئوی لازم دوباره ساخته شد.';
                     elseif (($regenerated['status'] ?? '') === 'metadata-complete') $notice .= ' سئوی برگه کامل است؛ سفارش تازه‌ای لازم نبود.';
                 }
-            }            } elseif ($moduleToDelete === 'multilingual') {
+            } elseif ($moduleToDelete === 'multilingual') {
                 $moduleStateAfterDelete = cms_module_state_read();
                 $adapterPath = dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
                 if (($moduleStateAfterDelete['multilingual']['status'] ?? '') === 'active'
