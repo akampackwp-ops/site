@@ -322,7 +322,7 @@ $assert(str_contains($attributeDocument['sections'][0]['html'], 'alt="Product im
     'importing an alt translation changes only its attribute value in the source HTML');
 
 cms_multilingual_assert_target_html_localized(
-    '<nav class="public-language-switcher"><a>فارسی</a></nav><p>Turkey production 30</p><img alt="Turkey flag">',
+    '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START--><nav class="public-language-switcher"><a>فارسی</a></nav><!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END--><p>Turkey production 30</p><img alt="Turkey flag">',
     'en'
 );
 $persianAltBlocked = false;
