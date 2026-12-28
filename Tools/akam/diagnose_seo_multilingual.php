@@ -59,11 +59,11 @@ try {
         } catch (Throwable $error) {
             $jsonError = get_class($error) . ': ' . $error->getMessage();
         }
-        // cms_content_json_load() returns an envelope; page data (including
-        // featured_image) lives under document.content, not on the envelope.
+        // cms_content_json_load() returns the persisted document envelope.
+        // featured_image is a top-level document field; only page-builder data
+        // is nested under document.content.
         $document = is_array($json['document'] ?? null) ? $json['document'] : [];
-        $contentTree = is_array($document['content'] ?? null) ? $document['content'] : [];
-        $featured = is_array($contentTree['featured_image'] ?? null) ? $contentTree['featured_image'] : null;
+        $featured = is_array($document['featured_image'] ?? null) ? $document['featured_image'] : null;
         $mediaId = is_array($featured) ? (string) ($featured['id'] ?? '') : '';
         $mediaMime = null;
         if ($mediaId !== '') {
@@ -184,7 +184,6 @@ try {
                     && is_string($row['source_hash'] ?? null)
                     && hash_equals((string) $row['source_hash'], (string) $json['hash']),
                 'json_revision' => (int) ($document['revision'] ?? 0),
-                'json_content_tree_present' => $contentTree !== [],
                 'json_error' => $jsonError,
             ],
             'featured_image' => [
