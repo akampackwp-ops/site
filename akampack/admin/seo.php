@@ -301,6 +301,12 @@ foreach ($contentRows as $contentRow) {
     $auditIsCurrent = is_array($audit)
         && hash_equals((string) ($audit['source_sha256'] ?? ''), (string) ($contentRow['source_hash'] ?? ''))
         && hash_equals((string) ($audit['source_metadata_sha256'] ?? ''), cms_seo_source_metadata_hash($contentRow));
+    if (($contentRow['content_type'] ?? '') === 'page') {
+        $imageMetrics = $auditIsCurrent && is_array($audit['metrics'] ?? null) ? $audit['metrics'] : [];
+        $contentRow['seo_image_audit_checked'] = $auditIsCurrent;
+        $contentRow['seo_featured_image'] = !empty($imageMetrics['featured_image']);
+        $contentRow['seo_missing_alt_count'] = (int) ($imageMetrics['missing_alt_count'] ?? 0);
+    }
     $seoCategory = cms_seo_content_category($contentRow, is_array($audit) ? $audit : null, $auditIsCurrent);
     $seoCounts[$seoCategory]++;
     if ($auditIsCurrent && ($audit['status'] ?? '') === 'pending'
