@@ -648,10 +648,11 @@ $joinQueueEnd = $joinQueueStart === false ? false : strpos($translationOrderSour
 $joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
     ? substr($translationOrderSource, $joinQueueStart, $joinQueueEnd - $joinQueueStart)
     : '';
-$assert(str_contains($joinQueueCode, 'if (cms_multilingual_order_delivery_exists($id))')
+$assert(str_contains($joinQueueCode, "if ((int) (\$candidate['actor_id'] ?? 0) !== \$actorId) continue;")
+    && str_contains($joinQueueCode, 'if (cms_multilingual_order_delivery_exists($id))')
     && !str_contains($joinQueueCode, "queue_status'] ?? '') === 'completed'")
     && str_contains($joinQueueCode, 'cms_multilingual_sent_order_covers_package'),
-    'completed immutable locale joins remain eligible for full segment coverage checks and are not duplicated on repeated language saves');
+    'locale joins are actor-isolated while completed immutable joins remain eligible for full segment coverage checks');
 
 $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
     'both initial and locale-join orders require a real local outbox and a verified absent remote copy before mutation');
