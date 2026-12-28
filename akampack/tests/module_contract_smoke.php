@@ -43,8 +43,8 @@ $assert(str_contains($pageSeoOrders, "in_array(\$contentType, ['page', 'article'
     'Automatic SEO order creation supports both pages and articles with a page-only metadata mode');
 $assert(str_contains($pageSeoAdmin, "'enqueue_page_seo_orders'")
     && str_contains($pageSeoAdmin, 'cms_seo_create_auto_chatgpt_order')
-    && str_contains($pageSeoAdmin, 'Page-builder pages are categorized only by their three SEO metadata fields'),
-    'SEO admin exposes page-order creation and does not apply article audit scores to pages');
+    && str_contains($pageSeoAdmin, 'Page-builder pages use SEO metadata and current audit evidence; page-builder text is never scored'),
+    'SEO admin exposes page-order creation and uses current page-only audit evidence without scoring page-builder text');
 
 $installer = (string) file_get_contents($root . '/bin/install-workers-task.ps1');
 $assert(str_contains($installer, 'Start-ScheduledTask -TaskName $worker.Name')
