@@ -698,7 +698,7 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue
     'returned-order reconciliation serializes only locale-join lookup and creation, preventing duplicate joins without holding the lock during remote reads');
 $assert(str_contains($translationOrderSource, '$preflightFailed = [];')
     && str_contains($translationOrderSource, '$orderReadinessFailure = null;')
-    && str_contains($translationOrderSource, 'Do not rebuild or archive any part of it while even one source package is not')
+    && str_contains($translationOrderSource, 'currently publishable and SEO-ready')
     && str_contains($translationOrderSource, '$failed = $preflightFailed;'),
     'multi-content and multi-locale source orders remain intact until every source package passes current publication and SEO readiness');
 
