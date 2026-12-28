@@ -90,18 +90,18 @@ if (isset($_GET['locale_prefix'])) {
         http_response_code(404);
         exit('زبان موردنظر فعال نیست.');
     }
-    if (is_string($localePrefixMap[$prefix] ?? null)) {
+    if (isset($localePendingPrefixes[$prefix])) {
+        http_response_code(503);
+        header('Retry-After: 60', true);
+        header('Cache-Control: no-store, max-age=0, must-revalidate', true);
+        exit('این زبان در حال آماده‌سازی است. لطفاً کمی بعد دوباره تلاش کنید.');
+    } elseif (is_string($localePrefixMap[$prefix] ?? null)) {
         $locale = $localePrefixMap[$prefix];
     } elseif (is_string($localePrefixRedirects[$prefix] ?? null)
         && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $localePrefixRedirects[$prefix]) === 1
         && is_string($localePrefixMap[$localePrefixRedirects[$prefix]] ?? null)) {
         $prefixRedirectTarget = $localePrefixRedirects[$prefix];
         $locale = $localePrefixMap[$prefixRedirectTarget];
-    } elseif (isset($localePendingPrefixes[$prefix])) {
-        http_response_code(503);
-        header('Retry-After: 60', true);
-        header('Cache-Control: no-store, max-age=0, must-revalidate', true);
-        exit('این زبان در حال آماده‌سازی است. لطفاً کمی بعد دوباره تلاش کنید.');
     } elseif (isset($localeUnavailablePrefixes[$prefix])) {
         http_response_code(410);
         header('X-Robots-Tag: noindex, nofollow', true);
