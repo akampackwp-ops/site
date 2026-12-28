@@ -468,7 +468,12 @@ try {
     $archiveRetryOrderAfter = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $archiveRetryId));
     $assert($archiveRetryPath !== '' && isset($remoteFiles[$archiveRetryPath])
         && ($secondArchiveAttempt['delivery_path'] ?? '') === $archiveRetryPath,
-        'repeating an already-returned operation retries the same remote payload archive path');
+        'repeating an already-returned operation retries the same remote payload archive path: ' . json_encode([
+            'first_path' => $archiveRetryPath,
+            'remote_exists' => isset($remoteFiles[$archiveRetryPath]),
+            'second' => $secondArchiveAttempt,
+            'records' => cms_order_chatgpt_list_returned_deliveries('seo'),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     $assert(($archiveRetryOrderAfter['returned_delivery_local_path'] ?? '') === $archiveRetryLocalBefore
         && count(array_filter(cms_order_chatgpt_list_returned_deliveries('seo'), static fn(array $r): bool => ($r['order_id'] ?? '') === $archiveRetryId)) === 1,
         'archive retry reuses one local immutable return record without duplicating quarantine files');
