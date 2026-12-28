@@ -1020,7 +1020,7 @@ $initialQueueCode = $initialQueueStart !== false && $initialQueueEnd !== false
     : '';
 $assert($retireCode !== ''
     && str_contains($retireCode, "['queued', 'send_failed']")
-    && str_contains($retireCode, "!empty(\$local['local_outbox'])")
+    && str_contains($retireCode, "empty(\$local['local_outbox'])")
     && str_contains($retireCode, "cms_multilingual_order_remote_presence(\$local) !== false")
     && str_contains($retireCode, "if (!is_array(\$outboxStat)")
     && str_contains($retireCode, "cms_order_chatgpt_local_path('deliveries', 'multilingual', \$orderId)")
