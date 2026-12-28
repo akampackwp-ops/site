@@ -254,3 +254,33 @@ CI آخرین تست PHP برای commit تست Multilingual با run `508863574
 - انتشار ترجمه بررسی‌شده از قفل سراسری و journal خصوصی استفاده می‌کند؛ فایل stage و backup قبل از تغییر مقصد آماده می‌شوند، metadata در تراکنش SQL بررسی/به‌روزرسانی می‌شود، فایل مقصد با rename اتمیک جایگزین می‌شود و در commit نامشخص journal برای بازیابی نگه داشته می‌شود. بازیابی بر اساس وضعیت DB و hash فایل تصمیم می‌گیرد.
 - **ریسک قطعی برای پیگیری:** رویدادهای خودکار پس از commit محتوا در outbox فایل‌محور ثبت می‌شوند. اگر enqueue شکست بخورد، caller خطا را فقط log می‌کند؛ انتشار rollback نمی‌شود و تضمین durable retry برای رویداد از دست‌رفته در این مسیر مشاهده نشد. راه‌حل اصولی، outbox پایدار با ثبت اتمیک در همان تراکنش تغییر وضعیت محتوا و worker idempotent است؛ تا پیش از آن، سفارش SEO/رویداد انتشار را در محیط واقعی کامل و تضمین‌شده فرض نکنید.
 - این مرحله ممیزی سورس است؛ PHP/XAMPP، تزریق خطای فایل/DB، اجرای workerها و آزمون واقعی چندزبانه انجام نشده‌اند.
+
+
+## ممیزی بازیابی ترجمه، تحویل جزئی و وضعیت jobها — ۱۴۰۵/۱۰/۰۷
+
+### اصلاحات قطعی روی main
+- ورود bundle چندمحتوایی اکنون پس از commit مستقل shared، در صورت شکست staging محتوای بعدی، shared chrome را از داده commit‌شده می‌سازد و job مشترک را فقط در صورت موفقیت ساخت done می‌کند؛ در صورت needs_translation یا exception، job با failed و last_error باقی می‌ماند و خطای اصلی staging دوباره پرتاب می‌شود.
+- مسیر انتشار canonical HTML تا آماده‌شدن header/footer زبان مقصد متوقف می‌شود؛ خروجی ناقص یا فارسی‌دار دیگر با وجود job ظاهراً موفق منتشر نمی‌شود.
+- پس از دریافت موفق replacement، فقط سفارش‌های returned متصل به همان replacement دوباره ارزیابی می‌شوند. صفحات کاملِ قابل بازیابی از حافظه تا تکمیل shared delta معلق می‌مانند و پس از دریافت shared correction منتشر می‌شوند.
+- در بازیابی صفحه از حافظه، job قبلاً پیش از انتشار done می‌شد. اکنون برای محتوایی که نیازمند بازسازی/انتشار است، done فقط پس از موفقیت انتشار ثبت می‌شود و خطای import/publish وضعیت failed و last_error می‌گیرد. محتوای منتشرشده و معتبر برای hash فعلی می‌تواند بدون انتشار مجدد done شود.
+- در بازسازی سفارش اصلاحی، بستهٔ بدون delta که حافظهٔ تأییدشدهٔ کامل دارد دیگر سفارش چندمحتوایی را بی‌دلیل مسدود نمی‌کند؛ بسته از حافظه بازسازی می‌شود و فقط deltaهای باقی‌مانده وارد replacement می‌شوند.
+- وضعیت انتشار جزئی حفظ می‌شود: job محتوای موفق بلافاصله done می‌شود و archive، sitemap و alternate-linkهای محتوای منتشرشده پیش از بازپرتاب خطای صفحهٔ بعد finalize می‌شوند.
+
+### Fault-injection واقعی MariaDB
+در Tools/akam/test_mariadb_migrations.php با trigger واقعی دیتابیس این موارد آزمایش شدند:
+1. شکست staging بستهٔ دوم پس از staging بستهٔ اول؛ صفحهٔ اول زنده می‌ماند، candidate آن حفظ می‌شود و صفحهٔ دوم/خروجی عمومی آن ایجاد نمی‌شود.
+2. retry همان delivery با شکست publish صفحهٔ دوم؛ صفحهٔ اول منتشر می‌ماند و صفحهٔ دوم در review با pending candidate حفظ می‌شود.
+3. retry دوبارهٔ همان delivery؛ هر دو صفحه منتشر می‌شوند، تعداد entryها و segment-memoryها تکراری نمی‌شود.
+4. commit مستقل shared و شکست staging صفحه؛ shared job و header/footer مستقل finalize می‌شوند.
+5. shared package ناقص؛ job به failed می‌رود و header/footer معتبر قبلی دست‌نخورده می‌ماند؛ دریافت کامل بعدی همان job را به done بازمی‌گرداند.
+6. fixture انتشار عربی نیز پیش از انتشار، shared chrome کامل همان زبان را می‌سازد.
+
+### شواهد CI روی کد f97a0ebe3bdd0f07b616829c6262982d10053507
+- PHP syntax and tests — run 52358907692: موفق؛ ۵۴ تست PHP، صفر شکست؛ Node syntax ۳۷/۳۷ و Node tests ۶/۶.
+- PHP module checks — run 52358907822: موفق؛ multilingual schema contract ۴۶۸ assertion و translation contract ۳۴۹ assertion.
+- MariaDB integration — run 52358907811: هر دو MariaDB 10.11 و 11.4 موفق؛ هرکدام ۲۰۱ assertion.
+- Windows tests — run 52358907869: موفق.
+- Expanded UI/SEO — run 52358907826: هر ۶ job موفق، شامل SEO/package، sitemap چندزبانه، public UI، JavaScript، Firefox و WebKit.
+- آخرین commit مستندات این سابقه: 61516de63805e95573509fefd862849e2789f136.
+
+این تست‌ها رفتار runtime را در پایگاه‌های CI اثبات می‌کنند؛ داده‌های خصوصی نصب XAMPP هنوز با اجرای محلی بررسی نشده‌اند.
