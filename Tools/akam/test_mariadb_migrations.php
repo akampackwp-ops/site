@@ -2020,13 +2020,16 @@ try {
         $languageSettings['enabled'] = true;
         cms_multilingual_save_language($pdo, $languageSettings);
         $reenabledLocaleMap = json_decode((string) file_get_contents($localeMapPath), true);
-        $reenabledRedirects = json_decode((string) file_get_contents($localeRedirectsPath), true);
-        $assert(($reenabledLocaleMap['eng'] ?? null) === 'en'
-            && ($reenabledRedirects['en'] ?? null) === 'eng',
-            're-enabling a locale restores its current prefix and historical redirect alias without data loss');
+        $reenabledReadiness = $pdo->prepare('SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = :locale');
+        $reenabledReadiness->execute(['locale' => 'en']);
+        $assert((int) $reenabledReadiness->fetchColumn() === 0
+            && !isset($reenabledLocaleMap['eng'])
+            && !is_file($localeRedirectsPath),
+            'a re-enabled locale remains absent from public routing and redirects until every translated output is rebuilt');
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $assert(isset($reenabledSitemap[$renamedArticleUrl]),
-            're-enabling a locale restores its translated URLs to the sitemap');
+        $assert(!isset($reenabledSitemap[$renamedArticleUrl])
+            && cms_multilingual_finalize_locale_readiness($pdo) === 0,
+            'an unready locale is excluded from sitemap and cannot finalize while translations or output jobs remain');
         $reactivatedBuilds = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_build_queue
              WHERE locale = 'en' AND target_type = 'entry' AND status = 'pending'"
@@ -2034,6 +2037,11 @@ try {
         $reactivatedBuilds->execute();
         $assert((int) $reactivatedBuilds->fetchColumn() >= $publishedEnglishRowsBeforeDisable,
             're-enabling a locale queues every retained published translation for a fresh HTML rebuild');
+        // Subsequent sitemap and slug-edit fixtures exercise an already-ready locale;
+        // the production readiness transition is covered by the assertions above.
+        $pdo->prepare("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale = 'en'")->execute();
+        cms_multilingual_build_locale_map($pdo);
+        cms_multilingual_build_sitemap($pdo);
 
         // A later source revision must revive completed or failed queue rows.
         $pdo->beginTransaction();
