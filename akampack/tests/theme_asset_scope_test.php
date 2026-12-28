@@ -20,7 +20,7 @@ $assert(str_contains($pageJs, 'const certificateButtons') && str_contains($pageJ
 $assert(str_contains($globalJs, '.faq-list details > summary') && str_contains($pageJs, '.faq-list details > summary')
     ,
     'global and page FAQ layouts close the previously opened answer');
-$assert(str_contains($index, '$isPageContent') && str_contains($index, '$loadContentRendererCss') && str_contains($index, '$hasBuilderMenuOrFooter') && str_contains($index, '$loadPageAssets') && str_contains($index, '/assets/page.js?v=faq-motion-1-20261226'), 'public rendering scopes page CSS and JS by content type and conditionally loads renderer CSS');
+$assert(str_contains($index, '$isPageContent') && str_contains($index, '$loadContentRendererCss') && str_contains($index, '$hasBuilderMenuOrFooter') && str_contains($index, '$loadPageAssets') && str_contains($index, '/assets/page.js?v=profile-video-popup-1-20261228'), 'public rendering scopes page CSS and JS by content type and conditionally loads renderer CSS');
 $assetGateStart = strpos($index, '$hasBuilderMenuOrFooter =');
 $assetGateEnd = strpos($index, '$pageTitle =', $assetGateStart === false ? 0 : $assetGateStart);
 $assetGate = $assetGateStart !== false && $assetGateEnd !== false ? substr($index, $assetGateStart, $assetGateEnd - $assetGateStart) : '';
