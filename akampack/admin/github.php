@@ -807,7 +807,7 @@ if ($returnedPromptRecords !== []) {
         if (!empty($returnedRecord['returned_reason_path'])) $promptLines[] = '  فایل علت مرجوعی در GitHub: ' . (string) $returnedRecord['returned_reason_path'];
         if ($originalSourcePath !== '') $promptLines[] = '  مسیر فایل اصلی GitHub برای اصلاح: ' . $originalSourcePath;
         if (!empty($returnedRecord['archive_error'])) $promptLines[] = '  وضعیت آرشیو: ' . (string) $returnedRecord['archive_error'];
-        if (empty($returnedRecord['returned_delivery_path'])) {
+        if (empty($returnedRecord['returned_delivery_path']) && empty($returnedRecord['orphan'])) {
             $promptLines[] = empty($returnedRecord['delivery_available'])
                 ? '  فایل تحویل JSON قابل خواندن و آرشیو نبود؛ فایل اصلی را از مسیر بالا دریافت و اصلاح کن.'
                 : '  آرشیو تحویل در GitHub هنوز ثبت نشده؛ فایل اصلی را از مسیر بالا بررسی کن.';
