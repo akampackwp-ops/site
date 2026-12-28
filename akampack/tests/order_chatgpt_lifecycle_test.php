@@ -87,7 +87,8 @@ try {
         ['module' => 'seo', 'id' => 'seo-lifecycle-20261225', 'filename' => 'seo-1.json', 'package_type' => 'seo_package_request'],
         ['module' => 'content_studio', 'id' => 'cs-lifecycle-20261225', 'filename' => 'content-studio-1.json', 'package_type' => 'content_studio_request'],
         ['module' => 'google_reports', 'id' => 'gr-lifecycle-20261225', 'filename' => 'google-reports-1.json', 'request_id' => 'google-reports-1', 'package_type' => 'analysis_request'],
-        ['module' => 'multilingual', 'id' => 'ml-lifecycle-20261225', 'filename' => 'multilingual-ar-1.json', 'package_type' => 'translation_bundle_request'],
+        ['module' => 'multilingual', 'id' => 'ml-lifecycle-20261225', 'filename' => 'multilingual-ar-1.json', 'locale' => 'ar', 'package_type' => 'translation_bundle_request'],
+        ['module' => 'multilingual', 'id' => 'ml-completed-lifecycle-20261225', 'filename' => 'multilingual-en-1.json', 'locale' => 'en', 'package_type' => 'translation_bundle_request'],
     ];
 
     foreach ($fixtures as $fixture) {
@@ -103,7 +104,8 @@ try {
         ];
         if (isset($fixture['request_id'])) $package['request_id'] = $fixture['request_id'];
         if ($module === 'multilingual') {
-            $package['request_id'] = 'multilingual-ar';
+            $locale = is_string($fixture['locale'] ?? null) ? $fixture['locale'] : 'ar';
+            $package['request_id'] = 'multilingual-' . $locale;
             $package['_kaveh_local_actor_id'] = 73;
             $package['bundle'] = [
                 'format' => 'kaveh-translation-bundle',
@@ -113,7 +115,7 @@ try {
                     'format' => 'kaveh-translation-package',
                     'schema' => 1,
                     'source' => ['content_id' => 'page-lifecycle-1'],
-                    'target' => ['locale' => 'ar', 'title' => 'Original'],
+                    'target' => ['locale' => $locale, 'title' => 'Original'],
                     'segments' => [],
                     'metadata_segments' => [],
                 ]],
@@ -164,7 +166,8 @@ try {
         $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $id));
         $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $id, $local);
         $remote = cms_order_chatgpt_github_read($remotePath);
-        $remoteOrders[$module] = $remote;
+        if (!isset($remoteOrders[$module])) $remoteOrders[$module] = $remote;
+        if ($module === 'multilingual') $remoteOrders[$module . ':' . ($fixture['locale'] ?? 'ar')] = $remote;
         $assert(($local['status'] ?? '') === 'pending' && empty($local['local_outbox']), $module . ' moves from queued to pending only after GitHub accepts the order');
         $assert(($remote['site_id'] ?? '') === CMS_SITE_ID && ($remote['module'] ?? '') === $module, $module . ' remote order is scoped to the correct installation and module');
         $assert(($remote['internal_order_id'] ?? '') === $id && basename($remotePath) === $fixture['filename'], $module . ' remote order preserves both internal and readable identities');
@@ -333,16 +336,20 @@ try {
     // A completed multilingual order is an immutable import receipt. A later
     // valid-looking delivery with the same source bundle must not replace the
     // exact response whose translations were already imported.
+    $completedFixture = $fixtures[4];
+    $completedId = $completedFixture['id'];
+    $completedLocalOrderPath = cms_order_chatgpt_local_path('orders', 'multilingual', $completedId);
+    $completedLocalDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $completedId);
+    $completedRemoteOrder = $remoteOrders['multilingual:en'];
     $completedDeliveryPath = cms_order_chatgpt_remote_order_path(
         'multilingual',
         'deliveries',
-        $translationId,
-        $remoteOrders['multilingual']
+        $completedId,
+        $completedRemoteOrder
     );
     $completedDeliveryRaw = $remoteFiles[$completedDeliveryPath];
-    $completedDeliveryLocalRaw = file_get_contents($translationDeliveryPath);
-    $completedLocalOrder = cms_order_chatgpt_json_read($translationOrderPath);
-    cms_order_chatgpt_update_local_order('multilingual', $translationId, [
+    $completedDeliveryLocalRaw = file_get_contents($completedLocalDeliveryPath);
+    cms_order_chatgpt_update_local_order('multilingual', $completedId, [
         'status' => 'completed',
         'status_updated_at' => gmdate(DATE_ATOM, time() + 3600),
     ]);
@@ -353,17 +360,13 @@ try {
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
     );
     $completedSync = cms_order_chatgpt_sync_module('multilingual');
-    $preservedCompletedDelivery = file_get_contents($translationDeliveryPath);
+    $preservedCompletedDelivery = file_get_contents($completedLocalDeliveryPath);
     $assert(is_string($completedDeliveryLocalRaw) && is_string($preservedCompletedDelivery)
         && hash_equals($completedDeliveryLocalRaw, $preservedCompletedDelivery),
         'a changed remote delivery cannot overwrite the exact local multilingual delivery already marked completed');
-    $assert(!in_array($translationId, $completedSync['deliveries'] ?? [], true),
+    $assert(!in_array($completedId, $completedSync['deliveries'] ?? [], true),
         'a completed multilingual order is terminal and its later delivery files are never returned for re-import');
     $remoteFiles[$completedDeliveryPath] = $completedDeliveryRaw;
-    cms_order_chatgpt_update_local_order('multilingual', $translationId, [
-        'status' => 'delivery_received',
-        'status_updated_at' => $completedLocalOrder['status_updated_at'] ?? gmdate(DATE_ATOM),
-    ]);
 
     $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
         'multilingual',
