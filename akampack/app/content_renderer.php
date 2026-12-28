@@ -367,7 +367,7 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                         }
                         if ($tag === 'a' && $node->hasAttribute('target')) {
                             $target = $node->getAttribute('target');
-                            if (!in_array($target, ['_blank','_self'], true)) {
+                            if (!in_array($target, ['_blank','_self','_parent','_top'], true)) {
                                 $node->removeAttribute('target');
                             } elseif ($target === '_blank') {
                                 $node->setAttribute('rel', 'noopener noreferrer');
