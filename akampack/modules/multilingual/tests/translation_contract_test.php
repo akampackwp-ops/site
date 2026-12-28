@@ -90,6 +90,12 @@ $assert(!cms_multilingual_order_can_reuse_for_locale([
 ], 'ar'),
     'shared-string orders are never reused as content translation orders');
 
+$assert(str_contains($orderSource, 'cms_order_chatgpt_multilingual_resolve_covered_revisions(')
+    && str_contains($orderSource, "'resolved_revision_orders' => array_values(array_unique(\$resolvedRevisionOrders))")
+    && str_contains($orderSource, "($currentDelta['segments'] ?? []) !== []")
+    && str_contains($orderSource, "($currentDelta['metadata_segments'] ?? []) !== []"),
+    'successfully imported newer locale orders automatically supersede stale needs-revision orders only after current segment and metadata memory is complete');
+
 $assert(substr_count((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), "['superseded', 'cancelled', 'rejected', 'needs_revision']") >= 3,
     'orders whose delivery needs revision never count as valid coverage or reusable pending orders');
 $protectedSource = '<p class="product">LDPE 50 mm {{grade}} &amp; https://example.com/product</p>';
