@@ -155,6 +155,8 @@ const evaluate=()=>{
   const keywordMetaRelation=sharedTopic(kw,metaDesc);
   add(!kw||!metaDesc||keywordMetaRelation===null||keywordMetaRelation,'low','keyword_meta_alignment','توضیح متا با موضوع کلمه کلیدی اصلی هم‌راستا نیست.','توضیح متا باید به‌روشنی همان موضوع و هدف صفحه را توصیف کند.');
   const featuredImage=bag.images.find(img=>img.featured);
+  const nonFeaturedMissingAlt=pageMode?bag.images.filter(img=>!img.featured&&!img.alt.trim()&&!img.decorative).length:0;
+  if(pageMode)add(nonFeaturedMissingAlt===0,'medium','page_image_alt_missing','برای '+nonFeaturedMissingAlt+' تصویر محتوای برگه متن جایگزین مناسب ثبت نشده است.','برای تصاویر معنادار داخل برگه نیز Alt توصیفی ثبت کنید؛ تصاویر تزئینیِ مشخص‌شده از این بررسی مستثنا هستند.');
   // A featured image is recommended where relevant, but is not mandatory for every page.
   // Its presence is reported as a metric and never lowers the SEO score by itself.
   if(featuredImage){
