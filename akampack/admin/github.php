@@ -271,7 +271,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $issueMessage = trim((string) ($issue['message'] ?? ''));
                     $issueMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $issueMessage) ?? '';
                     $moduleIssues[] = 'ترجمه محتوا' . ($issueId !== '' ? ' · ' . $issueId : '')
-                        . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . substr($issueMessage, 0, 220) : '');
+                        . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . $issueMessage : '');
                 }
             }
             $revisionOrderCount = count(array_unique(array_filter(
