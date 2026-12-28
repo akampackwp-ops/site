@@ -2127,6 +2127,7 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
     $returnedAt = gmdate(DATE_ATOM);
     $record = [
         'schema_version' => 1,
+        'site_id' => cms_order_chatgpt_site_id(),
         'module' => $module,
         'order_id' => $orderId,
         'request_id' => is_string($order['request_id'] ?? null) ? $order['request_id'] : '',
@@ -2232,9 +2233,61 @@ function cms_order_chatgpt_resolve_returned_deliveries(string $module, string $o
             $record['resolved_at'] = gmdate(DATE_ATOM);
             $record['resolution_status'] = 'corrected_delivery_received';
             cms_order_chatgpt_json_write($path, $record);
+            $remoteReasonPath = $record['returned_reason_path'] ?? null;
+            if (is_string($remoteReasonPath)
+                && str_starts_with($remoteReasonPath, cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/')) {
+                try {
+                    cms_order_chatgpt_github_write($remoteReasonPath, $record, 'Resolve returned delivery for ' . $module . '/' . $orderId);
+                } catch (Throwable $remoteResolveError) {
+                    error_log('Returned delivery remote resolution marker deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteResolveError));
+                }
+            }
             $resolved++;
         } catch (Throwable $resolveError) {
             error_log('Returned delivery record could not be resolved: ' . basename($path));
+        }
+    }
+    return $resolved;
+}
+
+function cms_order_chatgpt_resolve_returned_orphans_for_source(string $module, string $sourcePath, string $newBlobSha): int
+{
+    if (!cms_order_chatgpt_module_valid($module)
+        || preg_match('/\A[a-f0-9]{40}\z/iD', $newBlobSha) !== 1) return 0;
+    $allowedRoots = [
+        cms_order_chatgpt_remote_directory($module, 'deliveries'),
+        cms_order_chatgpt_remote_directory($module, 'status'),
+        cms_order_chatgpt_remote_directory($module, 'orders'),
+    ];
+    $allowed = false;
+    foreach ($allowedRoots as $root) if (str_starts_with($sourcePath, $root . '/') && !str_contains($sourcePath, '..')) { $allowed = true; break; }
+    if (!$allowed) return 0;
+    $resolved = 0;
+    foreach (cms_order_chatgpt_list_returned_deliveries($module) as $record) {
+        if (empty($record['orphan']) || ($record['source_path'] ?? '') !== $sourcePath) continue;
+        $oldSha = $record['source_blob_sha'] ?? '';
+        if (!is_string($oldSha) || !preg_match('/\A[a-f0-9]{40}\z/iD', $oldSha) || hash_equals(strtolower($oldSha), strtolower($newBlobSha))) continue;
+        $reasonFile = $record['reason_file'] ?? '';
+        if (!is_string($reasonFile) || $reasonFile === '') continue;
+        $localPath = cms_order_chatgpt_private_root() . '/' . $reasonFile;
+        if (is_link($localPath) || !is_file($localPath)) continue;
+        try {
+            $record['resolved_at'] = gmdate(DATE_ATOM);
+            $record['resolution_status'] = 'source_file_changed';
+            $record['resolved_source_blob_sha'] = strtolower($newBlobSha);
+            cms_order_chatgpt_json_write($localPath, $record);
+            $remoteReasonPath = $record['returned_reason_path'] ?? null;
+            if (is_string($remoteReasonPath)
+                && str_starts_with($remoteReasonPath, cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/')) {
+                try {
+                    cms_order_chatgpt_github_write($remoteReasonPath, $record, 'Resolve changed source file for ' . $module . '/' . basename($sourcePath));
+                } catch (Throwable $remoteResolveError) {
+                    error_log('Orphan returned source resolution marker deferred for ' . $module . ': ' . get_class($remoteResolveError));
+                }
+            }
+            $resolved++;
+        } catch (Throwable $resolveError) {
+            error_log('Orphan returned source record could not be resolved for ' . $module . ': ' . get_class($resolveError));
         }
     }
     return $resolved;
@@ -2316,6 +2369,7 @@ function cms_order_chatgpt_mark_orphan_delivery_returned(
         $remotePath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/' . $filename;
         $record = [
             'schema_version' => 1,
+            'site_id' => cms_order_chatgpt_site_id(),
             'module' => $module,
             'order_id' => $orphanId,
             'internal_order_id' => $orphanId,
@@ -2541,6 +2595,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 $remoteBlobSha = is_string($entry['sha'] ?? null)
                     && preg_match('/\A[a-f0-9]{40}\z/iD', $entry['sha']) === 1
                     ? strtolower($entry['sha']) : '';
+                if ($remoteBlobSha !== '') cms_order_chatgpt_resolve_returned_orphans_for_source($module, $directory . '/' . $name, $remoteBlobSha);
                 if ($kind === 'deliveries' && $remoteBlobSha !== '') {
                     $preOrderPath = cms_order_chatgpt_local_path('orders', $module, $id);
                     if (is_file($preOrderPath) && !is_link($preOrderPath)) {
