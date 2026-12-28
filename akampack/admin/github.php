@@ -918,12 +918,18 @@ if ($returnedPromptRecords !== []) {
             ? $returnedRecord['source_path'] : (string) ($returnedRecord['source_delivery_path'] ?? '');
         if (!empty($returnedRecord['returned_delivery_path'])) $promptLines[] = '  فایل تحویل مرجوعی در GitHub: ' . (string) $returnedRecord['returned_delivery_path'];
         if (!empty($returnedRecord['returned_reason_path'])) $promptLines[] = '  فایل علت مرجوعی در GitHub: ' . (string) $returnedRecord['returned_reason_path'];
-        if ($originalSourcePath !== '') $promptLines[] = '  مسیر فایل اصلی GitHub برای اصلاح: ' . $originalSourcePath;
+        if ($originalSourcePath !== '') $promptLines[] = ($moduleSlug === 'multilingual'
+            ? '  مسیر تحویل اصلی برای ممیزی (بدون بازنویسی): '
+            : '  مسیر فایل اصلی GitHub برای اصلاح: ') . $originalSourcePath;
         if (!empty($returnedRecord['archive_error'])) $promptLines[] = '  وضعیت آرشیو: ' . (string) $returnedRecord['archive_error'];
         if (empty($returnedRecord['returned_delivery_path']) && empty($returnedRecord['orphan'])) {
             $promptLines[] = empty($returnedRecord['delivery_available'])
-                ? '  فایل تحویل JSON قابل خواندن و آرشیو نبود؛ فایل اصلی را از مسیر بالا دریافت و اصلاح کن.'
-                : '  آرشیو تحویل در GitHub هنوز ثبت نشده؛ فایل اصلی را از مسیر بالا بررسی کن.';
+                ? ($moduleSlug === 'multilingual'
+                    ? '  payload تحویل قابل آرشیو نبود؛ سفارش قدیمی را بازنویسی نکن و فقط وضعیت آرشیو/جایگزین را گزارش کن.'
+                    : '  فایل تحویل JSON قابل خواندن و آرشیو نبود؛ فایل اصلی را از مسیر بالا دریافت و اصلاح کن.')
+                : ($moduleSlug === 'multilingual'
+                    ? '  آرشیو تحویل مرجوعی هنوز ثبت نشده؛ آن را فقط برای ممیزی پیگیری کن و مسیر تحویل اصلی را تغییر نده.'
+                    : '  آرشیو تحویل در GitHub هنوز ثبت نشده؛ فایل اصلی را از مسیر بالا بررسی کن.');
         }
     }
 }
@@ -936,6 +942,13 @@ if ($moduleSlug === 'multilingual') {
         'request_id شناسه خوانا و نام فایل سفارش را مشخص می‌کند. internal_order_id شناسه فنی یکتا و ثابت است و order_id نیز باید دقیقاً برابر internal_order_id باشد. این شناسه‌ها را جایگزین یکدیگر نکن. هر شناسه‌ای که در سفارش وجود دارد باید عیناً در تحویل و وضعیت بازگردانده شود.',
         'نام فایل سفارش، وضعیت و تحویل را حدس نزن. مسیرهای order_path، status_path و expected_delivery_path را از JSON همان سفارش بخوان و دقیقاً همان مسیرها را مبنا قرار بده. request_id و remote_order_filename را نیز عیناً حفظ کن. قرارداد README و schemaهای جاری بر هر الگوی نام‌گذاری حدسی اولویت دارند.',
         'تمام سفارش‌های برگه، مقاله و اجزای مشترک در یک ماژول و یک شمارنده قرار دارند؛ برای shared_packages باکس یا شمارنده مستقل نساز.',
+        '',
+        '## چرخه مرجوعی و سفارش جایگزین',
+        'پیش از ترجمه هر سفارش، status_path همان سفارش را مستقیماً از GitHub دوباره بخوان؛ وضعیت محلی یا فهرست خلاصه به‌تنهایی مرجع نهایی نیست. اگر وضعیت remote برابر needs_revision است، سفارش اصلی ردشده محسوب می‌شود و نباید برای آن تحویل تازه بسازی یا expected_delivery_path قبلی را بازنویسی کنی.',
+        'در Kaveh، needs_revision مرحله رد/درخواست اصلاح است و با returned یکسان نیست. CMS باید ابتدا از منبع جاری و حافظه ترجمه، سفارش جایگزین مستقل با internal_order_id و request_id تازه بسازد؛ فقط پس از ثبت موفق جایگزین، تحویل معیوب را در deliveries/returned/ آرشیو و سفارش قدیمی را در فضای خصوصی returned کند.',
+        'اگر ساخت یا انتشار سفارش جایگزین شکست خورد، سفارش قدیمی باید needs_revision باقی بماند و در اجرای بعدی قابل retry باشد؛ آن را دستی returned یا completed نکن و تحویل قبلی را دوباره پردازش نکن. وقتی سفارش جایگزین در فهرست فعال ظاهر شد، فقط همان سفارش تازه را طبق bundle خودش ترجمه کن.',
+        'سفارش مرجوعی تغییرناپذیر و صرفاً سابقه ممیزی است؛ فایل سفارش اصلی، bundle، شناسه‌ها، hashها، مسیرها و تحویل آرشیوشده را اصلاح نکن. سفارش جایگزین باید از snapshot جاری CMS ساخته شود و تمام packageها/segmentهای لازم همان locale را پوشش دهد.',
+        'وضعیت returned فقط وضعیت داخلی چرخه CMS است و مقدار مجاز فایل status.schema.json نیست. در فایل وضعیت GitHub فقط processing، needs_revision یا failed ثبت کن؛ هرگز returned را در status.json ننویس و completed را نیز اعلام نکن.',
         '',
         '## مراجع الزامی ترجمه',
         'ابتدا README محلی ماژول در akampack/order-chatgpt/multilingual/README.md را کامل بخوان. سپس راهنمای مرکزی سفارش‌های ترجمه در docs-cms/website-development/php-managed-website/order-chatgpt/multilingual/README.md و راهنمای معماری در docs-cms/website-development/php-managed-website/modules/multilingual/README.md را بخوان.',
