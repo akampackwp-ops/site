@@ -754,6 +754,29 @@ function cms_multilingual_target_translation_is_valid(string $translation, strin
     }
 }
 
+function cms_multilingual_html_protected_signature(string $html, string $locale): array
+{
+    $tokens = cms_multilingual_protected_translation_tokens($html, $locale);
+    $structure = [];
+    foreach ($tokens['structure'] as $item) {
+        [$kind, $value] = array_pad(explode("\0", (string) $item, 2), 2, '');
+        if ($kind === 'html_tag') {
+            $value = preg_replace(
+                '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|placeholder)\\s*=\\s*(["\\']).*?\\2/is',
+                '$1=""',
+                $value
+            ) ?? $value;
+        }
+        $structure[] = $kind . "\0" . $value;
+    }
+    return [
+        'structure' => $structure,
+        'tokens' => $tokens['tokens'],
+        'number_sequence' => $tokens['number_sequence'],
+        'measurement_sequence' => $tokens['measurement_sequence'],
+    ];
+}
+
 function cms_multilingual_assert_html_fields_preserve_protected_tokens(array $source, array $target, string $locale): void
 {
     foreach ($source as $key => $sourceValue) {
@@ -765,8 +788,9 @@ function cms_multilingual_assert_html_fields_preserve_protected_tokens(array $so
             if (($sourceValue['type'] ?? null) === 'html' && is_string($sourceValue['html'] ?? null)) {
                 $targetHtml = is_array($targetValue) ? ($targetValue['html'] ?? null) : null;
                 if (!is_string($targetHtml)
-                    || !cms_multilingual_translation_preserves_protected_tokens($sourceValue['html'], $targetHtml, $locale)) {
-                    throw new DomainException('عدد، واحد، کد فنی یا ساختار HTML در بخش سفارشی تغییر کرده است.');
+                    || cms_multilingual_html_protected_signature($sourceValue['html'], $locale)
+                        !== cms_multilingual_html_protected_signature($targetHtml, $locale)) {
+                    throw new DomainException('عدد، واحد، پیوند، کد فنی یا ساختار HTML در بخش سفارشی تغییر کرده است.');
                 }
             }
             if (is_array($targetValue)) {
