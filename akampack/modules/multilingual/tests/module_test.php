@@ -269,6 +269,9 @@ $assert(str_contains($bundleImportSource, '$sharedJobsToFinalize[$locale]')
     && $sharedBundleBuild !== false && $sharedBundleFinalize !== false && $sharedBundleBuild < $sharedBundleFinalize,
     'manual bundle imports keep shared jobs failed until localized shared chrome is actually built');
 
+$assert(str_contains($translationServiceSource, "cms_multilingual_translation_preserves_protected_tokens(\$sourceValue, \$known['translation'], \$targetLocale)"),
+    'approved metadata memory with changed numeric or technical tokens is exported again for correction');
+
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
     && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)'),
     'every page and article translation order is blocked until all three SEO metadata fields are complete');
