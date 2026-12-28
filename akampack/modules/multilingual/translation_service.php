@@ -2165,6 +2165,8 @@ function cms_multilingual_shared_sources(PDO $pdo): array
     }
     foreach ([
         'nav:menu_toggle' => 'فهرست سایت',
+        'nav:primary_label' => 'ناوبری اصلی',
+        'nav:footer_label' => 'پیوندهای فوتر',
         'blog:published_heading' => 'مطالب منتشرشده',
         'content:article_label' => 'مقاله',
         'content:page_label' => 'برگه',
@@ -2313,8 +2315,10 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
         throw $exception;
     }
     if (!$deferBuild) {
-        cms_multilingual_build_shared_chrome($pdo, $locale, true);
-        cms_multilingual_build_archive($pdo, $locale);
+        $chromeResult = cms_multilingual_build_shared_chrome($pdo, $locale, true);
+        if (!is_array($chromeResult) || ($chromeResult['status'] ?? '') !== 'needs_translation') {
+            cms_multilingual_build_archive($pdo, $locale);
+        }
     }
     return count($seen);
 }
@@ -3002,8 +3006,10 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
                 if (!$switcherMenuItemAdded && !str_contains($navigationHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
                     $navigationHtml = cms_multilingual_custom_html_ensure_switcher_slot($navigationHtml);
                 }
+                $primaryNavigationLabel = cms_multilingual_shared_value($pdo, $locale, 'nav:primary_label', 'ناوبری اصلی');
                 $header .= '<button class="public-menu-toggle" type="button" aria-controls="public-navigation" aria-expanded="false">'
-                    . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation" aria-label="ناوبری اصلی">'
+                    . cms_content_render_escape($toggle) . '</button><nav class="public-nav" id="public-navigation" aria-label="'
+                    . cms_content_render_escape($primaryNavigationLabel) . '">'
                     . $navigationHtml . '</nav>';
             }
         } else {
@@ -3065,12 +3071,21 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             }
             return $html . '</ul>';
         };
-        $footer .= '<nav class="public-footer-nav" aria-label="پیوندهای فوتر">' . $renderFooterItems($footerItemsByParent['root'] ?? []) . '</nav>';
+        $footerNavigationLabel = cms_multilingual_shared_value($pdo, $locale, 'nav:footer_label', 'پیوندهای فوتر');
+        $footer .= '<nav class="public-footer-nav" aria-label="' . cms_content_render_escape($footerNavigationLabel) . '">'
+            . $renderFooterItems($footerItemsByParent['root'] ?? []) . '</nav>';
     }
     if (!$customFooterOwnsSemanticRoot) {
         $footer .= '</footer>';
     }
 
+    try {
+        cms_multilingual_assert_target_html_localized($header, $locale);
+        cms_multilingual_assert_target_html_localized($footer, $locale);
+    } catch (DomainException $exception) {
+        error_log('Multilingual shared chrome rebuild deferred for ' . $locale . ': ' . substr($exception->getMessage(), 0, 500));
+        return ['status' => 'needs_translation', 'locale' => $locale];
+    }
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory($root, ['published', $locale, '_shared']);
