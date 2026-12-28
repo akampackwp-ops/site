@@ -414,6 +414,8 @@ return [
                         OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
             );
             cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-upgrade');
+            // Recheck stored target HTML and segment-memory coverage in bounded background batches.
+            cms_multilingual_queue_rebuild($pdo, true);
             $activeLocales = $pdo->query(
                 'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
             )->fetchAll(PDO::FETCH_COLUMN);
