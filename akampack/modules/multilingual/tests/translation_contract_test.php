@@ -445,20 +445,20 @@ $assert(count($invalidEnglishDelta) === 1 && ($invalidEnglishOverlay['title'] ??
 $completeSourceSegments = cms_multilingual_collect_segments(['title' => 'متوسط']);
 $completeTargetAccepted = true;
 try {
-    cms_multilingual_assert_complete_target_segments($completeSourceSegments, ['title' => 'Average'], 'en');
+    cms_multilingual_assert_complete_target_segments($completeSourceSegments, ['title' => 'متوسط'], ['title' => 'Average'], 'en');
 } catch (Throwable) {
     $completeTargetAccepted = false;
 }
 $incompleteTargetRejected = false;
 try {
-    cms_multilingual_assert_complete_target_segments($completeSourceSegments, ['title' => 'متوسط'], 'en');
+    cms_multilingual_assert_complete_target_segments($completeSourceSegments, ['title' => 'متوسط'], ['title' => 'متوسط'], 'en');
 } catch (DomainException) {
     $incompleteTargetRejected = true;
 }
 $arabicSameWordSourceSegments = cms_multilingual_collect_segments(['title' => 'شرکت']);
 $arabicSameWordRejected = false;
 try {
-    cms_multilingual_assert_complete_target_segments($arabicSameWordSourceSegments, ['title' => 'شرکت'], 'ar');
+    cms_multilingual_assert_complete_target_segments($arabicSameWordSourceSegments, ['title' => 'شرکت'], ['title' => 'شرکت'], 'ar');
 } catch (DomainException) {
     $arabicSameWordRejected = true;
 }
