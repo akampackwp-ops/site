@@ -5532,19 +5532,16 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     });
 }
 
-/** Process a bounded queue batch while the caller holds the shared publication lock. */
-function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): array
+/** Recover jobs abandoned by a terminated worker; callers must hold the publication lock. */
+function cms_multilingual_recover_stale_build_jobs(PDO $pdo): array
 {
-    if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
-        throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
-    }
-    // A worker crash must not leave a job locked forever. The queue permits
-    // a separate pending row while an older row is processing.
+    if ($pdo->inTransaction()) throw new RuntimeException('بازیابی صف چندزبانه به اتصال بدون تراکنش نیاز دارد.');
     $staleJobs = $pdo->query(
         "SELECT id, target_type, target_key, locale, attempts
          FROM mod_multilingual_build_queue
          WHERE status = 'processing' AND updated_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)"
     )->fetchAll(PDO::FETCH_ASSOC);
+    if ($staleJobs === []) return ['requeued' => 0, 'failed' => 0];
     $pendingDuplicate = $pdo->prepare(
         "SELECT 1 FROM mod_multilingual_build_queue
          WHERE target_type = :type AND target_key = :target AND locale = :locale
@@ -5554,6 +5551,8 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
         "UPDATE mod_multilingual_build_queue SET status = :status, updated_at = CURRENT_TIMESTAMP
          WHERE id = :id AND status = 'processing'"
     );
+    $requeued = 0;
+    $failed = 0;
     foreach ($staleJobs as $stale) {
         $pendingDuplicate->execute([
             'type' => $stale['target_type'],
@@ -5561,11 +5560,28 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
             'locale' => $stale['locale'],
         ]);
         $hasPending = $pendingDuplicate->fetchColumn() !== false;
-        $recoverStale->execute([
-            'status' => ((int) $stale['attempts'] >= 5 || $hasPending) ? 'failed' : 'pending',
-            'id' => (int) $stale['id'],
-        ]);
+        $status = ((int) $stale['attempts'] >= 5 || $hasPending) ? 'failed' : 'pending';
+        $recoverStale->execute(['status' => $status, 'id' => (int) $stale['id']]);
+        if ($recoverStale->rowCount() === 1) {
+            if ($status === 'pending') $requeued++;
+            else $failed++;
+        }
     }
+    return ['requeued' => $requeued, 'failed' => $failed];
+}
+
+/** Process a bounded queue batch while the caller holds the shared publication lock. */
+function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): array
+{
+    if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
+    }
+    cms_multilingual_recover_stale_build_jobs($pdo);
+    $pendingDuplicate = $pdo->prepare(
+        "SELECT 1 FROM mod_multilingual_build_queue
+         WHERE target_type = :type AND target_key = :target AND locale = :locale
+           AND status = 'pending' LIMIT 1"
+    );
     // Exponential retry delay: 1, 2, 4 and 8 minutes. Five attempts maximum.
     $jobs = $pdo->query(
         "SELECT id, target_type, target_key, locale, reason, attempts
