@@ -561,6 +561,22 @@ try {
         && ($remoteReturnReason['site_id'] ?? '') === CMS_SITE_ID
         && ($remoteReturnReason['module'] ?? '') === 'multilingual',
         'returned delivery and its reason are both published under the nested GitHub returned folder with site ownership');
+    $remoteMalformedOrderId = 'return-test-malformed-0001';
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', 'multilingual', $remoteMalformedOrderId), [
+        'schema_version' => 1, 'module' => 'multilingual', 'order_id' => $remoteMalformedOrderId,
+        'internal_order_id' => $remoteMalformedOrderId, 'request_id' => 'multilingual-en-94',
+        'status' => 'delivery_received', 'remote_order_filename' => 'multilingual-en-94.json',
+        'expected_delivery_path' => cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/multilingual-en-94.json',
+    ]);
+    $remoteMalformedReturn = cms_order_chatgpt_mark_delivery_returned(
+        'multilingual', $remoteMalformedOrderId, 'فایل JSON تحویل قابل خواندن نیست.',
+        'JsonException', null, 'multilingual-en-94.json', true, str_repeat('9', 40)
+    );
+    $remoteMalformedReason = json_decode($remoteFiles[$remoteMalformedReturn['reason_path']] ?? '', true);
+    $assert(empty($remoteMalformedReturn['delivery_path']) && !empty($remoteMalformedReturn['reason_path'])
+        && ($remoteMalformedReason['delivery_available'] ?? true) === false
+        && ($remoteMalformedReason['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/multilingual-en-94.json',
+        'malformed JSON still publishes its return reason and original source path even when no decoded archive payload exists');
 
 
     // A sent initial order is immutable; subsequent source revisions belong in a locale join.
