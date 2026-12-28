@@ -404,7 +404,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 <?php if ($ogImageUrl !== ''): ?><meta property="og:image" content="<?= $escape($ogImageUrl) ?>"><?php endif; ?>
 <meta name="twitter:card" content="<?= $escape($twitterCard) ?>">
 <?php if ($ogImageUrl !== ''): ?><meta name="twitter:image" content="<?= $escape($ogImageUrl) ?>"><?php endif; ?>
-<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=dana-font-split-20261228')) ?>">
+<link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/style.css?v=dana-family-split-20261228')) ?>">
 <link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/rtl.css')) ?>">
 <?php if ($loadPageAssets): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/page.css?v=portrait-hero-top-bottom-plus6-20261228')) ?>"><?php endif; ?>
 <?php if ($loadContentRendererCss): ?><link rel="stylesheet" href="<?= $escape(cms_asset_url('/assets/content-renderer.css?v=video-3')) ?>"><?php endif; ?>
