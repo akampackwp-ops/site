@@ -2760,8 +2760,17 @@ function cms_order_chatgpt_order_is_tombstoned(string $module, string $orderId =
         } catch (Throwable) {
             continue;
         }
+        $filenameMatches = ($record['remote_order_filename'] ?? null) === $remoteFilename;
+        if (!$filenameMatches && is_array($record['remote_paths'] ?? null)) {
+            foreach ($record['remote_paths'] as $remotePath) {
+                if (is_string($remotePath) && basename($remotePath) === $remoteFilename) {
+                    $filenameMatches = true;
+                    break;
+                }
+            }
+        }
         if (($record['module'] ?? null) === $module
-            && ($record['remote_order_filename'] ?? null) === $remoteFilename
+            && $filenameMatches
             && cms_order_chatgpt_remote_record_belongs_to_site($record)) return true;
     }
     return false;
