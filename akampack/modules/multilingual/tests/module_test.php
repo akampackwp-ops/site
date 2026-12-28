@@ -703,16 +703,13 @@ $assert(str_contains($translationOrderSource, '$preflightFailed = [];')
     'multi-content and multi-locale source orders remain intact until every source package passes current publication and SEO readiness');
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_needs_revision_rebuild(')
-    && str_contains($translationOrderSource, "if (!cms_multilingual_order_needs_revision_rebuild(\$order, \$localOrdersById)")
     && str_contains($translationOrderSource, "if (\$status === 'needs_revision') return true;")
     && str_contains($translationOrderSource, "if (\$status !== 'returned') return false;")
-    && str_contains($translationOrderSource, "['needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed']")
-    && str_contains($translationOrderSource, 'cms_multilingual_order_remote_presence($replacement)')
-    && str_contains($translationOrderSource, 'cms_multilingual_order_outbox_exists($replacementId)')
-    && str_contains($translationOrderSource, '$requiredLocales')
+    && str_contains($translationOrderSource, 'Every returned order is re-evaluated against freshly exported source')
+    && str_contains($translationOrderSource, 'cms_multilingual_sent_order_covers_package(')
     && str_contains($translationOrderSource, "if ((\$oldOrder['status'] ?? '') !== 'returned')")
     && str_contains($translationOrderSource, 'cms_order_chatgpt_mark_delivery_returned('),
-    'returned orders retry only when their replacement is missing or terminal, without re-archiving immutable deliveries');
+    'every returned order is revalidated against current package coverage while immutable deliveries are never archived twice');
 $assert(str_contains($translationOrderSource, 'count($existingReplacementIds) === 1 ? ($existingReplacementIds[0] ?? \'\') : \'\'')
     && str_contains($translationOrderSource, '$candidateHasLifecycleEvidence')
     && str_contains($translationOrderSource, '$candidatePresence === true')
