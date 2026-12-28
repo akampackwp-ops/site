@@ -7,7 +7,7 @@ body,nav{font-size:clamp(.8125rem,.79rem + .12vw,.875rem)}
 *,::after,::before{box-sizing:border-box}
 em{font-style:normal}
 html{direction:ltr;overflow-x:clip;scroll-padding-top:100px;scroll-behavior:smooth}
-body{--story-line:#294257;--story-blue:#28749b;--story-paper:#eef0ef;--profile-blue:#28749b;--profile-line:#294257;min-width:320px;font-family:DanaLatin,DanaFaNum,Tahoma,Arial,sans-serif;font-weight:400;line-height:1.85;color:var(--ink);background:#fff}
+body{--story-line:#294257;--story-blue:#28749b;--story-paper:#eef0ef;--profile-blue:#28749b;--profile-line:#294257;min-width:320px;font-family:DanaFaNum,Tahoma,Arial,sans-serif;font-weight:400;line-height:1.85;color:var(--ink);background:#fff}
 .brand,.button,h1,h2,h3,h4{font-weight:700}
 code,h1,h2,h3,h4,pre,small,strong,td,th{overflow-wrap:anywhere;word-break:normal}
 a,blockquote,button,dd,label,li,main a,main blockquote,main button,main dd,main label,main li,main p,p{overflow-wrap:anywhere}
@@ -197,14 +197,6 @@ main input,main select,main textarea{border:1px solid ButtonText;color:FieldText
 main input[type=checkbox],main input[type=radio]{accent-color:Highlight}
 main a[href]{text-underline-offset:.18em}
 }
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-thin.ttf) format("truetype");font-style:normal;font-weight:100;font-display:swap}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-extralight.ttf) format("truetype");font-style:normal;font-weight:200;font-display:swap}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-light.ttf) format("truetype");font-style:normal;font-weight:300;font-display:swap}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-regular.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-medium.ttf) format("truetype");font-style:normal;font-weight:500;font-display:swap}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-bold.ttf) format("truetype");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-extrabold.ttf) format("truetype");font-style:normal;font-weight:800;font-display:swap}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-black.ttf) format("truetype");font-style:normal;font-weight:900;font-display:swap}
 @media (prefers-contrast:more){
 a[href]{text-decoration:underline;text-underline-offset:.18em}
 main :where(a,button,input,select,textarea,summary):focus-visible{outline-width:4px}
