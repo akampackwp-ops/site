@@ -1467,8 +1467,9 @@ function cms_order_chatgpt_import_multilingual(): array
     $revisionOrdersReturned = [];
     $revisionOrderLinks = [];
 
-    // Rebuild corrections for previously rejected deliveries before sync's
-    // unchanged-file shortcut can classify those same files as ignored.
+    // Sync first so the authoritative remote needs_revision marker is reconciled.
+    // Rebuild its replacement immediately afterward, before this importer loops
+    // over downloaded deliveries; rejected/returned source orders are skipped below.
     $revisionActors = [];
     $currentActor = function_exists('cms_current_user') ? cms_current_user() : null;
     $fallbackActorId = is_array($currentActor) ? (int) ($currentActor['id'] ?? 0) : 0;
