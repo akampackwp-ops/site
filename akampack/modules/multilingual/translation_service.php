@@ -1370,6 +1370,18 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         throw new InvalidArgumentException('نامک زبان مقصد معتبر نیست.');
     }
     $allowedMetadataFields = ['title', 'slug', 'excerpt', 'seo_title', 'seo_description', 'seo_keyword'];
+    // Validate every populated target metadata value, not only fields listed in
+    // metadata_segments. Existing approved memory and legacy bundles must not
+    // bypass language or protected-token checks.
+    foreach ($allowedMetadataFields as $field) {
+        $sourceValue = is_string($source[$field] ?? null) ? $source[$field] : '';
+        $targetValue = is_string($target[$field] ?? null) ? $target[$field] : '';
+        if ($sourceValue !== '' && $targetValue !== ''
+            && (cms_multilingual_translation_is_source_copy($sourceValue, $targetValue, $locale)
+                || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale))) {
+            throw new InvalidArgumentException('فیلد metadata مقصد ترجمه نشده یا مقدار عددی/نشانه فنی آن تغییر کرده است: ' . $field);
+        }
+    }
     if (($package['schema'] ?? null) === 3) {
         $seenMetadataFields = [];
         foreach ($package['metadata_segments'] as $metadataSegment) {
