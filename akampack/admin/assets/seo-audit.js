@@ -127,7 +127,10 @@ const extract=()=>{
    bag.text=[clone.innerText||clone.textContent||''];
    bag.headings=Array.from(clone.querySelectorAll('h1,h2,h3,h4,h5,h6')).map(n=>({level:Number(n.tagName.slice(1)),text:(n.textContent||'').trim()}));
    bag.paragraphs=Array.from(clone.querySelectorAll('p,li')).map(n=>(n.textContent||'').trim()).filter(Boolean);
-   bag.images=Array.from(clone.querySelectorAll('img')).map(n=>({src:n.getAttribute('src')||'',alt:n.getAttribute('alt')||'',decorative:n.hasAttribute('alt')&&n.getAttribute('alt')===''}));
+   const featuredImages=bag.images.filter(img=>img.featured);
+   const previewImages=Array.from(clone.querySelectorAll('img')).map(n=>({src:n.getAttribute('src')||'',alt:n.getAttribute('alt')||'',decorative:n.hasAttribute('alt')&&n.getAttribute('alt')===''}));
+   const featuredKeys=new Set(featuredImages.map(img=>String(img.src||'').trim()+'\\0'+String(img.alt||'').trim()));
+   bag.images=featuredImages.concat(previewImages.filter(img=>!featuredKeys.has(String(img.src||'').trim()+'\\0'+String(img.alt||'').trim())));
    bag.links=Array.from(clone.querySelectorAll('a[href]')).map(n=>({url:n.getAttribute('href')||'',text:(n.textContent||'').trim(),target:n.getAttribute('target')||'',rel:n.getAttribute('rel')||''}));
   }
  }catch(_){}
