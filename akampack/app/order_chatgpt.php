@@ -2256,6 +2256,90 @@ function cms_order_chatgpt_returned_delivery_is_unchanged(array $order, array $d
     return hash_equals($order['returned_delivery_sha256'], cms_order_chatgpt_delivery_payload_sha256($delivery));
 }
 
+/**
+ * Preserve permanent delivery problems that cannot be mapped to a local order.
+ * This keeps malformed/unknown files visible to the same returned-workflow without
+ * inventing or mutating an order identity.
+ */
+function cms_order_chatgpt_mark_orphan_delivery_returned(
+    string $module,
+    string $sourceFile,
+    string $sourcePath,
+    string $reason,
+    string $errorType,
+    ?string $sourceBlobSha = null,
+    bool $publishRemote = true
+): array {
+    if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('ماژول مرجوعی معتبر نیست.');
+    $deliveryRoot = cms_order_chatgpt_remote_directory($module, 'deliveries');
+    $sourceFile = basename($sourceFile);
+    $sourcePath = trim($sourcePath);
+    if ($sourcePath === '' && preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}\.json\z/D', $sourceFile) === 1) {
+        $sourcePath = $deliveryRoot . '/' . $sourceFile;
+    }
+    if ($sourcePath !== '' && (!str_starts_with($sourcePath, $deliveryRoot . '/')
+        || str_contains($sourcePath, '..') || str_contains($sourcePath, '\\'))) {
+        $sourcePath = '';
+    }
+    $sourceBlobSha = is_string($sourceBlobSha) && preg_match('/\A[a-f0-9]{40}\z/iD', $sourceBlobSha) === 1
+        ? strtolower($sourceBlobSha) : '';
+    $reason = trim($reason);
+    if ($reason === '') $reason = 'فایل تحویل با سفارش محلی قابل تطبیق نیست و نیازمند بررسی است.';
+    $reason = function_exists('mb_substr') ? mb_substr($reason, 0, 2000, 'UTF-8') : substr($reason, 0, 1800);
+    $reason = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $reason) ?? '';
+    $fingerprint = hash('sha256', implode("\0", [$module, $sourcePath, $sourceFile, $sourceBlobSha, $errorType, $reason]));
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/returned-orphan-' . $fingerprint . '.lock';
+    $lock = cms_order_chatgpt_open_submit_lock($lockPath);
+    if (!flock($lock, LOCK_EX)) {
+        fclose($lock);
+        throw new RuntimeException('قفل ثبت فایل مرجوعی ناشناس دریافت نشد.');
+    }
+    try {
+        foreach (cms_order_chatgpt_list_returned_deliveries($module) as $existing) {
+            if (!empty($existing['orphan']) && is_string($existing['fingerprint'] ?? null)
+                && hash_equals($existing['fingerprint'], $fingerprint)) return $existing;
+        }
+        $suffix = bin2hex(random_bytes(6));
+        $orphanId = 'orphan-' . substr($fingerprint, 0, 20) . '-' . $suffix;
+        $filename = $orphanId . '.json.return.json';
+        $localPath = cms_order_chatgpt_returned_delivery_directory($module) . '/' . $filename;
+        $remotePath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/' . $filename;
+        $record = [
+            'schema_version' => 1,
+            'module' => $module,
+            'order_id' => $orphanId,
+            'internal_order_id' => $orphanId,
+            'request_id' => '',
+            'orphan' => true,
+            'fingerprint' => $fingerprint,
+            'source_file' => $sourceFile,
+            'source_delivery_path' => $sourcePath,
+            'source_blob_sha' => $sourceBlobSha,
+            'error_type' => substr($errorType, 0, 120),
+            'reason' => $reason,
+            'returned_at' => gmdate(DATE_ATOM),
+            'delivery_available' => false,
+            'returned_delivery_path' => '',
+            'returned_reason_path' => '',
+        ];
+        cms_order_chatgpt_json_write($localPath, $record);
+        if ($publishRemote) {
+            try {
+                cms_order_chatgpt_github_write($remotePath, $record, 'Quarantine unmapped returned delivery ' . $module . '/' . $orphanId);
+                $record['returned_reason_path'] = $remotePath;
+                cms_order_chatgpt_json_write($localPath, $record);
+            } catch (Throwable $publishError) {
+                error_log('Orphan returned-delivery record publication deferred for ' . $module . ': ' . get_class($publishError));
+            }
+        }
+        $record['reason_file'] = 'deliveries/' . $module . '/.returned/' . $filename;
+        return $record;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
 /** Convert permanent import/validation failures into durable returned deliveries. */
 function cms_order_chatgpt_capture_returned_import_issues(string $module, array $syncResult, bool $publishRemote = true): array
 {
@@ -2292,11 +2376,29 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                 $stem = pathinfo($filename, PATHINFO_FILENAME);
                 if (isset($byId[$stem])) $orderId = $stem;
             }
-            if ($orderId === '' || !isset($byId[$orderId])) continue;
             $transient = preg_match('/(?:Busy|Deferred|Timeout|RateLimit|Network|Connection|Transport|Lock|Temporary|temporar|قفل|معوق|اتصال|ارتباط|تلاش مجدد)/iu', $type . ' ' . $message) === 1;
             if ($transient) continue;
-            $permanent = $group === 'failures' || preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده)/iu', $type . ' ' . $message) === 1;
+            $permanent = $group === 'failures' || preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|MalformedDirectoryEntry|LocalOrderMappingMissing|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده|ساختار معتبر نیست)/iu', $type . ' ' . $message) === 1;
             if (!$permanent) continue;
+            if ($orderId === '' || !isset($byId[$orderId])) {
+                try {
+                    $orphan = cms_order_chatgpt_mark_orphan_delivery_returned(
+                        $module,
+                        $filename,
+                        is_string($issue['remote_path'] ?? null) ? $issue['remote_path'] : (is_string($issue['path'] ?? null) ? $issue['path'] : ''),
+                        $message !== '' ? $message : 'فایل تحویل با سفارش محلی قابل تطبیق نیست.',
+                        $type,
+                        is_string($issue['remote_blob_sha'] ?? null) ? $issue['remote_blob_sha'] : null,
+                        $publishRemote
+                    );
+                    $keys[$orphan['order_id']] = true;
+                    if ($filename !== '') $keys[$filename] = true;
+                    $returned[$orphan['order_id']] = $orphan;
+                } catch (Throwable $returnError) {
+                    error_log('Could not quarantine unmapped returned ' . $module . ' delivery: ' . get_class($returnError));
+                }
+                continue;
+            }
             if (isset($returned[$orderId])) continue;
             try {
                 $record = cms_order_chatgpt_mark_delivery_returned(
@@ -2312,14 +2414,16 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                 $keys[$orderId] = true;
                 if ($filename !== '') $keys[$filename] = true;
                 if (empty($record['already_returned'])) $returned[$orderId] = $record;
-
             } catch (Throwable $returnError) {
                 error_log('Could not archive returned ' . $module . ' delivery ' . $orderId . ': ' . get_class($returnError));
             }
         }
     }
     $ordersAfterCapture = cms_order_chatgpt_local_orders($module);
-    return ['records' => array_values($returned), 'keys' => $keys, 'count' => count(array_filter($ordersAfterCapture, static fn(array $order): bool => ($order['status'] ?? '') === 'returned'))];
+    $activeReturnedIds = [];
+    foreach ($ordersAfterCapture as $order) if (($order['status'] ?? '') === 'returned' && is_string($order['order_id'] ?? null)) $activeReturnedIds[$order['order_id']] = true;
+    foreach (cms_order_chatgpt_list_returned_deliveries($module) as $record) if (is_string($record['order_id'] ?? null)) $activeReturnedIds[$record['order_id']] = true;
+    return ['records' => array_values($returned), 'keys' => $keys, 'count' => count($activeReturnedIds)];
 }
 
 function cms_order_chatgpt_sync_module(string $module): array
@@ -2367,7 +2471,7 @@ function cms_order_chatgpt_sync_module(string $module): array
             }
             if (!is_array($entry)) {
                 $recordIgnored($kind, '[invalid-entry]');
-                $result['errors'][] = ['file' => '[invalid-entry]', 'type' => 'MalformedDirectoryEntry', 'message' => 'یکی از ورودی‌های پوشه GitHub ساختار معتبری ندارد.'];
+                $result['errors'][] = ['file' => '[invalid-entry]', 'remote_path' => '', 'remote_blob_sha' => '', 'type' => 'MalformedDirectoryEntry', 'message' => 'یکی از ورودی‌های پوشه GitHub ساختار معتبری ندارد.'];
                 error_log('ChatGPT order synchronization ignored a malformed GitHub directory entry for ' . $module . '/' . $kind);
                 continue;
             }
@@ -2377,7 +2481,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 || !is_string($name) || (preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1 && preg_match($readableFilenamePattern, $name) !== 1)
                 || !is_string($entry['path'] ?? null) || $entry['path'] !== $directory . '/' . $name) {
                 $recordIgnored($kind, is_string($name) ? $name : '[invalid-name]');
-                $result['errors'][] = ['file' => is_string($name) ? $name : '[invalid-name]', 'type' => 'InvalidDirectoryEntry', 'message' => 'نام یا مسیر فایل GitHub با قرارداد همگام‌سازی سازگار نیست.'];
+                $result['errors'][] = ['file' => is_string($name) ? $name : '[invalid-name]', 'remote_path' => is_string($entry['path'] ?? null) ? $entry['path'] : '', 'remote_blob_sha' => is_string($entry['sha'] ?? null) ? $entry['sha'] : '', 'type' => 'InvalidDirectoryEntry', 'message' => 'نام یا مسیر فایل GitHub با قرارداد همگام‌سازی سازگار نیست.'];
                 error_log('ChatGPT order synchronization ignored an invalid GitHub directory entry for ' . $module . '/' . $kind);
                 continue;
             }
