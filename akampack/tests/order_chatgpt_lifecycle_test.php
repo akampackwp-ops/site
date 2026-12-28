@@ -287,8 +287,11 @@ try {
     $translationOrderPath = cms_order_chatgpt_local_path('orders', 'multilingual', $translationId);
     $translationDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $translationId);
     $translationLocal = cms_order_chatgpt_json_read($translationOrderPath);
-    $translationLocal['status'] = 'needs_revision';
-    $translationLocal['status_updated_at'] = gmdate(DATE_ATOM, time() - 60);
+    // Simulate the state left by an earlier buggy sync: the delivery was
+    // promoted locally after the remote rejection, with a newer status timestamp.
+    $translationLocal['status'] = 'delivery_received';
+    $translationLocal['delivery_received_at'] = gmdate(DATE_ATOM, time() - 120);
+    $translationLocal['status_updated_at'] = gmdate(DATE_ATOM, time() + 60);
     // Older rejected orders may not have a persisted failed-delivery hash.
     // The identical already-stored payload must still preserve needs_revision.
     unset($translationLocal['failed_delivery_sha256']);
