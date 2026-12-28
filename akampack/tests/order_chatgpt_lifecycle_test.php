@@ -424,6 +424,60 @@ try {
     $assert(($remoteFiles[$remoteJoinPath] ?? '') !== '',
         'allocating a new multilingual join never overwrites the pre-existing remote order');
 
+    // Rejected-order deletion must remove only its own records, return every SEO
+    // content identity from the nested package, and prevent stale remote files
+    // from recreating the deleted local order on the next synchronization.
+    $deleteId = 'seo-delete-lifecycle-20261228';
+    $deletePackage = [
+        'schema_version' => 1,
+        'module' => 'seo',
+        'internal_order_id' => $deleteId,
+        'package_type' => 'seo_package_request',
+        'created_at' => gmdate(DATE_ATOM),
+        'seo_package' => [
+            'format' => 'kaveh-seo-package',
+            'schema' => 2,
+            'items' => [
+                ['content_id' => 'page-delete-lifecycle-1'],
+                ['content_id' => 'article-delete-lifecycle-2'],
+            ],
+        ],
+    ];
+    cms_order_chatgpt_submit_readable('seo', $deleteId, $deletePackage, ['title' => 'Rejected SEO deletion test']);
+    cms_order_chatgpt_update_local_order('seo', $deleteId, ['status' => 'needs_revision']);
+    $deleteOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $deleteId));
+    $deleteOrderPath = cms_order_chatgpt_remote_order_path('seo', 'orders', $deleteId, $deleteOrder);
+    $deleteStatusPath = cms_order_chatgpt_remote_order_path('seo', 'status', $deleteId, $deleteOrder);
+    $deleteDeliveryPath = cms_order_chatgpt_remote_order_path('seo', 'deliveries', $deleteId, $deleteOrder);
+    cms_order_chatgpt_github_write($deleteOrderPath, $deleteOrder, 'Rejected SEO order fixture');
+    cms_order_chatgpt_github_write($deleteStatusPath, [
+        'schema_version' => 1, 'site_id' => CMS_SITE_ID, 'module' => 'seo',
+        'order_id' => $deleteId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM),
+    ], 'Rejected SEO status fixture');
+    cms_order_chatgpt_github_write($deleteDeliveryPath, [
+        'schema_version' => 1, 'site_id' => CMS_SITE_ID, 'module' => 'seo',
+        'order_id' => $deleteId, 'delivery_type' => 'seo_package', 'status' => 'ready',
+    ], 'Rejected SEO delivery fixture');
+    $staleOrderRaw = $remoteFiles[$deleteOrderPath];
+    $staleStatusRaw = $remoteFiles[$deleteStatusPath];
+    $staleDeliveryRaw = $remoteFiles[$deleteDeliveryPath];
+    $deletedOrder = cms_order_chatgpt_delete_rejected_order('seo', $deleteId);
+    $assert(($deletedOrder['content_ids'] ?? []) === ['page-delete-lifecycle-1', 'article-delete-lifecycle-2'],
+        'SEO deletion extracts all content IDs from seo_package.items rather than relying on a root content_id');
+    $assert(!is_file(cms_order_chatgpt_local_path('orders', 'seo', $deleteId))
+        && !isset($remoteFiles[$deleteOrderPath]) && !isset($remoteFiles[$deleteStatusPath]) && !isset($remoteFiles[$deleteDeliveryPath]),
+        'rejected-order deletion removes its local order and verifies all owned GitHub files are absent');
+    $assert(cms_order_chatgpt_order_is_tombstoned('seo', $deleteId, 'seo-3.json'),
+        'the private deletion ledger is durable and addressable by both internal ID and readable filename');
+    // Simulate an old remote backup or stale writer restoring the three files.
+    $remoteFiles[$deleteOrderPath] = $staleOrderRaw;
+    $remoteFiles[$deleteStatusPath] = $staleStatusRaw;
+    $remoteFiles[$deleteDeliveryPath] = $staleDeliveryRaw;
+    $deletedSync = cms_order_chatgpt_sync_module('seo');
+    $assert(!is_file(cms_order_chatgpt_local_path('orders', 'seo', $deleteId))
+        && count(array_filter($deletedSync['ignored'] ?? [], static fn($name): bool => $name === 'seo-3.json')) === 2,
+        'sync ignores reappearing status and delivery files for a tombstoned order without resurrecting it');
+
     $centralSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
     $assert(str_contains($centralSource, "$" . "orderPackage['expected_delivery_path']") && str_contains($centralSource, "$" . "packageDeliveryPath === $" . "expectedDeliveryPath"), 'Google Reports legacy mapping recovery validates the canonical expected_delivery_path field');
     $seoSource = (string) file_get_contents(dirname(__DIR__) . '/seo/order-chatgpt.php');
