@@ -1302,6 +1302,19 @@ function cms_order_chatgpt_import_multilingual(): array
                 && str_contains($note, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است');
             $invalidProtectedTokens = $exception instanceof InvalidArgumentException
                 && str_contains($note, 'رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است');
+            $localeTemporarilyDisabled = str_contains($note, 'زبان مقصد فعال نیست')
+                || str_contains($note, 'زبان مقصد بسته ترجمه فعال نیست')
+                || str_contains($note, 'زبان مشترک بسته فعال نیست')
+                || str_contains($note, 'زبان مقصد هنگام ورود ترجمه غیرفعال شده است')
+                || str_contains($note, 'زبان مقصد هنگام انتشار غیرفعال شده است')
+                || str_contains($note, 'زبان مقصد غیرفعال است');
+            if ($localeTemporarilyDisabled) {
+                // A disabled locale is an administrative pause, not a bad translation.
+                // Keep the delivery untouched so the same verified file can be imported
+                // after the locale is enabled again; do not poison its content hash.
+                $deferred[] = $orderId;
+                continue;
+            }
             if ($staleSourceSnapshot || $invalidProtectedTokens) {
                 try {
                     cms_order_chatgpt_update_local_order('multilingual', (string) $orderId, [
