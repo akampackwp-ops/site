@@ -843,6 +843,18 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_n
     && str_contains($translationOrderSource, 'cms_order_chatgpt_mark_delivery_returned('),
     'every returned order is revalidated against current package coverage while immutable deliveries are never archived twice');
 
+$memoryRecoveryStart = strpos($translationOrderSource, '// No delta means every current body and metadata segment has');
+$memoryRecoveryEnd = $memoryRecoveryStart === false
+    ? false
+    : strpos($translationOrderSource, '} catch (Throwable $exception) {', $memoryRecoveryStart);
+$memoryRecoveryBranch = $memoryRecoveryStart !== false
+    ? substr($translationOrderSource, $memoryRecoveryStart, $memoryRecoveryEnd !== false ? $memoryRecoveryEnd - $memoryRecoveryStart : null)
+    : '';
+$assert($memoryRecoveryStart !== false && $memoryRecoveryEnd !== false
+    && !str_contains($memoryRecoveryBranch, '$blockedOrders')
+    && !str_contains($memoryRecoveryBranch, '$failed[]'),
+    'a fully translated package is not treated as an export failure or used to block its multi-content source order');
+
 $assert(str_contains($translationOrderSource, 'No delta means every current body and metadata segment has')
     && str_contains($translationOrderSource, '$memoryPublishedLocales[(string) $locale] = true;')
     && str_contains($translationOrderSource, '$memoryPublishedSources[(string) $contentId] = true;')
