@@ -398,5 +398,441 @@
   "افزایش زیبایی بسته‌بندی:": [
     "تحسين مظهر العبوة:",
     "Improved Packaging Appearance:"
+  ],
+  "شفافیت فیلم، محصول را بهتر نمایش می‌دهد و ظاهر بسته‌بندی را حرفه‌ای‌تر می‌کند.": [
+    "تُظهر شفافية الفيلم المنتج بصورة أوضح وتمنح العبوة مظهراً أكثر احترافية.",
+    "Film clarity displays the product more clearly and gives the package a more professional appearance."
+  ],
+  "جلوگیری از جابه‌جایی محصول:": [
+    "الحد من تحرك المنتج:",
+    "Preventing Product Movement:"
+  ],
+  "جمع‌شدن فیلم پیرامون کالا به یکپارچگی و پایداری بسته کمک می‌کند.": [
+    "يساعد انكماش الفيلم حول البضائع على تماسك العبوة وثباتها.",
+    "The film shrinking around the goods helps keep the package unified and stable."
+  ],
+  "امکان چاپ اختصاصی:": [
+    "إمكانية الطباعة المخصصة:",
+    "Custom Printing Available:"
+  ],
+  "چاپ طرح، نشان تجاری و اطلاعات محصول برای بسته‌بندی اختصاصی امکان‌پذیر است.": [
+    "يمكن طباعة التصميم والعلامة التجارية ومعلومات المنتج لإنشاء عبوات مخصصة.",
+    "Designs, brand marks, and product information can be printed for customized packaging."
+  ],
+  "کمک به حفظ کیفیت محصول:": [
+    "المساعدة في الحفاظ على جودة المنتج:",
+    "Helping Preserve Product Quality:"
+  ],
+  "پوشش شیرینگ از تماس مستقیم محصول با گردوغبار و آلودگی‌های محیطی می‌کاهد.": [
+    "يقلل غلاف الانكماش الحراري من تعرض المنتج المباشر للغبار والملوثات البيئية.",
+    "The shrink wrap reduces the product's direct exposure to dust and environmental contaminants."
+  ],
+  "بسته‌بندی تکی و گروهی:": [
+    "التغليف الفردي والتجميعي:",
+    "Individual and Multipack Packaging:"
+  ],
+  "از محصولات کوچک تا پک‌های چندتایی و بسته‌های صنعتی قابل استفاده است.": [
+    "يمكن استخدامه للمنتجات الصغيرة والعبوات متعددة القطع والتغليف الصناعي.",
+    "It can be used for small products, multipacks, and industrial packages."
+  ],
+  "فرایند تولید و عملکرد": [
+    "عملية التصنيع والأداء",
+    "Manufacturing Process and Performance"
+  ],
+  "فیلم شیرینگ چگونه تولید می‌شود؟": [
+    "كيف يُصنّع فيلم الانكماش الحراري؟",
+    "How Is Shrink Film Manufactured?"
+  ],
+  "فیلم شیرینگ در فرایند تولید تحت کشش کنترل‌شده قرار می‌گیرد و در ساختار آن تنش ذخیره می‌شود. با اعمال حرارت، این تنش آزاد شده و فیلم جمع می‌شود تا به شکل محصول درآید.": [
+    "يتعرض فيلم الانكماش الحراري أثناء التصنيع لشدّ مضبوط، فتُخزَّن الإجهادات داخل بنيته. وعند تطبيق الحرارة تتحرر هذه الإجهادات وينكمش الفيلم ليلائم شكل المنتج.",
+    "During manufacturing, shrink film is stretched under controlled conditions, storing stress in its structure. When heat is applied, this stress is released and the film contracts to fit the product."
+  ],
+  "در بسته‌بندی صنعتی، رول پس از قرارگیری دور محصول وارد تونل حرارتی می‌شود. تنظیم دما و سرعت خط، جمع‌شوندگی یکنواخت و کیفیت بسته‌بندی را تضمین می‌کند. برخلاف فیلم استرچ که با کشش و پیچش عمل می‌کند، شیرینگ با حرارت جمع می‌شود.": [
+    "في التغليف الصناعي، تدخل اللفة بعد وضعها حول المنتج إلى النفق الحراري. ويضمن ضبط درجة الحرارة وسرعة الخط انكماشاً متجانساً وجودة التغليف. وعلى خلاف فيلم الاسترتش الذي يعمل بالشد واللف، ينكمش فيلم الشرنك بفعل الحرارة.",
+    "In industrial packaging, the wrapped product passes through a heat tunnel. Adjusting temperature and line speed ensures uniform shrinkage and packaging quality. Unlike stretch film, which works through tension and wrapping, shrink film contracts when heated."
+  ],
+  "بازدید مدیر مجموعه از تجهیزات و مسیر عبور فیلم در خط تولید": [
+    "زيارة مدير المنشأة لمعدات الإنتاج ومسار مرور الفيلم في خط التصنيع",
+    "Facility manager inspecting equipment and the film path on the production line"
+  ],
+  "رول فیلم شیرینگ آکام‌پک": [
+    "لفة فيلم الانكماش الحراري من AkamPack",
+    "AkamPack Shrink Film Roll"
+  ],
+  "فرم‌های عرضه": [
+    "أشكال التوريد",
+    "Available Roll Formats"
+  ],
+  "فرم‌های مختلف رول فیلم شیرینگ": [
+    "الأشكال المختلفة لِلفائف فيلم الانكماش الحراري",
+    "Different Shrink Film Roll Formats"
+  ],
+  "رول‌های شیرینگ متناسب با نوع دستگاه بسته‌بندی و شیوه مصرف، در چند فرم تولید می‌شوند. انتخاب فرم مناسب، عملکرد صحیح دستگاه را تضمین کرده و از اتلاف فیلم جلوگیری می‌کند.": [
+    "تُنتج لفائف الانكماش الحراري بأشكال متعددة وفقاً لنوع آلة التغليف وطريقة الاستخدام. ويساعد اختيار الشكل المناسب على ضمان عمل الآلة بصورة صحيحة وتقليل هدر الفيلم.",
+    "Shrink film rolls are manufactured in several formats to suit the packaging machine and method of use. Choosing the right format helps ensure proper machine operation and reduces film waste."
+  ],
+  "رول ساده": [
+    "لفة عادية",
+    "Plain Roll"
+  ],
+  "رول روده‌ای": [
+    "لفة أنبوبية",
+    "Tubular Roll"
+  ],
+  "رول تک‌لا": [
+    "لفة أحادية الطبقة",
+    "Single-Layer Roll"
+  ],
+  "رول دولا": [
+    "لفة مزدوجة الطبقة",
+    "Double-Layer Roll"
+  ],
+  "رول بغل‌باز": [
+    "لفة مفتوحة الجانبين",
+    "Side-Open Roll"
+  ],
+  "رول پاکت": [
+    "لفة على شكل كيس",
+    "Bag-Form Roll"
+  ],
+  "کاربردهای صنعتی": [
+    "التطبيقات الصناعية",
+    "Industrial Applications"
+  ],
+  "کاربرد فیلم شیرینگ در صنایع": [
+    "استخدام فيلم الانكماش الحراري في الصناعات",
+    "Shrink Film Applications Across Industries"
+  ],
+  "تنوع فیلم‌های شیرینگ از نظر ضخامت، جنس و شفافیت، آن را به گزینه‌ای مناسب برای صنایع مختلف تبدیل کرده است. انتخاب نوع فیلم به ویژگی محصول، الزامات بهداشتی، شرایط حمل‌ونقل و ظاهر بسته‌بندی بستگی دارد.": [
+    "يجعل تنوع أفلام الانكماش الحراري من حيث السماكة والمادة والشفافية منها خياراً مناسباً لمختلف الصناعات. ويتوقف اختيار النوع على خصائص المنتج والمتطلبات الصحية وظروف النقل ومظهر العبوة.",
+    "The range of shrink films in thickness, material, and clarity makes them suitable for many industries. The choice depends on product characteristics, hygiene requirements, transport conditions, and packaging appearance."
+  ],
+  "صنایع غذایی و نوشیدنی": [
+    "صناعات الأغذية والمشروبات",
+    "Food and Beverage Industries"
+  ],
+  "آب معدنی و محصولات غذایی": [
+    "المياه المعدنية والمنتجات الغذائية",
+    "Bottled Water and Food Products"
+  ],
+  "گروه‌بندی بطری و قوطی و بسته‌های چندتایی": [
+    "تجميع الزجاجات والعلب والعبوات متعددة القطع",
+    "Bundling Bottles, Cans, and Multipacks"
+  ],
+  "صنایع دارویی": [
+    "الصناعات الدوائية",
+    "Pharmaceutical Industries"
+  ],
+  "دارویی و بهداشتی": [
+    "المنتجات الدوائية والصحية",
+    "Pharmaceutical and Hygiene Products"
+  ],
+  "بسته‌بندی ثانویه و گروه‌بندی محصولات.": [
+    "التغليف الثانوي وتجميع المنتجات.",
+    "Secondary packaging and product bundling."
+  ],
+  "صنایع خودروسازی": [
+    "صناعة السيارات",
+    "Automotive Industry"
+  ],
+  "قطعات خودرو": [
+    "قطع غيار السيارات",
+    "Automotive Parts"
+  ],
+  "محافظت از قطعات در برابر گردوغبار و رطوبت.": [
+    "حماية القطع من الغبار والرطوبة.",
+    "Protecting parts from dust and moisture."
+  ],
+  "صنایع شیمیایی": [
+    "الصناعات الكيميائية",
+    "Chemical Industries"
+  ],
+  "پتروشیمی، رنگ و شوینده": [
+    "البتروكيماويات والدهانات والمنظفات",
+    "Petrochemicals, Paints, and Detergents"
+  ],
+  "بسته‌بندی گروهی ظروف و پالت‌های سنگین.": [
+    "تجميع العبوات والمنصات الثقيلة في عبوات واحدة.",
+    "Bundling containers and heavy pallets."
+  ],
+  "کالاهای مصرفی": [
+    "السلع الاستهلاكية",
+    "Consumer Goods"
+  ],
+  "لوازم خانگی و مبلمان": [
+    "الأجهزة المنزلية والأثاث",
+    "Home Appliances and Furniture"
+  ],
+  "حفاظت از محصولات، سرامیک و اسباب‌بازی در انبار و حمل‌ونقل.": [
+    "حماية المنتجات والسيراميك والألعاب أثناء التخزين والنقل.",
+    "Protecting products, ceramics, and toys during storage and transportation."
+  ],
+  "صنایع چاپ و فروش": [
+    "صناعات الطباعة والتجارة",
+    "Printing and Retail Industries"
+  ],
+  "کتاب و محصولات چاپی": [
+    "الكتب والمنتجات المطبوعة",
+    "Books and Printed Products"
+  ],
+  "شیرینگ ساده یا شیرینگ چاپی با برندینگ.": [
+    "فيلم انكماش حراري عادي أو مطبوع يحمل هوية العلامة التجارية.",
+    "Plain or branded printed shrink film."
+  ],
+  "توزیع و لجستیک": [
+    "التوزيع والخدمات اللوجستية",
+    "Distribution and Logistics"
+  ],
+  "شرکت‌های پخش": [
+    "شركات التوزيع",
+    "Distribution Companies"
+  ],
+  "گروه‌بندی محصولات و آماده‌سازی سریع بسته‌ها برای حمل.": [
+    "تجميع المنتجات وتجهيز العبوات بسرعة للنقل.",
+    "Bundling products and quickly preparing packages for transport."
+  ],
+  "بسته‌بندی صنعتی": [
+    "التغليف الصناعي",
+    "Industrial Packaging"
+  ],
+  "تجهیزات و ماشین‌آلات": [
+    "المعدات والآلات",
+    "Equipment and Machinery"
+  ],
+  "پوشش و محافظت از قطعات بزرگ در زمان جابه‌جایی.": [
+    "تغليف القطع الكبيرة وحمايتها أثناء النقل.",
+    "Wrapping and protecting large components during handling."
+  ],
+  "سفارش از آکام‌پک": [
+    "الطلب من AkamPack",
+    "Ordering from AkamPack"
+  ],
+  "خرید فیلم شیرینگ از آکام‌پک": [
+    "شراء فيلم الانكماش الحراري من AkamPack",
+    "Buy Shrink Film from AkamPack"
+  ],
+  "آکام‌پک با تمرکز بر تولید انواع نایلون شیرینگ و محصولات بسته‌بندی صنعتی، امکان سفارش فیلم شیرینگ متناسب با نیاز هر کسب‌وکار را فراهم کرده است.": [
+    "تتيح AkamPack، بتركيزها على إنتاج أنواع أفلام الانكماش الحراري ومنتجات التغليف الصناعي، طلب فيلم انكماش حراري يلائم احتياجات كل نشاط تجاري.",
+    "With a focus on manufacturing shrink films and industrial packaging products, AkamPack enables businesses to order shrink film tailored to their needs."
+  ],
+  "تولید در عرض و ضخامت سفارشی:": [
+    "إنتاج بعرض وسماكة حسب الطلب:",
+    "Custom Width and Thickness:"
+  ],
+  "رول شیرینگ متناسب با ابعاد محصول و مشخصات خط بسته‌بندی.": [
+    "لفائف انكماش حراري تتناسب مع أبعاد المنتج ومواصفات خط التغليف.",
+    "Shrink film rolls suited to product dimensions and packaging-line specifications."
+  ],
+  "چاپ اختصاصی روی نایلون شیرینگ:": [
+    "طباعة مخصصة على فيلم الانكماش الحراري:",
+    "Custom Printing on Shrink Film:"
+  ],
+  "امکان درج طرح و نشان تجاری متناسب با سفارش.": [
+    "إمكانية طباعة التصميم والعلامة التجارية وفقاً للطلب.",
+    "Custom designs and brand marks can be printed to order."
+  ],
+  "رول برای کاربردهای متنوع:": [
+    "لفائف لاستخدامات متنوعة:",
+    "Rolls for a Range of Applications:"
+  ],
+  "ارائه فیلم شیرینگ برای مصارف صنعتی و غذایی.": [
+    "توفير فيلم الانكماش الحراري للاستخدامات الصناعية والغذائية.",
+    "Shrink film for industrial and food applications."
+  ],
+  "مشاوره انتخاب فیلم شیرینگ PE:": [
+    "استشارات لاختيار فيلم الانكماش PE:",
+    "PE Shrink Film Selection Advice:"
+  ],
+  "راهنمایی برای انتخاب مشخصات مناسب بر اساس نوع محصول و دستگاه.": [
+    "الإرشاد لاختيار المواصفات المناسبة وفقاً لنوع المنتج والآلة.",
+    "Guidance on choosing suitable specifications for the product and machine."
+  ],
+  "مناسب برای بسته‌بندی‌های گوناگون:": [
+    "مناسب لأنواع مختلفة من التغليف:",
+    "Suitable for Various Packaging Applications:"
+  ],
+  "قابل استفاده در بسته‌بندی سبک، صنعتی و کشاورزی.": [
+    "يمكن استخدامه في التغليف الخفيف والصناعي والزراعي.",
+    "Suitable for lightweight, industrial, and agricultural packaging."
+  ],
+  "تأمین محصولات مکمل:": [
+    "توفير منتجات تكميلية:",
+    "Complementary Products:"
+  ],
+  "عرضه انواع": [
+    "توفير أنواع من",
+    "Supply of"
+  ],
+  "فیلم استرچ سیلاژ": [
+    "فيلم استرتش السيلاج",
+    "Silage Stretch Film"
+  ],
+  "و پوشش‌های بسته‌بندی حرارتی.": [
+    "وأغلفة التغليف الحراري.",
+    "and heat-shrink packaging films."
+  ],
+  "راهنمای مقایسه": [
+    "دليل المقارنة",
+    "Comparison Guide"
+  ],
+  "تفاوت فیلم شیرینگ و استرچ چیست؟": [
+    "ما الفرق بين فيلم الانكماش الحراري وفيلم الاسترتش؟",
+    "What Is the Difference Between Shrink Film and Stretch Film?"
+  ],
+  "هر دو فیلم برای یکپارچه‌سازی و محافظت از بار به کار می‌روند، اما شیوه عملکردشان متفاوت است. فیلم شیرینگ با حرارت جمع می‌شود، در حالی که فیلم استرچ با کشش و پیچیده شدن دور بار، بدون نیاز به حرارت، آن را ثابت نگه می‌دارد.": [
+    "يُستخدم كلا الفيلمين لتجميع الحمولة وحمايتها، لكن آلية عملهما مختلفة. ينكمش فيلم الانكماش الحراري بفعل الحرارة، بينما يثبت فيلم الاسترتش الحمولة من خلال شده ولفه حولها دون الحاجة إلى الحرارة.",
+    "Both films are used to consolidate and protect loads, but they work differently. Shrink film contracts when heated, while stretch film secures the load by stretching and wrapping around it without heat."
+  ],
+  "فیلم شیرینگ": [
+    "فيلم الانكماش الحراري",
+    "Shrink Film"
+  ],
+  "فیلم استرچ": [
+    "فيلم الاسترتش",
+    "Stretch Film"
+  ],
+  "نحوه بسته‌بندی": [
+    "طريقة التغليف",
+    "Packaging Method"
+  ],
+  "جمع شدن در اثر حرارت": [
+    "ينكمش بفعل الحرارة",
+    "Contracts When Heated"
+  ],
+  "کشیده و پیچیده شدن": [
+    "يُشدّ ويُلفّ حول الحمولة",
+    "Stretched and Wrapped"
+  ],
+  "نیاز به حرارت": [
+    "الحاجة إلى الحرارة",
+    "Requires Heat"
+  ],
+  "دارد": [
+    "نعم",
+    "Yes"
+  ],
+  "ندارد": [
+    "لا",
+    "No"
+  ],
+  "کاربرد رایج": [
+    "الاستخدام الشائع",
+    "Common Use"
+  ],
+  "بسته‌بندی تکی و گروهی محصولات": [
+    "التغليف الفردي والتجميعي للمنتجات",
+    "Individual and Multipack Product Packaging"
+  ],
+  "تثبیت بار و پالت": [
+    "تثبيت الحمولة والمنصات",
+    "Load and Pallet Stabilization"
+  ],
+  "ظاهر بسته": [
+    "مظهر العبوة",
+    "Package Appearance"
+  ],
+  "یکپارچه و متناسب با شکل محصول": [
+    "متماسك ويتناسب مع شكل المنتج",
+    "Unified and Conforming to Product Shape"
+  ],
+  "چند لایه پیچیده‌شده": [
+    "طبقات متعددة ملفوفة",
+    "Multiple Wrapped Layers"
+  ],
+  "تجهیزات": [
+    "المعدات",
+    "Equipment"
+  ],
+  "تونل، کابین یا تفنگ حرارتی": [
+    "نفق أو حجرة أو مسدس حراري",
+    "Heat Tunnel, Chamber, or Heat Gun"
+  ],
+  "دستی یا دستگاه استرچ": [
+    "يدوي أو باستخدام آلة الاسترتش",
+    "Manual or Stretch-Wrapping Machine"
+  ],
+  "راهنمای انتخاب فیلم شیرینگ": [
+    "دليل اختيار فيلم الانكماش الحراري",
+    "Shrink Film Selection Guide"
+  ],
+  "نکات مهم هنگام خرید فیلم شیرینگ": [
+    "نقاط مهمة عند شراء فيلم الانكماش الحراري",
+    "Key Considerations When Buying Shrink Film"
+  ],
+  "انتخاب فیلم شیرینگ مناسب تنها به انتخاب متریال آن (PVC، POF یا PE) محدود نمی‌شود. در بسته‌بندی صنعتی، مشخصات فنی فیلم تأثیر مستقیمی بر کیفیت بسته‌بندی، سرعت تولید، میزان مصرف فیلم و ایمنی محصول در زمان حمل‌ونقل و انبارداری دارد. به همین دلیل، پیش از خرید لازم است چند پارامتر مهم فنی را بررسی کنید تا فیلم انتخاب‌شده، با نوع محصول و تجهیزات بسته‌بندی شما کاملاً سازگار باشد.": [
+    "لا يقتصر اختيار فيلم الانكماش الحراري المناسب على تحديد مادته (PVC أو POF أو PE). ففي التغليف الصناعي، تؤثر المواصفات الفنية للفيلم مباشرةً في جودة التغليف وسرعة الإنتاج ومعدل استهلاك الفيلم وسلامة المنتج أثناء النقل والتخزين. لذلك، ينبغي فحص عدد من المعايير الفنية المهمة قبل الشراء لضمان توافق الفيلم المختار تماماً مع نوع المنتج ومعدات التغليف.",
+    "Choosing the right shrink film involves more than selecting its material (PVC, POF, or PE). In industrial packaging, the film's technical specifications directly affect packaging quality, production speed, film consumption, and product safety during transport and storage. Several key technical parameters should therefore be reviewed before purchase to ensure the selected film is fully compatible with the product and packaging equipment."
+  ],
+  "جنس:": [
+    "المادة:",
+    "Material:"
+  ],
+  "PE، POF یا PVC را متناسب با محصول تعیین کنید.": [
+    "اختر PE أو POF أو PVC بما يتناسب مع المنتج.",
+    "Choose PE, POF, or PVC to suit the product."
+  ],
+  "ضخامت و عرض رول:": [
+    "سماكة اللفة وعرضها:",
+    "Roll Thickness and Width:"
+  ],
+  "با وزن، ابعاد بسته و دستگاه سازگار باشد؛ عرض نامناسب پرت فیلم را زیاد می‌کند.": [
+    "يجب أن يتوافقا مع وزن العبوة وأبعادها والآلة؛ فالعرض غير المناسب يزيد هدر الفيلم.",
+    "They should match the package weight and dimensions and the machine; an unsuitable width increases film waste."
+  ],
+  "نیروی انقباض (Shrink Force):": [
+    "قوة الانكماش (Shrink Force):",
+    "Shrink Force:"
+  ],
+  "برای کالاهای سنگین و صلب بالاتر، برای کالاهای حساس مثل نان و میوه پایین‌تر انتخاب شود.": [
+    "اختر قوة أعلى للسلع الثقيلة والصلبة، وأقل للسلع الحساسة مثل الخبز والفواكه.",
+    "Choose a higher force for heavy, rigid goods and a lower force for sensitive items such as bread and fruit."
+  ],
+  "جهت انقباض:": [
+    "اتجاه الانكماش:",
+    "Shrink Direction:"
+  ],
+  "فیلم دومحوره (Bi-Axial) در طول و عرض یکنواخت جمع می‌شود؛ فیلم جهت‌دار در یک جهت بیشتر.": [
+    "ينكمش الفيلم ثنائي المحور (Bi-Axial) بشكل متجانس طولياً وعرضياً؛ أما الفيلم أحادي الاتجاه فينكمش بدرجة أكبر في اتجاه واحد.",
+    "Bi-axial film shrinks evenly in both length and width, while oriented film shrinks more in one direction."
+  ],
+  "درصد جمع‌شوندگی آزاد (Free Shrink):": [
+    "نسبة الانكماش الحر (Free Shrink):",
+    "Free Shrink Percentage:"
+  ],
+  "برای کالاهای نامنظم و گوشه‌دار اهمیت بیشتری دارد.": [
+    "تكتسب هذه الخاصية أهمية أكبر مع المنتجات غير المنتظمة وذات الزوايا.",
+    "This is especially important for irregularly shaped and angular products."
+  ],
+  "مقاومت پارگی و سوراخ‌شدگی:": [
+    "مقاومة التمزق والثقب:",
+    "Tear and Puncture Resistance:"
+  ],
+  "این دو با هم فرق دارند و هر دو باید متناسب با محصول بررسی شوند.": [
+    "هما خاصيتان مختلفتان، وينبغي تقييم كلتيهما بما يتناسب مع المنتج.",
+    "These are different properties, and both should be evaluated for the product."
+  ],
+  "MVTR، Anti-Fog و مانع بو:": [
+    "MVTR ومضاد الضباب (Anti-Fog) والحاجز ضد الروائح:",
+    "MVTR, Anti-Fog, and Odor Barrier:"
+  ],
+  "برای محصولات غذایی، دارویی و حساس به رطوبت.": [
+    "للمنتجات الغذائية والدوائية والحساسة للرطوبة.",
+    "For food, pharmaceutical, and moisture-sensitive products."
+  ],
+  "قابلیت چاپ و رنگ:": [
+    "إمكانية الطباعة واللون:",
+    "Printability and Color:"
+  ],
+  "اگر برند یا اطلاعات محصول روی فیلم درج می‌شود، پیش از سفارش هماهنگ شود.": [
+    "إذا كان سيتم طباعة العلامة التجارية أو معلومات المنتج على الفيلم، فيجب تنسيق ذلك قبل الطلب.",
+    "Coordinate before ordering if the brand or product information will be printed on the film."
+  ],
+  "سازگاری با دستگاه:": [
+    "التوافق مع الآلة:",
+    "Machine Compatibility:"
+  ],
+  "دما، سرعت و نوع تونل یا کابین باید با فیلم همخوانی داشته باشد.": [
+    "يجب أن تتوافق درجة الحرارة والسرعة ونوع النفق أو الحجرة مع الفيلم.",
+    "Temperature, speed, and tunnel or chamber type must be compatible with the film."
   ]
 }
