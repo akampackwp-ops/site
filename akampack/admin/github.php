@@ -369,7 +369,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             $issueType = (string) ($issue['type'] ?? 'خطای همگام‌سازی');
                             $issueMessage = trim((string) ($issue['message'] ?? ''));
                             $issueMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $issueMessage) ?? '';
-                            $moduleIssues[] = ($moduleLabels[$moduleName] ?? $moduleName) . ($issueId !== '' ? ' · ' . $issueId : '') . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . substr($issueMessage, 0, 220) : '');
+                            $moduleIssues[] = ($moduleLabels[$moduleName] ?? $moduleName) . ($issueId !== '' ? ' · ' . $issueId : '') . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . $issueMessage : '');
                         }
                     }
                     $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $downloadedCount . ' فایل دانلودشده، ' . $imported . ' مورد واردشده، ' . $ignored . ' تحویل نادیده‌گرفته‌شده، ' . $deferred . ' مورد معوق و ' . (int) ($returnedImportIssues['count'] ?? 0) . ' مرجوعی';
