@@ -179,6 +179,12 @@ try {
         && empty($unparseableReturn['delivery_available']),
         'malformed JSON deliveries retain the GitHub blob identity so an unchanged bad file is not retried on every refresh');
 
+    $contentStudioSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
+    $googleReportsSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
+    $assert(str_contains($contentStudioSource, "if((\$localOrder['status']??'')==='returned')continue;")
+        && str_contains($googleReportsSource, 'if (isset($returnedOrderFiles[$name])) continue;'),
+        'Content Studio and Google Reports do not retry an unchanged returned delivery until a new delivery version arrives');
+
     $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
     $assert(str_contains($githubAdminSource, 'cms_order_chatgpt_capture_returned_import_issues')
         && str_contains($githubAdminSource, 'github-returned-count')
