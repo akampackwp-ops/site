@@ -2877,6 +2877,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                         // advanced the local status timestamp afterward.
                         $authoritativeMultilingualRevision = $module === 'multilingual'
                             && $status === 'needs_revision'
+                            && ($currentOrder['status'] ?? '') !== 'needs_revision'
                             && !in_array(($currentOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected', 'returned'], true);
                         if (!$authoritativeCompletedDelivery && !$authoritativeMultilingualRevision
                             && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
