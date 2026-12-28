@@ -198,6 +198,17 @@ try {
     $assert(($orphanReturn['order_id'] ?? '') === ($orphanReturnAgain['order_id'] ?? '')
         && count($orphanRecords) === 1 && ($orphanReturn['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/unmapped-delivery.json',
         'unmapped malformed/duplicate files enter the returned queue once with their original path and reason');
+    $capturedOrphan = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
+        'errors' => [[
+            'order_id' => 'unknown-order-0001', 'file' => 'unknown-delivery.json',
+            'type' => 'LocalOrderMappingMissing', 'message' => 'سفارش متناظر پیدا نشد.',
+            'remote_path' => cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/unknown-delivery.json',
+        ]],
+    ], false);
+    $assert(isset($capturedOrphan['keys']['unknown-order-0001'])
+        && isset($capturedOrphan['keys']['unknown-delivery.json'])
+        && count(array_filter($capturedOrphan['records'], static fn(array $item): bool => !empty($item['orphan']))) === 1,
+        'unmapped permanent errors are archived and suppressed from the top-level error banner by their original identifiers');
 
     $contentStudioSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
     $googleReportsSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
