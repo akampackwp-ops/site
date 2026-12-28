@@ -1356,6 +1356,10 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
     $statusNote = (string) ($status['note'] ?? '');
     $sourceSnapshotStale = str_contains($statusNote, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده');
     if ($sourceSnapshotStale) $issues[] = 'source_snapshot_stale';
+    if (str_contains($statusNote, 'قطعه ترجمه‌شده ناقص است')
+        || str_contains($statusNote, 'متن فارسی/عربی منبع در خروجی مقصد باقی مانده')) {
+        $issues[] = 'target_translation_incomplete_or_source_copy';
+    }
     if ($fixtureStatus === 'processing' && $issues !== []) {
         $processingDeliveryIssues[] = $fixtureId . ': ' . implode(', ', array_values(array_unique($issues)));
     } elseif ($fixtureStatus === 'needs_revision') {
