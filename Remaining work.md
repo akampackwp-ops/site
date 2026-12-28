@@ -41,7 +41,7 @@
   **یک‌بار اجرا در CMD از مسیر ریشه مخزن:**
 
   ```bat
-  cd /d C:\xampp\htdocs && git fetch --no-tags origin main && git show FETCH_HEAD:Tools/akam/diagnose_seo_multilingual.php > Tools\akam\diagnose_seo_multilingual.php.download && move /y Tools\akam\diagnose_seo_multilingual.php.download Tools\akam\diagnose_seo_multilingual.php && C:\xampp\php\php.exe C:\xampp\htdocs\Tools\akam\diagnose_seo_multilingual.php
+  cd /d C:\xampp\htdocs && git fetch --no-tags origin main && git show FETCH_HEAD:Tools/akam/diagnose_seo_multilingual.php > Tools\akam\diagnose_seo_multilingual.php.download && move /y Tools\akam\diagnose_seo_multilingual.php.download Tools\akam\diagnose_seo_multilingual.php && C:\xampp\php\php.exe -l C:\xampp\htdocs\Tools\akam\diagnose_seo_multilingual.php && C:\xampp\php\php.exe C:\xampp\htdocs\Tools\akam\diagnose_seo_multilingual.php
   ```
 
   این ابزار به SQL دستی نیاز ندارد؛ اتصال را از تنظیمات همان نصب می‌گیرد و هیچ توکن یا رمز عبوری چاپ نمی‌کند.
