@@ -1326,6 +1326,7 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
             $translationText = (string) ($segment['translation'] ?? '');
             if (trim($translationText) === '') $issues[] = $segmentId . ':blank';
             elseif (cms_multilingual_translation_is_source_copy($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':source-copy';
+            elseif (!cms_multilingual_target_translation_is_valid($translationText, $locale)) $issues[] = $segmentId . ':target-locale-invalid';
             elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $translationText, $locale)) $issues[] = $segmentId . ':protected-token-mismatch';
         }
         foreach (($package['metadata_segments'] ?? []) as $metadataSegment) {
