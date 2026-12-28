@@ -2317,7 +2317,11 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
     if (!$deferBuild) {
         $chromeResult = cms_multilingual_build_shared_chrome($pdo, $locale, true);
         if (!is_array($chromeResult) || ($chromeResult['status'] ?? '') !== 'needs_translation') {
-            cms_multilingual_build_archive($pdo, $locale);
+            try {
+                cms_multilingual_build_archive($pdo, $locale);
+            } catch (DomainException $archiveError) {
+                error_log('Multilingual archive rebuild deferred for ' . $locale . ': ' . substr($archiveError->getMessage(), 0, 500));
+            }
         }
     }
     return count($seen);
@@ -4417,6 +4421,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
             $siteTagline, $body, $canonicalPath, 'article', '', null,
             ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? $category['id'] ?? 0) : 0]
         );
+        cms_multilingual_assert_target_html_localized($document, $locale);
         $segments = ['published', $locale, 'articles'];
         if ($category !== null) {
             $segments[] = 'category';
