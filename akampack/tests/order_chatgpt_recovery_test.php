@@ -536,6 +536,33 @@ try {
     $assert(($completedAfterRecovery['remote_completion_pending'] ?? true) === false, 'successful reconciliation clears the local retry marker');
     $assert($putCount === 2, 'recovery reads the accepted completion marker without issuing a duplicate remote write');
 
+    $remoteReturnOrderId = 'return-test-remote-0001';
+    $remoteReturnOrder = [
+        'schema_version' => 1, 'site_id' => CMS_SITE_ID, 'module' => 'multilingual',
+        'order_id' => $remoteReturnOrderId, 'internal_order_id' => $remoteReturnOrderId,
+        'request_id' => 'multilingual-en-93', 'remote_order_filename' => 'multilingual-en-93.json',
+        'status' => 'delivery_received',
+        'expected_delivery_path' => cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/multilingual-en-93.json',
+    ];
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', 'multilingual', $remoteReturnOrderId), $remoteReturnOrder);
+    $remoteReturnDelivery = [
+        'schema_version' => 1, 'site_id' => CMS_SITE_ID, 'module' => 'multilingual',
+        'order_id' => $remoteReturnOrderId, 'internal_order_id' => $remoteReturnOrderId,
+        'request_id' => 'multilingual-en-93', 'status' => 'ready',
+        'segments' => [['id' => 's-return-remote', 'text' => 'bad translation']],
+    ];
+    $remoteReturn = cms_order_chatgpt_mark_delivery_returned(
+        'multilingual', $remoteReturnOrderId, 'ترجمه برای اصلاح بازگشت داده شد.',
+        'DomainException', $remoteReturnDelivery, 'multilingual-en-93.json', true, str_repeat('f', 40)
+    );
+    $remoteReturnReason = json_decode($remoteFiles[$remoteReturn['reason_path']] ?? '', true);
+    $assert(!empty($remoteReturn['delivery_path']) && !empty($remoteReturn['reason_path'])
+        && isset($remoteFiles[$remoteReturn['delivery_path']])
+        && ($remoteReturnReason['site_id'] ?? '') === CMS_SITE_ID
+        && ($remoteReturnReason['module'] ?? '') === 'multilingual',
+        'returned delivery and its reason are both published under the nested GitHub returned folder with site ownership');
+
+
     // A sent initial order is immutable; subsequent source revisions belong in a locale join.
     $translationOrderId = 'ml-20261227-120000-a1b2c3d4';
     $translationPackage = [
