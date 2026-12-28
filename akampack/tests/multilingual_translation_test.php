@@ -651,8 +651,8 @@ $sharedReadinessCode = $sharedReadinessStart !== false && $sharedReadinessEnd !=
     : '';
 if ($sharedReadinessStart === false || $sharedReadinessEnd === false
     || !str_contains($sharedReadinessCode, 'cms_multilingual_shared_sources($pdo)')
-    || !str_contains($sharedReadinessCode, "($row['status'] ?? '') !== 'approved'")
-    || !str_contains($sharedReadinessCode, "hash_equals(hash('sha256', $value)")
+    || !str_contains($sharedReadinessCode, '($row[\'status\'] ?? \'\') !== \'approved\'')
+    || !str_contains($sharedReadinessCode, 'hash_equals(hash(\'sha256\', $value)')
     || !str_contains($sharedReadinessCode, 'cms_multilingual_translation_is_source_copy')
     || !str_contains($sharedReadinessCode, 'cms_multilingual_translation_preserves_protected_tokens')
     || !str_contains($serviceSource, 'if (!cms_multilingual_shared_translations_complete($pdo, $locale)) continue;')
