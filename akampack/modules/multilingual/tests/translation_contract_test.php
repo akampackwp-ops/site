@@ -338,6 +338,24 @@ try {
 $assert($themeHasTurkeyFlagAlt && $themeHomeGuardRejected,
     'the real AkamPack theme HTML exports image alt text as translation segments and cannot pass English import while Persian content remains');
 
+$sharedSourcesStart = strpos($translationServiceSource, 'function cms_multilingual_shared_sources(PDO $pdo): array');
+$sharedSourcesEnd = strpos($translationServiceSource, "\nfunction cms_multilingual_export_shared(", $sharedSourcesStart === false ? 0 : $sharedSourcesStart + 10);
+$sharedSourcesCode = $sharedSourcesStart !== false && $sharedSourcesEnd !== false
+    ? substr($translationServiceSource, $sharedSourcesStart, $sharedSourcesEnd - $sharedSourcesStart)
+    : '';
+$sharedChromeStart = strpos($translationServiceSource, 'function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $force = false): array');
+$sharedChromeEnd = strpos($translationServiceSource, "\nfunction cms_multilingual_shared_chrome_uses_builder(", $sharedChromeStart === false ? 0 : $sharedChromeStart + 10);
+$sharedChromeCode = $sharedChromeStart !== false && $sharedChromeEnd !== false
+    ? substr($translationServiceSource, $sharedChromeStart, $sharedChromeEnd - $sharedChromeStart)
+    : '';
+$assert(str_contains($sharedSourcesCode, "'nav:primary_label' => 'ناوبری اصلی'")
+    && str_contains($sharedSourcesCode, "'nav:footer_label' => 'پیوندهای فوتر'")
+    && str_contains($sharedChromeCode, "cms_multilingual_assert_target_html_localized($header, $locale)")
+    && str_contains($sharedChromeCode, "cms_multilingual_assert_target_html_localized($footer, $locale)")
+    && str_contains($sharedChromeCode, "'status' => 'needs_translation'"),
+    'shared navigation accessibility labels are translated and incomplete shared header/footer fragments are not overwritten');
+
+
 cms_multilingual_pointer_set($attributeDocument, $attributeSegment['path'], 'Product image');
 $assert(str_contains($attributeDocument['sections'][0]['html'], 'alt="Product image"')
     && str_contains($attributeDocument['sections'][0]['html'], 'data-alt="داده"'),
