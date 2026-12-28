@@ -2868,7 +2868,16 @@ function cms_order_chatgpt_sync_module(string $module): array
                             }
                         }
                         $localUpdatedAt = $currentOrder['status_updated_at'] ?? null;
-                        if (!$authoritativeCompletedDelivery
+                        // A rejected marker newer than the actual delivery must
+                        // restore needs_revision even if an earlier buggy sync
+                        // advanced the local status timestamp afterward.
+                        $rejectedCurrentDelivery = $module === 'multilingual'
+                            && $status === 'needs_revision'
+                            && ($currentOrder['status'] ?? '') === 'delivery_received'
+                            && is_string($currentOrder['delivery_received_at'] ?? null)
+                            && cms_order_chatgpt_timestamp_valid($currentOrder['delivery_received_at'])
+                            && strtotime($remoteUpdatedAt) > strtotime($currentOrder['delivery_received_at']);
+                        if (!$authoritativeCompletedDelivery && !$rejectedCurrentDelivery
                             && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
                             $recordIgnored($kind, $name);
