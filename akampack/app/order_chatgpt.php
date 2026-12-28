@@ -2029,6 +2029,35 @@ function cms_order_chatgpt_mark_delivery_returned(
     if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
         throw new InvalidArgumentException('هویت سفارش مرجوعی معتبر نیست.');
     }
+    $lockPath = cms_order_chatgpt_private_root() . '/locks/returned-' . $module . '-' . $orderId . '.lock';
+    $lock = cms_order_chatgpt_open_submit_lock($lockPath);
+    if (!flock($lock, LOCK_EX)) {
+        fclose($lock);
+        throw new RuntimeException('قفل ثبت مرجوعی سفارش دریافت نشد.');
+    }
+    try {
+        return cms_order_chatgpt_mark_delivery_returned_unlocked(
+            $module, $orderId, $reason, $errorType, $delivery, $sourceFile, $publishRemote, $sourceBlobSha
+        );
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function cms_order_chatgpt_mark_delivery_returned_unlocked(
+    string $module,
+    string $orderId,
+    string $reason,
+    string $errorType = 'DeliveryValidationFailure',
+    ?array $delivery = null,
+    ?string $sourceFile = null,
+    bool $publishRemote = true,
+    ?string $sourceBlobSha = null
+): array {
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('هویت سفارش مرجوعی معتبر نیست.');
+    }
     $orderPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
     $order = cms_order_chatgpt_json_read($orderPath);
     $reason = trim($reason);
