@@ -3197,16 +3197,6 @@ function cms_order_chatgpt_sync_module(string $module): array
                         clearstatcache(true, $deliveryPath);
                         $existingDeliveryStat = @lstat($deliveryPath);
                         $sameExistingDelivery = false;
-                        $completedMultilingualOrder = $module === 'multilingual'
-                            && ($currentOrder['status'] ?? '') === 'completed';
-                        if ($completedMultilingualOrder
-                            && (!is_string($currentOrder['delivery_remote_blob_sha'] ?? null)
-                                || preg_match('/\\A[a-f0-9]{40}\\z/iD', (string) $currentOrder['delivery_remote_blob_sha']) !== 1
-                                || !is_string($remoteBlobSha ?? null)
-                                || preg_match('/\\A[a-f0-9]{40}\\z/iD', (string) $remoteBlobSha) !== 1
-                                || !hash_equals((string) $currentOrder['delivery_remote_blob_sha'], (string) $remoteBlobSha))) {
-                            throw new RuntimeException('تحویل سفارش ترجمه تکمیل‌شده با اثرانگشت ثبت‌شده هنگام تکمیل متفاوت است؛ سابقه تحویل اصلی حفظ شد.');
-                        }
                         if ($existingDeliveryStat !== false) {
                             if (!is_array($existingDeliveryStat) || (($existingDeliveryStat['mode'] & 0170000) !== 0100000) || is_link($deliveryPath)) {
                                 throw new RuntimeException('فایل تحویل محلی موجود معتبر نیست.');
@@ -3214,9 +3204,6 @@ function cms_order_chatgpt_sync_module(string $module): array
                             $existingDelivery = cms_order_chatgpt_json_read($deliveryPath);
                             $sameExistingDelivery = cms_order_chatgpt_json_equivalent($existingDelivery, $remote);
                             if (!$sameExistingDelivery) {
-                                if ($completedMultilingualOrder) {
-                                    throw new RuntimeException('فایل تحویل سفارش ترجمه تکمیل‌شده قابل جایگزینی نیست؛ نسخه ثبت‌شده هنگام تکمیل حفظ شد.');
-                                }
                                 if ($module !== 'multilingual'
                                     || !cms_order_chatgpt_multilingual_delivery_is_authoritative($id, $name, $currentOrder, $remote)) {
                                     throw new RuntimeException('تحویل محلی با نسخه GitHub متفاوت است و نسخه جدید با سفارش اصلی و اثرانگشت بسته مبدأ تأیید نشد؛ نسخه قبلی حفظ شد.');
