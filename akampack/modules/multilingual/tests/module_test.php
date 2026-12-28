@@ -520,6 +520,26 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_content
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_locale(')
     && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, (string)$contentId, $actorId, [$locale], true)'),
     'saving a newly enabled language can backfill only that locale for existing published content');
+$saveLanguageStart = strpos($translationServiceSource, 'function cms_multilingual_save_language(');
+$saveLanguageEnd = $saveLanguageStart === false ? false : strpos($translationServiceSource, "\nfunction ", $saveLanguageStart + 10);
+$saveLanguageCode = $saveLanguageStart !== false && $saveLanguageEnd !== false
+    ? substr($translationServiceSource, $saveLanguageStart, $saveLanguageEnd - $saveLanguageStart)
+    : '';
+$removeLocaleStart = strpos($translationServiceSource, 'function cms_multilingual_remove_locale_outputs(');
+$removeLocaleEnd = $removeLocaleStart === false ? false : strpos($translationServiceSource, "\nfunction ", $removeLocaleStart + 10);
+$removeLocaleCode = $removeLocaleStart !== false && $removeLocaleEnd !== false
+    ? substr($translationServiceSource, $removeLocaleStart, $removeLocaleEnd - $removeLocaleStart)
+    : '';
+$assert(str_contains($saveLanguageCode, "SET status = 'cancelled'")
+    && str_contains($saveLanguageCode, 'DELETE FROM mod_multilingual_build_queue WHERE locale = :locale')
+    && str_contains($saveLanguageCode, 'cms_multilingual_remove_locale_outputs($locale)')
+    && str_contains($saveLanguageCode, 'cms_multilingual_queue_locale_refresh($pdo, $locale)')
+    && str_contains($saveLanguageCode, 'cms_multilingual_queue_locale_url_rebuild($pdo, $locale)')
+    && str_contains($removeLocaleCode, "DIRECTORY_SEPARATOR . 'published'")
+    && str_contains($removeLocaleCode, 'cms_multilingual_remove_tree($localeDirectory, $publishedRoot)')
+    && !str_contains($removeLocaleCode, 'DELETE FROM mod_multilingual_entries')
+    && !str_contains($removeLocaleCode, 'DELETE FROM mod_multilingual_shared'),
+    'disabling a locale cancels queued jobs and removes only public output while preserving SQL translations; re-enabling schedules fresh output rebuilds');
 
 $upgradeBackfillStart = strpos($moduleSource, '$upgradeRevision =');
 $upgradeBackfillEnd = $upgradeBackfillStart === false
