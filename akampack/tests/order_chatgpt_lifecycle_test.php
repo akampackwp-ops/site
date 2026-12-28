@@ -466,9 +466,9 @@ try {
     $assert(str_contains($multilingualOrderSource, "['completed', 'superseded', 'cancelled', 'rejected', 'returned', 'needs_revision']"),
         'multilingual importer never re-imports rejected or returned source deliveries');
     $assert(str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
-        && str_contains($githubAdminSource, 'expected_delivery_path قبلی را بازنویسی نکن'),
+        && str_contains($githubAdminSource, 'expected_delivery_path قبلی آن را اصلاح/بازنویسی'),
         'generated translation prompt rechecks authoritative remote status and forbids rewriting rejected orders');
-    $assert(str_contains($githubAdminSource, 'سفارش جایگزین با شناسه مستقل')
+    $assert(str_contains($githubAdminSource, 'سفارش جایگزین مستقل با')
         && str_contains($githubAdminSource, 'سفارش جایگزین: '),
         'generated translation prompt explains the immutable replacement-order lifecycle');
 
