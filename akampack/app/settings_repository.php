@@ -171,6 +171,7 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
              VALUES (1, :site_name, :site_tagline, :contact_email, :homepage_page_id, :blog_homepage_page_id, :updated_by)
              ON DUPLICATE KEY UPDATE
                 site_name = VALUES(site_name), site_tagline = VALUES(site_tagline),
+                contact_email = VALUES(contact_email),
                 homepage_page_id = VALUES(homepage_page_id),
                 blog_homepage_page_id = VALUES(blog_homepage_page_id),
                 updated_by = VALUES(updated_by)'
