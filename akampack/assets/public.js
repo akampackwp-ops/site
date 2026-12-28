@@ -5,6 +5,9 @@ document.documentElement.classList.add('js');
 
 document.addEventListener('click', event => {
   if (!(event.target instanceof Element)) return;
+  document.querySelectorAll('details.hem2-language[open]').forEach(menu => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
   const option = event.target.closest('.hem2-language-option');
   if (!option || option instanceof HTMLAnchorElement) return;
   const destination = option.dataset.href;
