@@ -635,7 +635,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($pdo->inTransaction()) { $pdo->rollBack(); }
             $error = $exception->getMessage();
             $ajaxStatus = 422;
-            $submitted = array_intersect_key($_POST, array_flip(['site_name', 'site_tagline', 'homepage_page_id', 'blog_homepage_page_id', 'favicon_media_public_id']));
+            $submitted = array_intersect_key($_POST, array_flip(['site_name', 'site_tagline', 'contact_email', 'homepage_page_id', 'blog_homepage_page_id', 'favicon_media_public_id']));
             $submitted = array_filter($submitted, static fn (mixed $value): bool => is_string($value));
             $settings = array_merge(cms_settings_repository_get($pdo), $submitted);
         } catch (Throwable $exception) {
@@ -852,6 +852,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <div class="fields">
 <label>نام سایت<input name="site_name" maxlength="160" value="<?= cms_escape((string) $settings['site_name']) ?>" required></label>
 <label>شعار یا توضیح کوتاه<input name="site_tagline" maxlength="240" value="<?= cms_escape((string) $settings['site_tagline']) ?>"></label>
+<label>ایمیل دریافت درخواست‌های فرم تماس<input type="email" name="contact_email" maxlength="254" dir="ltr" autocomplete="email" placeholder="info@example.com" value="<?= cms_escape((string) ($settings['contact_email'] ?? '')) ?>"><small class="hint">پیام فرم‌های تماس سایت به این نشانی ارسال می‌شوند.</small></label>
 </div>
 </section>
 
