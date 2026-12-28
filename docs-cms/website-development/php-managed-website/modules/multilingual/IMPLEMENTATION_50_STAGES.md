@@ -231,13 +231,13 @@
 
 **نتیجه: تمام اجراهای این commit موفق**
 
-کد روی شاخه `main` در commit `68aef581caf47c443345c3de79164ab874a61f11` آزمایش شد:
+کد روی شاخه `main` در commit `737d7dff552bdfaae58754e02a5d9938dc728393` آزمایش شد:
 
 - Windows: **۲۱۹ فایل PHP بدون خطای نحوی، ۵۳ مجموعه تست PHP، ۳۷ بررسی syntax جاوااسکریپت و ۶ تست Node**؛ همگی موفق.
 - قرارداد چندزبانه: **۳۲۶ assertion** موفق.
 - قرارداد schema: **۴۳۸ assertion** موفق.
 - تست smoke ماژول‌ها: **۴۴۴ assertion** موفق.
-- چرخه سفارش و بازیابی: تست‌های lifecycle و recovery موفق؛ از جمله ۱۰۵ assertion چرخه سفارش و ۶۹ assertion بازیابی.
+- چرخه سفارش و بازیابی: تست‌های lifecycle و recovery موفق؛ از جمله ۱۰۵ assertion چرخه سفارش و ۷۳ assertion بازیابی؛ تست بازیابی، اعتبارسنجی تحویل remote، رد source دستکاری‌شده و قرنطینه قابل‌بازیابی فایل تحویل محلی را نیز پوشش می‌دهد.
 - MariaDB 10.11: **۱۷۶ assertion** موفق.
 - MariaDB 11.4: **۱۷۶ assertion** موفق.
 - SEO editor، بسته‌های SEO، sitemap چندزبانه، JavaScript سازنده، تعاملات UI و آزمون‌های مرورگر Firefox و WebKit موفق.
