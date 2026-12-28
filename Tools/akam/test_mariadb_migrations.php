@@ -2080,6 +2080,35 @@ try {
         ]);
         $assert($sharedReadinessBlocked,
             'a locale cannot pass shared-translation readiness while any current shared string lacks an approved current translation');
+        $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'");
+        $staleProbeInsert = $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue
+                (target_type, target_key, locale, reason, status, attempts, updated_at)
+             VALUES ('site', :target, 'en', 'worker-recovery-test', 'processing', :attempts,
+                     DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 11 MINUTE))"
+        );
+        $staleProbeInsert->execute(['target' => 'worker-recovery-probe-requeue', 'attempts' => 2]);
+        $staleProbeInsert->execute(['target' => 'worker-recovery-probe-max-attempts', 'attempts' => 5]);
+        $staleProbeInsert->execute(['target' => 'worker-recovery-probe-pending-duplicate', 'attempts' => 1]);
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue
+                (target_type, target_key, locale, reason, status, attempts)
+             VALUES ('site', 'worker-recovery-probe-pending-duplicate', 'en', 'worker-recovery-test', 'pending', 0)"
+        )->execute();
+        $staleRecoveryResult = cms_multilingual_with_publish_lock(
+            static fn (): array => cms_multilingual_recover_stale_build_jobs($pdo)
+        );
+        $staleProbeStates = $pdo->query(
+            "SELECT target_key, status FROM mod_multilingual_build_queue
+             WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'"
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+        $assert(($staleProbeStates['worker-recovery-probe-requeue'] ?? null) === 'pending'
+            && ($staleProbeStates['worker-recovery-probe-max-attempts'] ?? null) === 'failed'
+            && ($staleProbeStates['worker-recovery-probe-pending-duplicate'] ?? null) === 'pending'
+            && (int) ($staleRecoveryResult['requeued'] ?? 0) >= 1
+            && (int) ($staleRecoveryResult['failed'] ?? 0) >= 2,
+            'a stopped worker requeues recoverable jobs but fails exhausted or superseded processing rows without losing the newer pending job');
+        $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'");
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(!isset($reenabledSitemap[$renamedArticleUrl])
             && cms_multilingual_finalize_locale_readiness($pdo) === 0,
