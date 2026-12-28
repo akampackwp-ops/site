@@ -2030,5 +2030,369 @@
   "انتخاب گرید مواد اولیه:": [
     "اختيار درجة المواد الخام:",
     "Select the Raw Material Grade:"
+  ],
+  "ایمنی و الزامات زیست‌محیطی": [
+    "السلامة والمتطلبات البيئية",
+    "Safety and Environmental Requirements"
+  ],
+  "استانداردهای ایمنی فیلم شیرینگ": [
+    "معايير سلامة فيلم الانكماش الحراري",
+    "Shrink Film Safety Standards"
+  ],
+  "انتخاب فیلم شیرینگ مناسب، علاوه بر ویژگی‌های فنی، به رعایت استانداردهای ایمنی و الزامات زیست‌محیطی نیز بستگی دارد. برای بسته‌بندی مواد غذایی و دارویی، باید از فیلم‌هایی با گرید مناسب و تأییدیه‌های معتبر تماس با مواد غذایی استفاده شود. فیلم‌های POF به دلیل شفافیت، انعطاف‌پذیری و ظاهر مناسب، کاربرد گسترده‌ای در این حوزه دارند.": [
+    "لا يعتمد اختيار فيلم الانكماش الحراري المناسب على الخصائص الفنية فحسب، بل يتطلب أيضاً الالتزام بمعايير السلامة والمتطلبات البيئية. وفي تغليف الأغذية والمنتجات الدوائية، ينبغي استخدام أفلام بدرجة مناسبة وحاصلة على اعتمادات موثوقة لملامسة الأغذية. وتُستخدم أفلام POF على نطاق واسع في هذا المجال بفضل شفافيتها ومرونتها ومظهرها المناسب.",
+    "Selecting the right shrink film involves not only technical properties but also compliance with safety standards and environmental requirements. Food and pharmaceutical packaging should use suitable film grades with reliable food-contact approvals. POF films are widely used in this field because of their clarity, flexibility, and appearance."
+  ],
+  "از نظر زیست‌محیطی، فیلم‌های PE و POF در صورت تفکیک و جمع‌آوری صحیح، قابلیت بازیافت دارند. در مقابل، بازیافت PVC به دلیل ساختار کلردار آن پیچیدگی بیشتری دارد. در نهایت، بررسی جنس فیلم، ضخامت، کاربرد و الزامات ایمنی به انتخاب محصولی متناسب با نیاز خط بسته‌بندی کمک می‌کند.": [
+    "من الناحية البيئية، يمكن إعادة تدوير أفلام PE و POF عند فرزها وجمعها بصورة صحيحة. أما إعادة تدوير PVC فتتسم بتعقيد أكبر بسبب تركيبها المحتوي على الكلور. وفي النهاية، يساعد فحص مادة الفيلم وسماكته واستخدامه ومتطلبات السلامة على اختيار منتج يلائم احتياجات خط التغليف.",
+    "From an environmental perspective, PE and POF films can be recycled when properly sorted and collected. PVC recycling is more complex because of its chlorine-containing structure. Reviewing the film material, thickness, application, and safety requirements helps select a product suited to the packaging line."
+  ],
+  "واحدهای ضخامت": [
+    "وحدات السماكة",
+    "Thickness Units"
+  ],
+  "واحد گیج در فیلم شیرینگ": [
+    "وحدة Gauge في فيلم الانكماش الحراري",
+    "Gauge Units in Shrink Film"
+  ],
+  "ضخامت فیلم شیرینگ با دو واحد میکرون و گیج (Gauge) بیان می‌شود. رابطه آن‌ها ساده است: هر ۱۰۰ گیج برابر ۱ میل و حدود ۲۵٫۴ میکرون است.": [
+    "تُعبَّر سماكة فيلم الانكماش الحراري بوحدتين: الميكرون وقياس Gauge. والعلاقة بينهما بسيطة: كل ١٠٠ Gauge تعادل ١ ميل، أي نحو ٢٥٫٤ ميكرون.",
+    "Shrink film thickness is expressed in microns and gauge. The relationship is straightforward: every 100 gauge equals 1 mil, or approximately 25.4 microns."
+  ],
+  "محدوده رایج گیج": [
+    "نطاق Gauge الشائع",
+    "Common Gauge Range"
+  ],
+  "معادل تقریبی": [
+    "المكافئ التقريبي",
+    "Approximate Equivalent"
+  ],
+  "۴۵ تا ۱۰۰ گیج": [
+    "٤٥ إلى ١٠٠ Gauge",
+    "45 to 100 gauge"
+  ],
+  "حدود ۱۲ تا ۲۵ میکرون": [
+    "نحو ١٢ إلى ٢٥ ميكرون",
+    "Approximately 12 to 25 microns"
+  ],
+  "۶۰ تا ۱۲۰ گیج": [
+    "٦٠ إلى ١٢٠ Gauge",
+    "60 to 120 gauge"
+  ],
+  "حدود ۱۵ تا ۳۰ میکرون": [
+    "نحو ١٥ إلى ٣٠ ميكرون",
+    "Approximately 15 to 30 microns"
+  ],
+  "۲۰۰ تا ۶۰۰ گیج": [
+    "٢٠٠ إلى ٦٠٠ Gauge",
+    "200 to 600 gauge"
+  ],
+  "حدود ۵۰ تا ۱۵۰ میکرون": [
+    "نحو ٥٠ إلى ١٥٠ ميكرون",
+    "Approximately 50 to 150 microns"
+  ],
+  "قیمت‌گذاری": [
+    "التسعير",
+    "Pricing"
+  ],
+  "قیمت فیلم شیرینگ به چه عواملی بستگی دارد؟": [
+    "ما العوامل التي يعتمد عليها سعر فيلم الانكماش الحراري؟",
+    "What Factors Affect Shrink Film Pricing?"
+  ],
+  "قیمت نایلون شیرینگ عدد ثابتی نیست و به شرایط بازار مواد اولیه پتروشیمی و مشخصات سفارش وابسته است. فروش فیلم شیرینگ بر مبنای کیلوگرم انجام می‌شود و عوامل زیر در قیمت نهایی اثر دارند:": [
+    "ليس لسعر فيلم الانكماش الحراري قيمة ثابتة؛ فهو يعتمد على ظروف سوق المواد الخام البتروكيماوية ومواصفات الطلب. ويُباع فيلم الانكماش الحراري بالكيلوغرام، وتؤثر العوامل التالية في السعر النهائي:",
+    "Shrink film pricing is not fixed; it depends on petrochemical raw-material market conditions and order specifications. Shrink film is sold by the kilogram, and the following factors affect the final price:"
+  ],
+  "جنس و گرید مواد اولیه": [
+    "نوع المادة الخام ودرجتها",
+    "Raw Material Type and Grade"
+  ],
+  "نوع مواد و کیفیت ترکیب آن‌ها.": [
+    "نوع المواد وجودة مزيجها.",
+    "Material type and blend quality."
+  ],
+  "ضخامت فیلم": [
+    "سماكة الفيلم",
+    "Film Thickness"
+  ],
+  "ضخامت موردنیاز و میزان مصرف مواد.": [
+    "السماكة المطلوبة وكمية المواد المستهلكة.",
+    "Required thickness and material consumption."
+  ],
+  "عرض و ابعاد رول": [
+    "عرض اللفة وأبعادها",
+    "Roll Width and Dimensions"
+  ],
+  "عرض، طول و اندازه رول سفارشی.": [
+    "عرض اللفة وطولها وأبعادها حسب الطلب.",
+    "Custom roll width, length, and dimensions."
+  ],
+  "وزن و حجم سفارش": [
+    "وزن الطلب وحجمه",
+    "Order Weight and Volume"
+  ],
+  "مقدار سفارش و تعداد رول‌ها.": [
+    "كمية الطلب وعدد اللفات.",
+    "Order quantity and number of rolls."
+  ],
+  "شفاف یا رنگی بودن": [
+    "شفاف أو ملون",
+    "Clear or Colored"
+  ],
+  "رنگ، شفافیت و ظاهر نهایی فیلم.": [
+    "لون الفيلم وشفافيته ومظهره النهائي.",
+    "Film color, clarity, and final appearance."
+  ],
+  "افزودنی‌های موردنیاز": [
+    "الإضافات المطلوبة",
+    "Required Additives"
+  ],
+  "افزودنی‌ها برای بهبود عملکرد فیلم.": [
+    "إضافات لتحسين أداء الفيلم.",
+    "Additives used to improve film performance."
+  ],
+  "قیمت واقعی را با مشخصات فنی بسنجید": [
+    "قيّم السعر الفعلي وفق المواصفات الفنية",
+    "Assess Price Against Technical Specifications"
+  ],
+  "هنگام مقایسه قیمت، مشخصات فنی را هم مقایسه کنید. فیلم ارزان‌تر با ضخامت یا استحکام کمتر ممکن است مصرف و ضایعات بیشتری ایجاد کند و در عمل گران‌تر تمام شود.": [
+    "عند مقارنة الأسعار، قارن المواصفات الفنية أيضاً. فقد يؤدي الفيلم الأقل سعراً إذا كان أقل سماكة أو متانة إلى استهلاك وهدر أكبر، ما يجعله أعلى تكلفة في الواقع.",
+    "When comparing prices, compare technical specifications as well. A cheaper film with lower thickness or strength may result in greater consumption and waste, making it more expensive in practice."
+  ],
+  "درخواست بررسی سفارش ←": [
+    "طلب مراجعة الطلب ←",
+    "Request an Order Review ←"
+  ],
+  "پرسش‌های متداول": [
+    "الأسئلة الشائعة",
+    "Frequently Asked Questions"
+  ],
+  "پاسخ به پرسش‌های شما درباره فیلم شیرینگ": [
+    "إجابات عن أسئلتكم حول فيلم الانكماش الحراري",
+    "Answers to Your Questions About Shrink Film"
+  ],
+  "فیلم شیرینگ برای چه محصولاتی مناسب است؟": [
+    "ما المنتجات التي يناسبها فيلم الانكماش الحراري؟",
+    "What Products Is Shrink Film Suitable For?"
+  ],
+  "فیلم شیرینگ برای بسته‌بندی انواع محصولات غذایی، نوشیدنی، دارویی، آرایشی، قطعات صنعتی، لوازم خانگی و پک‌های چندتایی کاربرد دارد. نوع فیلم (PE، POF یا PVC) با توجه به وزن، ابعاد و کاربرد محصول انتخاب می‌شود.": [
+    "يُستخدم فيلم الانكماش الحراري لتغليف مجموعة متنوعة من المنتجات الغذائية والمشروبات والمنتجات الدوائية ومستحضرات التجميل والقطع الصناعية والأجهزة المنزلية والعبوات متعددة القطع. ويُختار نوع الفيلم (PE أو POF أو PVC) وفقاً لوزن المنتج وأبعاده واستخدامه.",
+    "Shrink film is used to package a range of food products, beverages, pharmaceuticals, cosmetics, industrial components, home appliances, and multipacks. The film type (PE, POF, or PVC) is selected according to product weight, dimensions, and application."
+  ],
+  "تفاوت فیلم شیرینگ PE، POF و PVC چیست؟": [
+    "ما الفرق بين أفلام الانكماش الحراري PE و POF و PVC؟",
+    "What Is the Difference Between PE, POF, and PVC Shrink Films?"
+  ],
+  "فیلم PE برای بسته‌بندی‌های صنعتی و محصولات سنگین، POF برای محصولات غذایی و بسته‌بندی‌های شفاف و بهداشتی، و PVC بیشتر برای کالاهای سبک و فروشگاهی استفاده می‌شود.": [
+    "يُستخدم فيلم PE للتغليف الصناعي والمنتجات الثقيلة، وفيلم POF للمنتجات الغذائية والتغليف الشفاف والصحي، بينما يُستخدم PVC غالباً للسلع الخفيفة ومنتجات المتاجر.",
+    "PE film is used for industrial packaging and heavy products, POF for food products and clear, hygienic packaging, while PVC is used more often for lightweight retail goods."
+  ],
+  "آیا امکان چاپ اختصاصی روی فیلم شیرینگ وجود دارد؟": [
+    "هل تتوفر إمكانية الطباعة المخصصة على فيلم الانكماش الحراري؟",
+    "Is Custom Printing Available on Shrink Film?"
+  ],
+  "بله. امکان تولید فیلم شیرینگ چاپی با طرح، لوگو و اطلاعات اختصاصی برند، متناسب با نیاز مشتری وجود دارد. چاپ اختصاصی علاوه بر محافظت از محصول، به برندسازی و افزایش جذابیت بسته‌بندی کمک می‌کند.": [
+    "نعم. يمكن إنتاج فيلم انكماش حراري مطبوع بتصميم وشعار ومعلومات خاصة بالعلامة التجارية وفقاً لاحتياجات العميل. وإلى جانب حماية المنتج، تساعد الطباعة المخصصة على تعزيز العلامة التجارية وجاذبية العبوة.",
+    "Yes. Shrink film can be produced with custom designs, logos, and brand information to meet customer requirements. In addition to protecting the product, custom printing supports branding and enhances packaging appeal."
+  ],
+  "چگونه ضخامت مناسب فیلم شیرینگ را انتخاب کنیم؟": [
+    "كيف تختار السماكة المناسبة لفيلم الانكماش الحراري؟",
+    "How Do You Choose the Right Shrink Film Thickness?"
+  ],
+  "ضخامت مناسب به عواملی مانند وزن محصول، ابعاد بسته، نوع دستگاه شیرینگ، شرایط حمل‌ونقل و میزان مقاومت موردنیاز بستگی دارد. کارشناسان آکام‌پک با بررسی این موارد، ضخامت مناسب هر کاربرد را پیشنهاد می‌کنند.": [
+    "تعتمد السماكة المناسبة على عوامل مثل وزن المنتج وأبعاد العبوة ونوع آلة الانكماش الحراري وظروف النقل ومستوى المقاومة المطلوب. ويقترح مختصو AkamPack السماكة المناسبة لكل استخدام بعد مراجعة هذه العوامل.",
+    "The right thickness depends on factors such as product weight, package dimensions, shrink-machine type, transport conditions, and required strength. AkamPack specialists recommend a suitable thickness for each application after reviewing these factors."
+  ],
+  "آیا آکام‌پک امکان تولید فیلم شیرینگ در ابعاد سفارشی را دارد؟": [
+    "هل تستطيع AkamPack إنتاج فيلم انكماش حراري بأبعاد مخصصة؟",
+    "Can AkamPack Manufacture Shrink Film to Custom Dimensions?"
+  ],
+  "بله. آکام‌پک به‌عنوان تولیدکننده فیلم شیرینگ، امکان تولید رول‌ها را در عرض، ضخامت، متراژ و مشخصات فنی سفارشی متناسب با خطوط بسته‌بندی و نیاز صنایع مختلف فراهم کرده است.": [
+    "نعم. بصفتها مُصنّعاً لأفلام الانكماش الحراري، توفر AkamPack لفائف بعروض وسماكات وأطوال ومواصفات فنية مخصصة تتناسب مع خطوط التغليف واحتياجات مختلف الصناعات.",
+    "Yes. As a shrink film manufacturer, AkamPack can produce rolls with custom widths, thicknesses, lengths, and technical specifications suited to packaging lines and the needs of different industries."
+  ],
+  "استرچ": [
+    "الاسترتش",
+    "Stretch"
+  ],
+  "فیلم استرچ آکام‌پک پوششی کشسان و مقاوم برای بسته‌بندی و تثبیت کالا روی پالت است. این محصول با چسبندگی مناسب، از کالاها در برابر گردوغبار و جابه‌جایی هنگام حمل‌ونقل و انبارداری محافظت می‌کند. در انواع دستی و ماشینی، شفاف و رنگی و متناسب با نیاز صنایع تولید می‌شود.": [
+    "فيلم الاسترتش من AkamPack غلاف مرن ومتين لتغليف البضائع وتثبيتها على المنصات. وبفضل التصاقه المناسب، يحمي البضائع من الغبار والتحرك أثناء النقل والتخزين. ويُنتج بأنواع يدوية وآلية وشفافة وملونة لتلبية احتياجات الصناعات المختلفة.",
+    "AkamPack stretch film is a flexible, durable wrap used to package and secure goods on pallets. Its suitable cling helps protect goods from dust and movement during transport and storage. It is produced in hand and machine grades, clear and colored, to meet different industrial needs."
+  ],
+  "تنوع تولید": [
+    "تنوع الإنتاج",
+    "Product Range"
+  ],
+  "دستی، ماشینی، شفاف و رنگی": [
+    "يدوي وآلي وشفاف وملون",
+    "Hand, Machine, Clear, and Colored"
+  ],
+  "کشش برای تثبیت و مهار بار": [
+    "الاستطالة لتثبيت الحمولة وتأمينها",
+    "Stretch for Load Stabilization and Securing"
+  ],
+  "فیلم استرچ آکام‌پک": [
+    "فيلم الاسترتش من AkamPack",
+    "AkamPack Stretch Film"
+  ],
+  "فیلم استرچ آکام پک برای مبل": [
+    "فيلم الاسترتش من AkamPack للأثاث",
+    "AkamPack Stretch Film for Furniture"
+  ],
+  "فیلم استرچ آکام پک برای میوه": [
+    "فيلم الاسترتش من AkamPack للفواكه",
+    "AkamPack Stretch Film for Fruit"
+  ],
+  "ضخامت و ابعاد متنوع": [
+    "سماكات وأبعاد متنوعة",
+    "Various Thicknesses and Dimensions"
+  ],
+  "قابل انتخاب برای هر کاربرد": [
+    "قابلة للاختيار لكل استخدام",
+    "Selectable for Each Application"
+  ],
+  "دو روش مصرف": [
+    "طريقتا استخدام",
+    "Two Application Methods"
+  ],
+  "دستی و ماشینی": [
+    "يدوي وآلي",
+    "Hand and Machine"
+  ],
+  "رنگ‌های استاندارد و سفارشی": [
+    "ألوان قياسية ومخصصة",
+    "Standard and Custom Colors"
+  ],
+  "فرمولاسیون تخصصی": [
+    "تركيبة متخصصة",
+    "Specialized Formulation"
+  ],
+  "امکان افزودنی‌های ویژه": [
+    "إمكانية استخدام إضافات خاصة",
+    "Special Additives Available"
+  ],
+  "فیلم استرچ چیست؟": [
+    "ما هو فيلم الاسترتش؟",
+    "What Is Stretch Film?"
+  ],
+  "فیلم استرچ یا Stretch Film نوعی پوشش پلیمری کشسان و انعطاف‌پذیر است که برای بسته‌بندی و تثبیت کالا استفاده می‌شود. این فیلم با کشیده‌شدن و پیچیده‌شدن دور محصول یا پالت، از جابه‌جایی، گردوغبار و آسیب‌های سطحی هنگام حمل‌ونقل و انبارداری جلوگیری می‌کند. فیلم استرچ در انواع دستی و ماشینی و مدل‌های شفاف و رنگی تولید می‌شود و در بسته‌بندی محصولات صنعتی و کالاهای پالت‌شده کاربرد دارد.": [
+    "فيلم الاسترتش أو Stretch Film هو غلاف بوليمري مرن وقابل للتمدد يُستخدم لتغليف البضائع وتثبيتها. ويُشدّ هذا الفيلم ويُلف حول المنتج أو المنصة لمنع الحركة والتعرض للغبار والأضرار السطحية أثناء النقل والتخزين. ويُنتج فيلم الاسترتش بأنواع يدوية وآلية وبنسخ شفافة وملونة، ويُستخدم في تغليف المنتجات الصناعية والبضائع الموضوعة على المنصات.",
+    "Stretch film is an elastic, flexible polymer wrap used to package and secure goods. It is stretched and wrapped around a product or pallet to prevent movement, dust exposure, and surface damage during transport and storage. It is produced in hand and machine grades, in clear and colored versions, and is used for industrial products and palletized goods."
+  ],
+  "انواع فیلم استرچ": [
+    "أنواع فيلم الاسترتش",
+    "Types of Stretch Film"
+  ],
+  "انواع فیلم استرچ بر اساس کاربرد": [
+    "أنواع فيلم الاسترتش حسب الاستخدام",
+    "Stretch Film Types by Application"
+  ],
+  "فیلم‌های استرچ با توجه به روش بسته‌بندی و نوع مصرف، در مدل‌های مختلفی تولید می‌شوند که هرکدام برای کاربردهای مشخصی مناسب هستند.": [
+    "تُنتج أفلام الاسترتش بأنواع مختلفة وفقاً لطريقة التغليف ونوع الاستخدام، ويُناسب كل نوع تطبيقات محددة.",
+    "Stretch films are manufactured in different types according to packaging method and use, with each type suited to specific applications."
+  ],
+  "H": [
+    "H",
+    "H"
+  ],
+  "فیلم استرچ دستی": [
+    "فيلم استرتش يدوي",
+    "Hand Stretch Film"
+  ],
+  "برای بسته‌بندی و تثبیت کالاها با استفاده از نیروی دست طراحی شده است. انعطاف‌پذیری و سهولت استفاده، آن را برای انبارها، فروشگاه‌ها و بسته‌بندی‌های با حجم کم و متوسط مناسب می‌کند.": [
+    "صُمم لتغليف البضائع وتثبيتها باستخدام اليد. وتجعله مرونته وسهولة استخدامه مناسباً للمستودعات والمتاجر وعمليات التغليف ذات الأحجام الصغيرة والمتوسطة.",
+    "Designed for wrapping and securing goods by hand. Its flexibility and ease of use make it suitable for warehouses, retail stores, and low- to medium-volume packaging."
+  ],
+  "استفاده آسان / بسته‌بندی دستی": [
+    "سهولة الاستخدام / تغليف يدوي",
+    "Easy to Use / Manual Packaging"
+  ],
+  "M": [
+    "M",
+    "M"
+  ],
+  "فیلم استرچ ماشینی": [
+    "فيلم استرتش آلي",
+    "Machine Stretch Film"
+  ],
+  "برای استفاده در دستگاه‌های بسته‌بندی و خطوط تولید طراحی شده است. مقاومت و کشش مناسب آن، امکان بسته‌بندی یکنواخت و سریع پالت‌ها را در حجم بالا فراهم می‌کند.": [
+    "صُمم للاستخدام في آلات التغليف وخطوط الإنتاج. وتتيح مقاومته وقابليته المناسبة للتمدد تغليف المنصات بسرعة وبشكل متجانس عند التعامل مع أحجام كبيرة.",
+    "Designed for packaging machines and production lines. Its suitable strength and stretch properties enable fast, consistent pallet wrapping at high volumes."
+  ],
+  "سرعت بالا / بسته‌بندی صنعتی": [
+    "سرعة عالية / تغليف صناعي",
+    "High Speed / Industrial Packaging"
+  ],
+  "مشخصات فنی فیلم استرچ آکام‌پک": [
+    "المواصفات الفنية لفيلم الاسترتش من AkamPack",
+    "AkamPack Stretch Film Technical Specifications"
+  ],
+  "فیلم استرچ آکام‌پک با مواد اولیه LLDPE و ساختار پنج‌لایه تولید می‌شود. ضخامت، عرض و متراژ رول، میزان چسبندگی و رنگ بر اساس نوع کالا، وزن پالت و دستگاه بسته‌بندی قابل انتخاب است؛ کارشناسان آکام‌پک مشخصات مناسب هر کاربرد را بررسی و پیشنهاد می‌کنند.": [
+    "يُنتج فيلم الاسترتش من AkamPack من مادة LLDPE وبتركيب خماسي الطبقات. ويمكن اختيار سماكة اللفة وعرضها وطولها ودرجة التصاقها ولونها وفقاً لنوع البضائع ووزن المنصة وآلة التغليف؛ ويقوم خبراء AkamPack بمراجعة المواصفات المناسبة لكل استخدام واقتراحها.",
+    "AkamPack stretch film is made from LLDPE with a five-layer structure. Roll thickness, width, length, cling level, and color can be selected according to the goods, pallet weight, and packaging machine. AkamPack specialists review and recommend specifications suited to each application."
+  ],
+  "مواد اولیه": [
+    "المواد الخام",
+    "Raw Material"
+  ],
+  "LLDPE": [
+    "LLDPE",
+    "LLDPE"
+  ],
+  "پلی‌اتیلن سبک خطی": [
+    "البولي إيثيلين الخطي منخفض الكثافة",
+    "Linear Low-Density Polyethylene"
+  ],
+  "ساختار": [
+    "التركيب",
+    "Structure"
+  ],
+  "۵ لایه": [
+    "٥ طبقات",
+    "5 Layers"
+  ],
+  "برای استحکام و چسبندگی یکنواخت": [
+    "لتوفير المتانة والالتصاق المتجانس",
+    "For Consistent Strength and Cling"
+  ],
+  "میزان کشش": [
+    "مقدار الاستطالة",
+    "Stretch Level"
+  ],
+  "بیش از ۲۵۰٪": [
+    "أكثر من ٢٥٠٪",
+    "More than 250%"
+  ],
+  "متناسب با نوع فیلم و کاربرد": [
+    "وفقاً لنوع الفيلم واستخدامه",
+    "Depending on Film Type and Application"
+  ],
+  "چسبندگی": [
+    "الالتصاق",
+    "Cling"
+  ],
+  "قابل تنظیم": [
+    "قابل للضبط",
+    "Adjustable"
+  ],
+  "برای تثبیت مناسب لایه‌های فیلم": [
+    "لتثبيت طبقات الفيلم بشكل مناسب",
+    "For Proper Layer-to-Layer Holding"
+  ],
+  "متنوع و سفارشی": [
+    "متنوع وحسب الطلب",
+    "Various and Custom"
+  ],
+  "بر اساس نوع کالا و وزن پالت": [
+    "وفقاً لنوع البضائع ووزن المنصة",
+    "According to Goods Type and Pallet Weight"
+  ],
+  "عرض و متراژ رول": [
+    "عرض اللفة وطولها",
+    "Roll Width and Length"
+  ],
+  "قابل انتخاب": [
+    "قابل للاختيار",
+    "Selectable"
   ]
 }
