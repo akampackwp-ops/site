@@ -2358,6 +2358,14 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
             }
         }
         $remotePaths = array_values(array_unique($remotePaths));
+        // Delete the source order last: if any status, delivery, or archive deletion
+        // fails, its immutable package remains available for a safe retry.
+        $sourceRemoteOrderPath = is_string($order['order_path'] ?? null) ? $order['order_path'] : '';
+        usort($remotePaths, static function (string $left, string $right) use ($sourceRemoteOrderPath): int {
+            if ($left === $sourceRemoteOrderPath) return 1;
+            if ($right === $sourceRemoteOrderPath) return -1;
+            return 0;
+        });
         $deletedRemote = [];
         foreach ($remotePaths as $remotePath) {
             $response = cms_github_workspace_request('GET', $remotePath);
