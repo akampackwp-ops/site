@@ -135,7 +135,19 @@ if (count($attempts) >= 5) {
     $respond(false, $t['limited'], 429);
 }
 $attempts[] = $now;
-$rateData = [$rateKey => $attempts];
+$rateData[$rateKey] = $attempts;
+foreach ($rateData as $storedKey => $storedAttempts) {
+    if (!is_array($storedAttempts)) {
+        unset($rateData[$storedKey]);
+        continue;
+    }
+    $storedAttempts = array_values(array_filter(
+        $storedAttempts,
+        static fn (mixed $timestamp): bool => is_int($timestamp) && $timestamp > $now - 600
+    ));
+    if ($storedAttempts === []) unset($rateData[$storedKey]);
+    else $rateData[$storedKey] = $storedAttempts;
+}
 rewind($rateHandle);
 ftruncate($rateHandle, 0);
 fwrite($rateHandle, json_encode($rateData, JSON_UNESCAPED_SLASHES));
