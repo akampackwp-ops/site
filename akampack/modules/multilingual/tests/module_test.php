@@ -231,6 +231,23 @@ $assert(str_contains($translationOrderSource, 'non-translatable source change')
     && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
     && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, $locale, $actorId, true)'),
     'non-translatable source edits rebuild translated HTML from memory without creating an AI translation order');
+$bundleImportStart = strpos($translationServiceSource, 'function cms_multilingual_import_bundle(');
+$bundleImportEnd = $bundleImportStart === false ? false : strpos($translationServiceSource, "\nfunction ", $bundleImportStart + 20);
+$bundleImportSource = $bundleImportStart !== false && $bundleImportEnd !== false
+    ? substr($translationServiceSource, $bundleImportStart, $bundleImportEnd - $bundleImportStart)
+    : '';
+$storePhase = strpos($bundleImportSource, 'cms_multilingual_import_and_store($pdo, $package)');
+$publishPhase = strpos($bundleImportSource, 'cms_multilingual_publish_entry(');
+$finalizePhase = strpos($bundleImportSource, 'cms_multilingual_build_sitemap($pdo)');
+$rethrowPhase = strpos($bundleImportSource, 'throw $publishFailure;');
+$assert($storePhase !== false && $publishPhase !== false && $storePhase < $publishPhase,
+    'every content package is staged before the first translated page is published');
+$assert(str_contains($bundleImportSource, '$publishedPackages[] = $package;')
+    && str_contains($bundleImportSource, '$publishFailure = $exception;')
+    && str_contains($bundleImportSource, "SET status = 'done', last_error = NULL")
+    && $finalizePhase !== false && $rethrowPhase !== false && $finalizePhase < $rethrowPhase,
+    'a later page publication failure still finalizes earlier successful pages and marks each completed job before rethrowing the original error');
+
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
     && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)'),
     'every page and article translation order is blocked until all three SEO metadata fields are complete');
