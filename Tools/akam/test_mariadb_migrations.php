@@ -2122,6 +2122,79 @@ try {
             && (int) ($staleRecoveryResult['failed'] ?? 0) >= 3,
             'a stopped worker requeues recoverable jobs but fails exhausted or superseded processing rows without losing the newer pending job');
         $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'");
+        $translationProbeIds = [
+            '00000000000000000000000001',
+            '00000000000000000000000002',
+            '00000000000000000000000003',
+            '00000000000000000000000004',
+        ];
+        $pdo->prepare(
+            "DELETE FROM mod_multilingual_translation_jobs
+             WHERE source_content_id IN (:id1, :id2, :id3, :id4) AND locale = 'en'"
+        )->execute([
+            'id1' => $translationProbeIds[0], 'id2' => $translationProbeIds[1],
+            'id3' => $translationProbeIds[2], 'id4' => $translationProbeIds[3],
+        ]);
+        $staleTranslationInsert = $pdo->prepare(
+            "INSERT INTO mod_multilingual_translation_jobs
+                (source_content_id, locale, source_hash, status, attempts, updated_at)
+             VALUES (:source_id, 'en', :source_hash, 'processing', :attempts,
+                     DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 11 MINUTE))"
+        );
+        foreach ($translationProbeIds as $probeIndex => $probeId) {
+            $staleTranslationInsert->execute([
+                'source_id' => $probeId,
+                'source_hash' => hash('sha256', 'translation-worker-recovery-' . $probeIndex),
+                'attempts' => $probeIndex === 1 || $probeIndex === 3 ? 5 : 2,
+            ]);
+        }
+        $translationProbeHashes = [];
+        foreach ($translationProbeIds as $probeIndex => $probeId) {
+            $translationProbeHashes[$probeId] = hash('sha256', 'translation-worker-recovery-' . $probeIndex);
+        }
+        $translationProbeDuplicate = $pdo->prepare(
+            "INSERT INTO mod_multilingual_translation_jobs
+                (source_content_id, locale, source_hash, status, attempts)
+             VALUES (:source_id, 'en', :source_hash, :status, 0)"
+        );
+        $translationProbeDuplicate->execute([
+            'source_id' => $translationProbeIds[2], 'source_hash' => $translationProbeHashes[$translationProbeIds[2]],
+            'status' => 'pending',
+        ]);
+        $translationProbeDuplicate->execute([
+            'source_id' => $translationProbeIds[3], 'source_hash' => $translationProbeHashes[$translationProbeIds[3]],
+            'status' => 'failed',
+        ]);
+        $translationRecoveryResult = cms_multilingual_recover_stale_translation_jobs($pdo);
+        $translationProbeRows = $pdo->prepare(
+            "SELECT source_content_id, status FROM mod_multilingual_translation_jobs
+             WHERE source_content_id IN (:id1, :id2, :id3, :id4) AND locale = 'en'"
+        );
+        $translationProbeRows->execute([
+            'id1' => $translationProbeIds[0], 'id2' => $translationProbeIds[1],
+            'id3' => $translationProbeIds[2], 'id4' => $translationProbeIds[3],
+        ]);
+        $translationProbeStates = [];
+        foreach ($translationProbeRows->fetchAll(PDO::FETCH_ASSOC) as $translationProbeRow) {
+            $translationProbeStates[(string) $translationProbeRow['source_content_id']][(string) $translationProbeRow['status']] = true;
+        }
+        $assert(isset($translationProbeStates[$translationProbeIds[0]]['pending'])
+            && isset($translationProbeStates[$translationProbeIds[1]]['failed'])
+            && isset($translationProbeStates[$translationProbeIds[2]]['failed'])
+            && isset($translationProbeStates[$translationProbeIds[2]]['pending'])
+            && isset($translationProbeStates[$translationProbeIds[3]]['failed'])
+            && !isset($translationProbeStates[$translationProbeIds[3]]['processing'])
+            && (int) ($translationRecoveryResult['requeued'] ?? 0) >= 1
+            && (int) ($translationRecoveryResult['failed'] ?? 0) >= 3,
+            'stale provider translation jobs recover with bounded retries and preserve pending or failed duplicates safely');
+        $pdo->prepare(
+            "DELETE FROM mod_multilingual_translation_jobs
+             WHERE source_content_id IN (:id1, :id2, :id3, :id4) AND locale = 'en'"
+        )->execute([
+            'id1' => $translationProbeIds[0], 'id2' => $translationProbeIds[1],
+            'id3' => $translationProbeIds[2], 'id4' => $translationProbeIds[3],
+        ]);
+
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(!isset($reenabledSitemap[$renamedArticleUrl])
             && cms_multilingual_finalize_locale_readiness($pdo) === 0,
