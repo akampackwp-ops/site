@@ -1091,6 +1091,7 @@ $assert(!cms_multilingual_delivery_matches_order_bundle($sharedDuplicate, $share
 $multilingualFixtureRoot = dirname(__DIR__, 4)
     . '/sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual';
 $fixtureDiagnostics = [];
+$processingDeliveryIssues = [];
 foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multilingual-ar-4', 'multilingual-ar-5', 'multilingual-ar-6', 'multilingual-en-1', 'multilingual-en-2', 'multilingual-en-3', 'multilingual-en-4', 'multilingual-en-5', 'multilingual-en-6', 'multilingual-join-ar-1', 'multilingual-join-ar-2', 'multilingual-join-en-1', 'multilingual-join-en-2'] as $fixtureId) {
     $orderPath = $multilingualFixtureRoot . '/orders/' . $fixtureId . '.json';
     $deliveryPath = $multilingualFixtureRoot . '/deliveries/' . $fixtureId . '.json';
@@ -1150,10 +1151,8 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
     $statusNote = (string) ($status['note'] ?? '');
     $sourceSnapshotStale = str_contains($statusNote, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده');
     if ($sourceSnapshotStale) $issues[] = 'source_snapshot_stale';
-    if ($fixtureStatus === 'processing') {
-        $assert($issues === [],
-            $fixtureId . ' processing delivery has no remaining source-copy, protected-token, metadata or slug issues: '
-            . implode(', ', array_values(array_unique($issues)));
+    if ($fixtureStatus === 'processing' && $issues !== []) {
+        $processingDeliveryIssues[] = $fixtureId . ': ' . implode(', ', array_values(array_unique($issues)));
     } elseif ($fixtureStatus === 'needs_revision') {
         $assert($issues !== [],
             $fixtureId . ' needs_revision status is supported by a protected-token, slug or stale-source validation failure');
@@ -1165,6 +1164,9 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
         'samples' => array_slice($issues, 0, 3),
     ];
 }
+$assert($processingDeliveryIssues === [],
+    'all processing historical deliveries pass independent source-copy, protected-token, metadata and slug validation: '
+    . implode('; ', $processingDeliveryIssues));
 echo 'Multilingual historical delivery diagnostics: '
     . json_encode($fixtureDiagnostics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL;
 
