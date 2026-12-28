@@ -3775,7 +3775,10 @@ function cms_multilingual_build_document(
             . implode('', array_map(static fn (string $link): string => '<li>' . $link . '</li>', $languageLinks))
             . '</ul>'
         : '';
-    cms_multilingual_build_shared_chrome($pdo, $locale);
+    $sharedChromeResult = cms_multilingual_build_shared_chrome($pdo, $locale);
+    if (is_array($sharedChromeResult) && ($sharedChromeResult['status'] ?? '') === 'needs_translation') {
+        throw new DomainException('هدر یا فوتر زبان مقصد هنوز ترجمه کامل ندارد؛ انتشار محتوای این زبان تا تکمیل اجزای مشترک متوقف شد.');
+    }
     $sharedChromeUsesBuilder = cms_multilingual_shared_chrome_uses_builder($pdo);
     $loadPageAssets = $contentType === 'page' || $sharedChromeUsesBuilder;
     $loadContentRendererCss = $loadPageAssets || str_contains($bodyHtml, 'content-section') || str_contains($bodyHtml, 'data-section-type');
