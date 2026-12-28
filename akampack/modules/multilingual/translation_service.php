@@ -6151,14 +6151,20 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                     continue;
                 }
                 $knownShared = $pdo->prepare(
-                    "SELECT source_hash FROM mod_multilingual_shared
+                    "SELECT source_hash, translation FROM mod_multilingual_shared
                      WHERE locale = :locale AND component_key = :key AND status = 'approved' LIMIT 1"
                 );
                 $deltaSegments = [];
                 foreach ($sharedPackage['segments'] as $segment) {
                     $knownShared->execute(['locale' => $job['locale'], 'key' => $segment['key']]);
-                    $knownHash = $knownShared->fetchColumn();
-                    if (!is_string($knownHash) || !hash_equals($segment['source_hash'], $knownHash)) {
+                    $known = $knownShared->fetch(PDO::FETCH_ASSOC);
+                    $knownHash = is_array($known) ? (string) ($known['source_hash'] ?? '') : '';
+                    $knownTranslation = is_array($known) ? (string) ($known['translation'] ?? '') : '';
+                    $invalidKnownTranslation = !is_array($known)
+                        || !cms_multilingual_target_translation_is_valid($knownTranslation, (string) $job['locale'])
+                        || cms_multilingual_translation_is_source_copy((string) $segment['source'], $knownTranslation, (string) $job['locale'])
+                        || !cms_multilingual_translation_preserves_protected_tokens((string) $segment['source'], $knownTranslation, (string) $job['locale']);
+                    if (!is_string($knownHash) || !hash_equals($segment['source_hash'], $knownHash) || $invalidKnownTranslation) {
                         $deltaSegments[] = $segment;
                     }
                 }
@@ -6172,9 +6178,12 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
                     $jobState->execute(['id' => (int) $job['id']]);
                     if ($jobState->fetchColumn() !== 'processing') continue;
                     cms_multilingual_import_shared($pdo, $translatedShared, true);
-                    cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
-                    $localesToRefresh[(string) $job['locale']] = true;
                 }
+                $chromeResult = cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
+                if (is_array($chromeResult) && ($chromeResult['status'] ?? '') === 'needs_translation') {
+                    throw new RuntimeException('Shared header/footer still contains untranslated source text; the shared translation job remains incomplete.');
+                }
+                $localesToRefresh[(string) $job['locale']] = true;
                 $pdo->prepare(
                     "UPDATE mod_multilingual_translation_jobs
                      SET status = 'done', last_error = NULL WHERE id = :id AND status = 'processing'"
@@ -6550,20 +6559,11 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     $localesWithSharedChanges = [];
     $sourceIdsToRefresh = [];
     $publishFailure = null;
+    $sharedJobsToFinalize = [];
     foreach ($bundle['shared_packages'] as $package) {
         $sharedCount += cms_multilingual_import_shared($pdo, $package, true);
         $locale = (string) $package['target_locale'];
-        $sharedHash = cms_multilingual_shared_source_hash($pdo, $locale);
-        $pdo->prepare(
-            "UPDATE mod_multilingual_translation_jobs
-             SET status = 'done', last_error = NULL
-             WHERE source_content_id = :shared_id AND locale = :locale
-               AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
-        )->execute([
-            'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
-            'locale' => $locale,
-            'source_hash' => $sharedHash,
-        ]);
+        $sharedJobsToFinalize[$locale] = cms_multilingual_shared_source_hash($pdo, $locale);
         $localesToRefresh[$locale] = true;
         $localesWithSharedChanges[$locale] = true;
     }
@@ -6576,7 +6576,22 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     // One locale fragment serves every page. Rebuild it once, even if thousands
     // of content packages are included in this import.
     foreach (array_keys($localesToRefresh) as $locale) {
-        cms_multilingual_build_shared_chrome($pdo, $locale, isset($localesWithSharedChanges[$locale]));
+        $chromeResult = cms_multilingual_build_shared_chrome($pdo, $locale, isset($localesWithSharedChanges[$locale]));
+        if (array_key_exists($locale, $sharedJobsToFinalize)) {
+            $needsTranslation = is_array($chromeResult) && ($chromeResult['status'] ?? '') === 'needs_translation';
+            $pdo->prepare(
+                "UPDATE mod_multilingual_translation_jobs
+                 SET status = :status, last_error = :error
+                 WHERE source_content_id = :shared_id AND locale = :locale
+                   AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
+            )->execute([
+                'status' => $needsTranslation ? 'failed' : 'done',
+                'error' => $needsTranslation ? 'Shared header/footer still contains untranslated source text' : null,
+                'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+                'locale' => $locale,
+                'source_hash' => $sharedJobsToFinalize[$locale],
+            ]);
+        }
     }
     // Each page publication has its own filesystem journal and database
     // transaction. If a later page fails, finalize every earlier successful
