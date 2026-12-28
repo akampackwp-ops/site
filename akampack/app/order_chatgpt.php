@@ -2432,7 +2432,6 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
             $file = (string) ($issue['file'] ?? $issue['path'] ?? '');
             $orderId = (string) ($issue['order_id'] ?? $issue['internal_order_id'] ?? '');
             $filename = $file !== '' ? basename($file) : '';
-            if ($filename !== '' && isset($deferred[$filename])) continue;
             if (($orderId === '' || !isset($byId[$orderId])) && $filename !== '') {
                 $matched = $byFilename[$filename] ?? null;
                 if (is_array($matched)) $orderId = (string) ($matched['order_id'] ?? '');
@@ -2441,9 +2440,10 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                 $stem = pathinfo($filename, PATHINFO_FILENAME);
                 if (isset($byId[$stem])) $orderId = $stem;
             }
+            $deferredIssue = $filename !== '' && isset($deferred[$filename]);
             $transient = preg_match('/(?:Busy|Deferred|Timeout|RateLimit|Network|Connection|Transport|Lock|Temporary|temporar|قفل|معوق|اتصال|ارتباط|تلاش مجدد)/iu', $type . ' ' . $message) === 1;
             if ($transient) continue;
-            $permanent = $group === 'failures' || preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|MalformedDirectoryEntry|LocalOrderMappingMissing|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده|ساختار معتبر نیست)/iu', $type . ' ' . $message) === 1;
+            $permanent = (!$deferredIssue && $group === 'failures') || preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|MalformedDirectoryEntry|LocalOrderMappingMissing|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده|ساختار معتبر نیست)/iu', $type . ' ' . $message) === 1;
             if (!$permanent) continue;
             if ($orderId === '' || !isset($byId[$orderId])) {
                 try {
