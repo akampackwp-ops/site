@@ -12,7 +12,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     }
 };
 
-$assert(is_string($typography) && substr_count($typography, '@font-face') === 10, 'shared typography declares all ten Dana font weights');
+$assert(is_string($typography) && substr_count($typography, 'font-family:DanaFaNum;') === 10, 'shared typography declares all ten Persian Dana font weights alongside Latin subsets');
 foreach (['style.css', 'rtl.css', 'typography.css', 'page.css', 'script.js', 'page.js'] as $asset) {
     $assert(is_file($assets . '/' . $asset), 'shared public asset exists: ' . $asset);
 }
