@@ -65,6 +65,14 @@ if ($moduleActive && !is_link($redirectMapFile) && is_file($redirectMapFile)
     $decodedRedirectMap = is_string($redirectMapRaw) ? json_decode($redirectMapRaw, true) : null;
     if (is_array($decodedRedirectMap)) $localePrefixRedirects = $decodedRedirectMap;
 }
+$localePendingPrefixes = [];
+$pendingMapFile = $published . DIRECTORY_SEPARATOR . 'locale-pending.html';
+if ($moduleActive && !is_link($pendingMapFile) && is_file($pendingMapFile)
+    && filesize($pendingMapFile) <= 1_048_576 && is_readable($pendingMapFile)) {
+    $pendingMapRaw = file_get_contents($pendingMapFile);
+    $decodedPendingMap = is_string($pendingMapRaw) ? json_decode($pendingMapRaw, true) : null;
+    if (is_array($decodedPendingMap)) $localePendingPrefixes = $decodedPendingMap;
+}
 $localeUnavailablePrefixes = [];
 $unavailableMapFile = $published . DIRECTORY_SEPARATOR . 'locale-unavailable.html';
 if ($moduleActive && !is_link($unavailableMapFile) && is_file($unavailableMapFile)
@@ -89,6 +97,11 @@ if (isset($_GET['locale_prefix'])) {
         && is_string($localePrefixMap[$localePrefixRedirects[$prefix]] ?? null)) {
         $prefixRedirectTarget = $localePrefixRedirects[$prefix];
         $locale = $localePrefixMap[$prefixRedirectTarget];
+    } elseif (isset($localePendingPrefixes[$prefix])) {
+        http_response_code(503);
+        header('Retry-After: 60', true);
+        header('Cache-Control: no-store, max-age=0, must-revalidate', true);
+        exit('این زبان در حال آماده‌سازی است. لطفاً کمی بعد دوباره تلاش کنید.');
     } elseif (isset($localeUnavailablePrefixes[$prefix])) {
         http_response_code(410);
         header('X-Robots-Tag: noindex, nofollow', true);
