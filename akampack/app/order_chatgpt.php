@@ -2277,10 +2277,20 @@ function cms_order_chatgpt_mark_orphan_delivery_returned(
     if ($sourcePath === '' && preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}\.json\z/D', $sourceFile) === 1) {
         $sourcePath = $deliveryRoot . '/' . $sourceFile;
     }
-    if ($sourcePath !== '' && (!str_starts_with($sourcePath, $deliveryRoot . '/')
-        || str_contains($sourcePath, '..') || str_contains($sourcePath, '\\'))) {
-        $sourcePath = '';
+    $allowedSourceRoots = [
+        $deliveryRoot,
+        cms_order_chatgpt_remote_directory($module, 'status'),
+        cms_order_chatgpt_remote_directory($module, 'orders'),
+    ];
+    $sourcePathAllowed = $sourcePath === '';
+    foreach ($allowedSourceRoots as $allowedRoot) {
+        if (str_starts_with($sourcePath, $allowedRoot . '/')
+            && !str_contains($sourcePath, '..') && !str_contains($sourcePath, '\\')) {
+            $sourcePathAllowed = true;
+            break;
+        }
     }
+    if (!$sourcePathAllowed) $sourcePath = '';
     $sourceBlobSha = is_string($sourceBlobSha) && preg_match('/\A[a-f0-9]{40}\z/iD', $sourceBlobSha) === 1
         ? strtolower($sourceBlobSha) : '';
     $reason = trim($reason);
@@ -2313,7 +2323,8 @@ function cms_order_chatgpt_mark_orphan_delivery_returned(
             'orphan' => true,
             'fingerprint' => $fingerprint,
             'source_file' => $sourceFile,
-            'source_delivery_path' => $sourcePath,
+            'source_path' => $sourcePath,
+            'source_delivery_path' => str_starts_with($sourcePath, $deliveryRoot . '/') ? $sourcePath : '',
             'source_blob_sha' => $sourceBlobSha,
             'error_type' => substr($errorType, 0, 120),
             'reason' => $reason,
@@ -2368,11 +2379,11 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
             $orderId = (string) ($issue['order_id'] ?? $issue['internal_order_id'] ?? '');
             $filename = $file !== '' ? basename($file) : '';
             if ($filename !== '' && isset($deferred[$filename])) continue;
-            if ($orderId === '' && $filename !== '') {
+            if (($orderId === '' || !isset($byId[$orderId])) && $filename !== '') {
                 $matched = $byFilename[$filename] ?? null;
                 if (is_array($matched)) $orderId = (string) ($matched['order_id'] ?? '');
             }
-            if ($orderId === '' && $filename !== '') {
+            if (($orderId === '' || !isset($byId[$orderId])) && $filename !== '') {
                 $stem = pathinfo($filename, PATHINFO_FILENAME);
                 if (isset($byId[$stem])) $orderId = $stem;
             }
