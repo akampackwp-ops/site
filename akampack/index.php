@@ -156,10 +156,13 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
 
     // The language switcher is a header feature, not an opt-in placeholder.
     // Keep an explicit slot when supplied, otherwise append one to custom navigation.
-    if ($customMenuHtml !== '' && !str_contains($customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) {
+    if ($customMenuHtml !== '') {
+        // Keep generated locale links inside the authored "Select Website Language" control.
         $customMenuHtml = function_exists('cms_multilingual_custom_html_ensure_switcher_slot')
             ? cms_multilingual_custom_html_ensure_switcher_slot($customMenuHtml)
-            : $customMenuHtml . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+            : (str_contains($customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')
+                ? $customMenuHtml
+                : $customMenuHtml . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->');
     }
     if ($customMenuHtml !== '' || $pageBuilderHasSwitcherToken || is_array($item)) {
         if (function_exists('cms_multilingual_content_url_path') && is_array($item)
