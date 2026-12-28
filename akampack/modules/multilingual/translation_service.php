@@ -461,8 +461,10 @@ function cms_multilingual_translate_shared_html(PDO $pdo, string $locale, string
 function cms_multilingual_custom_html_ensure_switcher_slot(string $html): string
 {
     if (str_contains($html, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) return $html;
+    // Prefer the navigation container when the custom header has one; otherwise
+    // place the slot at the end of the semantic header without rebuilding HTML.
     $updated = preg_replace_callback(
-        '~</header\\s*>~i',
+        '~</nav\\s*>~i',
         static fn (array $match): string => '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->' . $match[0],
         $html,
         1,
@@ -470,7 +472,7 @@ function cms_multilingual_custom_html_ensure_switcher_slot(string $html): string
     );
     if (is_string($updated) && $count > 0) return $updated;
     $updated = preg_replace_callback(
-        '~</nav\\s*>~i',
+        '~</header\\s*>~i',
         static fn (array $match): string => '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->' . $match[0],
         $html,
         1,
