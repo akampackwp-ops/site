@@ -173,6 +173,10 @@ $assertResponseRejected = static function (callable $callback, string $message):
     }
     throw new RuntimeException($message);
 };
+$mutatedImmutableRequest = $isolatedRequest;
+$mutatedImmutableRequest['content_packages'][0]['source']['revision'] = 8;
+$assertResponseRejected(fn() => cms_multilingual_translation_response_to_bundle($mutatedImmutableRequest, $isolatedResponse, $isolatedHash),
+    'isolated responses cannot be applied when the canonical source bundle has changed');
 $badResponseHash = $isolatedResponse;
 $badResponseHash['source_bundle_sha256'] = str_repeat('0', 64);
 $assertResponseRejected(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $badResponseHash, $isolatedHash),
