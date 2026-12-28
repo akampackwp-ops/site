@@ -3,7 +3,7 @@
     "module": "seo",
     "order_id": "seo-20261228-105830-ff811a44",
     "package_type": "seo_package_request",
-    "status": "open",
+    "status": "received",
     "created_at": "2026-12-28T10:58:30+00:00",
     "automation_key": "seo:01MAXYGXG52JDXPX1YSYRGQR9Y:54aa3f49dbf870722cdf88f5635d9c4df9d2522312cffac7dda56efed15662b6",
     "item_count": 1,
@@ -262,7 +262,7 @@
     "site_name": "آکام‌پک",
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
     "order_system": "kaveh-order-chatgpt",
-    "queue_status": "pending",
+    "queue_status": "completed",
     "brand_reference": {
         "folder": "akampack/docs-brand",
         "entrypoint": "akampack/docs-brand/README.md",
@@ -311,5 +311,6 @@
     },
     "expected_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/deliveries/seo-9.json",
     "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/status/seo-9.json",
-    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/orders/seo-9.json"
+    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/orders/seo-9.json",
+    "received_at": "2026-12-28T11:08:03+00:00"
 }
