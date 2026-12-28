@@ -528,7 +528,7 @@ $upgradeBackfillEnd = $upgradeBackfillStart === false
 $upgradeBackfillCode = $upgradeBackfillStart !== false && $upgradeBackfillEnd !== false
     ? substr($moduleSource, $upgradeBackfillStart, $upgradeBackfillEnd - $upgradeBackfillStart)
     : '';
-$assert(($manifest['version'] ?? '') === '1.18.23'
+$assert(($manifest['version'] ?? '') === '1.18.24'
     && str_contains($upgradeBackfillCode, 'multilingual-upgrade-')
     && str_contains($upgradeBackfillCode, "WHERE status IN ('draft', 'published')")
     && str_contains($upgradeBackfillCode, 'ORDER BY id ASC LIMIT 200')
