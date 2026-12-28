@@ -313,7 +313,7 @@ main .actions>*,main .card,main .container{min-inline-size:0}
 .faq .faq-list summary{cursor:pointer;font-size:13px;font-weight:700;color:#244b68;list-style:none;padding:5px 25px 5px 0;position:relative}
 .faq .faq-list summary::-webkit-details-marker{display:none}
 .faq .faq-list summary:before{content:"+";position:absolute;inset-inline-start:0;color:#0b70b9;font-size:18px}
-.faq .faq-list details[open] summary:before,.faq-section .faq-list details[open] summary::after{content: "−";}
+.faq .faq-list details[open] summary:before,.faq-section .faq-list details[open] summary::after{content: "âˆ’";}
 .faq .faq-list details[data-faq-state="closing"] summary:before,.faq-section .faq-list details[data-faq-state="closing"] summary::after{content:"+"}
 .faq .faq-list p{margin:8px 25px 0 0;font-size:11px}
 .split-media{padding:65px 0;color:#173b57}
@@ -1168,9 +1168,9 @@ main .cta{padding:34px 15px}
 .cl-profile.statement .layout{grid-template-columns:70px 1fr .8fr}
 .cl-profile.identity .layout{grid-template-columns:70px 1.2fr .8fr}
 .cl-profile .mark strong{font-size:46px;line-height:1.4}
-.contact-hero{margin:0;padding:145px 0 75px}
-.contact-hero h1{max-width:720px;margin:22px 0 16px;color:#fff;font-size:34px;line-height:1.8;font-weight:500}
-.contact-hero h1 strong{color:#8fc5ec;font-weight:700}
+.contact-hero{margin:0;padding:145px 0 75px;background: var(--section-dark-bg2);}
+.contact-hero h1{max-width:720px;margin:22px 0 16px;color:#fff;font-size:34px;line-height:1.8;/* font-weight:500; */font-weight: 700;}
+.contact-hero h1 strong{color:#8fc5ec;font-weight:700;}
 .contact-hero .frame>p{max-width:460px}
 .contact-hero .jump{display:inline-flex;gap:18px;margin-top:22px;padding:10px 0;border-bottom:1px solid #6089a8;color:#fff;font-size:11px}
 .contact-hero .jump b{color:#8fc5ec}
@@ -1183,7 +1183,7 @@ main .cta{padding:34px 15px}
 .contact-hero .frame-rule{display:flex;align-items:center;gap:12px;margin-top:45px;color:#7da9ca;font-size:10px}
 .contact-hero .frame-rule i{width:55px;height:1px;background:#527c9e}
 .contact-root{margin:0}
-.contact-root.message{background:#091f36}
+.contact-root.message{/* background:#091f36; */}
 .contact-root .message-grid{display:grid;grid-template-columns:.7fr 1.3fr;background:#102f4d}
 .contact-root .message-photo{position:relative;min-height:400px}
 .contact-root .message-photo img{position:absolute;width:100%;height:100%;object-fit:cover}
@@ -1194,7 +1194,7 @@ main .cta{padding:34px 15px}
 .contact-root .contact-form{padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
 .contact-root .contact-form label{display:grid;gap:7px;color:#c6d5e0;font-size:10px}
 .contact-root .contact-form em{display:inline;color:#8fc5ec;font-style:normal}
-.contact-root .contact-form input,.contact-root .contact-form select,.contact-root .contact-form textarea{width:100%;padding:11px 12px;border:1px solid #385773;background:#0b2742;color:#fff;font:inherit;font-size:11px;outline:0}
+.contact-root .contact-form input,.contact-root .contact-form select,.contact-root .contact-form textarea{width:100%;padding:11px 12px;border:1px solid #385773;background: #24384f;color:#fff;font:inherit;font-size:11px;outline:0}
 .contact-root .contact-form input::placeholder,.contact-root .contact-form textarea::placeholder{color:#8da5b9}
 .contact-root .contact-form textarea{resize:vertical}
 .contact-root .contact-form :is(input,select,textarea):focus{border-color:#8fc5ec}
@@ -1238,7 +1238,7 @@ main .cta{padding:34px 15px}
 .three-hero h1 b{color:#28749b}
 .contact-intro p{font-size:12px;color:#71838e;max-width:390px;margin:0}
 .three-hero-side{height:205px;border-inline-start:1px solid #a8c6d7;padding-inline-start:25px;display:flex;flex-direction:column;justify-content:center;position:relative}
-.three-vertical{position:absolute;inset-inline-end:-42px;top:0;font-size:8px;color:#7c9cac;right:-42px;topspecifieshowfaranabsolutelypositionedboxstopmarginedgeisoffsetbelowthetopedgeoftheboxscontainingblockwidelyavailableacrossmajorbrowsersbaselinesincejanuary2018learnmoredonâ€™tshow:0;letter-spacing:2px}
+.three-vertical{position:absolute;inset-inline-end:-42px;top:0;font-size:8px;color:#7c9cac;right:-42px;topspecifieshowfaranabsolutelypositionedboxstopmarginedgeisoffsetbelowthetopedgeoftheboxscontainingblockwidelyavailableacrossmajorbrowsersbaselinesincejanuary2018learnmoredonÃ¢â‚¬â„¢tshow:0;letter-spacing:2px}
 .three-big-number{font-size:80px;line-height:1;color:#28749b;font-weight:700}
 .three-hero-side small{font-size:10px;color:#71838e}
 @media(max-width:760px){
@@ -1427,10 +1427,10 @@ main .cta{padding:34px 15px}
 .message .message-photo>div{position:absolute;z-index:1;inset-inline-start:24px;bottom:24px;display:grid;gap:7px;color:#fff}
 .message .message-photo b{font-size:16px;font-weight:700}
 .message .message-photo span{font-size:11px;color:#c3d6e5}
-.message .contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:16px;padding:30px;background:#102f4d}
+.message .contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:16px;padding:30px;background: #15263d;background: #1e384f;}
 .message .contact-form label{display:grid;align-content:start;gap:8px;color:#d0deea;font-size:11px}
 .message .contact-form em{color:#8fc5ec;font-style:normal}
-.message .contact-form input,.message .contact-form select,.message .contact-form textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #3b5a75;border-radius:0;outline:0;background:#0b2742;color:#fff;font:inherit;font-size:12px}
+.message .contact-form input,.message .contact-form select,.message .contact-form textarea{width:100%;min-width:0;padding:12px 13px;border: 1px solid #6b7d90c2;border-radius:0;outline:0;background: #24384f00;color:#fff;font:inherit;font-size:12px}
 .message .contact-form input::placeholder,.message .contact-form textarea::placeholder{color:#91a9bc}
 .message .contact-form :is(input,select,textarea):focus{border-color:#8fc5ec}
 .message .submit{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
@@ -1806,7 +1806,7 @@ main .cta{padding:34px 15px}
 .contact-section.staff .person img{flex-basis:116px;width:116px;min-width:116px;max-width:116px;height:116px;min-height:116px;max-height:116px}
 .contact-section.staff .person i{height:90px}}
 .cl-contact{width:100%;min-width:0;overflow:hidden}
-.cl-contact.mosaic,.cl-contact.options{background:#102b3e}
+.cl-contact.mosaic,.cl-contact.options{/* background:#102b3e; */}
 .cl-contact.mosaic .grid>a,.cl-contact.options a{min-width:0;min-height:250px;position:relative;display:flex;gap:10px;text-align:center;text-decoration:none}
 .cl-contact.mosaic .grid>a{flex-direction:column;align-items:center;justify-content:center;padding:26px 15px;border:0;border-radius:0;box-shadow:none;background:#28749b;color:#fff;transition:transform .25s,background-color .25s}
 .cl-contact.mosaic .grid>a:nth-child(2),.cl-contact.mosaic .grid>a:nth-child(3){background:#fff;color:#3d749a;border:1px solid #d4dfe6}
@@ -2996,7 +2996,7 @@ html[lang="fa"] {
 
 
 
-/* Section 09 portrait slider — scoped to the new rail markup */
+/* Section 09 portrait slider â€” scoped to the new rail markup */
 .hero.hero-portraits[data-section-id="section-09"]{
   display:flex;
   align-items:center;
