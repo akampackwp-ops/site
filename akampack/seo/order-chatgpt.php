@@ -131,10 +131,16 @@ function cms_seo_content_category(array $content, ?array $audit, bool $auditIsCu
     $filled = cms_seo_metadata_filled_count($content);
     if ($filled === 0) return 'not_done';
     if ($filled < 3) return 'weak';
-    // Page-builder content is not subject to article text scoring. If a current
-    // page audit exists, only its page metadata/image findings may affect status.
+    // Page-builder content is not subject to article text scoring. A page is
+    // good only after a current audit has positively verified its featured image,
+    // image alt text, metadata score and findings; missing evidence is unchecked.
     if (($content['content_type'] ?? '') === 'page') {
-        if (!$auditIsCurrent || !is_array($audit)) return 'good';
+        if (!$auditIsCurrent || !is_array($audit)) return 'unchecked';
+        $metrics = is_array($audit['metrics'] ?? null) ? $audit['metrics'] : [];
+        $hasImageEvidence = is_bool($metrics['featured_image'] ?? null)
+            && is_int($metrics['missing_alt_count'] ?? null);
+        if (!$hasImageEvidence) return 'unchecked';
+        if (empty($metrics['featured_image']) || $metrics['missing_alt_count'] > 0) return 'correction';
         $pageScore = filter_var($audit['score'] ?? null, FILTER_VALIDATE_INT);
         $pageFindings = is_array($audit['findings'] ?? null) ? $audit['findings'] : [];
         return $pageScore === 100 && $pageFindings === [] && ($audit['status'] ?? '') === 'clear'
