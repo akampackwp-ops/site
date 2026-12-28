@@ -1953,6 +1953,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای بازسازی سفارش ترجمه معتبر نیست.');
     $targets = [];
+    $preflightFailed = [];
     $localOrders = cms_order_chatgpt_local_orders('multilingual');
     $localOrdersById = [];
     foreach ($localOrders as $localOrder) {
@@ -1968,6 +1969,47 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
         $replacementId = $order['revision_replacement_order_id'] ?? null;
         $bundle = $order['bundle'] ?? null;
         if (!is_array($bundle)) continue;
+
+        // A multi-content/multi-locale source order is one lifecycle unit. Do not
+        // rebuild or archive any part of it while even one source package is not
+        // currently publishable and SEO-ready; otherwise a healthy locale could
+        // cause the entire old order to be marked returned prematurely.
+        $orderReadinessFailure = null;
+        foreach (($bundle['content_packages'] ?? []) as $sourcePackage) {
+            $sourceId = is_array($sourcePackage) ? ($sourcePackage['source']['content_id'] ?? null) : null;
+            if (!is_string($sourceId) || !cms_content_json_id_is_valid($sourceId)) {
+                $orderReadinessFailure = 'شناسه یکی از محتواهای سفارش ترجمه معتبر نیست؛ بازسازی کل سفارش تا بررسی آن متوقف شد.';
+                break;
+            }
+            $sourceQuery = $pdo->prepare(
+                "SELECT public_id, content_type, title, slug, excerpt, source_hash, status,
+                        seo_title, seo_description, seo_keyword
+                 FROM content_items WHERE public_id = :id LIMIT 1"
+            );
+            $sourceQuery->execute(['id' => $sourceId]);
+            $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($source) || ($source['status'] ?? '') !== 'published'
+                || !in_array(($source['content_type'] ?? ''), ['page', 'article'], true)) {
+                $orderReadinessFailure = 'یکی از محتواهای مبدأ وجود ندارد، منتشر نیست یا از نوع برگه/مقاله نیست.';
+                break;
+            }
+            if (!cms_multilingual_content_seo_ready($source)) {
+                $orderReadinessFailure = 'یکی از محتواهای مبدأ عنوان سئو، توضیحات متا یا کلمه کلیدی اصلی کامل ندارد.';
+                break;
+            }
+            if (!cms_multilingual_content_seo_score_is_perfect($source)) {
+                $orderReadinessFailure = 'یکی از محتواهای مبدأ گزارش ممیزی سئوی معتبر با امتیاز ۱۰۰ برای نسخه فعلی ندارد.';
+                break;
+            }
+        }
+        if ($orderReadinessFailure !== null) {
+            $preflightFailed[] = [
+                'order_id' => $orderId,
+                'message' => $orderReadinessFailure,
+            ];
+            continue;
+        }
+
         foreach (($bundle['content_packages'] ?? []) as $package) {
             if (!is_array($package)) continue;
             $contentId = $package['source']['content_id'] ?? null;
@@ -1995,7 +2037,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
     }
 
     $created = [];
-    $failed = [];
+    $failed = $preflightFailed;
     $returned = [];
     $replacementLinks = [];
     $checked = 0;
