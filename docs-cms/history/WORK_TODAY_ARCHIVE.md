@@ -284,3 +284,24 @@ CI آخرین تست PHP برای commit تست Multilingual با run `508863574
 - SHA کد بررسی‌شده: f97a0ebe3bdd0f07b616829c6262982d10053507؛ commitهای بعدی فقط تاریخچهٔ تست، آرشیو و فهرست کارهای باقی‌مانده را به‌روزرسانی کرده‌اند.
 
 این تست‌ها رفتار runtime را در پایگاه‌های CI اثبات می‌کنند؛ داده‌های خصوصی نصب XAMPP هنوز با اجرای محلی بررسی نشده‌اند.
+
+## ممیزی منبع immutable سفارش‌های ترجمه و جداسازی مالکیت — ۱۴۰۵/۱۰/۰۷
+
+### یافته‌ها و اصلاحات
+- فایل محلی هر سفارش پس از ارسال، فقط داده‌های چرخهٔ عمر/مدیریتی را نگه می‌دارد؛ بستهٔ کامل ترجمه در فایل immutable سفارش GitHub باقی می‌ماند. دو مسیرِ بررسی پوشش سفارش‌های ارسال‌شده و بازسازی سفارش‌های returned/needs_revision قبلاً در بعضی شاخه‌ها به bundle محلی تکیه می‌کردند؛ در سفارش‌های جدید این فیلد وجود ندارد.
+- تابع cms_multilingual_order_immutable_bundle() اضافه شد. این تابع بستهٔ مرجع را از مسیر دقیق سفارش GitHub می‌خواند و module، site ownership در صورت وجود شناسهٔ سایت، internal/order ID، request ID، filename، order path و bundle_sha256 را اعتبارسنجی می‌کند.
+- بازسازی سفارش اصلاحی اکنون بستهٔ اصلی را از منبع immutable می‌گیرد؛ اگر قابل تأیید نباشد، خطای مشخص ثبت می‌شود و سفارش قدیمی بی‌دلیل مرجوع یا به replacement دیگری متصل نمی‌شود.
+- بررسی پوشش locale joinهای ارسال‌شده و replacement موجود نیز از همان بستهٔ immutable استفاده می‌کند. اگر بستهٔ remote قابل تأیید نباشد، چرخه متوقف می‌شود تا به‌جای ساخت سفارش تکراری، وضعیت بررسی شود.
+- locale joinها اکنون بر اساس actor_id محدود می‌شوند؛ سفارش یا تحویل مدیر دیگر نمی‌تواند پوشش ترجمهٔ مدیر فعلی محسوب شود یا به‌روزرسانی شود.
+- exceptionهای غیرمنتظره در بازسازی فوری و post-delivery اکنون به failures نتیجهٔ refresh اضافه می‌شوند تا در رابط GitHub مدیریت دیده شوند؛ وضعیت تحویل completed حفظ می‌شود و فقط بازیابی بعدی معوق می‌ماند.
+
+### آزمون اجرایی
+- akampack/tests/order_chatgpt_lifecycle_test.php: ۱۳۷ assertion موفق. با fake GitHub transport دو locale join immutable برای دو مدیر متفاوت و بستهٔ یکسان ساخته و ارسال شدند؛ هر مدیر فقط سفارش خودش را به‌عنوان پوشش معتبر بازیابی کرد.
+- آزمون چرخه همچنین ثابت می‌کند فایل محلی order فاقد bundle کامل می‌تواند برای بررسی پوشش به نسخهٔ remote معتبر متصل شود.
+- PHP tests: ۵۴/۵۴؛ Node syntax: ۳۷/۳۷؛ Node tests: ۶/۶.
+- Multilingual schema contract: ۴۷۰ assertion؛ translation contract: ۳۴۹ assertion.
+- MariaDB 10.11 و 11.4: هرکدام ۲۰۱ assertion موفق.
+- Windows tests موفق؛ هر ۶ job مجموعهٔ expanded UI/SEO موفق، شامل SEO/package، sitemap چندزبانه، public UI، JavaScript، Firefox و WebKit.
+- SHA کد و آزمون‌های بررسی‌شده: 0481f70d22ed145cdfb954c3a993f905322a50ea. commitهای بعدی فقط مستندات و فهرست کارهای باز را تغییر می‌دهند.
+
+توجه: چرخهٔ کامل needs_revision → replacement → returned → delivery → completed → post-delivery reconciliation هنوز به‌طور یکپارچه با DB و GitHub fixture واحد اجرا نشده است؛ این بخش همچنان در Remaining work.md باز است.
