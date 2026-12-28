@@ -499,6 +499,67 @@ try {
     $assert(($remoteFiles[$remoteJoinPath] ?? '') !== '',
         'allocating a new multilingual join never overwrites the pre-existing remote order');
 
+    // Two administrators can have immutable joins for the same locale and
+    // identical source delta. Reconciliation must only treat the owning actor's
+    // sent join as coverage; the newest foreign join must not capture the link.
+    $actorIsolationPackage = [
+        'format' => 'kaveh-translation-package',
+        'schema' => 2,
+        'source' => [
+            'content_id' => 'page-actor-isolation',
+            'revision' => 1,
+            'sha256' => str_repeat('a', 64),
+            'metadata_sha256' => str_repeat('b', 64),
+        ],
+        'target' => ['locale' => 'ar'],
+        'segments' => [[
+            'id' => 'segment-actor-isolation',
+            'path' => 'blocks/0/text',
+            'source' => 'متن آزمایشی مشترک',
+            'source_hash' => str_repeat('c', 64),
+        ]],
+        'metadata_segments' => [],
+    ];
+    $actorIsolationBundle = [
+        'format' => 'kaveh-translation-bundle',
+        'schema' => 2,
+        'source_locale' => 'fa-IR',
+        'content_packages' => [$actorIsolationPackage],
+        'shared_packages' => [],
+    ];
+    $actorAJoinId = 'ml-actor-a-join-20261228';
+    $actorBJoinId = 'ml-actor-b-join-20261228';
+    foreach ([
+        ['id' => $actorAJoinId, 'actor' => 73, 'created' => gmdate(DATE_ATOM)],
+        ['id' => $actorBJoinId, 'actor' => 99, 'created' => gmdate(DATE_ATOM, time() + 60)],
+    ] as $actorJoinFixture) {
+        cms_order_chatgpt_submit_readable('multilingual', $actorJoinFixture['id'], [
+            'schema_version' => 1,
+            'module' => 'multilingual',
+            'internal_order_id' => $actorJoinFixture['id'],
+            'package_type' => 'translation_bundle_request',
+            'order_kind' => 'locale-join',
+            'target_locales' => ['ar'],
+            'automation_key' => 'multilingual-join:ar',
+            'created_at' => $actorJoinFixture['created'],
+            'request_id' => 'multilingual-join-ar',
+            'bundle' => $actorIsolationBundle,
+            'bundle_sha256' => hash('sha256', json_encode($actorIsolationBundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)),
+            '_kaveh_local_actor_id' => $actorJoinFixture['actor'],
+        ], ['title' => 'Actor-isolated multilingual join']);
+    }
+    $actorJoinPublish = cms_order_chatgpt_publish_queued(20);
+    $assert(in_array($actorAJoinId, $actorJoinPublish['published'] ?? [], true)
+        && in_array($actorBJoinId, $actorJoinPublish['published'] ?? [], true),
+        'both actor-owned locale joins are published as separate immutable requests');
+    $actorAJoinResult = cms_multilingual_queue_locale_join_bundle('ar', [$actorIsolationPackage], [], 73);
+    $actorBJoinResult = cms_multilingual_queue_locale_join_bundle('ar', [$actorIsolationPackage], [], 99);
+    $assert(($actorAJoinResult['status'] ?? '') === 'already-queued'
+        && ($actorAJoinResult['order_id'] ?? '') === $actorAJoinId
+        && ($actorBJoinResult['status'] ?? '') === 'already-queued'
+        && ($actorBJoinResult['order_id'] ?? '') === $actorBJoinId,
+        'identical sent locale joins are matched only within their owning actor and cannot cross-link correction orders');
+
     // Rejected-order deletion must remove only its own records, return every SEO
     // content identity from the nested package, and prevent stale remote files
     // from recreating the deleted local order on the next synchronization.
