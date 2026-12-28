@@ -164,8 +164,9 @@ const evaluate=()=>{
   const featuredImage=bag.images.find(img=>img.featured);
   const nonFeaturedMissingAlt=pageMode?bag.images.filter(img=>!img.featured&&!img.alt.trim()&&!img.decorative).length:0;
   if(pageMode)add(nonFeaturedMissingAlt===0,'medium','page_image_alt_missing','برای '+nonFeaturedMissingAlt+' تصویر محتوای برگه متن جایگزین مناسب ثبت نشده است.','برای تصاویر معنادار داخل برگه نیز Alt توصیفی ثبت کنید؛ تصاویر تزئینیِ مشخص‌شده از این بررسی مستثنا هستند.');
-  // A featured image is recommended where relevant, but is not mandatory for every page.
-  // Its presence is reported as a metric and never lowers the SEO score by itself.
+  // Keep the editor score consistent with the dashboard and translation gate:
+  // a page without a featured image cannot be marked as fully SEO-ready.
+  add(!!featuredImage,'medium','featured_image_missing','تصویر شاخص برای این برگه ثبت نشده است.','برای تکمیل ارزیابی سئو و آماده‌بودن ترجمه، یک تصویر شاخص معتبر انتخاب کنید.');
   if(featuredImage){
    const featuredAlt=String(featuredImage.alt||'').trim();
    add(!!featuredAlt,'medium','featured_image_alt_missing','متن جایگزین تصویر شاخص خالی است.','اگر تصویر شاخص اطلاعاتی و معنادار است، محتوای قابل‌مشاهده آن را کوتاه و دقیق توصیف کنید. برای تصویر تزئینی یا صرفاً هویتی، Alt خالی می‌تواند درست باشد.');
