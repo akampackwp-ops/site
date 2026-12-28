@@ -842,6 +842,17 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_n
     && str_contains($translationOrderSource, "if ((\$oldOrder['status'] ?? '') !== 'returned')")
     && str_contains($translationOrderSource, 'cms_order_chatgpt_mark_delivery_returned('),
     'every returned order is revalidated against current package coverage while immutable deliveries are never archived twice');
+
+$assert(str_contains($translationOrderSource, 'No delta means every current body and metadata segment has')
+    && str_contains($translationOrderSource, '$memoryPublishedLocales[(string) $locale] = true;')
+    && str_contains($translationOrderSource, '$memoryPublishedSources[(string) $contentId] = true;')
+    && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
+    && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, (string) $contentId, (string) $locale, $actorId, true)')
+    && str_contains($translationOrderSource, 'cms_multilingual_queue_source_changes($pdo, array_keys($memoryPublishedSources), \'translation-published\')')
+    && str_contains($translationOrderSource, 'cms_multilingual_build_sitemap($pdo)'),
+    'complete packages are reconstructed and published from approved memory while only remaining deltas enter the correction order');
+
+
 $assert(str_contains($translationOrderSource, 'count($existingReplacementIds) === 1 ? ($existingReplacementIds[0] ?? \'\') : \'\'')
     && str_contains($translationOrderSource, '$candidateHasLifecycleEvidence')
     && str_contains($translationOrderSource, '$candidatePresence === true')
