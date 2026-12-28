@@ -1307,6 +1307,7 @@ function cms_order_chatgpt_import_multilingual(): array
                 || str_contains($note, 'زبان مشترک بسته فعال نیست')
                 || str_contains($note, 'زبان مقصد هنگام ورود ترجمه غیرفعال شده است')
                 || str_contains($note, 'زبان مقصد هنگام انتشار غیرفعال شده است')
+                || str_contains($note, 'تنظیمات زبان مقصد هنگام انتشار تغییر کرده است')
                 || str_contains($note, 'زبان مقصد غیرفعال است');
             if ($localeTemporarilyDisabled) {
                 // A disabled locale is an administrative pause, not a bad translation.
