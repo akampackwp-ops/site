@@ -462,6 +462,16 @@ try {
         && str_contains($githubAdminSource, "$" . "canPublishOrders = ($" . "publishableOrderCount + $" . "legacyRetryableCount) > 0"),
         'GitHub send button and unsent summary use the same two supported queue paths');
 
+    $multilingualOrderSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+    $assert(str_contains($multilingualOrderSource, "['completed', 'superseded', 'cancelled', 'rejected', 'returned', 'needs_revision']"),
+        'multilingual importer never re-imports rejected or returned source deliveries');
+    $assert(str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
+        && str_contains($githubAdminSource, 'expected_delivery_path قبلی را بازنویسی نکن'),
+        'generated translation prompt rechecks authoritative remote status and forbids rewriting rejected orders');
+    $assert(str_contains($githubAdminSource, 'سفارش جایگزین با شناسه مستقل')
+        && str_contains($githubAdminSource, 'سفارش جایگزین: '),
+        'generated translation prompt explains the immutable replacement-order lifecycle');
+
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
 } finally {
     unset($GLOBALS['cms_github_test_transport']);
