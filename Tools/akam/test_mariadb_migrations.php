@@ -1932,6 +1932,17 @@ try {
             && ($renamedSitemap[$sourceArticleUrl]['en'] ?? null) === $renamedArticleUrl,
             'renaming a locale prefix rebuilds translated sitemap locations and reciprocal hreflang targets');
 
+        $preservedEnglishRows = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = 'en'"
+        );
+        $preservedEnglishRows->execute();
+        $englishRowsBeforeDisable = (int) $preservedEnglishRows->fetchColumn();
+        $preservedEnglishSharedRows = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_shared WHERE locale = 'en'"
+        );
+        $preservedEnglishSharedRows->execute();
+        $englishSharedRowsBeforeDisable = (int) $preservedEnglishSharedRows->fetchColumn();
+
         $languageSettings['enabled'] = false;
         $pdo->prepare(
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
@@ -1960,6 +1971,11 @@ try {
         $pendingDisabledBuilds->execute();
         $assert((int) $pendingDisabledBuilds->fetchColumn() === 0,
             'disabling a locale clears pending and stale public-output rebuild queue rows');
+        $preservedEnglishRows->execute();
+        $preservedEnglishSharedRows->execute();
+        $assert((int) $preservedEnglishRows->fetchColumn() === $englishRowsBeforeDisable
+            && (int) $preservedEnglishSharedRows->fetchColumn() === $englishSharedRowsBeforeDisable,
+            'disabling a locale preserves all SQL page/article and shared-component translations');
         $pdo->beginTransaction();
         cms_multilingual_queue_source_equivalent_rebuilds($pdo, $articlePublicId, 'disabled-locale-check');
         cms_multilingual_queue_source_changes($pdo, [$articlePublicId], 'disabled-locale-check');
@@ -2001,6 +2017,14 @@ try {
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(isset($reenabledSitemap[$renamedArticleUrl]),
             're-enabling a locale restores its translated URLs to the sitemap');
+        $reactivatedBuilds = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue
+             WHERE locale = 'en' AND target_type = 'entry'
+               AND reason = 'locale-reactivated' AND status = 'pending'"
+        );
+        $reactivatedBuilds->execute();
+        $assert((int) $reactivatedBuilds->fetchColumn() >= $englishRowsBeforeDisable,
+            're-enabling a locale queues every retained published translation for a fresh HTML rebuild');
 
         // A later source revision must revive completed or failed queue rows.
         $pdo->beginTransaction();
