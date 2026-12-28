@@ -497,6 +497,34 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     if (($regenerated['status'] ?? '') === 'seo-order-created') $notice .= ' سفارش سئوی لازم دوباره ساخته شد.';
                     elseif (($regenerated['status'] ?? '') === 'metadata-complete') $notice .= ' سئوی برگه کامل است؛ سفارش تازه‌ای لازم نبود.';
                 }
+            }            } elseif ($moduleToDelete === 'multilingual') {
+                $moduleStateAfterDelete = cms_module_state_read();
+                $adapterPath = dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+                if (($moduleStateAfterDelete['multilingual']['status'] ?? '') === 'active'
+                    && is_file($adapterPath) && !is_link($adapterPath)) {
+                    require_once $adapterPath;
+                    $pdo = cms_auth_db();
+                    $bundle = is_array($deleted['bundle'] ?? null) ? $deleted['bundle'] : [];
+                    $locales = [];
+                    foreach (($bundle['content_packages'] ?? []) as $package) {
+                        if (!is_array($package)) continue;
+                        $contentId = $package['source']['content_id'] ?? null;
+                        $locale = $package['target']['locale'] ?? null;
+                        if (is_string($contentId) && cms_content_json_id_is_valid($contentId)
+                            && is_string($locale)) {
+                            $result = cms_multilingual_create_auto_chatgpt_orders_for_content(
+                                $pdo, $contentId, (int) ($actor['id'] ?? 0), [$locale], true
+                            );
+                            if (!empty($result['created'])) $notice .= ' سفارش ترجمه جایگزین ساخته شد.';
+                        }
+                    }
+                    foreach (($bundle['shared_packages'] ?? []) as $package) {
+                        $locale = is_array($package) ? ($package['target_locale'] ?? null) : null;
+                        if (!is_string($locale)) continue;
+                        $result = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int) ($actor['id'] ?? 0), [$locale]);
+                        if (!empty($result['created'])) $notice .= ' سفارش اصلاحی عبارت‌های مشترک ساخته شد.';
+                    }
+                }
             }
             cms_security_audit_log('chatgpt_rejected_order_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'toggle_github_connection') {
