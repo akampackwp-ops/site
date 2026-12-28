@@ -215,12 +215,15 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         if (function_exists('cms_multilingual_content_url_path') && is_array($item)
             && ($item['status'] ?? '') === 'published' && !empty($item['public_id'])) {
             try {
-                $enabledLanguages = $pdo->query(
+                $currentLocale = is_string($documentLanguage ?? null) ? trim($documentLanguage) : '';
+                $enabledLanguageQuery = $pdo->prepare(
                     "SELECT locale, native_name, url_prefix, is_source
                      FROM mod_multilingual_languages
-                     WHERE is_enabled = 1
+                     WHERE is_enabled = 1 OR locale = :current_locale
                      ORDER BY is_source DESC, native_name"
-                )->fetchAll(PDO::FETCH_ASSOC);
+                );
+                $enabledLanguageQuery->execute(['current_locale' => $currentLocale]);
+                $enabledLanguages = $enabledLanguageQuery->fetchAll(PDO::FETCH_ASSOC);
                 $languageOptions = [];
                 $isSelectedHomepage = !empty($settings['homepage_page_id'])
                     && (int) $settings['homepage_page_id'] === (int) ($item['id'] ?? 0);
@@ -247,8 +250,14 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                         ? '<img src="' . $escape(rtrim($basePath, '/') . '/media/' . $flagCode . '.webp')
                             . '" alt="" loading="lazy">'
                         : '';
-                    $languageOptions[] = '<button class="hem2-language-option" type="button" data-href="'
-                        . $escape($targetPath) . '" lang="' . $escape($locale) . '">'
+                    $isCurrentLanguage = $currentLocale !== ''
+                        && strcasecmp($locale, $currentLocale) === 0;
+                    $optionClass = $isCurrentLanguage
+                        ? 'hem2-language-option is-current'
+                        : 'hem2-language-option';
+                    $currentAttribute = $isCurrentLanguage ? ' aria-current="true"' : '';
+                    $languageOptions[] = '<button class="' . $optionClass . '" type="button" data-href="'
+                        . $escape($targetPath) . '" lang="' . $escape($locale) . '"' . $currentAttribute . '>'
                         . $flag . $escape((string) ($enabledLanguage['native_name'] ?? $locale)) . '</button>';
                 }
                 if ($languageOptions !== []) {
