@@ -706,6 +706,11 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_n
     && str_contains($translationOrderSource, "if (\$status === 'needs_revision') return true;")
     && str_contains($translationOrderSource, "if (\$status !== 'returned') return false;")
     && str_contains($translationOrderSource, 'Every returned order is re-evaluated against freshly exported source')
+    && str_contains($translationOrderSource, "content_orders")
+    && str_contains($translationOrderSource, "shared_orders")
+    && str_contains($translationOrderSource, '$blockedOrders[(string) $blockedOrderId] = true;')
+    && str_contains($translationOrderSource, 'if (isset($blockedOrders[(string) $oldOrderId])) continue;')
+    && str_contains($translationOrderSource, '($contentPackages !== [] || $sharedPackages !== [])')
     && str_contains($translationOrderSource, 'cms_multilingual_sent_order_covers_package(')
     && str_contains($translationOrderSource, "if ((\$oldOrder['status'] ?? '') !== 'returned')")
     && str_contains($translationOrderSource, 'cms_order_chatgpt_mark_delivery_returned('),
