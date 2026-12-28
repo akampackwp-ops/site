@@ -690,6 +690,7 @@ function cms_multilingual_segment_fingerprint(array $segment): string
 function cms_multilingual_translation_is_source_copy(string $source, string $translation, string $locale = ''): bool
 {
     $baseLocale = strtolower(explode('-', $locale)[0]);
+    if ($locale !== '' && !cms_multilingual_target_translation_is_valid($translation, $locale)) return true;
     // Reject Persian-specific letters in every non-Persian target locale without
     // hardcoding any one installation's company or brand name. Standard Arabic-script
     // brand forms remain possible when approved by the active brand reference.
@@ -739,6 +740,17 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
     }
     if ($baseLocale === 'en' && preg_match('/[۰-۹٠-٩]/u', $checkedText) === 1) {
         throw new DomainException('در خروجی انگلیسی رقم فارسی یا عربی باقی مانده است؛ همه اعداد باید با رقم لاتین نوشته شوند.');
+    }
+}
+
+function cms_multilingual_target_translation_is_valid(string $translation, string $locale): bool
+{
+    if ($locale === '') return true;
+    try {
+        cms_multilingual_assert_target_html_localized($translation, $locale);
+        return true;
+    } catch (DomainException | InvalidArgumentException) {
+        return false;
     }
 }
 
