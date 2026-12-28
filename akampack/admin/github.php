@@ -224,6 +224,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new RuntimeException('مسیر دریافت سفارش‌های ترجمه به‌درستی بارگذاری نشد.');
             }
             $syncResult = cms_order_chatgpt_import_multilingual();
+            $returnedImportIssues = cms_order_chatgpt_capture_returned_import_issues('multilingual', $syncResult);
             $downloadedCount = count($syncResult['downloaded_deliveries'] ?? []);
             if ($downloadedCount === 0 && isset($syncResult['deliveries'])) {
                 $downloadedCount = count($syncResult['deliveries']);
@@ -236,6 +237,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 foreach (($syncResult[$issueGroup] ?? []) as $issue) {
                     if (!is_array($issue)) continue;
                     $issueId = (string) ($issue['order_id'] ?? $issue['file'] ?? $issue['path'] ?? '');
+                    if (isset($returnedImportIssues['keys'][$issueId]) || isset($returnedImportIssues['keys'][basename($issueId)])) continue;
                     $issueType = (string) ($issue['type'] ?? 'خطای دریافت ترجمه');
                     $issueMessage = trim((string) ($issue['message'] ?? ''));
                     $issueMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $issueMessage) ?? '';
@@ -244,8 +246,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             $notice = 'دریافت سفارش‌های ترجمه انجام شد. ' . $downloadedCount . ' فایل دانلود و '
-                . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل رد یا تکراری و '
-                . $deferredCount . ' مورد معوق برای تلاش مجدد بود.';
+                . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل رد یا تکراری، '
+                . $deferredCount . ' مورد معوق و ' . (int) $returnedImportIssues['count'] . ' مرجوعی ثبت شد.';
             $partialProblems = array_slice($moduleIssues, 0, 8);
             $ajaxExtra = [
                 'has_updates' => $importedCount > 0,
@@ -286,6 +288,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $handler = 'cms_order_chatgpt_import_' . $moduleName;
                     if (function_exists($handler)) {
                         $syncResult = $handler();
+                        $returnedImportIssues = cms_order_chatgpt_capture_returned_import_issues($moduleName, $syncResult);
                         $imported = count($syncResult['imported'] ?? []);
                         $downloadedCount = count($syncResult['downloaded_deliveries'] ?? []);
                         if ($downloadedCount === 0 && isset($syncResult['deliveries'])) $downloadedCount = count($syncResult['deliveries']);
@@ -293,6 +296,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         $deferred = count($syncResult['deferred'] ?? []);
                     } else {
                         $syncResult = cms_order_chatgpt_sync_module($moduleName);
+                        $returnedImportIssues = cms_order_chatgpt_capture_returned_import_issues($moduleName, $syncResult);
                         $imported = 0;
                         $downloadedCount = count($syncResult['deliveries'] ?? []);
                         $ignored = count($syncResult['ignored'] ?? []);
@@ -306,13 +310,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         foreach (($syncResult[$issueGroup] ?? []) as $issue) {
                             if (!is_array($issue)) continue;
                             $issueId = (string) ($issue['order_id'] ?? $issue['file'] ?? $issue['path'] ?? '');
+                            if (isset($returnedImportIssues['keys'][$issueId]) || isset($returnedImportIssues['keys'][basename($issueId)])) continue;
                             $issueType = (string) ($issue['type'] ?? 'خطای همگام‌سازی');
                             $issueMessage = trim((string) ($issue['message'] ?? ''));
                             $issueMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $issueMessage) ?? '';
                             $moduleIssues[] = ($moduleLabels[$moduleName] ?? $moduleName) . ($issueId !== '' ? ' · ' . $issueId : '') . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . substr($issueMessage, 0, 220) : '');
                         }
                     }
-                    $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $downloadedCount . ' فایل دانلودشده، ' . $imported . ' مقاله واردشده، ' . $ignored . ' تحویل رد یا تکراری، ' . $deferred . ' مورد معوق برای تلاش مجدد';
+                    $results[] = ($moduleLabels[$moduleName] ?? $moduleName) . ': ' . $downloadedCount . ' فایل دانلودشده، ' . $imported . ' مورد واردشده، ' . $ignored . ' تحویل رد یا تکراری، ' . $deferred . ' مورد معوق و ' . (int) ($returnedImportIssues['count'] ?? 0) . ' مرجوعی';
                 } catch (Throwable $moduleError) {
                     $moduleErrorMessage = trim($moduleError->getMessage());
                     $moduleErrorMessage = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $moduleErrorMessage) ?? '';
@@ -496,6 +501,7 @@ $labels = [
     'completed' => 'تکمیل‌شده',
     'failed' => 'دارای خطا',
     'send_failed' => 'ارسال ناموفق',
+    'returned' => 'مرجوعی',
 ];
 $moduleLabels = [
     'google_reports' => 'گزارش و تحلیل گوگل',
@@ -523,7 +529,7 @@ $moduleCounts = [];
 foreach ($moduleDefinitions as $module => $definition) {
     $packageSlug = (string) ($definition['package'] ?? $module);
     if (!$definition['always'] && !isset($modulePackages[$packageSlug])) continue;
-    $moduleCounts[$module] = ['label' => $definition['label'], 'unsent' => 0, 'sent' => 0];
+    $moduleCounts[$module] = ['label' => $definition['label'], 'unsent' => 0, 'sent' => 0, 'returned' => 0];
 }
 foreach ($orders as $order) {
     $module = (string) ($order['module'] ?? '');
@@ -531,6 +537,10 @@ foreach ($orders as $order) {
     if (!isset($moduleCounts[$countModule])) continue;
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
     $orderStatus = (string) ($order['status'] ?? 'pending');
+    if ($orderStatus === 'returned') {
+        $moduleCounts[$countModule]['returned'] += $units;
+        continue;
+    }
     if (in_array($orderStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($order['queue_status'] ?? '') === 'completed'
         || (in_array($module, ['content_studio', 'google_reports'], true) && $orderStatus === 'delivery_received')) continue;
@@ -672,6 +682,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-order-copy{display:grid;gap:6px;min-width:0}
 .github-order strong{display:block;direction:ltr;text-align:right;overflow-wrap:anywhere;color:#2c414b;font-size:13px}
 .github-order small{display:block;color:#7a8990;font-size:11px;line-height:1.8}
+.github-returned-count{color:#b45309!important;font-weight:800}.github-order-state.returned{background:#fff0e5;color:#b45309;border:1px solid #f4c89e}
 .github-order-state{padding:5px 8px;border-radius:6px;background:#f0f5f5;color:#60777b;font-size:10px;white-space:nowrap}
 .github-order-state.completed{background:#eaf7ee;color:#176b37}
 .github-order-side{display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
@@ -724,7 +735,7 @@ $promptActualModule = $moduleSlug;
 foreach ($orders as $promptOrder) {
     if (($promptOrder['module'] ?? '') !== $promptActualModule) continue;
     $promptStatus = (string) ($promptOrder['status'] ?? 'pending');
-    if (in_array($promptStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
+    if ($promptStatus === 'returned' || in_array($promptStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($promptOrder['queue_status'] ?? '') === 'completed'
         || (in_array($moduleSlug, ['content_studio', 'google_reports'], true) && $promptStatus === 'delivery_received')) continue;
     $promptOrderId = (string) ($promptOrder['order_id'] ?? '');
@@ -751,6 +762,7 @@ foreach ($orders as $promptOrder) {
         'delivery_path' => is_string($promptOrder['expected_delivery_path'] ?? null) ? (string) $promptOrder['expected_delivery_path'] : '',
     ];
 }
+$returnedPromptRecords = cms_order_chatgpt_list_returned_deliveries($promptActualModule);
 $moduleSourcePath = $promptActualModule === 'seo' ? 'akampack/seo/' : 'akampack/modules/' . $promptActualModule . '/';
 $promptLines = [
     '# دستورکار انجام سفارش‌های Kaveh CMS',
@@ -772,6 +784,20 @@ foreach ($promptOrders as $promptOrder) {
     if ($promptOrder['delivery_path'] !== '') $promptLines[] = '  مسیر کامل فایل تحویل در مخزن: ' . $promptOrder['delivery_path'];
 }
 if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
+if ($returnedPromptRecords !== []) {
+    $promptLines[] = '';
+    $promptLines[] = '## پوشه مرجوعی و تحویل‌های نیازمند اصلاح';
+    $promptLines[] = 'این سفارش‌ها قبلاً دریافت شده‌اند اما اعتبارسنجی CMS آن‌ها را مرجوع کرده است. علت هر مورد را از فایل return.json بخوان، فایل تحویل آرشیوشده را اصلاح کن و نسخه اصلاح‌شده را فقط در expected_delivery_path اصلی همان سفارش ثبت کن. فایل سفارش اصلی، شناسه‌ها، مسیرها، source hashها و فیلدهای ساختاری را تغییر نده. اگر آرشیو GitHub هنوز آماده نشده، فایل تحویل اصلی را با احتیاط و طبق علت مرجوعی بررسی کن.';
+    foreach ($returnedPromptRecords as $returnedRecord) {
+        $promptLines[] = '- سفارش مرجوعی: ' . (string) ($returnedRecord['order_id'] ?? '');
+        if (!empty($returnedRecord['request_id'])) $promptLines[] = '  شناسه درخواست: ' . (string) $returnedRecord['request_id'];
+        $promptLines[] = '  علت مرجوعی: ' . (string) ($returnedRecord['reason'] ?? 'علت در فایل مرجوعی ثبت نشده است.');
+        if (!empty($returnedRecord['returned_delivery_path'])) $promptLines[] = '  فایل تحویل مرجوعی در GitHub: ' . (string) $returnedRecord['returned_delivery_path'];
+        if (!empty($returnedRecord['returned_reason_path'])) $promptLines[] = '  فایل علت مرجوعی در GitHub: ' . (string) $returnedRecord['returned_reason_path'];
+        if (!empty($returnedRecord['source_delivery_path'])) $promptLines[] = '  مسیر اصلی تحویل برای ثبت نسخه اصلاح‌شده: ' . (string) $returnedRecord['source_delivery_path'];
+        if (empty($returnedRecord['returned_delivery_path'])) $promptLines[] = '  آرشیو GitHub آماده نیست؛ مسیر اصلی تحویل را بررسی کن: ' . (string) ($returnedRecord['source_delivery_path'] ?? '');
+    }
+}
 if ($moduleSlug === 'multilingual') {
     $promptLines = array_merge($promptLines, [
         '',
@@ -891,7 +917,7 @@ $promptLines = array_merge($promptLines, [
 ]);
 $chatgptPrompt = implode("\n", $promptLines);
 ?>
-<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی متن سفارش‌ها و دستورکار این ماژول" title="کپی دستورکار و سفارش‌های موجود این ماژول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
+<span class="github-module-summary-card"><strong><span><?= cms_escape($moduleCount['label']) ?></span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($chatgptPrompt) ?>" aria-label="کپی متن سفارش‌ها و دستورکار این ماژول" title="کپی دستورکار و سفارش‌های موجود این ماژول"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><?php if ((int) $moduleCount['returned'] > 0): ?><span class="github-returned-count">مرجوعی: <?= (int) $moduleCount['returned'] ?></span><?php else: ?><span>ارسال‌نشده: <?= (int) $moduleCount['unsent'] ?></span><?php endif; ?><span>ارسال‌شده: <?= (int) $moduleCount['sent'] ?></span></span>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -914,7 +940,7 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 <?php foreach ($visibleOrders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = ($state === 'pending' && !cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) ? 'ارسال تأییدنشده' : ($labels[$state] ?? $state); $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=!empty($order['local_outbox'])||in_array($state,['queued','send_failed'],true); $canViewOrder=$orderUrl!==''&&!$contentQueued&&!in_array($state,['failed'],true); ?>
 <?php $slotFilename=$order['remote_order_filename']??null;$slotRequestId=is_string($order['request_id']??null)?$order['request_id']:null;$slotPrefix=cms_order_chatgpt_readable_order_prefix($module,$slotRequestId);$slotNumberPattern=in_array($module,['content_studio','google_reports'],true)?'[1-5]':'[1-9][0-9]{0,8}';if(is_string($slotFilename)&&preg_match('/\\A'.preg_quote($slotPrefix,'/').'-'.$slotNumberPattern.'\\.json\\z/D',$slotFilename)===1){$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$slotFilename;$orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):'';$displayOrderId=substr($slotFilename,0,-5);}else{$displayOrderId=$orderId;}$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=$module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT'))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
 <?php if (!empty($order['status_note']) || !empty($order['error']) || !empty($order['send_error'])): ?><details><summary>جزئیات وضعیت</summary><p><?= cms_escape((string) ($order['status_note'] ?? $order['error'] ?? $order['send_error'])) ?></p></details><?php endif; ?>
-</div><div class="github-order-side"><?php $displayState=$contentQueued?'unsent':($state==='failed'?'failed':$state);$displayStateLabel=$contentQueued?'ارسال نشده':($labels[$state]??$state); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
+</div><div class="github-order-side"><?php $displayState=$state==='returned'?'returned':($contentQueued?'unsent':($state==='failed'?'failed':$state));$displayStateLabel=$state==='returned'?'مرجوعی':($contentQueued?'ارسال نشده':($labels[$state]??$state)); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
 <?php endforeach; endif; ?>
 </section>
 </section>
