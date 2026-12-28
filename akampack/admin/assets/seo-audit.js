@@ -296,6 +296,7 @@ const run=()=>{try{
 document.addEventListener('cms:content-saved',event=>{
  const detail=event.detail||{};
  if(typeof detail.publicId==='string')publicId=detail.publicId;
+ if(typeof detail.sourceJson==='string')source.value=detail.sourceJson;
  initialState.source=source?.value||'';
  initialState.title=titleInput?.value||'';
  initialState.slug=slugInput?.value||'';
