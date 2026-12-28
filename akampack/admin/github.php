@@ -795,11 +795,17 @@ if ($returnedPromptRecords !== []) {
         if (!empty($returnedRecord['order_path'])) $promptLines[] = '  مسیر سفارش اصلی: ' . (string) $returnedRecord['order_path'];
         if (!empty($returnedRecord['status_path'])) $promptLines[] = '  مسیر وضعیت سفارش: ' . (string) $returnedRecord['status_path'];
         $promptLines[] = '  علت مرجوعی: ' . (string) ($returnedRecord['reason'] ?? 'علت در فایل مرجوعی ثبت نشده است.');
+        $originalSourcePath = is_string($returnedRecord['source_path'] ?? null) && $returnedRecord['source_path'] !== ''
+            ? $returnedRecord['source_path'] : (string) ($returnedRecord['source_delivery_path'] ?? '');
         if (!empty($returnedRecord['returned_delivery_path'])) $promptLines[] = '  فایل تحویل مرجوعی در GitHub: ' . (string) $returnedRecord['returned_delivery_path'];
         if (!empty($returnedRecord['returned_reason_path'])) $promptLines[] = '  فایل علت مرجوعی در GitHub: ' . (string) $returnedRecord['returned_reason_path'];
-        if (!empty($returnedRecord['source_delivery_path'])) $promptLines[] = '  مسیر اصلی تحویل برای ثبت نسخه اصلاح‌شده: ' . (string) $returnedRecord['source_delivery_path'];
-        if (!empty($returnedRecord['source_path']) && empty($returnedRecord['source_delivery_path'])) $promptLines[] = '  مسیر فایل اصلی GitHub برای اصلاح: ' . (string) $returnedRecord['source_path'];
-        if (empty($returnedRecord['returned_delivery_path'])) $promptLines[] = '  آرشیو GitHub آماده نیست؛ مسیر اصلی تحویل را بررسی کن: ' . (string) ($returnedRecord['source_delivery_path'] ?? '');
+        if ($originalSourcePath !== '') $promptLines[] = '  مسیر فایل اصلی GitHub برای اصلاح: ' . $originalSourcePath;
+        if (!empty($returnedRecord['archive_error'])) $promptLines[] = '  وضعیت آرشیو: ' . (string) $returnedRecord['archive_error'];
+        if (empty($returnedRecord['returned_delivery_path'])) {
+            $promptLines[] = empty($returnedRecord['delivery_available'])
+                ? '  فایل تحویل JSON قابل خواندن و آرشیو نبود؛ فایل اصلی را از مسیر بالا دریافت و اصلاح کن.'
+                : '  آرشیو تحویل در GitHub هنوز ثبت نشده؛ فایل اصلی را از مسیر بالا بررسی کن.';
+        }
     }
 }
 if ($moduleSlug === 'multilingual') {
