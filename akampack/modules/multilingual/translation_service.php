@@ -1479,7 +1479,7 @@ function cms_multilingual_seed_supported_languages(PDO $pdo): int
 function cms_multilingual_languages(PDO $pdo): array
 {
     $statement = $pdo->query(
-        "SELECT locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled
+        "SELECT locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled, is_public_ready
          FROM mod_multilingual_languages
          ORDER BY is_source DESC,
            CASE locale
