@@ -667,6 +667,17 @@ if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     throw new RuntimeException('Locale homepage routing must use a generated DB-free map and must not fall back to another locale.');
 }
 
+$pendingRouteCheckOffset = strpos($staticSource, 'if (isset($localePendingPrefixes[$prefix]))');
+$activeRouteCheckOffset = strpos($staticSource, 'elseif (is_string($localePrefixMap[$prefix] ?? null))');
+$pendingMapWriteOffset = strpos($serviceSource, "'locale-pending.html'");
+$activeMapWriteOffset = strpos($serviceSource, "'locale-map.html'");
+if ($pendingRouteCheckOffset === false || $activeRouteCheckOffset === false
+    || $pendingRouteCheckOffset > $activeRouteCheckOffset
+    || $pendingMapWriteOffset === false || $activeMapWriteOffset === false
+    || $pendingMapWriteOffset > $activeMapWriteOffset) {
+    throw new RuntimeException('Pending locale prefixes must take precedence over active routes and their map must be written first to prevent transient 404 responses.');
+}
+
 if (!is_string($serviceSource) || !is_string($staticSource) || !is_string($moduleSource)
     || !is_string($rewriteSource) || !is_string($repositorySource) || !is_string($orderSource)
     || !is_string($legacyWorkerSource) || !is_string($canonicalWorkerSource)
