@@ -408,7 +408,7 @@ try {
     if (is_link($publishedPath)) throw new RuntimeException('Refusing to run multilingual integration against a symlinked published directory.');
     $publishedDirectoryExisted = is_dir($publishedPath);
     $artifactSnapshots = [];
-    foreach (['locale-map.html', 'locale-redirects.html', 'locale-home-map.html'] as $artifactName) {
+    foreach (['locale-map.html', 'locale-redirects.html', 'locale-unavailable.html', 'locale-pending.html', 'locale-home-map.html'] as $artifactName) {
         $artifactPath = $publishedPath . DIRECTORY_SEPARATOR . $artifactName;
         if (is_link($artifactPath)) throw new RuntimeException('Refusing to overwrite a symlinked multilingual artifact.');
         $artifactSnapshots[$artifactPath] = is_file($artifactPath)
