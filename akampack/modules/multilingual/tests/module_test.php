@@ -272,7 +272,7 @@ $sharedNormalFinalize = $sharedNormalBuild === false
     : strpos($bundleImportSource, "SET status = :status, last_error = :error", $sharedNormalBuild);
 $assert(str_contains($bundleImportSource, '$sharedJobsToFinalize[$locale]')
     && str_contains($bundleImportSource, '$needsTranslation ? \'failed\' : \'done\'')
-    && str_contains($bundleImportSource, "$sharedStatus = 'failed';")
+    && str_contains($bundleImportSource, '$sharedStatus = \'failed\';')
     && str_contains($bundleImportSource, 'catch (Throwable $stagingFailure)')
     && str_contains($bundleImportSource, 'throw $stagingFailure;')
     && $sharedFailureBuild !== false && $sharedFailureFinalize !== false
