@@ -1053,7 +1053,8 @@ function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(PDO $p
  */
 function cms_multilingual_translation_response_to_bundle(array $requested, array $response, string $bundleHash): array
 {
-    if (($response['format'] ?? null) !== 'kaveh-translation-response'
+    if (array_diff(array_keys($response), ['format', 'schema', 'source_bundle_sha256', 'content', 'shared']) !== []
+        || ($response['format'] ?? null) !== 'kaveh-translation-response'
         || ($response['schema'] ?? null) !== 1
         || !is_string($response['source_bundle_sha256'] ?? null)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $bundleHash) !== 1
@@ -1096,7 +1097,9 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
     }
     $seenContent = [];
     foreach ($response['content'] as $record) {
-        if (!is_array($record) || !is_string($record['content_id'] ?? null)
+        if (!is_array($record)
+            || array_diff(array_keys($record), ['content_id', 'locale', 'translations']) !== []
+            || !is_string($record['content_id'] ?? null)
             || !is_string($record['locale'] ?? null)
             || !is_array($record['translations'] ?? null) || !array_is_list($record['translations'])) {
             throw new InvalidArgumentException('رکورد ترجمه محتوا در پاسخ مستقل معتبر نیست.');
@@ -1110,7 +1113,9 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
         $expectedIds = $expectedPackage['ids'];
         $seenIds = [];
         foreach ($record['translations'] as $translation) {
-            if (!is_array($translation) || !is_string($translation['id'] ?? null)
+            if (!is_array($translation)
+                || array_diff(array_keys($translation), ['id', 'text']) !== []
+                || !is_string($translation['id'] ?? null)
                 || !is_string($translation['text'] ?? null) || trim($translation['text']) === ''
                 || preg_match('//u', $translation['text']) !== 1
                 || !array_key_exists($translation['id'], $expectedIds)
@@ -1159,14 +1164,18 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
     $seenSharedLocales = [];
     $seenSharedKeys = [];
     foreach ($response['shared'] as $record) {
-        if (!is_array($record) || !is_string($record['locale'] ?? null)
+        if (!is_array($record)
+            || array_diff(array_keys($record), ['locale', 'translations']) !== []
+            || !is_string($record['locale'] ?? null)
             || !is_array($record['translations'] ?? null) || !array_is_list($record['translations'])
             || !isset($expectedSharedLocales[$record['locale']]) || isset($seenSharedLocales[$record['locale']])) {
             throw new InvalidArgumentException('بسته رشته‌های مشترک پاسخ ناشناخته یا تکراری است.');
         }
         $seenSharedLocales[$record['locale']] = true;
         foreach ($record['translations'] as $translation) {
-            if (!is_array($translation) || !is_string($translation['key'] ?? null)
+            if (!is_array($translation)
+                || array_diff(array_keys($translation), ['key', 'id', 'text']) !== []
+                || !is_string($translation['key'] ?? null)
                 || !is_string($translation['id'] ?? null) || !is_string($translation['text'] ?? null)
                 || trim($translation['text']) === '' || preg_match('//u', $translation['text']) !== 1) {
                 throw new InvalidArgumentException('ترجمه رشته مشترک پاسخ ناقص یا نامعتبر است.');
