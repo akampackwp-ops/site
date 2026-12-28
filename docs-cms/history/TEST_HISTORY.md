@@ -304,6 +304,8 @@ Commits:
 
 - `9cbefbb5de50070694e665a28ed058edd9c97b98` — اصلاح ابزار به مسیر ریشه سند.
 - `d944f7f7babcb4309f2d32e6512e432735c11241` — اصلاح assertion تست برای همان قرارداد واقعی.
-- اجرای CI برای SHA نهایی `d944f7f7babcb4309f2d32e6512e432735c11241` در حال انجام هنگام ثبت این یادداشت؛ نتیجه نهایی باید پس از پایان Actions افزوده شود.
+- PHP syntax and tests — run `52343301601`: موفق.
+- Windows tests — run `52343301610`: موفق.
+- Expanded UI / SEO / multilingual / browsers — run `52343301632`: موفق؛ تمام ۶ Job موفق شدند، شامل SEO/package، sitemap چندزبانه، Builder/editor JS، رابط عمومی و مرورگرهای Firefox و WebKit.
 
 مرجع ساختار: `cms_content_json_validate_document()` و `cms_content_admin_validate_featured_image()`؛ دومی مستقیماً `$document['featured_image']` را اعتبارسنجی می‌کند.
