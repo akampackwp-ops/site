@@ -490,12 +490,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // skipped automatically when all three metadata fields are already filled.
             if ($moduleToDelete === 'seo') {
                 require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
-                $sourceId = (string) ($deleted['content_id'] ?? '');
+                $sourceIds = is_array($deleted['content_ids'] ?? null) ? $deleted['content_ids'] : [(string) ($deleted['content_id'] ?? '')];
+                $sourceIds = array_values(array_unique(array_filter($sourceIds, static fn($id): bool => is_string($id) && cms_content_json_id_is_valid($id))));
                 $pdo = cms_auth_db();
-                if ($sourceId !== '' && cms_content_json_id_is_valid($sourceId)) {
+                foreach ($sourceIds as $sourceId) {
                     $regenerated = cms_seo_create_auto_chatgpt_order($pdo, $sourceId, (int) ($actor['id'] ?? 0));
-                    if (($regenerated['status'] ?? '') === 'seo-order-created') $notice .= ' سفارش سئوی لازم دوباره ساخته شد.';
-                    elseif (($regenerated['status'] ?? '') === 'metadata-complete') $notice .= ' سئوی برگه کامل است؛ سفارش تازه‌ای لازم نبود.';
+                    if (($regenerated['status'] ?? '') === 'seo-order-created') $notice .= ' سفارش سئوی لازم برای یک محتوا دوباره ساخته شد.';
+                    elseif (($regenerated['status'] ?? '') === 'metadata-complete') $notice .= ' سئوی یکی از برگه‌ها کامل است؛ سفارش تازه‌ای لازم نبود.';
                 }
             } elseif ($moduleToDelete === 'multilingual') {
                 $moduleStateAfterDelete = cms_module_state_read();
@@ -966,7 +967,7 @@ foreach ($promptOrders as $promptOrder) {
 }
 if ($promptOrders === []) $promptLines[] = 'در حال حاضر سفارش فعالی برای این ماژول در فهرست محلی وجود ندارد.';
 if ($moduleSlug === 'multilingual') {
-    $promptLines[] = 'پیش از پردازش هر سفارش فعال، فایل status_path همان سفارش را مستقیماً از GitHub دوباره بخوان. اگر وضعیت remote برابر needs_revision است، آن سفارش دیگر فعال برای ترجمه نیست؛ برای آن تحویل تازه نساز و فقط سفارش جایگزین با شناسه جدید را پردازش کن.';
+    $promptLines[] = 'پیش از پردازش هر سفارش فعال، فایل status_path همان سفارش را مستقیماً از GitHub دوباره بخوان. وضعیت needs_revision به معنی رد تحویل و ورود به چرخه مرجوعی/اصلاح است؛ سفارش اصلی دیگر فعال نیست، تحویل تازه در مسیر قبلی نساز و فقط سفارش جایگزین با شناسه جدید را پردازش کن.';
 }
 if ($revisionPromptOrders !== []) {
     $promptLines[] = '';
@@ -1085,8 +1086,8 @@ if ($moduleSlug === 'multilingual') {
         '',
         '## چرخه مرجوعی و سفارش جایگزین',
         'پیش از ترجمه هر سفارش، status_path همان سفارش را مستقیماً از GitHub دوباره بخوان؛ وضعیت محلی یا فهرست خلاصه به‌تنهایی مرجع نهایی نیست. اگر وضعیت remote برابر needs_revision است، سفارش اصلی ردشده محسوب می‌شود و نباید برای آن تحویل تازه بسازی یا expected_delivery_path قبلی را بازنویسی کنی.',
-        'در Kaveh، needs_revision مرحله رد/درخواست اصلاح است و با returned یکسان نیست. CMS باید از منبع جاری و حافظه ترجمه delta کامل را دوباره استخراج کند. اگر یک سفارش فعال/ارسال‌شده با همان locale تمام content، metadata و shared segmentهای لازم را دقیقاً پوشش می‌دهد، فقط همان سفارش را به‌عنوان جایگزین پیوند بده؛ شباهت عنوان یا locale به‌تنهایی کافی نیست. در غیر این صورت سفارش جایگزین مستقل با internal_order_id و request_id تازه بساز. فقط پس از تأیید جایگزین، تحویل معیوب را در deliveries/returned/ آرشیو و سفارش قدیمی را در فضای خصوصی returned کن.',
-        'اگر ساخت یا انتشار سفارش جایگزین شکست خورد، سفارش قدیمی باید needs_revision باقی بماند و در اجرای بعدی قابل retry باشد؛ آن را دستی returned یا completed نکن و تحویل قبلی را دوباره پردازش نکن. وقتی سفارش جایگزین در فهرست فعال ظاهر شد، فقط همان سفارش تازه را طبق bundle خودش ترجمه کن.',
+        'در Kaveh، needs_revision و returned هر دو در یک چرخه مرجوعی/اصلاح قرار دارند: needs_revision نشانگر رد از سمت پردازشگر در فایل status مجاز GitHub است و CMS پس از ساخت/تأیید سفارش جایگزین، تحویل معیوب را در deliveries/returned/ آرشیو و وضعیت داخلی سفارش قدیمی را returned می‌کند. CMS باید از منبع جاری و حافظه ترجمه delta کامل را دوباره استخراج کند. اگر یک سفارش فعال/ارسال‌شده با همان locale تمام content، metadata و shared segmentهای لازم را دقیقاً پوشش می‌دهد، فقط همان سفارش را به‌عنوان جایگزین پیوند بده؛ شباهت عنوان یا locale به‌تنهایی کافی نیست. در غیر این صورت سفارش جایگزین مستقل با internal_order_id و request_id تازه بساز.',
+        'اگر ساخت یا انتشار سفارش جایگزین شکست خورد، نشانگر remote نیازمند اصلاح را حفظ کن تا CMS در اجرای بعدی همان چرخه مرجوعی/اصلاح را retry کند؛ وضعیت داخلی returned را پیش از ثبت موفق آرشیو و پیوند جایگزین جعل نکن و تحویل قبلی را دوباره پردازش نکن. وقتی سفارش جایگزین در فهرست فعال ظاهر شد، فقط همان سفارش تازه را طبق bundle خودش ترجمه کن.',
         'سفارش مرجوعی تغییرناپذیر و صرفاً سابقه ممیزی است؛ فایل سفارش اصلی، bundle، شناسه‌ها، hashها، مسیرها و تحویل آرشیوشده را اصلاح نکن. سفارش جایگزین، چه از قبل موجود و چه تازه‌ساخته، باید با snapshot جاری CMS و تمام packageها/segmentهای لازم همان locale تطبیق کامل داشته باشد.',
         'وضعیت returned فقط وضعیت داخلی چرخه CMS است و مقدار مجاز فایل status.schema.json نیست. در فایل وضعیت GitHub فقط processing، needs_revision یا failed ثبت کن؛ هرگز returned را در status.json ننویس و completed را نیز اعلام نکن.',
         '',
