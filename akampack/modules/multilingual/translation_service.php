@@ -1665,12 +1665,7 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
         if ($pendingPrefix !== '' && $pendingLocale !== '') $pendingMap[$pendingPrefix] = $pendingLocale;
     }
     $pendingPath = $directory . DIRECTORY_SEPARATOR . 'locale-pending.html';
-    if ($pendingMap === []) {
-        if (is_link($pendingPath)) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی symlink است.');
-        if (is_file($pendingPath) && !@unlink($pendingPath)) {
-            throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی پاک نشد.');
-        }
-    } else {
+    if ($pendingMap !== []) {
         $pendingJson = json_encode($pendingMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         if (strlen($pendingJson) > 1_048_576) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی از اندازه مجاز عبور کرده است.');
         cms_multilingual_write_html($directory, 'locale-pending.html', $pendingJson);
@@ -1720,6 +1715,12 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
         $unavailableJson = json_encode($unavailableMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         if (strlen($unavailableJson) > 1_048_576) throw new RuntimeException('نقشه زبان‌های غیرفعال از اندازه مجاز عبور کرده است.');
         cms_multilingual_write_html($directory, 'locale-unavailable.html', $unavailableJson);
+    }
+    if ($pendingMap === []) {
+        if (is_link($pendingPath)) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی symlink است.');
+        if (is_file($pendingPath) && !@unlink($pendingPath)) {
+            throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی پاک نشد.');
+        }
     }
     cms_multilingual_build_homepage_map($pdo);
     return $mapPath;
