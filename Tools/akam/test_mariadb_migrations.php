@@ -166,6 +166,8 @@ try {
     $assert(str_contains($applyOut, 'Migration run completed.'), 'runner confirms successful schema application');
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
         'all 25 migrations are recorded exactly once');
+    $assert(cms_migration_settings_schema_state($pdo) === 'present',
+        'the complete site_settings schema guard recognizes all nine later columns, including migration 026 contact_form_email');
 
     $history = $pdo->query('SELECT version, checksum FROM schema_migrations ORDER BY version')->fetchAll(PDO::FETCH_ASSOC);
     $assert(count($manifest) === 26 && count($history) === 26, 'code manifest and MariaDB history have matching lengths');
