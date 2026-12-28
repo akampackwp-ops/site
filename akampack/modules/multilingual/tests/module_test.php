@@ -116,6 +116,88 @@ $rtlCssSource = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/rtl.cs
 $staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
 $publicIndexSource = (string) file_get_contents(dirname(__DIR__, 3) . '/index.php');
 $settingsSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
+
+$translationResponseFixture = [
+    'format' => 'kaveh-translation-bundle',
+    'schema' => 2,
+    'source_locale' => 'fa-IR',
+    'content_packages' => [[
+        'format' => 'kaveh-translation-package',
+        'schema' => 2,
+        'source' => ['content_id' => 'fixture-content-001'],
+        'target' => ['locale' => 'en'],
+        'segments' => [['id' => 'seg-title', 'path' => 'title', 'source' => 'عنوان']],
+        'metadata_segments' => [['id' => 'meta_seo_title', 'field' => 'seo_title']],
+    ]],
+    'shared_packages' => [],
+];
+$translationResponseHash = hash(
+    'sha256',
+    json_encode($translationResponseFixture, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+);
+$translationResponsePayload = [
+    'format' => 'kaveh-translation-response',
+    'schema' => 1,
+    'source_bundle_sha256' => $translationResponseHash,
+    'content' => [[
+        'content_id' => 'fixture-content-001',
+        'locale' => 'en',
+        'translations' => [
+            ['id' => 'seg-title', 'text' => 'Title'],
+            ['id' => 'meta_seo_title', 'text' => 'SEO title'],
+        ],
+    ]],
+    'shared' => [],
+];
+$translatedFixture = cms_multilingual_translation_response_to_bundle(
+    $translationResponseFixture,
+    $translationResponsePayload,
+    $translationResponseHash
+);
+$assert(($translatedFixture['content_packages'][0]['segments'][0]['translation'] ?? null) === 'Title'
+    && ($translatedFixture['content_packages'][0]['target']['seo_title'] ?? null) === 'SEO title'
+    && ($translationResponseFixture['content_packages'][0]['segments'][0]['translation'] ?? null) === null,
+    'isolated translation responses update only the canonical bundle copy and leave the immutable request untouched');
+$invalidResponseCases = [];
+$missingTranslationResponse = $translationResponsePayload;
+array_pop($missingTranslationResponse['content'][0]['translations']);
+$invalidResponseCases[] = $missingTranslationResponse;
+$unknownTranslationResponse = $translationResponsePayload;
+$unknownTranslationResponse['content'][0]['translations'][0]['id'] = 'unknown-segment';
+$invalidResponseCases[] = $unknownTranslationResponse;
+$duplicateTranslationResponse = $translationResponsePayload;
+$duplicateTranslationResponse['content'][0]['translations'][] = $duplicateTranslationResponse['content'][0]['translations'][0];
+$invalidResponseCases[] = $duplicateTranslationResponse;
+$extraFieldTranslationResponse = $translationResponsePayload;
+$extraFieldTranslationResponse['unexpected'] = true;
+$invalidResponseCases[] = $extraFieldTranslationResponse;
+foreach ($invalidResponseCases as $invalidResponse) {
+    $rejected = false;
+    try {
+        cms_multilingual_translation_response_to_bundle(
+            $translationResponseFixture,
+            $invalidResponse,
+            $translationResponseHash
+        );
+    } catch (InvalidArgumentException) {
+        $rejected = true;
+    }
+    $assert($rejected, 'isolated translation response rejects missing, unknown, duplicate or extra response data');
+}
+$wrongFingerprintResponse = $translationResponsePayload;
+$wrongFingerprintResponse['source_bundle_sha256'] = str_repeat('0', 64);
+$fingerprintRejected = false;
+try {
+    cms_multilingual_translation_response_to_bundle(
+        $translationResponseFixture,
+        $wrongFingerprintResponse,
+        $translationResponseHash
+    );
+} catch (InvalidArgumentException) {
+    $fingerprintRejected = true;
+}
+$assert($fingerprintRejected, 'isolated translation response rejects a mismatched immutable source fingerprint');
+
 foreach (['zh-CN', 'ar', 'fr-FR', 'en', 'ru-RU', 'tr-TR'] as $locale) {
     $assert(str_contains($translationServiceSource, "'locale' => '" . $locale . "'")
         && substr_count($settingsSource, "'" . $locale . "' =>") === 2,
