@@ -274,9 +274,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         . ': ' . $issueType . ($issueMessage !== '' ? ' — ' . substr($issueMessage, 0, 220) : '');
                 }
             }
+            $revisionOrderCount = count(array_unique(array_filter(
+                is_array($syncResult['revision_orders_created'] ?? null) ? $syncResult['revision_orders_created'] : [],
+                static fn($id): bool => is_string($id) && $id !== ''
+            )));
             $notice = 'دریافت سفارش‌های ترجمه انجام شد. ' . $downloadedCount . ' فایل دانلود و '
                 . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل نادیده‌گرفته‌شده، '
-                . $deferredCount . ' مورد معوق و ' . (int) $returnedImportIssues['count'] . ' مرجوعی ثبت شد.';
+                . $deferredCount . ' مورد معوق و ' . (int) $returnedImportIssues['count'] . ' مرجوعی ثبت شد.'
+                . ($revisionOrderCount > 0 ? ' ' . $revisionOrderCount . ' سفارش اصلاحی جدید نیز ساخته شد؛ اکنون آن‌ها را ارسال کنید.' : '');
             $partialProblems = array_slice($moduleIssues, 0, 8);
             $ajaxExtra = [
                 'has_updates' => $importedCount > 0,
