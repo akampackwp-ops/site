@@ -170,7 +170,7 @@ if ($name === '' || strlen($name) > 320 || $phone === '' || strlen($phone) > 80
 
 try {
     $settings = cms_settings_repository_get(cms_db($config));
-    $recipient = is_string($settings['contact_form_email'] ?? null) ? trim($settings['contact_email']) : '';
+    $recipient = is_string($settings['contact_form_email'] ?? null) ? trim($settings['contact_form_email']) : '';
 } catch (Throwable $exception) {
     error_log('Contact form settings could not be loaded: ' . get_class($exception));
     $respond(false, $t['failed'], 503);
