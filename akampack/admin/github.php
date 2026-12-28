@@ -788,9 +788,15 @@ if ($returnedPromptRecords !== []) {
     $promptLines[] = '';
     $promptLines[] = 'پوشه مرجوعی در GitHub: ' . cms_order_chatgpt_remote_directory($promptActualModule, 'deliveries') . '/returned/';
     $promptLines[] = '## پوشه مرجوعی و تحویل‌های نیازمند اصلاح';
-    $promptLines[] = 'این سفارش‌ها قبلاً دریافت شده‌اند اما اعتبارسنجی CMS آن‌ها را مرجوع کرده است. علت هر مورد را از فایل return.json بخوان، فایل تحویل آرشیوشده را اصلاح کن و نسخه اصلاح‌شده را فقط در expected_delivery_path اصلی همان سفارش ثبت کن. فایل سفارش اصلی، شناسه‌ها، مسیرها، source hashها و فیلدهای ساختاری را تغییر نده. اگر آرشیو GitHub هنوز آماده نشده، فایل تحویل اصلی را با احتیاط و طبق علت مرجوعی بررسی کن.';
+    $promptLines[] = 'این موارد به‌دلیل خطای دائمی یا ناسازگاری در دریافت/اعتبارسنجی به چرخه مرجوعی منتقل شده‌اند. علت و مسیر منبع هر مورد را بررسی کن و فقط همان فایل مربوط را اصلاح کن؛ هیچ شناسه، مسیر، source hash یا فیلد ساختاری سفارش اصلی را تغییر نده.';
     foreach ($returnedPromptRecords as $returnedRecord) {
         $promptLines[] = '- سفارش مرجوعی: ' . (string) ($returnedRecord['order_id'] ?? '');
+        if (!empty($returnedRecord['orphan'])) {
+            $promptLines[] = '  نوع مرجوعی: فایل ناشناس یا بدون اتصال قطعی به سفارش محلی.';
+            $promptLines[] = '  دستور اصلاح: شناسه سفارش یا مسیر مقصد نساز و هیچ سفارش دیگری را بازنویسی نکن. فقط فایل دقیق مسیر منبع را بررسی کن؛ اگر اتصال آن به سفارش اصلی قابل اثبات نیست، علت و راه بازیابی را گزارش بده و هیچ فایل دیگری را تغییر نده.';
+        } else {
+            $promptLines[] = '  دستور اصلاح: فایل تحویل آرشیوشده را اصلاح کن و نسخه معتبر را فقط در expected_delivery_path اصلی همین سفارش ثبت کن.';
+        }
         if (!empty($returnedRecord['request_id'])) $promptLines[] = '  شناسه درخواست: ' . (string) $returnedRecord['request_id'];
         if (!empty($returnedRecord['order_path'])) $promptLines[] = '  مسیر سفارش اصلی: ' . (string) $returnedRecord['order_path'];
         if (!empty($returnedRecord['status_path'])) $promptLines[] = '  مسیر وضعیت سفارش: ' . (string) $returnedRecord['status_path'];
