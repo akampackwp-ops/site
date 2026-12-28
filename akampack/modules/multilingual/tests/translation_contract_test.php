@@ -209,6 +209,42 @@ $assert(!str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chat
     && !str_contains($translationServiceSource, 'Use AkamPack as the brand name')
     && !str_contains($providerPromptSource, 'AkamPack naturally'),
     'Kaveh multilingual core does not hardcode the AkamPack client brand');
+
+if (!defined('CMS_BRAND_REFERENCE_PATH')) {
+    define('CMS_BRAND_REFERENCE_PATH', dirname(__DIR__, 3) . '/docs-brand');
+}
+if (!defined('CMS_BRAND_REFERENCE_FOLDER')) {
+    define('CMS_BRAND_REFERENCE_FOLDER', 'akampack/docs-brand');
+}
+if (!function_exists('cms_order_chatgpt_brand_reference')) {
+    function cms_order_chatgpt_brand_reference(): array
+    {
+        return [
+            'folder' => 'akampack/docs-brand',
+            'entrypoint' => 'README.md',
+            'documents' => [
+                'akampack/docs-brand/README.md',
+                'akampack/docs-brand/website-development/MULTILINGUAL.md',
+                'akampack/docs-brand/company-info/knowledge/company-core/company-name-translation-variants.md',
+                'akampack/docs-brand/company-info/knowledge/company-core/company-identity-and-name-forms.md',
+                'akampack/docs-brand/company-info/knowledge/company-core/company-product-portfolio-overview.md',
+            ],
+            'instructions' => [],
+        ];
+    }
+}
+require_once dirname(__DIR__) . '/provider_adapter.php';
+$providerBrandContext = cms_multilingual_provider_brand_reference();
+$providerBrandDocuments = $providerBrandContext['document_contents'] ?? [];
+$providerBrandBytes = array_sum(array_map('strlen', $providerBrandDocuments));
+$assert(isset($providerBrandDocuments['README.md'])
+    && isset($providerBrandDocuments['website-development/MULTILINGUAL.md'])
+    && isset($providerBrandDocuments['company-info/knowledge/company-core/company-name-translation-variants.md'])
+    && isset($providerBrandDocuments['company-info/knowledge/company-core/company-identity-and-name-forms.md'])
+    && isset($providerBrandDocuments['company-info/knowledge/company-core/company-product-portfolio-overview.md'])
+    && ($providerBrandContext['content_available'] ?? false) === true
+    && $providerBrandBytes <= 30000,
+    'automatic provider brand context loads only the five bounded public translation reference documents');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders use the same strict source-copy validation as content translations');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
