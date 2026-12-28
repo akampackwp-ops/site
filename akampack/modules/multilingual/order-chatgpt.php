@@ -294,7 +294,9 @@ function cms_multilingual_retire_unpublished_order(array $order, string $reason)
             throw new RuntimeException('مالکیت سفارش ترجمه برای بازنشسته‌سازی تأیید نشد.');
         }
         $status = (string)($local['status'] ?? '');
-        if (!in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) return false;
+        // Only a genuinely local queued/send_failed order may be retired.
+        // Remote lifecycle states are never reclassified as an unsent outbox.
+        if (!in_array($status, ['queued', 'send_failed'], true) || empty($local['local_outbox'])) return false;
         if (cms_order_chatgpt_commit_is_valid($local['github_commit'] ?? null)
             || cms_multilingual_order_remote_presence($local) !== false) {
             throw new RuntimeException('وضعیت remote سفارش تغییر کرده یا قابل تأیید نیست؛ بازنشسته‌سازی انجام نشد.');
@@ -306,12 +308,10 @@ function cms_multilingual_retire_unpublished_order(array $order, string $reason)
         $outboxPath = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $orderId . '.json';
         clearstatcache(true, $outboxPath);
         $outboxStat = @lstat($outboxPath);
-        if (is_array($outboxStat)) {
-            if ((($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
-                throw new RuntimeException('فایل صف سفارش برای بازنشسته‌سازی معتبر نیست.');
-            }
-            if (!@unlink($outboxPath)) throw new RuntimeException('فایل صف سفارش بازنشسته نشد.');
+        if (!is_array($outboxStat) || (($outboxStat['mode'] & 0170000) !== 0100000) || is_link($outboxPath)) {
+            throw new RuntimeException('برای بازنشسته‌سازی، فایل Outbox معتبر و متعلق به همین سفارش الزامی است.');
         }
+        if (!@unlink($outboxPath)) throw new RuntimeException('فایل صف سفارش بازنشسته نشد.');
         cms_order_chatgpt_update_local_order_unlocked('multilingual', $orderId, [
             'status' => 'superseded',
             'local_outbox' => false,
@@ -609,17 +609,23 @@ function cms_multilingual_queue_locale_join_bundle(
             $sentOrders[] = $candidate;
             continue;
         }
-        $remoteAbsentActiveOrder = in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision', 'processing'], true);
-        if ($remoteAbsentActiveOrder && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null) && $outboxExists) {
+        $remoteAbsentQueuedOrder = in_array($status, ['queued', 'send_failed'], true)
+            && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)
+            && !empty($candidate['local_outbox']) && $outboxExists;
+        if ($remoteAbsentQueuedOrder) {
             if ($mutable === null) {
                 $mutable = $candidate;
-            } else {
-                cms_multilingual_retire_unpublished_order($candidate, 'سفارش تجمیعی تکراری محلی بدون ارسال برای حفظ یک صف باز بازنشسته شد.');
+            } elseif (!cms_multilingual_retire_unpublished_order($candidate, 'سفارش تجمیعی تکراری محلیِ تأییدشده و ارسال‌نشده برای حفظ یک صف باز بازنشسته شد.')) {
+                return ['status' => 'order-state-conflict', 'order_id' => $id, 'failed' => [['order_id' => $id, 'message' => 'سفارش تکراری فاقد شواهد کافی برای بازنشسته‌سازی امن است؛ صف دست‌نخورده ماند.']]];
             }
             continue;
         }
-        if (in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
-            cms_multilingual_retire_unpublished_order($candidate, 'سفارش تجمیعی محلی بدون انتشار تأییدشده برای بازسازی صف بازنشسته شد.');
+        if (in_array($status, ['pending', 'processing', 'delivery_received'], true)) {
+            return ['status' => 'order-state-conflict', 'order_id' => $id, 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش با نبود رکورد remote ناسازگار است؛ سفارش در حال پردازش یا دارای تحویل بازنویسی/بازنشسته نشد.']]];
+        }
+        if (in_array($status, ['queued', 'send_failed'], true)
+            && !cms_multilingual_retire_unpublished_order($candidate, 'سفارش تجمیعی محلی بدون Outbox معتبر برای بازسازی صف بازنشسته نشد.')) {
+            return ['status' => 'order-state-conflict', 'order_id' => $id, 'failed' => [['order_id' => $id, 'message' => 'سفارش محلی بدون Outbox معتبر قابل بازنشسته‌سازی نیست؛ صف دست‌نخورده ماند.']]];
         }
     }
 
@@ -799,7 +805,11 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
             $legacyPresence = cms_multilingual_order_remote_presence($candidate);
             if ($legacyPresence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $legacyId, 'message' => 'وضعیت سفارش عمومی قدیمی در GitHub قابل تأیید نیست.']]];
             if ($legacyPresence) { $sent[] = $candidate; continue; }
-            cms_multilingual_retire_unpublished_order($candidate, 'سفارش عمومی قدیمی بدون انتشار معتبر بازنشسته شد.');
+            $legacyStatus = (string) ($candidate['status'] ?? '');
+            if (!in_array($legacyStatus, ['queued', 'send_failed'], true)
+                || !cms_multilingual_retire_unpublished_order($candidate, 'سفارش عمومی قدیمیِ دارای Outbox معتبر و بدون ارسال بازنشسته شد.')) {
+                return ['status' => 'order-state-conflict', 'failed' => [['order_id' => $legacyId, 'message' => 'سفارش قدیمی وضعیت یا Outbox قابل اثباتی برای بازنشسته‌سازی ندارد؛ تغییر نکرد.']]];
+            }
             continue;
         }
         if (($candidate['content_id'] ?? '') !== $contentId
@@ -815,17 +825,23 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         $presence = cms_multilingual_order_remote_presence($candidate);
         if ($presence === null) return ['status' => 'order-state-unverified', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش قبلی در GitHub قابل تأیید نیست؛ سفارش جدید ساخته نشد.']]];
         if ($presence) { $sent[] = $candidate; continue; }
-        $remoteAbsentActiveOrder = in_array($status, ['queued', 'send_failed', 'pending', 'needs_revision', 'processing'], true);
-        if ($remoteAbsentActiveOrder && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null) && $outboxExists) {
+        $remoteAbsentQueuedOrder = in_array($status, ['queued', 'send_failed'], true)
+            && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)
+            && !empty($candidate['local_outbox']) && $outboxExists;
+        if ($remoteAbsentQueuedOrder) {
             if ($unsent === null) {
                 $unsent = $candidate;
-            } else {
-                cms_multilingual_retire_unpublished_order($candidate, 'سفارش اولیه تکراری محلی بدون ارسال برای حفظ یک سفارش باز بازنشسته شد.');
+            } elseif (!cms_multilingual_retire_unpublished_order($candidate, 'سفارش اولیه تکراری محلیِ دارای Outbox معتبر و بدون ارسال بازنشسته شد.')) {
+                return ['status' => 'order-state-conflict', 'failed' => [['order_id' => $id, 'message' => 'سفارش تکراری شواهد کافی برای بازنشسته‌سازی امن ندارد؛ سفارش جدید ساخته نشد.']]];
             }
             continue;
         }
-        if (in_array($status, ['queued', 'send_failed', 'pending', 'processing', 'needs_revision', 'delivery_received'], true)) {
-            cms_multilingual_retire_unpublished_order($candidate, 'سفارش محلی بدون انتشار تأییدشده برای ساخت نسخه جاری بازنشسته شد.');
+        if (in_array($status, ['pending', 'processing', 'delivery_received'], true)) {
+            return ['status' => 'order-state-conflict', 'failed' => [['order_id' => $id, 'message' => 'وضعیت سفارش با نبود رکورد remote ناسازگار است؛ سفارش در حال پردازش یا دارای تحویل تغییر نکرد.']]];
+        }
+        if (in_array($status, ['queued', 'send_failed'], true)
+            && !cms_multilingual_retire_unpublished_order($candidate, 'سفارش محلی بدون Outbox معتبر برای ساخت نسخه جاری بازنشسته نشد.')) {
+            return ['status' => 'order-state-conflict', 'failed' => [['order_id' => $id, 'message' => 'سفارش محلی بدون Outbox معتبر قابل بازنشسته‌سازی نیست؛ سفارش جدید ساخته نشد.']]];
         }
     }
 
@@ -845,7 +861,9 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     // Once any initial locale order is confirmed sent, a stray duplicate unsent
     // initial order must not become mutable again; later revisions belong in join.
     if ($sent !== [] && $unsent !== null) {
-        cms_multilingual_retire_unpublished_order($unsent, 'سفارش اولیه تکراری پس از ارسال نسخه اصلی بازنشسته شد؛ تغییرات بعدی فقط در سفارش تجمیعی ثبت می‌شوند.');
+        if (!cms_multilingual_retire_unpublished_order($unsent, 'سفارش اولیه تکراریِ دارای Outbox معتبر پس از ارسال نسخه اصلی بازنشسته شد؛ تغییرات بعدی فقط در سفارش تجمیعی ثبت می‌شوند.')) {
+            return ['status' => 'order-state-conflict', 'failed' => [['order_id' => (string) ($unsent['order_id'] ?? ''), 'message' => 'سفارش اولیه باز فقط با شواهد Outbox قابل بازنشسته‌سازی است؛ وضعیت فعلی دست‌نخورده ماند.']]];
+        }
         $unsent = null;
     }
 
