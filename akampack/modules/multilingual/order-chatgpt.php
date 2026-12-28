@@ -1951,13 +1951,6 @@ function cms_multilingual_order_needs_revision_rebuild(array $order, array $loca
  */
 function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array
 {
-    return cms_multilingual_with_automation_order_lock(
-        static fn(): array => cms_multilingual_requeue_needs_revision_orders_unlocked($pdo, $actorId)
-    );
-}
-
-function cms_multilingual_requeue_needs_revision_orders_unlocked(PDO $pdo, int $actorId): array
-{
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای بازسازی سفارش ترجمه معتبر نیست.');
     $targets = [];
     $localOrders = cms_order_chatgpt_local_orders('multilingual');
@@ -2173,12 +2166,16 @@ function cms_multilingual_requeue_needs_revision_orders_unlocked(PDO $pdo, int $
                 // every freshly exported correction delta. Otherwise create/update a
                 // separate replacement order; never trust locale or filename alone.
                 $localeFailureCountBeforeQueue = count($failed);
-                $result = cms_multilingual_queue_locale_join_bundle(
-                    (string) $locale,
-                    $contentPackages,
-                    $sharedPackages,
-                    $actorId,
-                    false
+                // Serialize only the lookup-and-create/update critical section.
+                // Remote reads and source export stay outside the global lock.
+                $result = cms_multilingual_with_automation_order_lock(
+                    static fn(): array => cms_multilingual_queue_locale_join_bundle(
+                        (string) $locale,
+                        $contentPackages,
+                        $sharedPackages,
+                        $actorId,
+                        false
+                    )
                 );
                 $resultStatus = (string) ($result['status'] ?? '');
                 $resultOrderId = $result['order_id'] ?? null;
