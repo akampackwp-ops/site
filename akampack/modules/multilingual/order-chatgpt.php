@@ -1994,22 +1994,31 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
         $replacementId = $existingReplacementIds[0] ?? '';
         if ($replacementId === '' && ($contentPackages !== [] || $sharedPackages !== [])) {
             try {
+                // Reuse a newer locale join only when its immutable bundle fully covers
+                // every freshly exported correction delta. Otherwise create/update a
+                // separate replacement order; never trust locale or filename alone.
                 $result = cms_multilingual_queue_locale_join_bundle(
                     (string) $locale,
                     $contentPackages,
                     $sharedPackages,
                     $actorId,
-                    true
+                    false
                 );
-                if (is_string($result['order_id'] ?? null) && $result['order_id'] !== '') {
-                    $replacementId = $result['order_id'];
-                    $created[] = $replacementId;
+                $resultStatus = (string) ($result['status'] ?? '');
+                $resultOrderId = $result['order_id'] ?? null;
+                if (is_string($resultOrderId)
+                    && cms_order_chatgpt_id_valid($resultOrderId)
+                    && in_array($resultStatus, ['order-created', 'order-updated', 'already-queued'], true)) {
+                    $replacementId = $resultOrderId;
+                    if ($resultStatus === 'order-created') $created[] = $replacementId;
                 } else {
                     foreach (($result['failed'] ?? []) as $failure) {
                         if (is_array($failure)) $failed[] = $failure + ['locale' => $locale];
                     }
-                    if (($result['status'] ?? '') === 'no-delta') {
+                    if ($resultStatus === 'no-delta') {
                         $failed[] = ['locale' => $locale, 'message' => 'برای این زبان قطعه اصلاحی تازه‌ای باقی نمانده است.'];
+                    } elseif ($resultStatus === 'order-failed' && $failed === []) {
+                        $failed[] = ['locale' => $locale, 'message' => 'ساخت یا ثبت سفارش جایگزین موفق نشد؛ سفارش قدیمی مرجوع نمی‌شود.'];
                     }
                 }
             } catch (Throwable $exception) {
