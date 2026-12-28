@@ -2054,8 +2054,31 @@ try {
             'the language settings status reports current translation and output queues while a locale is being reactivated');
         $sharedReadinessSources = cms_multilingual_shared_sources($pdo);
         $firstSharedSource = $sharedReadinessSources[0] ?? null;
-        $assert(is_array($firstSharedSource) && isset($firstSharedSource['key'], $firstSharedSource['source'])
-            && !cms_multilingual_shared_translations_complete($pdo, 'en'),
+        if (!is_array($firstSharedSource) || !isset($firstSharedSource['key'], $firstSharedSource['source'])) {
+            throw new RuntimeException('Shared readiness test fixture has no registered source string.');
+        }
+        $sharedReadinessRowQuery = $pdo->prepare(
+            'SELECT source_hash, translation, status FROM mod_multilingual_shared WHERE component_key = :key AND locale = :locale'
+        );
+        $sharedReadinessRowQuery->execute(['key' => $firstSharedSource['key'], 'locale' => 'en']);
+        $sharedReadinessPrevious = $sharedReadinessRowQuery->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($sharedReadinessPrevious)) {
+            throw new RuntimeException('Shared readiness test fixture has no approved translation to temporarily remove.');
+        }
+        $pdo->prepare('DELETE FROM mod_multilingual_shared WHERE component_key = :key AND locale = :locale')
+            ->execute(['key' => $firstSharedSource['key'], 'locale' => 'en']);
+        $sharedReadinessBlocked = !cms_multilingual_shared_translations_complete($pdo, 'en');
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_shared (component_key, locale, source_hash, translation, status)
+             VALUES (:key, 'en', :source_hash, :translation, :status)
+             ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash), translation = VALUES(translation), status = VALUES(status)"
+        )->execute([
+            'key' => $firstSharedSource['key'],
+            'source_hash' => $sharedReadinessPrevious['source_hash'],
+            'translation' => $sharedReadinessPrevious['translation'],
+            'status' => $sharedReadinessPrevious['status'],
+        ]);
+        $assert($sharedReadinessBlocked,
             'a locale cannot pass shared-translation readiness while any current shared string lacks an approved current translation');
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(!isset($reenabledSitemap[$renamedArticleUrl])
