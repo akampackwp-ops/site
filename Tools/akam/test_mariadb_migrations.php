@@ -963,6 +963,80 @@ try {
             && str_contains((string) file_get_contents($runtimeOutputFile), $runtimeTranslations[0]),
             'a subsequent locale rebuild preserves the translated body instead of regenerating it from Persian source');
 
+        // Simulate both crash windows around the file/SQL publication commit.
+        // A committed row must restore the new artifact from its stage file.
+        $publishJournalDirectory = cms_multilingual_publish_journal_directory();
+        $publishJournalPath = $publishJournalDirectory . DIRECTORY_SEPARATOR
+            . 'publish-' . hash('sha256', $runtimeSourceId . '|en') . '.json';
+        $publishEntryId = (int) ($runtimeEntry['id'] ?? 0);
+        $committedHtml = (string) file_get_contents($runtimeOutputFile);
+        $committedStageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';
+        $committedBackupName = 'index.html.backup.' . bin2hex(random_bytes(8));
+        $committedStagePath = cms_multilingual_write_html(dirname($runtimeOutputFile), $committedStageName, $committedHtml);
+        $committedBackupPath = $publishJournalDirectory . DIRECTORY_SEPARATOR . $committedBackupName;
+        cms_multilingual_copy_publish_backup($runtimeOutputFile, $committedBackupPath);
+        $committedJournal = [
+            'version' => 1,
+            'source_id' => $runtimeSourceId,
+            'locale' => 'en',
+            'entry_id' => $publishEntryId,
+            'output_relative' => $runtimeOutputRelative,
+            'stage_name' => $committedStageName,
+            'backup_name' => $committedBackupName,
+            'had_old' => true,
+            'old_hash' => hash_file('sha256', $committedBackupPath),
+            'new_hash' => hash('sha256', $committedHtml),
+        ];
+        cms_multilingual_write_publish_journal($publishJournalPath, $committedJournal);
+        if (!@unlink($runtimeOutputFile)) throw new RuntimeException('Could not simulate a missing committed multilingual output.');
+        $committedRecovery = cms_multilingual_recover_publish_journal($pdo, $runtimeSourceId, 'en');
+        $assert($committedRecovery
+            && is_file($runtimeOutputFile)
+            && hash_equals((string) $committedJournal['new_hash'], (string) hash_file('sha256', $runtimeOutputFile))
+            && !is_file($committedStagePath)
+            && !is_file($committedBackupPath)
+            && !is_file($publishJournalPath),
+            'crash recovery restores a committed translated HTML artifact from its verified stage and removes temporary journal files');
+
+        // If SQL did not commit, the previous public file must be restored.
+        $oldHtmlBeforeInterruptedSwap = (string) file_get_contents($runtimeOutputFile);
+        $interruptedBackupName = 'index.html.backup.' . bin2hex(random_bytes(8));
+        $interruptedStageName = 'index-stage-' . bin2hex(random_bytes(8)) . '.html';
+        $interruptedBackupPath = $publishJournalDirectory . DIRECTORY_SEPARATOR . $interruptedBackupName;
+        $interruptedStagePath = cms_multilingual_write_html(
+            dirname($runtimeOutputFile),
+            $interruptedStageName,
+            str_replace('Runtime', 'Interrupted', $oldHtmlBeforeInterruptedSwap)
+        );
+        cms_multilingual_copy_publish_backup($runtimeOutputFile, $interruptedBackupPath);
+        $interruptedHtml = (string) file_get_contents($interruptedStagePath);
+        $interruptedJournal = [
+            'version' => 1,
+            'source_id' => $runtimeSourceId,
+            'locale' => 'en',
+            'entry_id' => $publishEntryId,
+            'output_relative' => $runtimeOutputRelative,
+            'stage_name' => $interruptedStageName,
+            'backup_name' => $interruptedBackupName,
+            'had_old' => true,
+            'old_hash' => hash_file('sha256', $interruptedBackupPath),
+            'new_hash' => hash('sha256', $interruptedHtml),
+        ];
+        cms_multilingual_write_publish_journal($publishJournalPath, $interruptedJournal);
+        cms_multilingual_write_html(dirname($runtimeOutputFile), 'index.html', $interruptedHtml);
+        $pdo->prepare("UPDATE mod_multilingual_entries SET status = 'review' WHERE id = :id")
+            ->execute(['id' => $publishEntryId]);
+        $interruptedRecovery = cms_multilingual_recover_publish_journal($pdo, $runtimeSourceId, 'en');
+        $pdo->prepare("UPDATE mod_multilingual_entries SET status = 'published' WHERE id = :id")
+            ->execute(['id' => $publishEntryId]);
+        $assert($interruptedRecovery
+            && hash_equals(hash('sha256', $oldHtmlBeforeInterruptedSwap), (string) hash_file('sha256', $runtimeOutputFile))
+            && !is_file($interruptedStagePath)
+            && !is_file($interruptedBackupPath)
+            && !is_file($publishJournalPath),
+            'crash recovery rolls back an uncommitted translated HTML swap to the verified previous public artifact');
+
+
         // Exercise the Arabic filesystem path with a Unicode slug and a locale-specific approved same-spelling memory delta.
         $runtimeArabicPackage = cms_multilingual_export_package($pdo, $runtimeSourceId, 'ar');
         $runtimeArabicTargetSlug = 'اختبار-الترجمة-' . substr(hash('sha256', $runtimeSourceId), 0, 8);
