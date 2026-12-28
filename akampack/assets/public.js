@@ -58,7 +58,29 @@ const formMessages = {
 const language = (document.documentElement.lang || 'fa').toLowerCase().split('-')[0];
 const messages = formMessages[language] || formMessages.en;
 
-document.querySelectorAll('form.contact-form[action*="contact-submit.php"]').forEach(form => {
+// Resolve the form endpoint from this installation's public asset URL so
+// contact forms work both at the domain root and in a subdirectory install.
+const publicAssetUrl = (() => {
+  try {
+    const scriptUrl = document.currentScript?.src;
+    if (!scriptUrl) return '';
+    const url = new URL(scriptUrl, window.location.href);
+    const assetSuffix = '/assets/public.js';
+    if (url.origin !== window.location.origin || !url.pathname.endsWith(assetSuffix)) return '';
+    url.pathname = url.pathname.slice(0, -assetSuffix.length) + '/contact-submit.php';
+    url.search = '';
+    url.hash = '';
+    return url.href;
+  } catch (_) {
+    return '';
+  }
+})();
+
+document.querySelectorAll('form.contact-form').forEach(form => {
+  if (publicAssetUrl) {
+    form.action = publicAssetUrl;
+    form.method = 'post';
+  }
   form.noValidate = true;
   const status = document.createElement('p');
   status.className = 'contact-form-status';
