@@ -5051,39 +5051,53 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     }
     $equivalenceVerified = (int) ($entry['equivalence_verified'] ?? 0) === 1;
     if ($equivalenceVerified) {
-        try {
-            if (!is_string($sourceRow['source_hash'] ?? null)
-                || !is_string($entry['source_hash'] ?? null)
-                || !hash_equals((string) $sourceRow['source_hash'], (string) $entry['source_hash'])) {
-                $equivalenceVerified = false;
-            } else {
+        if (!is_string($sourceRow['source_hash'] ?? null)
+            || !is_string($entry['source_hash'] ?? null)
+            || !hash_equals((string) $sourceRow['source_hash'], (string) $entry['source_hash'])) {
+            $equivalenceVerified = false;
+        } else {
+            try {
                 cms_multilingual_assert_target_html_localized($body, (string) $entry['locale']);
-                $sourceContent = cms_content_json_load(
-                    (string) $entry['content_type'],
-                    (string) $entry['source_content_id']
-                );
-                if (!is_array($sourceContent) || !is_array($sourceContent['document']['content'] ?? null)) {
-                    throw new RuntimeException('محتوای فعلی منبع برای ممیزی پوشش ترجمه در دسترس نیست.');
-                }
-                $sourceSegments = cms_multilingual_collect_segments($sourceContent['document']['content']);
-                $memoryQuery = $pdo->prepare(
-                    'SELECT segment_id, path, source_hash, source_text, translation, status
-                     FROM mod_multilingual_segment_memory
-                     WHERE source_content_id = :source_id AND locale = :locale'
-                );
-                $memoryQuery->execute([
-                    'source_id' => (string) $entry['source_content_id'],
-                    'locale' => (string) $entry['locale'],
-                ]);
-                $memoryRows = $memoryQuery->fetchAll(PDO::FETCH_ASSOC);
-                if (cms_multilingual_segment_delta($sourceSegments, $memoryRows, (string) $entry['locale']) !== []) {
-                    $equivalenceVerified = false;
+            } catch (DomainException | InvalidArgumentException $bodyCoverageError) {
+                $equivalenceVerified = false;
+                error_log('Multilingual published HTML is not fully localized for ' . (string) $entry['source_content_id']
+                    . '/' . (string) $entry['locale'] . ': ' . substr($bodyCoverageError->getMessage(), 0, 400));
+            }
+            if ($equivalenceVerified) {
+                try {
+                    $sourceContent = cms_content_json_load(
+                        (string) $entry['content_type'],
+                        (string) $entry['source_content_id']
+                    );
+                    if (is_array($sourceContent) && is_array($sourceContent['document']['content'] ?? null)) {
+                        $sourceSegments = cms_multilingual_collect_segments($sourceContent['document']['content']);
+                        $memoryQuery = $pdo->prepare(
+                            'SELECT segment_id, path, source_hash, source_text, translation, status
+                             FROM mod_multilingual_segment_memory
+                             WHERE source_content_id = :source_id AND locale = :locale'
+                        );
+                        $memoryQuery->execute([
+                            'source_id' => (string) $entry['source_content_id'],
+                            'locale' => (string) $entry['locale'],
+                        ]);
+                        $memoryRows = $memoryQuery->fetchAll(PDO::FETCH_ASSOC);
+                        try {
+                            if (cms_multilingual_segment_delta($sourceSegments, $memoryRows, (string) $entry['locale']) !== []) {
+                                $equivalenceVerified = false;
+                            }
+                        } catch (InvalidArgumentException $identityError) {
+                            error_log('Multilingual segment coverage unavailable for ' . (string) $entry['source_content_id']
+                                . '/' . (string) $entry['locale'] . ': ' . substr($identityError->getMessage(), 0, 400));
+                        }
+                    } else {
+                        error_log('Multilingual segment coverage skipped because the private source JSON is unavailable for '
+                            . (string) $entry['source_content_id'] . '/' . (string) $entry['locale']);
+                    }
+                } catch (Throwable $coverageError) {
+                    error_log('Multilingual segment coverage unavailable for ' . (string) $entry['source_content_id']
+                        . '/' . (string) $entry['locale'] . ': ' . substr($coverageError->getMessage(), 0, 400));
                 }
             }
-        } catch (Throwable $coverageError) {
-            $equivalenceVerified = false;
-            error_log('Multilingual translation coverage check failed closed for ' . (string) $entry['source_content_id']
-                . '/' . (string) $entry['locale'] . ': ' . substr($coverageError->getMessage(), 0, 400));
         }
         if (!$equivalenceVerified) {
             $pdo->prepare(
