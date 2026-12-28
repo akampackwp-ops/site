@@ -361,3 +361,14 @@ Commits:
 - Run IDs: PHP tests 52361456753؛ module checks 52361456891؛ MariaDB 52361456863؛ Windows 52361456784؛ expanded UI/SEO 52361456865.
 
 این runها روی SHA فوق موفق‌اند؛ آزمون یکپارچهٔ کامل چرخه returned/replacement با DB و GitHub fixture واحد هنوز باز است.
+
+## تأیید نهایی fail-closed و actor ownership — ۱۴۰۵/۱۰/۰۷
+
+کد مورد آزمون: f0bd5fc489e6a82273229942b16259d65556319d
+
+- Order lifecycle integration: ۱۳۹ assertion موفق؛ علاوه بر جداسازی دو actor، بازیابی مستقیم bundle از GitHub و رد bundle دست‌کاری‌شده با hash ناسازگار نیز آزمایش شد. مسیر نامعتبر order-state-unverified می‌دهد و سفارش تکراری ایجاد نمی‌کند.
+- PHP tests: ۵۴/۵۴؛ Node syntax: ۳۷/۳۷؛ Node tests: ۶/۶.
+- Multilingual schema contract: ۴۷۰ assertion؛ translation contract: ۳۴۹ assertion.
+- MariaDB 10.11 و 11.4: هرکدام ۲۰۱ assertion.
+- Windows tests موفق؛ expanded UI/SEO: هر ۶ job موفق.
+- Run IDs: PHP tests 52362230425؛ module checks 52362230549؛ SEO editor 52362230498؛ Windows 52362230409؛ expanded UI/SEO 52362230512. MariaDB runs روی کد معادل تولیدی 52362009291 و هر دو نسخه موفق بودند؛ commitهای بعدی فقط تست lifecycle و مستندات را تکمیل کردند.
