@@ -346,3 +346,18 @@ Commits:
 - Theme browser tests: 52358241373
 
 توجه: این نتایج CI هستند و جای اجرای تشخیصی روی داده خصوصی نصب XAMPP را نمی‌گیرند.
+
+## بازیابی bundle immutable و جداسازی actor سفارش‌های چندزبانه — ۱۴۰۵/۱۰/۰۷
+
+کد مورد آزمون: 0481f70d22ed145cdfb954c3a993f905322a50ea
+
+- PHP tests: ۵۴ موفق / صفر شکست / ۵۴ فایل.
+- Node syntax: ۳۷ موفق / صفر شکست؛ Node tests: ۶ موفق / صفر شکست.
+- Multilingual schema contract: ۴۷۰ assertion؛ translation contract: ۳۴۹ assertion.
+- MariaDB 10.11: ۲۰۱ assertion؛ MariaDB 11.4: ۲۰۱ assertion.
+- Order lifecycle fake-transport integration: ۱۳۷ assertion؛ دو locale join برای دو actor متفاوت با بسته یکسان، فقط در محدوده مالک خودشان به‌عنوان پوشش پذیرفته شدند.
+- Windows tests موفق.
+- Expanded UI/SEO: هر ۶ job موفق، شامل SEO/package، sitemap چندزبانه، public UI، JavaScript، Firefox و WebKit.
+- Run IDs: PHP tests 52361456753؛ module checks 52361456891؛ MariaDB 52361456863؛ Windows 52361456784؛ expanded UI/SEO 52361456865.
+
+این runها روی SHA فوق موفق‌اند؛ آزمون یکپارچهٔ کامل چرخه returned/replacement با DB و GitHub fixture واحد هنوز باز است.
