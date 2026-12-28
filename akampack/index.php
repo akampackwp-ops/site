@@ -509,7 +509,7 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 <?php if ($hasBuilderMenuOrFooter && !str_contains($rendered, 'assets/site.js')): ?>
 <script src="<?= $escape(cms_asset_url('/assets/site.js')) ?>" defer></script>
 <?php endif; ?>
-<?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=profile-video-popup-1-20261228')) ?>" defer></script><?php endif; ?>
+<?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=profile-video-popup-slider-sync-2-20261228')) ?>" defer></script><?php endif; ?>
 <script src="<?= $escape(cms_asset_url('/assets/public.js?v=public-isolated-4-contact-form-1-20261228')) ?>" defer></script>
 </body>
 </html>
