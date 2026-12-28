@@ -841,6 +841,19 @@ $assert(str_contains($translationOrderSource, 'if ($completedReplacementId !== n
     && strpos($translationOrderSource, 'cms_order_chatgpt_mark_completed(\'multilingual\', (string) $orderId, $result)')
         < strpos($translationOrderSource, '$postDeliveryRecovery = cms_multilingual_requeue_needs_revision_orders('),
     'successful correction delivery rechecks only its linked returned orders after completion, allowing deferred memory pages to publish');
+$postRecoveryCatch = strpos($translationOrderSource, 'catch (Throwable $recoveryError)');
+$postRecoveryCatchCode = $postRecoveryCatch === false ? '' : substr($translationOrderSource, $postRecoveryCatch, 700);
+$revisionRecoveryCatch = strpos($translationOrderSource, 'catch (Throwable $revisionError)');
+$revisionRecoveryCatchCode = $revisionRecoveryCatch === false ? '' : substr($translationOrderSource, $revisionRecoveryCatch, 700);
+$assert($postRecoveryCatchCode !== ''
+    && str_contains($postRecoveryCatchCode, '$failures[]')
+    && str_contains($postRecoveryCatchCode, "'type' => 'PostDeliveryRevisionRecoveryFailure'")
+    && str_contains($postRecoveryCatchCode, '$recoveryMessage')
+    && $revisionRecoveryCatchCode !== ''
+    && str_contains($revisionRecoveryCatchCode, '$failures[]')
+    && str_contains($revisionRecoveryCatchCode, "'type' => 'RevisionOrderRebuildFailure'"),
+    'unexpected exceptions in both post-delivery and immediate correction rebuilds are surfaced to the GitHub admin result instead of being log-only');
+
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, ?string $completedReplacementId = null): array')
     && str_contains($translationOrderSource, '$result = cms_multilingual_with_automation_order_lock(')
