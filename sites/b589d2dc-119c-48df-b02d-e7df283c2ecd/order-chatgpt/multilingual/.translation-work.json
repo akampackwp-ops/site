@@ -1630,5 +1630,405 @@
   "HDPE؛ چگالی و استحکام کششی بالاتر و ظاهر مات‌تر": [
     "HDPE؛ كثافة ومقاومة شد أعلى ومظهر أكثر عتامة",
     "HDPE: Higher Density and Tensile Strength with a More Opaque Appearance"
+  ],
+  "مقایسه گریدها": [
+    "مقارنة الدرجات",
+    "Grade Comparison"
+  ],
+  "مقایسه گریدهای LDPE، LLDPE و HDPE": [
+    "مقارنة درجات LDPE و LLDPE و HDPE",
+    "Comparing LDPE, LLDPE, and HDPE Grades"
+  ],
+  "انتخاب گرید مناسب به ویژگی مورد انتظار از فیلم بستگی دارد. LDPE معمولاً انعطاف‌پذیرتر و شفاف‌تر است؛ LLDPE برای مقاومت کششی و پارگی بالاتر شناخته می‌شود؛ و HDPE به‌دلیل چگالی بیشتر، استحکام و سفتی بالاتری دارد اما ظاهر آن معمولاً مات‌تر است.": [
+    "يعتمد اختيار الدرجة المناسبة على الخصائص المطلوبة من الفيلم. يتميز LDPE عادةً بمرونة وشفافية أكبر؛ ويُعرف LLDPE بمقاومة شد وتمزق أعلى؛ أما HDPE فيوفر، بسبب كثافته الأعلى، متانة وصلابة أكبر، لكن مظهره يكون عادةً أكثر عتامة.",
+    "The right grade depends on the required film properties. LDPE is generally more flexible and clearer; LLDPE is known for higher tensile and tear resistance; and HDPE, due to its higher density, offers greater strength and rigidity but is usually more opaque."
+  ],
+  "LDPE": [
+    "LDPE",
+    "LDPE"
+  ],
+  "HDPE": [
+    "HDPE",
+    "HDPE"
+  ],
+  "مناسب": [
+    "مناسب",
+    "Suitable"
+  ],
+  "کمتر و مات‌تر": [
+    "أقل وأكثر عتامة",
+    "Lower and More Opaque"
+  ],
+  "استحکام کششی بالا": [
+    "مقاومة شد عالية",
+    "High Tensile Strength"
+  ],
+  "انعطاف‌پذیری": [
+    "المرونة",
+    "Flexibility"
+  ],
+  "کمتر و سفت‌تر": [
+    "أقل وأكثر صلابة",
+    "Lower and More Rigid"
+  ],
+  "دوخت‌پذیری": [
+    "قابلية اللحام الحراري",
+    "Heat-Sealability"
+  ],
+  "بسیار مطلوب": [
+    "ممتازة جداً",
+    "Very Good"
+  ],
+  "وابسته به ساختار و فرایند": [
+    "تعتمد على التركيب وعملية التصنيع",
+    "Depends on Structure and Process"
+  ],
+  "کیسه‌ها، لفاف‌ها و بسته‌بندی انعطاف‌پذیر": [
+    "الأكياس والأغلفة والتغليف المرن",
+    "Bags, Wrappers, and Flexible Packaging"
+  ],
+  "فیلم‌های کشسان و بسته‌بندی مقاوم": [
+    "الأفلام القابلة للتمدد والتغليف المتين",
+    "Stretchable Films and Durable Packaging"
+  ],
+  "کیسه‌های صنعتی و پوشش‌های مقاوم": [
+    "الأكياس الصناعية والأغلفة المتينة",
+    "Industrial Bags and Durable Covers"
+  ],
+  "مشخصات محصول": [
+    "مواصفات المنتج",
+    "Product Specifications"
+  ],
+  "مشخصات فنی فیلم پلی‌اتیلن آکام‌پک": [
+    "المواصفات الفنية لفيلم البولي إيثيلين من AkamPack",
+    "AkamPack Polyethylene Film Technical Specifications"
+  ],
+  "فیلم پلی‌اتیلن آکام‌پک به‌صورت رول و با مشخصات قابل سفارش تولید می‌شود. نوع مواد اولیه، ضخامت، عرض، تعداد لایه‌ها، رنگ و نیاز به چاپ یا لمینت بر اساس نوع کالا و شرایط خط بسته‌بندی تعیین می‌شوند.": [
+    "تُنتج أفلام البولي إيثيلين من AkamPack على شكل لفائف وبمواصفات قابلة للتخصيص حسب الطلب. ويُحدد نوع المواد الخام والسماكة والعرض وعدد الطبقات واللون والحاجة إلى الطباعة أو التصفيح وفقاً لنوع البضائع وظروف خط التغليف.",
+    "AkamPack polyethylene film is manufactured in rolls with customizable specifications. Raw material type, thickness, width, number of layers, color, and printing or lamination requirements are determined by the goods and packaging-line conditions."
+  ],
+  "نوع محصول": [
+    "نوع المنتج",
+    "Product Type"
+  ],
+  "فیلم پلی‌اتیلن بسته‌بندی به‌صورت رول": [
+    "فيلم بولي إيثيلين للتغليف على شكل لفائف",
+    "Polyethylene Packaging Film in Roll Form"
+  ],
+  "سفارشی؛ بازه رایج ۲۰ تا ۲۰۰ میکرون": [
+    "حسب الطلب؛ والنطاق الشائع من ٢٠ إلى ٢٠٠ ميكرون",
+    "Custom; common range 20 to 200 microns"
+  ],
+  "سفارشی، متناسب با محصول و دستگاه": [
+    "حسب الطلب بما يتناسب مع المنتج والآلة",
+    "Custom to Suit the Product and Machine"
+  ],
+  "تعداد لایه": [
+    "عدد الطبقات",
+    "Number of Layers"
+  ],
+  "۱ تا ۵ لایه": [
+    "من طبقة واحدة إلى ٥ طبقات",
+    "1 to 5 layers"
+  ],
+  "شفاف، شیری و رنگی": [
+    "شفاف وحليبي وملون",
+    "Clear, Milky, and Colored"
+  ],
+  "چندرنگ؛ فلکسو و هلیوگراور": [
+    "متعدد الألوان؛ فلكسو وغرافيور",
+    "Multicolor; Flexographic and Gravure"
+  ],
+  "لمینت": [
+    "التصفيح",
+    "Lamination"
+  ],
+  "امکان لمینت با فیلم‌های دیگر": [
+    "إمكانية التصفيح بأفلام أخرى",
+    "Lamination with Other Films Available"
+  ],
+  "ساده، چاپی و لمینتی": [
+    "عادي ومطبوع ومُصفّح",
+    "Plain, Printed, and Laminated"
+  ],
+  "دوخت حرارتی": [
+    "اللحام الحراري",
+    "Heat Sealing"
+  ],
+  "قابلیت دوخت مطلوب": [
+    "قابلية جيدة للحام الحراري",
+    "Good Heat-Sealability"
+  ],
+  "مقاومت در برابر رطوبت": [
+    "مقاومة الرطوبة",
+    "Moisture Resistance"
+  ],
+  "کاربرد": [
+    "الاستخدام",
+    "Application"
+  ],
+  "غذایی، صنعتی، بهداشتی و کشاورزی": [
+    "غذائي وصناعي وصحي وزراعي",
+    "Food, Industrial, Hygiene, and Agricultural"
+  ],
+  "مزایای محصول": [
+    "مزايا المنتج",
+    "Product Benefits"
+  ],
+  "مزایای فیلم پلی‌اتیلن در بسته‌بندی": [
+    "مزايا فيلم البولي إيثيلين في التغليف",
+    "Benefits of Polyethylene Film in Packaging"
+  ],
+  "فیلم پلی‌اتیلن به‌دلیل انعطاف‌پذیری، وزن سبک و قابلیت تولید در ضخامت و ساختارهای متنوع، برای طیف گسترده‌ای از کاربردهای بسته‌بندی قابل استفاده است.": [
+    "بفضل مرونته ووزنه الخفيف وإمكانية إنتاجه بسماكات وتركيبات متنوعة، يمكن استخدام فيلم البولي إيثيلين في مجموعة واسعة من تطبيقات التغليف.",
+    "Thanks to its flexibility, light weight, and availability in various thicknesses and structures, polyethylene film is suitable for a wide range of packaging applications."
+  ],
+  "مقاومت در برابر رطوبت:": [
+    "مقاومة الرطوبة:",
+    "Moisture Resistance:"
+  ],
+  "برای ایجاد پوشش مناسب در برابر نفوذ رطوبت و آب در کاربردهای متداول بسته‌بندی.": [
+    "لتوفير حاجز مناسب ضد نفاذ الرطوبة والماء في تطبيقات التغليف الشائعة.",
+    "Provides a suitable barrier against moisture and water penetration in common packaging applications."
+  ],
+  "سفارشی‌سازی ابعاد:": [
+    "تخصيص الأبعاد:",
+    "Customizable Dimensions:"
+  ],
+  "امکان انتخاب ضخامت، عرض، رنگ و تعداد لایه‌ها متناسب با نوع کالا.": [
+    "إمكانية اختيار السماكة والعرض واللون وعدد الطبقات بما يتناسب مع نوع البضائع.",
+    "Thickness, width, color, and number of layers can be selected to suit the goods."
+  ],
+  "دوخت‌پذیری مطلوب:": [
+    "قابلية جيدة للحام الحراري:",
+    "Good Heat-Sealability:"
+  ],
+  "قابلیت سیل حرارتی برای تولید بسته‌های دربسته و متناسب با خط بسته‌بندی.": [
+    "إمكانية الإغلاق باللحام الحراري لإنتاج عبوات محكمة ومناسبة لخط التغليف.",
+    "Heat sealing enables closed packages suited to the packaging line."
+  ],
+  "چاپ و لمینت:": [
+    "الطباعة والتصفيح:",
+    "Printing and Lamination:"
+  ],
+  "امکان درج طرح اختصاصی و ترکیب با فیلم‌های دیگر بر اساس نیاز بسته‌بندی.": [
+    "إمكانية طباعة تصميم مخصص ودمجه مع أفلام أخرى وفقاً لمتطلبات التغليف.",
+    "Custom designs and combinations with other films are available to meet packaging requirements."
+  ],
+  "ساختار چندلایه:": [
+    "تركيب متعدد الطبقات:",
+    "Multilayer Structure:"
+  ],
+  "امکان ترکیب لایه‌ها برای دستیابی به ویژگی‌های مکانیکی و عملکردی موردنیاز.": [
+    "إمكانية دمج الطبقات للحصول على الخصائص الميكانيكية والتشغيلية المطلوبة.",
+    "Layers can be combined to achieve the required mechanical and functional properties."
+  ],
+  "کاربردهای متنوع:": [
+    "استخدامات متنوعة:",
+    "Versatile Applications:"
+  ],
+  "قابل استفاده در بسته‌بندی غذایی، صنعتی، بهداشتی و کشاورزی.": [
+    "مناسب للتغليف الغذائي والصناعي والصحي والزراعي.",
+    "Suitable for food, industrial, hygiene, and agricultural packaging."
+  ],
+  "فرایند تولید": [
+    "عملية التصنيع",
+    "Manufacturing Process"
+  ],
+  "فیلم پلی‌اتیلن چگونه تولید می‌شود؟": [
+    "كيف يُنتج فيلم البولي إيثيلين؟",
+    "How Is Polyethylene Film Manufactured?"
+  ],
+  "یکی از روش‌های رایج تولید فیلم پلی‌اتیلن، اکستروژن فیلم دمشی است. در این فرایند، گرانول پلی‌اتیلن در اکسترودر ذوب می‌شود و مذاب از قالب حلقوی به شکل لوله‌ای پیوسته خارج می‌شود.": [
+    "تُعد عملية بثق الفيلم بالنفخ إحدى الطرق الشائعة لإنتاج فيلم البولي إيثيلين. وفي هذه العملية، تُصهر حبيبات البولي إيثيلين داخل جهاز البثق، ثم تخرج المادة المنصهرة من قالب حلقي على شكل أنبوب متصل.",
+    "Blown-film extrusion is a common method for producing polyethylene film. In this process, polyethylene granules are melted in an extruder and the melt exits an annular die as a continuous tube."
+  ],
+  "با دمش هوا، حباب فیلم شکل می‌گیرد و تا عرض موردنظر گسترش می‌یابد. سپس با خنک‌سازی، فیلم تثبیت می‌شود و پس از عبور از غلتک‌ها به‌صورت رول جمع‌آوری می‌گردد. برای تولید فیلم‌های چندلایه، چند اکسترودر می‌توانند مواد متفاوت را هم‌زمان به قالب مشترک تزریق کنند.": [
+    "يتشكل أنبوب الفيلم ويتمدد إلى العرض المطلوب بفعل نفخ الهواء. ثم يُثبّت الفيلم بالتبريد، وبعد مروره عبر البكرات يُجمع على شكل لفافة. ولإنتاج الأفلام متعددة الطبقات، يمكن لعدة أجهزة بثق ضخ مواد مختلفة في الوقت نفسه إلى قالب مشترك.",
+    "Air is blown into the tube to form a film bubble that expands to the required width. The film is then cooled and stabilized, passes through rollers, and is collected in roll form. For multilayer films, multiple extruders can feed different materials simultaneously into a shared die."
+  ],
+  "دستگاه تولید فیلم پلی‌اتیلن": [
+    "آلة إنتاج فيلم البولي إيثيلين",
+    "Polyethylene Film Production Machine"
+  ],
+  "خط تولید فیلم پلی‌اتیلن": [
+    "خط إنتاج فيلم البولي إيثيلين",
+    "Polyethylene Film Production Line"
+  ],
+  "معیارهای کنترل کیفیت": [
+    "معايير مراقبة الجودة",
+    "Quality Control Criteria"
+  ],
+  "کیفیت فیلم پلی‌اتیلن را چگونه ارزیابی کنیم؟": [
+    "كيف نقيّم جودة فيلم البولي إيثيلين؟",
+    "How to Evaluate Polyethylene Film Quality"
+  ],
+  "کیفیت فیلم پلی‌اتیلن فقط به نوع مواد اولیه یا ضخامت آن محدود نمی‌شود. یکنواختی تولید، مقاومت مکانیکی و عملکرد فیلم در دستگاه بسته‌بندی نیز اهمیت دارد. بررسی موارد زیر به انتخاب محصول متناسب با نیاز بسته‌بندی کمک می‌کند.": [
+    "لا تقتصر جودة فيلم البولي إيثيلين على نوع المواد الخام أو السماكة فقط؛ فتجانس الإنتاج والمقاومة الميكانيكية وأداء الفيلم داخل آلة التغليف أمور مهمة أيضاً. ويساعد فحص النقاط التالية على اختيار المنتج المناسب لاحتياجات التغليف.",
+    "Polyethylene film quality depends on more than raw material type or thickness. Production consistency, mechanical strength, and performance in packaging equipment are also important. Reviewing the following points helps select a product suited to packaging needs."
+  ],
+  "یکنواختی ضخامت": [
+    "تجانس السماكة",
+    "Thickness Uniformity"
+  ],
+  "ضخامت فیلم باید در نقاط مختلف عرض و طول رول تا حد امکان یکنواخت باشد. تغییرات زیاد می‌تواند بر استحکام، مصرف مواد و عملکرد فیلم در دستگاه بسته‌بندی اثر بگذارد.": [
+    "ينبغي أن تكون سماكة الفيلم متجانسة قدر الإمكان عبر عرض اللفة وطولها. وقد تؤثر التفاوتات الكبيرة في المتانة واستهلاك المواد وأداء الفيلم داخل آلة التغليف.",
+    "Film thickness should be as uniform as possible across the roll's width and length. Large variations can affect strength, material consumption, and performance in packaging machines."
+  ],
+  "فیلم باید متناسب با وزن و شرایط بسته‌بندی، مقاومت مکانیکی کافی داشته باشد. بررسی رفتار آن هنگام کشش و احتمال پارگی، در انتخاب ضخامت و گرید مناسب مؤثر است.": [
+    "يجب أن يتمتع الفيلم بمقاومة ميكانيكية كافية تتناسب مع وزن البضائع وظروف التغليف. ويساعد فحص سلوكه أثناء الشد واحتمال تمزقه على اختيار السماكة والدرجة المناسبتين.",
+    "The film must provide sufficient mechanical strength for the load weight and packaging conditions. Evaluating its behavior under tension and its tear risk helps determine the right thickness and grade."
+  ],
+  "کیفیت سطح و ظاهر": [
+    "جودة السطح والمظهر",
+    "Surface Quality and Appearance"
+  ],
+  "سطح فیلم را از نظر یکنواختی، وجود حباب، سوراخ، آلودگی و عیوب ظاهری بررسی کنید. کیفیت سطح در کاربردهای شفاف و بسته‌بندی‌های نمایشی اهمیت بیشتری دارد.": [
+    "افحص سطح الفيلم من حيث التجانس ووجود الفقاعات أو الثقوب أو التلوث أو العيوب الظاهرية. وتكتسب جودة السطح أهمية أكبر في التطبيقات الشفافة وعبوات العرض.",
+    "Check the film surface for consistency, bubbles, holes, contamination, and visible defects. Surface quality is especially important for clear films and display packaging."
+  ],
+  "عملکرد دوخت حرارتی": [
+    "أداء اللحام الحراري",
+    "Heat-Sealing Performance"
+  ],
+  "در بسته‌بندی‌هایی که به دوخت حرارتی نیاز دارند، استحکام و یکنواختی محل دوخت باید متناسب با نوع فیلم و شرایط دستگاه بررسی شود.": [
+    "في أنواع التغليف التي تتطلب لحاماً حرارياً، يجب تقييم قوة منطقة اللحام وتجانسها وفقاً لنوع الفيلم وظروف الآلة.",
+    "For packaging that requires heat sealing, seal strength and uniformity should be evaluated according to the film type and machine conditions."
+  ],
+  "شفافیت و یکنواختی رنگ": [
+    "الشفافية وتجانس اللون",
+    "Clarity and Color Uniformity"
+  ],
+  "در فیلم‌های شفاف، رنگی یا شیری، یکنواختی ظاهر و هماهنگی رنگ در سطح رول اهمیت دارد. در فیلم‌های چاپی نیز وضوح و ثبات طرح باید بررسی شود.": [
+    "في الأفلام الشفافة أو الملونة أو الحليبية، من المهم تجانس المظهر واللون على امتداد اللفة. أما في الأفلام المطبوعة، فينبغي فحص وضوح التصميم وثباته.",
+    "For clear, colored, or milky films, appearance and color consistency across the roll are important. Printed films should also be checked for design clarity and consistency."
+  ],
+  "سازگاری با دستگاه بسته‌بندی": [
+    "التوافق مع آلة التغليف",
+    "Packaging Machine Compatibility"
+  ],
+  "عرض رول، ضخامت، نحوه بازشدن فیلم و رفتار آن هنگام حرکت در دستگاه باید با تجهیزات خط تولید هماهنگ باشد تا از توقف و ضایعات غیرضروری جلوگیری شود.": [
+    "يجب أن يتوافق عرض اللفة وسماكتها وطريقة فك الفيلم وسلوكه أثناء مروره في الآلة مع معدات خط الإنتاج لتجنب التوقف والهدر غير الضروريين.",
+    "Roll width, thickness, unwinding behavior, and film movement through the machine must suit the production-line equipment to avoid unnecessary stoppages and waste."
+  ],
+  "کاربردهای فیلم پلی‌اتیلن در صنایع مختلف": [
+    "استخدامات فيلم البولي إيثيلين في مختلف الصناعات",
+    "Polyethylene Film Applications Across Industries"
+  ],
+  "فیلم پلی‌اتیلن با توجه به نوع گرید، ضخامت، تعداد لایه و قابلیت‌های تکمیلی در بسته‌بندی و پوشش محصولات مختلف استفاده می‌شود. انتخاب ساختار مناسب به ویژگی کالا، شرایط نگهداری و نیاز خط تولید بستگی دارد.": [
+    "يُستخدم فيلم البولي إيثيلين لتغليف منتجات متنوعة وتغطيتها، وفقاً للدرجة والسماكة وعدد الطبقات والخصائص الإضافية. ويتوقف اختيار التركيب المناسب على خصائص البضائع وظروف التخزين ومتطلبات خط الإنتاج.",
+    "Polyethylene film is used to package and cover a variety of products depending on grade, thickness, number of layers, and finishing options. The right structure depends on product characteristics, storage conditions, and production-line requirements."
+  ],
+  "صنایع غذایی": [
+    "الصناعات الغذائية",
+    "Food Industries"
+  ],
+  "مواد غذایی و محصولات خشک": [
+    "المواد الغذائية والمنتجات الجافة",
+    "Foodstuffs and Dry Products"
+  ],
+  "بسته‌بندی نان، شیرینی، خشکبار، حبوبات و برنج": [
+    "تغليف الخبز والحلويات والمكسرات والبقوليات والأرز",
+    "Packaging Bread, Confectionery, Nuts, Legumes, and Rice"
+  ],
+  "صنایع بهداشتی": [
+    "الصناعات الصحية",
+    "Hygiene Industries"
+  ],
+  "محصولات بهداشتی و آرایشی": [
+    "منتجات النظافة ومستحضرات التجميل",
+    "Hygiene and Cosmetic Products"
+  ],
+  "بسته‌بندی دستمال کاغذی، پوشک، شوینده و محصولات مشابه": [
+    "تغليف المناديل الورقية والحفاضات والمنظفات والمنتجات المماثلة",
+    "Packaging Tissues, Diapers, Detergents, and Similar Products"
+  ],
+  "قطعات و لوازم یدکی": [
+    "القطع وقطع الغيار",
+    "Components and Spare Parts"
+  ],
+  "بسته‌بندی قطعات، اقلام صنعتی و کالاهای سنگین": [
+    "تغليف المكونات والمواد الصناعية والبضائع الثقيلة",
+    "Packaging Components, Industrial Items, and Heavy Goods"
+  ],
+  "کشاورزی": [
+    "الزراعة",
+    "Agriculture"
+  ],
+  "محصولات کشاورزی": [
+    "المنتجات الزراعية",
+    "Agricultural Products"
+  ],
+  "بسته‌بندی میوه، سبزیجات، بذر و کود": [
+    "تغليف الفواكه والخضروات والبذور والأسمدة",
+    "Packaging Fruit, Vegetables, Seeds, and Fertilizers"
+  ],
+  "چاپ و بسته‌بندی برنددار": [
+    "الطباعة والتغليف ذي العلامة التجارية",
+    "Printing and Branded Packaging"
+  ],
+  "فیلم چاپی": [
+    "فيلم مطبوع",
+    "Printed Film"
+  ],
+  "درج طرح و نشان تجاری با چاپ فلکسو یا هلیوگراور": [
+    "طباعة التصميم والعلامة التجارية باستخدام الفلكسو أو الغرافيور",
+    "Printing Designs and Brand Marks Using Flexographic or Gravure Printing"
+  ],
+  "بسته‌بندی چندلایه": [
+    "التغليف متعدد الطبقات",
+    "Multilayer Packaging"
+  ],
+  "رول‌های لمینتی": [
+    "لفائف مُصفّحة",
+    "Laminated Rolls"
+  ],
+  "ترکیب فیلم پلی‌اتیلن با فیلم‌های دیگر برای نیازهای خاص": [
+    "دمج فيلم البولي إيثيلين مع أفلام أخرى لتلبية احتياجات خاصة",
+    "Combining Polyethylene Film with Other Films for Specific Requirements"
+  ],
+  "پوشش و محافظت": [
+    "التغطية والحماية",
+    "Covering and Protection"
+  ],
+  "روکش و لفاف": [
+    "الأغطية والأغلفة",
+    "Covers and Wrappers"
+  ],
+  "تولید پوشش‌های محافظ با ابعاد و ضخامت متناسب": [
+    "إنتاج أغطية واقية بأبعاد وسماكات مناسبة",
+    "Manufacturing Protective Covers to Suitable Dimensions and Thicknesses"
+  ],
+  "کیسه و لفاف": [
+    "الأكياس والأغلفة",
+    "Bags and Wrappers"
+  ],
+  "محصولات رول‌شده": [
+    "المنتجات الملفوفة",
+    "Rolled Products"
+  ],
+  "تبدیل فیلم به رول‌های ساده یا چاپی متناسب با مصرف": [
+    "تحويل الفيلم إلى لفائف عادية أو مطبوعة بما يناسب الاستخدام",
+    "Converting Film into Plain or Printed Rolls for the Intended Use"
+  ],
+  "تولید و سفارش": [
+    "التصنيع والطلب",
+    "Manufacturing and Ordering"
+  ],
+  "سفارش فیلم پلی‌اتیلن از آکام‌پک": [
+    "طلب فيلم البولي إيثيلين من AkamPack",
+    "Order Polyethylene Film from AkamPack"
+  ],
+  "آکام‌پک امکان تولید فیلم پلی‌اتیلن را با مشخصات متناسب با کاربرد و نیاز هر کسب‌وکار فراهم می‌کند. هنگام ثبت سفارش می‌توان ویژگی‌های اصلی رول و خدمات تکمیلی موردنیاز را مشخص کرد.": [
+    "توفر AkamPack إمكانية إنتاج فيلم البولي إيثيلين بمواصفات تناسب استخدام واحتياجات كل نشاط تجاري. ويمكن عند تقديم الطلب تحديد الخصائص الرئيسية للفة والخدمات الإضافية المطلوبة.",
+    "AkamPack can manufacture polyethylene film to specifications suited to each business's application and requirements. The roll's main properties and any additional services can be specified when placing an order."
+  ],
+  "تعیین ابعاد رول بر اساس نوع کالا و دستگاه بسته‌بندی.": [
+    "تحديد أبعاد اللفة وفقاً لنوع البضائع وآلة التغليف.",
+    "Determine roll dimensions according to the goods and packaging machine."
+  ],
+  "انتخاب گرید مواد اولیه:": [
+    "اختيار درجة المواد الخام:",
+    "Select the Raw Material Grade:"
   ]
 }
