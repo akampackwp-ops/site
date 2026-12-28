@@ -1,0 +1,1125 @@
+{
+    "schema_version": 1,
+    "module": "multilingual",
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "order_id": "ml-20261227-172539-42ac8abc",
+    "package_type": "delivery",
+    "delivery_type": "multilingual_translation_bundle",
+    "status": "ready",
+    "source_bundle_sha256": "729fcf875c63fb72c82b3084e7688f16b1ffccc3346db2e1aec62a8d336c47b1",
+    "bundle": {
+        "format": "kaveh-translation-bundle",
+        "schema": 2,
+        "source_locale": "fa-IR",
+        "created_at": "2026-12-27T17:25:39+00:00",
+        "pending_count": 174,
+        "content_packages": [
+            {
+                "format": "kaveh-translation-package",
+                "schema": 3,
+                "delta_segments_only": true,
+                "source": {
+                    "content_id": "01MAT2J8D07WDZEHN0AVJTD3XG",
+                    "content_type": "page",
+                    "slug": "فیلم-استرچ-سیلاژ",
+                    "locale": "fa-IR",
+                    "revision": 11,
+                    "sha256": "e0a020cdae3e72dd1a6850835959d97a98f7f7a75b17c3e1569e0ad2785d6f7a",
+                    "metadata_sha256": "ff83d8420545f3d034ee89da6a80f55b67ea4b4ef887ca5ca3967555d579b5ae",
+                    "title": "فیلم استرچ سیلاژ",
+                    "excerpt": "معرفی فیلم استرچ سیلاژ آکام‌پک برای بسته‌بندی یونجه، ذرت سیلویی و علوفه؛ بررسی مشخصات فنی، کاربرد، روش انتخاب و عوامل قیمت.",
+                    "seo_title": "فیلم استرچ سیلاژ آکام‌پک | خرید و مشخصات فنی",
+                    "seo_description": "فیلم استرچ سیلاژ آکام‌پک با مواد LLDPE و ساختار پنج‌لایه؛ آشنایی با ضخامت ۲۵ میکرون، عرض ۵۰۰ میلی‌متر، کاربرد علوفه و راهنمای سفارش.",
+                    "seo_keyword": "فیلم استرچ سیلاژ",
+                    "categories": []
+                },
+                "target": {
+                    "locale": "en",
+                    "title": "Silage Stretch Film",
+                    "excerpt": "AkamPack silage stretch film for wrapping alfalfa, silage corn and forage. Explore its specifications, agricultural applications, wrapping guidance and ordering factors.",
+                    "slug": "silage-stretch-film",
+                    "category": "",
+                    "category_slug": "",
+                    "source_category_id": null,
+                    "seo_title": "Silage Stretch Film | AkamPack Specifications & Ordering",
+                    "seo_description": "Explore AkamPack silage stretch film made from LLDPE in a five-layer structure, with a standard thickness of 25 microns and a standard width of 500 mm.",
+                    "seo_keyword": "silage stretch film"
+                },
+                "segments": [
+                    {
+                        "id": "s_e46b5a5dd81dbd751c9f",
+                        "path": "/title",
+                        "source": "فیلم استرچ سیلاژ",
+                        "translation": "Silage Stretch Film"
+                    },
+                    {
+                        "id": "s_ce9450686879c14cd559",
+                        "path": "/sections/0/html/@text/0",
+                        "source": "معرفی محصول آکام‌پک",
+                        "translation": "AkamPack Product Introduction"
+                    },
+                    {
+                        "id": "s_ca74ffe6dafed97f81a9",
+                        "path": "/sections/0/html/@text/1",
+                        "source": "فیلم",
+                        "translation": "Silage Stretch"
+                    },
+                    {
+                        "id": "s_dbdd0f4aa689dac23ad6",
+                        "path": "/sections/0/html/@text/2",
+                        "source": "استرچ سیلاژ",
+                        "translation": "Film"
+                    },
+                    {
+                        "id": "s_ae9afc97c9afcfb45fad",
+                        "path": "/sections/0/html/@text/3",
+                        "source": "فیلم استرچ سیلاژ آکام‌پک برای بسته‌بندی رول‌های یونجه،\n        ذرت سیلویی و علوفه طراحی شده است. این فیلم با مواد اولیه\n        LLDPE و ساختار پنج‌لایه تولید می‌شود و برای پیچش چندلایه\n        و ایجاد پوشش محافظ پیرامون بسته علوفه به کار می‌رود.\n        ضخامت، عرض، متراژ و رنگ رول با توجه به نیاز سفارش و\n        دستگاه بسته‌بندی قابل بررسی است.",
+                        "translation": "AkamPack silage stretch film is designed for wrapping bales of alfalfa, silage corn and other forage. Made from LLDPE in a five-layer structure, it is used for multi-layer wrapping to create a protective covering around forage bales. Roll thickness, width, length and colour can be reviewed according to the order requirements and the wrapping machine."
+                    },
+                    {
+                        "id": "s_b440b7a4bad985dfc099",
+                        "path": "/sections/0/html/@text/4",
+                        "source": "مشاوره برای انتخاب فیلم",
+                        "translation": "Film Selection Consultation"
+                    },
+                    {
+                        "id": "s_8b95557b22f6112477a9",
+                        "path": "/sections/0/html/@text/5",
+                        "source": "مشاهده مشخصات فنی",
+                        "translation": "View Technical Specifications"
+                    },
+                    {
+                        "id": "s_4094f801684bdcedf8e1",
+                        "path": "/sections/0/html/@text/6",
+                        "source": "مواد اولیه",
+                        "translation": "Raw Material"
+                    },
+                    {
+                        "id": "s_80267354ec1fe1e1a37b",
+                        "path": "/sections/0/html/@text/7",
+                        "source": "LLDPE / پنج‌لایه",
+                        "translation": "LLDPE / Five Layers"
+                    },
+                    {
+                        "id": "s_efb4141294181013a8cf",
+                        "path": "/sections/0/html/@text/8",
+                        "source": "پوشش رول‌های علوفه برای نگهداری",
+                        "translation": "Wrapping forage bales for storage"
+                    },
+                    {
+                        "id": "s_e77cb6fe46c3d8a06198",
+                        "path": "/sections/1/html/@text/0",
+                        "source": "ساختار پنج‌لایه",
+                        "translation": "Five-Layer Structure"
+                    },
+                    {
+                        "id": "s_830ea29943fec527e9a3",
+                        "path": "/sections/1/html/@text/1",
+                        "source": "تولید با مواد اولیه LLDPE",
+                        "translation": "Made with LLDPE"
+                    },
+                    {
+                        "id": "s_637b91ddb2aa3194c90d",
+                        "path": "/sections/1/html/@text/2",
+                        "source": "ابعاد قابل سفارش",
+                        "translation": "Customisable Dimensions"
+                    },
+                    {
+                        "id": "s_bf6a478f4749510796bf",
+                        "path": "/sections/1/html/@text/3",
+                        "source": "بررسی عرض و ضخامت موردنیاز",
+                        "translation": "Review the Required Width and Thickness"
+                    },
+                    {
+                        "id": "s_8d73e44639b3a797229f",
+                        "path": "/sections/1/html/@text/4",
+                        "source": "رنگ‌بندی محصول",
+                        "translation": "Product Colours"
+                    },
+                    {
+                        "id": "s_933e17f6fabcee40586a",
+                        "path": "/sections/1/html/@text/5",
+                        "source": "رنگ‌های اعلام‌شده و سفارش سفارشی",
+                        "translation": "Available Colours and Custom Orders"
+                    },
+                    {
+                        "id": "s_619a76b23de3f24bbea2",
+                        "path": "/sections/1/html/@text/6",
+                        "source": "کاربرد کشاورزی",
+                        "translation": "Agricultural Applications"
+                    },
+                    {
+                        "id": "s_bc9a77e34382929a738c",
+                        "path": "/sections/1/html/@text/7",
+                        "source": "برای یونجه، ذرت و علوفه",
+                        "translation": "For Alfalfa, Corn and Forage"
+                    },
+                    {
+                        "id": "s_0244a4f09977ffb2acb7",
+                        "path": "/sections/2/html/@text/0",
+                        "source": "فیلم استرچ سیلاژ چیست؟",
+                        "translation": "What Is Silage Stretch Film?"
+                    },
+                    {
+                        "id": "s_600108ce113b644b38d3",
+                        "path": "/sections/2/html/@text/1",
+                        "source": "فیلم استرچ سیلاژ که با نام‌هایی مانند فیلم استرچ علوفه، فیلم استرچ سیلو و نایلون سیلاژ نیز شناخته می‌شود، نوعی فیلم کشسان برای پوشش و بسته‌بندی علوفه است. این فیلم به دور بسته‌های فشرده یونجه، ذرت سیلویی و سایر علوفه‌ها پیچیده می‌شود و با چسبیدن لایه‌ها به یکدیگر، پوششی پیوسته پیرامون بسته ایجاد می‌کند.",
+                        "translation": "Silage stretch film, also known as forage stretch film, silage wrap or silage plastic film, is an elastic film used to cover and package forage. It is wrapped around compressed bales of alfalfa, silage corn and other forage. As the layers adhere to one another, they form a continuous covering around the bale."
+                    },
+                    {
+                        "id": "s_ae0024c2c607fe2f0534",
+                        "path": "/sections/2/html/@text/2",
+                        "source": "هدف از بسته‌بندی سیلاژ، محدودکردن تماس علوفه با هوای بیرون و فراهم‌کردن شرایط مناسب برای فرایند تخمیر است. سلامت بسته، کیفیت علوفه در زمان بسته‌بندی، نحوه پیچش و شرایط نگهداری همگی در نتیجه نهایی اثرگذارند؛ بنابراین انتخاب فیلم مناسب باید همراه با اجرای صحیح فرایند سیلوکردن باشد.",
+                        "translation": "The purpose of silage packaging is to limit forage exposure to outside air and create suitable conditions for fermentation. Bale integrity, forage quality at the time of wrapping, the wrapping method and storage conditions all affect the final result. Choosing a suitable film must therefore go hand in hand with proper silage-making practices."
+                    },
+                    {
+                        "id": "s_13c6882994ad0161efaa",
+                        "path": "/sections/3/html/@text/0",
+                        "source": "مزیت‌های کاربردی",
+                        "translation": "Practical Benefits"
+                    },
+                    {
+                        "id": "s_cdcad5706a9736219491",
+                        "path": "/sections/3/html/@text/1",
+                        "source": "ویژگی‌های مهم فیلم استرچ علوفه",
+                        "translation": "Key Features of Forage Stretch Film"
+                    },
+                    {
+                        "id": "s_5efcfb87b329a3f59ec7",
+                        "path": "/sections/3/html/@text/2",
+                        "source": "فیلم سیلاژ باید پوششی پیوسته و مقاوم ایجاد کند تا از سلامت بسته علوفه در زمان بسته‌بندی و نگهداری محافظت شود.",
+                        "translation": "Silage film should create a continuous, durable covering to help protect forage bales during wrapping and storage."
+                    },
+                    {
+                        "id": "s_7c9643697d5af70f115b",
+                        "path": "/sections/3/html/@text/3",
+                        "source": "پوشش پیوسته و چسبندگی لایه‌ها",
+                        "translation": "Continuous Coverage and Layer Adhesion"
+                    },
+                    {
+                        "id": "s_04eaaa8bf6f3f85ee976",
+                        "path": "/sections/3/html/@text/4",
+                        "source": "چسبندگی مناسب لایه‌های فیلم به یکدیگر، پوششی یکپارچه پیرامون بسته علوفه ایجاد می‌کند و به محدودکردن تماس آن با هوای بیرون کمک می‌کند.",
+                        "translation": "Good adhesion between film layers creates a unified covering around the forage bale and helps limit its contact with outside air."
+                    },
+                    {
+                        "id": "s_9ca0dac912b89a5bb0c3",
+                        "path": "/sections/3/html/@text/5",
+                        "source": "چسبندگی و هم‌پوشانی مناسب",
+                        "translation": "Suitable Adhesion and Overlap"
+                    },
+                    {
+                        "id": "s_fb0f3d12dae5a1d4fa78",
+                        "path": "/sections/3/html/@text/6",
+                        "source": "مقاومت در برابر پارگی و سوراخ‌شدگی",
+                        "translation": "Resistance to Tearing and Puncturing"
+                    },
+                    {
+                        "id": "s_ed75e1c0160ae34a8c30",
+                        "path": "/sections/3/html/@text/7",
+                        "source": "مقاومت مکانیکی مناسب به حفظ سلامت پوشش در برابر آسیب‌های احتمالی هنگام پیچش، جابه‌جایی و نگهداری رول‌های علوفه کمک می‌کند.",
+                        "translation": "Suitable mechanical strength helps maintain the integrity of the covering against potential damage during wrapping, handling and storage of forage bales."
+                    },
+                    {
+                        "id": "s_3cde2bccf555c727536a",
+                        "path": "/sections/3/html/@text/8",
+                        "source": "حفظ یکپارچگی پوشش محافظ",
+                        "translation": "Maintaining the Integrity of the Protective Covering"
+                    },
+                    {
+                        "id": "s_449d50fe1940051480df",
+                        "path": "/sections/4/html/@text/0",
+                        "source": "سفارش از آکام‌پک",
+                        "translation": "Order from AkamPack"
+                    },
+                    {
+                        "id": "s_fa3c523fc94b0ef99a79",
+                        "path": "/sections/4/html/@text/1",
+                        "source": "خرید فیلم استرچ سیلاژ از آکام‌پک",
+                        "translation": "Buy Silage Stretch Film from AkamPack"
+                    },
+                    {
+                        "id": "s_fd3909eb4716ff0b8068",
+                        "path": "/sections/4/html/@text/2",
+                        "source": "برای انتخاب رول مناسب، شرایط بسته‌بندی و مشخصات دستگاه باید در کنار ویژگی‌های محصول بررسی شود. آکام‌پک امکان بررسی سفارش فیلم استرچ سیلاژ را بر اساس ابعاد و نیاز اعلام‌شده مشتری فراهم می‌کند.",
+                        "translation": "To select a suitable roll, packaging conditions and machine specifications should be considered alongside the product's features. AkamPack can review silage stretch film orders based on the dimensions and requirements provided by the customer."
+                    },
+                    {
+                        "id": "s_1a853a92026faeaa4620",
+                        "path": "/sections/4/html/@text/3",
+                        "source": "تعیین نوع کاربرد:",
+                        "translation": "Identify the Application:"
+                    },
+                    {
+                        "id": "s_21bd955e4d9515edfce8",
+                        "path": "/sections/4/html/@text/4",
+                        "source": "مشخص کنید فیلم برای بسته‌بندی یونجه، ذرت سیلویی یا نوع دیگری از علوفه استفاده می‌شود.",
+                        "translation": "Specify whether the film will be used to wrap alfalfa, silage corn or another type of forage."
+                    },
+                    {
+                        "id": "s_9d1c5137e1b41e1765d1",
+                        "path": "/sections/4/html/@text/5",
+                        "source": "بررسی دستگاه بسته‌بندی:",
+                        "translation": "Review the Wrapping Machine:"
+                    },
+                    {
+                        "id": "s_7573fa65ef13ad01c42d",
+                        "path": "/sections/4/html/@text/6",
+                        "source": "نوع دستگاه و عرض قابل استفاده آن را اعلام کنید تا سازگاری ابعاد رول بررسی شود.",
+                        "translation": "Provide the machine type and usable width so the compatibility of the roll dimensions can be checked."
+                    },
+                    {
+                        "id": "s_f23f1d417a0ea256a899",
+                        "path": "/sections/4/html/@text/7",
+                        "source": "تعیین حجم مصرف:",
+                        "translation": "Estimate Consumption:"
+                    },
+                    {
+                        "id": "s_90086f954460c0c54ba4",
+                        "path": "/sections/4/html/@text/8",
+                        "source": "تعداد رول موردنیاز و میزان تقریبی بسته‌بندی علوفه در هر دوره را مشخص کنید.",
+                        "translation": "Specify the required number of rolls and the approximate volume of forage packaging for each period."
+                    },
+                    {
+                        "id": "s_cf5cc66704f201e6bff7",
+                        "path": "/sections/4/html/@text/9",
+                        "source": "انتخاب مشخصات رول:",
+                        "translation": "Select Roll Specifications:"
+                    },
+                    {
+                        "id": "s_540d33fac48c28747ae8",
+                        "path": "/sections/4/html/@text/10",
+                        "source": "ضخامت، عرض، متراژ و رنگ موردنیاز را با توجه به برنامه مصرف مشخص کنید.",
+                        "translation": "Determine the required thickness, width, length and colour according to the planned use."
+                    },
+                    {
+                        "id": "s_e953e0373692b24b2ed2",
+                        "path": "/sections/4/html/@text/11",
+                        "source": "تعیین شرایط نگهداری:",
+                        "translation": "Define Storage Conditions:"
+                    },
+                    {
+                        "id": "s_14a4a3b327d3da184e96",
+                        "path": "/sections/4/html/@text/12",
+                        "source": "مدت و محل نگهداری، قرارگیری در فضای باز و شرایط آب‌وهوایی را در زمان مشاوره مطرح کنید.",
+                        "translation": "Discuss the storage period and location, outdoor exposure and weather conditions during consultation."
+                    },
+                    {
+                        "id": "s_dc6ee890cc70bae70dcc",
+                        "path": "/sections/4/html/@text/13",
+                        "source": "استعلام و تأیید سفارش:",
+                        "translation": "Request a Quotation and Confirm the Order:"
+                    },
+                    {
+                        "id": "s_f0b90adf85b5d0a95c2b",
+                        "path": "/sections/4/html/@text/14",
+                        "source": "قیمت، امکان تأمین مشخصات درخواستی، مقدار سفارش و زمان تحویل را پیش از ثبت نهایی با واحد فروش هماهنگ کنید.",
+                        "translation": "Before finalising the order, coordinate with the sales team to confirm the price, availability of the requested specifications, order quantity and delivery time."
+                    },
+                    {
+                        "id": "s_f4b29d3bc61ac02a80cc",
+                        "path": "/sections/5/html/@text/0",
+                        "source": "روش مصرف و اجرا",
+                        "translation": "Use and Application"
+                    },
+                    {
+                        "id": "s_deebf6853eb6521f811d",
+                        "path": "/sections/5/html/@text/1",
+                        "source": "نکات مهم در بسته‌بندی علوفه با فیلم استرچ سیلاژ",
+                        "translation": "Important Considerations When Wrapping Forage with Silage Stretch Film"
+                    },
+                    {
+                        "id": "s_aef2fe9b0e1b08104307",
+                        "path": "/sections/5/html/@text/2",
+                        "source": "کیفیت بسته‌بندی فقط به ویژگی‌های رول وابسته نیست. آماده‌سازی صحیح علوفه، تنظیم دستگاه، کشش کنترل‌شده، هم‌پوشانی لایه‌ها و جلوگیری از آسیب‌دیدن فیلم در زمان جابه‌جایی، در سلامت پوشش نقش دارند.",
+                        "translation": "Packaging quality depends on more than the properties of the roll. Proper forage preparation, machine adjustment, controlled stretch, layer overlap and preventing film damage during handling all help maintain the integrity of the covering."
+                    },
+                    {
+                        "id": "s_4fb1f4a58bf95a1d4162",
+                        "path": "/sections/5/html/@text/3",
+                        "source": "پیش از شروع کار، سطح بسته و مسیر حرکت دستگاه را از اجسام تیز و عوامل آسیب‌زا پاک کنید. فیلم باید مطابق راهنمای دستگاه و توصیه تأمین‌کننده پیچیده شود. تعداد لایه‌ها و میزان کشش را نمی‌توان برای همه علوفه‌ها و دستگاه‌ها یکسان در نظر گرفت؛ این موارد باید با توجه به شرایط واقعی کار تعیین شوند.",
+                        "translation": "Before starting, clear sharp objects and potential sources of damage from the bale surface and the machine's travel path. Apply the film according to the machine instructions and the supplier's recommendations. The number of layers and the amount of stretch cannot be the same for every type of forage and machine; determine them according to actual operating conditions."
+                    },
+                    {
+                        "id": "s_63116d669168e06881f9",
+                        "path": "/sections/6/html/@text/0",
+                        "source": "مقایسه کاربرد",
+                        "translation": "Application Comparison"
+                    },
+                    {
+                        "id": "s_4812e81e3c015b781b72",
+                        "path": "/sections/6/html/@text/1",
+                        "source": "تفاوت فیلم استرچ سیلاژ با فیلم استرچ صنعتی",
+                        "translation": "Silage Stretch Film vs. Industrial Stretch Film"
+                    },
+                    {
+                        "id": "s_3ffd7c9f175270e8b849",
+                        "path": "/sections/6/html/@text/2",
+                        "source": "هر دو محصول از خانواده فیلم‌های کشسان هستند، اما هدف استفاده و شرایط کاری آن‌ها یکسان نیست. فیلم سیلاژ برای پوشش بسته‌های علوفه و نگهداری کشاورزی انتخاب می‌شود؛ فیلم استرچ صنعتی عمدتاً برای تثبیت کالا روی پالت و آماده‌سازی محموله برای انبارداری و حمل کاربرد دارد.",
+                        "translation": "Both products belong to the family of stretchable films, but their purposes and operating conditions differ. Silage film is selected to cover forage bales for agricultural storage, while industrial stretch film is mainly used to stabilise goods on pallets and prepare shipments for warehousing and transport."
+                    },
+                    {
+                        "id": "s_5ddd716688bb5cb7007c",
+                        "path": "/sections/6/html/@text/3",
+                        "source": "ویژگی",
+                        "translation": "Feature"
+                    },
+                    {
+                        "id": "s_33c404a44b2d0598495f",
+                        "path": "/sections/6/html/@text/4",
+                        "source": "فیلم استرچ سیلاژ",
+                        "translation": "Silage Stretch Film"
+                    },
+                    {
+                        "id": "s_9082986c12470e518186",
+                        "path": "/sections/6/html/@text/5",
+                        "source": "فیلم استرچ صنعتی",
+                        "translation": "Industrial Stretch Film"
+                    },
+                    {
+                        "id": "s_e04bf85db54b0a660c8e",
+                        "path": "/sections/6/html/@text/6",
+                        "source": "کاربرد اصلی",
+                        "translation": "Main Application"
+                    },
+                    {
+                        "id": "s_63a81a80575a6b5e51a0",
+                        "path": "/sections/6/html/@text/7",
+                        "source": "پوشش یونجه، ذرت و علوفه",
+                        "translation": "Covering alfalfa, corn and forage"
+                    },
+                    {
+                        "id": "s_6d1e455dfc3ad4c3fc0b",
+                        "path": "/sections/6/html/@text/8",
+                        "source": "تثبیت کالا و کارتن روی پالت",
+                        "translation": "Securing goods and cartons on pallets"
+                    },
+                    {
+                        "id": "s_a8512862f09edc3c68f9",
+                        "path": "/sections/6/html/@text/9",
+                        "source": "محیط مصرف",
+                        "translation": "Operating Environment"
+                    },
+                    {
+                        "id": "s_0a4f42a10415a2ee1cb6",
+                        "path": "/sections/6/html/@text/10",
+                        "source": "مزارع، دامداری‌ها و محل نگهداری علوفه",
+                        "translation": "Farms, livestock facilities and forage storage areas"
+                    },
+                    {
+                        "id": "s_6b19bbd846ced0ab7a7a",
+                        "path": "/sections/6/html/@text/11",
+                        "source": "انبارها، کارخانه‌ها و مراکز توزیع",
+                        "translation": "Warehouses, factories and distribution centres"
+                    },
+                    {
+                        "id": "s_58f67c31468116d8820b",
+                        "path": "/sections/6/html/@text/12",
+                        "source": "هدف پوشش",
+                        "translation": "Purpose of the Covering"
+                    },
+                    {
+                        "id": "s_cdfcffcb66530875b1b8",
+                        "path": "/sections/6/html/@text/13",
+                        "source": "ایجاد پوشش پیوسته پیرامون بسته علوفه",
+                        "translation": "Creating continuous coverage around forage bales"
+                    },
+                    {
+                        "id": "s_498a9c214e3bbfd39353",
+                        "path": "/sections/6/html/@text/14",
+                        "source": "مهار و یکپارچه‌سازی بار",
+                        "translation": "Securing and unitising loads"
+                    },
+                    {
+                        "id": "s_a9a8054469b9abd6fbd6",
+                        "path": "/sections/6/html/@text/15",
+                        "source": "مشخصات انتخاب",
+                        "translation": "Selection Criteria"
+                    },
+                    {
+                        "id": "s_1e8f885647fa496a3a0f",
+                        "path": "/sections/6/html/@text/16",
+                        "source": "چسبندگی لایه‌ها، کشش و شرایط نگهداری",
+                        "translation": "Layer adhesion, stretch and storage conditions"
+                    },
+                    {
+                        "id": "s_6c47edb0e46defc4a250",
+                        "path": "/sections/6/html/@text/17",
+                        "source": "وزن بار، نوع پالت و روش پیچش",
+                        "translation": "Load weight, pallet type and wrapping method"
+                    },
+                    {
+                        "id": "s_627b19808aa0a505d9e0",
+                        "path": "/sections/6/html/@text/18",
+                        "source": "ویژگی محیطی",
+                        "translation": "Environmental Considerations"
+                    },
+                    {
+                        "id": "s_9320b56fe926e5f5f114",
+                        "path": "/sections/6/html/@text/19",
+                        "source": "نیازمند بررسی شرایط فضای باز و UV",
+                        "translation": "Outdoor exposure and UV conditions need to be assessed"
+                    },
+                    {
+                        "id": "s_fe66f97824e274531f56",
+                        "path": "/sections/6/html/@text/20",
+                        "source": "متناسب با شرایط انبارداری و حمل",
+                        "translation": "According to warehousing and transport conditions"
+                    },
+                    {
+                        "id": "s_1be63d0ae9492ee9a57e",
+                        "path": "/sections/6/html/@text/21",
+                        "source": "روش مصرف",
+                        "translation": "Application Method"
+                    },
+                    {
+                        "id": "s_28264e569cf203cda319",
+                        "path": "/sections/6/html/@text/22",
+                        "source": "دستگاه بسته‌بندی رول علوفه",
+                        "translation": "Forage bale wrapping machine"
+                    },
+                    {
+                        "id": "s_74d8a79c7e3e55e7a318",
+                        "path": "/sections/6/html/@text/23",
+                        "source": "پیچش دستی یا دستگاه پالت‌پیچ",
+                        "translation": "Manual wrapping or pallet-wrapping machine"
+                    },
+                    {
+                        "id": "s_054c85ab57e426083262",
+                        "path": "/sections/7/html/@text/0",
+                        "source": "نقش بسته‌بندی در نگهداری",
+                        "translation": "The Role of Packaging in Storage"
+                    },
+                    {
+                        "id": "s_93d24c415a50449ee881",
+                        "path": "/sections/7/html/@text/1",
+                        "source": "فیلم سیلاژ چگونه به محافظت از علوفه کمک می‌کند؟",
+                        "translation": "How Does Silage Film Help Protect Forage?"
+                    },
+                    {
+                        "id": "s_515cabc8542fd2b5d394",
+                        "path": "/sections/7/html/@text/2",
+                        "source": "در بسته‌بندی سیلاژ، هدف اصلی محدودکردن دسترسی اکسیژن به علوفه و فراهم‌کردن شرایط مناسب برای تخمیر است. فیلم استرچ با پوشاندن سطح بسته و چسبیدن لایه‌ها به یکدیگر، بخشی از سامانه محافظت از علوفه محسوب می‌شود؛ اما نتیجه به کیفیت ماده اولیه، رطوبت و فشردگی علوفه، سلامت پوشش و شیوه نگهداری نیز وابسته است.",
+                        "translation": "The main aim of silage packaging is to limit oxygen access to the forage and create suitable conditions for fermentation. By covering the bale surface and allowing its layers to adhere to one another, stretch film forms part of the forage protection system. The outcome also depends on the quality of the raw forage, its moisture and compaction, the integrity of the covering and storage practices."
+                    },
+                    {
+                        "id": "s_c83a3046161042b81400",
+                        "path": "/sections/7/html/@text/3",
+                        "source": "کاهش تبادل هوا از طریق پوشش پیوسته و سالم",
+                        "translation": "Reducing air exchange through continuous, intact coverage"
+                    },
+                    {
+                        "id": "s_a5f579117e49b5c2bc3c",
+                        "path": "/sections/7/html/@text/4",
+                        "source": "کمک به محافظت بسته در برابر گردوغبار و عوامل محیطی",
+                        "translation": "Helping protect bales from dust and environmental factors"
+                    },
+                    {
+                        "id": "s_c5bddbacbb6b0d8f8814",
+                        "path": "/sections/7/html/@text/5",
+                        "source": "کاهش احتمال بازشدن پوشش با انتخاب چسبندگی مناسب",
+                        "translation": "Reducing the risk of the covering opening by selecting suitable adhesion"
+                    },
+                    {
+                        "id": "s_226e3e85630e404eacdb",
+                        "path": "/sections/7/html/@text/6",
+                        "source": "حفظ سلامت بسته با بازبینی و ترمیم آسیب‌های احتمالی",
+                        "translation": "Maintaining bale integrity by inspecting and repairing potential damage"
+                    },
+                    {
+                        "id": "s_88c8dfe087b48922bbc4",
+                        "path": "/sections/8/html/@text/0",
+                        "source": "موارد مصرف",
+                        "translation": "Applications"
+                    },
+                    {
+                        "id": "s_f6458e43a83221a63872",
+                        "path": "/sections/8/html/@text/1",
+                        "source": "چه محصولاتی با فیلم استرچ سیلاژ بسته‌بندی می‌شوند؟",
+                        "translation": "Which Products Are Wrapped with Silage Stretch Film?"
+                    },
+                    {
+                        "id": "s_04f949b40cbba323abd3",
+                        "path": "/sections/8/html/@text/2",
+                        "source": "این فیلم برای بسته‌بندی و نگهداری علوفه در قالب بسته‌های فشرده استفاده می‌شود. نوع محصول و روش بسته‌بندی باید با تجهیزات و برنامه نگهداری دامداری یا واحد کشاورزی هماهنگ باشد.",
+                        "translation": "This film is used to package and store forage in compressed bales. The product type and wrapping method should be coordinated with the equipment and storage plan of the livestock or agricultural operation."
+                    },
+                    {
+                        "id": "s_32f97deef017a2ac2a5d",
+                        "path": "/sections/8/html/@text/3",
+                        "source": "یونجه",
+                        "translation": "Alfalfa"
+                    },
+                    {
+                        "id": "s_22940147a54b2dbb1876",
+                        "path": "/sections/8/html/@text/4",
+                        "source": "ذرت سیلویی",
+                        "translation": "Silage Corn"
+                    },
+                    {
+                        "id": "s_2bb293d84767c1774cc3",
+                        "path": "/sections/8/html/@text/5",
+                        "source": "علوفه تازه",
+                        "translation": "Fresh Forage"
+                    },
+                    {
+                        "id": "s_24a917d50907f8ea5fa0",
+                        "path": "/sections/8/html/@text/6",
+                        "source": "خوراک دام",
+                        "translation": "Animal Feed"
+                    },
+                    {
+                        "id": "s_bb743eda3cd9c59beb49",
+                        "path": "/sections/8/html/@text/7",
+                        "source": "رول‌های علوفه",
+                        "translation": "Forage Bales"
+                    },
+                    {
+                        "id": "s_5134c5250d76b1ab26ad",
+                        "path": "/sections/8/html/@text/8",
+                        "source": "بسته‌های سیلاژ",
+                        "translation": "Silage Bales"
+                    },
+                    {
+                        "id": "s_ac7a7f5ee41b37ebe881",
+                        "path": "/sections/9/html/@text/0",
+                        "source": "مشخصات محصول",
+                        "translation": "Product Specifications"
+                    },
+                    {
+                        "id": "s_4521d11fe57a3a369618",
+                        "path": "/sections/9/html/@text/1",
+                        "source": "مشخصات فنی فیلم استرچ سیلاژ آکام‌پک",
+                        "translation": "AkamPack Silage Stretch Film: Technical Specifications"
+                    },
+                    {
+                        "id": "s_4241a13584fb13b32524",
+                        "path": "/sections/9/html/@text/2",
+                        "source": "مقادیر زیر بر اساس مشخصات منتشرشده برای محصول ثبت شده‌اند. ابعاد نهایی، تلرانس‌ها، رنگ قابل تولید و ویژگی‌های عملکردی هر سفارش باید پیش از ثبت سفارش با واحد فروش تأیید شوند.",
+                        "translation": "The values below are based on the published product specifications. Final dimensions, tolerances, available colours and performance characteristics for each order should be confirmed with the sales team before ordering."
+                    },
+                    {
+                        "id": "s_7c65055ca2b97bec3117",
+                        "path": "/sections/9/html/@text/3",
+                        "source": "مشخصات",
+                        "translation": "Specification"
+                    },
+                    {
+                        "id": "s_480142bf907bd6dfbb45",
+                        "path": "/sections/9/html/@text/4",
+                        "source": "مقدار اعلام‌شده",
+                        "translation": "Declared Value"
+                    },
+                    {
+                        "id": "s_a7fb5688fcb44f2f9aaf",
+                        "path": "/sections/9/html/@text/5",
+                        "source": "مشخصات",
+                        "translation": "Specification"
+                    },
+                    {
+                        "id": "s_20ac9c5f58a976324fbe",
+                        "path": "/sections/9/html/@text/6",
+                        "source": "مقدار اعلام‌شده",
+                        "translation": "Declared Value"
+                    },
+                    {
+                        "id": "s_7c7a881ec265ed251274",
+                        "path": "/sections/9/html/@text/7",
+                        "source": "نوع محصول",
+                        "translation": "Product Type"
+                    },
+                    {
+                        "id": "s_2ab76663c625dcdd9a1b",
+                        "path": "/sections/9/html/@text/8",
+                        "source": "فیلم استرچ سیلاژ و علوفه",
+                        "translation": "Silage and Forage Stretch Film"
+                    },
+                    {
+                        "id": "s_654c6a84d17d350c53b6",
+                        "path": "/sections/9/html/@text/9",
+                        "source": "مواد اولیه",
+                        "translation": "Raw Material"
+                    },
+                    {
+                        "id": "s_4e1166c9ede9c53e86fb",
+                        "path": "/sections/9/html/@text/10",
+                        "source": "پلی‌اتیلن سبک خطی (LLDPE)",
+                        "translation": "Linear Low-Density Polyethylene (LLDPE)"
+                    },
+                    {
+                        "id": "s_66ba3956399e37de4c39",
+                        "path": "/sections/9/html/@text/11",
+                        "source": "ساختار",
+                        "translation": "Structure"
+                    },
+                    {
+                        "id": "s_d8ddf5b49c9789ea234c",
+                        "path": "/sections/9/html/@text/12",
+                        "source": "۵ لایه (5 Layer)",
+                        "translation": "5 layers (5-layer)"
+                    },
+                    {
+                        "id": "s_49c324c68c921764f5e7",
+                        "path": "/sections/9/html/@text/13",
+                        "source": "میزان کشش",
+                        "translation": "Stretch Ratio"
+                    },
+                    {
+                        "id": "s_233ad6153847d443e3c6",
+                        "path": "/sections/9/html/@text/14",
+                        "source": "بیش از ۲۵۰٪، طبق مشخصات منتشرشده",
+                        "translation": "More than 250%, according to published specifications"
+                    },
+                    {
+                        "id": "s_ac87a61bd8ebf1e8e29e",
+                        "path": "/sections/9/html/@text/15",
+                        "source": "ضخامت استاندارد",
+                        "translation": "Standard Thickness"
+                    },
+                    {
+                        "id": "s_63abdb4d82d26d555dc1",
+                        "path": "/sections/9/html/@text/16",
+                        "source": "۲۵ میکرون؛ سایر ضخامت‌ها با تأیید سفارش",
+                        "translation": "25 microns; other thicknesses subject to order confirmation"
+                    },
+                    {
+                        "id": "s_913e6b1c6399cc52e76a",
+                        "path": "/sections/9/html/@text/17",
+                        "source": "عرض استاندارد",
+                        "translation": "Standard Width"
+                    },
+                    {
+                        "id": "s_c9da3a83fe62926ed2c1",
+                        "path": "/sections/9/html/@text/18",
+                        "source": "۵۰۰ میلی‌متر؛ عرض‌های دیگر متناسب با دستگاه",
+                        "translation": "500 mm; other widths depend on the machine"
+                    },
+                    {
+                        "id": "s_dfe1ace18551fc7c96f6",
+                        "path": "/sections/9/html/@text/19",
+                        "source": "متراژ رول",
+                        "translation": "Roll Length"
+                    },
+                    {
+                        "id": "s_9654d80c798f946493f0",
+                        "path": "/sections/9/html/@text/20",
+                        "source": "قابل بررسی بر اساس سفارش",
+                        "translation": "To be reviewed according to the order"
+                    },
+                    {
+                        "id": "s_7a0f247a7c4489aa7890",
+                        "path": "/sections/9/html/@text/21",
+                        "source": "رنگ",
+                        "translation": "Colour"
+                    },
+                    {
+                        "id": "s_a5298eccfe7d4e1e0bad",
+                        "path": "/sections/9/html/@text/22",
+                        "source": "سفید، سبز و مشکی در جدول مشخصات؛ سایر رنگ‌ها نیازمند تأیید",
+                        "translation": "White, green and black in the specifications table; other colours require confirmation"
+                    },
+                    {
+                        "id": "s_dcc840028fa1ba136009",
+                        "path": "/sections/9/html/@text/23",
+                        "source": "مقاومت پارگی و سوراخ‌شدگی",
+                        "translation": "Tear and Puncture Resistance"
+                    },
+                    {
+                        "id": "s_855a805c12513d04ba6b",
+                        "path": "/sections/9/html/@text/24",
+                        "source": "بالا، به‌صورت توصیفی در معرفی محصول",
+                        "translation": "Described as high in the product introduction"
+                    },
+                    {
+                        "id": "s_5eb84f10df7cbcc7c637",
+                        "path": "/sections/9/html/@text/25",
+                        "source": "افزودنی UV",
+                        "translation": "UV Additive"
+                    },
+                    {
+                        "id": "s_05c846c209503bc15baf",
+                        "path": "/sections/9/html/@text/26",
+                        "source": "در معرفی محصول اعلام شده؛ مدت و روش آزمون مشخص نشده است",
+                        "translation": "Mentioned in the product introduction; duration and test method are not specified"
+                    },
+                    {
+                        "id": "s_03bea339606250fc8ce9",
+                        "path": "/sections/9/html/@text/27",
+                        "source": "چسبندگی",
+                        "translation": "Adhesion"
+                    },
+                    {
+                        "id": "s_8ba4f98c005dc146ca7c",
+                        "path": "/sections/9/html/@text/28",
+                        "source": "چسبندگی لایه‌ها برای پوشش یکنواخت",
+                        "translation": "Layer adhesion for uniform coverage"
+                    },
+                    {
+                        "id": "s_bbcb2bd2b39464591ee7",
+                        "path": "/sections/9/html/@text/29",
+                        "source": "کاربرد",
+                        "translation": "Application"
+                    },
+                    {
+                        "id": "s_2defa7d2ae2b27195800",
+                        "path": "/sections/9/html/@text/30",
+                        "source": "بسته‌بندی یونجه، ذرت، علوفه و سیلاژ",
+                        "translation": "Packaging alfalfa, corn, forage and silage"
+                    },
+                    {
+                        "id": "s_1b5be102bef677736c30",
+                        "path": "/sections/9/html/@text/31",
+                        "source": "مشتری هدف",
+                        "translation": "Target Customers"
+                    },
+                    {
+                        "id": "s_63b7549fb4956ccc8161",
+                        "path": "/sections/9/html/@text/32",
+                        "source": "دامداری‌ها و واحدهای کشاورزی",
+                        "translation": "Livestock farms and agricultural operations"
+                    },
+                    {
+                        "id": "s_7608863f2b9bd4a3fb7b",
+                        "path": "/sections/9/html/@text/33",
+                        "source": "سفارش سفارشی",
+                        "translation": "Custom Orders"
+                    },
+                    {
+                        "id": "s_6fb88570dd6bcd92c0a3",
+                        "path": "/sections/9/html/@text/34",
+                        "source": "بررسی ضخامت، عرض، متراژ و رنگ",
+                        "translation": "Review of thickness, width, roll length and colour"
+                    },
+                    {
+                        "id": "s_b15dc6698c285ba676cf",
+                        "path": "/sections/10/html/@text/0",
+                        "source": "راهنمای اجرای بسته‌بندی",
+                        "translation": "Packaging Application Guide"
+                    },
+                    {
+                        "id": "s_24ce064626c8fc662001",
+                        "path": "/sections/10/html/@text/1",
+                        "source": "مراحل کلی بسته‌بندی علوفه با فیلم سیلاژ",
+                        "translation": "General Steps for Wrapping Forage with Silage Film"
+                    },
+                    {
+                        "id": "s_af1f2d302e2aaf111359",
+                        "path": "/sections/10/html/@text/2",
+                        "source": "جزئیات اجرایی باید با نوع علوفه، دستگاه و دستورالعمل فنی مورد استفاده هماهنگ شود. مراحل زیر یک چک‌لیست عمومی برای کنترل فرایند است، نه جایگزین آموزش اپراتوری دستگاه.",
+                        "translation": "Practical details should be aligned with the type of forage, the machine and the technical instructions in use. The following steps are a general process-control checklist, not a substitute for operator training on the machine."
+                    },
+                    {
+                        "id": "s_af3a4e57616644f141f4",
+                        "path": "/sections/10/html/@text/3",
+                        "source": "آماده‌سازی علوفه",
+                        "translation": "Prepare the Forage"
+                    },
+                    {
+                        "id": "s_5b3b6433673ee3e91fee",
+                        "path": "/sections/10/html/@text/4",
+                        "source": "وضعیت علوفه، میزان رطوبت و آماده‌بودن آن برای بسته‌بندی را مطابق روش مورد تأیید کارشناس کشاورزی بررسی کنید.",
+                        "translation": "Check the condition and moisture level of the forage and confirm that it is ready for wrapping in accordance with the method approved by an agricultural specialist."
+                    },
+                    {
+                        "id": "s_540683cd1314d1f6eb34",
+                        "path": "/sections/10/html/@text/5",
+                        "source": "آماده‌سازی بسته",
+                        "translation": "Prepare the Bale"
+                    },
+                    {
+                        "id": "s_cc5862866ee574e988cd",
+                        "path": "/sections/10/html/@text/6",
+                        "source": "شکل و فشردگی بسته را کنترل کنید تا سطح آن برای پیچش یکنواخت و بدون نقاط برجسته آسیب‌زا مناسب باشد.",
+                        "translation": "Check the shape and compaction of the bale so its surface is suitable for uniform wrapping and has no protrusions that could damage the film."
+                    },
+                    {
+                        "id": "s_d53a113fc710f1720b69",
+                        "path": "/sections/10/html/@text/7",
+                        "source": "بررسی دستگاه و رول",
+                        "translation": "Check the Machine and Roll"
+                    },
+                    {
+                        "id": "s_6122076249cfebf8b6d1",
+                        "path": "/sections/10/html/@text/8",
+                        "source": "عرض رول، سلامت لبه‌ها و تنظیمات دستگاه را بررسی کنید و از نصب صحیح رول اطمینان بگیرید.",
+                        "translation": "Check the roll width, edge condition and machine settings, and make sure the roll is installed correctly."
+                    },
+                    {
+                        "id": "s_9cfa16fb6c6a012dc3f5",
+                        "path": "/sections/10/html/@text/9",
+                        "source": "پیچش کنترل‌شده",
+                        "translation": "Controlled Wrapping"
+                    },
+                    {
+                        "id": "s_20f9e54fb54e0ed0fbd6",
+                        "path": "/sections/10/html/@text/10",
+                        "source": "فیلم را با کشش و هم‌پوشانی متناسب با دستورالعمل دستگاه و توصیه فنی محصول دور بسته بپیچید.",
+                        "translation": "Wrap the film around the bale with stretch and overlap appropriate to the machine instructions and the product's technical recommendations."
+                    },
+                    {
+                        "id": "s_133bd72ebf4de727815f",
+                        "path": "/sections/10/html/@text/11",
+                        "source": "بازبینی پوشش",
+                        "translation": "Inspect the Covering"
+                    },
+                    {
+                        "id": "s_303583e03c5255b32f52",
+                        "path": "/sections/10/html/@text/12",
+                        "source": "تمام سطح بسته را از نظر پارگی، سوراخ، بازشدگی لایه‌ها و نواحی بدون پوشش بررسی کنید.",
+                        "translation": "Inspect the entire bale surface for tears, punctures, separated layers and uncovered areas."
+                    },
+                    {
+                        "id": "s_f4f6dec6bc96aa7e3587",
+                        "path": "/sections/10/html/@text/13",
+                        "source": "نگهداری و پایش",
+                        "translation": "Storage and Monitoring"
+                    },
+                    {
+                        "id": "s_57f6bcce5f813a12823b",
+                        "path": "/sections/10/html/@text/14",
+                        "source": "بسته‌ها را در محل مناسب قرار دهید و در دوره نگهداری، سلامت پوشش را بررسی و آسیب‌های احتمالی را سریع ترمیم کنید.",
+                        "translation": "Place the bales in a suitable location. During storage, inspect the integrity of the covering and promptly repair any damage."
+                    },
+                    {
+                        "id": "s_b8a01be6f0e8cdb42b4b",
+                        "path": "/sections/11/html/@text/0",
+                        "source": "قیمت و عوامل سفارش",
+                        "translation": "Price and Ordering Factors"
+                    },
+                    {
+                        "id": "s_884471993f281c563e78",
+                        "path": "/sections/11/html/@text/1",
+                        "source": "قیمت فیلم استرچ سیلاژ به چه عواملی بستگی دارد؟",
+                        "translation": "What Affects the Price of Silage Stretch Film?"
+                    },
+                    {
+                        "id": "s_54f2c62203a7c1883968",
+                        "path": "/sections/11/html/@text/2",
+                        "source": "قیمت نهایی بر اساس مشخصات فنی و شرایط سفارش تعیین می‌شود. برای دریافت استعلام دقیق، اطلاعات دستگاه و ابعاد رول موردنیاز را آماده کنید.",
+                        "translation": "The final price is determined by the technical specifications and order conditions. For an accurate quotation, prepare the machine details and required roll dimensions."
+                    },
+                    {
+                        "id": "s_42296f145e9eadf26ed0",
+                        "path": "/sections/11/html/@text/3",
+                        "source": "ضخامت فیلم",
+                        "translation": "Film Thickness"
+                    },
+                    {
+                        "id": "s_fc809fe3f8284d4a043a",
+                        "path": "/sections/11/html/@text/4",
+                        "source": "ضخامت درخواستی و مقدار مواد اولیه مصرفی در هر رول.",
+                        "translation": "The requested thickness and the amount of raw material used in each roll."
+                    },
+                    {
+                        "id": "s_f8cce6f9ff8e01831b95",
+                        "path": "/sections/11/html/@text/5",
+                        "source": "عرض و متراژ",
+                        "translation": "Width and Roll Length"
+                    },
+                    {
+                        "id": "s_ec694fdda459e31f7f59",
+                        "path": "/sections/11/html/@text/6",
+                        "source": "ابعاد رول و متراژ موردنیاز متناسب با دستگاه و حجم عملیات.",
+                        "translation": "Roll dimensions and required length according to the machine and volume of operation."
+                    },
+                    {
+                        "id": "s_b09db2cf7f91570b4516",
+                        "path": "/sections/11/html/@text/7",
+                        "source": "رنگ و فرمولاسیون",
+                        "translation": "Colour and Formulation"
+                    },
+                    {
+                        "id": "s_5165286d0ade7c592d79",
+                        "path": "/sections/11/html/@text/8",
+                        "source": "رنگ انتخابی و ویژگی‌ها یا افزودنی‌های موردنیاز که باید تأیید شوند.",
+                        "translation": "The selected colour and any required features or additives, which must be confirmed."
+                    },
+                    {
+                        "id": "s_8341ebef865a2be6acb4",
+                        "path": "/sections/11/html/@text/9",
+                        "source": "حجم سفارش",
+                        "translation": "Order Volume"
+                    },
+                    {
+                        "id": "s_8acd0fe7cc2cc681095b",
+                        "path": "/sections/11/html/@text/10",
+                        "source": "تعداد رول، مقدار سفارش و برنامه تأمین مورد انتظار.",
+                        "translation": "Number of rolls, order quantity and expected supply schedule."
+                    },
+                    {
+                        "id": "s_fd33db2b3d253dcaf6a8",
+                        "path": "/sections/12/html/@text/0",
+                        "source": "پرسش‌های متداول",
+                        "translation": "Frequently Asked Questions"
+                    },
+                    {
+                        "id": "s_ea2f0c885f1c00157d9a",
+                        "path": "/sections/12/html/@text/1",
+                        "source": "پاسخ به پرسش‌های شما درباره فیلم استرچ سیلاژ",
+                        "translation": "Answers to Your Questions About Silage Stretch Film"
+                    },
+                    {
+                        "id": "s_6796647d5444b31b2c59",
+                        "path": "/sections/12/html/@text/2",
+                        "source": "فیلم استرچ سیلاژ چیست و چه کاربردی دارد؟",
+                        "translation": "What Is Silage Stretch Film and What Is It Used For?"
+                    },
+                    {
+                        "id": "s_10cd65a08b5f38a5cbfe",
+                        "path": "/sections/12/html/@text/3",
+                        "source": "فیلم استرچ سیلاژ یک فیلم کشسان برای پوشش و بسته‌بندی رول‌های یونجه، ذرت سیلویی و علوفه است. این فیلم با پیچیده‌شدن چندلایه دور بسته، پوششی محافظ ایجاد می‌کند و در مدیریت تماس علوفه با هوای بیرون نقش دارد.",
+                        "translation": "Silage stretch film is an elastic film used to cover and package bales of alfalfa, silage corn and forage. By wrapping the bale in multiple layers, it creates a protective covering and helps manage the forage's contact with outside air."
+                    },
+                    {
+                        "id": "s_16d492192177a5cfff92",
+                        "path": "/sections/12/html/@text/4",
+                        "source": "فیلم استرچ سیلاژ آکام‌پک از چه مواد اولیه‌ای تولید می‌شود؟",
+                        "translation": "What Raw Material Is AkamPack Silage Stretch Film Made From?"
+                    },
+                    {
+                        "id": "s_c891ea8059a288b461fc",
+                        "path": "/sections/12/html/@text/5",
+                        "source": "در مشخصات منتشرشده محصول، مواد اولیه LLDPE و ساختار پنج‌لایه اعلام شده است.",
+                        "translation": "The published product specifications state that it is made from LLDPE and has a five-layer structure."
+                    },
+                    {
+                        "id": "s_ce58030225b6a3ad0a35",
+                        "path": "/sections/12/html/@text/6",
+                        "source": "ضخامت و عرض استاندارد فیلم سیلاژ چقدر است؟",
+                        "translation": "What Are the Standard Thickness and Width of Silage Film?"
+                    },
+                    {
+                        "id": "s_f416ec723548ed47e90c",
+                        "path": "/sections/12/html/@text/7",
+                        "source": "ضخامت استاندارد اعلام‌شده ۲۵ میکرون و عرض استاندارد ۵۰۰ میلی‌متر است. ابعاد دیگر باید با توجه به دستگاه و امکان تولید، پیش از سفارش تأیید شوند.",
+                        "translation": "The declared standard thickness is 25 microns and the standard width is 500 mm. Other dimensions should be confirmed before ordering, based on the machine and production feasibility."
+                    },
+                    {
+                        "id": "s_f36f1a9ab0e29c291088",
+                        "path": "/sections/12/html/@text/8",
+                        "source": "آیا امکان سفارش رنگ یا ابعاد دیگر وجود دارد؟",
+                        "translation": "Can Other Colours or Dimensions Be Ordered?"
+                    },
+                    {
+                        "id": "s_3259e271896b3f08c9e2",
+                        "path": "/sections/12/html/@text/9",
+                        "source": "در اطلاعات محصول، امکان بررسی سفارش سفارشی برای ضخامت، عرض، متراژ و رنگ مطرح شده است. رنگ‌ها و مشخصات نهایی باید هنگام ثبت سفارش با واحد فروش تأیید شوند.",
+                        "translation": "The product information indicates that custom orders for thickness, width, roll length and colour can be reviewed. Colours and final specifications should be confirmed with the sales team when placing the order."
+                    },
+                    {
+                        "id": "s_c3af8b1373e29365ebef",
+                        "path": "/sections/12/html/@text/10",
+                        "source": "آیا فیلم استرچ سیلاژ برای نگهداری در فضای باز مناسب است؟",
+                        "translation": "Is Silage Stretch Film Suitable for Outdoor Storage?"
+                    },
+                    {
+                        "id": "s_418749d447977b8c230d",
+                        "path": "/sections/12/html/@text/11",
+                        "source": "در معرفی محصول به افزودنی ضد UV اشاره شده است؛ با این حال مدت مقاومت، روش آزمون و شرایط تضمین عملکرد مشخص نشده‌اند. برای نگهداری در فضای باز، مشخصات موردنیاز را پیش از خرید با واحد فروش بررسی کنید.",
+                        "translation": "The product introduction mentions a UV additive; however, the resistance duration, test method and guaranteed performance conditions are not specified. For outdoor storage, discuss the required specifications with the sales team before purchasing."
+                    },
+                    {
+                        "id": "s_e907ceb323275ef1f014",
+                        "path": "/sections/12/html/@text/12",
+                        "source": "برای بسته‌بندی علوفه چند لایه فیلم لازم است؟",
+                        "translation": "How Many Layers of Film Are Needed to Wrap Forage?"
+                    },
+                    {
+                        "id": "s_5cbb9fa31d8cc1f04c0c",
+                        "path": "/sections/12/html/@text/13",
+                        "source": "تعداد لایه‌ها به نوع علوفه، فشردگی بسته، دستگاه، کشش و شرایط نگهداری وابسته است. مقدار مناسب را باید بر اساس دستورالعمل دستگاه و توصیه فنی معتبر تعیین کرد.",
+                        "translation": "The number of layers depends on the forage type, bale compaction, machine, stretch and storage conditions. The appropriate amount should be determined according to the machine instructions and reliable technical recommendations."
+                    },
+                    {
+                        "id": "s_68942dbb85a7da5e90b9",
+                        "path": "/sections/12/html/@text/14",
+                        "source": "چه عواملی بر کیفیت نگهداری سیلاژ اثر می‌گذارند؟",
+                        "translation": "Which Factors Affect Silage Storage Quality?"
+                    },
+                    {
+                        "id": "s_0b85b281126c47b9d964",
+                        "path": "/sections/12/html/@text/15",
+                        "source": "کیفیت علوفه هنگام بسته‌بندی، رطوبت، فشردگی، سلامت و پیوستگی پوشش، نحوه جابه‌جایی و شرایط محل نگهداری در نتیجه مؤثر هستند. فیلم به‌تنهایی تضمین‌کننده مدت مشخصی از نگهداری نیست.",
+                        "translation": "Forage quality at the time of wrapping, moisture, compaction, the integrity and continuity of the covering, handling and storage conditions all affect the outcome. The film alone does not guarantee a specific storage period."
+                    },
+                    {
+                        "id": "s_5ba06642ef1c5b4a2e98",
+                        "path": "/sections/12/html/@text/16",
+                        "source": "برای استعلام قیمت چه اطلاعاتی لازم است؟",
+                        "translation": "What Information Is Needed to Request a Quotation?"
+                    },
+                    {
+                        "id": "s_ef852f477404f41bc393",
+                        "path": "/sections/12/html/@text/17",
+                        "source": "نوع علوفه، نوع دستگاه، عرض و ضخامت موردنیاز، متراژ یا وزن رول، رنگ، مقدار سفارش و محل تحویل را اعلام کنید تا مشخصات و قیمت بررسی شود.",
+                        "translation": "Provide the forage type, machine type, required width and thickness, roll length or weight, colour, order quantity and delivery location so the specifications and price can be reviewed."
+                    }
+                ],
+                "metadata_segments": [
+                    {
+                        "id": "meta_title",
+                        "field": "title",
+                        "source": "فیلم استرچ سیلاژ",
+                        "source_hash": "c4b7e9979e20b90b5babfc780564aff23e0cdea83a772903814312ff768cedcd"
+                    },
+                    {
+                        "id": "meta_slug",
+                        "field": "slug",
+                        "source": "فیلم-استرچ-سیلاژ",
+                        "source_hash": "7c3977fef82d725a038816317a8eb418577b50a05927f3f5fa31885a24008a83"
+                    },
+                    {
+                        "id": "meta_excerpt",
+                        "field": "excerpt",
+                        "source": "معرفی فیلم استرچ سیلاژ آکام‌پک برای بسته‌بندی یونجه، ذرت سیلویی و علوفه؛ بررسی مشخصات فنی، کاربرد، روش انتخاب و عوامل قیمت.",
+                        "source_hash": "e5ad27dda26b05a1711a8cada2c5369f42dbd248ac744f2c87b977f6b774449c"
+                    },
+                    {
+                        "id": "meta_seo_title",
+                        "field": "seo_title",
+                        "source": "فیلم استرچ سیلاژ آکام‌پک | خرید و مشخصات فنی",
+                        "source_hash": "5497fee1158a8ff1fd42fba1a85ec39016e84155f8fdd558d1673627a7dc6e13"
+                    },
+                    {
+                        "id": "meta_seo_description",
+                        "field": "seo_description",
+                        "source": "فیلم استرچ سیلاژ آکام‌پک با مواد LLDPE و ساختار پنج‌لایه؛ آشنایی با ضخامت ۲۵ میکرون، عرض ۵۰۰ میلی‌متر، کاربرد علوفه و راهنمای سفارش.",
+                        "source_hash": "80b0c3892ac0206de7860f2aa10b1936dba005a43075bbd2f98884b2aff02ee4"
+                    },
+                    {
+                        "id": "meta_seo_keyword",
+                        "field": "seo_keyword",
+                        "source": "فیلم استرچ سیلاژ",
+                        "source_hash": "c4b7e9979e20b90b5babfc780564aff23e0cdea83a772903814312ff768cedcd"
+                    }
+                ],
+                "instructions": [
+                    "The target locale is fixed by target.locale; translate only into that language.",
+                    "Preserve every source identifier, revision, sha256, metadata_sha256, segment id, path and source value exactly.",
+                    "Fill only the target metadata fields named in metadata_segments; preserve all other target metadata values exactly. Translate only the listed body segments.",
+                    "If target.slug is already populated for an existing translated entry, preserve it exactly; never rename an existing page or article during a body-translation backfill.",
+                    "Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters) only when no existing target slug is supplied; if target.category is used, provide target.category_slug and source_category_id from source.categories.",
+                    "Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.",
+                    "Preserve technical abbreviations and polymer codes such as LDPE, LLDPE, HDPE and PE exactly in Latin letters; never translate or transliterate them.",
+                    "Use consistent product terminology: stretch film = فيلم الاسترتش / stretch film; shrink film = فيلم الانكماش الحراري / shrink film; polyethylene film = فيلم البولي إيثيلين / polyethylene film; silage stretch film = فيلم استرتش السيلاج / silage stretch film. Never confuse stretch film with shrink film.",
+                    "In Arabic and other right-to-left languages, separate Latin technical codes from native-script conjunctions and prepositions with a space (for example, write \"و LDPE\", never \"وLDPE\"). Do not attach native-script letters to a protected Latin code.",
+                    "Use AkamPack as the brand name. Do not invent an official English or Arabic legal company name. When the legal company name is relevant, retain the Persian legal name «وطن گسترده ایرانیان» or «گروه شرکت وطن گسترده ایرانیان پارسیان»; never change it to «وطن گستر».",
+                    "Translate every visible prose text segment naturally and completely. Do not leave Persian text unchanged merely because it appears inside custom HTML; preserve all tags, attributes, URLs, classes, IDs, asset paths, order and layout exactly.",
+                    "Return valid UTF-8 JSON using this same schema. Keep metadata_segments and segment identities unchanged."
+                ]
+            }
+        ],
+        "shared_packages": [],
+        "ai_ready": true,
+        "ai_instructions": [
+            "Translate this one source content package into its fixed target.locale.",
+            "Translate only the body segments and metadata segments included in this package; do not rewrite content outside the package.",
+            "Preserve every source identifier, path, source string, source hash, metadata_sha256 and structural field exactly.",
+            "Preserve technical abbreviations and polymer codes such as LDPE and LLDPE exactly in Latin letters.",
+            "Return the same kaveh-translation-bundle structure with every required translation completed."
+        ]
+    },
+    "internal_order_id": "ml-20261227-172539-42ac8abc",
+    "request_id": "multilingual-en-6",
+    "remote_order_filename": "multilingual-en-6.json"
+}
