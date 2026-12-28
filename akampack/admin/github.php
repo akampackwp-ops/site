@@ -236,7 +236,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             foreach (['failures', 'sync_errors', 'errors'] as $issueGroup) {
                 foreach (($syncResult[$issueGroup] ?? []) as $issue) {
                     if (!is_array($issue)) continue;
-                    $issueId = (string) ($issue['order_id'] ?? $issue['file'] ?? $issue['path'] ?? '');
+                    $issueId = (string) ($issue['order_id'] ?? $issue['file'] ?? $issue['path'] ?? $issue['remote_path'] ?? '');
                     if (isset($returnedImportIssues['keys'][$issueId]) || isset($returnedImportIssues['keys'][basename($issueId)])) continue;
                     $issueType = (string) ($issue['type'] ?? 'خطای دریافت ترجمه');
                     $issueMessage = trim((string) ($issue['message'] ?? ''));
@@ -309,7 +309,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     foreach (['failures', 'sync_errors', 'errors'] as $issueGroup) {
                         foreach (($syncResult[$issueGroup] ?? []) as $issue) {
                             if (!is_array($issue)) continue;
-                            $issueId = (string) ($issue['order_id'] ?? $issue['file'] ?? $issue['path'] ?? '');
+                            $issueId = (string) ($issue['order_id'] ?? $issue['file'] ?? $issue['path'] ?? $issue['remote_path'] ?? '');
                             if (isset($returnedImportIssues['keys'][$issueId]) || isset($returnedImportIssues['keys'][basename($issueId)])) continue;
                             $issueType = (string) ($issue['type'] ?? 'خطای همگام‌سازی');
                             $issueMessage = trim((string) ($issue['message'] ?? ''));
