@@ -2473,7 +2473,6 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                 $stem = pathinfo($filename, PATHINFO_FILENAME);
                 if (isset($byId[$stem])) $orderId = $stem;
             }
-            $deferredIssue = $filename !== '' && isset($deferred[$filename]);
             $transient = preg_match('/(?:Busy|Deferred|Timeout|RateLimit|Network|Connection|Transport|Lock|Temporary|temporar|LocalRequestMissing|قفل|معوق|اتصال|ارتباط|تلاش مجدد)/iu', $type . ' ' . $message) === 1;
             if ($transient) continue;
             $permanent = preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|MalformedDirectoryEntry|LocalOrderMappingMissing|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده|ساختار معتبر نیست)/iu', $type . ' ' . $message) === 1;
