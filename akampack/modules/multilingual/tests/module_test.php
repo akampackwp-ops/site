@@ -691,6 +691,11 @@ $assert($mergedAgain['created_at'] === '2026-12-27T00:00:00Z',
     'updating an unsent locale join preserves its original creation timestamp');
 
 $githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array')
+    && str_contains($translationOrderSource, 'return cms_multilingual_with_automation_order_lock(')
+    && str_contains($translationOrderSource, 'cms_multilingual_requeue_needs_revision_orders_unlocked($pdo, $actorId)')
+    && str_contains($translationOrderSource, 'function cms_multilingual_with_automation_order_lock('),
+    'returned-order reconciliation shares the global automation lock so concurrent refreshes cannot create duplicate locale joins');
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_needs_revision_rebuild(')
     && str_contains($translationOrderSource, "if (!cms_multilingual_order_needs_revision_rebuild(\$order, \$localOrdersById)")
     && str_contains($translationOrderSource, "if (\$status === 'needs_revision') return true;")
