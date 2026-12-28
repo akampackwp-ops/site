@@ -131,9 +131,6 @@ const extract=()=>{
    bag.links=Array.from(clone.querySelectorAll('a[href]')).map(n=>({url:n.getAttribute('href')||'',text:(n.textContent||'').trim(),target:n.getAttribute('target')||'',rel:n.getAttribute('rel')||''}));
   }
  }catch(_){}
- if(pageMode&&data&&typeof data==='object'&&data.featured_image&&typeof data.featured_image==='object'&&typeof data.featured_image.url==='string'&&data.featured_image.url.trim()){
-  bag.images.push({src:data.featured_image.url,alt:String(data.featured_image.alt_text||''),decorative:false,featured:true});
- }
  if(!bag.headings.some(h=>h.level===1)&&titleInput?.value.trim())bag.headings.unshift({level:1,text:titleInput.value.trim()});
  return bag;
 };
