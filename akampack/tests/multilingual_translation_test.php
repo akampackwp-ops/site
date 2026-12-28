@@ -629,6 +629,20 @@ if ($publishWrapperOffset === false || $publishFunctionOffset === false
     || !str_contains($serviceSource, "cms_multilingual_write_html(\$outputDirectory, 'index.html', \$stageHtml)")) {
     throw new RuntimeException('Publication recovery must be locked, journaled and Windows-safe.');
 }
+$processQueueWrapperOffset = strpos($serviceSource, 'function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array');
+$processQueueUnlockedOffset = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): array');
+$processQueueWrapper = $processQueueWrapperOffset !== false && $processQueueUnlockedOffset !== false
+    ? substr($serviceSource, $processQueueWrapperOffset, $processQueueUnlockedOffset - $processQueueWrapperOffset)
+    : '';
+if (!str_contains($serviceSource, 'function cms_multilingual_with_publish_lock(callable $callback): mixed')
+    || !str_contains($processQueueWrapper, 'cms_multilingual_with_publish_lock(')
+    || !str_contains($processQueueWrapper, 'cms_multilingual_recover_all_publish_journals($pdo);')
+    || !str_contains($processQueueWrapper, 'cms_multilingual_process_queue_unlocked($pdo, $limit)')
+    || strpos($processQueueWrapper, 'cms_multilingual_recover_all_publish_journals($pdo);')
+        > strpos($processQueueWrapper, 'cms_multilingual_process_queue_unlocked($pdo, $limit)')) {
+    throw new RuntimeException('Every bounded multilingual build batch must recover interrupted publication journals under the same lock used by translation publishing.');
+}
+
 $homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
 $homepageMapPayloadOffset = strpos($serviceSource, 'function cms_multilingual_homepage_map_payload(');
 $staticHomeStart = strpos($staticSource, '// Resolve the selected homepage from a generated map; static page requests stay database-free.');
