@@ -1460,6 +1460,32 @@ function cms_order_chatgpt_import_multilingual(): array
     $deferred = [];
     $resolvedRevisionOrders = [];
     $revisionOrdersCreated = [];
+
+    // Rebuild corrections for previously rejected deliveries before sync's
+    // unchanged-file shortcut can classify those same files as ignored.
+    $revisionActors = [];
+    foreach (cms_order_chatgpt_local_orders('multilingual') as $candidateOrder) {
+        if (($candidateOrder['status'] ?? '') !== 'needs_revision') continue;
+        $candidateActorId = (int) ($candidateOrder['actor_id'] ?? 0);
+        if ($candidateActorId > 0) $revisionActors[$candidateActorId] = true;
+    }
+    foreach (array_keys($revisionActors) as $revisionActorId) {
+        try {
+            $revisionResult = cms_multilingual_requeue_needs_revision_orders(cms_auth_db(), (int) $revisionActorId);
+            foreach (($revisionResult['created'] ?? []) as $revisionOrderId) {
+                if (is_string($revisionOrderId) && $revisionOrderId !== '') $revisionOrdersCreated[] = $revisionOrderId;
+            }
+            foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
+                if (is_array($revisionFailure)) {
+                    error_log('Multilingual correction order could not be created: '
+                        . substr((string) ($revisionFailure['message'] ?? 'unknown error'), 0, 500));
+                }
+            }
+        } catch (Throwable $revisionError) {
+            error_log('Multilingual correction-order rebuild deferred: '
+                . get_class($revisionError) . ' / ' . substr($revisionError->getMessage(), 0, 500));
+        }
+    }
     foreach ($sync['deliveries'] ?? [] as $orderId) {
         $remoteOrder = null;
         $remoteOrderPath = null;
@@ -1755,16 +1781,16 @@ function cms_multilingual_create_auto_chatgpt_orders_for_locale(PDO $pdo, string
 
 
 /**
- * Rebuild only the missing translations from previously rejected deliveries
- * before the next explicit multilingual send action. Failed orders remain
- * immutable; fresh deltas are generated from current source and approved memory.
+ * Rebuild only the missing translations from previously rejected deliveries.
+ * Failed orders remain immutable; fresh deltas use current source and approved memory.
  */
 function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای بازسازی سفارش ترجمه معتبر نیست.');
     $targets = [];
     foreach (cms_order_chatgpt_local_orders('multilingual') as $order) {
-        if (($order['status'] ?? '') !== 'needs_revision') continue;
+        if (($order['status'] ?? '') !== 'needs_revision'
+            || (int) ($order['actor_id'] ?? 0) !== $actorId) continue;
         $bundle = $order['bundle'] ?? null;
         if (!is_array($bundle)) continue;
         foreach (($bundle['content_packages'] ?? []) as $package) {
