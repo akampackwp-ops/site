@@ -2291,7 +2291,8 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
             }
         }
     }
-    return ['records' => array_values($returned), 'keys' => $keys, 'count' => count(array_filter($orders, static fn(array $order): bool => ($order['status'] ?? '') === 'returned'))];
+    $ordersAfterCapture = cms_order_chatgpt_local_orders($module);
+    return ['records' => array_values($returned), 'keys' => $keys, 'count' => count(array_filter($ordersAfterCapture, static fn(array $order): bool => ($order['status'] ?? '') === 'returned'))];
 }
 
 function cms_order_chatgpt_sync_module(string $module): array
