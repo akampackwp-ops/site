@@ -158,6 +158,15 @@ try {
     $returnedDeliveryGuard = strpos($syncCoreSource, 'cms_order_chatgpt_returned_delivery_is_unchanged($currentOrder, $remote)');
     $assert(is_int($returnedStatusGuard) && is_int($returnedDeliveryGuard),
         'stale remote status records cannot revive a returned order and corrected-delivery hashes remain guarded');
+    $mismatchedReportedId = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
+        'failures' => [[
+            'order_id' => 'stale-reported-order-0001', 'file' => 'multilingual-en-91.json',
+            'type' => 'DomainException', 'message' => 'قطعه ترجمه‌شده ناقص است.',
+        ]],
+    ], false);
+    $assert(isset($mismatchedReportedId['keys']['stale-reported-order-0001'])
+        && isset($mismatchedReportedId['keys'][$returnOrderId]),
+        'diagnostic suppression retains both the originally reported ID and the locally resolved order ID');
     $capturedIssue = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
         'failures' => [['order_id' => $returnOrderId, 'type' => 'DomainException', 'message' => 'قطعه ناقص است.']],
         'deferred' => [],
