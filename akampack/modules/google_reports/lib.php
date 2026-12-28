@@ -1924,7 +1924,9 @@ function google_reports_sync_deliveries_unlocked(): array {
             }
         } catch (Throwable $deliveryError) {
             error_log('Google Reports delivery import skipped for file ' . $name . ': ' . get_class($deliveryError) . ' / ' . $deliveryError->getMessage());
-            $deferred[] = $name;
+            $permanentDeliveryFailure = $deliveryError instanceof InvalidArgumentException
+                || $deliveryError instanceof DomainException || $deliveryError instanceof JsonException;
+            if (!$permanentDeliveryFailure) $deferred[] = $name;
             $failures[] = ['file'=>$name,'type'=>get_class($deliveryError),'message'=>substr($deliveryError->getMessage(),0,500)];
         }
     }
