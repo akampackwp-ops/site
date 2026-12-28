@@ -7,7 +7,7 @@ body,nav{font-size:clamp(.8125rem,.79rem + .12vw,.875rem)}
 *,::after,::before{box-sizing:border-box}
 em{font-style:normal}
 html{direction:ltr;overflow-x:clip;scroll-padding-top:100px;scroll-behavior:smooth}
-body{--story-line:#294257;--story-blue:#28749b;--story-paper:#eef0ef;--profile-blue:#28749b;--profile-line:#294257;min-width:320px;font-family:DanaFaNum,Tahoma,Arial,sans-serif;font-weight:400;line-height:1.85;color:var(--ink);background:#fff}
+body{--story-line:#294257;--story-blue:#28749b;--story-paper:#eef0ef;--profile-blue:#28749b;--profile-line:#294257;min-width:320px;font-family:DanaFaNum,DanaLatin,Tahoma,Arial,sans-serif;font-weight:400;line-height:1.85;color:var(--ink);background:#fff}
 .brand,.button,h1,h2,h3,h4{font-weight:700}
 code,h1,h2,h3,h4,pre,small,strong,td,th{overflow-wrap:anywhere;word-break:normal}
 a,blockquote,button,dd,label,li,main a,main blockquote,main button,main dd,main label,main li,main p,p{overflow-wrap:anywhere}
