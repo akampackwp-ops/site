@@ -1857,7 +1857,13 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
 {
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای بازسازی سفارش ترجمه معتبر نیست.');
     $targets = [];
-    foreach (cms_order_chatgpt_local_orders('multilingual') as $order) {
+    $localOrders = cms_order_chatgpt_local_orders('multilingual');
+    $localOrdersById = [];
+    foreach ($localOrders as $localOrder) {
+        $localId = (string) ($localOrder['order_id'] ?? '');
+        if ($localId !== '' && cms_order_chatgpt_id_valid($localId)) $localOrdersById[$localId] = $localOrder;
+    }
+    foreach ($localOrders as $order) {
         $orderActorId = (int) ($order['actor_id'] ?? 0);
         if (($order['status'] ?? '') !== 'needs_revision'
             || ($orderActorId > 0 && $orderActorId !== $actorId)) continue;
@@ -1991,7 +1997,57 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             is_array($target['existing_replacements'] ?? null) ? $target['existing_replacements'] : [],
             static fn($id): bool => is_string($id) && cms_order_chatgpt_id_valid($id)
         )));
+        if (count($existingReplacementIds) > 1) {
+            $failed[] = ['locale' => $locale, 'message' => 'برای سفارش‌های مرجوعی این زبان چند شناسه جایگزین متفاوت ثبت شده است؛ برای جلوگیری از اتصال اشتباه، هیچ سفارش قدیمی مرجوع نشد.'];
+            continue;
+        }
         $replacementId = $existingReplacementIds[0] ?? '';
+        if ($replacementId !== '') {
+            $candidate = $localOrdersById[$replacementId] ?? null;
+            $candidateStatus = is_array($candidate) ? (string) ($candidate['status'] ?? '') : '';
+            $candidateLocales = is_array($candidate) ? ($candidate['target_locales'] ?? []) : [];
+            $candidateBundle = is_array($candidate) ? ($candidate['bundle'] ?? null) : null;
+            $candidateValid = is_array($candidate)
+                && ($candidate['module'] ?? '') === 'multilingual'
+                && !isset($target['orders'][$replacementId])
+                && is_array($candidateLocales) && in_array((string) $locale, $candidateLocales, true)
+                && is_array($candidateBundle)
+                && !in_array($candidateStatus, ['needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed'], true)
+                && (($contentPackages !== [] || $sharedPackages !== []) || $candidateStatus === 'completed');
+            if ($candidateValid) {
+                foreach ($contentPackages as $requiredPackage) {
+                    $covered = false;
+                    foreach (($candidateBundle['content_packages'] ?? []) as $candidatePackage) {
+                        if (!is_array($candidatePackage)
+                            || ($candidatePackage['source']['content_id'] ?? null) !== ($requiredPackage['source']['content_id'] ?? null)) continue;
+                        if (cms_multilingual_sent_order_covers_package(
+                            ['bundle' => ['content_packages' => [$candidatePackage]]],
+                            $requiredPackage
+                        )) { $covered = true; break; }
+                    }
+                    if (!$covered) { $candidateValid = false; break; }
+                }
+            }
+            if ($candidateValid) {
+                $candidateShared = [];
+                foreach (($candidateBundle['shared_packages'] ?? []) as $candidatePackage) {
+                    if (!is_array($candidatePackage) || ($candidatePackage['target_locale'] ?? null) !== (string) $locale) continue;
+                    foreach (($candidatePackage['segments'] ?? []) as $segment) {
+                        if (is_array($segment)) $candidateShared[(string) ($segment['key'] ?? '')] = (string) ($segment['source_hash'] ?? '');
+                    }
+                }
+                foreach ($sharedPackages as $requiredPackage) {
+                    foreach (($requiredPackage['segments'] ?? []) as $segment) {
+                        if (!is_array($segment)
+                            || ($candidateShared[(string) ($segment['key'] ?? '')] ?? null) !== (string) ($segment['source_hash'] ?? '')) {
+                            $candidateValid = false;
+                            break 2;
+                        }
+                    }
+                }
+            }
+            if (!$candidateValid) $replacementId = '';
+        }
         if ($replacementId === '' && ($contentPackages !== [] || $sharedPackages !== [])) {
             try {
                 // Reuse a newer locale join only when its immutable bundle fully covers
