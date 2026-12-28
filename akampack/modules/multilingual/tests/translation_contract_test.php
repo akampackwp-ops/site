@@ -150,6 +150,7 @@ $assert(cms_multilingual_translation_is_source_copy('وطن گسترده ایر�
     && !cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'ar'),
     'English legal names must be localized while truly shared Arabic words may remain unchanged');
 $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن فارسی')
+    && !cms_multilingual_translation_is_source_copy('متن فارسی', 'ترجمه متن فارسی')
     && cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'en')
     && !cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'ar')
     && cms_multilingual_translation_is_source_copy('فیلم استرچ', 'فیلم استرچ', 'ar')
