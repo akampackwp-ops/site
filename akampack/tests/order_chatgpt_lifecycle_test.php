@@ -513,6 +513,24 @@ try {
         && count(array_filter(cms_order_chatgpt_list_returned_deliveries('seo'), static fn(array $r): bool => ($r['order_id'] ?? '') === $archiveRetryId)) === 1,
         'archive retry reuses one local immutable return record without duplicating quarantine files');
 
+    // Simulate a crash after the durable quarantine record is written but before
+    // the compact local order index reaches status=returned.
+    $interruptedOrder = $archiveRetryOrderAfter;
+    $interruptedOrder['status'] = 'sent';
+    foreach (['returned_at', 'returned_delivery_sha256', 'returned_delivery_path', 'returned_reason_path',
+        'returned_delivery_local_path', 'returned_remote_blob_sha', 'return_archive_error'] as $field) unset($interruptedOrder[$field]);
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', 'seo', $archiveRetryId), $interruptedOrder);
+    $recoveredReturn = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $archiveRetryId, 'Retry after local order-index interruption.', 'TranslationValidationFailure',
+        $archiveRetryDelivery, 'seo-return-archive-retry-1.json', true, str_repeat('d', 40)
+    );
+    $recoveredOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $archiveRetryId));
+    $assert(($recoveredOrder['status'] ?? '') === 'returned'
+        && ($recoveredOrder['returned_delivery_local_path'] ?? '') === $archiveRetryLocalBefore
+        && !empty($recoveredReturn['already_returned'])
+        && count(array_filter(cms_order_chatgpt_list_returned_deliveries('seo'), static fn(array $r): bool => ($r['order_id'] ?? '') === $archiveRetryId)) === 1,
+        'retry repairs an interrupted local order-index update from the durable return record without duplicating quarantine');
+
     // If the payload archive succeeds but publication of the reason record fails,
     // retry must target the exact deterministic reason path used by the first attempt.
     $reasonRetryId = 'seo-return-reason-retry-20261228';
