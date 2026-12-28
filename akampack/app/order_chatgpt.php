@@ -2353,7 +2353,7 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
             'deleted_at' => gmdate(DATE_ATOM),
             'remote_paths' => $deletedRemote,
         ]);
-        return ['module' => $module, 'order_id' => $orderId, 'deleted_remote' => count($deletedRemote)];
+        return ['module' => $module, 'order_id' => $orderId, 'content_id' => (string) ($order['content_id'] ?? ''), 'bundle' => is_array($order['bundle'] ?? null) ? $order['bundle'] : [], 'deleted_remote' => count($deletedRemote)];
     } finally {
         flock($lock, LOCK_UN);
         fclose($lock);
