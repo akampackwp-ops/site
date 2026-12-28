@@ -33,6 +33,17 @@ $assert(str_contains($index, "str_contains(\$customMenuRawHtml, '{{KAVEH_LANGUAG
     && !str_contains($index, 'e.equivalence_verified = 1')
     && str_contains($index, 'class="public-language-switcher"'),
     'custom authored navigation shows every published locale link, including published entries awaiting equivalence verification');
+$assert(str_contains($multilingual, 'public-language-control')
+    && str_contains($multilingual, '<summary')
+    && str_contains($multilingual, 'public-language-dropdown')
+    && str_contains($multilingual, 'انتخاب')
+    && str_contains($index, 'cms_multilingual_custom_html_ensure_switcher_slot($customMenuHtml)'),
+    'the authored website-language button becomes an accessible dropdown and the locale list is moved out of the primary navigation');
+$assert(str_contains($css, '.public-language-control:not([open])>.public-language-dropdown')
+    && str_contains($css, '.public-language-control[open]>.public-language-dropdown')
+    && str_contains($css, '.public-language-dropdown .public-language-switcher'),
+    'the language dropdown is hidden until opened and its locale links remain readable and keyboard accessible');
+
 $assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'class="public-nav"') && !str_contains($index, 'nav-template-'), 'public header renders authored HTML with overlay or sticky positioning only');
 $assert(str_contains($index, "if (\$customFooterHtml !== '')") && str_contains($index, '<?= $customFooterHtml ?>') && str_contains($index, 'public-footer-nav') && str_contains($index, '$footerMenuCustomHtml') && !str_contains($index, 'footer-template-'), 'public footer renders authored footer HTML and the selected authored menu without invented presets');
 $assert(str_contains($multilingual, 'menu-overlay') && str_contains($multilingual, 'menu-sticky') && str_contains($multilingual, 'class="public-nav"') && !str_contains($multilingual, 'nav-template-'), 'translated shared headers preserve authored menu HTML and positioning settings');
