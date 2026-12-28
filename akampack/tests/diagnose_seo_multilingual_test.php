@@ -6,6 +6,11 @@ $source = file_get_contents($scriptPath);
 if (!is_string($source)) {
     throw new RuntimeException('Read-only local SEO/multilingual diagnostic script is missing.');
 }
+try {
+    token_get_all($source, TOKEN_PARSE);
+} catch (ParseError $error) {
+    throw new RuntimeException('Local diagnostic PHP syntax is invalid: ' . $error->getMessage(), 0, $error);
+}
 $required = [
     "define('CMS_SKIP_MODULE_BOOT', true)",
     "cms_content_json_load(",
