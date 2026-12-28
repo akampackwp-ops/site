@@ -415,7 +415,7 @@ function cms_order_chatgpt_json_read(string $path): array
 function cms_order_chatgpt_github_write(string $path, array $data, string $message, bool $createOnly = false): array
 {
     $pathMatch = [];
-    if (preg_match('#\\Asites/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})/order-chatgpt/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries)/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\\.json\\z#D', $path, $pathMatch) !== 1 || !hash_equals(cms_order_chatgpt_site_id(), $pathMatch[1]) || ($data['site_id'] ?? null) !== cms_order_chatgpt_site_id() || ($data['module'] ?? null) !== $pathMatch[2]) {
+    if (preg_match('#\\Asites/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})/order-chatgpt/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries(?:/returned)?)/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\\.json\\z#D', $path, $pathMatch) !== 1 || !hash_equals(cms_order_chatgpt_site_id(), $pathMatch[1]) || ($data['site_id'] ?? null) !== cms_order_chatgpt_site_id() || ($data['module'] ?? null) !== $pathMatch[2]) {
         throw new InvalidArgumentException('ثبت فایل GitHub فقط با هویت و ماژول نصب جاری مجاز است.');
     }
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
