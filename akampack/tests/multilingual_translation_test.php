@@ -442,6 +442,7 @@ try {
 }
 
 $serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
+$settingsSource = file_get_contents(dirname(__DIR__) . '/admin/settings.php');
 if (is_string($serviceSource)) $serviceSource = str_replace("\r\n", "\n", $serviceSource);
 $sharedChromeGateStart = strpos($serviceSource, 'function cms_multilingual_shared_chrome_uses_builder(PDO $pdo): bool');
 $sharedChromeGateEnd = strpos($serviceSource, 'function cms_multilingual_build_document(', $sharedChromeGateStart === false ? 0 : $sharedChromeGateStart);
@@ -641,6 +642,24 @@ if (!str_contains($serviceSource, 'function cms_multilingual_with_publish_lock(c
     || strpos($processQueueWrapper, 'cms_multilingual_recover_all_publish_journals($pdo);')
         > strpos($processQueueWrapper, 'cms_multilingual_process_queue_unlocked($pdo, $limit)')) {
     throw new RuntimeException('Every bounded multilingual build batch must recover interrupted publication journals under the same lock used by translation publishing.');
+}
+
+$sharedReadinessStart = strpos($serviceSource, 'function cms_multilingual_shared_translations_complete(PDO $pdo, string $locale): bool');
+$sharedReadinessEnd = strpos($serviceSource, 'function cms_multilingual_locale_queue_status(PDO $pdo): array', $sharedReadinessStart === false ? 0 : $sharedReadinessStart);
+$sharedReadinessCode = $sharedReadinessStart !== false && $sharedReadinessEnd !== false
+    ? substr($serviceSource, $sharedReadinessStart, $sharedReadinessEnd - $sharedReadinessStart)
+    : '';
+if ($sharedReadinessStart === false || $sharedReadinessEnd === false
+    || !str_contains($sharedReadinessCode, 'cms_multilingual_shared_sources($pdo)')
+    || !str_contains($sharedReadinessCode, "($row['status'] ?? '') !== 'approved'")
+    || !str_contains($sharedReadinessCode, "hash_equals(hash('sha256', $value)")
+    || !str_contains($sharedReadinessCode, 'cms_multilingual_translation_is_source_copy')
+    || !str_contains($sharedReadinessCode, 'cms_multilingual_translation_preserves_protected_tokens')
+    || !str_contains($serviceSource, 'if (!cms_multilingual_shared_translations_complete($pdo, $locale)) continue;')
+    || !str_contains($serviceSource, 'function cms_multilingual_locale_queue_status(PDO $pdo): array')
+    || !str_contains($settingsSource, 'cms_multilingual_locale_queue_status($pdo)')
+    || !str_contains($settingsSource, 'language-option-status')) {
+    throw new RuntimeException('Locale publication must wait for every current approved shared translation, and the settings panel must expose live per-language queue state.');
 }
 
 $homepageMapBuilderOffset = strpos($serviceSource, 'function cms_multilingual_build_homepage_map(PDO $pdo)');
