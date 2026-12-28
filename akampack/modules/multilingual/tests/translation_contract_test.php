@@ -1013,7 +1013,7 @@ $joinQueueEnd = $joinQueueStart === false ? false : strpos($orderSource, "\nfunc
 $joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
     ? substr($orderSource, $joinQueueStart, $joinQueueEnd - $joinQueueStart)
     : '';
-$initialQueueStart = strpos($orderSource, 'function cms_multilingual_queue_content_order(');
+$initialQueueStart = strpos($orderSource, 'function cms_multilingual_queue_content_locale_order(');
 $initialQueueEnd = $initialQueueStart === false ? false : strpos($orderSource, "\nfunction ", $initialQueueStart + 10);
 $initialQueueCode = $initialQueueStart !== false && $initialQueueEnd !== false
     ? substr($orderSource, $initialQueueStart, $initialQueueEnd - $initialQueueStart)
@@ -1023,7 +1023,7 @@ $assert($retireCode !== ''
     && str_contains($retireCode, "!empty(\$local['local_outbox'])")
     && str_contains($retireCode, "cms_multilingual_order_remote_presence(\$local) !== false")
     && str_contains($retireCode, "if (!is_array(\$outboxStat)")
-    && str_contains($retireCode, "cms_multilingual_order_delivery_exists")
+    && str_contains($retireCode, "cms_order_chatgpt_local_path('deliveries', 'multilingual', $orderId)")
     && !str_contains($retireCode, "'pending', 'processing'"),
     'retirement requires a verified local queued/send_failed outbox, exact remote absence and no delivery; pending/processing are never retired');
 $assert($joinQueueCode !== ''
