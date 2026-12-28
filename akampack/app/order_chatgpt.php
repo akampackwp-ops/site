@@ -1981,6 +1981,274 @@ function cms_order_chatgpt_quarantine_delivery_conflict(string $module, string $
     return $backupPath;
 }
 
+
+/** Return a stable hash for a decoded delivery payload using the same JSON encoding as private storage. */
+function cms_order_chatgpt_delivery_payload_sha256(array $delivery): string
+{
+    $json = json_encode($delivery, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
+    return hash('sha256', $json);
+}
+
+function cms_order_chatgpt_returned_delivery_directory(string $module): string
+{
+    if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول برای پوشه مرجوعی معتبر نیست.');
+    $base = cms_order_chatgpt_private_root() . '/deliveries/' . $module;
+    if (is_link($base) || (!is_dir($base) && !@mkdir($base, 0700, true)) || is_link($base)) {
+        throw new RuntimeException('پوشه تحویل برای ساخت آرشیو مرجوعی معتبر نیست.');
+    }
+    $directory = $base . '/.returned';
+    if (is_link($directory) || (!is_dir($directory) && !@mkdir($directory, 0700)) || is_link($directory)) {
+        throw new RuntimeException('پوشه مرجوعی تحویل ساخته نشد.');
+    }
+    $baseReal = realpath($base);
+    $directoryReal = realpath($directory);
+    if ($baseReal === false || $directoryReal === false
+        || !str_starts_with($directoryReal, rtrim($baseReal, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
+        throw new RuntimeException('مسیر آرشیو مرجوعی خارج از فضای مجاز است.');
+    }
+    if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($directory, 0700) || ((@fileperms($directory) ?: 0) & 0777) !== 0700)) {
+        throw new RuntimeException('مجوز پوشه مرجوعی تحویل تأیید نشد.');
+    }
+    return $directory;
+}
+
+/**
+ * Preserve an invalid delivery and its reason without modifying the immutable order.
+ * Remote publication is best-effort; the local return record is always durable first.
+ */
+function cms_order_chatgpt_mark_delivery_returned(
+    string $module,
+    string $orderId,
+    string $reason,
+    string $errorType = 'DeliveryValidationFailure',
+    ?array $delivery = null,
+    ?string $sourceFile = null,
+    bool $publishRemote = true
+): array {
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
+        throw new InvalidArgumentException('هویت سفارش مرجوعی معتبر نیست.');
+    }
+    $orderPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
+    $order = cms_order_chatgpt_json_read($orderPath);
+    $reason = trim($reason);
+    if ($reason === '') $reason = 'تحویل با قرارداد سفارش تطبیق ندارد و برای اصلاح بازگردانده شد.';
+    $reason = substr($reason, 0, 2000);
+    $reason = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $reason) ?? '';
+
+    $localDeliveryPath = '';
+    if ($delivery === null) {
+        $filename = $order['remote_order_filename'] ?? null;
+        if ($module === 'google_reports' && is_string($filename) && preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}\.json\z/D', $filename) === 1) {
+            $localDeliveryPath = cms_order_chatgpt_private_root() . '/deliveries/google_reports/' . $filename;
+        } else {
+            $localDeliveryPath = cms_order_chatgpt_local_path('deliveries', $module, $orderId);
+        }
+        if (!is_link($localDeliveryPath) && is_file($localDeliveryPath)) {
+            try { $delivery = cms_order_chatgpt_json_read($localDeliveryPath); }
+            catch (Throwable $readError) { $delivery = null; }
+        }
+    }
+    $expectedRemoteDeliveryPath = '';
+    foreach (['expected_delivery_path', 'delivery_path', 'remote_delivery_path'] as $pathKey) {
+        if (is_string($order[$pathKey] ?? null) && str_starts_with($order[$pathKey], cms_order_chatgpt_remote_directory($module, 'deliveries') . '/')) {
+            $expectedRemoteDeliveryPath = $order[$pathKey];
+            break;
+        }
+    }
+    if ($expectedRemoteDeliveryPath === '' && is_string($order['remote_order_filename'] ?? null)) {
+        $expectedRemoteDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . basename($order['remote_order_filename']);
+    }
+    if ($delivery === null && $publishRemote && $expectedRemoteDeliveryPath !== '') {
+        try { $delivery = cms_order_chatgpt_github_read($expectedRemoteDeliveryPath); }
+        catch (Throwable $remoteReadError) { $delivery = null; }
+    }
+
+    $payloadHash = is_array($delivery) ? cms_order_chatgpt_delivery_payload_sha256($delivery) : '';
+    if (($order['status'] ?? '') === 'returned'
+        && $payloadHash !== ''
+        && is_string($order['returned_delivery_sha256'] ?? null)
+        && hash_equals($order['returned_delivery_sha256'], $payloadHash)) {
+        return [
+            'module' => $module,
+            'order_id' => $orderId,
+            'reason' => (string) ($order['return_reason'] ?? $reason),
+            'delivery_path' => (string) ($order['returned_delivery_path'] ?? ''),
+            'reason_path' => (string) ($order['returned_reason_path'] ?? ''),
+            'delivery_sha256' => $payloadHash,
+            'already_returned' => true,
+        ];
+    }
+
+    $directory = cms_order_chatgpt_returned_delivery_directory($module);
+    $stamp = gmdate('YmdHis');
+    $suffix = bin2hex(random_bytes(5));
+    $archiveFilename = $orderId . '-' . $stamp . '-' . $suffix . '.json';
+    $localArchivePath = $directory . '/' . $archiveFilename;
+    $localReasonPath = $localArchivePath . '.return.json';
+    if (is_array($delivery)) cms_order_chatgpt_json_write($localArchivePath, $delivery);
+
+    $remoteArchivePath = '';
+    $remoteReasonPath = '';
+    $archiveError = '';
+    $remoteDirectory = cms_order_chatgpt_remote_root() . '/' . $module . '/returned';
+    $remoteArchiveCandidate = $remoteDirectory . '/' . $archiveFilename;
+    $remoteReasonCandidate = $remoteArchiveCandidate . '.return.json';
+    $returnedAt = gmdate(DATE_ATOM);
+    $record = [
+        'schema_version' => 1,
+        'module' => $module,
+        'order_id' => $orderId,
+        'request_id' => is_string($order['request_id'] ?? null) ? $order['request_id'] : '',
+        'internal_order_id' => is_string($order['internal_order_id'] ?? null) ? $order['internal_order_id'] : $orderId,
+        'error_type' => substr($errorType, 0, 120),
+        'reason' => $reason,
+        'returned_at' => $returnedAt,
+        'delivery_sha256' => $payloadHash,
+        'delivery_available' => is_array($delivery),
+        'local_delivery_path' => 'deliveries/' . $module . '/.returned/' . $archiveFilename,
+        'source_delivery_path' => $expectedRemoteDeliveryPath,
+        'returned_delivery_path' => '',
+        'returned_reason_path' => '',
+    ];
+    cms_order_chatgpt_json_write($localReasonPath, $record);
+
+    if ($publishRemote && is_array($delivery)) {
+        try {
+            cms_order_chatgpt_github_write(
+                $remoteArchiveCandidate,
+                $delivery,
+                'Archive returned delivery for ' . $module . ' order ' . $orderId
+            );
+            $remoteArchivePath = $remoteArchiveCandidate;
+            $remoteReasonPath = $remoteReasonCandidate;
+            $record['returned_delivery_path'] = $remoteArchivePath;
+            $record['returned_reason_path'] = $remoteReasonPath;
+            cms_order_chatgpt_github_write(
+                $remoteReasonPath,
+                $record,
+                'Record return reason for ' . $module . ' order ' . $orderId
+            );
+            cms_order_chatgpt_json_write($localReasonPath, $record);
+        } catch (Throwable $remoteArchiveError) {
+            $archiveError = substr($remoteArchiveError->getMessage(), 0, 500);
+            error_log('Returned delivery GitHub archive deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteArchiveError));
+        }
+    }
+
+    $changes = [
+        'status' => 'returned',
+        'status_note' => $reason,
+        'return_reason' => $reason,
+        'return_error_type' => substr($errorType, 0, 120),
+        'returned_at' => $returnedAt,
+        'returned_delivery_sha256' => $payloadHash,
+        'returned_delivery_path' => $remoteArchivePath,
+        'returned_reason_path' => $remoteReasonPath,
+        'returned_delivery_local_path' => $record['local_delivery_path'],
+        'return_archive_error' => $archiveError,
+        'return_source_file' => is_string($sourceFile) ? basename($sourceFile) : '',
+    ];
+    cms_order_chatgpt_update_local_order($module, $orderId, $changes);
+    return [
+        'module' => $module,
+        'order_id' => $orderId,
+        'reason' => $reason,
+        'delivery_path' => $remoteArchivePath,
+        'reason_path' => $remoteReasonPath,
+        'local_delivery_path' => $record['local_delivery_path'],
+        'delivery_sha256' => $payloadHash,
+        'delivery_available' => is_array($delivery),
+        'archive_error' => $archiveError,
+        'already_returned' => false,
+    ];
+}
+
+function cms_order_chatgpt_list_returned_deliveries(string $module): array
+{
+    $directory = cms_order_chatgpt_returned_delivery_directory($module);
+    $records = [];
+    foreach (glob($directory . '/*.json.return.json') ?: [] as $path) {
+        if (is_link($path) || !is_file($path)) continue;
+        try {
+            $record = cms_order_chatgpt_json_read($path);
+            if (($record['module'] ?? null) !== $module || !is_string($record['order_id'] ?? null)
+                || !cms_order_chatgpt_id_valid($record['order_id'])) continue;
+            $record['reason_file'] = 'deliveries/' . $module . '/.returned/' . basename($path);
+            $records[] = $record;
+        } catch (Throwable $readError) {
+            error_log('Returned delivery record could not be read: ' . basename($path));
+        }
+    }
+    usort($records, static fn(array $a, array $b): int => strcmp((string) ($b['returned_at'] ?? ''), (string) ($a['returned_at'] ?? '')));
+    return $records;
+}
+
+function cms_order_chatgpt_returned_delivery_is_unchanged(array $order, array $delivery): bool
+{
+    if (($order['status'] ?? '') !== 'returned' || !is_string($order['returned_delivery_sha256'] ?? null)
+        || preg_match('/\A[a-f0-9]{64}\z/D', $order['returned_delivery_sha256']) !== 1) return false;
+    return hash_equals($order['returned_delivery_sha256'], cms_order_chatgpt_delivery_payload_sha256($delivery));
+}
+
+/** Convert permanent import/validation failures into durable returned deliveries. */
+function cms_order_chatgpt_capture_returned_import_issues(string $module, array $syncResult, bool $publishRemote = true): array
+{
+    $deferred = array_fill_keys(array_map('strval', is_array($syncResult['deferred'] ?? null) ? $syncResult['deferred'] : []), true);
+    $orders = cms_order_chatgpt_local_orders($module);
+    $byId = [];
+    $byFilename = [];
+    foreach ($orders as $order) {
+        $id = (string) ($order['order_id'] ?? '');
+        if ($id !== '') $byId[$id] = $order;
+        $filename = $order['remote_order_filename'] ?? null;
+        if (is_string($filename) && $filename !== '') $byFilename[$filename] = $order;
+    }
+    $returned = [];
+    $keys = [];
+    foreach (['failures', 'sync_errors', 'errors'] as $group) {
+        foreach (($syncResult[$group] ?? []) as $issue) {
+            if (!is_array($issue)) continue;
+            $type = (string) ($issue['type'] ?? 'DeliveryValidationFailure');
+            $message = trim((string) ($issue['message'] ?? $issue['note'] ?? ''));
+            $file = (string) ($issue['file'] ?? $issue['path'] ?? '');
+            $orderId = (string) ($issue['order_id'] ?? $issue['internal_order_id'] ?? '');
+            $filename = $file !== '' ? basename($file) : '';
+            if ($filename !== '' && isset($deferred[$filename])) continue;
+            if ($orderId === '' && $filename !== '') {
+                $matched = $byFilename[$filename] ?? null;
+                if (is_array($matched)) $orderId = (string) ($matched['order_id'] ?? '');
+            }
+            if ($orderId === '' && $filename !== '') {
+                $stem = pathinfo($filename, PATHINFO_FILENAME);
+                if (isset($byId[$stem])) $orderId = $stem;
+            }
+            if ($orderId === '' || !isset($byId[$orderId])) continue;
+            $transient = preg_match('/(?:Busy|Deferred|Timeout|RateLimit|Network|Connection|Transport|Lock|Temporary|temporar|قفل|معوق|اتصال|ارتباط|تلاش مجدد)/iu', $type . ' ' . $message) === 1;
+            if ($transient) continue;
+            $permanent = preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده)/iu', $type . ' ' . $message) === 1;
+            if (!$permanent) continue;
+            if (isset($returned[$orderId])) continue;
+            try {
+                $record = cms_order_chatgpt_mark_delivery_returned(
+                    $module,
+                    $orderId,
+                    $message !== '' ? $message : 'تحویل با قرارداد سفارش تطبیق ندارد.',
+                    $type,
+                    null,
+                    $filename !== '' ? $filename : null,
+                    $publishRemote
+                );
+                $returned[$orderId] = $record;
+                $keys[$orderId] = true;
+                if ($filename !== '') $keys[$filename] = true;
+            } catch (Throwable $returnError) {
+                error_log('Could not archive returned ' . $module . ' delivery ' . $orderId . ': ' . get_class($returnError));
+            }
+        }
+    }
+    return ['records' => array_values($returned), 'keys' => $keys, 'count' => count($returned)];
+}
+
 function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
@@ -2122,6 +2390,25 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $recordIgnored($kind, $name);
                     continue;
                 }
+                if ($kind === 'deliveries' && cms_order_chatgpt_returned_delivery_is_unchanged($currentOrder, $remote)) {
+                    $recordIgnored($kind, $name);
+                    continue;
+                }
+                if ($kind === 'deliveries' && ($currentOrder['status'] ?? '') === 'returned') {
+                    cms_order_chatgpt_update_local_order($module, $id, [
+                        'status' => 'delivery_received',
+                        'status_note' => 'نسخه اصلاح‌شده تحویل دریافت شد و دوباره اعتبارسنجی می‌شود.',
+                        'returned_at' => null,
+                        'return_reason' => null,
+                        'return_error_type' => null,
+                        'returned_delivery_sha256' => null,
+                        'returned_delivery_path' => null,
+                        'returned_reason_path' => null,
+                        'returned_delivery_local_path' => null,
+                        'return_archive_error' => null,
+                    ]);
+                    $currentOrder = cms_order_chatgpt_json_read($orderPath);
+                }
                 if ($kind === 'deliveries' && ($remote['status'] ?? '') === 'duplicate_rejected') {
                     $syncLockPath = cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $id . '.lock';
                     $syncLock = cms_order_chatgpt_open_submit_lock($syncLockPath);
@@ -2155,6 +2442,19 @@ function cms_order_chatgpt_sync_module(string $module): array
                     } finally {
                         flock($syncLock, LOCK_UN);
                         fclose($syncLock);
+                    }
+                    try {
+                        cms_order_chatgpt_mark_delivery_returned(
+                            $module,
+                            $id,
+                            'تحویل به دلیل محتوای تکراری رد شده و برای اصلاح بازگردانده شد.',
+                            'DuplicateRejected',
+                            $remote,
+                            $name
+                        );
+                        $result['returned'][] = $id;
+                    } catch (Throwable $returnError) {
+                        $result['errors'][] = ['file' => $name, 'type' => 'ReturnArchiveFailure', 'message' => substr($returnError->getMessage(), 0, 500)];
                     }
                     $recordIgnored($kind, $name);
                     continue;
