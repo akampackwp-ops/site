@@ -210,3 +210,10 @@
 .translation-robots-form select{min-width:0;padding:8px;border:1px solid #d5dfe4;border-radius:7px;background:#fff;color:#294653;font:inherit;font-size:11px}
 .translation-robots-form button{padding:8px 13px;border:1px solid #244b60;border-radius:7px;background:#244b60;color:#fff;font:inherit;font-size:11px;cursor:pointer}
 @media(max-width:650px){.translation-robots-form{grid-template-columns:1fr 1fr}.translation-robots-form>div{grid-column:1/-1}.translation-robots-form button{justify-self:start}}
+
+
+/* Compact multilingual readiness state beside each language option. */
+.language-option>span.language-option-meta{display:grid;grid-template-columns:minmax(0,1fr);justify-content:start;gap:3px;min-width:0}
+.language-option .language-option-status{margin-inline-start:auto;max-width:45%;color:#71808a;font-size:10px;line-height:1.5;text-align:end;white-space:normal}
+.language-option .language-option-status.is-ready{color:#21834a}
+.language-option .language-option-status.has-failure{color:#b04444}
