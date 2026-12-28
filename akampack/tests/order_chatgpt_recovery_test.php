@@ -135,9 +135,13 @@ try {
     $returnedRecords = cms_order_chatgpt_list_returned_deliveries('multilingual');
     $assert(($returnedOrder['status'] ?? '') === 'returned'
         && ($returnedOrder['return_reason'] ?? '') === 'قطعه ترجمه‌شده ناقص است.'
+        && ($returnedRecords[0]['site_id'] ?? '') === CMS_SITE_ID
         && $returnedDeliveryCopy === $returnDelivery
         && count(array_filter($returnedRecords, static fn(array $item): bool => ($item['order_id'] ?? '') === $returnOrderId)) === 1,
         'permanent delivery failures are archived with an immutable payload and a durable reason while the order is marked returned');
+    $assert(str_contains($syncCoreSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php'), 'cms_order_chatgpt_resolve_returned_orphans_for_source')
+        && str_contains($syncCoreSource, "'site_id' => cms_order_chatgpt_site_id()"),
+        'returned reason files carry the installation identity and changed orphan sources close their prior return record');
     $assert(cms_order_chatgpt_returned_delivery_is_unchanged($returnedOrder, $returnDelivery),
         'an unchanged returned delivery is recognized and will not be re-imported on every refresh');
     $returnedOrderWithBlob = $returnedOrder;
@@ -196,6 +200,7 @@ try {
         static fn(array $item): bool => !empty($item['orphan']) && ($item['fingerprint'] ?? '') === ($orphanReturn['fingerprint'] ?? '')
     );
     $assert(($orphanReturn['order_id'] ?? '') === ($orphanReturnAgain['order_id'] ?? '')
+        && ($orphanReturn['site_id'] ?? '') === CMS_SITE_ID
         && count($orphanRecords) === 1 && ($orphanReturn['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/unmapped-delivery.json',
         'unmapped malformed/duplicate files enter the returned queue once with their original path and reason');
     $capturedOrphan = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
