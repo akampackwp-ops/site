@@ -144,6 +144,9 @@ try {
         && str_contains($seoAdapterSource, "'status' => 'needs_revision'"),
         'SEO revision status records satisfy the site-scoped GitHub write contract');
     $syncCoreSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
+    $assert(str_contains($syncCoreSource, "($entry['name'] ?? null) === 'returned'")
+        && str_contains($syncCoreSource, "($entry['path'] ?? null) === $directory . '/returned'"),
+        'the returned archive folder is ignored as a directory entry and never quarantined as a malformed delivery');
     $assert(str_contains($syncCoreSource, 'cms_order_chatgpt_resolve_returned_orphans_for_source')
         && str_contains($syncCoreSource, "'site_id' => cms_order_chatgpt_site_id()"),
         'returned reason files carry the installation identity and changed orphan sources close their prior return record');
