@@ -247,6 +247,28 @@ $assert(str_contains($bundleImportSource, '$publishFailure = $exception;')
     && $finalizePhase !== false && $rethrowPhase !== false && $finalizePhase < $rethrowPhase,
     'a later page publication failure still finalizes earlier successful pages and marks each completed job before rethrowing the original error');
 
+$sharedJobStart = strpos($translationServiceSource, 'function cms_multilingual_process_translation_jobs(');
+$sharedJobEnd = $sharedJobStart === false ? false : strpos($translationServiceSource, "\nfunction ", $sharedJobStart + 20);
+$sharedJobSource = $sharedJobStart !== false
+    ? substr($translationServiceSource, $sharedJobStart, $sharedJobEnd !== false ? $sharedJobEnd - $sharedJobStart : null)
+    : '';
+$sharedDeltaLookup = strpos($sharedJobSource, 'SELECT source_hash, translation FROM mod_multilingual_shared');
+$sharedChromeCheck = strpos($sharedJobSource, "($chromeResult['status'] ?? '') === 'needs_translation'");
+$sharedDoneUpdate = strpos($sharedJobSource, "SET status = 'done', last_error = NULL");
+$assert($sharedDeltaLookup !== false
+    && str_contains($sharedJobSource, 'cms_multilingual_translation_is_source_copy')
+    && str_contains($sharedJobSource, 'cms_multilingual_target_translation_is_valid')
+    && str_contains($sharedJobSource, 'cms_multilingual_translation_preserves_protected_tokens'),
+    'automatic shared translation jobs retry missing, source-copy, invalid or token-damaged approved segments');
+$assert($sharedChromeCheck !== false && $sharedDoneUpdate !== false && $sharedChromeCheck < $sharedDoneUpdate,
+    'automatic shared translation jobs cannot become done until generated header/footer passes localization validation');
+$sharedBundleBuild = strpos($bundleImportSource, 'cms_multilingual_build_shared_chrome($pdo, $locale');
+$sharedBundleFinalize = strpos($bundleImportSource, "SET status = :status, last_error = :error");
+$assert(str_contains($bundleImportSource, '$sharedJobsToFinalize[$locale]')
+    && str_contains($bundleImportSource, "$needsTranslation ? 'failed' : 'done'")
+    && $sharedBundleBuild !== false && $sharedBundleFinalize !== false && $sharedBundleBuild < $sharedBundleFinalize,
+    'manual bundle imports keep shared jobs failed until localized shared chrome is actually built');
+
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_content_seo_ready(array $source): bool')
     && str_contains($translationOrderSource, '!cms_multilingual_content_seo_ready($source)'),
     'every page and article translation order is blocked until all three SEO metadata fields are complete');
