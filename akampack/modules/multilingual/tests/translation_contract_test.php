@@ -691,7 +691,8 @@ foreach ([
 $assert(str_contains($serviceSource, '$filename = \'translation-\'')
     && !str_contains($serviceSource, '$filename = $result[\'metadata\'][\'slug\']'),
     'private translated HTML filenames are ASCII-safe and independent of Unicode target slugs');
-$assert(str_contains($serviceSource, 'write "و LDPE", never "وLDPE"')
+$assert(str_contains($serviceSource, 'separate Latin technical codes from native-script conjunctions and prepositions with a space')
+    && str_contains($serviceSource, 'Never attach native-script letters directly to a protected Latin code')
     && cms_multilingual_translation_preserves_protected_tokens('درجات LDPE، LLDPE و HDPE', 'درجات LDPE و LLDPE و HDPE')
     && !cms_multilingual_translation_preserves_protected_tokens('درجات LDPE، LLDPE و HDPE', 'درجات LDPE وLLDPE وHDPE'),
     'RTL translation instructions separate native conjunctions from protected Latin technical codes');
