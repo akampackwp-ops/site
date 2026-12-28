@@ -281,6 +281,6 @@ CI آخرین تست PHP برای commit تست Multilingual با run `508863574
 - MariaDB integration — run 52358907811: هر دو MariaDB 10.11 و 11.4 موفق؛ هرکدام ۲۰۱ assertion.
 - Windows tests — run 52358907869: موفق.
 - Expanded UI/SEO — run 52358907826: هر ۶ job موفق، شامل SEO/package، sitemap چندزبانه، public UI، JavaScript، Firefox و WebKit.
-- آخرین commit مستندات این سابقه: 61516de63805e95573509fefd862849e2789f136.
+- SHA کد بررسی‌شده: f97a0ebe3bdd0f07b616829c6262982d10053507؛ commitهای بعدی فقط تاریخچهٔ تست، آرشیو و فهرست کارهای باقی‌مانده را به‌روزرسانی کرده‌اند.
 
 این تست‌ها رفتار runtime را در پایگاه‌های CI اثبات می‌کنند؛ داده‌های خصوصی نصب XAMPP هنوز با اجرای محلی بررسی نشده‌اند.
