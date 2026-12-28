@@ -414,6 +414,29 @@ $invalidEnglishOverlay = cms_multilingual_apply_segment_memory(
 $assert(count($invalidEnglishDelta) === 1 && ($invalidEnglishOverlay['title'] ?? '') === 'متوسط',
     'legacy approved memory containing Arabic-script copy is not reused and is emitted again as a missing translation delta');
 
+$completeSourceSegments = cms_multilingual_collect_segments(['title' => 'متوسط']);
+$completeTargetAccepted = true;
+try {
+    cms_multilingual_assert_complete_target_segments($completeSourceSegments, ['title' => 'Average'], 'en');
+} catch (Throwable) {
+    $completeTargetAccepted = false;
+}
+$incompleteTargetRejected = false;
+try {
+    cms_multilingual_assert_complete_target_segments($completeSourceSegments, ['title' => 'متوسط'], 'en');
+} catch (DomainException) {
+    $incompleteTargetRejected = true;
+}
+$arabicSameWordSourceSegments = cms_multilingual_collect_segments(['title' => 'شرکت']);
+$arabicSameWordRejected = false;
+try {
+    cms_multilingual_assert_complete_target_segments($arabicSameWordSourceSegments, ['title' => 'شرکت'], 'ar');
+} catch (DomainException) {
+    $arabicSameWordRejected = true;
+}
+$assert($completeTargetAccepted && $incompleteTargetRejected && $arabicSameWordRejected,
+    'complete segment coverage accepts a valid translation and rejects omitted English and Arabic source-copy text even when the script is shared');
+
 
 
 $htmlBackedDocument = [
