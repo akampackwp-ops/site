@@ -133,12 +133,14 @@ function cms_order_chatgpt_publication_marker_clear(string $contentId): void
 }
 
 /** Decide whether an existing event may be reactivated by this enqueue source. */
-function cms_order_chatgpt_content_event_should_reactivate(array $existingEvent, bool $allowFailedRetry): bool
+function cms_order_chatgpt_content_event_should_reactivate(array $existingEvent, bool $allowFailedRetry, bool $allowSupersededPublicationRetry = false): bool
 {
     $status = (string) ($existingEvent['status'] ?? '');
     if ($status === 'failed') return $allowFailedRetry;
     if ($status === 'processed') {
-        return in_array((string) ($existingEvent['result'] ?? ''), [
+        $result = (string) ($existingEvent['result'] ?? '');
+        if ($allowSupersededPublicationRetry && $result === 'superseded-by-newer-content-revision') return true;
+        return in_array($result, [
             'waiting-for-seo',
             'waiting-for-seo-metadata',
             'waiting-for-seo-score-100',
@@ -200,7 +202,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
         }
         if (is_file($path) && !is_link($path)) {
             $existingEvent = cms_order_chatgpt_json_read($path);
-            if (cms_order_chatgpt_content_event_should_reactivate($existingEvent, $allowFailedRetry)) {
+            if (cms_order_chatgpt_content_event_should_reactivate($existingEvent, $allowFailedRetry, $eventType === 'published_content')) {
                 $existingEvent['status'] = 'pending';
                 $existingEvent['attempts'] = 0;
                 unset($existingEvent['last_error']);
