@@ -456,7 +456,7 @@ try {
         'package_type' => 'delivery',
         'delivery_type' => 'multilingual_translation_bundle',
         'status' => 'ready',
-        'source_bundle_sha256' => $translationLocal['bundle_sha256'],
+        'source_bundle_sha256' => $translationRemoteBefore['bundle_sha256'],
         'bundle' => $translationPackage['bundle'],
     ];
     $assert(cms_order_chatgpt_multilingual_delivery_is_authoritative(
@@ -492,7 +492,7 @@ try {
     $reconciledLocalDelivery = cms_order_chatgpt_json_read($localDeliveryPath);
     $assert(is_file($conflictBackupPath)
         && is_array($reconciledLocalDelivery)
-        && ($reconciledLocalDelivery['source_bundle_sha256'] ?? null) === $translationLocal['bundle_sha256']
+        && ($reconciledLocalDelivery['source_bundle_sha256'] ?? null) === $translationRemoteBefore['bundle_sha256']
         && cms_order_chatgpt_json_read($conflictBackupPath) === $oldLocalDelivery,
         'authoritative delivery replacement quarantines the previous local file and keeps it recoverable');
 
