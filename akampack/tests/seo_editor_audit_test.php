@@ -4,6 +4,7 @@ declare(strict_types=1);
 $source = file_get_contents(__DIR__ . '/../seo/editor_audit.php');
 $editorJs = file_get_contents(__DIR__ . '/../admin/assets/seo-audit.js');
 $saveEndpoint = file_get_contents(__DIR__ . '/../admin/seo-audit-save.php');
+$seoPage = file_get_contents(__DIR__ . '/../admin/seo.php');
 if (!is_string($editorJs)) throw new RuntimeException('SEO editor JavaScript could not be read.');
 if (!is_string($saveEndpoint)) throw new RuntimeException('SEO editor audit endpoint could not be read.');
 if (!is_string($source)) {
@@ -22,6 +23,7 @@ $checks = [
     'page editor audits image alt for all page-builder images without scoring page-builder text' => str_contains($editorJs, 'collectPageImages(pageData)') && str_contains($editorJs, "typeof node==='string'") && str_contains($editorJs, 'parseHtml(node,bag)') && str_contains($editorJs, 'nonFeaturedMissingAlt') && str_contains($editorJs, "'page_image_alt_missing'") && str_contains($editorJs, 'source_metadata:') && !str_contains($editorJs, "add(!!featuredImage,'low','featured_image_missing'"),
     'audit editor sends exact SEO metadata snapshot and tracks slug/excerpt edits' => str_contains($editorJs, 'source_metadata:{title:titleInput?.value||\'\',slug:slugInput?.value||\'\',excerpt:excerptInput?.value||\'\'') && str_contains($editorJs, 'initialState.slug') && str_contains($editorJs, 'initialState.excerpt'),
     'featured image is collected exactly once from the page document tree' => str_contains($editorJs, 'collectPageImages(pageData);') && !str_contains($editorJs, "if(pageMode&&data&&typeof data==='object'&&data.featured_image"),
+    'SEO dashboard explicitly includes unchecked pages in the table explanation' => is_string($seoPage) && str_contains($seoPage, 'تکمیل، اصلاح یا بررسی') && str_contains($seoPage, "number_format(\$seoCounts['unchecked'])"),
     'audit editor refreshes its saved baseline and public id after AJAX content save before persisting a score-100 audit' => str_contains($editorJs, "document.addEventListener('cms:content-saved'") && str_contains($editorJs, "publicId=detail.publicId") && str_contains($editorJs, "source.value=detail.sourceJson") && str_contains($editorJs, "initialState.source=source?.value||''") && str_contains($editorJs, "lastSavedFingerprint='';") && str_contains($editorJs, 'run();'),
 ];
 foreach ($checks as $label => $needle) {
