@@ -276,7 +276,8 @@ try {
         'returned status always takes precedence over stale outbox metadata in the order list');
     $assert(str_contains($githubAdminSource, "'is_returned_orphan' => true")
         && str_contains($githubAdminSource, 'فایل مرجوعی بدون سفارش')
-        && str_contains($githubAdminSource, "\$canViewOrder=empty(\$order['is_returned_orphan'])"),
+        && str_contains($githubAdminSource, "\$canViewOrder=empty(\$order['is_returned_orphan'])")
+        && str_contains($githubAdminSource, "(\$order['status'] ?? '') !== 'returned'"),
         'unmapped returned files appear in the order list without linking to a fabricated order file');
 
     $assert(str_contains($githubAdminSource, 'تحویل نادیده‌گرفته‌شده')
