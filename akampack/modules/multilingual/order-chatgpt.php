@@ -1951,6 +1951,13 @@ function cms_multilingual_order_needs_revision_rebuild(array $order, array $loca
  */
 function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array
 {
+    return cms_multilingual_with_automation_order_lock(
+        static fn(): array => cms_multilingual_requeue_needs_revision_orders_unlocked($pdo, $actorId)
+    );
+}
+
+function cms_multilingual_requeue_needs_revision_orders_unlocked(PDO $pdo, int $actorId): array
+{
     if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای بازسازی سفارش ترجمه معتبر نیست.');
     $targets = [];
     $localOrders = cms_order_chatgpt_local_orders('multilingual');
