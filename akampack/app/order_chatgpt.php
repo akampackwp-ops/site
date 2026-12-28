@@ -2577,6 +2577,13 @@ function cms_order_chatgpt_sync_module(string $module): array
                 // Repository housekeeping marker; do not count it as a rejected order.
                 continue;
             }
+            if ($kind === 'deliveries' && is_array($entry)
+                && ($entry['type'] ?? null) === 'dir'
+                && ($entry['name'] ?? null) === 'returned'
+                && ($entry['path'] ?? null) === $directory . '/returned') {
+                // The returned archive is a dedicated quarantine folder, not an order delivery.
+                continue;
+            }
             if (!is_array($entry)) {
                 $recordIgnored($kind, '[invalid-entry]');
                 $result['errors'][] = ['file' => '[invalid-entry]', 'remote_path' => '', 'remote_blob_sha' => '', 'type' => 'MalformedDirectoryEntry', 'message' => 'یکی از ورودی‌های پوشه GitHub ساختار معتبری ندارد.'];
