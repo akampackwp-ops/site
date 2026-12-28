@@ -146,9 +146,7 @@ function cms_order_chatgpt_content_event_should_reactivate(array $existingEvent,
         ], true);
     }
     if ($status === 'waiting') {
-        return in_array((string) ($existingEvent['result'] ?? ''), [
-            'multilingual-module-update-required-or-inactive',
-        ], true);
+        return in_array((string) ($existingEvent['result'] ?? ''), ['multilingual-module-update-required-or-inactive'], true);
     }
     return false;
 }
