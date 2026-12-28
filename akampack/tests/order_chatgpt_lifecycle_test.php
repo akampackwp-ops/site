@@ -82,6 +82,10 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
         'a processed event waiting for a fresh SEO score remains eligible for automatic reactivation');
     $assert(cms_order_chatgpt_content_event_should_reactivate(['status' => 'waiting', 'result' => 'multilingual-module-update-required-or-inactive'], false),
         'an event waiting for a module update remains eligible after the module becomes available');
+    $assert(!cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'superseded-by-newer-content-revision'], false),
+        'routine reconciliation never revives a superseded publication event');
+    $assert(cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'superseded-by-newer-content-revision'], false, true),
+        'an explicit republish revives the matching unchanged publication event after an intervening unpublish');
 $remove = static function (string $path) use (&$remove): void {
     if (!file_exists($path) && !is_link($path)) return;
     if (is_dir($path) && !is_link($path)) {
