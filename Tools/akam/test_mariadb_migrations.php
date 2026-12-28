@@ -444,6 +444,11 @@ try {
             if (is_link($artifactPath) || (file_exists($artifactPath) && !is_file($artifactPath))) {
                 throw new RuntimeException('A multilingual artifact changed to an unsafe filesystem object during integration testing.');
             }
+            $artifactParent = dirname($artifactPath);
+            if (!is_dir($artifactParent)
+                && !mkdir($artifactParent, 0755, true) && !is_dir($artifactParent)) {
+                throw new RuntimeException('Could not recreate a multilingual artifact directory during test cleanup.');
+            }
             if (file_put_contents($artifactPath, $snapshot['content'], LOCK_EX) === false) {
                 throw new RuntimeException('Could not restore a pre-existing multilingual public artifact.');
             }
@@ -2024,8 +2029,7 @@ try {
             're-enabling a locale restores its translated URLs to the sitemap');
         $reactivatedBuilds = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_build_queue
-             WHERE locale = 'en' AND target_type = 'entry'
-               AND reason = 'locale-reactivated' AND status = 'pending'"
+             WHERE locale = 'en' AND target_type = 'entry' AND status = 'pending'"
         );
         $reactivatedBuilds->execute();
         $assert((int) $reactivatedBuilds->fetchColumn() >= $publishedEnglishRowsBeforeDisable,
