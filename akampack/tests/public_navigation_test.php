@@ -27,22 +27,22 @@ $assert(str_contains($menuRepository, "CONCAT('/', p.slug, '/')")
     && str_contains($multilingual, '$urlPrefix'),
     'source and translated dynamic menu links use canonical root-level page URLs with the active locale prefix');
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
-$assert(str_contains($index, "str_contains(\$customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')")
-    && str_contains($index, "str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', \$languageSwitcherHtml, \$customMenuHtml)")
+$assert(str_contains($index, "str_contains(\\$customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')")
+    && str_contains($index, "'<div class=\\"hem2-actions\\">'")
+    && str_contains($index, "'<details class=\\"hem2-language\\">'")
+    && str_contains($index, "'<div class=\\"hem2-language-menu\\">'")
+    && str_contains($index, 'class=\\"hem2-language-option\\"')
     && str_contains($index, "e.status = 'published'")
-    && !str_contains($index, 'e.equivalence_verified = 1')
-    && str_contains($index, 'class="public-language-switcher"'),
-    'custom authored navigation shows every published locale link, including published entries awaiting equivalence verification');
-$assert(str_contains($multilingual, 'public-language-control')
-    && str_contains($multilingual, '<summary')
-    && str_contains($multilingual, 'public-language-dropdown')
-    && str_contains($multilingual, 'انتخاب')
-    && str_contains($index, 'cms_multilingual_custom_html_ensure_switcher_slot($customMenuHtml)'),
-    'the authored website-language button becomes an accessible dropdown and the locale list is moved out of the primary navigation');
-$assert(str_contains($css, '.public-language-control:not([open])>.public-language-dropdown')
-    && str_contains($css, '.public-language-control[open]>.public-language-dropdown')
-    && str_contains($css, '.public-language-dropdown .public-language-switcher'),
-    'the language dropdown is hidden until opened and its locale links remain readable and keyboard accessible');
+    && str_contains($index, "'/media/' . $flagCode . '.webp'"),
+    'the explicit language placeholder renders the authored hem2 dropdown with published locale destinations and flags');
+$assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==')
+    && str_contains($index, "str_replace(\\n            '{{KAVEH_LANGUAGE_SWITCHER}}'")
+    && str_contains($multilingual, 'return $html;'),
+    'the language dropdown is inserted only at the explicit placeholder without rewriting authored header HTML');
+$assert(str_contains($index, 'href=\\"')
+    && str_contains($index, 'lang=\\"')
+    && str_contains($index, 'hreflang=\\"'),
+    'language options are real navigable links with language metadata');
 
 $assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'class="public-nav"') && !str_contains($index, 'nav-template-'), 'public header renders authored HTML with overlay or sticky positioning only');
 $assert(str_contains($index, "if (\$customFooterHtml !== '')") && str_contains($index, '<?= $customFooterHtml ?>') && str_contains($index, 'public-footer-nav') && str_contains($index, '$footerMenuCustomHtml') && !str_contains($index, 'footer-template-'), 'public footer renders authored footer HTML and the selected authored menu without invented presets');
