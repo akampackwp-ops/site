@@ -868,6 +868,12 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue
     && str_contains($translationOrderSource, 'static fn(): array => cms_multilingual_queue_locale_join_bundle(')
     && str_contains($translationOrderSource, 'function cms_multilingual_with_automation_order_lock('),
     'returned-order reconciliation serializes only locale-join lookup and creation, preventing duplicate joins without holding the lock during remote reads');
+
+$assert(str_contains($translationOrderSource, "if (\$candidateActorId > 0) \$revisionActors[\$candidateActorId] = true;")
+    && str_contains($translationOrderSource, "'type' => 'LegacyRevisionOrderOwnershipUnknown'")
+    && str_contains($translationOrderSource, "if (\$orderActorId < 1 || \$orderActorId !== \$actorId")
+    && !str_contains($translationOrderSource, 'elseif ($fallbackActorId > 0)'),
+    'legacy returned orders without a recorded actor fail closed instead of being assigned to the current or another administrator');
 $assert(str_contains($translationOrderSource, '$preflightFailed = [];')
     && str_contains($translationOrderSource, '$orderReadinessFailure = null;')
     && str_contains($translationOrderSource, 'currently publishable and SEO-ready')
