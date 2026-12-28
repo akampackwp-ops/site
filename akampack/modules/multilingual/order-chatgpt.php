@@ -1222,8 +1222,7 @@ function cms_order_chatgpt_import_multilingual(): array
             $localOrder = cms_order_chatgpt_json_read($localOrderPath);
             if (in_array(($localOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected'], true)) continue;
             $deliverySha = is_file($deliveryPath) ? hash_file('sha256', $deliveryPath) : false;
-            if (($localOrder['status'] ?? '') === 'needs_revision'
-                && is_string($localOrder['failed_delivery_sha256'] ?? null)
+            if (is_string($localOrder['failed_delivery_sha256'] ?? null)
                 && is_string($deliverySha)
                 && hash_equals($localOrder['failed_delivery_sha256'], $deliverySha)) {
                 $ignored[] = $orderId;
