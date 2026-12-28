@@ -5542,25 +5542,36 @@ function cms_multilingual_recover_stale_build_jobs(PDO $pdo): array
          WHERE status = 'processing' AND updated_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)"
     )->fetchAll(PDO::FETCH_ASSOC);
     if ($staleJobs === []) return ['requeued' => 0, 'failed' => 0];
-    $pendingDuplicate = $pdo->prepare(
-        "SELECT 1 FROM mod_multilingual_build_queue
+    $duplicateQuery = $pdo->prepare(
+        "SELECT status FROM mod_multilingual_build_queue
          WHERE target_type = :type AND target_key = :target AND locale = :locale
-           AND status = 'pending' LIMIT 1"
+           AND status IN ('pending','failed')"
     );
     $recoverStale = $pdo->prepare(
         "UPDATE mod_multilingual_build_queue SET status = :status, updated_at = CURRENT_TIMESTAMP
          WHERE id = :id AND status = 'processing'"
     );
+    $deleteStale = $pdo->prepare(
+        "DELETE FROM mod_multilingual_build_queue WHERE id = :id AND status = 'processing'"
+    );
     $requeued = 0;
     $failed = 0;
     foreach ($staleJobs as $stale) {
-        $pendingDuplicate->execute([
+        $duplicateQuery->execute([
             'type' => $stale['target_type'],
             'target' => $stale['target_key'],
             'locale' => $stale['locale'],
         ]);
-        $hasPending = $pendingDuplicate->fetchColumn() !== false;
+        $duplicates = $duplicateQuery->fetchAll(PDO::FETCH_COLUMN);
+        $hasPending = in_array('pending', $duplicates, true);
         $status = ((int) $stale['attempts'] >= 5 || $hasPending) ? 'failed' : 'pending';
+        if ($status === 'failed' && in_array('failed', $duplicates, true)) {
+            // Preserve the existing failure record instead of violating the
+            // status-inclusive unique key when a newer processing copy crashed.
+            $deleteStale->execute(['id' => (int) $stale['id']]);
+            if ($deleteStale->rowCount() === 1) $failed++;
+            continue;
+        }
         $recoverStale->execute(['status' => $status, 'id' => (int) $stale['id']]);
         if ($recoverStale->rowCount() === 1) {
             if ($status === 'pending') $requeued++;
