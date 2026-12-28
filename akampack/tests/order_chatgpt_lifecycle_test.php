@@ -449,7 +449,8 @@ try {
     $deleteOrderPath = cms_order_chatgpt_remote_order_path('seo', 'orders', $deleteId, $deleteOrder);
     $deleteStatusPath = cms_order_chatgpt_remote_order_path('seo', 'status', $deleteId, $deleteOrder);
     $deleteDeliveryPath = cms_order_chatgpt_remote_order_path('seo', 'deliveries', $deleteId, $deleteOrder);
-    cms_order_chatgpt_github_write($deleteOrderPath, $deleteOrder, 'Rejected SEO order fixture');
+    $deleteOutbox = cms_order_chatgpt_json_read(cms_order_chatgpt_private_root() . '/outbox/seo/' . $deleteId . '.json');
+    cms_order_chatgpt_github_write($deleteOrderPath, $deleteOutbox, 'Rejected SEO order fixture');
     cms_order_chatgpt_github_write($deleteStatusPath, [
         'schema_version' => 1, 'site_id' => CMS_SITE_ID, 'module' => 'seo',
         'order_id' => $deleteId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM),
