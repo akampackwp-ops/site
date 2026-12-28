@@ -1375,6 +1375,82 @@ function cms_multilingual_delivery_matches_order_bundle(array $requested, array 
     return true;
 }
 
+/**
+ * Resolve old needs_revision deliveries once a newer imported order has filled
+ * every still-missing segment for the exact same source revision and locale.
+ * The failed delivery remains on disk for audit; only its stale queue state changes.
+ */
+function cms_order_chatgpt_multilingual_resolve_covered_revisions(PDO $pdo, string $completedOrderId): array
+{
+    if (!cms_order_chatgpt_id_valid($completedOrderId)) return [];
+    $resolved = [];
+    foreach (cms_order_chatgpt_local_orders('multilingual') as $candidate) {
+        $oldId = $candidate['order_id'] ?? null;
+        if (!is_string($oldId) || $oldId === $completedOrderId
+            || ($candidate['status'] ?? '') !== 'needs_revision'
+            || !is_array($candidate['bundle'] ?? null)) continue;
+        $oldBundle = $candidate['bundle'];
+        $contentPackages = $oldBundle['content_packages'] ?? null;
+        // Do not infer completion for shared-string orders; their coverage has a
+        // different identity and must be reconciled by the shared-memory path.
+        if (!is_array($contentPackages) || !array_is_list($contentPackages) || $contentPackages === []
+            || !is_array($oldBundle['shared_packages'] ?? null) || $oldBundle['shared_packages'] !== []) continue;
+        $fullyCovered = true;
+        foreach ($contentPackages as $oldPackage) {
+            $contentId = $oldPackage['source']['content_id'] ?? null;
+            $locale = $oldPackage['target']['locale'] ?? null;
+            if (!is_string($contentId) || !is_string($locale)
+                || !is_string($oldPackage['source']['sha256'] ?? null)
+                || !is_string($oldPackage['source']['metadata_sha256'] ?? null)) {
+                $fullyCovered = false;
+                break;
+            }
+            try {
+                $currentDelta = cms_multilingual_export_package($pdo, $contentId, $locale);
+            } catch (Throwable) {
+                $fullyCovered = false;
+                break;
+            }
+            if (($currentDelta['source']['sha256'] ?? null) !== $oldPackage['source']['sha256']
+                || ($currentDelta['source']['metadata_sha256'] ?? null) !== $oldPackage['source']['metadata_sha256']
+                || ($currentDelta['segments'] ?? []) !== []
+                || ($currentDelta['metadata_segments'] ?? []) !== []) {
+                $fullyCovered = false;
+                break;
+            }
+        }
+        if (!$fullyCovered) continue;
+
+        $note = 'همه قطعه‌های این سفارش برای همان نسخه محتوا و زبان، با سفارش ترجمه جدیدتر ثبت شده‌اند؛ تحویل قبلی فقط برای سابقه نگهداری شد.';
+        cms_order_chatgpt_update_local_order('multilingual', $oldId, [
+            'status' => 'superseded',
+            'status_note' => $note,
+            'superseded_by_order_id' => $completedOrderId,
+            'superseded_at' => gmdate(DATE_ATOM),
+        ]);
+        try {
+            $remotePath = cms_order_chatgpt_remote_order_path('multilingual', 'orders', $oldId, $candidate);
+            $remoteOrder = cms_order_chatgpt_github_read($remotePath);
+            $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+            if (cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+                && ($remoteOrder['module'] ?? null) === 'multilingual'
+                && $remoteId === $oldId) {
+                $remoteOrder['status'] = 'superseded';
+                $remoteOrder['queue_status'] = 'superseded';
+                $remoteOrder['status_note'] = $note;
+                $remoteOrder['superseded_by_order_id'] = $completedOrderId;
+                $remoteOrder['superseded_at'] = gmdate(DATE_ATOM);
+                cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Resolve covered multilingual revision ' . $oldId);
+            }
+        } catch (Throwable $remoteError) {
+            error_log('Covered multilingual revision status sync deferred for ' . $oldId . ': ' . get_class($remoteError));
+            cms_order_chatgpt_update_local_order('multilingual', $oldId, ['remote_status_sync_pending' => true]);
+        }
+        $resolved[] = $oldId;
+    }
+    return $resolved;
+}
+
 function cms_order_chatgpt_import_multilingual(): array
 {
     $sync = cms_order_chatgpt_sync_module('multilingual');
@@ -1382,6 +1458,7 @@ function cms_order_chatgpt_import_multilingual(): array
     $ignored = $sync['ignored'] ?? [];
     $failures = [];
     $deferred = [];
+    $resolvedRevisionOrders = [];
     foreach ($sync['deliveries'] ?? [] as $orderId) {
         $remoteOrder = null;
         $remoteOrderPath = null;
@@ -1474,6 +1551,10 @@ function cms_order_chatgpt_import_multilingual(): array
             $actorId = (int) ($localOrder['actor_id'] ?? 0);
             if ($actorId < 1) throw new RuntimeException('مدیر ثبت‌کننده سفارش برای ثبت ممیزی پیدا نشد.');
             $result = cms_multilingual_import_bundle(cms_auth_db(), $importBundle, $actorId);
+            $resolvedRevisionOrders = array_merge(
+                $resolvedRevisionOrders,
+                cms_order_chatgpt_multilingual_resolve_covered_revisions(cms_auth_db(), (string) $orderId)
+            );
             try {
                 $remoteOrder['status'] = 'received';
                 $remoteOrder['queue_status'] = 'completed';
@@ -1568,7 +1649,7 @@ function cms_order_chatgpt_import_multilingual(): array
             }
         }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
+    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
 
 /**
