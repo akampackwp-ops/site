@@ -733,8 +733,9 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
         $attributeResult['nodes']
     ));
     $checkedText = $visibleText . ' ' . $attributeText;
-    if (preg_match('/[پچژگکیۀ]/u', $checkedText) === 1) {
-        throw new DomainException('متن فارسی در محتوای قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری زبان مقصد باقی مانده است؛ قطعه‌های ناقص را ترجمه و بسته تازه دریافت کنید.');
+    if (($baseLocale === 'ar' && preg_match('/[پچژگکیۀ]/u', $checkedText) === 1)
+        || ($baseLocale !== 'ar' && preg_match('/\\p{Arabic}/u', $checkedText) === 1)) {
+        throw new DomainException('متن فارسی یا عربی در محتوای قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری زبان مقصد باقی مانده است؛ قطعه‌های ناقص را ترجمه و بسته تازه دریافت کنید.');
     }
     if ($baseLocale === 'en' && preg_match('/[۰-۹٠-٩]/u', $checkedText) === 1) {
         throw new DomainException('در خروجی انگلیسی رقم فارسی یا عربی باقی مانده است؛ همه اعداد باید با رقم لاتین نوشته شوند.');
