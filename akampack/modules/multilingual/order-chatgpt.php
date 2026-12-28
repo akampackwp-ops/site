@@ -1468,9 +1468,9 @@ function cms_order_chatgpt_import_multilingual(): array
     $revisionOrdersReturned = [];
     $revisionOrderLinks = [];
 
-    // Sync first so the authoritative remote needs_revision marker is reconciled.
-    // Rebuild its replacement immediately afterward, before this importer loops
-    // over downloaded deliveries; rejected/returned source orders are skipped below.
+    // Sync first so authoritative remote needs_revision markers are reconciled.
+    // Also retry returned source orders whose recorded replacement is missing or terminal.
+    // Do this before the delivery loop; rejected/returned source deliveries are skipped below.
     $revisionActors = [];
     $currentActor = function_exists('cms_current_user') ? cms_current_user() : null;
     $fallbackActorId = is_array($currentActor) ? (int) ($currentActor['id'] ?? 0) : 0;
@@ -1891,8 +1891,8 @@ function cms_multilingual_order_needs_revision_rebuild(array $order, array $loca
 }
 
 /**
- * Rebuild only the missing translations from previously rejected deliveries.
- * Failed orders remain immutable; fresh deltas use current source and approved memory.
+ * Rebuild missing translations for rejected orders and returned orders whose
+ * replacement is missing or terminal. Failed deliveries remain immutable.
  */
 function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array
 {
