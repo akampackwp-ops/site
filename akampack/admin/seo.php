@@ -286,7 +286,7 @@ try {
 }
 
 // Page-builder pages are categorized only by their three SEO metadata fields.
-$seoCounts = ['not_done' => 0, 'weak' => 0, 'correction' => 0, 'good' => 0];
+$seoCounts = ['not_done' => 0, 'weak' => 0, 'correction' => 0, 'unchecked' => 0, 'good' => 0];
 $seoPendingOrderCount = 0;
 $seoPendingPageCount = 0;
 $items = [];
@@ -351,6 +351,8 @@ $redirectRules = cms_redirect_rules_read();
 .seo-score-card.weak strong{color:#986b25}
 .seo-score-card.correction{background:#fff3f0;border-color:#f0d7d1;color:#995247}
 .seo-score-card.correction strong{color:#a64e42}
+.seo-score-card.unchecked{background:#f4f6f7;border-color:#e1e6e9;color:#65737c}
+.seo-score-card.unchecked strong{color:#52616a}
 .seo-score-card.good{background:#eff8f1;border-color:#d2e8d7;color:#367348}
 .seo-score-card.good strong{color:#28713f}
 .seo-table-wrap{overflow:auto}
@@ -412,6 +414,7 @@ $redirectRules = cms_redirect_rules_read();
 <div class="seo-score-card not-done"><span>سئو نشده</span><strong><?= number_format($seoCounts['not_done']) ?></strong></div>
 <div class="seo-score-card weak"><span>سئو ضعیف</span><strong><?= number_format($seoCounts['weak']) ?></strong></div>
 <div class="seo-score-card correction"><span>نیاز به اصلاح</span><strong><?= number_format($seoCounts['correction']) ?></strong></div>
+<div class="seo-score-card unchecked"><span>بررسی نشده</span><strong><?= number_format($seoCounts['unchecked']) ?></strong></div>
 <div class="seo-score-card good"><span>سئو خوب</span><strong><?= number_format($seoCounts['good']) ?></strong></div>
 </div>
 <p class="seo-hint">جدول فقط محتواهای نیازمند تکمیل یا اصلاح را نشان می‌دهد؛ موارد دارای سئوی خوب در جدول نمایش داده نمی‌شوند.</p>
