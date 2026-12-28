@@ -557,6 +557,12 @@ try {
         && str_contains($multilingualOrderSource, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است')
         && str_contains($multilingualOrderSource, 'رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است'),
         'unchanged rejected deliveries are not retried, while stale source snapshots are superseded instead of remaining active failures');
+    $terminalOrderFilterPosition = strpos($multilingualOrderSource, "['superseded', 'cancelled', 'rejected']");
+    $activeDeliveryReusePosition = strpos($multilingualOrderSource, 'cms_multilingual_order_delivery_exists($id)');
+    $assert(is_int($terminalOrderFilterPosition)
+        && is_int($activeDeliveryReusePosition)
+        && $terminalOrderFilterPosition < $activeDeliveryReusePosition,
+        'superseded, cancelled and rejected deliveries are excluded before existing-delivery reuse can block a fresh translation order');
 
     $malformedRemoteOrder = $translationLocal;
     $malformedRemoteOrder['order_path'] = 'sites/another-site/order-chatgpt/multilingual/orders/' . (string)($translationLocal['remote_order_filename'] ?? '');
