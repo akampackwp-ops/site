@@ -1064,6 +1064,12 @@ try {
         );
         $faultSecondOutput = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
             . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . $faultTargetSlug . DIRECTORY_SEPARATOR . 'index.html';
+        if (is_link($faultSecondOutput) || file_exists($faultSecondOutput)) {
+            throw new RuntimeException('Refusing to overwrite an existing second-page fault-injection output.');
+        }
+        $artifactSnapshots[$faultSecondOutput] = null;
+        $faultSecondDirectory = dirname($faultSecondOutput);
+        if (!is_dir($faultSecondDirectory)) $temporaryArtifactDirectories[] = $faultSecondDirectory;
         $faultRuntimeOutputBefore = (string) file_get_contents($runtimeOutputFile);
 
         $stageFailureTrigger = 'test_multilingual_stage_fail_' . bin2hex(random_bytes(4));
@@ -1160,6 +1166,7 @@ try {
             && (int) $faultMemoryCount->fetchColumn() === count($runtimePackage['segments']) + count($faultPackage['segments'])
                 + 12,
             'replaying the same delivery after partial staging and publication converges both pages without duplicate entries or approved memory');
+        $runtimeEntry = $afterFinalRuntimeRetry;
 
         // A legacy published body with an untranslated accessibility attribute must be retained but removed from the index.
         $runtimeEntryId = (int) ($runtimeEntry['id'] ?? 0);
