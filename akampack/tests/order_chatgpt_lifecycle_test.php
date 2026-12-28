@@ -513,6 +513,50 @@ try {
         && count(array_filter(cms_order_chatgpt_list_returned_deliveries('seo'), static fn(array $r): bool => ($r['order_id'] ?? '') === $archiveRetryId)) === 1,
         'archive retry reuses one local immutable return record without duplicating quarantine files');
 
+    // If the payload archive succeeds but publication of the reason record fails,
+    // retry must target the exact deterministic reason path used by the first attempt.
+    $reasonRetryId = 'seo-return-reason-retry-20261228';
+    $reasonRetryPackage = [
+        'schema_version' => 1,
+        'module' => 'seo',
+        'internal_order_id' => $reasonRetryId,
+        'package_type' => 'seo_package_request',
+        'created_at' => gmdate(DATE_ATOM),
+        'remote_order_filename' => 'seo-return-reason-retry-1.json',
+    ];
+    cms_order_chatgpt_submit_readable('seo', $reasonRetryId, $reasonRetryPackage, ['title' => 'Returned reason retry test']);
+    $reasonRetryPublish = cms_order_chatgpt_publish_queued(1);
+    $assert(count($reasonRetryPublish['published'] ?? []) === 1,
+        'the reason retry fixture is published before simulating a reason-record failure');
+    $reasonRetryDelivery = [
+        'schema_version' => 1,
+        'site_id' => CMS_SITE_ID,
+        'module' => 'seo',
+        'order_id' => $reasonRetryId,
+        'internal_order_id' => $reasonRetryId,
+        'status' => 'ready',
+        'payload' => ['proof' => 'reason-record-retry'],
+    ];
+    $returnedRoot = cms_order_chatgpt_remote_directory('seo', 'deliveries') . '/returned/';
+    $failPutPrefix = $returnedRoot . 'return-';
+    $firstReasonAttempt = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $reasonRetryId, 'Simulated reason-record retry.', 'TranslationValidationFailure',
+        $reasonRetryDelivery, 'seo-return-reason-retry-1.json', true, str_repeat('e', 40)
+    );
+    $failPutPrefix = null;
+    $reasonRetryOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $reasonRetryId));
+    $reasonRetryLocal = (string) ($reasonRetryOrder['returned_delivery_local_path'] ?? '');
+    $reasonRetryFilename = basename($reasonRetryLocal);
+    $expectedReasonPath = $returnedRoot . 'return-' . substr(hash('sha256', 'seo' . "\\0" . $reasonRetryId . "\\0" . $reasonRetryFilename), 0, 32) . '.json';
+    $assert(!empty($firstReasonAttempt['archive_error']) && ($firstReasonAttempt['reason_path'] ?? '') === '',
+        'a failed remote reason write remains visible and does not claim a published reason path');
+    $secondReasonAttempt = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $reasonRetryId, 'Retry the same reason record.', 'TranslationValidationFailure',
+        $reasonRetryDelivery, 'seo-return-reason-retry-1.json', true, str_repeat('e', 40)
+    );
+    $assert(($secondReasonAttempt['reason_path'] ?? '') === $expectedReasonPath && isset($remoteFiles[$expectedReasonPath]),
+        'reason-record retry publishes to the same deterministic GitHub path without creating an alternate record');
+
 
     // Remote-only content orders must also reserve their readable filename,
     // including legacy files without site_id in the shared repository.
