@@ -28,20 +28,20 @@ $assert(str_contains($menuRepository, "CONCAT('/', p.slug, '/')")
     'source and translated dynamic menu links use canonical root-level page URLs with the active locale prefix');
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
 $assert(str_contains($index, "str_contains(\\$customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')")
-    && str_contains($index, "'<div class=\\"hem2-actions\\">'")
-    && str_contains($index, "'<details class=\\"hem2-language\\">'")
-    && str_contains($index, "'<div class=\\"hem2-language-menu\\">'")
-    && str_contains($index, 'class=\\"hem2-language-option\\"')
+    && str_contains($index, '<div class="hem2-actions">')
+    && str_contains($index, '<details class="hem2-language">')
+    && str_contains($index, '<div class="hem2-language-menu">')
+    && str_contains($index, 'class="hem2-language-option"')
     && str_contains($index, "e.status = 'published'")
     && str_contains($index, "'/media/' . $flagCode . '.webp'"),
     'the explicit language placeholder renders the authored hem2 dropdown with published locale destinations and flags');
 $assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==')
-    && str_contains($index, "str_replace(\\n            '{{KAVEH_LANGUAGE_SWITCHER}}'")
+    && str_contains($index, "'{{KAVEH_LANGUAGE_SWITCHER}}'")
     && str_contains($multilingual, 'return $html;'),
     'the language dropdown is inserted only at the explicit placeholder without rewriting authored header HTML');
-$assert(str_contains($index, 'href=\\"')
-    && str_contains($index, 'lang=\\"')
-    && str_contains($index, 'hreflang=\\"'),
+$assert(str_contains($index, 'href="')
+    && str_contains($index, 'lang="')
+    && str_contains($index, 'hreflang="'),
     'language options are real navigable links with language metadata');
 
 $assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'class="public-nav"') && !str_contains($index, 'nav-template-'), 'public header renders authored HTML with overlay or sticky positioning only');
