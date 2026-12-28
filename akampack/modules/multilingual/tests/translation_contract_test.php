@@ -622,11 +622,13 @@ $assert(is_array($multilingualManifest)
     && in_array('blog:page_number', $multilingualManifest['shared_strings'] ?? [], true)
     && in_array('blog:pagination_label', $multilingualManifest['shared_strings'] ?? [], true),
     'archive pagination strings are registered for shared translation orders');
-$assert(str_contains($publicIndexSource, "if (\$customMenuHtml !== '' && !str_contains(\$customMenuHtml, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'))")
-    && str_contains($publicIndexSource, "if (\$customMenuHtml !== '' || \$pageBuilderHasSwitcherToken || is_array(\$item))")
-    && str_contains($publicIndexSource, "<?= \$languageSwitcherHtml ?>")
-    && str_contains($publicIndexSource, "\$customMenuHtml === '' ? \$languageSwitcherHtml : ''"),
-    'the public header renders the language switcher automatically for translated content without requiring a manually inserted token and avoids duplicate placements');
+$assert(str_contains($publicIndexSource, "if (\$customMenuHtml !== '')")
+    && str_contains($publicIndexSource, 'cms_multilingual_custom_html_ensure_switcher_slot($customMenuHtml)')
+    && str_contains($publicIndexSource, "str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', \$languageSwitcherHtml, \$customMenuHtml)")
+    && str_contains($publicIndexSource, "if (\$customMenuHtml === '' ? \$languageSwitcherHtml : ''") === false
+    && str_contains($publicIndexSource, "<?php if (\$customMenuHtml !== ''):")
+    && str_contains($publicIndexSource, "<?php if (!\$pageBuilderHasSwitcherToken): ?><?= \$languageSwitcherHtml ?><?php endif; ?>"),
+    'the public header receives one automatic language switcher slot inside authored custom header HTML and avoids duplicate fallback rendering');
 
 $assert(str_contains($translationServiceSource, 'These strings are shared by all pages')
     && str_contains($translationServiceSource, 'Follow product terminology in the active site brand_reference')
