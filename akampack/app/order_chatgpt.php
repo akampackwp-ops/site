@@ -2260,6 +2260,39 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
             throw new RuntimeException('فقط سفارش‌های مرجوعی یا نیازمند اصلاح قابل حذف هستند.');
         }
 
+        // The local order row is intentionally a compact index. Recover the immutable
+        // module payload from GitHub (or the unsent outbox) before deleting its source.
+        $sourcePackage = null;
+        $remoteFilename = $order['remote_order_filename'] ?? null;
+        if (is_string($remoteFilename) && cms_order_chatgpt_readable_filename_matches($module, $remoteFilename)) {
+            $expectedSourcePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $remoteFilename;
+            if (($order['order_path'] ?? null) !== $expectedSourcePath) {
+                throw new RuntimeException('مسیر سفارش اصلی برای بازیابی بسته حذف معتبر نیست.');
+            }
+            $sourcePackage = cms_order_chatgpt_github_read_if_exists($expectedSourcePath);
+        }
+        if ($sourcePackage === null) {
+            $outboxPath = cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json';
+            if (is_file($outboxPath) && !is_link($outboxPath)) $sourcePackage = cms_order_chatgpt_json_read($outboxPath);
+        }
+        if (is_array($sourcePackage)) {
+            $sourceId = $sourcePackage['internal_order_id'] ?? $sourcePackage['order_id'] ?? null;
+            if (!cms_order_chatgpt_remote_record_belongs_to_site($sourcePackage)
+                || ($sourcePackage['module'] ?? null) !== $module
+                || $sourceId !== $orderId) {
+                throw new RuntimeException('مالکیت و شناسه بسته اصلی سفارش برای حذف تأیید نشد.');
+            }
+            foreach (['seo_package', 'bundle'] as $payloadKey) {
+                if (is_array($sourcePackage[$payloadKey] ?? null)) $order[$payloadKey] = $sourcePackage[$payloadKey];
+            }
+        }
+        if ($module === 'seo' && !is_array($order['seo_package']['items'] ?? null)) {
+            throw new RuntimeException('بسته اصلی سئو برای تشخیص محتوای نیازمند سفارش مجدد در دسترس نیست؛ حذف متوقف شد.');
+        }
+        if ($module === 'multilingual' && !is_array($order['bundle'] ?? null)) {
+            throw new RuntimeException('بسته اصلی ترجمه برای تشخیص زبان‌ها و محتوای نیازمند اصلاح در دسترس نیست؛ حذف متوقف شد.');
+        }
+
         $remoteRoot = cms_order_chatgpt_remote_directory($module, 'orders');
         $remotePaths = [];
         foreach (['order_path', 'status_path', 'expected_delivery_path', 'delivery_path', 'remote_delivery_path',
