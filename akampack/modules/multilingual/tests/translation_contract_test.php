@@ -17,8 +17,10 @@ $assert(str_contains($importerSource, "'revision_orders_returned' => array_value
     && str_contains($importerSource, "'RevisionOrderCreationFailure'")
     && str_contains($importerSource, "'RevisionOrderRebuildFailure'")
     && str_contains($importerSource, "\$revisionFailureMessage")
-    && str_contains($importerSource, "\$failureContext"),
-    'multilingual import exposes returned rejected orders and every correction-order failure, including thrown rebuild errors and target context, to the status UI');
+    && str_contains($importerSource, "\$failureContext")
+    && str_contains($importerSource, "'replacement_links' => \$replacementLinks")
+    && str_contains($importerSource, "'revision_order_links' => \$revisionOrderLinks"),
+    'multilingual import exposes returned rejected orders, exact replacement links, and every correction-order failure to the status UI');
 
 $throws = static function (callable $callback, string $message) use ($assert): void {
     try {
