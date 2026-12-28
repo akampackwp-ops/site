@@ -2147,14 +2147,18 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
     ];
     cms_order_chatgpt_json_write($localReasonPath, $record);
 
-    if ($publishRemote && is_array($delivery)) {
+    if ($publishRemote) {
         try {
-            cms_order_chatgpt_github_write(
-                $remoteArchiveCandidate,
-                $delivery,
-                'Archive returned delivery for ' . $module . ' order ' . $orderId
-            );
-            $remoteArchivePath = $remoteArchiveCandidate;
+            if (is_array($delivery)) {
+                cms_order_chatgpt_github_write(
+                    $remoteArchiveCandidate,
+                    $delivery,
+                    'Archive returned delivery for ' . $module . ' order ' . $orderId
+                );
+                $remoteArchivePath = $remoteArchiveCandidate;
+            }
+            // Even when the original JSON cannot be decoded, publish its durable
+            // return reason and original source path so ChatGPT can repair the file.
             $remoteReasonPath = $remoteReasonCandidate;
             $record['returned_delivery_path'] = $remoteArchivePath;
             $record['returned_reason_path'] = $remoteReasonPath;
