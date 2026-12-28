@@ -90,7 +90,7 @@ $assert(!cms_multilingual_order_can_reuse_for_locale([
 ], 'ar'),
     'shared-string orders are never reused as content translation orders');
 
-$assert(substr_count($orderSource, "['superseded', 'cancelled', 'rejected', 'needs_revision']") >= 3,
+$assert(substr_count((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), "['superseded', 'cancelled', 'rejected', 'needs_revision']") >= 3,
     'orders whose delivery needs revision never count as valid coverage or reusable pending orders');
 $protectedSource = '<p class="product">LDPE 50 mm {{grade}} &amp; https://example.com/product</p>';
 $protectedTranslation = '<p class="product">فیلم LDPE با عرض 50 mm {{grade}} &amp; https://example.com/product</p>';
