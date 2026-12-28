@@ -2054,6 +2054,19 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
         $needsArchiveRetry = $hasPayload && (!empty($record['archive_error']) || !$hasRemoteArchive);
         $needsReasonRetry = !$hasRemoteReason;
         if (!$publishRemote || (!$needsArchiveRetry && !$needsReasonRetry)) {
+            cms_order_chatgpt_update_local_order($module, $orderId, [
+                'status' => 'returned',
+                'status_note' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
+                'return_reason' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
+                'return_error_type' => (string) ($record['error_type'] ?? 'DeliveryValidationFailure'),
+                'returned_at' => (string) ($record['returned_at'] ?? ''),
+                'returned_delivery_sha256' => (string) ($record['delivery_sha256'] ?? ''),
+                'returned_delivery_path' => (string) ($record['returned_delivery_path'] ?? ''),
+                'returned_reason_path' => (string) ($record['returned_reason_path'] ?? ''),
+                'returned_delivery_local_path' => (string) ($record['local_delivery_path'] ?? ''),
+                'returned_remote_blob_sha' => (string) ($record['source_blob_sha'] ?? ''),
+                'return_archive_error' => (string) ($record['archive_error'] ?? ''),
+            ]);
             return [
                 'module' => $module,
                 'order_id' => $orderId,
