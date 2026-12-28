@@ -60,7 +60,7 @@ assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/asset
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /portrait-slider-fix-1-20261228/);
 assert.match(files.index, /faq-motion-1-20261226/);
-assert.match(files.index, /public-isolated-3/);
+assert.match(files.index, /public-isolated-4/);
 
 assert.match(files.page, /template\.innerHTML =/);
 assert.match(files.page, /certificate-lightbox/);
@@ -140,6 +140,9 @@ assert.match(files.pageCss, /\.certificate-lightbox,\.video-popup\{padding:60px 
 assert.match(files.index, /hem2-actions/);
 assert.match(files.index, /hem2-language-option/);
 assert.match(files.public, /hem2-language-option/);
+assert.match(files.public, /details\\.hem2-language\\[open\\]/);
+assert.match(files.public, /menu\\.contains\\(event\\.target\\)/);
+assert.match(files.public, /menu\\.open = false/);
 assert.ok(files.publicCss.includes('.public-nav>.public-language-switcher')
   && files.publicCss.includes('.public-header>.public-language-switcher'),
   'language switcher has styled primary-navigation and no-menu header layouts');
