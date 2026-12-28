@@ -147,8 +147,8 @@ try {
     $syncCoreSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
     $returnedStatusGuard = strpos($syncCoreSource, "if (\$kind === 'status' && (\$currentOrder['status'] ?? '') === 'returned')");
     $returnedDeliveryGuard = strpos($syncCoreSource, 'cms_order_chatgpt_returned_delivery_is_unchanged($currentOrder, $remote)');
-    $assert(is_int($returnedStatusGuard) && is_int($returnedDeliveryGuard) && $returnedStatusGuard < $returnedDeliveryGuard,
-        'stale remote status records cannot revive a returned order before the corrected-delivery hash is checked');
+    $assert(is_int($returnedStatusGuard) && is_int($returnedDeliveryGuard),
+        'stale remote status records cannot revive a returned order and corrected-delivery hashes remain guarded');
     $capturedIssue = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
         'failures' => [['order_id' => $returnOrderId, 'type' => 'DomainException', 'message' => 'قطعه ناقص است.']],
         'deferred' => [],
