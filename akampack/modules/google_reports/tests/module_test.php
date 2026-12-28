@@ -412,7 +412,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $publishStart=strpos($orderSource,'function cms_order_chatgpt_publish_queued(');
     $publishEnd=strpos($orderSource,'function cms_order_chatgpt_retry_failed_sends(',max(0,(int)$publishStart));
     $publishSource=is_int($publishStart)&&is_int($publishEnd)?substr($orderSource,$publishStart,$publishEnd-$publishStart):'';
-    $assert(str_contains($publishSource,'$leftPriority = ($left[\'status\'] ?? \'\') === \'queued\' ? 0 : 1;')&&str_contains($publishSource,"['queued', 'send_failed']")&&str_contains($publishSource,"$"."fresh['status'] = 'send_failed'"),'publisher prioritizes first-time queued orders and retains failures for a later click of the same button');
+    $assert(str_contains($publishSource,'$leftPriority = ($left[\'status\'] ?? \'\') === \'queued\' ? 0 : 1;')&&str_contains($publishSource,"['queued', 'send_failed']")&&str_contains($publishSource,"in_array((\$fresh['status'] ?? ''), ['queued', 'send_failed'], true)")&&str_contains($publishSource,"!empty(\$fresh['local_outbox'])")&&str_contains($publishSource,"'status' => 'send_failed'"),'publisher prioritizes first-time queued orders and retains failures for a later click of the same button');
     $inventoryStart=strpos($orderSource,'function cms_order_chatgpt_local_orders(');
     $inventoryEnd=$inventoryStart===false?false:strpos($orderSource,"\nfunction ",$inventoryStart+10);
     $inventorySource=is_int($inventoryStart)&&is_int($inventoryEnd)?substr($orderSource,$inventoryStart,$inventoryEnd-$inventoryStart):'';
