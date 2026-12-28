@@ -6583,10 +6583,49 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
         $localesToRefresh[$locale] = true;
         $localesWithSharedChanges[$locale] = true;
     }
-    foreach ($bundle['content_packages'] as $package) {
-        // Re-read and validate one source at a time so memory remains bounded for large bundles.
-        $result = cms_multilingual_import_and_store($pdo, $package);
-        $localesToRefresh[$result['locale']] = true;
+    try {
+        foreach ($bundle['content_packages'] as $package) {
+            // Re-read and validate one source at a time so memory remains bounded for large bundles.
+            $result = cms_multilingual_import_and_store($pdo, $package);
+            $localesToRefresh[$result['locale']] = true;
+        }
+    } catch (Throwable $stagingFailure) {
+        // Shared translations are committed independently before content staging.
+        // If a later page fails, do not strand their job in "processing": build the
+        // shared chrome and record whether it is genuinely complete before retrying
+        // the failed content package.
+        foreach ($sharedJobsToFinalize as $locale => $sourceHash) {
+            $sharedStatus = 'done';
+            $sharedError = null;
+            try {
+                $chromeResult = cms_multilingual_build_shared_chrome($pdo, (string) $locale, true);
+                if (is_array($chromeResult) && ($chromeResult['status'] ?? '') === 'needs_translation') {
+                    $sharedStatus = 'failed';
+                    $sharedError = 'Shared header/footer still contains untranslated source text';
+                }
+            } catch (Throwable $sharedBuildFailure) {
+                $sharedStatus = 'failed';
+                $sharedError = substr($sharedBuildFailure->getMessage(), 0, 500);
+            }
+            try {
+                $pdo->prepare(
+                    "UPDATE mod_multilingual_translation_jobs
+                     SET status = :status, last_error = :error
+                     WHERE source_content_id = :shared_id AND locale = :locale
+                       AND source_hash = :source_hash AND status IN ('pending','processing','failed')"
+                )->execute([
+                    'status' => $sharedStatus,
+                    'error' => $sharedError,
+                    'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+                    'locale' => (string) $locale,
+                    'source_hash' => (string) $sourceHash,
+                ]);
+            } catch (Throwable $sharedJobUpdateFailure) {
+                error_log('Multilingual shared job finalization failed after content staging error: '
+                    . substr($sharedJobUpdateFailure->getMessage(), 0, 500));
+            }
+        }
+        throw $stagingFailure;
     }
 
     // One locale fragment serves every page. Rebuild it once, even if thousands
