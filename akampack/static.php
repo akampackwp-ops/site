@@ -671,7 +671,7 @@ if ($canServe) {
             foreach ($htmlParts as $partIndex => $htmlPart) {
                 if ($htmlPart === '' || str_starts_with($htmlPart, '<!--')) continue;
                 if (str_starts_with($htmlPart, '<')) {
-                    if (preg_match('~^<\\s*(/?)\\s*(script|style|noscript|textarea|title)\\b~i', $htmlPart, $tagMatch) === 1) {
+                    if (preg_match('~^<\\s*(/?)\\s*(script|style|noscript|textarea)\\b~i', $htmlPart, $tagMatch) === 1) {
                         $tagName = strtolower($tagMatch[2]);
                         if ($tagMatch[1] === '/') {
                             if ($rawTextTag === $tagName) $rawTextTag = null;
@@ -679,6 +679,14 @@ if ($canServe) {
                             $rawTextTag = $tagName;
                         }
                     }
+                    $htmlParts[$partIndex] = preg_replace_callback(
+                        '~\\b(alt|title|placeholder|aria-label)\\s*=\\s*(["\\x27])(.*?)\\2~is',
+                        static fn (array $attribute): string => $attribute[1] . '=' . $attribute[2] . strtr($attribute[3], [
+                            '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+                            '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9',
+                        ]) . $attribute[2],
+                        $htmlPart
+                    ) ?? $htmlPart;
                     continue;
                 }
                 if ($rawTextTag !== null) continue;
