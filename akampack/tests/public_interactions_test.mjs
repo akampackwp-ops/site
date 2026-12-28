@@ -59,6 +59,8 @@ assert.match(files.public, /document\.querySelectorAll\('form\.contact-form'\)/)
 assert.match(files.public, /form\.action = publicAssetUrl/);
 assert.match(files.public, /form\.noValidate = true/);
 assert.match(files.public, /setCustomValidity\(localizedMessage\(field\)\)/);
+assert.match(files.public, /if \(language === 'en'\)/, 'English pages must normalize Persian and Arabic-Indic digits to Latin in text nodes');
+assert.match(files.public, /MutationObserver/, 'digit normalization must also cover text inserted after initial page load');
 assert.match(files.page.trimEnd(), /\}\)\(\);\s*document\.documentElement\.dataset\.pageInteractionsReady = '1';\s*\}\)\(\);$/);
 assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/assets/page.js'));
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
