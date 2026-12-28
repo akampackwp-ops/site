@@ -245,7 +245,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                             (string) $item['slug']
                         );
                     $localeCode = strtolower(substr($locale, 0, 2));
-                    $flagCode = in_array($localeCode, ['en', 'ar'], true) ? $localeCode : '';
+                    $flagCode = in_array($localeCode, ['fa', 'en', 'ar'], true) ? $localeCode : '';
                     $flag = $flagCode !== ''
                         ? '<img src="' . $escape(rtrim($basePath, '/') . '/media/' . $flagCode . '.webp')
                             . '" alt="" loading="lazy">'
