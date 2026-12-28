@@ -51,7 +51,7 @@ const previewMarkup=raw=>{
    if(name.startsWith('on')||['srcdoc','action','formaction','ping','autofocus'].includes(name)||/^javascript:/i.test(value)||/^data:/i.test(value)&&!['src'].includes(name))node.removeAttribute(attribute.name);
   });
  });
- parsed.querySelectorAll('a[target]').forEach(node=>{const target=(node.getAttribute('target')||'').trim().toLowerCase();if(!['_blank','_self'].includes(target)){node.removeAttribute('target');return;}node.setAttribute('target',target);if(target==='_blank')node.setAttribute('rel','noopener noreferrer');});
+ parsed.querySelectorAll('a[target]').forEach(node=>{const target=(node.getAttribute('target')||'').trim().toLowerCase();if(!['_blank','_self','_parent','_top'].includes(target)){node.removeAttribute('target');return;}node.setAttribute('target',target);if(target==='_blank')node.setAttribute('rel','noopener noreferrer');});
  return parsed.body.innerHTML;
 };
 const parsePageSections=raw=>{
