@@ -15,7 +15,8 @@ define('CMS_GITHUB_TEST_TRANSPORT', true);
 
 $remoteFiles = [];
 $failDeletePath = null;
-$GLOBALS['cms_github_test_transport'] = static function (string $method, string $path, array $payload) use (&$remoteFiles, &$failDeletePath): array {
+$failPutPrefix = null;
+$GLOBALS['cms_github_test_transport'] = static function (string $method, string $path, array $payload) use (&$remoteFiles, &$failDeletePath, &$failPutPrefix): array {
     if ($method === 'GET') {
         if (array_key_exists($path, $remoteFiles)) {
             $raw = $remoteFiles[$path];
@@ -38,6 +39,7 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
         return $entries;
     }
     if ($method === 'PUT') {
+        if (is_string($failPutPrefix) && str_starts_with($path, $failPutPrefix)) throw new RuntimeException('Simulated returned archive publication failure.');
         $raw = is_string($payload['content'] ?? null) ? base64_decode($payload['content'], true) : false;
         if (!is_string($raw) || $raw === '') throw new RuntimeException('Lifecycle fake transport received invalid PUT content.');
         if (isset($remoteFiles[$path])) {
@@ -421,6 +423,55 @@ try {
         'late needs_revision status and delivery files cannot revive a returned multilingual order');
     $assert(!in_array($translationId, $returnedSync['deliveries'] ?? [], true),
         'returned multilingual deliveries are terminal and excluded from subsequent imports');
+
+    // A remote archive write may fail after the local return record is durable.
+    // Repeating the same return operation must retry that exact archive path,
+    // not short-circuit forever or create another local archive.
+    $archiveRetryId = 'seo-return-archive-retry-20261228';
+    $archiveRetryPackage = [
+        'schema_version' => 1,
+        'module' => 'seo',
+        'internal_order_id' => $archiveRetryId,
+        'package_type' => 'seo_package_request',
+        'created_at' => gmdate(DATE_ATOM),
+        'remote_order_filename' => 'seo-return-archive-retry-1.json',
+    ];
+    cms_order_chatgpt_submit_readable('seo', $archiveRetryId, $archiveRetryPackage, ['title' => 'Returned archive retry test']);
+    $archiveRetryPublish = cms_order_chatgpt_publish_queued(1);
+    $assert(count($archiveRetryPublish['published'] ?? []) === 1,
+        'the archive retry fixture is published before simulating a returned archive failure');
+    $archiveRetryDelivery = [
+        'schema_version' => 1,
+        'site_id' => CMS_SITE_ID,
+        'module' => 'seo',
+        'order_id' => $archiveRetryId,
+        'internal_order_id' => $archiveRetryId,
+        'status' => 'ready',
+        'payload' => ['proof' => 'immutable-delivery'],
+    ];
+    $archiveRetryPrefix = cms_order_chatgpt_remote_directory('seo', 'deliveries') . '/returned/' . $archiveRetryId . '-';
+    $failPutPrefix = $archiveRetryPrefix;
+    $firstArchiveAttempt = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $archiveRetryId, 'Simulated archive retry.', 'TranslationValidationFailure',
+        $archiveRetryDelivery, 'seo-return-archive-retry-1.json', true, str_repeat('d', 40)
+    );
+    $failPutPrefix = null;
+    $assert(!empty($firstArchiveAttempt['archive_error']) && !empty($firstArchiveAttempt['already_returned']) === false,
+        'the first return records a visible remote archive failure while retaining its local quarantine record');
+    $archiveRetryOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $archiveRetryId));
+    $archiveRetryLocalBefore = (string) ($archiveRetryOrder['returned_delivery_local_path'] ?? '');
+    $archiveRetryPath = (string) ($firstArchiveAttempt['delivery_path'] ?? '');
+    $secondArchiveAttempt = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $archiveRetryId, 'Retry the same return.', 'TranslationValidationFailure',
+        $archiveRetryDelivery, 'seo-return-archive-retry-1.json', true, str_repeat('d', 40)
+    );
+    $archiveRetryOrderAfter = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $archiveRetryId));
+    $assert($archiveRetryPath !== '' && isset($remoteFiles[$archiveRetryPath])
+        && ($secondArchiveAttempt['delivery_path'] ?? '') === $archiveRetryPath,
+        'repeating an already-returned operation retries the same remote payload archive path');
+    $assert(($archiveRetryOrderAfter['returned_delivery_local_path'] ?? '') === $archiveRetryLocalBefore
+        && count(array_filter(cms_order_chatgpt_list_returned_deliveries('seo'), static fn(array $r): bool => ($r['order_id'] ?? '') === $archiveRetryId)) === 1,
+        'archive retry reuses one local immutable return record without duplicating quarantine files');
 
     $googleFixture = $fixtures[2];
     $googleOrder = $remoteOrders['google_reports'];
