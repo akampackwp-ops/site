@@ -465,7 +465,10 @@ $centralUpdateCode = $centralUpdateStart !== false && $centralUpdateEnd !== fals
     ? substr($centralOrderSource, $centralUpdateStart, $centralUpdateEnd - $centralUpdateStart)
     : '';
 $assert($centralUpdateCode !== ''
-    && str_contains($centralUpdateCode, "['queued', 'send_failed', 'pending', 'needs_revision', 'processing']")
+    && str_contains($centralUpdateCode, "['queued', 'send_failed']")
+    && str_contains($centralUpdateCode, "empty(\$local['local_outbox'])")
+    && str_contains($centralUpdateCode, "if (!is_array(\$outboxStat)")
+    && !str_contains($centralUpdateCode, "'pending', 'processing'")
     && str_contains($centralUpdateCode, 'cms_order_chatgpt_github_read_if_exists($expectedOrderPath)')
     && str_contains($centralUpdateCode, '$remoteExisting !== null')
     && str_contains($centralUpdateCode, 'local_outbox')
