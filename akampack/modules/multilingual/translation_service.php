@@ -5266,14 +5266,20 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                     cms_multilingual_rebuild_published_entry($pdo, $entry);
                 }
             } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa-IR') {
-                cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
+                $sharedBuildResult = cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
+                if (($sharedBuildResult['status'] ?? '') === 'needs_translation') {
+                    throw new DomainException('اجزای مشترک این زبان هنوز ترجمه کامل ندارند؛ بازسازی پس از دریافت ترجمه دوباره تلاش می‌شود.');
+                }
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
             } elseif ($job['target_type'] === 'site' && $job['locale'] === 'fa-IR') {
                 cms_multilingual_build_shared_chrome($pdo, 'fa-IR', true);
                 cms_multilingual_build_source_archive($pdo);
                 $sourceArchiveDirty = false;
             } elseif ($job['target_type'] === 'site') {
-                cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
+                $sharedBuildResult = cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
+                if (($sharedBuildResult['status'] ?? '') === 'needs_translation') {
+                    throw new DomainException('اجزای مشترک این زبان هنوز ترجمه کامل ندارند؛ بازسازی پس از دریافت ترجمه دوباره تلاش می‌شود.');
+                }
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
             }
             cms_multilingual_build_homepage_map($pdo);
