@@ -924,6 +924,14 @@ if ($revisionPromptOrders !== []) {
     foreach ($revisionPromptOrders as $revisionPromptOrder) {
         $revisionId = (string) ($revisionPromptOrder['order_id'] ?? '');
         $revisionLocal = $localPromptOrdersById[$revisionId] ?? [];
+        $revisionStatusPayload = [];
+        if ($revisionId !== '') {
+            $revisionStatusPath = cms_order_chatgpt_local_path('status', $promptActualModule, $revisionId);
+            if (!is_link($revisionStatusPath) && is_file($revisionStatusPath)) {
+                try { $revisionStatusPayload = cms_order_chatgpt_json_read($revisionStatusPath); }
+                catch (Throwable) { $revisionStatusPayload = []; }
+            }
+        }
         $promptLines[] = '- سفارش نیازمند مرجوعی: ' . $revisionId;
         if (!empty($revisionPromptOrder['request_id'])) $promptLines[] = '  شناسه درخواست: ' . (string) $revisionPromptOrder['request_id'];
         if (!empty($revisionPromptOrder['status_path'])) $promptLines[] = '  مسیر وضعیت برای تأیید: ' . (string) $revisionPromptOrder['status_path'];
@@ -943,6 +951,10 @@ if ($revisionPromptOrders !== []) {
             'failure_details', 'validation_errors', 'errors', 'issues', 'failed_segments',
             'segment_errors', 'revision_replacement_order_id',
         ])));
+        if ($revisionStatusPayload !== []) {
+            $promptLines[] = '  JSON کامل وضعیت GitHub دریافت‌شده و ذخیره‌شده برای این سفارش:';
+            $promptLines[] = $promptJson($revisionStatusPayload);
+        }
     }
 }
 if ($returnedPromptRecords !== []) {
@@ -997,6 +1009,8 @@ if ($returnedPromptRecords !== []) {
         if (!empty($returnedRecord['delivery_sha256'])) $promptLines[] = '  SHA-256 تحویل معیوب: ' . (string) $returnedRecord['delivery_sha256'];
         $promptLines[] = '  فایل تحویل هنگام مرجوعی قابل خواندن بود: ' . (!empty($returnedRecord['delivery_available']) ? 'بله' : 'خیر');
         if (!empty($returnedRecord['archive_error'])) $promptLines[] = '  خطای آرشیو: ' . (string) $returnedRecord['archive_error'];
+        $promptLines[] = '  JSON کامل گزارش مرجوعی (علت، نوع خطا، زمان، hash و مسیرهای آرشیو):';
+        $promptLines[] = $promptJson($returnedRecord);
         if (!empty($returnedRecord['reason_file'])) $promptLines[] = '  فایل محلی گزارش مرجوعی: ' . (string) $returnedRecord['reason_file'];
         if (!empty($returnedRecord['order_path'])) $promptLines[] = '  مسیر سفارش اصلی: ' . (string) $returnedRecord['order_path'];
         if (!empty($returnedRecord['status_path'])) $promptLines[] = '  مسیر وضعیت سفارش: ' . (string) $returnedRecord['status_path'];
