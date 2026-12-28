@@ -3434,7 +3434,7 @@ function cms_multilingual_build_document(
         $alternates = $pdo->prepare(
             "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix, e.equivalence_verified, COALESCE(e.robots, l.robots) AS robots
              FROM mod_multilingual_entries e
-             INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
+             INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_public_ready = 1 AND l.is_source = 0
              WHERE e.source_content_id = :source_id AND e.content_type = :content_type
                AND e.status = 'published'
              ORDER BY e.locale"
