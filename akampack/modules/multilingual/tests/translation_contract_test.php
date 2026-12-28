@@ -258,6 +258,10 @@ $assert(isset($providerBrandDocuments['README.md'])
     'automatic provider brand context loads only the five bounded public translation reference documents');
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders use the same strict source-copy validation as content translations');
+
+$assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_target_translation_is_valid(')
+    && str_contains($translationServiceSource, "cms_multilingual_target_translation_is_valid(\$segment['translation'], \$locale)"),
+    'shared translation memory and imports reject text that violates the target locale script policy');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
     $protectedSource,
     '<p class="product">فیلم LDPE با عرض 50 mm &amp; https://example.com/product</p>'
