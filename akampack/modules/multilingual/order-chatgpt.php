@@ -2053,6 +2053,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 // Reuse a newer locale join only when its immutable bundle fully covers
                 // every freshly exported correction delta. Otherwise create/update a
                 // separate replacement order; never trust locale or filename alone.
+                $localeFailureCountBeforeQueue = count($failed);
                 $result = cms_multilingual_queue_locale_join_bundle(
                     (string) $locale,
                     $contentPackages,
@@ -2073,7 +2074,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                     }
                     if ($resultStatus === 'no-delta') {
                         $failed[] = ['locale' => $locale, 'message' => 'برای این زبان قطعه اصلاحی تازه‌ای باقی نمانده است.'];
-                    } elseif ($resultStatus === 'order-failed' && $failed === []) {
+                    } elseif ($resultStatus === 'order-failed' && count($failed) === $localeFailureCountBeforeQueue) {
                         $failed[] = ['locale' => $locale, 'message' => 'ساخت یا ثبت سفارش جایگزین موفق نشد؛ سفارش قدیمی مرجوع نمی‌شود.'];
                     }
                 }
