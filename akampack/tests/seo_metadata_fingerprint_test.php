@@ -66,11 +66,31 @@ if (!cms_seo_page_needs_auto_order(['seo_title' => "\u{00A0}", 'seo_description'
     throw new RuntimeException('Unicode whitespace-only page SEO metadata must create an automatic order.');
 }
 $completePageForCategory = ['content_type' => 'page', 'seo_title' => 'عنوان', 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'];
-if (cms_seo_content_category($completePageForCategory, null, false) !== 'good'
-    || cms_seo_content_category($completePageForCategory, ['status' => 'pending', 'score' => 0, 'findings' => ['image']], false) !== 'good'
-    || cms_seo_content_category($completePageForCategory, ['status' => 'clear', 'score' => 100, 'findings' => []], true) !== 'good'
-    || cms_seo_content_category($completePageForCategory, ['status' => 'pending', 'score' => 90, 'findings' => [['code' => 'featured_image_alt_missing']]], true) !== 'correction') {
-    throw new RuntimeException('A page with complete SEO metadata must not require an article editor audit or image-audit record.');
+$goodPageAudit = [
+    'status' => 'clear',
+    'score' => 100,
+    'findings' => [],
+    'metrics' => ['featured_image' => true, 'missing_alt_count' => 0],
+];
+$missingAltPageAudit = [
+    'status' => 'pending',
+    'score' => 90,
+    'findings' => [['code' => 'featured_image_alt_missing']],
+    'metrics' => ['featured_image' => true, 'missing_alt_count' => 1],
+];
+$missingFeaturedPageAudit = [
+    'status' => 'pending',
+    'score' => 90,
+    'findings' => [['code' => 'featured_image_missing']],
+    'metrics' => ['featured_image' => false, 'missing_alt_count' => 0],
+];
+if (cms_seo_content_category($completePageForCategory, null, false) !== 'unchecked'
+    || cms_seo_content_category($completePageForCategory, ['status' => 'pending', 'score' => 0, 'findings' => []], false) !== 'unchecked'
+    || cms_seo_content_category($completePageForCategory, ['status' => 'clear', 'score' => 100, 'findings' => []], true) !== 'unchecked'
+    || cms_seo_content_category($completePageForCategory, $goodPageAudit, true) !== 'good'
+    || cms_seo_content_category($completePageForCategory, $missingAltPageAudit, true) !== 'correction'
+    || cms_seo_content_category($completePageForCategory, $missingFeaturedPageAudit, true) !== 'correction') {
+    throw new RuntimeException('A page is good only after current metadata, featured-image and alt evidence is verified; missing evidence is unchecked.');
 }
 $incompletePageForCategory = $completePageForCategory;
 $incompletePageForCategory['seo_description'] = '';
