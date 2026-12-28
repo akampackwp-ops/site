@@ -321,6 +321,13 @@ try {
     $assert(($translationAfterSync['status'] ?? '') === 'needs_revision',
         'a missing local delivery and absent failed hash cannot overwrite authoritative needs_revision');
 
+    foreach ($fixtures as $fixture) {
+        $sync = cms_order_chatgpt_sync_module($fixture['module']);
+        $assert(($sync['errors'] ?? []) === [], $fixture['module'] . ' repeat synchronization is idempotent for an identical delivery');
+        $assert(count($sync['ignored_statuses'] ?? []) === 1, $fixture['module'] . ' stale status marker is tracked separately from rejected delivery files');
+        $assert(($sync['ignored'] ?? []) === [], $fixture['module'] . ' stale status markers are not counted as rejected or duplicate deliveries');
+    }
+
     $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
         'multilingual',
         $translationId,
@@ -339,13 +346,6 @@ try {
         'late needs_revision status and delivery files cannot revive a returned multilingual order');
     $assert(!in_array($translationId, $returnedSync['deliveries'] ?? [], true),
         'returned multilingual deliveries are terminal and excluded from subsequent imports');
-
-    foreach ($fixtures as $fixture) {
-        $sync = cms_order_chatgpt_sync_module($fixture['module']);
-        $assert(($sync['errors'] ?? []) === [], $fixture['module'] . ' repeat synchronization is idempotent for an identical delivery');
-        $assert(count($sync['ignored_statuses'] ?? []) === 1, $fixture['module'] . ' stale status marker is tracked separately from rejected delivery files');
-        $assert(($sync['ignored'] ?? []) === [], $fixture['module'] . ' stale status markers are not counted as rejected or duplicate deliveries');
-    }
 
     $googleFixture = $fixtures[2];
     $googleOrder = $remoteOrders['google_reports'];
