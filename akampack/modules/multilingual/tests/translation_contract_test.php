@@ -979,9 +979,11 @@ $failedHashShortcutAt = strpos($importCode, "failed_delivery_sha256");
 $assert($importCode !== '' && $requeueAt !== false && $deliveryLoopAt !== false
     && $failedHashShortcutAt !== false && $requeueAt < $deliveryLoopAt
     && $requeueAt < $failedHashShortcutAt
-    && str_contains($importCode, 'cms_current_user()')
-    && str_contains($orderSource, '$orderActorId > 0 && $orderActorId !== $actorId'),
-    'previously rejected multilingual deliveries are requeued before unchanged failed-delivery files are skipped, including legacy orders without actor IDs');
+    && str_contains($importCode, "'type' => 'LegacyRevisionOrderOwnershipUnknown'")
+    && str_contains($importCode, 'if ($candidateActorId > 0) $revisionActors[$candidateActorId] = true;')
+    && !str_contains($importCode, 'elseif ($fallbackActorId > 0)')
+    && str_contains($orderSource, 'if ($orderActorId < 1 || $orderActorId !== $actorId'),
+    'rejected multilingual deliveries are requeued before duplicate-file skips, while legacy orders without a provable actor fail closed instead of inheriting the current administrator');
 
 $assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
     && str_contains($orderSource, 'cms_multilingual_requeue_needs_revision_orders(')
