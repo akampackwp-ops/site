@@ -485,6 +485,7 @@ try {
     $googleSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
     $contentSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
     $assert(str_contains($seoSource, "cms_order_chatgpt_remote_order_path('seo', 'status'"), 'SEO revision status uses its allocated readable remote filename');
+    $assert(str_contains($centralSource, "\$order['seo_package']['items']") && str_contains($centralSource, 'cms_order_chatgpt_order_is_tombstoned($module, $id, $name)'), 'central order deletion extracts nested SEO identities and sync checks durable tombstones');
     $assert(str_contains($translationSource, "cms_order_chatgpt_remote_order_path('multilingual', 'status'"), 'multilingual revision status uses its allocated readable remote filename');
     $assert(str_contains($googleSource, "'downloaded_deliveries' => \$synced['deliveries'] ?? []"), 'Google Reports returns the central delivery download list separately from imported reports');
     $assert(str_contains($googleSource, "'failures' => \$failures") && str_contains($googleSource, "'deferred' =>"), 'Google Reports distinguishes rejected files from retryable deferred imports and exposes exact diagnostics');
@@ -547,6 +548,9 @@ try {
     $assert(str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
         && str_contains($githubAdminSource, 'expected_delivery_path قبلی آن را اصلاح/بازنویسی'),
         'generated translation prompt rechecks authoritative remote status and forbids rewriting rejected orders');
+    $assert(str_contains($githubAdminSource, 'needs_revision و returned هر دو در یک چرخه مرجوعی/اصلاح قرار دارند')
+        && str_contains($githubAdminSource, 'وضعیت داخلی سفارش قدیمی را returned می‌کند'),
+        'generated translation prompt treats needs_revision as the remote rejection marker for the same returned/correction workflow');
     $assert(str_contains($githubAdminSource, 'سفارش جایگزین مستقل با')
         && str_contains($githubAdminSource, 'سفارش جایگزین: '),
         'generated translation prompt explains the immutable replacement-order lifecycle');
