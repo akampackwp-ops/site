@@ -39,10 +39,11 @@ $assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==
     && str_contains($index, "'{{KAVEH_LANGUAGE_SWITCHER}}'")
     && str_contains($multilingual, 'return $html;'),
     'the language dropdown is inserted only at the explicit placeholder without rewriting authored header HTML');
-$assert(str_contains($index, 'href="')
+$assert(str_contains($index, '<button class="hem2-language-option" type="button" data-href="')
     && str_contains($index, 'lang="')
-    && str_contains($index, 'hreflang="'),
-    'language options are real navigable links with language metadata');
+    && str_contains(file_get_contents($root . '/assets/public.js'), "option.dataset.href")
+    && str_contains(file_get_contents($root . '/assets/public.js'), 'window.location.assign(destination)'),
+    'language options retain the authored button markup and navigate to their matching published locale');
 
 $assert(str_contains($index, 'menu-overlay') && str_contains($index, 'menu-sticky') && str_contains($index, 'class="public-nav"') && !str_contains($index, 'nav-template-'), 'public header renders authored HTML with overlay or sticky positioning only');
 $assert(str_contains($index, "if (\$customFooterHtml !== '')") && str_contains($index, '<?= $customFooterHtml ?>') && str_contains($index, 'public-footer-nav') && str_contains($index, '$footerMenuCustomHtml') && !str_contains($index, 'footer-template-'), 'public footer renders authored footer HTML and the selected authored menu without invented presets');
