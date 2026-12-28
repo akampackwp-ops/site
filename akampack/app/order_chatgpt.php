@@ -2440,6 +2440,7 @@ function cms_order_chatgpt_mark_orphan_delivery_returned(
 /** Convert permanent import/validation failures into durable returned deliveries. */
 function cms_order_chatgpt_capture_returned_import_issues(string $module, array $syncResult, bool $publishRemote = true): array
 {
+    $deferred = array_fill_keys(array_map('strval', is_array($syncResult['deferred'] ?? null) ? $syncResult['deferred'] : []), true);
     $orders = cms_order_chatgpt_local_orders($module);
     $byId = [];
     $byFilename = [];
@@ -2472,9 +2473,12 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                 $stem = pathinfo($filename, PATHINFO_FILENAME);
                 if (isset($byId[$stem])) $orderId = $stem;
             }
+            $deferredIssue = ($filename !== '' && isset($deferred[$filename])) || ($orderId !== '' && isset($deferred[$orderId]));
             $transient = preg_match('/(?:Busy|Deferred|Timeout|RateLimit|Network|Connection|Transport|Lock|Temporary|temporar|LocalRequestMissing|قفل|معوق|اتصال|ارتباط|تلاش مجدد)/iu', $type . ' ' . $message) === 1;
             if ($transient) continue;
-            $permanent = preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|MalformedDirectoryEntry|LocalOrderMappingMissing|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده|ساختار معتبر نیست)/iu', $type . ' ' . $message) === 1;
+            $hasDeliveryReference = $orderId !== '' || $filename !== '' || is_string($issue['remote_path'] ?? null) || is_string($issue['path'] ?? null);
+            $permanent = (!$deferredIssue && $group === 'failures' && $hasDeliveryReference)
+                || preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|MalformedDirectoryEntry|LocalOrderMappingMissing|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده|ساختار معتبر نیست)/iu', $type . ' ' . $message) === 1;
             if (!$permanent) continue;
             if ($orderId === '' || !isset($byId[$orderId])) {
                 try {
