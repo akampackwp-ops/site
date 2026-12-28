@@ -460,7 +460,8 @@ try {
         'the first return records a visible remote archive failure while retaining its local quarantine record');
     $archiveRetryOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $archiveRetryId));
     $archiveRetryLocalBefore = (string) ($archiveRetryOrder['returned_delivery_local_path'] ?? '');
-    $archiveRetryPath = (string) ($firstArchiveAttempt['delivery_path'] ?? '');
+    $archiveRetryLocalPath = (string) ($archiveRetryOrder['returned_delivery_local_path'] ?? '');
+    $archiveRetryPath = cms_order_chatgpt_remote_directory('seo', 'deliveries') . '/returned/' . basename($archiveRetryLocalPath);
     $secondArchiveAttempt = cms_order_chatgpt_mark_delivery_returned(
         'seo', $archiveRetryId, 'Retry the same return.', 'TranslationValidationFailure',
         $archiveRetryDelivery, 'seo-return-archive-retry-1.json', true, str_repeat('d', 40)
