@@ -480,54 +480,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             });
             $notice = $mode === 'openai' ? 'اجرای خودکار OpenAI فعال شد؛ GitHub و آرشیو سفارش‌ها همچنان فعال می‌مانند.' : 'حالت دستی فعال شد؛ سفارش‌ها برای انجام توسط ChatGPT در GitHub قرار می‌گیرند.';
             cms_security_audit_log('order_execution_mode_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-        } elseif ($action === 'delete_rejected_order') {
-            $moduleToDelete = is_string($_POST['module'] ?? null) ? $_POST['module'] : '';
-            $orderToDelete = is_string($_POST['order_id'] ?? null) ? $_POST['order_id'] : '';
-            if (($_POST['confirm_delete'] ?? '') !== 'yes') throw new InvalidArgumentException('تأیید حذف سفارش الزامی است.');
-            $deleted = cms_order_chatgpt_delete_rejected_order($moduleToDelete, $orderToDelete);
-            $notice = 'سفارش خراب و فایل‌های مرتبط آن از CMS و GitHub حذف شدند.';
-            // Recreate only work that is still genuinely missing. SEO pages are
-            // skipped automatically when all three metadata fields are already filled.
-            if ($moduleToDelete === 'seo') {
-                require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
-                $sourceIds = is_array($deleted['content_ids'] ?? null) ? $deleted['content_ids'] : [(string) ($deleted['content_id'] ?? '')];
-                $sourceIds = array_values(array_unique(array_filter($sourceIds, static fn($id): bool => is_string($id) && cms_content_json_id_is_valid($id))));
-                $pdo = cms_auth_db();
-                foreach ($sourceIds as $sourceId) {
-                    $regenerated = cms_seo_create_auto_chatgpt_order($pdo, $sourceId, (int) ($actor['id'] ?? 0));
-                    if (($regenerated['status'] ?? '') === 'seo-order-created') $notice .= ' سفارش سئوی لازم برای یک محتوا دوباره ساخته شد.';
-                    elseif (($regenerated['status'] ?? '') === 'metadata-complete') $notice .= ' سئوی یکی از برگه‌ها کامل است؛ سفارش تازه‌ای لازم نبود.';
-                }
-            } elseif ($moduleToDelete === 'multilingual') {
-                $moduleStateAfterDelete = cms_module_state_read();
-                $adapterPath = dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
-                if (($moduleStateAfterDelete['multilingual']['status'] ?? '') === 'active'
-                    && is_file($adapterPath) && !is_link($adapterPath)) {
-                    require_once $adapterPath;
-                    $pdo = cms_auth_db();
-                    $bundle = is_array($deleted['bundle'] ?? null) ? $deleted['bundle'] : [];
-                    $locales = [];
-                    foreach (($bundle['content_packages'] ?? []) as $package) {
-                        if (!is_array($package)) continue;
-                        $contentId = $package['source']['content_id'] ?? null;
-                        $locale = $package['target']['locale'] ?? null;
-                        if (is_string($contentId) && cms_content_json_id_is_valid($contentId)
-                            && is_string($locale)) {
-                            $result = cms_multilingual_create_auto_chatgpt_orders_for_content(
-                                $pdo, $contentId, (int) ($actor['id'] ?? 0), [$locale], true
-                            );
-                            if (!empty($result['created'])) $notice .= ' سفارش ترجمه جایگزین ساخته شد.';
-                        }
-                    }
-                    foreach (($bundle['shared_packages'] ?? []) as $package) {
-                        $locale = is_array($package) ? ($package['target_locale'] ?? null) : null;
-                        if (!is_string($locale)) continue;
-                        $result = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int) ($actor['id'] ?? 0), [$locale]);
-                        if (!empty($result['created'])) $notice .= ' سفارش اصلاحی عبارت‌های مشترک ساخته شد.';
-                    }
-                }
-            }
-            cms_security_audit_log('chatgpt_rejected_order_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'toggle_github_connection') {
             $connection = cms_github_connection_status();
             if (!empty($connection['connected'])) {
@@ -614,6 +566,12 @@ try {
     // Optional modules may be removed; reconcile Content Studio slots only while its code exists.
     if (function_exists('content_studio_ensure_open_slots')) {
         content_studio_ensure_open_slots();
+    }
+    require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
+    try {
+        cms_seo_reconcile_unsent_page_orders(cms_auth_db());
+    } catch (Throwable $seoReconcileError) {
+        error_log('SEO page-order reconciliation failed: ' . get_class($seoReconcileError));
     }
     $orders = cms_order_chatgpt_local_orders();
     // Superseded Content Studio duplicates stay in private storage for audit,
@@ -1265,7 +1223,7 @@ foreach ([
 }
 ?>
 <?php if ($statusDetails !== []): ?><details><summary>جزئیات کامل وضعیت (<?= count($statusDetails) ?> مورد)</summary><?php foreach ($statusDetails as [$detailLabel, $detailValue]): ?><p><strong><?= cms_escape($detailLabel) ?>:</strong> <span dir="auto"><?= cms_escape($detailValue) ?></span></p><?php endforeach; ?></details><?php endif; ?>
-</div><div class="github-order-side"><?php $displayState=$state==='returned'?'returned':($contentQueued?'unsent':($state==='failed'?'failed':$state));$displayStateLabel=$state==='returned'?'مرجوعی':($contentQueued?'ارسال نشده':($labels[$state]??$state)); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?><?php if(in_array($state,['returned','needs_revision'],true)&&empty($order['is_returned_orphan'])): ?><form method="post" class="github-delete-order-form" onsubmit="return confirm('این سفارش خراب و فایل‌های مرتبط آن از CMS و GitHub حذف شود؟');"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="delete_rejected_order"><input type="hidden" name="module" value="<?= cms_escape($module) ?>"><input type="hidden" name="order_id" value="<?= cms_escape($orderId) ?>"><input type="hidden" name="confirm_delete" value="yes"><button type="submit" class="github-delete-order" title="حذف کامل سفارش خراب" aria-label="حذف کامل سفارش خراب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg></button></form><?php endif;?></div></article>
+</div><div class="github-order-side"><?php $displayState=$state==='returned'?'returned':($contentQueued?'unsent':($state==='failed'?'failed':$state));$displayStateLabel=$state==='returned'?'مرجوعی':($contentQueued?'ارسال نشده':($labels[$state]??$state)); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
 <?php endforeach; endif; ?>
 </section>
 </section>
