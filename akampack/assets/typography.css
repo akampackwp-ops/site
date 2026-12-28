@@ -9,6 +9,16 @@
 @font-face{font-family:Dana;src:url(fonts/DanaFaNum-Hairline.woff2) format("woff2");font-style:normal;font-weight:100;font-display:swap}
 @font-face{font-family:Dana;src:url(fonts/DanaFaNum-UltraLight.woff2) format("woff2");font-style:normal;font-weight:250;font-display:swap}
 
+/* Latin glyphs and numerals use the original Dana files; Persian and Arabic continue using DanaFaNum. */
+@font-face{font-family:Dana;src:url(fonts/dana-latin/dana-thin.ttf) format("truetype");font-style:normal;font-weight:100;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+@font-face{font-family:Dana;src:url(fonts/dana-latin/dana-extralight.ttf) format("truetype");font-style:normal;font-weight:200;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+@font-face{font-family:Dana;src:url(fonts/dana-latin/dana-light.ttf) format("truetype");font-style:normal;font-weight:300;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+@font-face{font-family:Dana;src:url(fonts/dana-latin/dana-regular.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+@font-face{font-family:Dana;src:url(fonts/dana-latin/dana-medium.ttf) format("truetype");font-style:normal;font-weight:500;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+@font-face{font-family:Dana;src:url(fonts/dana-latin/dana-bold.ttf) format("truetype");font-style:normal;font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+@font-face{font-family:Dana;src:url(fonts/dana-latin/dana-extrabold.ttf) format("truetype");font-style:normal;font-weight:800;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+@font-face{font-family:Dana;src:url(fonts/dana-latin/dana-black.ttf) format("truetype");font-style:normal;font-weight:900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+
 body{font-family:Dana,Tahoma,Arial,sans-serif}
 
 .icon{display:inline-block;width:1.2em;height:1.2em;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
