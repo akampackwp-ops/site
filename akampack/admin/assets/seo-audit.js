@@ -53,7 +53,17 @@ const extract=()=>{
    bag.images.push({src,alt:String(alt||''),decorative:!!decorative,featured:!!featured});
   };
   const collectPageImages=(node,key='',depth=0)=>{
-   if(depth>24||!node||typeof node!=='object')return;
+   if(depth>24||node===null||node===undefined)return;
+   if(typeof node==='string'){
+    if(/<\s*img\b/i.test(node)){
+     const before=bag.images.length;
+     parseHtml(node,bag);
+     const parsedImages=bag.images.splice(before);
+     parsedImages.forEach(img=>addPageImage(img.src,img.alt,false,img.decorative));
+    }
+    return;
+   }
+   if(typeof node!=='object')return;
    if(Array.isArray(node)){node.forEach(item=>collectPageImages(item,key,depth+1));return;}
    if(key==='featured_image'&&typeof node.url==='string'){
     addPageImage(node.url,node.alt_text||node.alt||'',true,false);
