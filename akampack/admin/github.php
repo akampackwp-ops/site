@@ -49,6 +49,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (($moduleState['multilingual']['status'] ?? '') !== 'active') {
                 throw new RuntimeException('ماژول ترجمه فعال نیست؛ ارسال سفارش‌های ترجمه متوقف شد.');
             }
+            // A rejected delivery is immutable. Before sending, regenerate only
+            // the missing/invalid deltas from its source packages and approved memory.
+            // This makes the next send action self-healing without resaving languages.
+            require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+            $translationRepair = ['created' => [], 'failed' => [], 'checked' => 0];
+            try {
+                $translationRepair = cms_multilingual_requeue_needs_revision_orders(
+                    cms_auth_db(),
+                    (int) ($actor['id'] ?? 0)
+                );
+            } catch (Throwable $repairError) {
+                $translationRepair['failed'][] = ['message' => substr($repairError->getMessage(), 0, 1000)];
+                error_log('Multilingual needs-revision reconciliation failed: ' . get_class($repairError));
+            }
             $multilingualKeys = [];
             foreach (cms_order_chatgpt_local_orders('multilingual') as $translationOrder) {
                 $translationId = (string) ($translationOrder['order_id'] ?? '');
@@ -70,7 +84,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'published_count' => $publishedCount,
                 'failed_count' => $failedCount,
             ];
+            $repairCreated = count($translationRepair['created'] ?? []);
+            $repairFailed = count($translationRepair['failed'] ?? []);
+            $ajaxExtra['repair_created_count'] = $repairCreated;
+            $ajaxExtra['repair_failed_count'] = $repairFailed;
             $notice = $publishedCount . ' سفارش ترجمه در این مرحله به GitHub ارسال شد.'
+                . ($repairCreated > 0 ? ' ' . $repairCreated . ' سفارش اصلاحی نیز به‌صورت خودکار ساخته شد.' : '')
+                . ($repairFailed > 0 ? ' بازسازی ' . $repairFailed . ' مورد به بررسی نیاز دارد.' : '')
                 . ($failedCount > 0 ? ' ارسال یک سفارش ترجمه ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
             if ($publishedCount === 0 && $failedCount === 0 && $remaining !== []) {
                 $notice = 'سفارش‌های ترجمه باقی‌مانده در حال پردازش یا نیازمند بررسی هستند؛ کمی بعد دوباره تلاش کنید.';
