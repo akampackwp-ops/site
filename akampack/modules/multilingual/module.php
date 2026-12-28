@@ -18,6 +18,7 @@ return [
                     robots VARCHAR(30) NOT NULL DEFAULT 'index,follow',
                     is_source TINYINT(1) NOT NULL DEFAULT 0,
                     is_enabled TINYINT(1) NOT NULL DEFAULT 1,
+                    is_public_ready TINYINT(1) NOT NULL DEFAULT 1,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                     PRIMARY KEY (id),
@@ -276,6 +277,9 @@ return [
             }
             if (!in_array('robots', $languageColumns, true)) {
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD COLUMN robots VARCHAR(30) NOT NULL DEFAULT 'index,follow' AFTER direction");
+            }
+            if (!in_array('is_public_ready', $languageColumns, true)) {
+                $pdo->exec('ALTER TABLE mod_multilingual_languages ADD COLUMN is_public_ready TINYINT(1) NOT NULL DEFAULT 1 AFTER is_enabled');
             }
             $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = LOWER(REPLACE(locale, '_', '-')) WHERE is_source = 0 AND url_prefix = ''");
             $hasLanguagePrefixUnique = cms_multilingual_index_matches(
