@@ -2590,6 +2590,7 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             || strlen($segment['translation']) > 2000
             || preg_match('//u', $segment['translation']) !== 1
             || cms_multilingual_translation_is_source_copy($segment['source'], $segment['translation'], $locale)
+            || !cms_multilingual_target_translation_is_valid($segment['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'], $locale)) {
             throw new InvalidArgumentException('ترجمه مشترک ناقص، تکراری، قدیمی یا دارای نشانه فنی/عددی تغییر یافته است: ' . (is_array($segment) && is_string($segment['key'] ?? null) ? $segment['key'] : 'unknown'));
         }
