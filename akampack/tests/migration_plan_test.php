@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 
 $registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
-if (count($registeredMigrations) !== 25
+if (count($registeredMigrations) !== 26
     || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
     || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")
     || ($registeredMigrations[9]['version'] ?? null) !== '010_create_site_menus'
@@ -397,6 +397,7 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
     || !str_contains($installerSource, "['018_create_content_categories', 'content_categories', 'createdContentCategoriesTable']")
     || !str_contains($installerSource, "['024_default_article_category', 'site_settings', 'createdSiteSettingsTable']")
     || !str_contains($installerSource, "['025_site_sync_bridge', 'site_sync_api_keys', 'createdSiteSyncApiKeysTable']")
+    || !str_contains($installerSource, "['026_contact_form_email', 'site_settings', 'createdSiteSettingsTable']")
     || !str_contains($installerSource, "'site_sync_idempotency' => \$createdSiteSyncIdempotencyTable")
     || !str_contains($installerSource, "'site_sync_changes' => \$createdSiteSyncChangesTable")
     || !str_contains($installerSource, "'site_sync_api_keys' => \$createdSiteSyncApiKeysTable")
@@ -410,8 +411,10 @@ if (!is_string($migrationRunner) || !is_string($installerSource)
 
 $mediaManifest = cms_migration_load_manifest(dirname(__DIR__));
 if (($mediaManifest[7]['version'] ?? null) !== '008_create_media_items'
-    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '025_site_sync_bridge'
-    || ($mediaManifest[count($mediaManifest) - 2]['version'] ?? null) !== '024_default_article_category'
+    || ($mediaManifest[array_key_last($mediaManifest)]['version'] ?? null) !== '026_contact_form_email'
+    || !str_contains($mediaManifest[array_key_last($mediaManifest)]['sql'], 'ADD COLUMN contact_form_email VARCHAR(254) NULL')
+    || ($mediaManifest[count($mediaManifest) - 2]['version'] ?? null) !== '025_site_sync_bridge'
+    || ($mediaManifest[count($mediaManifest) - 3]['version'] ?? null) !== '024_default_article_category'
     || ($mediaManifest[count($mediaManifest) - 3]['version'] ?? null) !== '023_add_site_favicon'
     || ($mediaManifest[count($mediaManifest) - 4]['version'] ?? null) !== '022_add_media_content_sha256'
     || ($mediaManifest[count($mediaManifest) - 5]['version'] ?? null) !== '021_add_content_robots'
