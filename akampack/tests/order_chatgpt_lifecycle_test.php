@@ -558,7 +558,18 @@ try {
         && ($actorAJoinResult['order_id'] ?? '') === $actorAJoinId
         && ($actorBJoinResult['status'] ?? '') === 'already-queued'
         && ($actorBJoinResult['order_id'] ?? '') === $actorBJoinId,
-        'identical sent locale joins are matched only within their owning actor and cannot cross-link correction orders');
+        'identical sent locale joins are matched only within their owning actor and cannot cross-link correction orders: '
+        . json_encode([
+            'actor_a' => $actorAJoinResult,
+            'actor_b' => $actorBJoinResult,
+            'local' => array_map(static fn(array $order): array => [
+                'id' => $order['order_id'] ?? '',
+                'actor_id' => $order['actor_id'] ?? null,
+                'request_id' => $order['request_id'] ?? '',
+                'kind' => $order['order_kind'] ?? '',
+                'status' => $order['status'] ?? '',
+            ], cms_order_chatgpt_local_orders('multilingual')),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
     // Rejected-order deletion must remove only its own records, return every SEO
     // content identity from the nested package, and prevent stale remote files
