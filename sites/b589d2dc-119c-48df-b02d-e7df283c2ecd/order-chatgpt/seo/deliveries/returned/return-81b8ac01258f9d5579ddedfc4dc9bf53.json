@@ -1,0 +1,20 @@
+{
+    "schema_version": 1,
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "module": "seo",
+    "order_id": "seo-20261228-104458-873e8d80",
+    "request_id": "",
+    "internal_order_id": "seo-20261228-104458-873e8d80",
+    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/orders/seo-8.json",
+    "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/status/seo-8.json",
+    "error_type": "InvalidArgumentException",
+    "reason": "محتوا پس از دریافت بسته تغییر کرده است؛ بسته قدیمی است و قابل ورود نیست.",
+    "returned_at": "2026-12-28T11:08:11+00:00",
+    "delivery_sha256": "27fc861f1269cc4e29b5619e38e67a967bc09b3e178c56102ab0e7a94019f95b",
+    "delivery_available": true,
+    "local_delivery_path": "deliveries/seo/.returned/seo-20261228-104458-873e8d80-20261228110811-1dbb9e95d5.json",
+    "source_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/deliveries/seo-8.json",
+    "source_blob_sha": "af74716327677a630cae013047ba150444e9bbd7",
+    "returned_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/deliveries/returned/seo-20261228-104458-873e8d80-20261228110811-1dbb9e95d5.json",
+    "returned_reason_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/seo/deliveries/returned/return-81b8ac01258f9d5579ddedfc4dc9bf53.json"
+}
