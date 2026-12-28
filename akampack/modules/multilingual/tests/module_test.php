@@ -504,11 +504,11 @@ $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
 $assert(str_contains($translationOrderSource, 'cms_multilingual_translation_is_source_copy(')
     && !str_contains($translationOrderSource, "hash_equals(\$segment['source'], (string)\$stored['translation'])"),
     'shared translation reconciliation preserves the approved Persian legal company name instead of repeatedly re-queuing it');
-$assert(str_contains($translationOrderSource, 'سفارش تجمیعی تکراری محلی بدون ارسال')
-    && str_contains($translationOrderSource, 'سفارش اولیه تکراری محلی بدون ارسال'),
+$assert(str_contains($translationOrderSource, 'سفارش تجمیعی تکراری محلیِ تأییدشده و ارسال‌نشده')
+    && str_contains($translationOrderSource, 'سفارش اولیه تکراری محلیِ دارای Outbox معتبر و بدون ارسال'),
     'duplicate unsent locale orders are retired so only one mutable order remains per content or locale join');
 $assert(str_contains($translationOrderSource, 'if ($sent !== [] && $unsent !== null)')
-    && str_contains($translationOrderSource, 'سفارش اولیه تکراری پس از ارسال نسخه اصلی بازنشسته شد')
+    && str_contains($translationOrderSource, 'سفارش اولیه تکراریِ دارای Outbox معتبر پس از ارسال نسخه اصلی بازنشسته شد')
     && str_contains($translationOrderSource, '$unsent = null;'),
     'a stray duplicate unsent initial order is retired when an immutable sent initial order already exists, so new revisions go to locale join');
 $splitBundleStart = strpos($translationOrderSource, 'function cms_multilingual_order_split_bundle(');
