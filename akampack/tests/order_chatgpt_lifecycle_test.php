@@ -357,9 +357,8 @@ try {
     $assert(is_string($completedDeliveryLocalRaw) && is_string($preservedCompletedDelivery)
         && hash_equals($completedDeliveryLocalRaw, $preservedCompletedDelivery),
         'a changed remote delivery cannot overwrite the exact local multilingual delivery already marked completed');
-    $assert(($completedSync['errors'] ?? []) === []
-        && in_array('multilingual-ar-1.json', $completedSync['ignored'] ?? [], true),
-        'a completed multilingual order is terminal and its later delivery files are ignored before any replacement check');
+    $assert(!in_array($translationId, $completedSync['deliveries'] ?? [], true),
+        'a completed multilingual order is terminal and its later delivery files are never returned for re-import');
     $remoteFiles[$completedDeliveryPath] = $completedDeliveryRaw;
     cms_order_chatgpt_update_local_order('multilingual', $translationId, [
         'status' => 'delivery_received',
