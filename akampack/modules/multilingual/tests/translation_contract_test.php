@@ -1148,7 +1148,10 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
     $statusNote = (string) ($status['note'] ?? '');
     $sourceSnapshotStale = str_contains($statusNote, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده');
     if ($sourceSnapshotStale) $issues[] = 'source_snapshot_stale';
-    if ($fixtureStatus === 'needs_revision') {
+    if ($fixtureStatus === 'processing') {
+        $assert($issues === [],
+            $fixtureId . ' processing delivery has no remaining source-copy, protected-token, metadata or slug issues');
+    } elseif ($fixtureStatus === 'needs_revision') {
         $assert($issues !== [],
             $fixtureId . ' needs_revision status is supported by a protected-token, slug or stale-source validation failure');
     }
