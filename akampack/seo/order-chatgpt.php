@@ -564,6 +564,14 @@ function cms_order_chatgpt_import_seo(): array
                         true,
                         is_string($localOrder['delivery_remote_blob_sha'] ?? null) ? $localOrder['delivery_remote_blob_sha'] : null
                     );
+                    // Keep the remote workflow marker compatible with the correction
+                    // prompt contract; the local CMS order itself is now in returned.
+                    $revisionOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
+                    cms_order_chatgpt_github_write(
+                        cms_order_chatgpt_remote_order_path('seo', 'status', (string) $orderId, $revisionOrder),
+                        ['schema_version' => 1, 'site_id' => cms_order_chatgpt_site_id(), 'module' => 'seo', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
+                        'Request revision for SEO order ' . $orderId
+                    );
                 } catch (Throwable $returnError) {
                     error_log('SEO rejected delivery could not be moved to returned archive: ' . get_class($returnError));
                 }
