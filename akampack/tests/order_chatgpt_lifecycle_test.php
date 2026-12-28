@@ -87,8 +87,7 @@ try {
         ['module' => 'seo', 'id' => 'seo-lifecycle-20261225', 'filename' => 'seo-1.json', 'package_type' => 'seo_package_request'],
         ['module' => 'content_studio', 'id' => 'cs-lifecycle-20261225', 'filename' => 'content-studio-1.json', 'package_type' => 'content_studio_request'],
         ['module' => 'google_reports', 'id' => 'gr-lifecycle-20261225', 'filename' => 'google-reports-1.json', 'request_id' => 'google-reports-1', 'package_type' => 'analysis_request'],
-        ['module' => 'multilingual', 'id' => 'ml-lifecycle-20261225', 'filename' => 'multilingual-ar-1.json', 'locale' => 'ar', 'package_type' => 'translation_bundle_request'],
-        ['module' => 'multilingual', 'id' => 'ml-completed-lifecycle-20261225', 'filename' => 'multilingual-en-1.json', 'locale' => 'en', 'package_type' => 'translation_bundle_request'],
+        ['module' => 'multilingual', 'id' => 'ml-lifecycle-20261225', 'filename' => 'multilingual-ar-1.json', 'package_type' => 'translation_bundle_request'],
     ];
 
     foreach ($fixtures as $fixture) {
@@ -104,8 +103,8 @@ try {
         ];
         if (isset($fixture['request_id'])) $package['request_id'] = $fixture['request_id'];
         if ($module === 'multilingual') {
-            $locale = is_string($fixture['locale'] ?? null) ? $fixture['locale'] : 'ar';
-            $package['request_id'] = 'multilingual-' . $locale;
+            $locale = 'ar';
+            $package['request_id'] = 'multilingual-ar';
             $package['_kaveh_local_actor_id'] = 73;
             $package['bundle'] = [
                 'format' => 'kaveh-translation-bundle',
@@ -167,7 +166,6 @@ try {
         $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $id, $local);
         $remote = cms_order_chatgpt_github_read($remotePath);
         if (!isset($remoteOrders[$module])) $remoteOrders[$module] = $remote;
-        if ($module === 'multilingual') $remoteOrders[$module . ':' . ($fixture['locale'] ?? 'ar')] = $remote;
         $assert(($local['status'] ?? '') === 'pending' && empty($local['local_outbox']), $module . ' moves from queued to pending only after GitHub accepts the order');
         $assert(($remote['site_id'] ?? '') === CMS_SITE_ID && ($remote['module'] ?? '') === $module, $module . ' remote order is scoped to the correct installation and module');
         $assert(($remote['internal_order_id'] ?? '') === $id && basename($remotePath) === $fixture['filename'], $module . ' remote order preserves both internal and readable identities');
@@ -336,29 +334,67 @@ try {
     // A completed multilingual order is an immutable import receipt. A later
     // valid-looking delivery with the same source bundle must not replace the
     // exact response whose translations were already imported.
-    $completedFixture = $fixtures[4];
-    $completedId = $completedFixture['id'];
+    $completedId = 'ml-completed-lifecycle-20261225';
+    $completedBundle = $remoteOrders['multilingual']['bundle'];
+    $completedBundle['content_packages'][0]['target']['locale'] = 'en';
+    $completedPackage = [
+        'schema_version' => 1,
+        'module' => 'multilingual',
+        'internal_order_id' => $completedId,
+        'request_id' => 'multilingual-en',
+        'remote_order_filename' => 'multilingual-en-1.json',
+        'package_type' => 'translation_bundle_request',
+        'created_at' => gmdate(DATE_ATOM),
+        'automation_key' => 'multilingual:completed-lifecycle-test',
+        'bundle' => $completedBundle,
+        'bundle_sha256' => hash('sha256', json_encode($completedBundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)),
+        '_kaveh_local_actor_id' => 73,
+    ];
+    cms_order_chatgpt_submit_readable('multilingual', $completedId, $completedPackage, ['title' => 'Completed delivery immutability test']);
+    $completedPublish = cms_order_chatgpt_publish_queued(1);
+    $assert(count($completedPublish['published'] ?? []) === 1 && count($completedPublish['failed'] ?? []) === 0,
+        'the isolated completed multilingual fixture is published before its delivery test');
     $completedLocalOrderPath = cms_order_chatgpt_local_path('orders', 'multilingual', $completedId);
     $completedLocalDeliveryPath = cms_order_chatgpt_local_path('deliveries', 'multilingual', $completedId);
-    $completedRemoteOrder = $remoteOrders['multilingual:en'];
-    $completedDeliveryPath = cms_order_chatgpt_remote_order_path(
+    $completedLocalOrder = cms_order_chatgpt_json_read($completedLocalOrderPath);
+    $completedRemoteOrderPath = cms_order_chatgpt_remote_order_path('multilingual', 'orders', $completedId, $completedLocalOrder);
+    $completedRemoteOrder = cms_order_chatgpt_github_read($completedRemoteOrderPath);
+    $completedDeliveryPath = cms_order_chatgpt_remote_order_path('multilingual', 'deliveries', $completedId, $completedLocalOrder);
+    $completedStatusPath = cms_order_chatgpt_remote_order_path('multilingual', 'status', $completedId, $completedLocalOrder);
+    $sourceDeliveryPath = cms_order_chatgpt_remote_order_path(
         'multilingual',
         'deliveries',
-        $completedId,
-        $completedRemoteOrder
+        $translationId,
+        $remoteOrders['multilingual']
     );
-    $completedDeliveryRaw = $remoteFiles[$completedDeliveryPath];
+    $completedDelivery = json_decode($remoteFiles[$sourceDeliveryPath], true, 64, JSON_THROW_ON_ERROR);
+    $completedDelivery['order_id'] = $completedId;
+    $completedDelivery['internal_order_id'] = $completedId;
+    $completedDelivery['request_id'] = 'multilingual-en';
+    $completedDelivery['remote_order_filename'] = 'multilingual-en-1.json';
+    $completedDelivery['source_bundle_sha256'] = $completedRemoteOrder['bundle_sha256'];
+    $completedDelivery['bundle']['content_packages'][0]['target']['locale'] = 'en';
+    cms_order_chatgpt_github_write($completedDeliveryPath, $completedDelivery, 'Completed multilingual delivery fixture');
+    cms_order_chatgpt_github_write($completedStatusPath, [
+        'schema_version' => 1,
+        'site_id' => CMS_SITE_ID,
+        'module' => 'multilingual',
+        'order_id' => $completedId,
+        'status' => 'processing',
+        'updated_at' => gmdate(DATE_ATOM),
+    ], 'Completed multilingual status fixture');
+    $completedInitialSync = cms_order_chatgpt_sync_module('multilingual');
+    $assert(in_array($completedId, $completedInitialSync['deliveries'] ?? [], true),
+        'the isolated multilingual delivery is received before the order is completed');
     $completedDeliveryLocalRaw = file_get_contents($completedLocalDeliveryPath);
     cms_order_chatgpt_update_local_order('multilingual', $completedId, [
         'status' => 'completed',
         'status_updated_at' => gmdate(DATE_ATOM, time() + 3600),
     ]);
+    $completedDeliveryRaw = $remoteFiles[$completedDeliveryPath];
     $changedCompletedDelivery = json_decode($completedDeliveryRaw, true, 64, JSON_THROW_ON_ERROR);
     $changedCompletedDelivery['bundle']['content_packages'][0]['target']['title'] = 'نسخه متفاوت پس از تکمیل';
-    $remoteFiles[$completedDeliveryPath] = json_encode(
-        $changedCompletedDelivery,
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
-    );
+    cms_order_chatgpt_github_write($completedDeliveryPath, $changedCompletedDelivery, 'Attempt changed completed multilingual delivery');
     $completedSync = cms_order_chatgpt_sync_module('multilingual');
     $preservedCompletedDelivery = file_get_contents($completedLocalDeliveryPath);
     $assert(is_string($completedDeliveryLocalRaw) && is_string($preservedCompletedDelivery)
@@ -366,7 +402,6 @@ try {
         'a changed remote delivery cannot overwrite the exact local multilingual delivery already marked completed');
     $assert(!in_array($completedId, $completedSync['deliveries'] ?? [], true),
         'a completed multilingual order is terminal and its later delivery files are never returned for re-import');
-    $remoteFiles[$completedDeliveryPath] = $completedDeliveryRaw;
 
     $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
         'multilingual',
