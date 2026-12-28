@@ -717,6 +717,7 @@ $languageCatalog = [
     'tr-TR' => ['native_name' => 'ترکی'],
 ];
 $languageOptions = [];
+$languageQueueStatus = [];
 $maintenanceModules = array_values(array_filter(
     cms_modules_catalog(),
     static fn (array $item): bool => ($item['status'] ?? '') !== 'invalid'
@@ -726,6 +727,11 @@ $maintenanceModules = array_values(array_filter(
 if ($multilingualEnabled) {
     require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
+    try {
+        $languageQueueStatus = cms_multilingual_locale_queue_status($pdo);
+    } catch (Throwable $exception) {
+        error_log('Multilingual language queue status could not be read: ' . get_class($exception));
+    }
 }
 $activeLanguageCount = count(array_filter(
     array_keys($languageCatalog),
@@ -908,9 +914,30 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="action" value="save_languages">
 <div class="language-options">
 <?php foreach ($languageCatalog as $locale => $defaults): $saved = $languageOptions[$locale] ?? []; ?>
+<?php
+$queueState = $languageQueueStatus[$locale] ?? [];
+$translationPending = (int) ($queueState['translation_pending'] ?? 0) + (int) ($queueState['translation_processing'] ?? 0);
+$buildPending = (int) ($queueState['build_pending'] ?? 0) + (int) ($queueState['build_processing'] ?? 0);
+$translationFailed = (int) ($queueState['translation_failed'] ?? 0);
+$buildFailed = (int) ($queueState['build_failed'] ?? 0);
+if (empty($saved['is_enabled'])) {
+    $languageStatusText = 'غیرفعال';
+} elseif (!empty($saved['is_public_ready'])) {
+    $languageStatusText = 'منتشر';
+} elseif ($translationFailed + $buildFailed > 0) {
+    $languageStatusText = 'نیازمند تلاش مجدد · ' . ($translationFailed + $buildFailed);
+} elseif ($translationPending > 0) {
+    $languageStatusText = 'در انتظار ترجمه · ' . $translationPending;
+} elseif ($buildPending > 0) {
+    $languageStatusText = 'در حال ساخت خروجی · ' . $buildPending;
+} else {
+    $languageStatusText = 'در انتظار تکمیل';
+}
+?>
 <label class="language-option">
 <input type="checkbox" name="target_locales[]" value="<?= cms_escape($locale) ?>" <?= !empty($saved['is_enabled']) ? 'checked' : '' ?>>
-<span><strong><?= cms_escape($defaults['native_name']) ?></strong><small dir="ltr"><?= cms_escape($locale) ?></small></span>
+<span class="language-option-meta"><strong><?= cms_escape($defaults['native_name']) ?></strong><small dir="ltr"><?= cms_escape($locale) ?></small></span>
+<small class="language-option-status <?= !empty($saved['is_public_ready']) ? 'is-ready' : ((!empty($saved['is_enabled']) && ($translationFailed + $buildFailed) > 0) ? 'has-failure' : '') ?>"><?= cms_escape($languageStatusText) ?></small>
 </label>
 <?php endforeach; ?>
 </div>
