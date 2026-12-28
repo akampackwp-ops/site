@@ -459,12 +459,48 @@ try {
         'source_bundle_sha256' => $translationRemoteBefore['bundle_sha256'],
         'bundle' => $translationPackage['bundle'],
     ];
-    $assert(cms_order_chatgpt_multilingual_delivery_is_authoritative(
+    $remoteOrderForDeliveryCheck = cms_order_chatgpt_github_read($translationRemotePath);
+    $expectedDeliveryPathForCheck = cms_order_chatgpt_remote_directory('multilingual', 'deliveries')
+        . '/' . (string) $translationLocal['remote_order_filename'];
+    $expectedStatusPathForCheck = cms_order_chatgpt_remote_directory('multilingual', 'status')
+        . '/' . (string) $translationLocal['remote_order_filename'];
+    $remoteBundleForCheck = $remoteOrderForDeliveryCheck['bundle'] ?? [];
+    $remoteBundleHashForCheck = $remoteOrderForDeliveryCheck['bundle_sha256'] ?? '';
+    $bundleHashMatchesForCheck = is_string($remoteBundleHashForCheck)
+        && hash_equals($remoteBundleHashForCheck, hash('sha256', json_encode(
+            $remoteBundleForCheck,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+        )));
+    $bundleIdentityMatchesForCheck = cms_multilingual_delivery_matches_order_bundle(
+        $remoteBundleForCheck,
+        $authoritativeDelivery['bundle']
+    );
+    $authoritativeDeliveryCheck = cms_order_chatgpt_multilingual_delivery_is_authoritative(
         $translationOrderId,
         (string) $translationLocal['remote_order_filename'],
         $translationLocal,
         $authoritativeDelivery
-    ), 'an updated remote translation delivery is authoritative only when it matches the original site-scoped order bundle');
+    );
+    $authoritativeDeliveryDiagnostics = [
+        'remote_belongs_to_site' => cms_order_chatgpt_remote_record_belongs_to_site($remoteOrderForDeliveryCheck),
+        'remote_module' => $remoteOrderForDeliveryCheck['module'] ?? null,
+        'remote_order_id' => $remoteOrderForDeliveryCheck['order_id'] ?? null,
+        'remote_internal_order_id' => $remoteOrderForDeliveryCheck['internal_order_id'] ?? null,
+        'remote_filename' => $remoteOrderForDeliveryCheck['remote_order_filename'] ?? null,
+        'remote_order_path_matches' => ($remoteOrderForDeliveryCheck['order_path'] ?? null) === $translationRemotePath,
+        'remote_delivery_path_matches' => ($remoteOrderForDeliveryCheck['expected_delivery_path'] ?? $remoteOrderForDeliveryCheck['delivery_path'] ?? null) === $expectedDeliveryPathForCheck,
+        'remote_status_path_matches' => ($remoteOrderForDeliveryCheck['status_path'] ?? null) === $expectedStatusPathForCheck,
+        'remote_request_id' => $remoteOrderForDeliveryCheck['request_id'] ?? null,
+        'local_request_id' => $translationLocal['request_id'] ?? null,
+        'bundle_hash_matches' => $bundleHashMatchesForCheck,
+        'delivery_belongs_to_site' => cms_order_chatgpt_remote_record_belongs_to_site($authoritativeDelivery),
+        'delivery_source_hash_matches' => ($authoritativeDelivery['source_bundle_sha256'] ?? null) === $remoteBundleHashForCheck,
+        'bundle_identity_matches' => $bundleIdentityMatchesForCheck,
+        'authoritative' => $authoritativeDeliveryCheck,
+    ];
+    $assert($authoritativeDeliveryCheck,
+        'an updated remote translation delivery is authoritative only when it matches the original site-scoped order bundle: '
+        . json_encode($authoritativeDeliveryDiagnostics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     $tamperedDelivery = $authoritativeDelivery;
     $tamperedDelivery['bundle']['content_packages'][0]['segments'][0]['source'] = 'tampered source';
     $assert(!cms_order_chatgpt_multilingual_delivery_is_authoritative(
