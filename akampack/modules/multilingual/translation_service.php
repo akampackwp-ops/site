@@ -691,7 +691,7 @@ function cms_multilingual_translation_is_source_copy(string $source, string $tra
 {
     $baseLocale = strtolower(explode('-', $locale)[0]);
     // Non-Arabic target locales must never contain copied Persian/Arabic-script text.
-    if (!in_array($baseLocale, ['ar', 'fa'], true)
+    if ($baseLocale !== '' && !in_array($baseLocale, ['ar', 'fa'], true)
         && preg_match('/\\p{Arabic}/u', $translation) === 1) return true;
     // Arabic shares most of its script with Persian; reject Persian-specific letters
     // without hardcoding any one installation's company or brand name.
