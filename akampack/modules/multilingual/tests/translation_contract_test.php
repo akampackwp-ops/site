@@ -183,6 +183,8 @@ $assert(str_contains($translationServiceSource, 'Do not spell out numbers writte
     && str_contains($translationServiceSource, 'Flag of Turkey')
     && str_contains($translationServiceSource, 'image alt')
     && str_contains($translationServiceSource, 'no more than about 20% expansion')
+    && str_contains($translationServiceSource, 'role=button')
+    && str_contains($translationServiceSource, 'role=heading')
     && str_contains($translationServiceSource, 'brand_reference.documents attached to this bundle')
     && str_contains($translationServiceSource, 'brand_reference documents attached to this bundle')
     && str_contains($translationServiceSource, 'product terminology')
