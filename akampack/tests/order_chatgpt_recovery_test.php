@@ -581,7 +581,8 @@ try {
         && is_int($disabledLocaleFailurePosition)
         && $disabledLocaleDeferPosition < $disabledLocaleFailurePosition
         && str_contains($multilingualOrderSource, 'زبان مقصد هنگام ورود ترجمه غیرفعال شده است')
-        && str_contains($multilingualOrderSource, 'زبان مشترک بسته فعال نیست'),
+        && str_contains($multilingualOrderSource, 'زبان مشترک بسته فعال نیست')
+        && str_contains($multilingualOrderSource, 'تنظیمات زبان مقصد هنگام انتشار تغییر کرده است'),
         'deliveries for temporarily disabled locales are deferred without being marked as failed, so they remain importable after re-enabling');
 
     $malformedRemoteOrder = $translationLocal;
