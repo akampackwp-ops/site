@@ -2011,6 +2011,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
     $memoryPublishedSources = [];
     foreach ($targets as $locale => $target) {
         $contentPackages = [];
+        $memoryPackagesToPublish = [];
         $blockedOrders = [];
         foreach (array_keys($target['content'] ?? []) as $contentId) {
             $checked++;
@@ -2066,10 +2067,10 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                         && is_string($existing['source_meta_hash'] ?? null)
                         && hash_equals(cms_multilingual_source_metadata_hash($source), (string) $existing['source_meta_hash']);
                     if (!$existingIsCurrent) {
-                        cms_multilingual_import_and_store($pdo, $package);
-                        cms_multilingual_publish_entry($pdo, (string) $contentId, (string) $locale, $actorId, true);
-                        $memoryPublishedLocales[(string) $locale] = true;
-                        $memoryPublishedSources[(string) $contentId] = true;
+                        $memoryPackagesToPublish[] = [
+                            'content_id' => (string) $contentId,
+                            'package' => $package,
+                        ];
                     }
                     $pdo->prepare(
                         "UPDATE mod_multilingual_translation_jobs
@@ -2147,6 +2148,30 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                     'order_kind' => 'shared-strings',
                     'message' => substr($exception->getMessage(), 0, 1000),
                 ];
+            }
+        }
+
+        // If shared strings still have a correction delta, defer these
+        // complete pages until that shared delivery has rebuilt the locale chrome.
+        // Otherwise publish them now from approved memory.
+        if ($sharedPackages === []) {
+            foreach ($memoryPackagesToPublish as $memoryPackage) {
+                $contentId = (string) $memoryPackage['content_id'];
+                try {
+                    cms_multilingual_import_and_store($pdo, $memoryPackage['package']);
+                    cms_multilingual_publish_entry($pdo, $contentId, (string) $locale, $actorId, true);
+                    $memoryPublishedLocales[(string) $locale] = true;
+                    $memoryPublishedSources[$contentId] = true;
+                } catch (Throwable $exception) {
+                    foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
+                        $blockedOrders[(string) $blockedOrderId] = true;
+                    }
+                    $failed[] = [
+                        'content_id' => $contentId,
+                        'locale' => (string) $locale,
+                        'message' => substr($exception->getMessage(), 0, 1000),
+                    ];
+                }
             }
         }
 
