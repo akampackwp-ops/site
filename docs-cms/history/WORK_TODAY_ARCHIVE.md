@@ -296,12 +296,18 @@ CI آخرین تست PHP برای commit تست Multilingual با run `508863574
 - exceptionهای غیرمنتظره در بازسازی فوری و post-delivery اکنون به failures نتیجهٔ refresh اضافه می‌شوند تا در رابط GitHub مدیریت دیده شوند؛ وضعیت تحویل completed حفظ می‌شود و فقط بازیابی بعدی معوق می‌ماند.
 
 ### آزمون اجرایی
-- akampack/tests/order_chatgpt_lifecycle_test.php: ۱۳۷ assertion موفق. با fake GitHub transport دو locale join immutable برای دو مدیر متفاوت و بستهٔ یکسان ساخته و ارسال شدند؛ هر مدیر فقط سفارش خودش را به‌عنوان پوشش معتبر بازیابی کرد.
+- akampack/tests/order_chatgpt_lifecycle_test.php: ۱۳۹ assertion موفق. با fake GitHub transport دو locale join immutable برای دو مدیر متفاوت و بستهٔ یکسان ساخته و ارسال شدند؛ هر مدیر فقط سفارش خودش را به‌عنوان پوشش معتبر بازیابی کرد.
 - آزمون چرخه همچنین ثابت می‌کند فایل محلی order فاقد bundle کامل می‌تواند برای بررسی پوشش به نسخهٔ remote معتبر متصل شود.
 - PHP tests: ۵۴/۵۴؛ Node syntax: ۳۷/۳۷؛ Node tests: ۶/۶.
 - Multilingual schema contract: ۴۷۰ assertion؛ translation contract: ۳۴۹ assertion.
 - MariaDB 10.11 و 11.4: هرکدام ۲۰۱ assertion موفق.
 - Windows tests موفق؛ هر ۶ job مجموعهٔ expanded UI/SEO موفق، شامل SEO/package، sitemap چندزبانه، public UI، JavaScript، Firefox و WebKit.
-- SHA کد و آزمون‌های بررسی‌شده: 0481f70d22ed145cdfb954c3a993f905322a50ea. commitهای بعدی فقط مستندات و فهرست کارهای باز را تغییر می‌دهند.
+- SHA کد و آزمون‌های بررسی‌شده: f0bd5fc489e6a82273229942b16259d65556319d. commitهای بعدی فقط مستندات و فهرست کارهای باز را تغییر می‌دهند.
+
+
+- تکمیل آزمون fail-closed: پس از تغییر مصنوعی bundle در GitHub بدون تغییر bundle_sha256، بررسی join باید order-state-unverified برگرداند و هیچ سفارش تکراری نسازد. helper نیز به‌صورت مستقیم ثابت می‌کند بستهٔ دقیق از GitHub بازیابی می‌شود، درحالی‌که فایل محلی فقط metadata دارد.
+- اعتبارسنجی candidate replacement نیز اکنون actor_id را با actor سفارش مبدأ تطبیق می‌دهد؛ replacement متعلق به مدیر دیگر قابل reuse نیست.
+- دو خطای exception در بازسازی فوری و post-delivery به failures نتیجهٔ refresh اضافه می‌شوند؛ قرارداد PHP این رفتار را کنترل می‌کند.
+- CI نهایی روی SHA f0bd5fc4: PHP 54/54، Node syntax 37/37، Node tests 6/6، lifecycle 139 assertion، schema contract 470، translation contract 349، MariaDB 10.11/11.4 هرکدام 201 assertion، Windows موفق و هر 6 job expanded UI/SEO موفق.
 
 توجه: چرخهٔ کامل needs_revision → replacement → returned → delivery → completed → post-delivery reconciliation هنوز به‌طور یکپارچه با DB و GitHub fixture واحد اجرا نشده است؛ این بخش همچنان در Remaining work.md باز است.
