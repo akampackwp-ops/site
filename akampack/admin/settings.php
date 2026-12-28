@@ -922,6 +922,12 @@ $translationFailed = (int) ($queueState['translation_failed'] ?? 0);
 $buildFailed = (int) ($queueState['build_failed'] ?? 0);
 if (empty($saved['is_enabled'])) {
     $languageStatusText = 'غیرفعال';
+} elseif (!empty($saved['is_public_ready']) && $translationFailed + $buildFailed > 0) {
+    $languageStatusText = 'منتشر · خطای بروزرسانی ' . ($translationFailed + $buildFailed);
+} elseif (!empty($saved['is_public_ready']) && $translationPending > 0) {
+    $languageStatusText = 'منتشر · ترجمه جدید ' . $translationPending;
+} elseif (!empty($saved['is_public_ready']) && $buildPending > 0) {
+    $languageStatusText = 'منتشر · بروزرسانی خروجی ' . $buildPending;
 } elseif (!empty($saved['is_public_ready'])) {
     $languageStatusText = 'منتشر';
 } elseif ($translationFailed + $buildFailed > 0) {
@@ -937,7 +943,7 @@ if (empty($saved['is_enabled'])) {
 <label class="language-option">
 <input type="checkbox" name="target_locales[]" value="<?= cms_escape($locale) ?>" <?= !empty($saved['is_enabled']) ? 'checked' : '' ?>>
 <span class="language-option-meta"><strong><?= cms_escape($defaults['native_name']) ?></strong><small dir="ltr"><?= cms_escape($locale) ?></small></span>
-<small class="language-option-status <?= !empty($saved['is_public_ready']) ? 'is-ready' : ((!empty($saved['is_enabled']) && ($translationFailed + $buildFailed) > 0) ? 'has-failure' : '') ?>"><?= cms_escape($languageStatusText) ?></small>
+<small class="language-option-status <?= ($translationFailed + $buildFailed) > 0 ? 'has-failure' : (!empty($saved['is_public_ready']) ? 'is-ready' : '') ?>"><?= cms_escape($languageStatusText) ?></small>
 </label>
 <?php endforeach; ?>
 </div>
