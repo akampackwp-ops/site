@@ -152,8 +152,7 @@ function cms_seo_page_order_is_superseded_candidate(array $order, string $conten
 {
     return ($order['content_id'] ?? '') === $contentId
         && str_starts_with((string) ($order['automation_key'] ?? ''), 'seo:')
-        && !empty($order['local_outbox'])
-        && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true);
+        && in_array(($order['status'] ?? ''), ['queued', 'send_failed', 'pending', 'processing'], true);
 }
 
 /** Cancel only unsent automatic SEO orders after a page's required metadata is complete. */
@@ -195,10 +194,12 @@ function cms_seo_reconcile_unsent_page_orders_unlocked(PDO $pdo): array
         foreach ($orders as $order) {
             $orderId = (string) ($order['order_id'] ?? '');
             if (!cms_order_chatgpt_id_valid($orderId)) continue;
+            $deliveryPath = cms_order_chatgpt_local_path('deliveries', 'seo', $orderId);
+            if (is_link($deliveryPath) || is_file($deliveryPath)) continue;
             cms_order_chatgpt_update_local_order('seo', $orderId, [
                 'status' => 'superseded',
                 'local_outbox' => false,
-                'status_note' => 'متادیتای سئوی برگه کامل است؛ سفارش خودکار دیگر لازم نیست.',
+                'status_note' => 'هر سه فیلد سئوی برگه دستی تکمیل شده‌اند؛ سفارش خودکار از صف فعال خارج شد و سابقه آن حفظ شد.',
             ]);
             $outboxPath = cms_order_chatgpt_private_root() . '/outbox/seo/' . $orderId . '.json';
             if (is_link($outboxPath)) {
@@ -480,7 +481,7 @@ function cms_order_chatgpt_import_seo(): array
     foreach ($sync['deliveries'] ?? [] as $orderId) {
         try {
             $localOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
-            if (($localOrder['status'] ?? '') === 'completed') continue;
+            if (in_array(($localOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected'], true)) continue;
 
             // Local order summaries created by the shared outbox do not carry the
             // SEO package hash. Recover the authoritative hash from the immutable
