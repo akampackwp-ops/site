@@ -888,8 +888,10 @@ $deliveryLoopAt = strpos($importCode, "foreach (\$sync['deliveries'] ?? [] as \$
 $failedHashShortcutAt = strpos($importCode, "failed_delivery_sha256");
 $assert($importCode !== '' && $requeueAt !== false && $deliveryLoopAt !== false
     && $failedHashShortcutAt !== false && $requeueAt < $deliveryLoopAt
-    && $requeueAt < $failedHashShortcutAt,
-    'previously rejected multilingual deliveries are requeued before unchanged failed-delivery files are skipped');
+    && $requeueAt < $failedHashShortcutAt
+    && str_contains($importCode, 'cms_current_user()')
+    && str_contains($orderSource, '$orderActorId > 0 && $orderActorId !== $actorId'),
+    'previously rejected multilingual deliveries are requeued before unchanged failed-delivery files are skipped, including legacy orders without actor IDs');
 
 $assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
     && str_contains($orderSource, 'cms_multilingual_requeue_needs_revision_orders(')
