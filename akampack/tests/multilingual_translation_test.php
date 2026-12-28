@@ -102,6 +102,87 @@ if (cms_multilingual_delivery_matches_order_bundle($requestedBundle, $omittedSha
     throw new RuntimeException('A delivery that omits a requested shared segment must be rejected.');
 }
 
+$isolatedRequest = [
+    'format' => 'kaveh-translation-bundle',
+    'schema' => 2,
+    'source_locale' => 'fa-IR',
+    'content_packages' => [[
+        'format' => 'kaveh-translation-package',
+        'schema' => 3,
+        'segmenter_version' => 2,
+        'source' => ['content_id' => 'page-locked-001', 'revision' => 7, 'sha256' => str_repeat('c', 64), 'metadata_sha256' => str_repeat('d', 64)],
+        'target' => ['locale' => 'en', 'title' => ''],
+        'segments' => [[
+            'id' => 's_locked_body', 'path' => '/sections/0/body', 'source' => 'متن اصلی فارسی',
+        ]],
+        'metadata_segments' => [[
+            'id' => 'meta_title', 'field' => 'title', 'source' => 'عنوان فارسی', 'source_hash' => hash('sha256', 'عنوان فارسی'),
+        ]],
+        'delta_segments_only' => true,
+    ]],
+    'shared_packages' => [[
+        'format' => 'kaveh-shared-translation-package',
+        'schema' => 1,
+        'source_locale' => 'fa-IR',
+        'target_locale' => 'en',
+        'segments' => [[
+            'key' => 'site:footer:label',
+            'id' => 'sh_' . substr(hash('sha256', 'site:footer:label'), 0, 20),
+            'source' => 'پیوند',
+            'source_hash' => hash('sha256', 'پیوند'),
+        ]],
+    ]],
+];
+$isolatedHash = hash('sha256', json_encode($isolatedRequest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+$isolatedResponse = [
+    'format' => 'kaveh-translation-response',
+    'schema' => 1,
+    'source_bundle_sha256' => $isolatedHash,
+    'content' => [[
+        'content_id' => 'page-locked-001',
+        'locale' => 'en',
+        'translations' => [
+            ['id' => 's_locked_body', 'text' => 'Translated body'],
+            ['id' => 'meta_title', 'text' => 'Translated title'],
+        ],
+    ]],
+    'shared' => [[
+        'locale' => 'en',
+        'translations' => [[
+            'key' => 'site:footer:label',
+            'id' => 'sh_' . substr(hash('sha256', 'site:footer:label'), 0, 20),
+            'text' => 'Link',
+        ]],
+    ]],
+];
+$isolatedMerged = cms_multilingual_translation_response_to_bundle($isolatedRequest, $isolatedResponse, $isolatedHash);
+if (($isolatedMerged['content_packages'][0]['source'] ?? null) !== $isolatedRequest['content_packages'][0]['source']
+    || ($isolatedMerged['content_packages'][0]['segments'][0]['path'] ?? null) !== '/sections/0/body'
+    || ($isolatedMerged['content_packages'][0]['segments'][0]['source'] ?? null) !== 'متن اصلی فارسی'
+    || ($isolatedMerged['content_packages'][0]['segments'][0]['translation'] ?? null) !== 'Translated body'
+    || ($isolatedMerged['content_packages'][0]['target']['title'] ?? null) !== 'Translated title'
+    || ($isolatedMerged['shared_packages'][0]['segments'][0]['translation'] ?? null) !== 'Link'
+    || !cms_multilingual_delivery_matches_order_bundle($isolatedRequest, $isolatedMerged)) {
+    throw new RuntimeException('An isolated translation response must merge only by ID while every source field remains byte-for-byte unchanged.');
+}
+$badResponseHash = $isolatedResponse;
+$badResponseHash['source_bundle_sha256'] = str_repeat('0', 64);
+$throws(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $badResponseHash, $isolatedHash),
+    'isolated translation responses are bound to the exact immutable source bundle hash');
+$missingResponseSegment = $isolatedResponse;
+array_pop($missingResponseSegment['content'][0]['translations']);
+$throws(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $missingResponseSegment, $isolatedHash),
+    'isolated translation responses cannot omit a requested body or metadata ID');
+$duplicateResponseSegment = $isolatedResponse;
+$duplicateResponseSegment['content'][0]['translations'][] = $duplicateResponseSegment['content'][0]['translations'][0];
+$throws(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $duplicateResponseSegment, $isolatedHash),
+    'isolated translation responses reject duplicate IDs');
+$unknownResponseSegment = $isolatedResponse;
+$unknownResponseSegment['content'][0]['translations'][0]['id'] = 's_forged';
+$throws(fn() => cms_multilingual_translation_response_to_bundle($isolatedRequest, $unknownResponseSegment, $isolatedHash),
+    'isolated translation responses reject IDs not present in the immutable request');
+
+
 // Exercise the real redirect writer: successive slug changes must flatten old URLs to one hop.
 $redirectTestRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-multilingual-redirect-' . bin2hex(random_bytes(6));
 if (!mkdir($redirectTestRoot, 0700, true)) {
