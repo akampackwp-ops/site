@@ -806,8 +806,11 @@ $assert(str_contains($staticSource, "'blog_locales'")
 
 $contentRepositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
 $queueStart = strpos($serviceSource, 'function cms_multilingual_process_queue(');
-$queueEnd = strpos($serviceSource, "\nfunction ", $queueStart === false ? 0 : $queueStart + 10);
-$queueCode = $queueStart !== false && $queueEnd !== false
+$queueUnlockedStart = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(', $queueStart === false ? 0 : $queueStart + 10);
+$queueEnd = $queueUnlockedStart === false
+    ? false
+    : strpos($serviceSource, "\nfunction ", $queueUnlockedStart + 10);
+$queueCode = $queueStart !== false && $queueUnlockedStart !== false && $queueEnd !== false
     ? substr($serviceSource, $queueStart, $queueEnd - $queueStart)
     : '';
 $assert($queueCode !== ''
