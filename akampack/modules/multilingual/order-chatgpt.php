@@ -1424,7 +1424,8 @@ function cms_order_chatgpt_import_multilingual(): array
                 || (is_string($localFilename) && $localFilename !== $remoteFilename)
                 || !is_array($remoteBundle)
                 || !is_string($remoteBundleSha)
-                || preg_match('/\\A[a-f0-9]{64}\\z/D', $remoteBundleSha) !== 1) {
+                || preg_match('/\\A[a-f0-9]{64}\\z/D', $remoteBundleSha) !== 1
+                || !hash_equals($remoteBundleSha, hash('sha256', json_encode($remoteBundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)))) {
                 throw new InvalidArgumentException('هویت یا بسته سفارش مرجع GitHub معتبر نیست؛ سفارش محلی با نسخه اصلی تطبیق ندارد.');
             }
             $responseMode = ($delivery['delivery_type'] ?? '') === 'multilingual_translation_response';
