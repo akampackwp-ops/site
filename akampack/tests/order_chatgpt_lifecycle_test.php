@@ -14,7 +14,8 @@ define('CMS_SITE_ID', '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10');
 define('CMS_GITHUB_TEST_TRANSPORT', true);
 
 $remoteFiles = [];
-$GLOBALS['cms_github_test_transport'] = static function (string $method, string $path, array $payload) use (&$remoteFiles): array {
+$failDeletePath = null;
+$GLOBALS['cms_github_test_transport'] = static function (string $method, string $path, array $payload) use (&$remoteFiles, &$failDeletePath): array {
     if ($method === 'GET') {
         if (array_key_exists($path, $remoteFiles)) {
             $raw = $remoteFiles[$path];
@@ -52,6 +53,7 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
         return ['content' => ['path' => $path, 'sha' => $sha], 'commit' => ['sha' => str_repeat('b', 40)]];
     }
     if ($method === 'DELETE') {
+        if ($path === $failDeletePath) throw new RuntimeException('Simulated GitHub deletion failure.');
         if (!isset($remoteFiles[$path])) return [];
         unset($remoteFiles[$path]);
         return ['commit' => ['sha' => str_repeat('c', 40)]];
@@ -481,6 +483,50 @@ try {
     $assert(!is_file(cms_order_chatgpt_local_path('orders', 'seo', $deleteId))
         && count($ignoredDeletedStatuses) === 1 && count($ignoredDeletedDeliveries) === 1,
         'sync ignores reappearing status and delivery files for a tombstoned order without resurrecting it');
+
+    // A mid-flight GitHub failure must leave the source order available so
+    // the same deletion can be retried without losing its replacement payload.
+    $retryDeleteId = 'seo-delete-retry-20261228';
+    $retryPackage = [
+        'schema_version' => 1, 'module' => 'seo', 'internal_order_id' => $retryDeleteId,
+        'package_type' => 'seo_package_request', 'created_at' => gmdate(DATE_ATOM),
+        'seo_package' => ['format' => 'kaveh-seo-package', 'schema' => 2,
+            'items' => [['content_id' => 'page-delete-retry-1']]],
+    ];
+    cms_order_chatgpt_submit_readable('seo', $retryDeleteId, $retryPackage, ['title' => 'Retry SEO deletion test']);
+    cms_order_chatgpt_update_local_order('seo', $retryDeleteId, ['status' => 'needs_revision']);
+    $retryLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $retryDeleteId));
+    $retryOutbox = cms_order_chatgpt_json_read(cms_order_chatgpt_private_root() . '/outbox/seo/' . $retryDeleteId . '.json');
+    $retryOrderPath = cms_order_chatgpt_remote_order_path('seo', 'orders', $retryDeleteId, $retryLocal);
+    $retryStatusPath = cms_order_chatgpt_remote_order_path('seo', 'status', $retryDeleteId, $retryLocal);
+    $retryDeliveryPath = cms_order_chatgpt_remote_order_path('seo', 'deliveries', $retryDeleteId, $retryLocal);
+    cms_order_chatgpt_github_write($retryOrderPath, $retryOutbox, 'Retry SEO order fixture');
+    cms_order_chatgpt_github_write($retryStatusPath, [
+        'schema_version' => 1, 'site_id' => CMS_SITE_ID, 'module' => 'seo',
+        'order_id' => $retryDeleteId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM),
+    ], 'Retry SEO status fixture');
+    cms_order_chatgpt_github_write($retryDeliveryPath, [
+        'schema_version' => 1, 'site_id' => CMS_SITE_ID, 'module' => 'seo',
+        'order_id' => $retryDeleteId, 'delivery_type' => 'seo_package', 'status' => 'ready',
+    ], 'Retry SEO delivery fixture');
+    $failDeletePath = $retryDeliveryPath;
+    $deleteFailed = false;
+    try {
+        cms_order_chatgpt_delete_rejected_order('seo', $retryDeleteId);
+    } catch (RuntimeException) {
+        $deleteFailed = true;
+    }
+    $assert($deleteFailed && is_file(cms_order_chatgpt_local_path('orders', 'seo', $retryDeleteId))
+        && isset($remoteFiles[$retryOrderPath]) && !isset($remoteFiles[$retryStatusPath])
+        && isset($remoteFiles[$retryDeliveryPath]),
+        'a GitHub failure after partial cleanup leaves the source order and local index intact for retry');
+    $failDeletePath = null;
+    $retriedDelete = cms_order_chatgpt_delete_rejected_order('seo', $retryDeleteId);
+    $assert(($retriedDelete['content_ids'] ?? []) === ['page-delete-retry-1']
+        && !is_file(cms_order_chatgpt_local_path('orders', 'seo', $retryDeleteId))
+        && !isset($remoteFiles[$retryOrderPath]) && !isset($remoteFiles[$retryStatusPath])
+        && !isset($remoteFiles[$retryDeliveryPath]),
+        'retry recovers the original SEO payload and completes deletion after a transient GitHub failure');
 
     $centralSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
     $assert(str_contains($centralSource, "$" . "orderPackage['expected_delivery_path']") && str_contains($centralSource, "$" . "packageDeliveryPath === $" . "expectedDeliveryPath"), 'Google Reports legacy mapping recovery validates the canonical expected_delivery_path field');
