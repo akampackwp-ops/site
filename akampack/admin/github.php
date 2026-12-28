@@ -664,7 +664,9 @@ $moduleCounts = [];
 foreach ($moduleDefinitions as $module => $definition) {
     $packageSlug = (string) ($definition['package'] ?? $module);
     $hasReturnedRecords = cms_order_chatgpt_list_returned_deliveries($module) !== [];
-    if (!$definition['always'] && !isset($modulePackages[$packageSlug]) && !$hasReturnedRecords) continue;
+    $hasRejectedOrders = count(array_filter($orders, static fn(array $order): bool => ($order['module'] ?? '') === $module
+        && in_array(($order['status'] ?? ''), ['returned', 'needs_revision'], true))) > 0;
+    if (!$definition['always'] && !isset($modulePackages[$packageSlug]) && !$hasReturnedRecords && !$hasRejectedOrders) continue;
     $moduleCounts[$module] = ['label' => $definition['label'], 'unsent' => 0, 'sent' => 0, 'returned' => 0];
 }
 foreach ($orders as $order) {
@@ -673,7 +675,7 @@ foreach ($orders as $order) {
     if (!isset($moduleCounts[$countModule])) continue;
     $units = $module === 'content_studio' ? max(1, (int) ($order['quantity'] ?? 1)) : 1;
     $orderStatus = (string) ($order['status'] ?? 'pending');
-    if ($orderStatus === 'returned') {
+    if (in_array($orderStatus, ['returned', 'needs_revision'], true)) {
         $moduleCounts[$countModule]['returned'] += $units;
         continue;
     }
