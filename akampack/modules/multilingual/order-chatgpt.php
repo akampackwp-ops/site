@@ -1924,8 +1924,12 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             }
         }
 
-        $replacementId = '';
-        if ($contentPackages !== [] || $sharedPackages !== []) {
+        $existingReplacementIds = array_values(array_unique(array_filter(
+            is_array($target['existing_replacements'] ?? null) ? $target['existing_replacements'] : [],
+            static fn($id): bool => is_string($id) && cms_order_chatgpt_id_valid($id)
+        )));
+        $replacementId = $existingReplacementIds[0] ?? '';
+        if ($replacementId === '' && ($contentPackages !== [] || $sharedPackages !== [])) {
             try {
                 $result = cms_multilingual_queue_locale_join_bundle(
                     (string) $locale,
@@ -1948,16 +1952,12 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             } catch (Throwable $exception) {
                 $failed[] = ['locale' => $locale, 'message' => substr($exception->getMessage(), 0, 1000)];
             }
-        } else {
+        } elseif ($replacementId === '') {
             $failed[] = ['locale' => $locale, 'message' => 'هیچ قطعه ترجمه اصلاح‌پذیری برای ساخت سفارش تازه پیدا نشد.'];
         }
 
         if ($replacementId !== '') {
             foreach (($target['orders'] ?? []) as $oldOrderId => $oldOrder) {
-                if (isset($target['existing_replacements'][$oldOrderId])) {
-                    $returned[] = (string) $oldOrderId;
-                    continue;
-                }
                 try {
                     // Persist the replacement identity first so a retry cannot
                     // create another correction if archiving the old delivery fails.
