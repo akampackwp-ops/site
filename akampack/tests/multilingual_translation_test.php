@@ -657,6 +657,7 @@ if ($sharedReadinessStart === false || $sharedReadinessEnd === false
     || !str_contains($sharedReadinessCode, 'cms_multilingual_translation_preserves_protected_tokens')
     || !str_contains($serviceSource, 'if (!cms_multilingual_shared_translations_complete($pdo, $locale)) continue;')
     || !str_contains($serviceSource, 'function cms_multilingual_locale_queue_status(PDO $pdo): array')
+    || !str_contains($serviceSource, 'is_enabled, is_public_ready')
     || !str_contains($settingsSource, 'cms_multilingual_locale_queue_status($pdo)')
     || !str_contains($settingsSource, 'language-option-status')) {
     throw new RuntimeException('Locale publication must wait for every current approved shared translation, and the settings panel must expose live per-language queue state.');
