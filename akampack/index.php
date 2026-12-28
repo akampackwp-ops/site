@@ -229,6 +229,9 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                     && (int) $settings['homepage_page_id'] === (int) ($item['id'] ?? 0);
                 foreach ($enabledLanguages as $enabledLanguage) {
                     $locale = (string) ($enabledLanguage['locale'] ?? '');
+                    if ($currentLocale !== '' && strcasecmp($locale, $currentLocale) === 0) {
+                        continue;
+                    }
                     $prefix = (string) ($enabledLanguage['url_prefix'] ?? '');
                     $isSourceLanguage = (int) ($enabledLanguage['is_source'] ?? 0) === 1;
                     $targetPath = $isSourceLanguage
@@ -250,14 +253,8 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                         ? '<img src="' . $escape(rtrim($basePath, '/') . '/media/' . $flagCode . '.webp')
                             . '" alt="" loading="lazy">'
                         : '';
-                    $isCurrentLanguage = $currentLocale !== ''
-                        && strcasecmp($locale, $currentLocale) === 0;
-                    $optionClass = $isCurrentLanguage
-                        ? 'hem2-language-option is-current'
-                        : 'hem2-language-option';
-                    $currentAttribute = $isCurrentLanguage ? ' aria-current="true"' : '';
-                    $languageOptions[] = '<button class="' . $optionClass . '" type="button" data-href="'
-                        . $escape($targetPath) . '" lang="' . $escape($locale) . '"' . $currentAttribute . '>'
+                    $languageOptions[] = '<button class="hem2-language-option" type="button" data-href="'
+                        . $escape($targetPath) . '" lang="' . $escape($locale) . '">';
                         . $flag . $escape((string) ($enabledLanguage['native_name'] ?? $locale)) . '</button>';
                 }
                 if ($languageOptions !== []) {
