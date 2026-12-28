@@ -254,7 +254,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                             . '" alt="" loading="lazy">'
                         : '';
                     $languageOptions[] = '<button class="hem2-language-option" type="button" data-href="'
-                        . $escape($targetPath) . '" lang="' . $escape($locale) . '">';
+                        . $escape($targetPath) . '" lang="' . $escape($locale) . '">'
                         . $flag . $escape((string) ($enabledLanguage['native_name'] ?? $locale)) . '</button>';
                 }
                 if ($languageOptions !== []) {
