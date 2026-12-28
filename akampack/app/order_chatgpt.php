@@ -2459,6 +2459,12 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $recordIgnored($kind, $name);
                     continue;
                 }
+                if ($kind === 'status' && ($currentOrder['status'] ?? '') === 'returned') {
+                    // A stale remote status must not revive an unchanged returned delivery.
+                    // The return is cleared only when a different delivery payload arrives.
+                    $recordIgnored($kind, $name);
+                    continue;
+                }
                 if ($kind === 'status') {
                     $status = $remote['status'] ?? null;
                     if (!is_string($status) || !in_array($status, ['processing', 'delivery_received', 'needs_revision', 'failed'], true)) {
