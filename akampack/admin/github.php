@@ -480,6 +480,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             });
             $notice = $mode === 'openai' ? 'اجرای خودکار OpenAI فعال شد؛ GitHub و آرشیو سفارش‌ها همچنان فعال می‌مانند.' : 'حالت دستی فعال شد؛ سفارش‌ها برای انجام توسط ChatGPT در GitHub قرار می‌گیرند.';
             cms_security_audit_log('order_execution_mode_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'delete_rejected_order') {
+            $moduleToDelete = is_string($_POST['module'] ?? null) ? $_POST['module'] : '';
+            $orderToDelete = is_string($_POST['order_id'] ?? null) ? $_POST['order_id'] : '';
+            if (($_POST['confirm_delete'] ?? '') !== 'yes') throw new InvalidArgumentException('تأیید حذف سفارش الزامی است.');
+            $deleted = cms_order_chatgpt_delete_rejected_order($moduleToDelete, $orderToDelete);
+            $notice = 'سفارش خراب و فایل‌های مرتبط آن از CMS و GitHub حذف شدند.';
+            // Recreate only work that is still genuinely missing. SEO pages are
+            // skipped automatically when all three metadata fields are already filled.
+            if ($moduleToDelete === 'seo') {
+                require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
+                $sourceId = (string) ($orderToDelete !== '' ? ($deleted['content_id'] ?? '') : '');
+                $pdo = cms_auth_db();
+                $lookup = $pdo->prepare("SELECT content_id FROM (SELECT :id AS content_id) x");
+                $lookup->execute(['id' => $sourceId]);
+                foreach (cms_order_chatgpt_local_orders('seo') as $candidateOrder) {
+                    if (($candidateOrder['order_id'] ?? '') === $orderToDelete) $sourceId = (string) ($candidateOrder['content_id'] ?? '');
+                }
+                if ($sourceId !== '' && cms_content_json_id_is_valid($sourceId)) {
+                    $regenerated = cms_seo_create_auto_chatgpt_order($pdo, $sourceId, (int) ($actor['id'] ?? 0));
+                    if (($regenerated['status'] ?? '') === 'seo-order-created') $notice .= ' سفارش سئوی لازم دوباره ساخته شد.';
+                    elseif (($regenerated['status'] ?? '') === 'metadata-complete') $notice .= ' سئوی برگه کامل است؛ سفارش تازه‌ای لازم نبود.';
+                }
+            }
+            cms_security_audit_log('chatgpt_rejected_order_deleted', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'toggle_github_connection') {
             $connection = cms_github_connection_status();
             if (!empty($connection['connected'])) {
@@ -776,6 +800,10 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-order-side{display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
 .github-order-view{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 10px;border:1px solid #dce8e7;border-radius:7px;background:#fff;color:#245f5b;text-decoration:none;font-size:10px;font-weight:700;transition:background .15s ease,border-color .15s ease}
 .github-order-view:hover{background:#edf7f5;border-color:#b9d8d2}
+.github-delete-order-form{display:inline-flex;margin:0}
+.github-delete-order{width:32px;height:30px;display:inline-grid;place-items:center;border:1px solid #f0d7d4;border-radius:7px;background:#fff;color:#a52a22;cursor:pointer}
+.github-delete-order:hover{background:#fff0ee;border-color:#e8b8b2}
+.github-delete-order svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .github-order-state.pending{background:#fff3e5;color:#a95a0a}
 .github-order-state.queued{background:#edf4ff;color:#2457a6}.github-order-state.unsent{background:#f1f2f3;color:#555b62}
 .github-order-state.failed{background:#fff0ee;color:#a52a22}
@@ -1211,7 +1239,7 @@ foreach ([
 }
 ?>
 <?php if ($statusDetails !== []): ?><details><summary>جزئیات کامل وضعیت (<?= count($statusDetails) ?> مورد)</summary><?php foreach ($statusDetails as [$detailLabel, $detailValue]): ?><p><strong><?= cms_escape($detailLabel) ?>:</strong> <span dir="auto"><?= cms_escape($detailValue) ?></span></p><?php endforeach; ?></details><?php endif; ?>
-</div><div class="github-order-side"><?php $displayState=$state==='returned'?'returned':($contentQueued?'unsent':($state==='failed'?'failed':$state));$displayStateLabel=$state==='returned'?'مرجوعی':($contentQueued?'ارسال نشده':($labels[$state]??$state)); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?></div></article>
+</div><div class="github-order-side"><?php $displayState=$state==='returned'?'returned':($contentQueued?'unsent':($state==='failed'?'failed':$state));$displayStateLabel=$state==='returned'?'مرجوعی':($contentQueued?'ارسال نشده':($labels[$state]??$state)); ?><span class="github-order-state <?= cms_escape($displayState) ?>"><?= cms_escape($displayStateLabel) ?></span><?php if($canViewOrder):?><a class="github-order-view" href="<?= cms_escape($orderUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif;?><?php if(in_array($state,['returned','needs_revision'],true)&&empty($order['is_returned_orphan'])): ?><form method="post" class="github-delete-order-form" onsubmit="return confirm('این سفارش خراب و فایل‌های مرتبط آن از CMS و GitHub حذف شود؟');"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="delete_rejected_order"><input type="hidden" name="module" value="<?= cms_escape($module) ?>"><input type="hidden" name="order_id" value="<?= cms_escape($orderId) ?>"><input type="hidden" name="confirm_delete" value="yes"><button type="submit" class="github-delete-order" title="حذف کامل سفارش خراب" aria-label="حذف کامل سفارش خراب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg></button></form><?php endif;?></div></article>
 <?php endforeach; endif; ?>
 </section>
 </section>
