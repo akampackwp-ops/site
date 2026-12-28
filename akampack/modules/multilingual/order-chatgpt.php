@@ -234,6 +234,50 @@ function cms_multilingual_order_is_legacy_generic(array $order): bool
         || (is_string($filename) && preg_match('/\Amultilingual-[1-9][0-9]{0,8}\.json\z/D', $filename) === 1);
 }
 
+/**
+ * Load the canonical immutable source bundle for a sent multilingual order.
+ * Local order indexes intentionally contain only lifecycle metadata; the full
+ * bundle lives in GitHub and must be identity/hash-verified before reuse.
+ */
+function cms_multilingual_order_immutable_bundle(array $order): array
+{
+    $orderId = $order['order_id'] ?? null;
+    $filename = $order['remote_order_filename'] ?? null;
+    $requestId = $order['request_id'] ?? null;
+    if (!is_string($orderId) || !cms_order_chatgpt_id_valid($orderId)
+        || !is_string($filename) || $filename === ''
+        || !is_string($requestId) || $requestId === ''
+        || $filename !== $requestId . '.json') {
+        throw new InvalidArgumentException('شناسه و نام فایل سفارش مرجع برای بازیابی بسته معتبر نیست.');
+    }
+    $expectedPath = cms_order_chatgpt_remote_directory('multilingual', 'orders') . '/' . $filename;
+    if (($order['order_path'] ?? null) !== $expectedPath) {
+        throw new InvalidArgumentException('مسیر سفارش مرجع با نام فایل immutable آن مطابقت ندارد.');
+    }
+    $remote = cms_order_chatgpt_github_read($expectedPath);
+    $remoteId = $remote['internal_order_id'] ?? $remote['order_id'] ?? null;
+    $bundle = $remote['bundle'] ?? null;
+    $bundleSha = $remote['bundle_sha256'] ?? null;
+    if (($remote['module'] ?? null) !== 'multilingual'
+        || ($remote['order_id'] ?? null) !== $orderId
+        || ($remote['internal_order_id'] ?? null) !== $orderId
+        || $remoteId !== $orderId
+        || ($remote['request_id'] ?? null) !== $requestId
+        || ($remote['remote_order_filename'] ?? null) !== $filename
+        || ($remote['order_path'] ?? null) !== $expectedPath
+        || (isset($remote['site_id']) && !cms_order_chatgpt_remote_record_belongs_to_site($remote))
+        || !is_array($bundle)
+        || !is_string($bundleSha)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $bundleSha) !== 1
+        || !hash_equals($bundleSha, hash('sha256', json_encode(
+            $bundle,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+        )))) {
+        throw new InvalidArgumentException('بسته immutable سفارش GitHub از نظر هویت سایت، شناسه یا hash معتبر نیست.');
+    }
+    return $bundle;
+}
+
 /** Return true only when the exact immutable order is confirmed in GitHub; null means the remote check failed. */
 function cms_multilingual_order_remote_presence(array $order): ?bool
 {
@@ -644,7 +688,18 @@ function cms_multilingual_queue_locale_join_bundle(
 
     // A sent join already containing every requested revision is sufficient coverage.
     foreach ($sentOrders as $sentOrder) {
-        $sentBundle = is_array($sentOrder['bundle'] ?? null) ? $sentOrder['bundle'] : [];
+        try {
+            $sentBundle = cms_multilingual_order_immutable_bundle($sentOrder);
+        } catch (Throwable $exception) {
+            return [
+                'status' => 'order-state-unverified',
+                'order_id' => (string) ($sentOrder['order_id'] ?? ''),
+                'failed' => [[
+                    'order_id' => (string) ($sentOrder['order_id'] ?? ''),
+                    'message' => 'بسته immutable سفارش ارسال‌شده برای بررسی پوشش قابل تأیید نیست: ' . substr($exception->getMessage(), 0, 500),
+                ]],
+            ];
+        }
         $sentContent = [];
         foreach (($sentBundle['content_packages'] ?? []) as $package) {
             if (is_array($package)) {
@@ -1985,8 +2040,16 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
         $orderId = (string) ($order['order_id'] ?? '');
         if (!cms_order_chatgpt_id_valid($orderId)) continue;
         $replacementId = $order['revision_replacement_order_id'] ?? null;
-        $bundle = $order['bundle'] ?? null;
-        if (!is_array($bundle)) continue;
+        try {
+            $bundle = cms_multilingual_order_immutable_bundle($order);
+        } catch (Throwable $bundleError) {
+            $preflightFailed[] = [
+                'order_id' => $orderId,
+                'message' => 'بسته اصلی سفارش ترجمه از GitHub برای بازسازی قابل تأیید نیست: '
+                    . substr($bundleError->getMessage(), 0, 800),
+            ];
+            continue;
+        }
 
         // A multi-content/multi-locale source order is one lifecycle unit. Do not
         // rebuild or archive any part of it while even one source package is not
@@ -2271,9 +2334,22 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
             $candidate = $localOrdersById[$replacementId] ?? null;
             $candidateStatus = is_array($candidate) ? (string) ($candidate['status'] ?? '') : '';
             $candidateLocales = is_array($candidate) ? ($candidate['target_locales'] ?? []) : [];
-            $candidateBundle = is_array($candidate) ? ($candidate['bundle'] ?? null) : null;
             $candidatePresence = is_array($candidate) ? cms_multilingual_order_remote_presence($candidate) : null;
             $candidateHasDelivery = is_array($candidate) && cms_multilingual_order_delivery_exists($replacementId);
+            $candidateBundle = null;
+            if (is_array($candidate) && ($candidatePresence === true || $candidateHasDelivery)) {
+                try {
+                    $candidateBundle = cms_multilingual_order_immutable_bundle($candidate);
+                } catch (Throwable $bundleError) {
+                    $failed[] = [
+                        'locale' => (string) $locale,
+                        'replacement_order_id' => $replacementId,
+                        'message' => 'بسته immutable سفارش اصلاحی موجود قابل تأیید نیست؛ برای جلوگیری از سفارش تکراری، این زبان در این چرخه دست‌نخورده ماند: '
+                            . substr($bundleError->getMessage(), 0, 500),
+                    ];
+                    continue;
+                }
+            }
             $candidateHasOutbox = is_array($candidate)
                 && $candidatePresence === false
                 && in_array($candidateStatus, ['queued', 'send_failed'], true)
