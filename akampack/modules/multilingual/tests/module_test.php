@@ -277,6 +277,7 @@ foreach (['page', 'article'] as $seoContentType) {
 $scoreSource = [
     'public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
     'source_hash' => str_repeat('a', 64),
+    'content_type' => 'page',
     'title' => 'عنوان صفحه',
     'slug' => 'page',
     'excerpt' => 'خلاصه',
@@ -287,11 +288,15 @@ $scoreSource = [
 $scoreReport = [
     'schema_version' => 1,
     'content_id' => $scoreSource['public_id'],
+    'content_type' => 'page',
     'source_sha256' => $scoreSource['source_hash'],
     'source_metadata_sha256' => cms_multilingual_source_metadata_hash($scoreSource),
     'score' => 100,
+    'status' => 'clear',
+    'findings' => [],
+    'metrics' => ['featured_image' => true, 'missing_alt_count' => 0],
 ];
-$assert(cms_multilingual_content_seo_score_matches($scoreSource, $scoreReport), 'only an exact current SEO score of 100 authorizes a translation order');
+$assert(cms_multilingual_content_seo_score_matches($scoreSource, $scoreReport), 'only a current clear score-100 page audit with verified image and alt metrics authorizes a translation order');
 foreach ([0, 99, 100, 101, '100', null] as $scoreValue) {
     $candidateReport = $scoreReport;
     $candidateReport['score'] = $scoreValue;
@@ -306,6 +311,16 @@ $assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreRep
 $staleScoreReport = $scoreReport;
 $staleScoreReport['content_id'] = '01ARZ3NDEKTSV4RRFFQ69G5FAW';
 $assert(!cms_multilingual_content_seo_score_matches($scoreSource, $staleScoreReport), 'an SEO audit for another content item cannot authorize this translation');
+$noImageScoreReport = $scoreReport;
+$noImageScoreReport['metrics']['featured_image'] = false;
+$assert(!cms_multilingual_content_seo_score_matches($scoreSource, $noImageScoreReport), 'a page without a verified featured image cannot authorize translation');
+$missingAltScoreReport = $scoreReport;
+$missingAltScoreReport['metrics']['missing_alt_count'] = 1;
+$assert(!cms_multilingual_content_seo_score_matches($scoreSource, $missingAltScoreReport), 'a page with missing image alt text cannot authorize translation');
+$pendingScoreReport = $scoreReport;
+$pendingScoreReport['status'] = 'pending';
+$pendingScoreReport['findings'] = [['code' => 'featured_image_alt_missing']];
+$assert(!cms_multilingual_content_seo_score_matches($scoreSource, $pendingScoreReport), 'a pending audit cannot authorize translation even when its numeric score is 100');
 
 $localeBackfillStart = strpos($translationOrderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_locale(');
 $localeBackfillEnd = $localeBackfillStart === false ? false : strpos($translationOrderSource, "\nfunction ", $localeBackfillStart + 10);
