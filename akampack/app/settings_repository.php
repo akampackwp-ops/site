@@ -16,11 +16,15 @@ function cms_settings_validate(array $input): array
 
     $name = $cleanText($input['site_name'] ?? null, 640, true, 'نام سایت');
     $tagline = $cleanText($input['site_tagline'] ?? '', 960, false, 'شعار سایت');
-
+    $contactEmail = $cleanText($input['contact_email'] ?? '', 254, false, 'ایمیل دریافت فرم تماس');
+    if ($contactEmail !== '' && filter_var($contactEmail, FILTER_VALIDATE_EMAIL) === false) {
+        throw new InvalidArgumentException('ایمیل دریافت فرم تماس معتبر نیست.');
+    }
 
     return [
         'site_name' => $name,
         'site_tagline' => $tagline,
+        'contact_email' => $contactEmail !== '' ? $contactEmail : null,
         'favicon_media_public_id' => $input['favicon_media_public_id'] ?? '',
     ];
 }
@@ -150,10 +154,11 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
     if ($faviconReady) {
         $statement = $pdo->prepare(
             'INSERT INTO site_settings
-                (id, site_name, site_tagline, homepage_page_id, blog_homepage_page_id, favicon_media_public_id, updated_by)
-             VALUES (1, :site_name, :site_tagline, :homepage_page_id, :blog_homepage_page_id, :favicon_media_public_id, :updated_by)
+                (id, site_name, site_tagline, contact_email, homepage_page_id, blog_homepage_page_id, favicon_media_public_id, updated_by)
+             VALUES (1, :site_name, :site_tagline, :contact_email, :homepage_page_id, :blog_homepage_page_id, :favicon_media_public_id, :updated_by)
              ON DUPLICATE KEY UPDATE
                 site_name = VALUES(site_name), site_tagline = VALUES(site_tagline),
+                contact_email = VALUES(contact_email),
                 homepage_page_id = VALUES(homepage_page_id),
                 blog_homepage_page_id = VALUES(blog_homepage_page_id),
                 favicon_media_public_id = VALUES(favicon_media_public_id),
@@ -162,8 +167,8 @@ function cms_settings_repository_update(PDO $pdo, array $input, int $actorId): a
     } else {
         $statement = $pdo->prepare(
             'INSERT INTO site_settings
-                (id, site_name, site_tagline, homepage_page_id, blog_homepage_page_id, updated_by)
-             VALUES (1, :site_name, :site_tagline, :homepage_page_id, :blog_homepage_page_id, :updated_by)
+                (id, site_name, site_tagline, contact_email, homepage_page_id, blog_homepage_page_id, updated_by)
+             VALUES (1, :site_name, :site_tagline, :contact_email, :homepage_page_id, :blog_homepage_page_id, :updated_by)
              ON DUPLICATE KEY UPDATE
                 site_name = VALUES(site_name), site_tagline = VALUES(site_tagline),
                 homepage_page_id = VALUES(homepage_page_id),
