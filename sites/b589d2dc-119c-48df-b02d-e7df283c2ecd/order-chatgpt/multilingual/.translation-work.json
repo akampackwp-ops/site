@@ -834,5 +834,401 @@
   "دما، سرعت و نوع تونل یا کابین باید با فیلم همخوانی داشته باشد.": [
     "يجب أن تتوافق درجة الحرارة والسرعة ونوع النفق أو الحجرة مع الفيلم.",
     "Temperature, speed, and tunnel or chamber type must be compatible with the film."
+  ],
+  "متناسب با دستگاه و خط بسته‌بندی": [
+    "بما يتناسب مع الآلة وخط التغليف",
+    "Compatible with the Machine and Packaging Line"
+  ],
+  "رنگ‌های استاندارد": [
+    "الألوان القياسية",
+    "Standard Colors"
+  ],
+  "۴ رنگ": [
+    "٤ ألوان",
+    "4 colors"
+  ],
+  "مشکی، سفید، آبی و سبز": [
+    "الأسود والأبيض والأزرق والأخضر",
+    "Black, White, Blue, and Green"
+  ],
+  "رنگ سفارشی": [
+    "لون حسب الطلب",
+    "Custom Color"
+  ],
+  "قابل تولید": [
+    "قابل للإنتاج",
+    "Available for Production"
+  ],
+  "هماهنگ با رنگ سازمانی یا کدگذاری انبار": [
+    "متوافق مع ألوان هوية المؤسسة أو ترميز المستودع",
+    "Matched to Corporate Colors or Warehouse Coding"
+  ],
+  "طیف رنگ استرچ": [
+    "مجموعة ألوان فيلم الاسترتش",
+    "Stretch Film Color Range"
+  ],
+  "رنگ‌های استاندارد و سفارشی آکام‌پک": [
+    "ألوان AkamPack القياسية والمخصصة",
+    "AkamPack Standard and Custom Colors"
+  ],
+  "استرچ رنگی آکام‌پک در رنگ‌های استاندارد مشکی، سفید، آبی و سبز تولید می‌شود. امکان تولید رنگ سفارشی مطابق رنگ سازمانی برند یا سیستم کدگذاری انبار نیز وجود دارد.": [
+    "تُنتج AkamPack فيلم الاسترتش الملون بالألوان القياسية: الأسود والأبيض والأزرق والأخضر. كما يمكن إنتاج ألوان مخصصة وفق ألوان هوية العلامة التجارية أو نظام ترميز المستودع.",
+    "AkamPack colored stretch film is manufactured in standard black, white, blue, and green. Custom colors can also be produced to match a brand's corporate colors or a warehouse coding system."
+  ],
+  "مشکی": [
+    "أسود",
+    "Black"
+  ],
+  "پنهان‌سازی محتویات و حفظ محرمانگی": [
+    "إخفاء المحتويات والحفاظ على الخصوصية",
+    "Concealing Contents and Maintaining Confidentiality"
+  ],
+  "سفید": [
+    "أبيض",
+    "White"
+  ],
+  "ظاهر مرتب و یکدست پالت": [
+    "مظهر مرتب ومتناسق للمنصة",
+    "A Neat, Uniform Pallet Appearance"
+  ],
+  "آبی": [
+    "أزرق",
+    "Blue"
+  ],
+  "تفکیک سفارش‌ها و دسته‌بندی‌ها": [
+    "تمييز الطلبات والفئات",
+    "Separating Orders and Categories"
+  ],
+  "سبز": [
+    "أخضر",
+    "Green"
+  ],
+  "کدگذاری انبار و خطوط تولید": [
+    "ترميز المستودعات وخطوط الإنتاج",
+    "Warehouse and Production-Line Coding"
+  ],
+  "قرمز": [
+    "أحمر",
+    "Red"
+  ],
+  "نشانه‌گذاری سریع و تفکیک داخلی": [
+    "وضع علامات سريعة والتمييز الداخلي",
+    "Quick Marking and Internal Separation"
+  ],
+  "سفارشی": [
+    "مخصص",
+    "Custom"
+  ],
+  "هماهنگ با هویت بصری برند یا کدگذاری": [
+    "متوافق مع الهوية البصرية للعلامة التجارية أو نظام الترميز",
+    "Matched to Brand Identity or Coding"
+  ],
+  "نمایش رنگ روی صفحه‌نمایش ممکن است با رنگ واقعی فیلم تفاوت داشته باشد؛ تأیید نهایی رنگ باید بر اساس نمونه فیزیکی انجام شود.": [
+    "قد يختلف اللون الظاهر على الشاشة عن اللون الفعلي للفيلم؛ ويجب اعتماد اللون النهائي استناداً إلى عينة فعلية.",
+    "The color displayed on a screen may differ from the actual film color; final color approval should be based on a physical sample."
+  ],
+  "افزودنی و شرایط محیطی": [
+    "المضافات والظروف البيئية",
+    "Additives and Environmental Conditions"
+  ],
+  "محافظت از فیلم استرچ در برابر نور خورشید": [
+    "حماية فيلم الاسترتش من أشعة الشمس",
+    "Protecting Stretch Film from Sunlight"
+  ],
+  "برای نگهداری طولانی‌مدت پالت‌ها در فضای باز، افزودنی مقاوم در برابر UV به حفظ رنگ و استحکام فیلم کمک می‌کند.": [
+    "يساعد استخدام مادة مضافة مقاومة للأشعة فوق البنفسجية (UV) على الحفاظ على لون الفيلم ومتانته عند تخزين المنصات في الهواء الطلق لفترات طويلة.",
+    "For long-term outdoor pallet storage, UV-resistant additives help preserve the film's color and strength."
+  ],
+  "استرچ شفاف": [
+    "فيلم استرتش شفاف",
+    "Clear Stretch Film"
+  ],
+  "برای مشاهده محتویات پالت و کنترل بصری کالا در بسته‌بندی و انبارداری.": [
+    "لمعاينة محتويات المنصة والتحقق بصرياً من البضائع أثناء التغليف والتخزين.",
+    "For viewing pallet contents and visually checking goods during packaging and storage."
+  ],
+  "استرچ رنگی": [
+    "فيلم استرتش ملون",
+    "Colored Stretch Film"
+  ],
+  "برای کدگذاری، تفکیک محموله و کاهش دید مستقیم به محتویات کالا.": [
+    "للترميز وفصل الشحنات وتقليل الرؤية المباشرة لمحتويات البضائع.",
+    "For coding, separating shipments, and reducing direct visibility of goods."
+  ],
+  "افزودنی مقاوم در برابر UV": [
+    "مادة مضافة مقاومة للأشعة فوق البنفسجية (UV)",
+    "UV-Resistant Additive"
+  ],
+  "برای پالت‌هایی که مدت طولانی در فضای باز و زیر نور خورشید نگهداری می‌شوند.": [
+    "للمنصات التي تُخزَّن لفترات طويلة في الهواء الطلق وتحت أشعة الشمس.",
+    "For pallets stored outdoors and exposed to sunlight for extended periods."
+  ],
+  "نیاز به افزودنی UV باید هنگام ثبت سفارش و با توجه به مدت و شرایط نگهداری محموله مشخص شود.": [
+    "يجب تحديد الحاجة إلى مادة مضافة مقاومة للأشعة فوق البنفسجية (UV) عند تقديم الطلب، وفقاً لمدة تخزين الشحنة وظروفها.",
+    "The need for a UV additive should be specified when ordering, based on the shipment's storage duration and conditions."
+  ],
+  "انتخاب نوع رول بر اساس روش بسته‌بندی": [
+    "اختيار نوع اللفة وفق طريقة التغليف",
+    "Choosing the Roll Type by Packaging Method"
+  ],
+  "آکام‌پک فیلم استرچ را در انواع دستی، ماشینی، صنعتی و رنگی تولید می‌کند. انتخاب نوع مناسب به تعداد پالت‌ها، وزن و شکل بار، نوع دستگاه و شرایط حمل‌ونقل بستگی دارد.": [
+    "تنتج AkamPack فيلم الاسترتش بأنواع يدوية وآلية وصناعية وملونة. ويتوقف اختيار النوع المناسب على عدد المنصات ووزن الحمولة وشكلها ونوع الآلة وظروف النقل.",
+    "AkamPack manufactures hand-grade, machine-grade, industrial, and colored stretch film. The right type depends on the number of pallets, load weight and shape, machine type, and transport conditions."
+  ],
+  "با دسته یا غلتک دستی دور پالت پیچیده می‌شود و برای کارگاه‌ها، انبارهای کوچک و تعداد پالت محدود مناسب است؛ بدون نیاز به دستگاه پالت‌پیچ.": [
+    "يُلف حول المنصة يدوياً باستخدام مقبض أو موزع يدوي، ويناسب الورش والمستودعات الصغيرة والكميات المحدودة من المنصات، دون الحاجة إلى آلة لف المنصات.",
+    "Wrapped around the pallet by hand using a handle or dispenser, it suits workshops, small warehouses, and limited pallet volumes without requiring a pallet-wrapping machine."
+  ],
+  "برای دستگاه‌های پالت‌پیچ اتوماتیک و نیمه‌اتوماتیک تولید می‌شود. پیش‌کشش و پیچش یکنواخت دستگاه می‌تواند مصرف فیلم به‌ازای هر پالت را کاهش دهد.": [
+    "يُصنع للاستخدام مع آلات لف المنصات الأوتوماتيكية وشبه الأوتوماتيكية. ويمكن للشد المسبق واللف المنتظم بواسطة الآلة أن يقللا استهلاك الفيلم لكل منصة.",
+    "Designed for automatic and semi-automatic pallet wrappers. Machine pre-stretch and consistent wrapping can reduce film consumption per pallet."
+  ],
+  "فیلم استرچ صنعتی": [
+    "فيلم استرتش صناعي",
+    "Industrial Stretch Film"
+  ],
+  "برای نگهداری بارهای سنگین، پالت‌های حجیم و شرایط دشوار حمل‌ونقل استفاده می‌شود. مقاومت کششی و استحکام پارگی باید متناسب با وزن و شکل بار انتخاب شود.": [
+    "يُستخدم لتثبيت الأحمال الثقيلة والمنصات الكبيرة وفي ظروف النقل الصعبة. وينبغي اختيار مقاومة الشد وقوة التمزق بما يتناسب مع وزن الحمولة وشكلها.",
+    "Used for heavy loads, bulky pallets, and demanding transport conditions. Tensile and tear strength should be selected to suit the load's weight and shape."
+  ],
+  "فیلم استرچ رنگی و شفاف": [
+    "فيلم استرتش ملون وشفاف",
+    "Colored and Clear Stretch Film"
+  ],
+  "هر دو نوع برای ثابت نگه‌داشتن بار روی پالت استفاده می‌شوند. شفاف برای مشاهده محتویات و کنترل موجودی مناسب است؛ رنگی برای تفکیک سفارش‌ها، کدگذاری و پنهان‌کردن محتویات کاربرد دارد.": [
+    "يُستخدم النوعان لتثبيت الحمولة على المنصة. ويناسب الشفاف رؤية المحتويات ومراقبة المخزون؛ أما الملون فيُستخدم لتمييز الطلبات والترميز وحجب محتويات الحمولة.",
+    "Both types secure loads on pallets. Clear film allows contents to be viewed and inventory checked; colored film helps separate orders, code shipments, and conceal contents."
+  ],
+  "انتخاب ضخامت مناسب": [
+    "اختيار السماكة المناسبة",
+    "Choosing the Right Thickness"
+  ],
+  "ضخامت‌های فیلم استرچ و کاربرد آن": [
+    "سماكات فيلم الاسترتش واستخداماتها",
+    "Stretch Film Thicknesses and Their Uses"
+  ],
+  "انتخاب ضخامت مناسب فیلم استرچ بر کیفیت بسته‌بندی، میزان مصرف و استحکام بار تأثیر مستقیم دارد. ضخامت فیلم با توجه به وزن کالا، نوع بسته‌بندی و شرایط حمل‌ونقل انتخاب می‌شود.": [
+    "يؤثر اختيار السماكة المناسبة لفيلم الاسترتش مباشرةً في جودة التغليف ومعدل الاستهلاك وثبات الحمولة. وتُحدد السماكة وفقاً لوزن البضائع ونوع التغليف وظروف النقل.",
+    "Choosing the correct stretch film thickness directly affects packaging quality, consumption, and load stability. Thickness is selected based on product weight, packaging type, and transport conditions."
+  ],
+  "ضخامت (میکرون)": [
+    "السماكة (ميكرون)",
+    "Thickness (microns)"
+  ],
+  "نوع مصرف": [
+    "نوع الاستخدام",
+    "Application Type"
+  ],
+  "ویژگی‌ها": [
+    "الخصائص",
+    "Characteristics"
+  ],
+  "کاربردهای رایج": [
+    "الاستخدامات الشائعة",
+    "Common Applications"
+  ],
+  "۸ تا ۱۲": [
+    "٨ إلى ١٢",
+    "8 to 12"
+  ],
+  "سبک": [
+    "خفيف",
+    "Light"
+  ],
+  "کشش بالا، مصرف کم": [
+    "استطالة عالية واستهلاك منخفض",
+    "High Stretch, Low Consumption"
+  ],
+  "بسته‌بندی کارتن سبک، اقلام فروشگاهی و محصولات کم‌وزن": [
+    "تغليف الكراتين الخفيفة والسلع التجارية والمنتجات منخفضة الوزن",
+    "Packaging Lightweight Cartons, Retail Items, and Low-Weight Products"
+  ],
+  "۱۵ تا ۱۷": [
+    "١٥ إلى ١٧",
+    "15 to 17"
+  ],
+  "نیمه‌سبک": [
+    "متوسط الخفة",
+    "Medium-Light"
+  ],
+  "تعادل بین مصرف و مقاومت": [
+    "توازن بين الاستهلاك والمقاومة",
+    "Balance Between Consumption and Strength"
+  ],
+  "انبارداری عمومی و بسته‌بندی کارتن‌های متوسط": [
+    "التخزين العام وتغليف الكراتين متوسطة الوزن",
+    "General Warehousing and Packaging Medium-Weight Cartons"
+  ],
+  "۲۰ تا ۲۳": [
+    "٢٠ إلى ٢٣",
+    "20 to 23"
+  ],
+  "مقاومت مناسب در برابر پارگی": [
+    "مقاومة مناسبة للتمزق",
+    "Suitable Tear Resistance"
+  ],
+  "پالت‌های صنعتی سبک تا متوسط و خطوط تولید": [
+    "المنصات الصناعية الخفيفة إلى المتوسطة وخطوط الإنتاج",
+    "Light to Medium Industrial Pallets and Production Lines"
+  ],
+  "۲۵ تا ۳۰": [
+    "٢٥ إلى ٣٠",
+    "25 to 30"
+  ],
+  "سنگین": [
+    "ثقيل",
+    "Heavy"
+  ],
+  "استحکام بالا و نگهداری قوی بار": [
+    "متانة عالية وتثبيت قوي للحمولة",
+    "High Strength and Strong Load Retention"
+  ],
+  "بارهای سنگین، حمل‌ونقل طولانی و صادرات": [
+    "الأحمال الثقيلة والنقل لمسافات طويلة والتصدير",
+    "Heavy Loads, Long-Distance Transport, and Export"
+  ],
+  "۳۰ به بالا": [
+    "٣٠ فأكثر",
+    "30 and above"
+  ],
+  "بسیار سنگین": [
+    "ثقيل جداً",
+    "Very Heavy"
+  ],
+  "بیشترین مقاومت و فیکس‌کنندگی": [
+    "أعلى مقاومة وتثبيت",
+    "Maximum Strength and Load Securing"
+  ],
+  "بارهای حجیم، محصولات صنعتی سنگین و شرایط سخت حمل": [
+    "الأحمال الضخمة والمنتجات الصناعية الثقيلة وظروف النقل الشاقة",
+    "Bulky Loads, Heavy Industrial Products, and Demanding Transport Conditions"
+  ],
+  "مواد اولیه و ساختار": [
+    "المواد الخام والتركيب",
+    "Raw Materials and Structure"
+  ],
+  "ساختار پنج‌لایه و مواد اولیه فیلم استرچ": [
+    "التركيب خماسي الطبقات والمواد الخام لفيلم الاسترتش",
+    "Five-Layer Structure and Stretch Film Raw Materials"
+  ],
+  "فیلم استرچ آکام‌پک از پلی‌اتیلن سبک خطی (LLDPE) و با فناوری پنج‌لایه تولید می‌شود. ترکیب مواد اولیه، چسب و افزودنی‌های موردنیاز در کنار تنظیم دقیق لایه‌ها، بر کشسانی، چسبندگی، شفافیت و مقاومت فیلم اثر می‌گذارد.": [
+    "يُنتج فيلم الاسترتش من AkamPack من البولي إيثيلين الخطي منخفض الكثافة (LLDPE) باستخدام تقنية الطبقات الخمس. ويؤثر مزيج المواد الخام والمواد اللاصقة والإضافات المطلوبة، إلى جانب الضبط الدقيق للطبقات، في قابلية تمدد الفيلم والتصاقه وشفافيته ومقاومته.",
+    "AkamPack stretch film is made from linear low-density polyethylene (LLDPE) using five-layer technology. The combination of raw materials, adhesives, and required additives, together with precise layer control, affects the film's stretchability, cling, clarity, and strength."
+  ],
+  "مواد اولیه LLDPE": [
+    "المادة الخام LLDPE",
+    "LLDPE Raw Material"
+  ],
+  "پلی‌اتیلن سبک خطی، پایه اصلی فیلم استرچ است و در ایجاد کشسانی و عملکرد مکانیکی محصول نقش دارد.": [
+    "يشكل البولي إيثيلين الخطي منخفض الكثافة الأساس الرئيسي لفيلم الاسترتش، ويسهم في مرونة المنتج وأدائه الميكانيكي.",
+    "Linear low-density polyethylene is the primary base of stretch film and contributes to its elasticity and mechanical performance."
+  ],
+  "ساختار ۵ Layer به یکنواختی ضخامت، استحکام و چسبندگی لایه‌ها کمک می‌کند.": [
+    "يساعد تركيب ٥ طبقات (Layer) على توحيد السماكة ومتانة الطبقات والتصاقها.",
+    "The 5-layer structure helps provide consistent thickness, strength, and layer cling."
+  ],
+  "چسبندگی و کشسانی": [
+    "الالتصاق وقابلية التمدد",
+    "Cling and Stretchability"
+  ],
+  "میزان چسبندگی و قدرت کشش با توجه به نوع فیلم و کاربرد تنظیم می‌شود تا لایه‌ها بار را به‌خوبی تثبیت کنند.": [
+    "تُضبط درجة الالتصاق وقوة الشد وفقاً لنوع الفيلم واستخدامه، حتى تثبت الطبقات الحمولة جيداً.",
+    "Cling and tensile force are adjusted to the film type and application so the layers secure the load effectively."
+  ],
+  "افزودنی‌های تخصصی": [
+    "إضافات متخصصة",
+    "Specialized Additives"
+  ],
+  "با توجه به نیاز کاربرد، امکان بررسی افزودنی‌هایی برای بهبود مقاومت در برابر سوراخ‌شدگی، ماندگاری، کشش یا شفافیت وجود دارد.": [
+    "وفقاً لمتطلبات الاستخدام، يمكن دراسة إضافات لتحسين مقاومة الثقب والمتانة وقابلية التمدد أو الشفافية.",
+    "Depending on the application, additives can be considered to improve puncture resistance, durability, stretch, or clarity."
+  ],
+  "روش صحیح بسته‌بندی": [
+    "طريقة التغليف الصحيحة",
+    "Proper Packaging Method"
+  ],
+  "چگونه بار را با فیلم استرچ مهار کنیم؟": [
+    "كيف نثبت الحمولة باستخدام فيلم الاسترتش؟",
+    "How to Secure a Load with Stretch Film"
+  ],
+  "کیفیت بسته‌بندی فقط به رول فیلم وابسته نیست؛ آماده‌سازی بار، نقطه شروع پیچش، میزان هم‌پوشانی و کشش یکنواخت نیز بر نتیجه اثر دارند.": [
+    "لا تعتمد جودة التغليف على لفة الفيلم وحدها؛ إذ يؤثر أيضاً تجهيز الحمولة ونقطة بدء اللف ومقدار التداخل والشد المنتظم في النتيجة.",
+    "Packaging quality depends on more than the film roll: load preparation, the starting point, overlap, and consistent tension also affect the result."
+  ],
+  "آماده‌سازی پالت": [
+    "تجهيز المنصة",
+    "Pallet Preparation"
+  ],
+  "چیدمان را پایدار کنید، لبه‌های تیز یا بیرون‌زدگی‌های آسیب‌زا را بررسی کنید و مطمئن شوید بار روی پالت تعادل مناسبی دارد.": [
+    "ثبّت ترتيب البضائع، وافحص الحواف الحادة أو الأجزاء البارزة التي قد تسبب تلفاً، وتأكد من توازن الحمولة على المنصة.",
+    "Stabilize the load arrangement, check for sharp edges or damaging protrusions, and ensure the load is properly balanced on the pallet."
+  ],
+  "اتصال ابتدای فیلم": [
+    "تثبيت بداية الفيلم",
+    "Securing the Film Start"
+  ],
+  "ابتدای رول را به نقطه‌ای مطمئن در بخش پایینی بار یا پالت متصل کنید تا پیچش از پایه شروع شود.": [
+    "ثبّت بداية اللفة في نقطة آمنة أسفل الحمولة أو على المنصة، حتى يبدأ اللف من القاعدة.",
+    "Attach the beginning of the roll to a secure point near the bottom of the load or pallet so wrapping starts at the base."
+  ],
+  "پیچش یکنواخت": [
+    "لف منتظم",
+    "Consistent Wrapping"
+  ],
+  "فیلم را با کشش کنترل‌شده و هم‌پوشانی منظم دور بار بپیچید؛ از کشش بیش از حد که می‌تواند به کالا یا فیلم آسیب بزند پرهیز کنید.": [
+    "لف الفيلم حول الحمولة بشدّ مضبوط وتداخل منتظم؛ وتجنب الشد المفرط الذي قد يتلف البضائع أو الفيلم.",
+    "Wrap the film around the load with controlled tension and even overlap; avoid excessive tension that could damage the goods or film."
+  ],
+  "تقویت بخش‌های حساس": [
+    "تعزيز المناطق الحساسة",
+    "Reinforcing Vulnerable Areas"
+  ],
+  "در صورت نیاز، بخش پایینی، گوشه‌ها و نقاطی را که احتمال لغزش دارند با الگوی پیچش مناسب تقویت کنید.": [
+    "عند الحاجة، عزز الجزء السفلي والزوايا والنقاط المعرضة للانزلاق باستخدام نمط لف مناسب.",
+    "When needed, reinforce the bottom, corners, and areas prone to slipping with an appropriate wrapping pattern."
+  ],
+  "تکمیل پوشش": [
+    "استكمال الغلاف",
+    "Completing the Wrap"
+  ],
+  "پیچش را تا ارتفاع موردنیاز ادامه دهید و در پایان، انتهای فیلم را به لایه زیرین بچسبانید یا به روش ایمن تثبیت کنید.": [
+    "واصل اللف حتى الارتفاع المطلوب، ثم ألصق نهاية الفيلم بالطبقة السفلية أو ثبّتها بطريقة آمنة.",
+    "Continue wrapping to the required height, then attach the film end to the underlying layer or secure it safely."
+  ],
+  "کنترل نهایی": [
+    "الفحص النهائي",
+    "Final Check"
+  ],
+  "پایداری بار، پوشش گوشه‌ها، شل‌نبودن لایه‌ها و امکان جابه‌جایی ایمن پالت را پیش از انتقال بررسی کنید.": [
+    "تحقق قبل النقل من ثبات الحمولة وتغطية الزوايا وعدم ارتخاء الطبقات وإمكانية تحريك المنصة بأمان.",
+    "Before moving the pallet, check load stability, corner coverage, layer tightness, and safe handling."
+  ],
+  "حوزه‌های مصرف": [
+    "مجالات الاستخدام",
+    "Applications"
+  ],
+  "کاربرد فیلم استرچ شفاف و رنگی در صنایع مختلف": [
+    "استخدام فيلم الاسترتش الشفاف والملون في مختلف الصناعات",
+    "Clear and Colored Stretch Film Applications Across Industries"
+  ],
+  "فیلم استرچ برای تثبیت کارتن‌ها، جعبه‌ها و قطعات روی پالت و آماده‌سازی آن‌ها برای انبارداری و حمل‌ونقل در صنایع غذایی، تولیدی، لوازم خانگی و مراکز توزیع استفاده می‌شود. نوع دستی یا ماشینی و ویژگی‌هایی مانند رنگ یا افزودنی UV با توجه به نوع کالا و شرایط نگهداری انتخاب می‌شوند.": [
+    "يُستخدم فيلم الاسترتش لتثبيت الكراتين والصناديق والقطع على المنصات وتجهيزها للتخزين والنقل في الصناعات الغذائية والتصنيعية والأجهزة المنزلية ومراكز التوزيع. ويُختار النوع اليدوي أو الآلي وخصائص مثل اللون أو إضافات UV وفقاً لنوع البضائع وظروف التخزين.",
+    "Stretch film is used to secure cartons, boxes, and components on pallets and prepare them for storage and transport in food manufacturing, general manufacturing, home-appliance, and distribution operations. Hand or machine grades and options such as color or UV additives are selected according to the goods and storage conditions."
+  ],
+  "بازدید قائم‌مقام آکام‌پک از کارخانه": [
+    "زيارة نائب مدير AkamPack للمصنع",
+    "AkamPack Deputy Manager's Visit to the Factory"
+  ],
+  "کارخانه تولید فیلم استرچ آکام‌پک": [
+    "مصنع AkamPack لإنتاج فيلم الاسترتش",
+    "AkamPack Stretch Film Manufacturing Plant"
+  ],
+  "قیمت و عوامل سفارش": [
+    "السعر وعوامل الطلب",
+    "Pricing and Order Factors"
+  ],
+  "چه عواملی قیمت فیلم استرچ را تعیین می‌کنند؟": [
+    "ما العوامل التي تحدد سعر فيلم الاسترتش؟",
+    "What Determines Stretch Film Pricing?"
   ]
 }
