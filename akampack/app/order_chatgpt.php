@@ -2185,6 +2185,14 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
             cms_order_chatgpt_json_write($localReasonPath, $record);
         } catch (Throwable $remoteArchiveError) {
             $archiveError = substr($remoteArchiveError->getMessage(), 0, 500);
+            $remoteReasonPath = '';
+            $record['returned_delivery_path'] = $remoteArchivePath;
+            $record['returned_reason_path'] = '';
+            $record['archive_error'] = $archiveError;
+            try { cms_order_chatgpt_json_write($localReasonPath, $record); }
+            catch (Throwable $localArchiveError) {
+                error_log('Returned delivery local reason update deferred for ' . $module . '/' . $orderId . ': ' . get_class($localArchiveError));
+            }
             error_log('Returned delivery GitHub archive deferred for ' . $module . '/' . $orderId . ': ' . get_class($remoteArchiveError));
         }
     }
