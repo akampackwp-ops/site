@@ -274,6 +274,11 @@ try {
     $assert(str_contains($githubAdminSource, "\$displayStateLabel=\$state==='returned'?'مرجوعی'")
         && str_contains($githubAdminSource, "\$contentQueued=\$state!=='returned'"),
         'returned status always takes precedence over stale outbox metadata in the order list');
+    $assert(str_contains($githubAdminSource, "'is_returned_orphan' => true")
+        && str_contains($githubAdminSource, 'فایل مرجوعی بدون سفارش')
+        && str_contains($githubAdminSource, "\$canViewOrder=empty(\$order['is_returned_orphan'])"),
+        'unmapped returned files appear in the order list without linking to a fabricated order file');
+
 
     $automationSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt_automation.php');
     $assert(is_string($automationSource)
