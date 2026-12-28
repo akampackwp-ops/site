@@ -55,12 +55,16 @@ for (const [name, source] of Object.entries({
 assert.match(files.global, /^\s*\(\(\) => \{/);
 assert.match(files.page, /^\s*\(\(\) => \{/);
 assert.match(files.public, /^\s*\(\(\) => \{/);
+assert.match(files.public, /document\.querySelectorAll\('form\.contact-form'\)/);
+assert.match(files.public, /form\.action = publicAssetUrl/);
+assert.match(files.public, /form\.noValidate = true/);
+assert.match(files.public, /setCustomValidity\(localizedMessage\(field\)\)/);
 assert.match(files.page.trimEnd(), /\}\)\(\);\s*document\.documentElement\.dataset\.pageInteractionsReady = '1';\s*\}\)\(\);$/);
 assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/assets/page.js'));
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /portrait-slider-fix-1-20261228/);
-assert.match(files.index, /profile-video-popup-1-20261228/);
-assert.match(files.index, /public-isolated-4/);
+assert.match(files.index, /profile-video-popup-slider-sync-2-20261228/);
+assert.match(files.index, /contact-form-handler-locale-2-20261228/);
 
 assert.match(files.page, /template\.innerHTML =/);
 assert.match(files.page, /certificate-lightbox/);
