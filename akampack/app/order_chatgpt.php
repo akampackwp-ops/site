@@ -2907,12 +2907,14 @@ function cms_order_chatgpt_sync_module(string $module): array
                         $deliveryPath = ($module === 'google_reports' && preg_match('/\\Agoogle-reports-[1-5]\\.json\\z/D',$name)===1) ? cms_order_chatgpt_private_root() . '/deliveries/google_reports/' . $name : cms_order_chatgpt_local_path('deliveries', $module, $id);
                         clearstatcache(true, $deliveryPath);
                         $existingDeliveryStat = @lstat($deliveryPath);
+                        $sameExistingDelivery = false;
                         if ($existingDeliveryStat !== false) {
                             if (!is_array($existingDeliveryStat) || (($existingDeliveryStat['mode'] & 0170000) !== 0100000) || is_link($deliveryPath)) {
                                 throw new RuntimeException('فایل تحویل محلی موجود معتبر نیست.');
                             }
                             $existingDelivery = cms_order_chatgpt_json_read($deliveryPath);
-                            if (!cms_order_chatgpt_json_equivalent($existingDelivery, $remote)) {
+                            $sameExistingDelivery = cms_order_chatgpt_json_equivalent($existingDelivery, $remote);
+                            if (!$sameExistingDelivery) {
                                 if ($module !== 'multilingual'
                                     || !cms_order_chatgpt_multilingual_delivery_is_authoritative($id, $name, $currentOrder, $remote)) {
                                     throw new RuntimeException('تحویل محلی با نسخه GitHub متفاوت است و نسخه جدید با سفارش اصلی و اثرانگشت بسته مبدأ تأیید نشد؛ نسخه قبلی حفظ شد.');
@@ -2961,11 +2963,16 @@ function cms_order_chatgpt_sync_module(string $module): array
                         // failed-delivery hash shortcut runs; promoting this unchanged file
                         // to delivery_received here would hide the revision from that pass.
                         $unchangedRejectedDelivery = ($currentOrder['status'] ?? '') === 'needs_revision'
-                            && is_string($currentOrder['failed_delivery_sha256'] ?? null)
-                            && preg_match('/\\A[a-f0-9]{64}\\z/D', $currentOrder['failed_delivery_sha256']) === 1
-                            && is_file($deliveryPath)
-                            && !is_link($deliveryPath)
-                            && hash_equals($currentOrder['failed_delivery_sha256'], (string) hash_file('sha256', $deliveryPath));
+                            && (
+                                $sameExistingDelivery
+                                || (
+                                    is_string($currentOrder['failed_delivery_sha256'] ?? null)
+                                    && preg_match('/\\A[a-f0-9]{64}\\z/D', $currentOrder['failed_delivery_sha256']) === 1
+                                    && is_file($deliveryPath)
+                                    && !is_link($deliveryPath)
+                                    && hash_equals($currentOrder['failed_delivery_sha256'], (string) hash_file('sha256', $deliveryPath))
+                                )
+                            );
                         if (($currentOrder['status'] ?? '') !== 'completed' && !$unchangedRejectedDelivery) {
                             $deliveryChanges['status'] = 'delivery_received';
                         }
