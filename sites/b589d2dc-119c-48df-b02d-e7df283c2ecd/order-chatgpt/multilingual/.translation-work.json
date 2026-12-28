@@ -2794,5 +2794,405 @@
   "ویژگی‌های مهم فیلم استرچ علوفه": [
     "الخصائص المهمة لفيلم استرتش الأعلاف",
     "Key Features of Forage Stretch Film"
+  ],
+  "فیلم سیلاژ باید پوششی پیوسته و مقاوم ایجاد کند تا از سلامت بسته علوفه در زمان بسته‌بندی و نگهداری محافظت شود.": [
+    "ينبغي أن يشكّل فيلم السيلاج غلافاً متصلاً ومتيناً لحماية سلامة حزمة العلف أثناء التغليف والتخزين.",
+    "Silage film should create a continuous, durable covering to protect the forage bale during wrapping and storage."
+  ],
+  "پوشش پیوسته و چسبندگی لایه‌ها": [
+    "غلاف متصل والتصاق الطبقات",
+    "Continuous Coverage and Layer Cling"
+  ],
+  "چسبندگی مناسب لایه‌های فیلم به یکدیگر، پوششی یکپارچه پیرامون بسته علوفه ایجاد می‌کند و به محدودکردن تماس آن با هوای بیرون کمک می‌کند.": [
+    "يؤدي التصاق طبقات الفيلم بعضها ببعض إلى تكوين غلاف متكامل حول حزمة العلف، ويساعد على الحد من ملامستها للهواء الخارجي.",
+    "Proper adhesion between film layers creates a unified covering around the forage bale and helps limit its exposure to outside air."
+  ],
+  "چسبندگی و هم‌پوشانی مناسب": [
+    "التصاق وتداخل مناسبين",
+    "Suitable Cling and Overlap"
+  ],
+  "مقاومت در برابر پارگی و سوراخ‌شدگی": [
+    "مقاومة التمزق والثقب",
+    "Tear and Puncture Resistance"
+  ],
+  "مقاومت مکانیکی مناسب به حفظ سلامت پوشش در برابر آسیب‌های احتمالی هنگام پیچش، جابه‌جایی و نگهداری رول‌های علوفه کمک می‌کند.": [
+    "تساعد المقاومة الميكانيكية المناسبة على الحفاظ على سلامة الغلاف وحمايته من الأضرار المحتملة أثناء لف حزم العلف ومناولتها وتخزينها.",
+    "Suitable mechanical strength helps maintain the integrity of the covering and protect it from possible damage during wrapping, handling, and storage of forage bales."
+  ],
+  "حفظ یکپارچگی پوشش محافظ": [
+    "الحفاظ على تكامل الغلاف الواقي",
+    "Maintaining Protective-Wrap Integrity"
+  ],
+  "خرید فیلم استرچ سیلاژ از آکام‌پک": [
+    "شراء فيلم استرتش السيلاج من AkamPack",
+    "Buy Silage Stretch Film from AkamPack"
+  ],
+  "برای انتخاب رول مناسب، شرایط بسته‌بندی و مشخصات دستگاه باید در کنار ویژگی‌های محصول بررسی شود. آکام‌پک امکان بررسی سفارش فیلم استرچ سیلاژ را بر اساس ابعاد و نیاز اعلام‌شده مشتری فراهم می‌کند.": [
+    "لاختيار اللفة المناسبة، يجب مراجعة ظروف التغليف ومواصفات الآلة إلى جانب خصائص المنتج. وتتيح AkamPack دراسة طلبات فيلم استرتش السيلاج وفقاً للأبعاد والاحتياجات التي يحددها العميل.",
+    "To choose the right roll, packaging conditions and machine specifications should be reviewed alongside product properties. AkamPack can assess silage stretch film orders based on the dimensions and needs specified by the customer."
+  ],
+  "تعیین نوع کاربرد:": [
+    "تحديد نوع الاستخدام:",
+    "Determine the Application:"
+  ],
+  "مشخص کنید فیلم برای بسته‌بندی یونجه، ذرت سیلویی یا نوع دیگری از علوفه استفاده می‌شود.": [
+    "حدد ما إذا كان الفيلم سيُستخدم لتغليف البرسيم أو الذرة المخصصة للسيلاج أو نوع آخر من الأعلاف.",
+    "Specify whether the film will be used to wrap alfalfa, silage corn, or another type of forage."
+  ],
+  "بررسی دستگاه بسته‌بندی:": [
+    "مراجعة آلة التغليف:",
+    "Review the Wrapping Machine:"
+  ],
+  "نوع دستگاه و عرض قابل استفاده آن را اعلام کنید تا سازگاری ابعاد رول بررسی شود.": [
+    "حدد نوع الآلة والعرض الذي يمكنها استخدامه للتحقق من توافق أبعاد اللفة.",
+    "Provide the machine type and usable width so roll-dimension compatibility can be checked."
+  ],
+  "تعیین حجم مصرف:": [
+    "تحديد حجم الاستهلاك:",
+    "Determine Consumption Volume:"
+  ],
+  "تعداد رول موردنیاز و میزان تقریبی بسته‌بندی علوفه در هر دوره را مشخص کنید.": [
+    "حدد عدد اللفات المطلوبة والكمية التقريبية من الأعلاف التي ستُغلّف في كل فترة.",
+    "Specify the number of rolls required and the approximate volume of forage to be wrapped in each period."
+  ],
+  "انتخاب مشخصات رول:": [
+    "اختيار مواصفات اللفة:",
+    "Select Roll Specifications:"
+  ],
+  "ضخامت، عرض، متراژ و رنگ موردنیاز را با توجه به برنامه مصرف مشخص کنید.": [
+    "حدد السماكة والعرض والطول واللون المطلوب وفقاً لخطة الاستخدام.",
+    "Specify the required thickness, width, length, and color according to the usage plan."
+  ],
+  "تعیین شرایط نگهداری:": [
+    "تحديد ظروف التخزين:",
+    "Determine Storage Conditions:"
+  ],
+  "مدت و محل نگهداری، قرارگیری در فضای باز و شرایط آب‌وهوایی را در زمان مشاوره مطرح کنید.": [
+    "اذكر مدة التخزين ومكانه وما إذا كان سيتم في الهواء الطلق والظروف المناخية أثناء الاستشارة.",
+    "Discuss storage duration and location, outdoor exposure, and weather conditions during consultation."
+  ],
+  "استعلام و تأیید سفارش:": [
+    "الاستفسار وتأكيد الطلب:",
+    "Inquiry and Order Confirmation:"
+  ],
+  "قیمت، امکان تأمین مشخصات درخواستی، مقدار سفارش و زمان تحویل را پیش از ثبت نهایی با واحد فروش هماهنگ کنید.": [
+    "نسّق مع قسم المبيعات بشأن السعر وإمكانية توفير المواصفات المطلوبة وكمية الطلب وموعد التسليم قبل التأكيد النهائي.",
+    "Confirm pricing, availability of the requested specifications, order quantity, and delivery time with the sales team before finalizing the order."
+  ],
+  "روش مصرف و اجرا": [
+    "طريقة الاستخدام والتنفيذ",
+    "Application and Use"
+  ],
+  "نکات مهم در بسته‌بندی علوفه با فیلم استرچ سیلاژ": [
+    "نقاط مهمة عند تغليف الأعلاف بفيلم استرتش السيلاج",
+    "Key Considerations for Wrapping Forage with Silage Stretch Film"
+  ],
+  "کیفیت بسته‌بندی فقط به ویژگی‌های رول وابسته نیست. آماده‌سازی صحیح علوفه، تنظیم دستگاه، کشش کنترل‌شده، هم‌پوشانی لایه‌ها و جلوگیری از آسیب‌دیدن فیلم در زمان جابه‌جایی، در سلامت پوشش نقش دارند.": [
+    "لا تعتمد جودة التغليف على خصائص اللفة وحدها. فالإعداد الصحيح للعلف وضبط الآلة والشد المتحكم به وتداخل الطبقات ومنع تلف الفيلم أثناء المناولة كلها عوامل تسهم في سلامة الغلاف.",
+    "Packaging quality depends on more than roll characteristics. Proper forage preparation, machine adjustment, controlled tension, layer overlap, and preventing film damage during handling all help maintain wrap integrity."
+  ],
+  "پیش از شروع کار، سطح بسته و مسیر حرکت دستگاه را از اجسام تیز و عوامل آسیب‌زا پاک کنید. فیلم باید مطابق راهنمای دستگاه و توصیه تأمین‌کننده پیچیده شود. تعداد لایه‌ها و میزان کشش را نمی‌توان برای همه علوفه‌ها و دستگاه‌ها یکسان در نظر گرفت؛ این موارد باید با توجه به شرایط واقعی کار تعیین شوند.": [
+    "قبل بدء العمل، أزل الأجسام الحادة والعوامل التي قد تسبب التلف من سطح الحزمة ومسار حركة الآلة. ويجب لف الفيلم وفقاً لدليل الآلة وتوصيات المورّد. ولا يمكن اعتماد عدد طبقات أو مقدار شد موحد لجميع أنواع الأعلاف والآلات؛ بل ينبغي تحديدهما وفقاً لظروف التشغيل الفعلية.",
+    "Before starting, remove sharp objects and potential sources of damage from the bale surface and the machine path. Wrap the film according to the machine manual and supplier recommendations. The number of layers and tension cannot be the same for every forage type and machine; they should be determined according to actual operating conditions."
+  ],
+  "فیلم استرچ سیلاژ برای کشاورزی": [
+    "فيلم استرتش السيلاج للاستخدام الزراعي",
+    "Silage Stretch Film for Agriculture"
+  ],
+  "مقایسه کاربرد": [
+    "مقارنة الاستخدامات",
+    "Application Comparison"
+  ],
+  "تفاوت فیلم استرچ سیلاژ با فیلم استرچ صنعتی": [
+    "الفرق بين فيلم استرتش السيلاج وفيلم الاسترتش الصناعي",
+    "Difference Between Silage Stretch Film and Industrial Stretch Film"
+  ],
+  "هر دو محصول از خانواده فیلم‌های کشسان هستند، اما هدف استفاده و شرایط کاری آن‌ها یکسان نیست. فیلم سیلاژ برای پوشش بسته‌های علوفه و نگهداری کشاورزی انتخاب می‌شود؛ فیلم استرچ صنعتی عمدتاً برای تثبیت کالا روی پالت و آماده‌سازی محموله برای انبارداری و حمل کاربرد دارد.": [
+    "ينتمي المنتجان إلى عائلة الأفلام القابلة للتمدد، لكن الغرض من الاستخدام وظروف التشغيل يختلفان. يُختار فيلم السيلاج لتغطية حزم الأعلاف وحفظها في التطبيقات الزراعية؛ أما فيلم الاسترتش الصناعي فيُستخدم أساساً لتثبيت البضائع على المنصات وتجهيز الشحنات للتخزين والنقل.",
+    "Both products are stretch films, but their purposes and operating conditions differ. Silage film is selected to cover and preserve forage bales in agricultural use; industrial stretch film is mainly used to secure goods on pallets and prepare shipments for storage and transport."
+  ],
+  "پوشش یونجه، ذرت و علوفه": [
+    "تغليف البرسيم والذرة والأعلاف",
+    "Wrapping Alfalfa, Corn, and Forage"
+  ],
+  "تثبیت کالا و کارتن روی پالت": [
+    "تثبيت البضائع والكراتين على المنصات",
+    "Securing Goods and Cartons on Pallets"
+  ],
+  "محیط مصرف": [
+    "بيئة الاستخدام",
+    "Application Environment"
+  ],
+  "مزارع، دامداری‌ها و محل نگهداری علوفه": [
+    "المزارع ومزارع تربية الماشية ومواقع تخزين الأعلاف",
+    "Farms, Livestock Operations, and Forage Storage Areas"
+  ],
+  "انبارها، کارخانه‌ها و مراکز توزیع": [
+    "المستودعات والمصانع ومراكز التوزيع",
+    "Warehouses, Factories, and Distribution Centers"
+  ],
+  "هدف پوشش": [
+    "هدف الغلاف",
+    "Purpose of the Covering"
+  ],
+  "ایجاد پوشش پیوسته پیرامون بسته علوفه": [
+    "إنشاء غلاف متصل حول حزمة العلف",
+    "Creating a Continuous Cover Around the Forage Bale"
+  ],
+  "مهار و یکپارچه‌سازی بار": [
+    "تأمين الحمولة وتجميعها",
+    "Securing and Unitizing the Load"
+  ],
+  "مشخصات انتخاب": [
+    "معايير الاختيار",
+    "Selection Criteria"
+  ],
+  "چسبندگی لایه‌ها، کشش و شرایط نگهداری": [
+    "التصاق الطبقات والشد وظروف التخزين",
+    "Layer Cling, Stretch, and Storage Conditions"
+  ],
+  "وزن بار، نوع پالت و روش پیچش": [
+    "وزن الحمولة ونوع المنصة وطريقة اللف",
+    "Load Weight, Pallet Type, and Wrapping Method"
+  ],
+  "ویژگی محیطی": [
+    "الخصائص البيئية",
+    "Environmental Factors"
+  ],
+  "نیازمند بررسی شرایط فضای باز و UV": [
+    "يتطلب مراجعة ظروف التخزين الخارجي والتعرض للأشعة فوق البنفسجية (UV)",
+    "Outdoor Conditions and UV Exposure Require Assessment"
+  ],
+  "متناسب با شرایط انبارداری و حمل": [
+    "وفقاً لظروف التخزين والنقل",
+    "According to Storage and Transport Conditions"
+  ],
+  "روش مصرف": [
+    "طريقة الاستخدام",
+    "Application Method"
+  ],
+  "دستگاه بسته‌بندی رول علوفه": [
+    "آلة تغليف لفائف الأعلاف",
+    "Forage Bale Wrapping Machine"
+  ],
+  "پیچش دستی یا دستگاه پالت‌پیچ": [
+    "اللف اليدوي أو آلة لف المنصات",
+    "Manual Wrapping or Pallet-Wrapping Machine"
+  ],
+  "نقش بسته‌بندی در نگهداری": [
+    "دور التغليف في الحفظ",
+    "The Role of Wrapping in Preservation"
+  ],
+  "فیلم سیلاژ چگونه به محافظت از علوفه کمک می‌کند؟": [
+    "كيف يساعد فيلم السيلاج على حماية الأعلاف؟",
+    "How Does Silage Film Help Protect Forage?"
+  ],
+  "در بسته‌بندی سیلاژ، هدف اصلی محدودکردن دسترسی اکسیژن به علوفه و فراهم‌کردن شرایط مناسب برای تخمیر است. فیلم استرچ با پوشاندن سطح بسته و چسبیدن لایه‌ها به یکدیگر، بخشی از سامانه محافظت از علوفه محسوب می‌شود؛ اما نتیجه به کیفیت ماده اولیه، رطوبت و فشردگی علوفه، سلامت پوشش و شیوه نگهداری نیز وابسته است.": [
+    "في تغليف السيلاج، يتمثل الهدف الرئيسي في الحد من وصول الأكسجين إلى العلف وتهيئة ظروف مناسبة للتخمير. ويُعد فيلم الاسترتش جزءاً من منظومة حماية العلف من خلال تغطية سطح الحزمة والتصاق طبقاته بعضها ببعض؛ غير أن النتيجة تعتمد أيضاً على جودة المادة الخام ورطوبة العلف ومدى ضغطه وسلامة الغلاف وطريقة التخزين.",
+    "The main goal of silage wrapping is to limit oxygen access to forage and provide suitable fermentation conditions. Stretch film contributes to forage protection by covering the bale surface and allowing its layers to cling together. The result also depends on raw-material quality, forage moisture and compaction, wrap integrity, and storage method."
+  ],
+  "کاهش تبادل هوا از طریق پوشش پیوسته و سالم": [
+    "تقليل تبادل الهواء من خلال غلاف متصل وسليم",
+    "Reducing Air Exchange with a Continuous, Intact Cover"
+  ],
+  "کمک به محافظت بسته در برابر گردوغبار و عوامل محیطی": [
+    "المساعدة على حماية الحزمة من الغبار والعوامل البيئية",
+    "Helping Protect the Bale from Dust and Environmental Factors"
+  ],
+  "کاهش احتمال بازشدن پوشش با انتخاب چسبندگی مناسب": [
+    "تقليل احتمال انفتاح الغلاف با اختيار التصاق مناسب",
+    "Reducing the Risk of Wrap Opening by Selecting Suitable Cling"
+  ],
+  "حفظ سلامت بسته با بازبینی و ترمیم آسیب‌های احتمالی": [
+    "الحفاظ على سلامة الحزمة بفحصها وإصلاح الأضرار المحتملة",
+    "Maintaining Bale Integrity by Inspecting and Repairing Potential Damage"
+  ],
+  "موارد مصرف": [
+    "الاستخدامات",
+    "Applications"
+  ],
+  "چه محصولاتی با فیلم استرچ سیلاژ بسته‌بندی می‌شوند؟": [
+    "ما المنتجات التي تُغلف بفيلم استرتش السيلاج؟",
+    "Which Products Are Wrapped with Silage Stretch Film?"
+  ],
+  "این فیلم برای بسته‌بندی و نگهداری علوفه در قالب بسته‌های فشرده استفاده می‌شود. نوع محصول و روش بسته‌بندی باید با تجهیزات و برنامه نگهداری دامداری یا واحد کشاورزی هماهنگ باشد.": [
+    "يُستخدم هذا الفيلم لتغليف الأعلاف وحفظها في شكل حزم مضغوطة. وينبغي أن يتوافق نوع المنتج وطريقة التغليف مع المعدات وخطة التخزين في مزرعة الماشية أو المنشأة الزراعية.",
+    "This film is used to wrap and preserve forage in compact bales. The product type and wrapping method should suit the equipment and storage plan of the livestock farm or agricultural operation."
+  ],
+  "یونجه": [
+    "البرسيم",
+    "Alfalfa"
+  ],
+  "ذرت سیلویی": [
+    "الذرة المخصصة للسيلاج",
+    "Silage Corn"
+  ],
+  "علوفه تازه": [
+    "الأعلاف الطازجة",
+    "Fresh Forage"
+  ],
+  "خوراک دام": [
+    "أعلاف الماشية",
+    "Livestock Feed"
+  ],
+  "رول‌های علوفه": [
+    "لفائف الأعلاف",
+    "Forage Rolls"
+  ],
+  "بسته‌های سیلاژ": [
+    "حزم السيلاج",
+    "Silage Bales"
+  ],
+  "مشخصات فنی فیلم استرچ سیلاژ آکام‌پک": [
+    "المواصفات الفنية لفيلم استرتش السيلاج من AkamPack",
+    "AkamPack Silage Stretch Film Technical Specifications"
+  ],
+  "مقادیر زیر بر اساس مشخصات منتشرشده برای محصول ثبت شده‌اند. ابعاد نهایی، تلرانس‌ها، رنگ قابل تولید و ویژگی‌های عملکردی هر سفارش باید پیش از ثبت سفارش با واحد فروش تأیید شوند.": [
+    "القيم التالية مدرجة وفقاً للمواصفات المنشورة للمنتج. ويجب تأكيد الأبعاد النهائية والتفاوتات والألوان المتاحة وخصائص الأداء لكل طلب مع قسم المبيعات قبل تقديمه.",
+    "The following values are based on the published product specifications. Final dimensions, tolerances, available colors, and performance characteristics for each order must be confirmed with the sales team before ordering."
+  ],
+  "مشخصات": [
+    "المواصفة",
+    "Specification"
+  ],
+  "مقدار اعلام‌شده": [
+    "القيمة المعلنة",
+    "Specified Value"
+  ],
+  "فیلم استرچ سیلاژ و علوفه": [
+    "فيلم استرتش السيلاج والأعلاف",
+    "Silage and Forage Stretch Film"
+  ],
+  "پلی‌اتیلن سبک خطی (LLDPE)": [
+    "البولي إيثيلين الخطي منخفض الكثافة (LLDPE)",
+    "Linear Low-Density Polyethylene (LLDPE)"
+  ],
+  "۵ لایه (5 Layer)": [
+    "٥ طبقات (5 Layer)",
+    "5 Layers (5 Layer)"
+  ],
+  "بیش از ۲۵۰٪، طبق مشخصات منتشرشده": [
+    "أكثر من ٢٥٠٪، وفقاً للمواصفات المنشورة",
+    "More than 250%, according to published specifications"
+  ],
+  "ضخامت استاندارد": [
+    "السماكة القياسية",
+    "Standard Thickness"
+  ],
+  "۲۵ میکرون؛ سایر ضخامت‌ها با تأیید سفارش": [
+    "٢٥ ميكرون؛ وتُحدد السماكات الأخرى بعد تأكيد الطلب",
+    "25 microns; other thicknesses subject to order confirmation"
+  ],
+  "عرض استاندارد": [
+    "العرض القياسي",
+    "Standard Width"
+  ],
+  "۵۰۰ میلی‌متر؛ عرض‌های دیگر متناسب با دستگاه": [
+    "٥٠٠ مم؛ وتُحدد العروض الأخرى بما يناسب الآلة",
+    "500 mm; other widths to suit the machine"
+  ],
+  "متراژ رول": [
+    "طول اللفة",
+    "Roll Length"
+  ],
+  "قابل بررسی بر اساس سفارش": [
+    "يُراجع وفقاً للطلب",
+    "Subject to Order Review"
+  ],
+  "سفید، سبز و مشکی در جدول مشخصات؛ سایر رنگ‌ها نیازمند تأیید": [
+    "الأبيض والأخضر والأسود في جدول المواصفات؛ وتتطلب الألوان الأخرى تأكيداً",
+    "White, green, and black in the specification table; other colors require confirmation"
+  ],
+  "مقاومت پارگی و سوراخ‌شدگی": [
+    "مقاومة التمزق والثقب",
+    "Tear and Puncture Resistance"
+  ],
+  "بالا، به‌صورت توصیفی در معرفی محصول": [
+    "مرتفعة وفق الوصف الوارد في تعريف المنتج",
+    "High, as described in the product information"
+  ],
+  "افزودنی UV": [
+    "إضافة مقاومة للأشعة فوق البنفسجية (UV)",
+    "UV Additive"
+  ],
+  "در معرفی محصول اعلام شده؛ مدت و روش آزمون مشخص نشده است": [
+    "مذكورة في تعريف المنتج؛ ولم تُحدد مدة الاختبار أو طريقته",
+    "Mentioned in the product description; test duration and method are not specified"
+  ],
+  "چسبندگی لایه‌ها برای پوشش یکنواخت": [
+    "التصاق الطبقات لتوفير غلاف متجانس",
+    "Layer Cling for Uniform Coverage"
+  ],
+  "بسته‌بندی یونجه، ذرت، علوفه و سیلاژ": [
+    "تغليف البرسيم والذرة والأعلاف والسيلاج",
+    "Packaging Alfalfa, Corn, Forage, and Silage"
+  ],
+  "مشتری هدف": [
+    "العملاء المستهدفون",
+    "Target Customers"
+  ],
+  "دامداری‌ها و واحدهای کشاورزی": [
+    "مزارع تربية الماشية والمنشآت الزراعية",
+    "Livestock Farms and Agricultural Operations"
+  ],
+  "سفارش سفارشی": [
+    "طلب مخصص",
+    "Custom Order"
+  ],
+  "بررسی ضخامت، عرض، متراژ و رنگ": [
+    "مراجعة السماكة والعرض والطول واللون",
+    "Reviewing Thickness, Width, Length, and Color"
+  ],
+  "راهنمای اجرای بسته‌بندی": [
+    "دليل تنفيذ التغليف",
+    "Wrapping Process Guide"
+  ],
+  "مراحل کلی بسته‌بندی علوفه با فیلم سیلاژ": [
+    "المراحل العامة لتغليف الأعلاف بفيلم السيلاج",
+    "General Steps for Wrapping Forage with Silage Film"
+  ],
+  "جزئیات اجرایی باید با نوع علوفه، دستگاه و دستورالعمل فنی مورد استفاده هماهنگ شود. مراحل زیر یک چک‌لیست عمومی برای کنترل فرایند است، نه جایگزین آموزش اپراتوری دستگاه.": [
+    "يجب أن تتوافق تفاصيل التنفيذ مع نوع العلف والآلة والتعليمات الفنية المعتمدة. والخطوات التالية قائمة تحقق عامة لمراقبة العملية، وليست بديلاً عن تدريب مشغل الآلة.",
+    "Operating details should match the forage type, machine, and applicable technical instructions. The following steps are a general process-control checklist, not a substitute for machine-operator training."
+  ],
+  "آماده‌سازی علوفه": [
+    "تجهيز العلف",
+    "Forage Preparation"
+  ],
+  "وضعیت علوفه، میزان رطوبت و آماده‌بودن آن برای بسته‌بندی را مطابق روش مورد تأیید کارشناس کشاورزی بررسی کنید.": [
+    "تحقق من حالة العلف ومستوى رطوبته ومدى جاهزيته للتغليف وفق الطريقة التي يعتمدها المختص الزراعي.",
+    "Check forage condition, moisture level, and readiness for wrapping according to the method approved by the agricultural specialist."
+  ],
+  "آماده‌سازی بسته": [
+    "تجهيز الحزمة",
+    "Bale Preparation"
+  ],
+  "شکل و فشردگی بسته را کنترل کنید تا سطح آن برای پیچش یکنواخت و بدون نقاط برجسته آسیب‌زا مناسب باشد.": [
+    "تحقق من شكل الحزمة ومدى ضغطها لضمان ملاءمة سطحها للّف المتجانس وخلوه من البروزات التي قد تسبب التلف.",
+    "Check the bale shape and compaction to ensure its surface is suitable for uniform wrapping and has no damaging protrusions."
+  ],
+  "بررسی دستگاه و رول": [
+    "فحص الآلة واللفة",
+    "Checking the Machine and Roll"
+  ],
+  "عرض رول، سلامت لبه‌ها و تنظیمات دستگاه را بررسی کنید و از نصب صحیح رول اطمینان بگیرید.": [
+    "افحص عرض اللفة وسلامة حوافها وإعدادات الآلة، وتأكد من تركيب اللفة بصورة صحيحة.",
+    "Check roll width, edge condition, and machine settings, and ensure the roll is installed correctly."
+  ],
+  "پیچش کنترل‌شده": [
+    "لف مضبوط",
+    "Controlled Wrapping"
+  ],
+  "فیلم را با کشش و هم‌پوشانی متناسب با دستورالعمل دستگاه و توصیه فنی محصول دور بسته بپیچید.": [
+    "لف الفيلم حول الحزمة بشدّ وتداخل يتوافقان مع تعليمات الآلة والتوصيات الفنية للمنتج.",
+    "Wrap the film around the bale with tension and overlap appropriate to the machine instructions and product recommendations."
+  ],
+  "بازبینی پوشش": [
+    "فحص الغلاف",
+    "Wrap Inspection"
+  ],
+  "تمام سطح بسته را از نظر پارگی، سوراخ، بازشدگی لایه‌ها و نواحی بدون پوشش بررسی کنید.": [
+    "افحص كامل سطح الحزمة بحثاً عن التمزقات والثقوب وانفصال الطبقات والمناطق غير المغطاة.",
+    "Inspect the entire bale surface for tears, holes, layer separation, and uncovered areas."
   ]
 }
