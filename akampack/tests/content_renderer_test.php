@@ -39,6 +39,8 @@ if (class_exists(DOMDocument::class)) {
         $assert(str_contains($cleanContactForm, $formFragment), 'contact form sanitizer preserves authored form structure and attributes: ' . $formFragment);
     }
     $assert(!str_contains($cleanContactForm, 'is-builder-selected') && !str_contains($cleanContactForm, 'onclick='), 'contact form sanitizer still strips transient builder classes and executable event attributes');
+    $safeTargets = cms_content_render_sanitize_html('<a href="https://example.test/blank" target="_blank">blank</a><a href="/self" target="_self">self</a><a href="/parent" target="_parent">parent</a><a href="/top" target="_top">top</a><a href="/bad" target="_evil">bad</a>');
+    $assert(str_contains($safeTargets, 'target="_blank" rel="noopener noreferrer"') && str_contains($safeTargets, 'target="_self"') && str_contains($safeTargets, 'target="_parent"') && str_contains($safeTargets, 'target="_top"') && !str_contains($safeTargets, 'target="_evil"'), 'HTML sanitizer preserves the four safe link targets and protects blank links');
     $assert(!cms_content_render_form_action_is_valid('javascript:alert(1)')
         && !cms_content_render_form_action_is_valid('https://external.example/collect')
         && !cms_content_render_form_action_is_valid('//external.example/collect')
