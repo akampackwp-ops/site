@@ -13,8 +13,7 @@
     "source_bundle_sha256",
     "internal_order_id",
     "request_id",
-    "remote_order_filename",
-    "source_bundle_sha256"
+    "remote_order_filename"
   ],
   "properties": {
     "schema_version": {
