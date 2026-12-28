@@ -154,8 +154,14 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         }
     }
 
-    // The language switcher is a header feature, not an opt-in placeholder.
-    // Keep an explicit slot when supplied, otherwise append one to custom navigation.
+    // The authored header controls placement; only an explicit placeholder renders the picker.
+    if ($customMenuHasSwitcherToken && $customMenuHtml !== '') {
+        $customMenuHtml = str_replace(
+            '{{KAVEH_LANGUAGE_SWITCHER}}',
+            '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->',
+            $customMenuHtml
+        );
+    }
     if ($customMenuHtml !== '') {
         // Keep generated locale links inside the authored "Select Website Language" control.
         $customMenuHtml = function_exists('cms_multilingual_custom_html_ensure_switcher_slot')
@@ -187,6 +193,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                     'content_type' => (string) $item['content_type'],
                 ]);
                 $links = [];
+                $languageOptions = [];
                 $isSelectedHomepage = !empty($settings['homepage_page_id'])
                     && (int) $settings['homepage_page_id'] === (int) ($item['id'] ?? 0);
                 if (is_array($sourceLanguage)) {
@@ -209,13 +216,23 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                             (string) $alternate['content_type'],
                             (string) $alternate['slug']
                         );
-                    $links[] = '<li><a href="' . $escape($targetPath) . '" hreflang="'
-                        . $escape((string) $alternate['locale']) . '">'
-                        . $escape((string) $alternate['native_name']) . '</a></li>';
+                    $localeCode = strtolower(substr((string) $alternate['locale'], 0, 2));
+                    $flagCode = in_array($localeCode, ['en', 'ar'], true) ? $localeCode : '';
+                    $flag = $flagCode !== ''
+                        ? '<img src="' . $escape(rtrim($basePath, '/') . '/media/' . $flagCode . '.webp')
+                            . '" alt="" loading="lazy">'
+                        : '';
+                    $languageOptions[] = '<a class="hem2-language-option" href="' . $escape($targetPath)
+                        . '" hreflang="' . $escape((string) $alternate['locale'])
+                        . '" lang="' . $escape((string) $alternate['locale']) . '">'
+                        . $flag . $escape((string) $alternate['native_name']) . '</a>';
                 }
-                if (count($links) > 1) {
-                    $languageSwitcherHtml = '<ul class="public-language-switcher" aria-label="انتخاب زبان">'
-                        . implode('', $links) . '</ul>';
+                if ($languageOptions !== []) {
+                    $languageSwitcherHtml = '<div class="hem2-actions">'
+                        . '<details class="hem2-language">'
+                        . '<summary class="button outline">انتخاب زبان سایت<b>↗</b></summary>'
+                        . '<div class="hem2-language-menu">' . implode('', $languageOptions) . '</div>'
+                        . '</details></div>';
                 }
             } catch (Throwable $languageSwitcherException) {
                 error_log('Public language switcher render failed: ' . $languageSwitcherException->getMessage());
