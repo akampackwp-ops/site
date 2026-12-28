@@ -696,6 +696,12 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue
     && str_contains($translationOrderSource, 'static fn(): array => cms_multilingual_queue_locale_join_bundle(')
     && str_contains($translationOrderSource, 'function cms_multilingual_with_automation_order_lock('),
     'returned-order reconciliation serializes only locale-join lookup and creation, preventing duplicate joins without holding the lock during remote reads');
+$assert(str_contains($translationOrderSource, '$preflightFailed = [];')
+    && str_contains($translationOrderSource, '$orderReadinessFailure = null;')
+    && str_contains($translationOrderSource, 'Do not rebuild or archive any part of it while even one source package is not')
+    && str_contains($translationOrderSource, '$failed = $preflightFailed;'),
+    'multi-content and multi-locale source orders remain intact until every source package passes current publication and SEO readiness');
+
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_needs_revision_rebuild(')
     && str_contains($translationOrderSource, "if (!cms_multilingual_order_needs_revision_rebuild(\$order, \$localOrdersById)")
     && str_contains($translationOrderSource, "if (\$status === 'needs_revision') return true;")
