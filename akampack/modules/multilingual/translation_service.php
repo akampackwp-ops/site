@@ -457,10 +457,27 @@ function cms_multilingual_translate_shared_html(PDO $pdo, string $locale, string
     return (string) $attributes['html'];
 }
 
-/** Keep custom menu HTML untouched; the explicit placeholder is replaced by the renderer. */
+/** Insert the language picker into an authored semantic header without rebuilding its markup. */
 function cms_multilingual_custom_html_ensure_switcher_slot(string $html): string
 {
-    return $html;
+    if (str_contains($html, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) return $html;
+    $updated = preg_replace_callback(
+        '~</header\\s*>~i',
+        static fn (array $match): string => '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->' . $match[0],
+        $html,
+        1,
+        $count
+    );
+    if (is_string($updated) && $count > 0) return $updated;
+    $updated = preg_replace_callback(
+        '~</nav\\s*>~i',
+        static fn (array $match): string => '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->' . $match[0],
+        $html,
+        1,
+        $count
+    );
+    if (is_string($updated) && $count > 0) return $updated;
+    return $html . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
 }
 
 /** Detect a root semantic element without requiring the optional DOM extension. */
