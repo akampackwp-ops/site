@@ -392,7 +392,7 @@ if (lightbox && certificateButtons.length && lightbox.querySelector('.lightbox-b
 
 runPageFeature('about-video', () => {
 // About video lightbox
-const videoTriggers = document.querySelectorAll('.video-play');
+const videoTriggers = document.querySelectorAll('.video-play, .profile-team-video[data-video-src], .profile-land-note button[data-video-src]');
 let videoLightbox = document.querySelector('.video-popup:not(.events-video)');
 if (videoLightbox && !videoLightbox.querySelector('video')) {
   videoLightbox.remove();
@@ -423,6 +423,13 @@ if (videoTriggers.length && video && closeVideoButton) {
 
   videoTriggers.forEach(videoTrigger => videoTrigger.addEventListener('click', event => {
     event.preventDefault();
+    const source = video.querySelector('source');
+    const sourceUrl = videoTrigger.dataset.videoSrc || '';
+    if (!source || !sourceUrl) return;
+    if (source.getAttribute('src') !== sourceUrl) {
+      source.src = sourceUrl;
+      video.load();
+    }
     videoPreviousFocus = pageOpenDialog(videoLightbox, closeVideoButton);
     video.muted = false;
     video.volume = 1;
