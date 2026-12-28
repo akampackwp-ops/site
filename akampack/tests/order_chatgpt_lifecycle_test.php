@@ -468,7 +468,8 @@ try {
     $assert(!is_file(cms_order_chatgpt_local_path('orders', 'seo', $deleteId))
         && !isset($remoteFiles[$deleteOrderPath]) && !isset($remoteFiles[$deleteStatusPath]) && !isset($remoteFiles[$deleteDeliveryPath]),
         'rejected-order deletion removes its local order and verifies all owned GitHub files are absent');
-    $assert(cms_order_chatgpt_order_is_tombstoned('seo', $deleteId, 'seo-3.json'),
+    $deletedFilename = (string) ($deleteOrder['remote_order_filename'] ?? '');
+    $assert($deletedFilename !== '' && cms_order_chatgpt_order_is_tombstoned('seo', $deleteId, $deletedFilename),
         'the private deletion ledger is durable and addressable by both internal ID and readable filename');
     // Simulate an old remote backup or stale writer restoring the three files.
     $remoteFiles[$deleteOrderPath] = $staleOrderRaw;
@@ -476,7 +477,7 @@ try {
     $remoteFiles[$deleteDeliveryPath] = $staleDeliveryRaw;
     $deletedSync = cms_order_chatgpt_sync_module('seo');
     $assert(!is_file(cms_order_chatgpt_local_path('orders', 'seo', $deleteId))
-        && count(array_filter($deletedSync['ignored'] ?? [], static fn($name): bool => $name === 'seo-3.json')) === 2,
+        && count(array_filter($deletedSync['ignored'] ?? [], static fn($name): bool => $name === $deletedFilename)) === 2,
         'sync ignores reappearing status and delivery files for a tombstoned order without resurrecting it');
 
     $centralSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
