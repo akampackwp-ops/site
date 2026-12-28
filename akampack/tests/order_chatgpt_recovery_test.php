@@ -547,7 +547,7 @@ try {
         && str_contains($orderChatgptSyncSource, 'cms_order_chatgpt_json_write($deliveryPath, $remote)'),
         'GitHub sync validates remote source authority before quarantining and replacing an existing multilingual delivery');
     $multilingualOrderSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
-    $unchangedDeliveryCheckPosition = strpos($multilingualOrderSource, "hash_equals($localOrder['failed_delivery_sha256'], $deliverySha)");
+    $unchangedDeliveryCheckPosition = strpos($multilingualOrderSource, 'hash_equals($localOrder[\'failed_delivery_sha256\'], $deliverySha)');
     $deliveryImportPosition = strpos($multilingualOrderSource, 'cms_multilingual_import_bundle(cms_auth_db(), $delivery[\'bundle\'], $actorId)');
     $assert(str_contains($multilingualOrderSource, 'failed_delivery_sha256')
         && is_int($unchangedDeliveryCheckPosition)
