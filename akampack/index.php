@@ -174,57 +174,41 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         if (function_exists('cms_multilingual_content_url_path') && is_array($item)
             && ($item['status'] ?? '') === 'published' && !empty($item['public_id'])) {
             try {
-                $sourceLanguage = $pdo->query(
-                    "SELECT locale, native_name FROM mod_multilingual_languages
-                     WHERE is_source = 1 AND is_enabled = 1 LIMIT 1"
-                )->fetch(PDO::FETCH_ASSOC);
-                $alternates = $pdo->prepare(
-                    "SELECT e.locale, e.content_type, e.slug, l.native_name, l.url_prefix
-                     FROM mod_multilingual_entries e
-                     INNER JOIN mod_multilingual_languages l
-                       ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_source = 0
-                     WHERE e.source_content_id = :source_id
-                       AND e.content_type = :content_type
-                       AND e.status = 'published'
-                     ORDER BY l.native_name"
-                );
-                $alternates->execute([
-                    'source_id' => (string) $item['public_id'],
-                    'content_type' => (string) $item['content_type'],
-                ]);
-                $links = [];
+                $enabledLanguages = $pdo->query(
+                    "SELECT locale, native_name, url_prefix, is_source
+                     FROM mod_multilingual_languages
+                     WHERE is_enabled = 1
+                     ORDER BY is_source DESC, native_name"
+                )->fetchAll(PDO::FETCH_ASSOC);
                 $languageOptions = [];
                 $isSelectedHomepage = !empty($settings['homepage_page_id'])
                     && (int) $settings['homepage_page_id'] === (int) ($item['id'] ?? 0);
-                if (is_array($sourceLanguage)) {
-                    $sourcePath = $isSelectedHomepage
-                        ? rtrim($basePath, '/') . '/'
+                foreach ($enabledLanguages as $enabledLanguage) {
+                    $locale = (string) ($enabledLanguage['locale'] ?? '');
+                    $prefix = (string) ($enabledLanguage['url_prefix'] ?? '');
+                    $isSourceLanguage = (int) ($enabledLanguage['is_source'] ?? 0) === 1;
+                    $targetPath = $isSourceLanguage
+                        ? ($isSelectedHomepage
+                            ? rtrim($basePath, '/') . '/'
+                            : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
+                                '',
+                                (string) $item['content_type'],
+                                (string) $item['slug']
+                            ))
                         : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
-                            '',
+                            $prefix,
                             (string) $item['content_type'],
                             (string) $item['slug']
                         );
-                    $links[] = '<li><a href="' . $escape($sourcePath) . '" hreflang="'
-                        . $escape((string) $sourceLanguage['locale']) . '" aria-current="page">'
-                        . $escape((string) $sourceLanguage['native_name']) . '</a></li>';
-                }
-                foreach ($alternates->fetchAll(PDO::FETCH_ASSOC) as $alternate) {
-                    $targetPath = $isSelectedHomepage
-                        ? rtrim($basePath, '/') . '/' . trim((string) $alternate['url_prefix'], '/') . '/'
-                        : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
-                            (string) $alternate['url_prefix'],
-                            (string) $alternate['content_type'],
-                            (string) $alternate['slug']
-                        );
-                    $localeCode = strtolower(substr((string) $alternate['locale'], 0, 2));
+                    $localeCode = strtolower(substr($locale, 0, 2));
                     $flagCode = in_array($localeCode, ['en', 'ar'], true) ? $localeCode : '';
                     $flag = $flagCode !== ''
                         ? '<img src="' . $escape(rtrim($basePath, '/') . '/media/' . $flagCode . '.webp')
                             . '" alt="" loading="lazy">'
                         : '';
                     $languageOptions[] = '<button class="hem2-language-option" type="button" data-href="'
-                        . $escape($targetPath) . '" lang="' . $escape((string) $alternate['locale']) . '">'
-                        . $flag . $escape((string) $alternate['native_name']) . '</button>';
+                        . $escape($targetPath) . '" lang="' . $escape($locale) . '">'
+                        . $flag . $escape((string) ($enabledLanguage['native_name'] ?? $locale)) . '</button>';
                 }
                 if ($languageOptions !== []) {
                     $languageSwitcherHtml = '<div class="hem2-actions">'
