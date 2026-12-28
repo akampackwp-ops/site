@@ -424,6 +424,40 @@ try {
     $assert(!in_array($translationId, $returnedSync['deliveries'] ?? [], true),
         'returned multilingual deliveries are terminal and excluded from subsequent imports');
 
+    $googleFixture = $fixtures[2];
+    $googleOrder = $remoteOrders['google_reports'];
+    $googleDeliveryPath = cms_order_chatgpt_remote_order_path('google_reports', 'deliveries', $googleFixture['id'], $googleOrder);
+    $originalGoogleDelivery = $remoteFiles[$googleDeliveryPath];
+    $foreign = json_decode($originalGoogleDelivery, true, 64, JSON_THROW_ON_ERROR);
+    $foreign['site_id'] = '8f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e11';
+    $remoteFiles[$googleDeliveryPath] = json_encode($foreign, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $foreignSync = cms_order_chatgpt_sync_module('google_reports');
+    $assert(count($foreignSync['ignored'] ?? []) === 1, 'a delivery owned by another site is rejected rather than imported');
+    $assert(($foreignSync['errors'][0]['type'] ?? '') === 'IdentityMismatch', 'foreign-site rejection exposes an exact identity diagnostic');
+    $remoteFiles[$googleDeliveryPath] = $originalGoogleDelivery;
+
+    for ($slot = 1; $slot <= 5; $slot++) {
+        $contentFilename = 'content-studio-' . $slot . '.json';
+        $googleFilename = 'google-reports-' . $slot . '.json';
+        $assert(cms_order_chatgpt_remote_order_filename('content_studio', 'cs-slot-' . $slot, ['remote_order_filename' => $contentFilename]) === $contentFilename, 'Content Studio accepts each of its five stable public slot IDs');
+        $assert(cms_order_chatgpt_remote_order_filename('google_reports', 'gr-slot-' . $slot, ['remote_order_filename' => $googleFilename]) === $googleFilename, 'Google Reports accepts each of its five stable public request IDs');
+    }
+    $secondSeoId = 'seo-lifecycle-second-20261225';
+    cms_order_chatgpt_submit_readable('seo', $secondSeoId, [
+        'schema_version' => 1, 'module' => 'seo', 'internal_order_id' => $secondSeoId,
+        'package_type' => 'seo_package_request', 'created_at' => gmdate(DATE_ATOM),
+    ], ['title' => 'Second SEO lifecycle test']);
+    $secondSeoLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $secondSeoId));
+    $assert(($secondSeoLocal['remote_order_filename'] ?? '') === 'seo-2.json', 'SEO readable IDs increase monotonically instead of reusing the first order filename');
+    $secondTranslationId = 'ml-lifecycle-second-20261225';
+    cms_order_chatgpt_submit_readable('multilingual', $secondTranslationId, [
+        'schema_version' => 1, 'module' => 'multilingual', 'internal_order_id' => $secondTranslationId,
+        'package_type' => 'translation_bundle_request', 'created_at' => gmdate(DATE_ATOM),
+        'request_id' => 'multilingual-ar',
+    ], ['title' => 'Second multilingual lifecycle test']);
+    $secondTranslationLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $secondTranslationId));
+    $assert(($secondTranslationLocal['remote_order_filename'] ?? '') === 'multilingual-ar-2.json', 'multilingual readable IDs increase monotonically within each locale instead of reusing the first order filename');
+
     // A remote archive write may fail after the local return record is durable.
     // Repeating the same return operation must retry that exact archive path,
     // not short-circuit forever or create another local archive.
@@ -479,39 +513,6 @@ try {
         && count(array_filter(cms_order_chatgpt_list_returned_deliveries('seo'), static fn(array $r): bool => ($r['order_id'] ?? '') === $archiveRetryId)) === 1,
         'archive retry reuses one local immutable return record without duplicating quarantine files');
 
-    $googleFixture = $fixtures[2];
-    $googleOrder = $remoteOrders['google_reports'];
-    $googleDeliveryPath = cms_order_chatgpt_remote_order_path('google_reports', 'deliveries', $googleFixture['id'], $googleOrder);
-    $originalGoogleDelivery = $remoteFiles[$googleDeliveryPath];
-    $foreign = json_decode($originalGoogleDelivery, true, 64, JSON_THROW_ON_ERROR);
-    $foreign['site_id'] = '8f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e11';
-    $remoteFiles[$googleDeliveryPath] = json_encode($foreign, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    $foreignSync = cms_order_chatgpt_sync_module('google_reports');
-    $assert(count($foreignSync['ignored'] ?? []) === 1, 'a delivery owned by another site is rejected rather than imported');
-    $assert(($foreignSync['errors'][0]['type'] ?? '') === 'IdentityMismatch', 'foreign-site rejection exposes an exact identity diagnostic');
-    $remoteFiles[$googleDeliveryPath] = $originalGoogleDelivery;
-
-    for ($slot = 1; $slot <= 5; $slot++) {
-        $contentFilename = 'content-studio-' . $slot . '.json';
-        $googleFilename = 'google-reports-' . $slot . '.json';
-        $assert(cms_order_chatgpt_remote_order_filename('content_studio', 'cs-slot-' . $slot, ['remote_order_filename' => $contentFilename]) === $contentFilename, 'Content Studio accepts each of its five stable public slot IDs');
-        $assert(cms_order_chatgpt_remote_order_filename('google_reports', 'gr-slot-' . $slot, ['remote_order_filename' => $googleFilename]) === $googleFilename, 'Google Reports accepts each of its five stable public request IDs');
-    }
-    $secondSeoId = 'seo-lifecycle-second-20261225';
-    cms_order_chatgpt_submit_readable('seo', $secondSeoId, [
-        'schema_version' => 1, 'module' => 'seo', 'internal_order_id' => $secondSeoId,
-        'package_type' => 'seo_package_request', 'created_at' => gmdate(DATE_ATOM),
-    ], ['title' => 'Second SEO lifecycle test']);
-    $secondSeoLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $secondSeoId));
-    $assert(($secondSeoLocal['remote_order_filename'] ?? '') === 'seo-2.json', 'SEO readable IDs increase monotonically instead of reusing the first order filename');
-    $secondTranslationId = 'ml-lifecycle-second-20261225';
-    cms_order_chatgpt_submit_readable('multilingual', $secondTranslationId, [
-        'schema_version' => 1, 'module' => 'multilingual', 'internal_order_id' => $secondTranslationId,
-        'package_type' => 'translation_bundle_request', 'created_at' => gmdate(DATE_ATOM),
-        'request_id' => 'multilingual-ar',
-    ], ['title' => 'Second multilingual lifecycle test']);
-    $secondTranslationLocal = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $secondTranslationId));
-    $assert(($secondTranslationLocal['remote_order_filename'] ?? '') === 'multilingual-ar-2.json', 'multilingual readable IDs increase monotonically within each locale instead of reusing the first order filename');
 
     // Remote-only content orders must also reserve their readable filename,
     // including legacy files without site_id in the shared repository.
