@@ -1478,6 +1478,34 @@ try {
                 'category_id' => $translatedCategoryId,
             ]);
         }
+        $archiveSharedPackage = cms_multilingual_export_shared($pdo, 'en');
+        $archiveSharedUpsert = $pdo->prepare(
+            "INSERT INTO mod_multilingual_shared (component_key, locale, source_hash, translation, status)
+             VALUES (:component_key, 'en', :source_hash, :translation, 'approved')
+             ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash), translation = VALUES(translation), status = 'approved'"
+        );
+        foreach (($archiveSharedPackage['segments'] ?? []) as $sharedSegment) {
+            $sharedTokens = cms_multilingual_extract_protected_tokens((string) ($sharedSegment['source'] ?? ''));
+            $sharedTranslation = 'English' . ($sharedTokens !== [] ? ' ' . implode(' ', $sharedTokens) : '');
+            $sharedTranslation = strtr($sharedTranslation, [
+                '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+                '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+                '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+                '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            ]);
+            if (!cms_multilingual_translation_preserves_protected_tokens(
+                (string) $sharedSegment['source'],
+                $sharedTranslation,
+                'en'
+            ) || cms_multilingual_translation_is_source_copy((string) $sharedSegment['source'], $sharedTranslation, 'en')) {
+                throw new RuntimeException('Could not create a valid English shared fixture for ' . (string) ($sharedSegment['key'] ?? 'unknown'));
+            }
+            $archiveSharedUpsert->execute([
+                'component_key' => $sharedSegment['key'],
+                'source_hash' => $sharedSegment['source_hash'],
+                'translation' => $sharedTranslation,
+            ]);
+        }
         cms_multilingual_build_archive($pdo, 'en');
         $archiveRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'akampack' . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'articles';
         $archivePageOne = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'index.html');
