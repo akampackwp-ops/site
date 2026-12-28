@@ -692,10 +692,10 @@ $assert($mergedAgain['created_at'] === '2026-12-27T00:00:00Z',
 
 $githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array')
-    && str_contains($translationOrderSource, 'return cms_multilingual_with_automation_order_lock(')
-    && str_contains($translationOrderSource, 'cms_multilingual_requeue_needs_revision_orders_unlocked($pdo, $actorId)')
+    && str_contains($translationOrderSource, '$result = cms_multilingual_with_automation_order_lock(')
+    && str_contains($translationOrderSource, 'static fn(): array => cms_multilingual_queue_locale_join_bundle(')
     && str_contains($translationOrderSource, 'function cms_multilingual_with_automation_order_lock('),
-    'returned-order reconciliation shares the global automation lock so concurrent refreshes cannot create duplicate locale joins');
+    'returned-order reconciliation serializes only locale-join lookup and creation, preventing duplicate joins without holding the lock during remote reads');
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_needs_revision_rebuild(')
     && str_contains($translationOrderSource, "if (!cms_multilingual_order_needs_revision_rebuild(\$order, \$localOrdersById)")
     && str_contains($translationOrderSource, "if (\$status === 'needs_revision') return true;")
