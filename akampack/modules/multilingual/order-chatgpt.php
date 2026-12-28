@@ -573,7 +573,7 @@ function cms_multilingual_queue_locale_join_bundle(
         // Completed orders remain immutable, but their delivery must still be
         // considered for coverage so repeated reconciliation does not create a
         // duplicate join after the previous join has already been completed.
-        if (in_array($status, ['superseded', 'cancelled', 'rejected'], true)) continue;
+        if (in_array($status, ['superseded', 'cancelled', 'rejected', 'needs_revision'], true)) continue;
         $id = (string)($candidate['order_id'] ?? '');
         if ($id === '') continue;
         if (cms_multilingual_order_delivery_exists($id)) {
@@ -769,11 +769,11 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
     foreach ($orders as $candidate) {
         // A terminally superseded/rejected order must never count as a sent translation,
         // even when its rejected delivery file is intentionally retained for audit.
-        if (in_array(($candidate['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) continue;
+        if (in_array(($candidate['status'] ?? ''), ['superseded', 'cancelled', 'rejected', 'needs_revision'], true)) continue;
         if (cms_multilingual_order_is_legacy_generic($candidate)
             && ($candidate['content_id'] ?? '') === $contentId
             && in_array($locale, is_array($candidate['target_locales'] ?? null) ? $candidate['target_locales'] : [], true)
-            && !in_array(($candidate['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) {
+            && !in_array(($candidate['status'] ?? ''), ['superseded', 'cancelled', 'rejected', 'needs_revision'], true)) {
             $legacyId = (string)($candidate['order_id'] ?? '');
             if ($legacyId !== '' && cms_multilingual_order_delivery_exists($legacyId)) { $sent[] = $candidate; continue; }
             $legacyPresence = cms_multilingual_order_remote_presence($candidate);
