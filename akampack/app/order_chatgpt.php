@@ -2025,6 +2025,90 @@ function cms_order_chatgpt_returned_delivery_directory(string $module): string
  * Preserve an invalid delivery and its reason without modifying the immutable order.
  * Remote publication is best-effort; the local return record is always durable first.
  */
+function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, string $orderId, array $order, bool $publishRemote): array
+{
+    foreach (cms_order_chatgpt_list_returned_deliveries($module) as $record) {
+        if (($record['order_id'] ?? '') !== $orderId) continue;
+        $reasonFile = $record['reason_file'] ?? '';
+        $expectedPrefix = 'deliveries/' . $module . '/.returned/';
+        if (!is_string($reasonFile) || !str_starts_with($reasonFile, $expectedPrefix)
+            || str_contains($reasonFile, '..') || str_contains($reasonFile, '\\\\')) break;
+        $localReasonPath = cms_order_chatgpt_private_root() . '/' . $reasonFile;
+        if (is_link($localReasonPath) || !is_file($localReasonPath)) break;
+        $archiveRelative = $record['local_delivery_path'] ?? '';
+        $localArchivePath = '';
+        $archiveFilename = '';
+        if (is_string($archiveRelative) && str_starts_with($archiveRelative, $expectedPrefix)
+            && !str_contains($archiveRelative, '..') && !str_contains($archiveRelative, '\\\\')) {
+            $archiveFilename = basename($archiveRelative);
+            $localArchivePath = cms_order_chatgpt_private_root() . '/' . $archiveRelative;
+            if (is_link($localArchivePath) || !is_file($localArchivePath)) $localArchivePath = '';
+        }
+        $archiveError = '';
+        $remoteArchivePath = (string) ($record['returned_delivery_path'] ?? '');
+        $remoteReasonPath = (string) ($record['returned_reason_path'] ?? '');
+        if ($publishRemote) {
+            $remoteRoot = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/';
+            if ($archiveFilename !== '' && !str_starts_with($remoteArchivePath, $remoteRoot)) {
+                $remoteArchivePath = $remoteRoot . $archiveFilename;
+            }
+            if ($archiveFilename !== '' && $remoteArchivePath !== '' && !empty($record['delivery_available']) && $localArchivePath !== '') {
+                try {
+                    $payload = cms_order_chatgpt_json_read($localArchivePath);
+                    cms_order_chatgpt_github_write($remoteArchivePath, $payload, 'Retry returned delivery archive for ' . $module . '/' . $orderId);
+                } catch (Throwable $archiveErrorException) {
+                    $archiveError = substr($archiveErrorException->getMessage(), 0, 500);
+                }
+            }
+            if ($archiveFilename !== '') {
+                $reasonName = 'return-' . substr(hash('sha256', $module . "\\0" . $orderId . "\\0" . $archiveFilename), 0, 32) . '.json';
+                if (!str_starts_with($remoteReasonPath, $remoteRoot)) $remoteReasonPath = $remoteRoot . $reasonName;
+            }
+            $record['returned_delivery_path'] = $remoteArchivePath;
+            $record['returned_reason_path'] = $remoteReasonPath;
+            if ($archiveError !== '') $record['archive_error'] = $archiveError;
+            else unset($record['archive_error']);
+            if ($remoteReasonPath !== '') {
+                try {
+                    cms_order_chatgpt_github_write($remoteReasonPath, $record, 'Retry returned delivery reason for ' . $module . '/' . $orderId);
+                } catch (Throwable $reasonError) {
+                    $archiveError = trim($archiveError . ' / ' . substr($reasonError->getMessage(), 0, 500), ' /');
+                    $record['returned_reason_path'] = '';
+                    $record['archive_error'] = $archiveError;
+                }
+            }
+            cms_order_chatgpt_json_write($localReasonPath, $record);
+            cms_order_chatgpt_update_local_order($module, $orderId, [
+                'returned_delivery_path' => $record['returned_delivery_path'],
+                'returned_reason_path' => $record['returned_reason_path'],
+                'return_archive_error' => $archiveError,
+            ]);
+        }
+        return [
+            'module' => $module,
+            'order_id' => $orderId,
+            'reason' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
+            'delivery_path' => (string) ($record['returned_delivery_path'] ?? ''),
+            'reason_path' => (string) ($record['returned_reason_path'] ?? ''),
+            'delivery_sha256' => (string) ($record['delivery_sha256'] ?? ''),
+            'delivery_available' => !empty($record['delivery_available']),
+            'archive_error' => $archiveError !== '' ? $archiveError : (string) ($record['archive_error'] ?? ''),
+            'already_returned' => true,
+        ];
+    }
+    return [
+        'module' => $module,
+        'order_id' => $orderId,
+        'reason' => (string) ($order['return_reason'] ?? ''),
+        'delivery_path' => (string) ($order['returned_delivery_path'] ?? ''),
+        'reason_path' => (string) ($order['returned_reason_path'] ?? ''),
+        'delivery_sha256' => (string) ($order['returned_delivery_sha256'] ?? ''),
+        'delivery_available' => false,
+        'archive_error' => (string) ($order['return_archive_error'] ?? ''),
+        'already_returned' => true,
+    ];
+}
+
 function cms_order_chatgpt_mark_delivery_returned(
     string $module,
     string $orderId,
@@ -2109,29 +2193,13 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
         && is_string($order['returned_remote_blob_sha'] ?? null)
         && preg_match('/\A[a-f0-9]{40}\z/iD', $order['returned_remote_blob_sha']) === 1
         && hash_equals(strtolower($order['returned_remote_blob_sha']), strtolower($sourceBlobSha))) {
-        return [
-            'module' => $module,
-            'order_id' => $orderId,
-            'reason' => (string) ($order['return_reason'] ?? $reason),
-            'delivery_path' => (string) ($order['returned_delivery_path'] ?? ''),
-            'reason_path' => (string) ($order['returned_reason_path'] ?? ''),
-            'delivery_sha256' => '',
-            'already_returned' => true,
-        ];
+        return cms_order_chatgpt_retry_returned_archive_unlocked($module, $orderId, $order, $publishRemote);
     }
     if (($order['status'] ?? '') === 'returned'
         && $payloadHash !== ''
         && is_string($order['returned_delivery_sha256'] ?? null)
         && hash_equals($order['returned_delivery_sha256'], $payloadHash)) {
-        return [
-            'module' => $module,
-            'order_id' => $orderId,
-            'reason' => (string) ($order['return_reason'] ?? $reason),
-            'delivery_path' => (string) ($order['returned_delivery_path'] ?? ''),
-            'reason_path' => (string) ($order['returned_reason_path'] ?? ''),
-            'delivery_sha256' => $payloadHash,
-            'already_returned' => true,
-        ];
+        return cms_order_chatgpt_retry_returned_archive_unlocked($module, $orderId, $order, $publishRemote);
     }
 
     $directory = cms_order_chatgpt_returned_delivery_directory($module);
