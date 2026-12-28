@@ -2007,6 +2007,8 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
     $returned = [];
     $replacementLinks = [];
     $checked = 0;
+    $memoryPublishedLocales = [];
+    $memoryPublishedSources = [];
     foreach ($targets as $locale => $target) {
         $contentPackages = [];
         $blockedOrders = [];
@@ -2045,14 +2047,30 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 if (($package['segments'] ?? []) !== [] || ($package['metadata_segments'] ?? []) !== []) {
                     $contentPackages[] = $package;
                 } else {
-                    foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
-                        $blockedOrders[(string) $blockedOrderId] = true;
+                    // No delta means every current body and metadata segment has
+                    // valid approved memory. Publish that complete document from
+                    // memory now; do not block a multi-content order whose other
+                    // packages still need a correction delta.
+                    $currentLookup = $pdo->prepare(
+                        "SELECT source_hash, source_meta_hash, status, equivalence_verified
+                         FROM mod_multilingual_entries
+                         WHERE source_content_id = :id AND locale = :locale LIMIT 1"
+                    );
+                    $currentLookup->execute(['id' => (string) $contentId, 'locale' => (string) $locale]);
+                    $existing = $currentLookup->fetch(PDO::FETCH_ASSOC);
+                    $existingIsCurrent = is_array($existing)
+                        && ($existing['status'] ?? '') === 'published'
+                        && (int) ($existing['equivalence_verified'] ?? 0) === 1
+                        && is_string($existing['source_hash'] ?? null)
+                        && hash_equals((string) $source['source_hash'], (string) $existing['source_hash'])
+                        && is_string($existing['source_meta_hash'] ?? null)
+                        && hash_equals(cms_multilingual_source_metadata_hash($source), (string) $existing['source_meta_hash']);
+                    if (!$existingIsCurrent) {
+                        cms_multilingual_import_and_store($pdo, $package);
+                        cms_multilingual_publish_entry($pdo, (string) $contentId, (string) $locale, $actorId, true);
+                        $memoryPublishedLocales[(string) $locale] = true;
+                        $memoryPublishedSources[(string) $contentId] = true;
                     }
-                    $failed[] = [
-                        'content_id' => (string) $contentId,
-                        'locale' => $locale,
-                        'message' => 'بسته فعلی این محتوا قطعه ترجمه قابل تأییدی ندارد؛ سفارش مبدأ به جایگزین متصل نشد.',
-                    ];
                 }
             } catch (Throwable $exception) {
                 foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
@@ -2273,6 +2291,40 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             }
         }
     }
+    // Pages reconstructed entirely from approved memory were published with
+    // related builds deferred. Finalize their locale archives and source-language
+    // alternate links once per batch, before returning the correction result.
+    foreach (array_keys($memoryPublishedLocales) as $locale) {
+        try {
+            cms_multilingual_build_archive($pdo, (string) $locale);
+        } catch (Throwable $exception) {
+            error_log('Multilingual archive rebuild after memory recovery failed: ' . $exception->getMessage());
+            $pdo->prepare(
+                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                 VALUES ('site', 'archive-after-memory-recovery', :locale, 'archive-after-memory-recovery', 'pending')
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
+            )->execute(['locale' => $locale]);
+        }
+    }
+    if ($memoryPublishedSources !== []) {
+        cms_multilingual_queue_source_changes($pdo, array_keys($memoryPublishedSources), 'translation-published');
+        try {
+            cms_multilingual_build_source_archive($pdo);
+        } catch (Throwable $exception) {
+            error_log('Persian archive rebuild after memory recovery failed: ' . $exception->getMessage());
+        }
+        try {
+            cms_multilingual_build_sitemap($pdo);
+        } catch (Throwable $exception) {
+            error_log('Multilingual sitemap rebuild after memory recovery failed: ' . $exception->getMessage());
+            $pdo->prepare(
+                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+                 VALUES ('site', 'sitemap-refresh', 'fa-IR', 'sitemap-refresh', 'pending')
+                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
+            )->execute();
+        }
+    }
+
     return [
         'checked' => $checked,
         'created' => array_values(array_unique($created)),
