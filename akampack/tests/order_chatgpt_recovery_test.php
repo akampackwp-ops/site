@@ -210,6 +210,14 @@ try {
         && ($orphanReturn['site_id'] ?? '') === CMS_SITE_ID
         && count($orphanRecords) === 1 && ($orphanReturn['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/unmapped-delivery.json',
         'unmapped malformed/duplicate files enter the returned queue once with their original path and reason');
+    $genericFileFailure = cms_order_chatgpt_capture_returned_import_issues('google_reports', [
+        'failures' => [[
+            'file' => 'unmapped-runtime.json', 'type' => 'RuntimeException',
+            'message' => 'خطای دائمی در فایل تحویل.',
+        ]],
+    ], false);
+    $assert(count(array_filter($genericFileFailure['records'], static fn(array $item): bool => !empty($item['orphan']))) === 1,
+        'unmapped permanent failures tied to a concrete delivery file are returned even when their exception class is generic');
     $nonDeliveryFailure = cms_order_chatgpt_capture_returned_import_issues('google_reports', [
         'failures' => [[
             'type' => 'core_seo_report_publish',
