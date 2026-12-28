@@ -559,7 +559,7 @@ try {
         'unchanged rejected deliveries are not retried, while stale source snapshots are superseded instead of remaining active failures');
     $queueContentOrderPosition = strpos($multilingualOrderSource, 'function cms_multilingual_queue_content_locale_order');
     $terminalOrderFilterPosition = is_int($queueContentOrderPosition)
-        ? strpos($multilingualOrderSource, "['superseded', 'cancelled', 'rejected']", $queueContentOrderPosition)
+        ? strpos($multilingualOrderSource, "['superseded', 'cancelled', 'rejected', 'needs_revision']", $queueContentOrderPosition)
         : false;
     $activeDeliveryReusePosition = is_int($queueContentOrderPosition)
         ? strpos($multilingualOrderSource, 'cms_multilingual_order_delivery_exists($id)', $queueContentOrderPosition)
@@ -568,7 +568,7 @@ try {
         && is_int($terminalOrderFilterPosition)
         && is_int($activeDeliveryReusePosition)
         && $terminalOrderFilterPosition < $activeDeliveryReusePosition,
-        'superseded, cancelled and rejected deliveries are excluded before existing-delivery reuse can block a fresh translation order');
+        'superseded, cancelled, rejected and needs-revision deliveries are excluded before existing-delivery reuse can block a fresh translation order');
     $disabledLocaleClassificationPosition = strpos($multilingualOrderSource, '$localeTemporarilyDisabled =');
     $disabledLocaleDeferPosition = is_int($disabledLocaleClassificationPosition)
         ? strpos($multilingualOrderSource, '$deferred[] = $orderId;', $disabledLocaleClassificationPosition)
