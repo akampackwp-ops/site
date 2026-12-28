@@ -92,8 +92,8 @@ $assert(!cms_multilingual_order_can_reuse_for_locale([
 
 $assert(str_contains($orderSource, 'cms_order_chatgpt_multilingual_resolve_covered_revisions(')
     && str_contains($orderSource, "'resolved_revision_orders' => array_values(array_unique(\$resolvedRevisionOrders))")
-    && str_contains($orderSource, "($currentDelta['segments'] ?? []) !== []")
-    && str_contains($orderSource, "($currentDelta['metadata_segments'] ?? []) !== []"),
+    && str_contains($orderSource, "(\$currentDelta['segments'] ?? []) !== []")
+    && str_contains($orderSource, "(\$currentDelta['metadata_segments'] ?? []) !== []"),
     'successfully imported newer locale orders automatically supersede stale needs-revision orders only after current segment and metadata memory is complete');
 
 $assert(substr_count((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), "['superseded', 'cancelled', 'rejected', 'needs_revision']") >= 3,
