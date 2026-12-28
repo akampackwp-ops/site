@@ -855,7 +855,8 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows, stri
             || trim($row['translation']) === '') continue;
         // Reject copied source-language prose, including untranslated legal company names.
         if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
-            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)) continue;
+            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)
+            || !cms_multilingual_target_translation_is_valid($row['translation'], $locale)) continue;
         if (!hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])) continue;
         try {
             $fingerprint = cms_multilingual_segment_fingerprint([
@@ -899,7 +900,8 @@ function cms_multilingual_apply_segment_memory(array $document, array $segments,
             || !hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])
             // Never overlay copied source-language prose, including company names.
             || cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
-            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)) continue;
+            || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)
+            || !cms_multilingual_target_translation_is_valid($row['translation'], $locale)) continue;
         $key = $row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash'];
         try {
             $fingerprint = cms_multilingual_segment_fingerprint(['path' => $row['path'], 'source' => $row['source_text']]);
