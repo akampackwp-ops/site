@@ -59,7 +59,7 @@ assert.match(files.public, /document\.querySelectorAll\('form\.contact-form'\)/)
 assert.match(files.public, /form\.action = publicAssetUrl/);
 assert.match(files.public, /form\.noValidate = true/);
 assert.match(files.public, /setCustomValidity\(localizedMessage\(field\)\)/);
-assert.match(files.public, /if \\(language === 'en' && document\\.body\\)/, 'English pages must normalize Persian and Arabic-Indic digits to Latin in text nodes');
+assert.match(files.public, /if \(language === 'en' && document\.body\)/, 'English pages must normalize Persian and Arabic-Indic digits to Latin in text nodes');
 assert.match(files.public, /MutationObserver/, 'digit normalization must also cover text inserted after initial page load');
 assert.match(files.public, /digitMap/, 'English digit normalization maps both Persian and Arabic-Indic glyphs');
 assert.match(files.public, /data-no-digit-normalize/, 'digit normalization can be explicitly excluded from technical text');
