@@ -322,3 +322,27 @@ Commits:
 - Expanded UI / SEO / multilingual / browsers — run `52344175092`: موفق؛ تمام ۶ Job موفق شدند، شامل SEO/package، sitemap چندزبانه، Builder/editor JS، رابط عمومی و Firefox/WebKit.
 
 این ابزار اکنون تصویر شاخص را از جایگاه واقعی آن در ریشه سند می‌خواند، وجود رکورد رسانه و MIME را بررسی می‌کند و Alt سند را در کنار Alt کتابخانه گزارش می‌دهد. هنوز اجرای آن روی داده خصوصی نصب XAMPP انجام نشده و نتایج واقعی صفحات/سفارش‌ها تأیید نشده‌اند.
+
+
+## آزمون بازیابی ترجمه و تحویل جزئی — ۱۴۰۵/۱۰/۰۷
+
+کد مورد آزمون: f97a0ebe3bdd0f07b616829c6262982d10053507
+
+- MariaDB 10.11 و MariaDB 11.4: هر دو موفق، هرکدام ۲۰۱ assertion در تست یکپارچه migration، ترجمه و recovery.
+- Fault-injection شامل شکست staging بسته دوم، شکست publish صفحه دوم، retry همان delivery، جلوگیری از رکورد/segment-memory تکراری، تکمیل job مشترک پس از commit مستقل، شکست job برای shared package ناقص، حفظ header/footer معتبر قبلی و بازیابی job پس از دریافت کامل بود.
+- PHP syntax and tests: موفق؛ ۵۴ فایل PHP، صفر شکست.
+- Node syntax: ۳۷/۳۷؛ Node tests: ۶/۶.
+- PHP module checks: موفق؛ multilingual schema contract برابر ۴۶۸ assertion و translation contract برابر ۳۴۹ assertion.
+- Windows tests: موفق.
+- Expanded UI/SEO: تمام ۶ job موفق، شامل SEO/package، multilingual sitemap، public UI، JavaScript، Firefox و WebKit.
+- Theme browser tests روی کد نزدیک 0faa5295 نیز موفق شد؛ شامل اجرای چندمرورگری Chromium/Firefox/WebKit.
+
+شواهد runها:
+- PHP syntax/tests: 52358907692
+- PHP module checks: 52358907822
+- MariaDB integration: 52358907811
+- Windows tests: 52358907869
+- Expanded UI/SEO: 52358907826
+- Theme browser tests: 52358241373
+
+توجه: این نتایج CI هستند و جای اجرای تشخیصی روی داده خصوصی نصب XAMPP را نمی‌گیرند.
