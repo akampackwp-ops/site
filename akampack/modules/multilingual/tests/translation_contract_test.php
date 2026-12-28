@@ -878,6 +878,11 @@ $assert(str_contains($orderSource, "'site_id' => cms_order_chatgpt_site_id()")
     && str_contains($orderSource, "'remote_order_filename' => " . '$statusFilename'),
     'needs-revision status records preserve site and all readable/internal order identities');
 
+$assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
+    && str_contains($orderSource, 'cms_multilingual_requeue_needs_revision_orders(')
+    && str_contains($orderSource, "'revision_orders_created' => array_values(array_unique(\$revisionOrdersCreated))"),
+    'permanent multilingual delivery validation failures automatically create fresh correction deltas without mutating rejected deliveries');
+
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
 $saveLanguageEnd = $saveLanguageStart === false ? false : strpos($serviceSource, "\nfunction ", $saveLanguageStart + 10);
 $saveLanguageCode = $saveLanguageStart !== false && $saveLanguageEnd !== false
