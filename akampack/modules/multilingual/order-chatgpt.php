@@ -1640,3 +1640,90 @@ function cms_multilingual_create_auto_chatgpt_orders_for_locale(PDO $pdo, string
     }
     return ['status' => $failed === [] ? 'locale-backfill-checked' : 'locale-backfill-partially-failed', 'locale' => $locale, 'scanned' => $scanned, 'eligible' => $eligible, 'created' => array_values(array_unique($created)), 'failed' => $failed];
 }
+
+
+/**
+ * Rebuild only the missing translations from previously rejected deliveries
+ * before the next explicit multilingual send action. Failed orders remain
+ * immutable; fresh deltas are generated from current source and approved memory.
+ */
+function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array
+{
+    if ($actorId < 1) throw new InvalidArgumentException('شناسه مدیر برای بازسازی سفارش ترجمه معتبر نیست.');
+    $targets = [];
+    foreach (cms_order_chatgpt_local_orders('multilingual') as $order) {
+        if (($order['status'] ?? '') !== 'needs_revision') continue;
+        $bundle = $order['bundle'] ?? null;
+        if (!is_array($bundle)) continue;
+        foreach (($bundle['content_packages'] ?? []) as $package) {
+            if (!is_array($package)) continue;
+            $contentId = $package['source']['content_id'] ?? null;
+            $locale = $package['target']['locale'] ?? null;
+            if (!is_string($contentId) || !cms_content_json_id_is_valid($contentId)
+                || !is_string($locale)
+                || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
+                continue;
+            }
+            $targets[$locale]['content'][$contentId] = true;
+        }
+        foreach (($bundle['shared_packages'] ?? []) as $package) {
+            $locale = is_array($package) ? ($package['target_locale'] ?? null) : null;
+            if (is_string($locale)
+                && preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) === 1) {
+                $targets[$locale]['shared'] = true;
+            }
+        }
+    }
+
+    $created = [];
+    $failed = [];
+    $checked = 0;
+    foreach ($targets as $locale => $target) {
+        foreach (array_keys($target['content'] ?? []) as $contentId) {
+            $checked++;
+            try {
+                $result = cms_multilingual_create_auto_chatgpt_orders_for_content(
+                    $pdo,
+                    (string) $contentId,
+                    $actorId,
+                    [$locale],
+                    true
+                );
+                foreach (($result['created'] ?? []) as $orderId) {
+                    if (is_string($orderId) && $orderId !== '') $created[] = $orderId;
+                }
+                foreach (($result['failed'] ?? []) as $failure) {
+                    if (is_array($failure)) $failed[] = $failure + ['content_id' => $contentId, 'locale' => $locale];
+                }
+            } catch (Throwable $exception) {
+                $failed[] = [
+                    'content_id' => $contentId,
+                    'locale' => $locale,
+                    'message' => substr($exception->getMessage(), 0, 1000),
+                ];
+            }
+        }
+        if (!empty($target['shared'])) {
+            try {
+                $result = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, $actorId, [$locale]);
+                foreach (($result['created'] ?? []) as $orderId) {
+                    if (is_string($orderId) && $orderId !== '') $created[] = $orderId;
+                }
+                foreach (($result['failed'] ?? []) as $failure) {
+                    if (is_array($failure)) $failed[] = $failure + ['locale' => $locale, 'order_kind' => 'shared-strings'];
+                }
+            } catch (Throwable $exception) {
+                $failed[] = [
+                    'locale' => $locale,
+                    'order_kind' => 'shared-strings',
+                    'message' => substr($exception->getMessage(), 0, 1000),
+                ];
+            }
+        }
+    }
+    return [
+        'checked' => $checked,
+        'created' => array_values(array_unique($created)),
+        'failed' => $failed,
+    ];
+}
