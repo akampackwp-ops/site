@@ -1,0 +1,402 @@
+{
+  "معرفی محصول آکام‌پک": [
+    "تقديم منتجات AkamPack",
+    "Introducing AkamPack Products"
+  ],
+  "فیلم": [
+    "فيلم",
+    "Film"
+  ],
+  "شیرینگ": [
+    "الانكماش الحراري",
+    "Shrink"
+  ],
+  "تولید فیلم شیرینگ PE در ابعاد و ضخامت سفارشی، با مواد اولیه باکیفیت و قابلیت چاپ اختصاصی؛ مناسب بسته‌بندی صنایع غذایی، دارویی و صنعتی. آکام‌پک با ارائه مشاوره تخصصی، محصول را متناسب با نوع کالا و دستگاه بسته‌بندی تولید می‌کند.": [
+    "إنتاج فيلم الانكماش الحراري PE بعروض وسماكات حسب الطلب، باستخدام مواد خام عالية الجودة مع إمكانية الطباعة المخصصة؛ مناسب لتغليف المنتجات الغذائية والدوائية والصناعية. وتنتج AkamPack المنتج بما يلائم نوع البضاعة وآلة التغليف، مع تقديم الاستشارات المتخصصة.",
+    "Custom-width and thickness PE shrink film made from high-quality raw materials, with custom printing available; suitable for food, pharmaceutical, and industrial packaging. AkamPack provides expert guidance and manufactures the film to suit the product and packaging equipment."
+  ],
+  "مشاوره برای انتخاب رول": [
+    "استشارة لاختيار اللفة",
+    "Roll Selection Advice"
+  ],
+  "مشاهده مشخصات فنی": [
+    "عرض المواصفات الفنية",
+    "View Technical Specifications"
+  ],
+  "ساختار مواد": [
+    "تركيبة المواد",
+    "Material Composition"
+  ],
+  "LDPE / LLDPE": [
+    "LDPE / LLDPE",
+    "LDPE / LLDPE"
+  ],
+  "انعطاف‌پذیری و مقاومت بالا": [
+    "مرونة ومقاومة عاليتان",
+    "High Flexibility and Strength"
+  ],
+  "فیلم شیرینگ آکام‌پک": [
+    "فيلم الانكماش الحراري من AkamPack",
+    "AkamPack Shrink Film"
+  ],
+  "بسته‌بندی شیرینگ نوشابه زمزم توسط آکام پک": [
+    "تغليف مشروبات زمزم بفيلم الانكماش الحراري من AkamPack",
+    "Zamzam beverage shrink packaging by AkamPack"
+  ],
+  "بسته‌بندی شیرینگ دوغ آلیس توسط آکام پک": [
+    "تغليف مشروب دوغ أليس بفيلم الانكماش الحراري من AkamPack",
+    "Alice doogh shrink packaging by AkamPack"
+  ],
+  "تنوع مواد اولیه": [
+    "تنوع المواد الخام",
+    "Variety of Raw Materials"
+  ],
+  "متناسب با نوع بسته‌بندی": [
+    "بما يناسب نوع التغليف",
+    "Matched to the Packaging Type"
+  ],
+  "ابعاد سفارشی": [
+    "أبعاد حسب الطلب",
+    "Custom Dimensions"
+  ],
+  "عرض و ضخامت متناسب با نیاز": [
+    "عرض وسماكة وفقاً للاحتياج",
+    "Width and Thickness to Suit Requirements"
+  ],
+  "چاپ اختصاصی": [
+    "طباعة مخصصة",
+    "Custom Printing"
+  ],
+  "هماهنگ با سفارش مشتری": [
+    "وفقاً لطلب العميل",
+    "Customized to the Customer's Order"
+  ],
+  "کاربرد صنعتی": [
+    "استخدامات صناعية",
+    "Industrial Applications"
+  ],
+  "برای بسته‌بندی گروهی و حمل": [
+    "للتغليف التجميعي والنقل",
+    "For Bundling and Transport"
+  ],
+  "فیلم شیرینگ چیست؟": [
+    "ما هو فيلم الانكماش الحراري؟",
+    "What Is Shrink Film?"
+  ],
+  "فیلم شیرینگ یا Shrink Film نوعی پوشش پلیمری حرارت‌پذیر است. برخلاف فیلم استرچ که با کشش دور بار پیچیده می‌شود، این فیلم ابتدا شل دور کالا یا مجموعه‌ای از کالاها قرار می‌گیرد و سپس با عبور از تونل یا کابین حرارتی جمع می‌شود و به شکل بسته می‌چسبد.\n\nنتیجه، لایه‌ای دوم و محافظ است که در برابر گردوغبار، رطوبت و دستکاری از محصول محافظت می‌کند و ظاهری مرتب به بسته می‌دهد. به همین دلیل شیرینگ حرارتی در گروه‌بندی قوطی، بطری، پک آب معدنی و کالاهای صنعتی بسیار پرکاربرد است.": [
+    "فيلم الانكماش الحراري أو Shrink Film هو غلاف بوليمري يستجيب للحرارة. وعلى خلاف فيلم الاسترتش الذي يُلف حول الحمولة بالشد، يوضع هذا الفيلم أولاً بشكل فضفاض حول المنتج أو مجموعة من المنتجات، ثم ينكمش عند مروره عبر نفق أو حجرة حرارية ويلتصق بشكل العبوة.\n\nوالنتيجة طبقة واقية إضافية تحمي المنتج من الغبار والرطوبة والعبث، وتمنح العبوة مظهراً مرتباً. لذلك يُستخدم الانكماش الحراري على نطاق واسع لتجميع العلب والزجاجات وعبوات المياه المعدنية والمنتجات الصناعية.",
+    "Shrink film is a heat-responsive polymer covering. Unlike stretch film, which is stretched and wrapped around a load, shrink film is first placed loosely around an item or group of items, then passed through a heat tunnel or chamber where it contracts and conforms to the package.\n\nThe result is an additional protective layer that shields the product from dust, moisture, and tampering while giving the package a neat appearance. This makes shrink film widely used for bundling cans, bottles, bottled-water multipacks, and industrial goods."
+  ],
+  "رول‌های فیلم شیرینگ آکام‌پک": [
+    "لفائف فيلم الانكماش الحراري من AkamPack",
+    "AkamPack Shrink Film Rolls"
+  ],
+  "انواع فیلم شیرینگ": [
+    "أنواع فيلم الانكماش الحراري",
+    "Types of Shrink Film"
+  ],
+  "انواع فیلم شیرینگ بر اساس جنس": [
+    "أنواع فيلم الانكماش الحراري حسب المادة",
+    "Shrink Film Types by Material"
+  ],
+  "فیلم‌های شیرینگ از مواد اولیه مختلفی تولید می‌شوند که هرکدام ویژگی‌ها و کاربردهای متفاوتی در بسته‌بندی دارند.": [
+    "تُنتج أفلام الانكماش الحراري من مواد خام متنوعة، ولكل منها خصائص واستخدامات مختلفة في التغليف.",
+    "Shrink films are made from different raw materials, each with distinct properties and packaging applications."
+  ],
+  "PVC": [
+    "PVC",
+    "PVC"
+  ],
+  "فیلم شیرینگ PVC": [
+    "فيلم الانكماش الحراري PVC",
+    "PVC Shrink Film"
+  ],
+  "با شفافیت بالا، برای بسته‌بندی محصولات سبک و فروشگاهی مانند لوازم آرایشی، جعبه‌ها و کالاهای تبلیغاتی مناسب است. حساسیت به دما و دشواری نسبی در بازیافت، از محدودیت‌های آن به شمار می‌روند.": [
+    "يتميز بشفافية عالية، ويناسب تغليف المنتجات الخفيفة ومنتجات المتاجر مثل مستحضرات التجميل والعلب والمواد الترويجية. ومن قيوده الحساسية للحرارة والصعوبة النسبية في إعادة التدوير.",
+    "With high clarity, it is suitable for packaging lightweight retail products such as cosmetics, boxes, and promotional goods. Its limitations include temperature sensitivity and relatively difficult recycling."
+  ],
+  "شفافیت بالا / محصولات سبک": [
+    "شفافية عالية / منتجات خفيفة",
+    "High Clarity / Lightweight Products"
+  ],
+  "POF": [
+    "POF",
+    "POF"
+  ],
+  "فیلم شیرینگ POF": [
+    "فيلم الانكماش الحراري POF",
+    "POF Shrink Film"
+  ],
+  "دارای شفافیت، براقیت و انعطاف‌پذیری مناسب برای بسته‌بندی‌های نمایشی و خرده‌فروشی. در کاربردهای غذایی، استفاده از گرید مناسب و تأییدیه تماس با مواد غذایی اهمیت دارد.": [
+    "يتميز بالشفافية واللمعان والمرونة المناسبة للتغليف العرضي وتغليف منتجات البيع بالتجزئة. وفي التطبيقات الغذائية، من المهم استخدام الدرجة المناسبة والحصول على اعتماد ملاءمة ملامسة الغذاء.",
+    "It offers clarity, gloss, and flexibility suited to display and retail packaging. For food applications, an appropriate grade and food-contact approval are important."
+  ],
+  "ظاهر شفاف و براق / بسته‌بندی فروشگاهی": [
+    "مظهر شفاف ولامع / تغليف المتاجر",
+    "Clear, Glossy Appearance / Retail Packaging"
+  ],
+  "مکانیسم عملکرد فیلم": [
+    "آلية عمل الفيلم",
+    "How the Film Works"
+  ],
+  "شیرینگ حرارتی چگونه کار می‌کند؟": [
+    "كيف يعمل الانكماش الحراري؟",
+    "How Does Heat Shrinking Work?"
+  ],
+  "خاصیت جمع‌شوندگی در مرحله تولید ایجاد می‌شود. فیلم شیرینگ تحت کشش کنترل‌شده قرار می‌گیرد و ساختار مولکولی آن در یک یا دو جهت جهت‌دهی و با سرد شدن تثبیت می‌شود. با قرار گرفتن مجدد در معرض حرارت مناسب، تنش ذخیره‌شده آزاد شده و زنجیره‌های پلیمری به حالت کم‌تنش‌تر بازمی‌گردند؛ در نتیجه فیلم جمع شده و به محصول می‌چسبد.": [
+    "تُكتسب خاصية الانكماش خلال مرحلة التصنيع. إذ يتعرض فيلم الانكماش لشدّ مضبوط، وتُوجَّه بنيته الجزيئية في اتجاه واحد أو اتجاهين ثم تُثبَّت بالتبريد. وعند تعريضه مجدداً لحرارة مناسبة، يتحرر الإجهاد المخزّن وتعود سلاسل البوليمر إلى حالة أقل إجهاداً؛ فينكمش الفيلم ويلتصق بالمنتج.",
+    "Shrinkability is created during manufacturing. The film is subjected to controlled stretching, and its molecular structure is oriented in one or two directions and fixed by cooling. When exposed again to suitable heat, the stored stress is released and the polymer chains return to a lower-stress state; the film then shrinks and conforms to the product."
+  ],
+  "در خط تولید، بسته پس از پوشش با فیلم وارد تونل شیرینگ می‌شود. هوای گرم با دمای کنترل‌شده، فیلم را به‌طور یکنواخت جمع می‌کند. هماهنگی دما، سرعت خط و ضخامت فیلم برای جلوگیری از پارگی یا جمع‌شدن ناقص ضروری است.": [
+    "في خط الإنتاج، تدخل العبوة نفق الانكماش بعد تغليفها بالفيلم. ويؤدي الهواء الساخن بدرجة حرارة مضبوطة إلى انكماش الفيلم بصورة متجانسة. ومن الضروري تنسيق درجة الحرارة وسرعة الخط وسماكة الفيلم لتجنب التمزق أو الانكماش غير المكتمل.",
+    "On the production line, the film-wrapped package enters the shrink tunnel. Controlled-temperature hot air contracts the film evenly. Temperature, line speed, and film thickness must be coordinated to prevent tearing or incomplete shrinking."
+  ],
+  "شیرینگ حرارتی چگونه کار می‌کند": [
+    "كيفية عمل الانكماش الحراري",
+    "How Heat Shrinking Works"
+  ],
+  "انواع مواد اولیه": [
+    "أنواع المواد الخام",
+    "Types of Raw Materials"
+  ],
+  "انواع پلی‌اتیلن در فیلم شیرینگ PE": [
+    "أنواع البولي إيثيلين في فيلم الانكماش PE",
+    "Polyethylene Types in PE Shrink Film"
+  ],
+  "فیلم پلی‌اتیلن بر اساس نوع مواد اولیه و ویژگی‌های موردنیاز، در سه گروه اصلی LLDPE، LDPE و HDPE تولید می‌شود. این مواد از نظر انعطاف‌پذیری، استحکام، مقاومت کششی و قابلیت فرآوری تفاوت دارند و ترکیب مناسب آن‌ها در کیفیت و عملکرد نهایی فیلم نقش مهمی دارد.": [
+    "يُنتج فيلم البولي إيثيلين وفقاً لنوع المواد الخام والخصائص المطلوبة ضمن ثلاث فئات رئيسية: LLDPE و LDPE و HDPE. وتختلف هذه المواد من حيث المرونة والمتانة ومقاومة الشد وقابلية المعالجة، ويلعب اختيار المزيج المناسب منها دوراً مهماً في جودة الفيلم وأدائه النهائي.",
+    "Depending on the raw material and required properties, polyethylene film is produced in three main grades: LLDPE, LDPE, and HDPE. These materials differ in flexibility, strength, tensile resistance, and processability; selecting the right blend is important to the film's final quality and performance."
+  ],
+  "LLDPE؛ مقاومت کششی بالا، انعطاف‌پذیری و دوام مناسب": [
+    "LLDPE؛ مقاومة شد عالية ومرونة ومتانة مناسبة",
+    "LLDPE: High Tensile Strength, Flexibility, and Durability"
+  ],
+  "LDPE؛ انعطاف‌پذیری خوب و قابلیت فرآوری آسان": [
+    "LDPE؛ مرونة جيدة وسهولة في المعالجة",
+    "LDPE: Good Flexibility and Easy Processing"
+  ],
+  "HDPE؛ استحکام و سفتی بیشتر در ساختار مواد": [
+    "HDPE؛ متانة وصلابة أعلى في بنية المادة",
+    "HDPE: Greater Strength and Rigidity"
+  ],
+  "مقایسه مواد": [
+    "مقارنة المواد",
+    "Material Comparison"
+  ],
+  "فیلم شیرینگ پلی‌ اتیلن": [
+    "فيلم الانكماش الحراري من البولي إيثيلين",
+    "Polyethylene Shrink Film"
+  ],
+  "فیلم شیرینگ PE مقاومت کششی و پارگی بالا دارد و می‌توان آن را در ضخامت‌های زیاد تولید کرد. همین ویژگی‌ها آن را به گزینه اصلی بسته‌های چندتایی بطری و قوطی، پک آب معدنی و محصولات صنعتی و سنگین تبدیل کرده است. شفافیت PE معمولاً کمتر از POF و PVC است، اما در ازای آن استحکام بیشتری دارد.": [
+    "يتميز فيلم الانكماش PE بمقاومة عالية للشد والتمزق، ويمكن إنتاجه بسماكات كبيرة. وهذه الخصائص تجعله خياراً رئيسياً لعبوات الزجاجات والعلب متعددة القطع وعبوات المياه المعدنية والمنتجات الصناعية والثقيلة. وتكون شفافيته عادة أقل من POF و PVC، لكنه يوفر في المقابل متانة أكبر.",
+    "PE shrink film has high tensile and tear resistance and can be produced in greater thicknesses. These properties make it a leading choice for multipacks of bottles and cans, bottled-water packs, and heavy industrial products. PE is generally less transparent than POF and PVC, but offers greater strength."
+  ],
+  "ویژگی": [
+    "الخاصية",
+    "Property"
+  ],
+  "PE": [
+    "PE",
+    "PE"
+  ],
+  "شفافیت": [
+    "الشفافية",
+    "Clarity"
+  ],
+  "بالا": [
+    "عالية",
+    "High"
+  ],
+  "بسیار بالا": [
+    "عالية جداً",
+    "Very High"
+  ],
+  "متوسط": [
+    "متوسطة",
+    "Medium"
+  ],
+  "مقاومت پارگی": [
+    "مقاومة التمزق",
+    "Tear Resistance"
+  ],
+  "ضخامت رایج": [
+    "السماكة الشائعة",
+    "Common Thickness"
+  ],
+  "۱۵ تا ۳۰ میکرون": [
+    "۱۵ إلى ۳۰ ميكرون",
+    "15 to 30 microns"
+  ],
+  "۱۲ تا ۲۵ میکرون": [
+    "۱۲ إلى ۲۵ ميكرون",
+    "12 to 25 microns"
+  ],
+  "۵۰ تا ۱۵۰ میکرون": [
+    "۵۰ إلى ۱۵۰ ميكرون",
+    "50 to 150 microns"
+  ],
+  "قابلیت چاپ": [
+    "قابلية الطباعة",
+    "Printability"
+  ],
+  "خوب": [
+    "جيدة",
+    "Good"
+  ],
+  "عالی": [
+    "ممتازة",
+    "Excellent"
+  ],
+  "کاربرد اصلی": [
+    "الاستخدام الرئيسي",
+    "Main Application"
+  ],
+  "محصولات سبک و فروشگاهی": [
+    "المنتجات الخفيفة ومنتجات المتاجر",
+    "Lightweight and Retail Products"
+  ],
+  "بسته‌بندی نمایشی و خرده‌فروشی": [
+    "تغليف العرض والبيع بالتجزئة",
+    "Display and Retail Packaging"
+  ],
+  "بسته‌بندی صنعتی، سنگین و چندتایی": [
+    "التغليف الصناعي والثقيل ومتعدد العبوات",
+    "Industrial, Heavy-Duty, and Multipack Packaging"
+  ],
+  "بسته‌بندی مطمئن و یکپارچه": [
+    "تغليف محكم ومتكامل",
+    "Secure, Unified Packaging"
+  ],
+  "مشخصات فنی فیلم شیرینگ": [
+    "المواصفات الفنية لفيلم الانكماش الحراري",
+    "Shrink Film Technical Specifications"
+  ],
+  "فیلم شیرینگ آکام‌پک برای بسته‌بندی و محافظت از محصولات با حرارت، در مشخصات مختلف و به‌صورت سفارشی تولید می‌شود. امکان چاپ رنگی نیز آن را برای بسته‌بندی صنعتی و برندینگ مناسب می‌کند.": [
+    "تُنتج AkamPack فيلم الانكماش الحراري بمواصفات متنوعة وحسب الطلب لتغليف المنتجات وحمايتها باستخدام الحرارة. كما أن إمكانية الطباعة متعددة الألوان تجعله مناسباً للتغليف الصناعي وبناء العلامة التجارية.",
+    "AkamPack manufactures shrink film in various specifications and to order for heat-based product packaging and protection. Multicolor printing is also available, making it suitable for industrial packaging and branding."
+  ],
+  "مشخصات فنی": [
+    "المواصفات الفنية",
+    "Technical Specifications"
+  ],
+  "مقدار استاندارد": [
+    "القيمة القياسية",
+    "Standard Value"
+  ],
+  "نوع فیلم": [
+    "نوع الفيلم",
+    "Film Type"
+  ],
+  "فیلم شیرینگ حرارتی": [
+    "فيلم الانكماش الحراري",
+    "Heat-Shrink Film"
+  ],
+  "دمای شیرینگ": [
+    "درجة حرارة الانكماش",
+    "Shrink Temperature"
+  ],
+  "معمولاً ۱۵۰ تا ۲۰۰ درجه سانتی‌گراد": [
+    "عادةً من ۱۵۰ إلى ۲۰۰ درجة مئوية",
+    "Usually 150 to 200°C"
+  ],
+  "جنس": [
+    "المادة",
+    "Material"
+  ],
+  "پلی‌اتیلن (PE) از نوع LDPE و LLDPE": [
+    "بولي إيثيلين (PE) من نوعَي LDPE و LLDPE",
+    "Polyethylene (PE), grades LDPE and LLDPE"
+  ],
+  "مقاومت کششی و پارگی": [
+    "مقاومة الشد والتمزق",
+    "Tensile and Tear Resistance"
+  ],
+  "بالا، متناسب با ضخامت و فرمولاسیون": [
+    "مرتفعة، وفقاً للسماكة والتركيبة",
+    "High, depending on thickness and formulation"
+  ],
+  "ضخامت": [
+    "السماكة",
+    "Thickness"
+  ],
+  "۵۰ تا ۱۵۰ میکرون (۲۰۰ تا ۶۰۰ گیج)": [
+    "۵۰ إلى ۱۵۰ ميكرون (۲۰۰ إلى ۶۰۰ Gauge)",
+    "50 to 150 microns (200 to 600 gauge)"
+  ],
+  "رنگ": [
+    "اللون",
+    "Color"
+  ],
+  "شفاف و رنگی": [
+    "شفاف وملون",
+    "Clear and Colored"
+  ],
+  "عرض رول": [
+    "عرض اللفة",
+    "Roll Width"
+  ],
+  "سفارشی، متناسب با ابعاد بسته و دستگاه": [
+    "حسب الطلب، بما يناسب أبعاد العبوة والآلة",
+    "Custom, to suit package and machine dimensions"
+  ],
+  "چاپ": [
+    "الطباعة",
+    "Printing"
+  ],
+  "چندرنگ با طرح اختصاصی؛ فلکسو و هلیوگراور": [
+    "متعدد الألوان بتصميم خاص؛ فلكسو وغرافيور",
+    "Multicolor custom designs; flexographic and gravure printing"
+  ],
+  "فرم رول": [
+    "شكل اللفة",
+    "Roll Format"
+  ],
+  "ساده (روده‌ای)، بغل‌باز، تک‌لا": [
+    "أنبوبي عادي، مفتوح الجانبين، أحادي الطبقة",
+    "Plain (tubular), side-open, single-layer"
+  ],
+  "واحد فروش": [
+    "وحدة البيع",
+    "Sales Unit"
+  ],
+  "کیلوگرم": [
+    "كيلوغرام",
+    "Kilogram"
+  ],
+  "جهت جمع‌شوندگی": [
+    "اتجاه الانكماش",
+    "Shrink Direction"
+  ],
+  "طولی و عرضی؛ قابل تنظیم بر اساس کاربرد": [
+    "طولي وعرضي؛ قابل الضبط حسب الاستخدام",
+    "Lengthwise and crosswise; adjustable to the application"
+  ],
+  "سفارش": [
+    "الطلب",
+    "Order"
+  ],
+  "عمده و سفارشی؛ عرض، ضخامت، متراژ و وزن دلخواه": [
+    "بالجملة وحسب الطلب؛ العرض والسماكة والطول والوزن وفق المطلوب",
+    "Wholesale and custom; requested width, thickness, length, and weight"
+  ],
+  "مزایای استفاده از فیلم شیرینگ": [
+    "مزايا استخدام فيلم الانكماش الحراري",
+    "Benefits of Shrink Film"
+  ],
+  "فیلم شیرینگ با جمع‌شدن دور محصول، علاوه بر ایجاد بسته‌بندی منظم، به محافظت و نگهداری بهتر کالا در زمان انبارداری و حمل‌ونقل کمک می‌کند.": [
+    "يساعد فيلم الانكماش الحراري، من خلال انكماشه حول المنتج، على إنشاء عبوة مرتبة وحماية البضائع والحفاظ عليها بصورة أفضل أثناء التخزين والنقل.",
+    "By shrinking around the product, shrink film creates neat packaging and helps protect and preserve goods during storage and transportation."
+  ],
+  "محافظت در برابر رطوبت و گردوغبار:": [
+    "الحماية من الرطوبة والغبار:",
+    "Protection from Moisture and Dust:"
+  ],
+  "از محصول در برابر آلودگی، رطوبت و عوامل محیطی محافظت می‌کند.": [
+    "يحمي المنتج من التلوث والرطوبة والعوامل البيئية.",
+    "Protects the product from contamination, moisture, and environmental factors."
+  ],
+  "افزایش زیبایی بسته‌بندی:": [
+    "تحسين مظهر العبوة:",
+    "Improved Packaging Appearance:"
+  ]
+}
