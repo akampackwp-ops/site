@@ -2358,6 +2358,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
             $candidateHasLifecycleEvidence = $candidatePresence === true || $candidateHasDelivery || $candidateHasOutbox;
             $candidateValid = is_array($candidate)
                 && ($candidate['module'] ?? '') === 'multilingual'
+                && (int) ($candidate['actor_id'] ?? 0) === $actorId
                 && !isset($target['orders'][$replacementId])
                 && is_array($candidateLocales) && in_array((string) $locale, $candidateLocales, true)
                 && is_array($candidateBundle)
