@@ -18,10 +18,13 @@ $throws = static function (callable $callback): bool {
 $valid = [
     'site_name' => 'نمونه وب‌سایت',
     'site_tagline' => 'توضیح کوتاه',
+    'contact_email' => 'forms@example.com',
 ];
 $clean = cms_settings_validate($valid);
 $assert($clean['site_name'] === $valid['site_name'], 'Persian site names are retained');
 $assert(($clean['favicon_media_public_id'] ?? '') === '', 'favicon selection defaults to empty when no image is supplied');
+$assert($clean['contact_email'] === 'forms@example.com', 'contact form destination email is validated and retained');
+$assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['contact_email' => 'not-an-email']))), 'invalid contact form destination email is rejected');
 
 $assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['site_name' => '']))), 'empty site name is rejected');
 $assert($throws(static fn () => cms_settings_validate(array_merge($valid, ['site_name' => str_repeat('x', 641)]))), 'oversized site name is rejected');
@@ -36,6 +39,7 @@ $repository = file_get_contents($root . '/app/settings_repository.php');
 $assert(is_string($page) && str_contains($page, "cms_require_permission('settings.manage')"), 'settings page enforces settings permission');
 $assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, "cms_settings_repository_update(\$pdo, \$_POST, (int) \$actor['id'])") && str_contains($repository, 'site_name = VALUES(site_name)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)') && !str_contains($repository, 'language = VALUES(language)'), 'general settings update is CSRF-protected and repository writes only its owned fields');
 $assert(str_contains($page, 'name="homepage_page_id"') && str_contains($page, 'name="blog_homepage_page_id"'), 'settings exposes both published page selectors');
+$assert(str_contains($page, 'name="contact_email"') && str_contains($page, 'ایمیل دریافت درخواست‌های فرم تماس'), 'general settings exposes the contact form recipient email');
 $assert(str_contains($page, 'class="favicon-dropzone"') && str_contains($page, 'class="favicon-picker-dialog"') && str_contains($page, 'name="favicon_media_public_id"') && str_contains($page, 'name="remove_favicon"'), 'general settings supports selecting, previewing and removing a favicon from the media library');
 $assert(str_contains($repository, 'cms_settings_repository_favicon_ready') && str_contains($repository, 'favicon_media_public_id = VALUES(favicon_media_public_id)'), 'favicon setting is optional before migration and persisted after migration');
 $assert(str_contains($repository, "'footer_template_key' => 'minimal'") && str_contains($repository, "'footer_menu_slug' => null"), 'footer appearance settings have safe defaults');
@@ -63,7 +67,7 @@ $assert(is_int($beginAt) && is_int($permissionAt) && is_int($writeAt) && is_int(
 $assert(str_contains($page, "throw new RuntimeException('Settings-management permission was revoked.')"), 'revoked settings permission aborts the transaction');
 $assert(substr_count($page, '$pdo->rollBack();') >= 2, 'settings validation and runtime failures roll back the transaction');
 
-$assert(is_string($repository) && str_contains($repository, 'updated_by = VALUES(updated_by)') && !str_contains($repository, 'language = VALUES(language)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)'), 'saving general settings preserves language, contact and navigation settings owned by other modules');
+$assert(is_string($repository) && str_contains($repository, 'updated_by = VALUES(updated_by)') && !str_contains($repository, 'language = VALUES(language)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)') && str_contains($repository, 'contact_email = VALUES(contact_email)'), 'saving general settings preserves language and navigation settings while managing the contact form destination email');
 $assert(str_contains($page, 'name="homepage_page_id"') && str_contains($page, 'name="blog_homepage_page_id"'), 'settings renders both homepage selectors');
 $assert(str_contains($repository, 'cms_settings_repository_published_pages')
     && str_contains($repository, 'cms_settings_page_selection')
