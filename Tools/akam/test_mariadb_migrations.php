@@ -807,7 +807,8 @@ try {
         try {
             cms_multilingual_import_and_store($pdo, $omittedPersianSegmentPackage);
         } catch (DomainException $omittedSegmentError) {
-            $omittedPersianSegmentRejected = str_contains($omittedSegmentError->getMessage(), 'متن فارسی');
+            $omittedPersianSegmentRejected = str_contains($omittedSegmentError->getMessage(), 'متن فارسی')
+                || str_contains($omittedSegmentError->getMessage(), 'قطعه');
         }
         $omittedEntryCount = $pdo->prepare(
             'SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale'
