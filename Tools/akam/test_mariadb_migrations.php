@@ -2052,6 +2052,11 @@ try {
             && (int) $reenabledQueueStatus['en']['build_pending'] > 0
             && (int) $reenabledQueueStatus['en']['translation_pending'] > 0,
             'the language settings status reports current translation and output queues while a locale is being reactivated');
+        $sharedReadinessSources = cms_multilingual_shared_sources($pdo);
+        $firstSharedSource = $sharedReadinessSources[0] ?? null;
+        $assert(is_array($firstSharedSource) && isset($firstSharedSource['key'], $firstSharedSource['source'])
+            && !cms_multilingual_shared_translations_complete($pdo, 'en'),
+            'a locale cannot pass shared-translation readiness while any current shared string lacks an approved current translation');
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(!isset($reenabledSitemap[$renamedArticleUrl])
             && cms_multilingual_finalize_locale_readiness($pdo) === 0,
