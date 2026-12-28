@@ -262,12 +262,24 @@ $assert($sharedDeltaLookup !== false
     'automatic shared translation jobs retry missing, source-copy, invalid or token-damaged approved segments');
 $assert($sharedChromeCheck !== false && $sharedDoneUpdate !== false && $sharedChromeCheck < $sharedDoneUpdate,
     'automatic shared translation jobs cannot become done until generated header/footer passes localization validation');
-$sharedBundleBuild = strpos($bundleImportSource, 'cms_multilingual_build_shared_chrome($pdo, $locale');
-$sharedBundleFinalize = strpos($bundleImportSource, "SET status = :status, last_error = :error");
+$sharedFailureBuild = strpos($bundleImportSource, 'cms_multilingual_build_shared_chrome($pdo, (string) $locale, true)');
+$sharedFailureFinalize = $sharedFailureBuild === false
+    ? false
+    : strpos($bundleImportSource, "SET status = :status, last_error = :error", $sharedFailureBuild);
+$sharedNormalBuild = strpos($bundleImportSource, 'cms_multilingual_build_shared_chrome($pdo, $locale');
+$sharedNormalFinalize = $sharedNormalBuild === false
+    ? false
+    : strpos($bundleImportSource, "SET status = :status, last_error = :error", $sharedNormalBuild);
 $assert(str_contains($bundleImportSource, '$sharedJobsToFinalize[$locale]')
     && str_contains($bundleImportSource, '$needsTranslation ? \'failed\' : \'done\'')
-    && $sharedBundleBuild !== false && $sharedBundleFinalize !== false && $sharedBundleBuild < $sharedBundleFinalize,
-    'manual bundle imports keep shared jobs failed until localized shared chrome is actually built');
+    && str_contains($bundleImportSource, "$sharedStatus = 'failed';")
+    && str_contains($bundleImportSource, 'catch (Throwable $stagingFailure)')
+    && str_contains($bundleImportSource, 'throw $stagingFailure;')
+    && $sharedFailureBuild !== false && $sharedFailureFinalize !== false
+    && $sharedFailureBuild < $sharedFailureFinalize
+    && $sharedNormalBuild !== false && $sharedNormalFinalize !== false
+    && $sharedNormalBuild < $sharedNormalFinalize,
+    'manual bundle imports finalize committed shared jobs after staging failures and only mark them done after localized shared chrome is built');
 
 $assert(str_contains($translationServiceSource, 'cms_multilingual_translation_preserves_protected_tokens($sourceValue, $known[\'translation\'], $targetLocale)'),
     'approved metadata memory with changed numeric or technical tokens is exported again for correction');
