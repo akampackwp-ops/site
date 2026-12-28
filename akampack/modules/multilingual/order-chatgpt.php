@@ -570,15 +570,16 @@ function cms_multilingual_queue_locale_join_bundle(
     $mutable = null;
     $sentOrders = [];
     foreach ($orders as $candidate) {
-        // A correction for a returned delivery is a new immutable request.
-        // Never mutate, reuse, retire, or treat an earlier locale join as coverage.
+        // Callers that explicitly require a fresh immutable request bypass all
+        // existing joins. The revision reconciler may reuse one only after the
+        // complete current delta has been proven present below.
         if ($forceNew) continue;
         if (!cms_multilingual_order_is_join_for_locale($candidate, $locale)) continue;
         $status = (string)($candidate['status'] ?? '');
         // Completed orders remain immutable, but their delivery must still be
         // considered for coverage so repeated reconciliation does not create a
         // duplicate join after the previous join has already been completed.
-        if (in_array($status, ['superseded', 'cancelled', 'rejected', 'needs_revision'], true)) continue;
+        if (in_array($status, ['superseded', 'cancelled', 'rejected', 'needs_revision', 'returned', 'failed'], true)) continue;
         $id = (string)($candidate['order_id'] ?? '');
         if ($id === '') continue;
         if (cms_multilingual_order_delivery_exists($id)) {
