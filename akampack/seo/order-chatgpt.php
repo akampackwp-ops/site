@@ -131,9 +131,16 @@ function cms_seo_content_category(array $content, ?array $audit, bool $auditIsCu
     $filled = cms_seo_metadata_filled_count($content);
     if ($filled === 0) return 'not_done';
     if ($filled < 3) return 'weak';
-    // Page-builder content is deliberately evaluated only by its required SEO metadata.
-    // It must not depend on the full editorial audit required for articles.
-    if (($content['content_type'] ?? '') === 'page') return 'good';
+    // Page-builder content is not subject to article text scoring. If a current
+    // page audit exists, only its page metadata/image findings may affect status.
+    if (($content['content_type'] ?? '') === 'page') {
+        if (!$auditIsCurrent || !is_array($audit)) return 'good';
+        $pageScore = filter_var($audit['score'] ?? null, FILTER_VALIDATE_INT);
+        $pageFindings = is_array($audit['findings'] ?? null) ? $audit['findings'] : [];
+        return $pageScore === 100 && $pageFindings === [] && ($audit['status'] ?? '') === 'clear'
+            ? 'good'
+            : 'correction';
+    }
     if (!$auditIsCurrent || !is_array($audit)) return 'correction';
 
     $score = filter_var($audit['score'] ?? null, FILTER_VALIDATE_INT);
