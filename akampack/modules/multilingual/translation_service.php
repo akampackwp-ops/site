@@ -1590,6 +1590,7 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
          WHERE locale = :locale AND is_enabled = 1 AND is_public_ready = 0'
     );
     $ready = 0;
+    $readyLocales = [];
     foreach ($locales as $localeValue) {
         $locale = (string) $localeValue;
         $outstandingTranslations->execute(['locale' => $locale, 'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID]);
@@ -1599,12 +1600,20 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
         $outstandingBuilds->execute(['locale' => $locale]);
         if ((int) $outstandingBuilds->fetchColumn() !== 0) continue;
         $markReady->execute(['locale' => $locale]);
-        $ready += $markReady->rowCount();
+        if ($markReady->rowCount() === 1) {
+            $ready++;
+            $readyLocales[] = $locale;
+        }
     }
     if ($ready > 0) {
         try {
             cms_multilingual_build_locale_map($pdo);
             cms_multilingual_build_sitemap($pdo);
+            // Rebuild source and target documents once the locale is routable so
+            // their language switchers can include the newly ready locale.
+            foreach ($readyLocales as $readyLocale) {
+                cms_multilingual_queue_locale_url_rebuild($pdo, (string) $readyLocale);
+            }
         } catch (Throwable $exception) {
             $pdo->prepare('UPDATE mod_multilingual_languages SET is_public_ready = 0 WHERE is_enabled = 1 AND locale IN ('
                 . implode(',', array_fill(0, count($locales), '?')) . ')')->execute(array_map('strval', $locales));
