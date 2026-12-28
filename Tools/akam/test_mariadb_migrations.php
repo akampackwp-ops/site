@@ -809,17 +809,23 @@ try {
         } catch (DomainException $omittedSegmentError) {
             $omittedPersianSegmentRejected = str_contains($omittedSegmentError->getMessage(), 'متن فارسی');
         }
-        $runtimeEntryCount->execute(['source_id' => $runtimeSourceId]);
-        $runtimeMemoryCount->execute(['source_id' => $runtimeSourceId]);
-        $runtimePrivatePageFiles = glob(
+        $omittedEntryCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale'
+        );
+        $omittedEntryCount->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $omittedMemoryCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM mod_multilingual_segment_memory WHERE source_content_id = :source_id AND locale = :locale'
+        );
+        $omittedMemoryCount->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $omittedPrivatePageFiles = glob(
             $private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
                 . DIRECTORY_SEPARATOR . 'translations' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'page'
                 . DIRECTORY_SEPARATOR . '*.html'
         ) ?: [];
         $assert($omittedPersianSegmentRejected
-            && (int) $runtimeEntryCount->fetchColumn() === 0
-            && (int) $runtimeMemoryCount->fetchColumn() === 0
-            && $runtimePrivatePageFiles === [],
+            && (int) $omittedEntryCount->fetchColumn() === 0
+            && (int) $omittedMemoryCount->fetchColumn() === 0
+            && $omittedPrivatePageFiles === [],
             'a delta delivery that omits an untranslated Persian source segment is rejected before SQL memory, pending entries or private HTML are written');
 
         // A delivery that changes the numeric value must be rejected before any database or file write.
