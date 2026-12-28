@@ -285,7 +285,7 @@ try {
     error_log('SEO editor audit summary unavailable: ' . get_class($exception));
 }
 
-// Page-builder pages are categorized only by their three SEO metadata fields.
+// Page-builder pages use SEO metadata and current audit evidence; page-builder text is never scored.
 $seoCounts = ['not_done' => 0, 'weak' => 0, 'correction' => 0, 'unchecked' => 0, 'good' => 0];
 $seoPendingOrderCount = 0;
 $seoPendingPageCount = 0;
@@ -417,7 +417,7 @@ $redirectRules = cms_redirect_rules_read();
 <div class="seo-score-card unchecked"><span>بررسی نشده</span><strong><?= number_format($seoCounts['unchecked']) ?></strong></div>
 <div class="seo-score-card good"><span>سئو خوب</span><strong><?= number_format($seoCounts['good']) ?></strong></div>
 </div>
-<p class="seo-hint">جدول فقط محتواهای نیازمند تکمیل یا اصلاح را نشان می‌دهد؛ موارد دارای سئوی خوب در جدول نمایش داده نمی‌شوند.</p>
+<p class="seo-hint">جدول محتواهای نیازمند تکمیل، اصلاح یا بررسی را نشان می‌دهد؛ موارد دارای سئوی خوب در جدول نمایش داده نمی‌شوند.</p>
 <div class="seo-table-wrap">
 <table class="seo-table">
 <thead><tr><th>عنوان محتوا</th><th>نوع</th><th>وضعیت انتشار</th><th>عنوان سئو</th><th>توضیحات سئو</th><th>کلیدواژه</th><th>وضعیت تصاویر</th><th>عملیات</th></tr></thead>
