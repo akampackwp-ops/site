@@ -2101,6 +2101,8 @@ function cms_order_chatgpt_mark_delivery_returned(
         'order_id' => $orderId,
         'request_id' => is_string($order['request_id'] ?? null) ? $order['request_id'] : '',
         'internal_order_id' => is_string($order['internal_order_id'] ?? null) ? $order['internal_order_id'] : $orderId,
+        'order_path' => is_string($order['order_path'] ?? null) ? $order['order_path'] : cms_order_chatgpt_remote_directory($module, 'orders') . '/' . basename((string) ($order['remote_order_filename'] ?? ($orderId . '.json'))),
+        'status_path' => is_string($order['status_path'] ?? null) ? $order['status_path'] : '',
         'error_type' => substr($errorType, 0, 120),
         'reason' => $reason,
         'returned_at' => $returnedAt,
