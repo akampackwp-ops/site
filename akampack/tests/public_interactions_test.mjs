@@ -69,7 +69,7 @@ assert.ok(files.index.indexOf('/assets/script.js') < files.index.indexOf('/asset
 assert.ok(files.index.indexOf('/assets/page.js') < files.index.indexOf('/assets/public.js'));
 assert.match(files.index, /portrait-slider-fix-1-20261228/);
 assert.match(files.index, /profile-video-popup-slider-sync-2-20261228/);
-assert.match(files.index, /contact-form-handler-locale-2-20261228/);
+assert.match(files.index, /contact-form-handler-locale-digits-3-20261228/);
 
 assert.match(files.page, /template\.innerHTML =/);
 assert.match(files.page, /certificate-lightbox/);
