@@ -2032,14 +2032,14 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
         $reasonFile = $record['reason_file'] ?? '';
         $expectedPrefix = 'deliveries/' . $module . '/.returned/';
         if (!is_string($reasonFile) || !str_starts_with($reasonFile, $expectedPrefix)
-            || str_contains($reasonFile, '..') || str_contains($reasonFile, '\\\\')) break;
+            || str_contains($reasonFile, '..') || str_contains($reasonFile, '\\')) break;
         $localReasonPath = cms_order_chatgpt_private_root() . '/' . $reasonFile;
         if (is_link($localReasonPath) || !is_file($localReasonPath)) break;
         $archiveRelative = $record['local_delivery_path'] ?? '';
         $localArchivePath = '';
         $archiveFilename = '';
         if (is_string($archiveRelative) && str_starts_with($archiveRelative, $expectedPrefix)
-            && !str_contains($archiveRelative, '..') && !str_contains($archiveRelative, '\\\\')) {
+            && !str_contains($archiveRelative, '..') && !str_contains($archiveRelative, '\\')) {
             $archiveFilename = basename($archiveRelative);
             $localArchivePath = cms_order_chatgpt_private_root() . '/' . $archiveRelative;
             if (is_link($localArchivePath) || !is_file($localArchivePath)) $localArchivePath = '';
