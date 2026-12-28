@@ -469,6 +469,6 @@ $renderFooterItems = static function (array $items) use (&$renderFooterItems, $f
 <script src="<?= $escape(cms_asset_url('/assets/site.js')) ?>" defer></script>
 <?php endif; ?>
 <?php if ($loadPageAssets): ?><script src="<?= $escape(cms_asset_url('/assets/page.js?v=profile-video-popup-1-20261228')) ?>" defer></script><?php endif; ?>
-<script src="<?= $escape(cms_asset_url('/assets/public.js?v=contact-form-localized-1-20261228')) ?>" defer></script>
+<script src="<?= $escape(cms_asset_url('/assets/public.js?v=public-isolated-4-contact-form-1-20261228')) ?>" defer></script>
 </body>
 </html>
