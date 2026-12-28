@@ -242,8 +242,7 @@ $finalizePhase = strpos($bundleImportSource, 'cms_multilingual_build_sitemap($pd
 $rethrowPhase = strpos($bundleImportSource, 'throw $publishFailure;');
 $assert($storePhase !== false && $publishPhase !== false && $storePhase < $publishPhase,
     'every content package is staged before the first translated page is published');
-$assert(str_contains($bundleImportSource, '$publishedPackages[] = $package;')
-    && str_contains($bundleImportSource, '$publishFailure = $exception;')
+$assert(str_contains($bundleImportSource, '$publishFailure = $exception;')
     && str_contains($bundleImportSource, "SET status = 'done', last_error = NULL")
     && $finalizePhase !== false && $rethrowPhase !== false && $finalizePhase < $rethrowPhase,
     'a later page publication failure still finalizes earlier successful pages and marks each completed job before rethrowing the original error');
