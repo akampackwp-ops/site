@@ -1150,7 +1150,8 @@ foreach (['multilingual-ar-1', 'multilingual-ar-2', 'multilingual-ar-3', 'multil
     if ($sourceSnapshotStale) $issues[] = 'source_snapshot_stale';
     if ($fixtureStatus === 'processing') {
         $assert($issues === [],
-            $fixtureId . ' processing delivery has no remaining source-copy, protected-token, metadata or slug issues');
+            $fixtureId . ' processing delivery has no remaining source-copy, protected-token, metadata or slug issues: '
+            . implode(', ', array_values(array_unique($issues)));
     } elseif ($fixtureStatus === 'needs_revision') {
         $assert($issues !== [],
             $fixtureId . ' needs_revision status is supported by a protected-token, slug or stale-source validation failure');
