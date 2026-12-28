@@ -1925,11 +1925,15 @@ try {
         cms_multilingual_save_language($pdo, $languageSettings);
         $localeMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-map.html';
         $localeRedirectsPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-redirects.html';
+        $localePendingPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-pending.html';
         $localeMap = json_decode((string) file_get_contents($localeMapPath), true);
+        $localePending = json_decode((string) file_get_contents($localePendingPath), true);
         $localeReadiness = $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn();
         $assert((int) $localeReadiness === 0 && !isset($localeMap['eng'])
+            && ($localePending['eng'] ?? null) === 'en'
+            && ($localePending['en'] ?? null) === 'en'
             && !is_file($localeRedirectsPath),
-            'changing a locale prefix keeps its new route and old-prefix redirect unpublished until its output rebuild finishes');
+            'changing a locale prefix keeps its new route and old-prefix redirect unpublished but marks both as temporarily pending');
         $renamedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $renamedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
         $assert(!isset($renamedSitemap[$renamedArticleUrl]),
@@ -1943,6 +1947,7 @@ try {
         $renamedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(($localeMap['eng'] ?? null) === 'en'
             && !isset($localeMap['en'])
+            && !is_file($localePendingPath)
             && ($localeRedirects['en'] ?? null) === 'eng'
             && isset($renamedSitemap[$renamedArticleUrl])
             && ($renamedSitemap[$sourceArticleUrl]['en'] ?? null) === $renamedArticleUrl,
@@ -1983,6 +1988,7 @@ try {
         $disabledRedirectsExist = is_file($localeRedirectsPath);
         $disabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(!isset($disabledLocaleMap['eng']) && !$disabledRedirectsExist
+            && !is_file($localePendingPath)
             && !isset($disabledSitemap[$renamedArticleUrl])
             && !isset($disabledSitemap['http://migration-test.example.test/eng/']),
             'disabling a locale removes its active prefix, historical aliases and sitemap URLs');
@@ -2031,10 +2037,13 @@ try {
         $languageSettings['enabled'] = true;
         cms_multilingual_save_language($pdo, $languageSettings);
         $reenabledLocaleMap = json_decode((string) file_get_contents($localeMapPath), true);
+        $reenabledPending = json_decode((string) file_get_contents($localePendingPath), true);
         $reenabledReadiness = $pdo->prepare('SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = :locale');
         $reenabledReadiness->execute(['locale' => 'en']);
         $assert((int) $reenabledReadiness->fetchColumn() === 0
             && !isset($reenabledLocaleMap['eng'])
+            && ($reenabledPending['eng'] ?? null) === 'en'
+            && ($reenabledPending['en'] ?? null) === 'en'
             && !is_file($localeRedirectsPath),
             'a re-enabled locale remains absent from public routing and redirects until every translated output is rebuilt');
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
