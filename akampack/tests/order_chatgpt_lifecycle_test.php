@@ -86,6 +86,18 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
         'routine reconciliation never revives a superseded publication event');
     $assert(cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'superseded-by-newer-content-revision'], false, true),
         'an explicit republish revives the matching unchanged publication event after an intervening unpublish');
+
+    $githubAdminSource = file_get_contents(dirname(__DIR__) . '/admin/github.php');
+    if (!is_string($githubAdminSource)) throw new RuntimeException('Cannot read GitHub admin prompt builder.');
+    $assert(str_contains($githubAdminSource, 'if ($replacementIsRemote)')
+        && str_contains($githubAdminSource, "['sent', 'processing', 'completed', 'delivery_received']"),
+        'published multilingual replacement orders are referenced by their GitHub paths instead of embedding their full bundles');
+    $assert(!str_contains($githubAdminSource, '$promptLines[] = $promptJson($returnedRecord);'),
+        'returned-order prompt summaries never embed full returned delivery payloads');
+    $assert(str_contains($githubAdminSource, '$replacementJson = $promptJson($replacementLocalOrder);')
+        && str_contains($githubAdminSource, 'if (!$replacementIsRemote)') === false
+        && str_contains($githubAdminSource, 'if ($replacementIsRemote)'),
+        'only unpublished local replacement orders retain a full JSON fallback');
 $remove = static function (string $path) use (&$remove): void {
     if (!file_exists($path) && !is_link($path)) return;
     if (is_dir($path) && !is_link($path)) {
