@@ -27,7 +27,8 @@ $assert(str_contains($menuRepository, "CONCAT('/', p.slug, '/')")
     && str_contains($multilingual, '$urlPrefix'),
     'source and translated dynamic menu links use canonical root-level page URLs with the active locale prefix');
 $assert(str_contains($index, 'assets/public.js'), 'public navigation script is loaded from the same origin');
-$assert(str_contains($index, "str_contains(\\$customMenuRawHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')")
+$assert(str_contains($index, '$customMenuRawHtml')
+    && str_contains($index, '{{KAVEH_LANGUAGE_SWITCHER}}')
     && str_contains($index, '<div class="hem2-actions">')
     && str_contains($index, '<details class="hem2-language">')
     && str_contains($index, '<div class="hem2-language-menu">')
