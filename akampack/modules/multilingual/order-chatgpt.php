@@ -2005,6 +2005,19 @@ function cms_multilingual_create_auto_chatgpt_orders_for_locale(PDO $pdo, string
  * missing or terminal. A live replacement already linked to a returned order
  * is left alone so repeated receive operations do not create duplicate joins.
  */
+/** Return true only when every correction delta is covered by approved memory and no source order is blocked. */
+function cms_multilingual_memory_recovery_can_close_orders(
+    array $contentPackages,
+    array $sharedPackages,
+    array $blockedOrders,
+    bool $memoryRecoveryFailed
+): bool {
+    return $contentPackages === []
+        && $sharedPackages === []
+        && $blockedOrders === []
+        && !$memoryRecoveryFailed;
+}
+
 function cms_multilingual_order_needs_revision_rebuild(array $order, array $localOrdersById): bool
 {
     $status = (string) ($order['status'] ?? '');
@@ -2138,6 +2151,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
         $contentPackages = [];
         $memoryPackagesToPublish = [];
         $blockedOrders = [];
+        $memoryRecoveryFailed = false;
         foreach (array_keys($target['content'] ?? []) as $contentId) {
             $checked++;
             try {
@@ -2300,6 +2314,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
                         'source_hash' => (string) ($memoryPackage['source_hash'] ?? ''),
                     ]);
                 } catch (Throwable $exception) {
+                    $memoryRecoveryFailed = true;
                     try {
                         $pdo->prepare(
                             "UPDATE mod_multilingual_translation_jobs
@@ -2444,7 +2459,16 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
             } catch (Throwable $exception) {
                 $failed[] = ['locale' => $locale, 'message' => substr($exception->getMessage(), 0, 1000)];
             }
-        } elseif ($replacementId === '' && $completedReplacementId === null) {
+        }
+
+        $memoryOnlyRecoveryComplete = $completedReplacementId === null
+            && cms_multilingual_memory_recovery_can_close_orders(
+                $contentPackages,
+                $sharedPackages,
+                $blockedOrders,
+                $memoryRecoveryFailed
+            );
+        if ($replacementId === '' && !$memoryOnlyRecoveryComplete && $completedReplacementId === null) {
             $failed[] = ['locale' => $locale, 'message' => 'هیچ قطعه ترجمه اصلاح‌پذیری برای ساخت سفارش تازه پیدا نشد.'];
         }
 
@@ -2486,6 +2510,35 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
                         'order_id' => (string) $oldOrderId,
                         'locale' => $locale,
                         'replacement_order_id' => $replacementId,
+                        'message' => substr($exception->getMessage(), 0, 1000),
+                    ];
+                }
+            }
+        } elseif ($memoryOnlyRecoveryComplete) {
+            // Approved memory resolved every current segment; no artificial replacement order is needed.
+            // Persist the immutable return record only after all memory publications succeeded.
+            foreach (($target['orders'] ?? []) as $oldOrderId => $oldOrder) {
+                try {
+                    if (($oldOrder['status'] ?? '') !== 'returned') {
+                        cms_order_chatgpt_mark_delivery_returned(
+                            'multilingual',
+                            (string) $oldOrderId,
+                            'تمام بخش‌های اصلاحی با حافظه ترجمه تأییدشده بازسازی و منتشر شد؛ سفارش جایگزین لازم نبود.',
+                            'TranslationMemoryRecovery',
+                            null,
+                            is_string($oldOrder['remote_order_filename'] ?? null) ? (string) $oldOrder['remote_order_filename'] : null,
+                            true
+                        );
+                        $returned[] = (string) $oldOrderId;
+                    }
+                    cms_order_chatgpt_update_local_order('multilingual', (string) $oldOrderId, [
+                        'revision_resolution' => 'approved_memory',
+                        'revision_resolved_at' => gmdate(DATE_ATOM),
+                    ]);
+                } catch (Throwable $exception) {
+                    $failed[] = [
+                        'order_id' => (string) $oldOrderId,
+                        'locale' => $locale,
                         'message' => substr($exception->getMessage(), 0, 1000),
                     ];
                 }
