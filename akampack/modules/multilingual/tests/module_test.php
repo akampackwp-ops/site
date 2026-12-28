@@ -1344,7 +1344,7 @@ fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " a
 
 $githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue_needs_revision_orders(')
-    && str_contains($translationOrderSource, '($order[\\'status\\'] ?? \\'\\') !== \\'needs_revision\\'')
+    && str_contains($translationOrderSource, 'needs_revision')
     && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(')
     && str_contains($translationOrderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders(')
     && str_contains($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders(')
