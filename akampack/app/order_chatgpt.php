@@ -1238,9 +1238,14 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                             'chunk_count' => max(1, (int) ($package['chunk_count'] ?? 1)),
                         ];
                         $newLocal = cms_order_chatgpt_update_local_order($module, $newOrderId, $metadata);
+                        // Keep the existing remote lifecycle state intact. A newer
+                        // source revision gets its own order, but the in-flight/sent
+                        // order is not relabelled as superseded.
                         cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
-                            'status' => 'superseded',
-                            'superseded_by' => $newOrderId,
+                            'status' => $remoteQueueStatus,
+                            'local_outbox' => false,
+                            'source_revision_followup_order_id' => $newOrderId,
+                            'source_revision_followup_at' => gmdate(DATE_ATOM),
                             'remote_update_pending' => false,
                         ]);
                         // Order indexing may safely re-adopt legacy metadata and atomically rewrite
