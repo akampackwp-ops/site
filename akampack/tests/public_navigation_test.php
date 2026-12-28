@@ -37,7 +37,7 @@ $assert(str_contains($index, '$customMenuRawHtml')
     && str_contains($index, 'WHERE is_enabled = 1')
     && str_contains($index, 'foreach ($enabledLanguages as $enabledLanguage)')
     && !str_contains($index, "e.status = 'published'")
-    && str_contains($index, "'/media/' . \\$flagCode . '.webp'"),
+    && str_contains($index, '\'/media/\' . $flagCode . \'.webp\''),
     'the explicit language placeholder renders the authored hem2 dropdown for every enabled locale, including pages without a translation');
 $assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==')
     && str_contains($index, "'{{KAVEH_LANGUAGE_SWITCHER}}'")
