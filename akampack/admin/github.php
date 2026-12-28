@@ -792,6 +792,8 @@ if ($returnedPromptRecords !== []) {
     foreach ($returnedPromptRecords as $returnedRecord) {
         $promptLines[] = '- سفارش مرجوعی: ' . (string) ($returnedRecord['order_id'] ?? '');
         if (!empty($returnedRecord['request_id'])) $promptLines[] = '  شناسه درخواست: ' . (string) $returnedRecord['request_id'];
+        if (!empty($returnedRecord['order_path'])) $promptLines[] = '  مسیر سفارش اصلی: ' . (string) $returnedRecord['order_path'];
+        if (!empty($returnedRecord['status_path'])) $promptLines[] = '  مسیر وضعیت سفارش: ' . (string) $returnedRecord['status_path'];
         $promptLines[] = '  علت مرجوعی: ' . (string) ($returnedRecord['reason'] ?? 'علت در فایل مرجوعی ثبت نشده است.');
         if (!empty($returnedRecord['returned_delivery_path'])) $promptLines[] = '  فایل تحویل مرجوعی در GitHub: ' . (string) $returnedRecord['returned_delivery_path'];
         if (!empty($returnedRecord['returned_reason_path'])) $promptLines[] = '  فایل علت مرجوعی در GitHub: ' . (string) $returnedRecord['returned_reason_path'];
