@@ -557,7 +557,8 @@ $moduleDefinitions = [
 $moduleCounts = [];
 foreach ($moduleDefinitions as $module => $definition) {
     $packageSlug = (string) ($definition['package'] ?? $module);
-    if (!$definition['always'] && !isset($modulePackages[$packageSlug])) continue;
+    $hasReturnedRecords = cms_order_chatgpt_list_returned_deliveries($module) !== [];
+    if (!$definition['always'] && !isset($modulePackages[$packageSlug]) && !$hasReturnedRecords) continue;
     $moduleCounts[$module] = ['label' => $definition['label'], 'unsent' => 0, 'sent' => 0, 'returned' => 0];
 }
 foreach ($orders as $order) {
