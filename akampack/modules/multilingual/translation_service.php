@@ -704,6 +704,43 @@ function cms_multilingual_translation_is_source_copy(string $source, string $tra
     return true;
 }
 
+/**
+ * Reject incomplete target HTML before it can become a publishable translation.
+ * Language names in the public switcher are not page content and are excluded.
+ */
+function cms_multilingual_assert_target_html_localized(string $html, string $locale): void
+{
+    $baseLocale = strtolower(explode('-', $locale)[0]);
+    if ($baseLocale === 'fa') return;
+    if (preg_match('//u', $html) !== 1) {
+        throw new InvalidArgumentException('HTML مقصد برای بررسی زبان UTF-8 معتبر نیست.');
+    }
+    $html = preg_replace(
+        '~<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->.*?<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->~s',
+        '',
+        $html
+    ) ?? $html;
+    $visibleHtml = preg_replace(
+        '~<(script|style|code|pre|textarea|svg|noscript|template)\\b[^>]*>.*?</\\1\\s*>~is',
+        '',
+        $html
+    );
+    if (!is_string($visibleHtml)) throw new RuntimeException('استخراج متن HTML مقصد ناموفق بود.');
+    $visibleText = html_entity_decode(strip_tags($visibleHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $attributeResult = cms_multilingual_html_attribute_transform($visibleHtml);
+    $attributeText = implode(' ', array_map(
+        static fn (array $node): string => (string) ($node['source'] ?? ''),
+        $attributeResult['nodes']
+    ));
+    $checkedText = $visibleText . ' ' . $attributeText;
+    if (preg_match('/[پچژگکیۀ]/u', $checkedText) === 1) {
+        throw new DomainException('متن فارسی در محتوای قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری زبان مقصد باقی مانده است؛ قطعه‌های ناقص را ترجمه و بسته تازه دریافت کنید.');
+    }
+    if ($baseLocale === 'en' && preg_match('/[۰-۹٠-٩]/u', $checkedText) === 1) {
+        throw new DomainException('در خروجی انگلیسی رقم فارسی یا عربی باقی مانده است؛ همه اعداد باید با رقم لاتین نوشته شوند.');
+    }
+}
+
 function cms_multilingual_segment_delta(array $segments, array $memoryRows, string $locale = ''): array
 {
     $exact = [];
@@ -2597,6 +2634,7 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
     $result['content'] = $mergedContent;
 
     $html = cms_content_render_document($result['content']);
+    cms_multilingual_assert_target_html_localized($html, $result['locale']);
     $privateRoot = realpath(CMS_PRIVATE_PATH);
     if ($privateRoot === false) throw new RuntimeException('فضای خصوصی در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory(
@@ -3866,6 +3904,7 @@ function cms_multilingual_publish_entry_unlocked(PDO $pdo, string $sourceId, str
         || !hash_equals((string) (($entry['pending_body_html_hash'] ?? '') !== '' ? $entry['pending_body_html_hash'] : $entry['body_html_hash']), hash('sha256', $bodyHtml))) {
         throw new RuntimeException('فایل HTML ترجمه تغییر کرده یا معتبر نیست.');
     }
+    cms_multilingual_assert_target_html_localized($bodyHtml, $locale);
     $language = $pdo->prepare('SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1');
     $language->execute(['locale' => $locale]);
     $direction = $language->fetchColumn();
