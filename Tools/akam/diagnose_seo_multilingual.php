@@ -116,6 +116,21 @@ try {
 
             $orderId = (string) ($order['order_id'] ?? '');
             $replacementId = (string) ($order['revision_replacement_order_id'] ?? '');
+            $replacementIds = is_array($order['revision_replacement_order_ids'] ?? null)
+                ? $order['revision_replacement_order_ids'] : [];
+            if ($replacementId !== '') $replacementIds[] = $replacementId;
+            $replacementIds = array_values(array_unique(array_filter(
+                $replacementIds,
+                static fn($candidate): bool => is_string($candidate) && cms_order_chatgpt_id_valid($candidate)
+            )));
+            $replacementOrders = [];
+            foreach ($replacementIds as $candidateId) {
+                $candidateOrder = $multilingualById[$candidateId] ?? null;
+                $replacementOrders[] = [
+                    'order_id' => $candidateId,
+                    'status' => is_array($candidateOrder) ? (string) ($candidateOrder['status'] ?? '') : null,
+                ];
+            }
             $replacement = $replacementId !== '' ? ($multilingualById[$replacementId] ?? null) : null;
             $outboxPath = $privateRoot . '/outbox/multilingual/' . $orderId . '.json';
             $deliveryPath = $privateRoot . '/deliveries/multilingual/' . $orderId . '.json';
@@ -131,6 +146,8 @@ try {
                 'delivery_file_exists' => !is_link($deliveryPath) && is_file($deliveryPath),
                 'github_commit_recorded' => cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null),
                 'revision_replacement_order_id' => $replacementId !== '' ? $replacementId : null,
+                'revision_replacement_order_ids' => $replacementIds,
+                'replacement_orders' => $replacementOrders,
                 'replacement_status' => is_array($replacement) ? (string) ($replacement['status'] ?? '') : null,
                 'source_revision_followup_order_id' => (string) ($order['source_revision_followup_order_id'] ?? ''),
             ];
