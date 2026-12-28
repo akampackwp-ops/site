@@ -2311,8 +2311,33 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
                 'message' => 'Delete rejected order ' . $module . '/' . $orderId,
                 'sha' => $sha,
             ]);
+            if (cms_github_workspace_request('GET', $remotePath) !== []) {
+                throw new RuntimeException('حذف فایل مرتبط در GitHub تأیید نشد؛ پاک‌سازی محلی متوقف شد.');
+            }
             $deletedRemote[] = $remotePath;
         }
+
+        $seoContentIds = [];
+        foreach (($order['seo_package']['items'] ?? []) as $seoItem) {
+            $contentId = is_array($seoItem) ? ($seoItem['content_id'] ?? null) : null;
+            if (is_string($contentId) && function_exists('cms_content_json_id_is_valid') && cms_content_json_id_is_valid($contentId)) $seoContentIds[$contentId] = true;
+        }
+        if (is_string($order['content_id'] ?? null) && function_exists('cms_content_json_id_is_valid') && cms_content_json_id_is_valid($order['content_id'])) $seoContentIds[$order['content_id']] = true;
+        $seoContentIds = array_keys($seoContentIds);
+
+        $deletedRoot = cms_order_chatgpt_private_root() . '/deleted/' . $module;
+        if (is_link(cms_order_chatgpt_private_root() . '/deleted') || is_link($deletedRoot)) throw new RuntimeException('مسیر نشانگر حذف سفارش معتبر نیست.');
+        if (!is_dir($deletedRoot) && !@mkdir($deletedRoot, 0700, true) && !is_dir($deletedRoot)) throw new RuntimeException('ثبت نشانگر حذف سفارش ممکن نشد.');
+        $tombstone = $deletedRoot . '/' . $orderId . '.json';
+        cms_order_chatgpt_json_write($tombstone, [
+            'schema_version' => 1,
+            'site_id' => cms_order_chatgpt_site_id(),
+            'module' => $module,
+            'order_id' => $orderId,
+            'remote_order_filename' => (string) ($order['remote_order_filename'] ?? ''),
+            'deleted_at' => gmdate(DATE_ATOM),
+            'remote_paths' => $deletedRemote,
+        ]);
 
         $localPaths = [
             $orderPath,
