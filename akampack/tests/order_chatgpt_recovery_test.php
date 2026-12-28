@@ -162,6 +162,21 @@ try {
     );
     $assert($resolvedReturnCount === 1 && $activeReturnedRecords === [],
         'a corrected delivery closes the previous return record while preserving its archived file and reason history');
+    $unparseableOrderId = 'return-test-0002';
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', 'multilingual', $unparseableOrderId), [
+        'schema_version' => 1, 'module' => 'multilingual', 'order_id' => $unparseableOrderId,
+        'internal_order_id' => $unparseableOrderId, 'request_id' => 'multilingual-en-92',
+        'status' => 'delivery_received', 'remote_order_filename' => 'multilingual-en-92.json',
+        'expected_delivery_path' => cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/multilingual-en-92.json',
+    ]);
+    $unparseableReturn = cms_order_chatgpt_mark_delivery_returned(
+        'multilingual', $unparseableOrderId, 'فایل تحویل JSON معتبر نیست.', 'JsonException', null,
+        'multilingual-en-92.json', false, str_repeat('b', 40)
+    );
+    $unparseableOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $unparseableOrderId));
+    $assert(($unparseableOrder['returned_remote_blob_sha'] ?? '') === str_repeat('b', 40)
+        && empty($unparseableReturn['delivery_available']),
+        'malformed JSON deliveries retain the GitHub blob identity so an unchanged bad file is not retried on every refresh');
 
     $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
     $assert(str_contains($githubAdminSource, 'cms_order_chatgpt_capture_returned_import_issues')
