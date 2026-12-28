@@ -1474,8 +1474,16 @@ function cms_order_chatgpt_import_multilingual(): array
     $revisionActors = [];
     $currentActor = function_exists('cms_current_user') ? cms_current_user() : null;
     $fallbackActorId = is_array($currentActor) ? (int) ($currentActor['id'] ?? 0) : 0;
-    foreach (cms_order_chatgpt_local_orders('multilingual') as $candidateOrder) {
-        if (($candidateOrder['status'] ?? '') !== 'needs_revision') continue;
+    $localRevisionOrders = cms_order_chatgpt_local_orders('multilingual');
+    $localRevisionOrdersById = [];
+    foreach ($localRevisionOrders as $candidateOrder) {
+        $candidateId = (string) ($candidateOrder['order_id'] ?? '');
+        if ($candidateId !== '' && cms_order_chatgpt_id_valid($candidateId)) {
+            $localRevisionOrdersById[$candidateId] = $candidateOrder;
+        }
+    }
+    foreach ($localRevisionOrders as $candidateOrder) {
+        if (!cms_multilingual_order_needs_revision_rebuild($candidateOrder, $localRevisionOrdersById)) continue;
         $candidateActorId = (int) ($candidateOrder['actor_id'] ?? 0);
         if ($candidateActorId > 0) $revisionActors[$candidateActorId] = true;
         elseif ($fallbackActorId > 0) $revisionActors[$fallbackActorId] = true;
@@ -1851,6 +1859,38 @@ function cms_multilingual_create_auto_chatgpt_orders_for_locale(PDO $pdo, string
 
 
 /**
+ * Rebuild a rejected order, or a returned order whose recorded replacement is
+ * missing or terminal. A live replacement already linked to a returned order
+ * is left alone so repeated receive operations do not create duplicate joins.
+ */
+function cms_multilingual_order_needs_revision_rebuild(array $order, array $localOrdersById): bool
+{
+    $status = (string) ($order['status'] ?? '');
+    if ($status === 'needs_revision') return true;
+    if ($status !== 'returned') return false;
+
+    $replacementId = $order['revision_replacement_order_id'] ?? null;
+    if (!is_string($replacementId) || !cms_order_chatgpt_id_valid($replacementId)) return true;
+    $replacement = $localOrdersById[$replacementId] ?? null;
+    if (!is_array($replacement)
+        || ($replacement['module'] ?? '') !== 'multilingual'
+        || !is_array($replacement['bundle'] ?? null)) return true;
+
+    $locale = '';
+    foreach (is_array($order['target_locales'] ?? null) ? $order['target_locales'] : [] as $targetLocale) {
+        if (is_string($targetLocale) && $targetLocale !== '') { $locale = $targetLocale; break; }
+    }
+    if ($locale === ''
+        || !in_array($locale, is_array($replacement['target_locales'] ?? null) ? $replacement['target_locales'] : [], true)) {
+        return true;
+    }
+
+    return in_array((string) ($replacement['status'] ?? ''), [
+        'needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed',
+    ], true);
+}
+
+/**
  * Rebuild only the missing translations from previously rejected deliveries.
  * Failed orders remain immutable; fresh deltas use current source and approved memory.
  */
@@ -1866,7 +1906,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
     }
     foreach ($localOrders as $order) {
         $orderActorId = (int) ($order['actor_id'] ?? 0);
-        if (($order['status'] ?? '') !== 'needs_revision'
+        if (!cms_multilingual_order_needs_revision_rebuild($order, $localOrdersById)
             || ($orderActorId > 0 && $orderActorId !== $actorId)) continue;
         $orderId = (string) ($order['order_id'] ?? '');
         if (!cms_order_chatgpt_id_valid($orderId)) continue;
@@ -2013,8 +2053,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 && !isset($target['orders'][$replacementId])
                 && is_array($candidateLocales) && in_array((string) $locale, $candidateLocales, true)
                 && is_array($candidateBundle)
-                && !in_array($candidateStatus, ['needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed'], true)
-                && (($contentPackages !== [] || $sharedPackages !== []) || $candidateStatus === 'completed');
+                && !in_array($candidateStatus, ['needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed'], true);
             if ($candidateValid) {
                 foreach ($contentPackages as $requiredPackage) {
                     $covered = false;
@@ -2091,21 +2130,28 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 try {
                     // Persist the replacement identity first so a retry cannot
                     // create another correction if archiving the old delivery fails.
-                    cms_order_chatgpt_update_local_order('multilingual', (string) $oldOrderId, [
-                        'revision_replacement_order_id' => $replacementId,
-                        'revision_replacement_created_at' => gmdate(DATE_ATOM),
-                    ]);
-                    $reason = (string) ($oldOrder['status_note'] ?? 'تحویل ترجمه ناقص یا دارای متن زبان مبدأ بود.');
-                    cms_order_chatgpt_mark_delivery_returned(
-                        'multilingual',
-                        (string) $oldOrderId,
-                        $reason,
-                        'TranslationValidationFailure',
-                        null,
-                        is_string($oldOrder['remote_order_filename'] ?? null) ? (string) $oldOrder['remote_order_filename'] : null,
-                        true
-                    );
-                    $returned[] = (string) $oldOrderId;
+                    $oldReplacementId = (string) ($oldOrder['revision_replacement_order_id'] ?? '');
+                    if ($oldReplacementId !== $replacementId) {
+                        cms_order_chatgpt_update_local_order('multilingual', (string) $oldOrderId, [
+                            'revision_replacement_order_id' => $replacementId,
+                            'revision_replacement_created_at' => gmdate(DATE_ATOM),
+                        ]);
+                    }
+                    // Returned deliveries are immutable audit records. Only a
+                    // needs_revision order is archived here for the first time.
+                    if (($oldOrder['status'] ?? '') !== 'returned') {
+                        $reason = (string) ($oldOrder['status_note'] ?? 'تحویل ترجمه ناقص یا دارای متن زبان مبدأ بود.');
+                        cms_order_chatgpt_mark_delivery_returned(
+                            'multilingual',
+                            (string) $oldOrderId,
+                            $reason,
+                            'TranslationValidationFailure',
+                            null,
+                            is_string($oldOrder['remote_order_filename'] ?? null) ? (string) $oldOrder['remote_order_filename'] : null,
+                            true
+                        );
+                        $returned[] = (string) $oldOrderId;
+                    }
                     $replacementLinks[] = [
                         'locale' => (string) $locale,
                         'returned_order_id' => (string) $oldOrderId,
