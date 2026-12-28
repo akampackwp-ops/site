@@ -57,6 +57,31 @@ const formMessages = {
 
 const language = (document.documentElement.lang || 'fa').toLowerCase().split('-')[0];
 
+if (language === 'en' && document.body) {
+  const digitMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+  const normalizeTextNode = node => {
+    if (!(node instanceof Text) || node.parentElement?.closest('script,style,code,pre,textarea,input,select,[data-no-digit-normalize]')) return;
+    const current = node.nodeValue || '';
+    const normalized = current.replace(/[۰-۹٠-٩]/g, digit => digitMap[digit] || digit);
+    if (normalized !== current) node.nodeValue = normalized;
+  };
+  const normalizeSubtree = root => {
+    if (root instanceof Text) { normalizeTextNode(root); return; }
+    if (!(root instanceof Element || root instanceof Document || root instanceof DocumentFragment)) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) normalizeTextNode(node);
+  };
+  normalizeSubtree(document.body);
+  const digitObserver = new MutationObserver(records => {
+    records.forEach(record => {
+      if (record.type === 'characterData') normalizeTextNode(record.target);
+      record.addedNodes?.forEach(normalizeSubtree);
+    });
+  });
+  digitObserver.observe(document.body, {subtree:true, childList:true, characterData:true});
+}
+
 const messages = formMessages[language] || formMessages.en;
 
 // Resolve the form endpoint from this installation's public asset URL so
