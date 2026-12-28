@@ -1438,6 +1438,19 @@ try {
         $runtimeArabicTypeDirectory = dirname($runtimeArabicPageDirectory);
         if (!is_dir($runtimeArabicTypeDirectory)) $temporaryArtifactDirectories[] = $runtimeArabicTypeDirectory;
         $temporaryArtifactDirectories[] = $runtimeArabicPageDirectory;
+        // The canonical page builder now requires localized shared chrome for
+        // every locale; prepare the Arabic header/footer before publishing this fixture.
+        $runtimeArabicSharedPackage = cms_multilingual_export_shared($pdo, 'ar');
+        foreach ($runtimeArabicSharedPackage['segments'] as $index => &$runtimeArabicSharedSegment) {
+            $runtimeArabicSharedSegment['translation'] = ($runtimeArabicSharedSegment['key'] ?? '') === 'site:footer:site_name'
+                ? 'موقع الاختبار'
+                : 'نص عربي للمكوّن المشترك';
+        }
+        unset($runtimeArabicSharedSegment);
+        cms_multilingual_import_shared($pdo, $runtimeArabicSharedPackage, true);
+        $runtimeArabicChrome = cms_multilingual_build_shared_chrome($pdo, 'ar', true);
+        $assert(!is_array($runtimeArabicChrome) || ($runtimeArabicChrome['status'] ?? '') !== 'needs_translation',
+            'Arabic shared header/footer is fully localized before the canonical page publish test');
         $runtimeArabicStored = cms_multilingual_import_and_store($pdo, $runtimeArabicPackage);
         $runtimeArabicPublish = cms_multilingual_publish_entry($pdo, $runtimeSourceId, 'ar', 0, true);
         $runtimeArabicEntryQuery = $pdo->prepare(
