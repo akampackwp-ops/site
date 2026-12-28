@@ -1956,14 +1956,20 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 );
                 $sourceQuery->execute(['id' => (string) $contentId]);
                 $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
+                $readinessFailure = '';
                 if (!is_array($source) || ($source['status'] ?? '') !== 'published'
-                    || !in_array(($source['content_type'] ?? ''), ['page', 'article'], true)
-                    || !cms_multilingual_content_seo_ready($source)
-                    || !cms_multilingual_content_seo_score_is_perfect($source)) {
+                    || !in_array(($source['content_type'] ?? ''), ['page', 'article'], true)) {
+                    $readinessFailure = 'محتوای مبدأ وجود ندارد، منتشر نیست یا از نوع برگه/مقاله نیست.';
+                } elseif (!cms_multilingual_content_seo_ready($source)) {
+                    $readinessFailure = 'عنوان سئو، توضیحات متا یا کلمه کلیدی اصلی محتوای مبدأ کامل نیست.';
+                } elseif (!cms_multilingual_content_seo_score_is_perfect($source)) {
+                    $readinessFailure = 'گزارش ممیزی سئوی معتبر با امتیاز ۱۰۰ برای نسخه فعلی محتوا و اطلاعات سئوی آن وجود ندارد؛ گزارش ممکن است ثبت نشده یا قدیمی باشد.';
+                }
+                if ($readinessFailure !== '') {
                     $failed[] = [
                         'content_id' => (string) $contentId,
                         'locale' => $locale,
-                        'message' => 'محتوای مبدأ منتشرشده یا امتیاز سئوی ۱۰۰ برای سفارش اصلاحی آماده نیست.',
+                        'message' => $readinessFailure,
                     ];
                     continue;
                 }
@@ -2041,7 +2047,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
         // Several returned source orders may legitimately point to different
         // failed/terminal replacement attempts. They are all being rebuilt in
         // this pass, so do not abort the whole locale: create one verified join
-        // covering the current deltas, then atomically relink each old order.
+        // covering the current deltas, then relink each old order.
         // A single prior replacement is still eligible for reuse after the
         // complete bundle-coverage checks below.
         $replacementId = count($existingReplacementIds) === 1 ? ($existingReplacementIds[0] ?? '') : '';
