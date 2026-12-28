@@ -283,10 +283,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 static fn($id): bool => is_string($id) && $id !== ''
             )));
             $returnedCount = max((int) $returnedImportIssues['count'], $revisionReturnedCount);
+            $replacementLinks = [];
+            foreach (($syncResult['revision_order_links'] ?? []) as $replacementLink) {
+                if (!is_array($replacementLink)
+                    || !is_string($replacementLink['returned_order_id'] ?? null)
+                    || !is_string($replacementLink['replacement_order_id'] ?? null)) continue;
+                $replacementLinks[] = (string) $replacementLink['returned_order_id']
+                    . ' → ' . (string) $replacementLink['replacement_order_id'];
+            }
+            $replacementLinks = array_values(array_unique($replacementLinks));
             $notice = 'دریافت سفارش‌های ترجمه انجام شد. ' . $downloadedCount . ' فایل دانلود و '
                 . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل نادیده‌گرفته‌شده، '
                 . $deferredCount . ' مورد معوق و ' . $returnedCount . ' مرجوعی ثبت شد.'
-                . ($revisionOrderCount > 0 ? ' ' . $revisionOrderCount . ' سفارش اصلاحی جدید نیز ساخته شد؛ اکنون آن‌ها را ارسال کنید.' : '');
+                . ($revisionOrderCount > 0 ? ' ' . $revisionOrderCount . ' سفارش اصلاحی جدید نیز ساخته شد؛ اکنون آن‌ها را ارسال کنید.' : '')
+                . ($replacementLinks !== [] ? ' فهرست مرجوعی ← جایگزین: ' . implode(' | ', $replacementLinks) : '');
             // Keep the complete issue list visible; do not silently truncate status details.
             $partialProblems = $moduleIssues;
             $ajaxExtra = [
