@@ -131,6 +131,9 @@ function cms_seo_content_category(array $content, ?array $audit, bool $auditIsCu
     $filled = cms_seo_metadata_filled_count($content);
     if ($filled === 0) return 'not_done';
     if ($filled < 3) return 'weak';
+    // Page-builder content is deliberately evaluated only by its required SEO metadata.
+    // It must not depend on the full editorial audit required for articles.
+    if (($content['content_type'] ?? '') === 'page') return 'good';
     if (!$auditIsCurrent || !is_array($audit)) return 'correction';
 
     $score = filter_var($audit['score'] ?? null, FILTER_VALIDATE_INT);
@@ -152,7 +155,8 @@ function cms_seo_page_order_is_superseded_candidate(array $order, string $conten
 {
     return ($order['content_id'] ?? '') === $contentId
         && str_starts_with((string) ($order['automation_key'] ?? ''), 'seo:')
-        && in_array(($order['status'] ?? ''), ['queued', 'send_failed', 'pending', 'processing'], true);
+        && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
+        && !empty($order['local_outbox']);
 }
 
 /** Cancel only unsent automatic SEO orders after a page's required metadata is complete. */
