@@ -554,15 +554,18 @@ function cms_order_chatgpt_import_seo(): array
             $failures[] = ['order_id' => (string) $orderId, 'type' => get_class($exception), 'message' => $note];
             if ($exception instanceof InvalidArgumentException || $exception instanceof DomainException) {
                 try {
-                    cms_order_chatgpt_update_local_order('seo', (string) $orderId, ['status' => 'needs_revision', 'status_note' => $note]);
-                    $revisionOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', (string) $orderId));
-                    cms_order_chatgpt_github_write(
-                        cms_order_chatgpt_remote_order_path('seo', 'status', (string) $orderId, $revisionOrder),
-                        ['schema_version' => 1, 'site_id' => cms_order_chatgpt_site_id(), 'module' => 'seo', 'order_id' => $orderId, 'status' => 'needs_revision', 'updated_at' => gmdate(DATE_ATOM), 'note' => $note],
-                        'Request revision for SEO order ' . $orderId
+                    cms_order_chatgpt_mark_delivery_returned(
+                        'seo',
+                        (string) $orderId,
+                        $note,
+                        get_class($exception),
+                        is_array($delivery ?? null) ? $delivery : null,
+                        basename((string) ($localOrder['remote_order_filename'] ?? ((string) $orderId . '.json'))),
+                        true,
+                        is_string($localOrder['delivery_remote_blob_sha'] ?? null) ? $localOrder['delivery_remote_blob_sha'] : null
                     );
-                } catch (Throwable $statusError) {
-                    error_log('SEO needs-revision status could not be saved: ' . get_class($statusError));
+                } catch (Throwable $returnError) {
+                    error_log('SEO rejected delivery could not be moved to returned archive: ' . get_class($returnError));
                 }
                 $ignored[] = $orderId;
             } else {
