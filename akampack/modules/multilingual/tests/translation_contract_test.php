@@ -337,13 +337,19 @@ try {
 } catch (DomainException) {
     $persianDigitsBlocked = true;
 }
+$sharedArabicWordBlocked = false;
+try {
+    cms_multilingual_assert_target_html_localized('<p>Average متوسط output</p>', 'en');
+} catch (DomainException) {
+    $sharedArabicWordBlocked = true;
+}
 $arabicLocalizedAccepted = true;
 try {
     cms_multilingual_assert_target_html_localized('<p>أكثر من ۲۵٪</p><img alt="علم تركيا">', 'ar');
 } catch (Throwable) {
     $arabicLocalizedAccepted = false;
 }
-$assert($persianAltBlocked && $persianDigitsBlocked && $arabicLocalizedAccepted,
+$assert($persianAltBlocked && $persianDigitsBlocked && $sharedArabicWordBlocked && $arabicLocalizedAccepted,
     'publication completeness rejects Persian accessibility text and non-ASCII English digits while preserving Arabic source digit glyphs and the native language switcher');
 
 
