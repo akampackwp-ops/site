@@ -906,7 +906,7 @@ $assert($memoryQueueBranch !== ''
     && $memoryPublishDone > $memoryPublishCall
     && $memoryPublishCatch !== false && $memoryPublishFailed !== false
     && $memoryPublishFailed > $memoryPublishCatch
-    && str_contains($translationOrderSource, "'source_hash' => (string) $source['source_hash']"),
+    && str_contains($translationOrderSource, '\'source_hash\' => (string) $source[\'source_hash\']'),
     'memory-recovered translation jobs become done only after publication succeeds and become failed with an error when recovery throws');
 
 $assert(str_contains($translationOrderSource, 'No delta means every current body and metadata segment has')
