@@ -473,7 +473,7 @@ try {
         . '/' . (string) $translationLocal['remote_order_filename'];
     $remoteBundleForCheck = $remoteOrderForDeliveryCheck['bundle'] ?? [];
     $remoteBundleHashForCheck = $remoteOrderForDeliveryCheck['bundle_sha256'] ?? '';
-    $remoteBundleJsonForCheck = cms_order_chatgpt_json_encode($remoteBundleForCheck);
+    $remoteBundleJsonForCheck = json_encode($remoteBundleForCheck, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $bundleHashMatchesForCheck = is_string($remoteBundleJsonForCheck)
         && is_string($remoteBundleHashForCheck)
         && hash_equals($remoteBundleHashForCheck, hash('sha256', $remoteBundleJsonForCheck));
