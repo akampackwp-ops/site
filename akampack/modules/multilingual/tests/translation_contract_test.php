@@ -904,9 +904,9 @@ $assert(str_contains($orderSource, 'bool $forceNew = false')
     && str_contains($orderSource, 'if ($forceNew) continue;')
     && str_contains($orderSource, 'cms_multilingual_queue_locale_join_bundle(')
     && str_contains($orderSource, 'cms_multilingual_export_package($pdo')
-    && str_contains($orderSource, "'revision_replacement_order_id' => $replacementId")
+    && str_contains($orderSource, "'revision_replacement_order_id' => \$replacementId")
     && str_contains($orderSource, "cms_order_chatgpt_mark_delivery_returned(")
-    && str_contains($orderSource, "'returned' => array_values(array_unique($returned))"),
+    && str_contains($orderSource, "'returned' => array_values(array_unique(\$returned))"),
     'each rejected locale delivery creates one fresh immutable locale-join correction and archives the previous delivery as returned');
 
 $saveLanguageStart = strpos($serviceSource, 'function cms_multilingual_save_language(');
