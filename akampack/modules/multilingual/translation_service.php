@@ -1576,7 +1576,7 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
          LEFT JOIN mod_multilingual_entries e
            ON e.source_content_id = c.public_id AND e.locale = :locale
          WHERE c.status = 'published'
-           AND (e.id IS NULL OR e.status <> 'published' OR e.equivalence_verified <> 1
+           AND (e.id IS NULL OR e.status <> 'published' OR COALESCE(e.equivalence_verified, 0) <> 1
                 OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
                 OR e.source_meta_hash IS NULL
                 OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
