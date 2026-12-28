@@ -40,6 +40,15 @@ $assert(is_string($page) && str_contains($page, "cms_require_permission('setting
 $assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, "cms_settings_repository_update(\$pdo, \$_POST, (int) \$actor['id'])") && str_contains($repository, 'site_name = VALUES(site_name)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)') && !str_contains($repository, 'language = VALUES(language)'), 'general settings update is CSRF-protected and repository writes only its owned fields');
 $assert(str_contains($page, 'name="homepage_page_id"') && str_contains($page, 'name="blog_homepage_page_id"'), 'settings exposes both published page selectors');
 $assert(str_contains($page, 'name="contact_email"') && str_contains($page, 'ایمیل دریافت درخواست‌های فرم تماس'), 'general settings exposes the contact form recipient email');
+$contactEndpoint = file_get_contents($root . '/contact-submit.php');
+$publicScript = file_get_contents($root . '/assets/public.js');
+$assert(is_string($contactEndpoint) && str_contains($contactEndpoint, 'cms_settings_repository_get(cms_db($config))')
+    && str_contains($contactEndpoint, 'mail($recipient') && str_contains($contactEndpoint, 'contact-form-rate-limit.json'),
+    'public contact endpoint sends to the configured site email and rate-limits submissions');
+$assert(is_string($publicScript) && str_contains($publicScript, "fa: {required:'تکمیل این فیلد الزامی است.'")
+    && str_contains($publicScript, 'form.noValidate = true') && str_contains($publicScript, 'firstInvalid.reportValidity()')
+    && str_contains($publicScript, 'Your request has been sent successfully'),
+    'contact form validation and submission feedback are localized by page language');
 $assert(str_contains($page, 'class="favicon-dropzone"') && str_contains($page, 'class="favicon-picker-dialog"') && str_contains($page, 'name="favicon_media_public_id"') && str_contains($page, 'name="remove_favicon"'), 'general settings supports selecting, previewing and removing a favicon from the media library');
 $assert(str_contains($repository, 'cms_settings_repository_favicon_ready') && str_contains($repository, 'favicon_media_public_id = VALUES(favicon_media_public_id)'), 'favicon setting is optional before migration and persisted after migration');
 $assert(str_contains($repository, "'footer_template_key' => 'minimal'") && str_contains($repository, "'footer_menu_slug' => null"), 'footer appearance settings have safe defaults');
