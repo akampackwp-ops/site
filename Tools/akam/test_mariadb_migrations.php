@@ -1937,6 +1937,11 @@ try {
         );
         $preservedEnglishRows->execute();
         $englishRowsBeforeDisable = (int) $preservedEnglishRows->fetchColumn();
+        $publishedEnglishRows = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = 'en' AND status = 'published'"
+        );
+        $publishedEnglishRows->execute();
+        $publishedEnglishRowsBeforeDisable = (int) $publishedEnglishRows->fetchColumn();
         $preservedEnglishSharedRows = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_shared WHERE locale = 'en'"
         );
@@ -2023,7 +2028,7 @@ try {
                AND reason = 'locale-reactivated' AND status = 'pending'"
         );
         $reactivatedBuilds->execute();
-        $assert((int) $reactivatedBuilds->fetchColumn() >= $englishRowsBeforeDisable,
+        $assert((int) $reactivatedBuilds->fetchColumn() >= $publishedEnglishRowsBeforeDisable,
             're-enabling a locale queues every retained published translation for a fresh HTML rebuild');
 
         // A later source revision must revive completed or failed queue rows.
