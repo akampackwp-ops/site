@@ -856,11 +856,16 @@ function cms_multilingual_segment_delta(array $segments, array $memoryRows, stri
         // Reject copied source-language prose, including untranslated legal company names.
         if (cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)) continue;
-        $fingerprint = cms_multilingual_segment_fingerprint([
-            'path' => $row['path'],
-            'source' => $row['source_text'],
-        ]);
         if (!hash_equals(hash('sha256', $row['source_text']), $row['source_hash'])) continue;
+        try {
+            $fingerprint = cms_multilingual_segment_fingerprint([
+                'path' => $row['path'],
+                'source' => $row['source_text'],
+            ]);
+        } catch (InvalidArgumentException) {
+            // Corrupt legacy memory is not authoritative; the current source segment is re-exported.
+            continue;
+        }
         $exact[$row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash']] = true;
         $fingerprints[$fingerprint][] = $row;
     }
@@ -896,8 +901,13 @@ function cms_multilingual_apply_segment_memory(array $document, array $segments,
             || cms_multilingual_translation_is_source_copy($row['source_text'], $row['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($row['source_text'], $row['translation'], $locale)) continue;
         $key = $row['segment_id'] . "\\0" . $row['path'] . "\\0" . $row['source_hash'];
+        try {
+            $fingerprint = cms_multilingual_segment_fingerprint(['path' => $row['path'], 'source' => $row['source_text']]);
+        } catch (InvalidArgumentException) {
+            continue;
+        }
         $exact[$key] = $row['translation'];
-        $fingerprints[cms_multilingual_segment_fingerprint(['path' => $row['path'], 'source' => $row['source_text']])][] = $row;
+        $fingerprints[$fingerprint][] = $row;
     }
 
     foreach ($segments as $segment) {
