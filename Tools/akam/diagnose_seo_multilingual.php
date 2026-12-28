@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Read-only local diagnostic for SEO audits and multilingual order links.
- * Run with the site's XAMPP PHP. No GitHub API calls or content/order writes.
+ * Read-only business-data diagnostic for SEO audits and multilingual order links.
+ * Run with the site's XAMPP PHP. No GitHub API calls or content/order mutations.
+ * Normal CMS storage bootstrap may ensure missing private lock/directories exist.
  */
 $repositoryRoot = dirname(__DIR__, 2);
 define('CMS_SKIP_MODULE_BOOT', true);
@@ -192,7 +193,8 @@ try {
 
     $output = [
         'diagnostic_version' => 1,
-        'read_only' => true,
+        'read_only_content_and_orders' => true,
+        'storage_bootstrap_may_ensure_missing_directories' => true,
         'remote_github_checks_performed' => false,
         'database_version' => $databaseVersion,
         'private_storage_available' => defined('CMS_PRIVATE_PATH') && is_dir(CMS_PRIVATE_PATH),
@@ -200,6 +202,7 @@ try {
         'reports' => $reports,
         'notes' => [
             'Local metadata and order states only; no tokens, passwords or content bodies are printed.',
+            'Normal JSON/order readers may create missing private lock or storage directories; no content or order records are written.',
             'No GitHub API request was made. This report cannot prove remote file absence.',
         ],
     ];
