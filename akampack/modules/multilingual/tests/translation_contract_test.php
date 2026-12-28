@@ -880,6 +880,8 @@ $assert(str_contains($orderSource, "'site_id' => cms_order_chatgpt_site_id()")
 
 $assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
     && str_contains($orderSource, 'cms_multilingual_requeue_needs_revision_orders(')
+    && str_contains($orderSource, '$bundleReadyForImport = true;')
+    && str_contains($orderSource, 'if ($bundleReadyForImport')
     && str_contains($orderSource, "'revision_orders_created' => array_values(array_unique(\$revisionOrdersCreated))"),
     'permanent multilingual delivery validation failures automatically create fresh correction deltas without mutating rejected deliveries');
 
