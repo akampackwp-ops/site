@@ -1050,6 +1050,7 @@ try {
         $faultPackage['target']['seo_keyword'] = 'multi content recovery';
         // Shared translation may commit before content staging begins. Ensure the
         // site meets the same SEO prerequisite as a real eligible installation.
+        $pdo->exec("UPDATE site_settings SET site_name = 'نام آزمایشی سایت' WHERE id = 1");
         $pdo->exec(
             "UPDATE content_items
              SET seo_title = CASE WHEN TRIM(COALESCE(seo_title, '')) = '' THEN CONCAT(title, ' | SEO') ELSE seo_title END,
@@ -1226,7 +1227,78 @@ try {
             && (int) $faultMemoryCount->fetchColumn() === count($runtimePackage['segments']) + count($faultPackage['segments'])
                 + 12,
             'replaying the same delivery after partial staging and publication converges both pages without duplicate entries or approved memory');
-        $runtimeEntry = $afterFinalRuntimeRetry;
+
+        // If a committed shared package omits a required header string, the
+        // independent shared job must be failed rather than falsely completed.
+        $sharedHeaderBeforeIncomplete = (string) file_get_contents($sharedDirectory . DIRECTORY_SEPARATOR . 'header.html');
+        $sharedFooterBeforeIncomplete = (string) file_get_contents($sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html');
+        $pdo->prepare(
+            "DELETE FROM mod_multilingual_shared
+             WHERE locale = 'en' AND component_key = 'site:footer:site_name'"
+        )->execute();
+        $pdo->prepare(
+            "UPDATE mod_multilingual_translation_jobs
+             SET status = 'processing', attempts = attempts + 1, last_error = NULL
+             WHERE source_content_id = :source_id AND locale = 'en' AND source_hash = :source_hash AND status = 'done'"
+        )->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $partialSharedPackage = $faultSharedPackage;
+        $partialSharedPackage['segments'] = array_values(array_filter(
+            $partialSharedPackage['segments'],
+            static fn (array $segment): bool => ($segment['key'] ?? '') !== 'site:footer:site_name'
+        ));
+        $partialSharedBundle = $faultBundle;
+        $partialSharedBundle['shared_packages'] = [$partialSharedPackage];
+        $partialStageTrigger = 'test_multilingual_partial_shared_' . bin2hex(random_bytes(4));
+        $pdo->exec(
+            "CREATE TRIGGER {$partialStageTrigger} BEFORE INSERT ON mod_multilingual_entries
+             FOR EACH ROW
+             BEGIN
+                 IF NEW.source_content_id = " . $pdo->quote($faultSourceId) . " THEN
+                     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'simulated content staging failure after partial shared commit';
+                 END IF;
+             END"
+        );
+        try {
+            cms_multilingual_import_bundle($pdo, $partialSharedBundle, $authorId);
+            throw new RuntimeException('Partial shared delivery should have stopped at the injected page staging failure.');
+        } catch (Throwable $partialSharedError) {
+            if (!str_contains($partialSharedError->getMessage(), 'simulated content staging failure after partial shared commit')) {
+                throw $partialSharedError;
+            }
+        } finally {
+            $pdo->exec('DROP TRIGGER IF EXISTS ' . $partialStageTrigger);
+        }
+        $sharedJobQuery->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'locale' => 'en',
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $incompleteSharedJob = $sharedJobQuery->fetch(PDO::FETCH_ASSOC);
+        $assert(is_array($incompleteSharedJob)
+            && ($incompleteSharedJob['status'] ?? '') === 'failed'
+            && str_contains((string) ($incompleteSharedJob['last_error'] ?? ''), 'untranslated')
+            && (string) file_get_contents($sharedDirectory . DIRECTORY_SEPARATOR . 'header.html') === $sharedHeaderBeforeIncomplete
+            && (string) file_get_contents($sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html') === $sharedFooterBeforeIncomplete,
+            'a partially translated shared package is marked failed after a later page-stage error and never overwrites the last valid shared chrome');
+
+        $cmsSharedRestore = cms_multilingual_import_bundle($pdo, $faultBundle, $authorId);
+        $sharedJobQuery->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'locale' => 'en',
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $restoredSharedJob = $sharedJobQuery->fetch(PDO::FETCH_ASSOC);
+        $assert(($cmsSharedRestore['content_count'] ?? 0) === 2
+            && is_array($restoredSharedJob) && ($restoredSharedJob['status'] ?? '') === 'done'
+            && is_file($sharedDirectory . DIRECTORY_SEPARATOR . 'header.html')
+            && is_file($sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html'),
+            'a later complete shared delivery restores the chrome and returns its failed job to done');
+
+        $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
+        $runtimeEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
 
         // A legacy published body with an untranslated accessibility attribute must be retained but removed from the index.
         $runtimeEntryId = (int) ($runtimeEntry['id'] ?? 0);
