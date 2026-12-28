@@ -392,6 +392,29 @@ try {
 $assert($persianAltBlocked && $persianDigitsBlocked && $sharedArabicWordBlocked && $arabicLocalizedAccepted,
     'publication completeness rejects Persian accessibility text and non-ASCII English digits while preserving Arabic source digit glyphs and the native language switcher');
 
+$invalidEnglishMemory = [[
+    'segment_id' => 's_invalid_english_memory',
+    'path' => '/title',
+    'source_hash' => hash('sha256', 'متوسط'),
+    'source_text' => 'متوسط',
+    'translation' => 'Average متوسط',
+    'status' => 'approved',
+]];
+$invalidEnglishDelta = cms_multilingual_segment_delta([[
+    'id' => 's_invalid_english_memory',
+    'path' => '/title',
+    'source' => 'متوسط',
+]], $invalidEnglishMemory, 'en');
+$invalidEnglishOverlay = cms_multilingual_apply_segment_memory(
+    ['title' => 'متوسط'],
+    [['id' => 's_invalid_english_memory', 'path' => '/title', 'source' => 'متوسط']],
+    $invalidEnglishMemory,
+    'en'
+);
+$assert(count($invalidEnglishDelta) === 1 && ($invalidEnglishOverlay['title'] ?? '') === 'متوسط',
+    'legacy approved memory containing Arabic-script copy is not reused and is emitted again as a missing translation delta');
+
+
 
 $htmlBackedDocument = [
     'sections' => [
