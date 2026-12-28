@@ -33,9 +33,12 @@ $assert(str_contains($index, '$customMenuRawHtml')
     && str_contains($index, '<details class="hem2-language">')
     && str_contains($index, '<div class="hem2-language-menu">')
     && str_contains($index, 'class="hem2-language-option"')
-    && str_contains($index, "e.status = 'published'")
+    && str_contains($index, 'FROM mod_multilingual_languages')
+    && str_contains($index, 'WHERE is_enabled = 1')
+    && str_contains($index, 'foreach ($enabledLanguages as $enabledLanguage)')
+    && !str_contains($index, "e.status = 'published'")
     && str_contains($index, "'/media/' . $flagCode . '.webp'"),
-    'the explicit language placeholder renders the authored hem2 dropdown with published locale destinations and flags');
+    'the explicit language placeholder renders the authored hem2 dropdown for every enabled locale, including pages without a translation');
 $assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==')
     && str_contains($index, "'{{KAVEH_LANGUAGE_SWITCHER}}'")
     && str_contains($multilingual, 'return $html;'),
