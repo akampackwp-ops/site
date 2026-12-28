@@ -84,12 +84,15 @@ $missingFeaturedPageAudit = [
     'findings' => [['code' => 'featured_image_missing']],
     'metrics' => ['featured_image' => false, 'missing_alt_count' => 0],
 ];
+$inconsistentAltPageAudit = $goodPageAudit;
+$inconsistentAltPageAudit['metrics']['missing_alt_count'] = 1;
 if (cms_seo_content_category($completePageForCategory, null, false) !== 'unchecked'
     || cms_seo_content_category($completePageForCategory, ['status' => 'pending', 'score' => 0, 'findings' => []], false) !== 'unchecked'
     || cms_seo_content_category($completePageForCategory, ['status' => 'clear', 'score' => 100, 'findings' => []], true) !== 'unchecked'
     || cms_seo_content_category($completePageForCategory, $goodPageAudit, true) !== 'good'
     || cms_seo_content_category($completePageForCategory, $missingAltPageAudit, true) !== 'correction'
-    || cms_seo_content_category($completePageForCategory, $missingFeaturedPageAudit, true) !== 'correction') {
+    || cms_seo_content_category($completePageForCategory, $missingFeaturedPageAudit, true) !== 'correction'
+    || cms_seo_content_category($completePageForCategory, $inconsistentAltPageAudit, true) !== 'correction') {
     throw new RuntimeException('A page is good only after current metadata, featured-image and alt evidence is verified; missing evidence is unchecked.');
 }
 $incompletePageForCategory = $completePageForCategory;
