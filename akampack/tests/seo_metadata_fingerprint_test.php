@@ -36,9 +36,15 @@ $unsentPageOrder = [
 ];
 $sentPageOrder = $unsentPageOrder;
 $sentPageOrder['status'] = 'pending';
+$processingPageOrder = $unsentPageOrder;
+$processingPageOrder['status'] = 'processing';
+$withoutOutboxPageOrder = $unsentPageOrder;
+$withoutOutboxPageOrder['local_outbox'] = false;
 if (!cms_seo_page_order_is_superseded_candidate($unsentPageOrder, 'page-001')
     || cms_seo_page_order_is_superseded_candidate($unsentPageOrder, 'page-002')
-    || cms_seo_page_order_is_superseded_candidate($sentPageOrder, 'page-001')) {
+    || cms_seo_page_order_is_superseded_candidate($sentPageOrder, 'page-001')
+    || cms_seo_page_order_is_superseded_candidate($processingPageOrder, 'page-001')
+    || cms_seo_page_order_is_superseded_candidate($withoutOutboxPageOrder, 'page-001')) {
     throw new RuntimeException('Only matching, unsent automatic page SEO orders may be superseded after metadata completion.');
 }
 $assertPageOrder = static function (array $content, bool $expected, string $label): void {
@@ -58,6 +64,16 @@ if (cms_seo_metadata_value_is_present("\u{00A0}") || cms_seo_metadata_value_is_p
 }
 if (!cms_seo_page_needs_auto_order(['seo_title' => "\u{00A0}", 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'])) {
     throw new RuntimeException('Unicode whitespace-only page SEO metadata must create an automatic order.');
+}
+$completePageForCategory = ['content_type' => 'page', 'seo_title' => 'عنوان', 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'];
+if (cms_seo_content_category($completePageForCategory, null, false) !== 'good'
+    || cms_seo_content_category($completePageForCategory, ['status' => 'pending', 'score' => 0, 'findings' => ['image']], false) !== 'good') {
+    throw new RuntimeException('A page with complete SEO metadata must not require an article editor audit or image-audit record.');
+}
+$incompletePageForCategory = $completePageForCategory;
+$incompletePageForCategory['seo_description'] = '';
+if (cms_seo_content_category($incompletePageForCategory, null, false) !== 'weak') {
+    throw new RuntimeException('A page with missing SEO metadata must remain in the SEO issue list.');
 }
 $completeArticle = ['content_type' => 'article', 'seo_title' => 'عنوان', 'seo_description' => 'توضیح', 'seo_keyword' => 'کلیدواژه'];
 if (cms_seo_content_category($completeArticle, null, false) !== 'correction') {
