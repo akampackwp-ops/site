@@ -890,18 +890,19 @@ try {
     $assert(str_contains($githubAdminSource, "'failed_orders' => $" . "failedOrderDetails")
         && str_contains($githubAdminSource, "'error' => substr((string) ($" . "failedOrder['send_error']"),
         'multilingual publish action returns the exact local transport error for failed orders');
-    $assert(str_contains($githubAdminSource, 'JSON کامل سفارش جایگزین (شامل bundle و تمام segmentها)')
-        && str_contains($githubAdminSource, '$promptJson($replacementLocalOrder)')
+    $assert(str_contains($githubAdminSource, 'if ($replacementIsRemote)')
+        && str_contains($githubAdminSource, '$replacementJson = $promptJson($replacementLocalOrder);')
         && str_contains($githubAdminSource, '[BEGIN ORDER JSON]')
-        && str_contains($githubAdminSource, '[END ORDER JSON]'),
-        'the one-click ChatGPT prompt embeds the complete locally available replacement order and bundle');
+        && str_contains($githubAdminSource, '[END ORDER JSON]')
+        && str_contains($githubAdminSource, 'JSON کامل را فقط از order_path دقیق بالا دریافت کن'),
+        'the one-click prompt fetches published replacement bundles by path and embeds only unpublished local orders');
     $assert(str_contains($githubAdminSource, 'نوع دقیق خطا:')
         && str_contains($githubAdminSource, 'SHA-256 تحویل معیوب:')
         && str_contains($githubAdminSource, 'جزئیات وضعیت/خطا:')
         && str_contains($githubAdminSource, 'اطلاعات خطای ثبت‌شده در سفارش محلی:')
         && !str_contains($githubAdminSource, "cms_order_chatgpt_local_path('status'")
         && str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
-        && str_contains($githubAdminSource, 'JSON کامل گزارش مرجوعی (علت، نوع خطا، زمان، hash و مسیرهای آرشیو):')
+        && str_contains($githubAdminSource, 'گزارش کامل مرجوعی و payload تحویل عمداً در پرامت کپی نمی‌شود')
         && str_contains($githubAdminSource, 'از کاربر نخواه دوباره شناسه، متن خطا یا فایل سفارش را دستی پیدا و ارسال کند'),
         'the one-click ChatGPT prompt carries detailed rejection diagnostics and is self-contained for the user');
     $assert(str_contains($githubAdminSource, "'status_note' => is_string($" . "promptOrder['status_note']")
