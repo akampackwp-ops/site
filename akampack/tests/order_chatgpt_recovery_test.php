@@ -196,6 +196,9 @@ try {
         && str_contains($githubAdminSource, 'مرجوعی')
         && str_contains($githubAdminSource, 'returned_reason_path'),
         'GitHub dashboard exposes returned counts and gives ChatGPT the returned folder and exact reason paths');
+    $assert(str_contains($githubAdminSource, "\$displayStateLabel=\$state==='returned'?'مرجوعی'")
+        && str_contains($githubAdminSource, "\$contentQueued=\$state!=='returned'"),
+        'returned status always takes precedence over stale outbox metadata in the order list');
 
     $automationSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt_automation.php');
     $assert(is_string($automationSource)
