@@ -309,3 +309,16 @@ Commits:
 - Expanded UI / SEO / multilingual / browsers — run `52343301632`: موفق؛ تمام ۶ Job موفق شدند، شامل SEO/package، sitemap چندزبانه، Builder/editor JS، رابط عمومی و مرورگرهای Firefox و WebKit.
 
 مرجع ساختار: `cms_content_json_validate_document()` و `cms_content_admin_validate_featured_image()`؛ دومی مستقیماً `$document['featured_image']` را اعتبارسنجی می‌کند.
+
+
+## گسترش شواهد Alt تصویر شاخص در ابزار تشخیصی — ۱۴۰۵/۱۰/۰۷
+
+- `3d90463fdb4a061f62a737721af63a1fcf50c476` — خواندن `mime_type` و `alt_text` از رکورد رسانه و گزارش جداگانه آن در کنار Alt ذخیره‌شده در `document.featured_image`؛ اختلاف دو مقدار نیز فقط گزارش می‌شود و تغییری در داده‌ها نمی‌دهد.
+- `125bd468ba508c2e86f753d720627c9fd2be8c1e` — افزودن assertion تست برای این دو فیلد تشخیصی.
+
+روی SHA کد `125bd468ba508c2e86f753d720627c9fd2be8c1e`:
+- PHP syntax and tests — run `52344175124`: موفق.
+- Windows tests — run `52344175181`: موفق.
+- Expanded UI / SEO / multilingual / browsers — run `52344175092`: موفق؛ تمام ۶ Job موفق شدند، شامل SEO/package، sitemap چندزبانه، Builder/editor JS، رابط عمومی و Firefox/WebKit.
+
+این ابزار اکنون تصویر شاخص را از جایگاه واقعی آن در ریشه سند می‌خواند، وجود رکورد رسانه و MIME را بررسی می‌کند و Alt سند را در کنار Alt کتابخانه گزارش می‌دهد. هنوز اجرای آن روی داده خصوصی نصب XAMPP انجام نشده و نتایج واقعی صفحات/سفارش‌ها تأیید نشده‌اند.
