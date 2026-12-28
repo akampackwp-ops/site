@@ -1258,7 +1258,10 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                         }
                         $latestOutboxIdentity = ['dev' => (int) $latestOutboxStat['dev'], 'ino' => (int) $latestOutboxStat['ino']];
                         if (!cms_order_chatgpt_unlink_if_identity($outboxPath, $latestOutboxIdentity)) {
-                            throw new RuntimeException('صف نسخه قدیمی پس از ساخت سفارش جدید تغییر کرده است؛ پاک‌سازی به تعویق افتاد.');
+                            cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
+                                'outbox_cleanup_pending' => true,
+                            ]);
+                            error_log('Preserved remote lifecycle state; old multilingual outbox cleanup deferred for ' . $orderId);
                         }
                         $queue[] = $newLocal;
                         continue;
@@ -1305,24 +1308,26 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
             $localPath = cms_order_chatgpt_local_path('orders', $module, $orderId);
             try {
                 $fresh = cms_order_chatgpt_json_read($localPath);
-                if (($fresh['status'] ?? '') !== 'superseded') {
-                    $fresh['send_attempts'] = min(255, (int) ($fresh['send_attempts'] ?? 0) + 1);
-                    $fresh['send_error'] = substr($exception->getMessage(), 0, 1500);
-                    $fresh['updated_at'] = gmdate(DATE_ATOM);
-                    $fresh['status'] = 'send_failed';
+                if (($fresh['status'] ?? '') === 'superseded') {
+                    // A concurrent reconciliation already retired this local-only order.
+                } elseif (in_array(($fresh['status'] ?? ''), ['queued', 'send_failed'], true)
+                    && !empty($fresh['local_outbox'])) {
+                    $attempts = min(255, (int) ($fresh['send_attempts'] ?? 0) + 1);
+                    $sendError = substr($exception->getMessage(), 0, 1500);
+                    $changes = [
+                        'status' => 'send_failed',
+                        'send_attempts' => $attempts,
+                        'send_error' => $sendError,
+                    ];
                     if ($publishLockHeld) {
-                        cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
-                            'status' => ($fresh['status'] ?? '') === 'superseded' ? 'superseded' : 'send_failed',
-                            'send_attempts' => $fresh['send_attempts'] ?? 0,
-                            'send_error' => $fresh['send_error'] ?? '',
-                        ]);
+                        cms_order_chatgpt_update_local_order_unlocked($module, $orderId, $changes);
                     } else {
-                        cms_order_chatgpt_update_local_order($module, $orderId, [
-                            'status' => ($fresh['status'] ?? '') === 'superseded' ? 'superseded' : 'send_failed',
-                            'send_attempts' => $fresh['send_attempts'] ?? 0,
-                            'send_error' => $fresh['send_error'] ?? '',
-                        ]);
+                        cms_order_chatgpt_update_local_order($module, $orderId, $changes);
                     }
+                } else {
+                    // A remote lifecycle state (pending/processing/completed/needs_revision)
+                    // must not be rewritten as a local send failure after a follow-up is queued.
+                    error_log('Preserved existing ChatGPT remote lifecycle state after publisher exception for ' . $module . '/' . $orderId);
                 }
             } catch (Throwable $writeError) {
                 error_log('Queued ChatGPT order failure state could not be saved: ' . get_class($writeError));
