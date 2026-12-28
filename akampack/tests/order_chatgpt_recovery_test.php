@@ -143,7 +143,10 @@ try {
     $assert(str_contains($seoAdapterSource, "'site_id' => cms_order_chatgpt_site_id()")
         && str_contains($seoAdapterSource, "'status' => 'needs_revision'"),
         'SEO revision status records satisfy the site-scoped GitHub write contract');
-    $assert(str_contains($syncCoreSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php'), 'cms_order_chatgpt_resolve_returned_orphans_for_source')
+    $syncCoreSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
+    $assert(str_contains($syncCoreSource, 'cms_order_chatgpt_resolve_returned_orphans_for_source')
+        && str_contains($syncCoreSource, "'site_id' => cms_order_chatgpt_site_id()"),
+        'returned reason files carry the installation identity and changed orphan sources close their prior return record');
     $correctedReturnDelivery = $returnDelivery;
     $correctedReturnDelivery['segments'][0]['text'] = 'complete translated segment';
     $assert(!cms_order_chatgpt_returned_delivery_is_unchanged($returnedOrder, $correctedReturnDelivery),
