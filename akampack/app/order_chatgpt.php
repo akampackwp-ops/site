@@ -2172,7 +2172,7 @@ function cms_order_chatgpt_list_returned_deliveries(string $module): array
         try {
             $record = cms_order_chatgpt_json_read($path);
             if (($record['module'] ?? null) !== $module || !is_string($record['order_id'] ?? null)
-                || !cms_order_chatgpt_id_valid($record['order_id'])) continue;
+                || !cms_order_chatgpt_id_valid($record['order_id']) || !empty($record['resolved_at'])) continue;
             $record['reason_file'] = 'deliveries/' . $module . '/.returned/' . basename($path);
             $records[] = $record;
         } catch (Throwable $readError) {
@@ -2181,6 +2181,28 @@ function cms_order_chatgpt_list_returned_deliveries(string $module): array
     }
     usort($records, static fn(array $a, array $b): int => strcmp((string) ($b['returned_at'] ?? ''), (string) ($a['returned_at'] ?? '')));
     return $records;
+}
+
+function cms_order_chatgpt_resolve_returned_deliveries(string $module, string $orderId): int
+{
+    if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) return 0;
+    $directory = cms_order_chatgpt_returned_delivery_directory($module);
+    $resolved = 0;
+    foreach (glob($directory . '/*.json.return.json') ?: [] as $path) {
+        if (is_link($path) || !is_file($path)) continue;
+        try {
+            $record = cms_order_chatgpt_json_read($path);
+            if (($record['module'] ?? null) !== $module || ($record['order_id'] ?? null) !== $orderId
+                || !empty($record['resolved_at'])) continue;
+            $record['resolved_at'] = gmdate(DATE_ATOM);
+            $record['resolution_status'] = 'corrected_delivery_received';
+            cms_order_chatgpt_json_write($path, $record);
+            $resolved++;
+        } catch (Throwable $resolveError) {
+            error_log('Returned delivery record could not be resolved: ' . basename($path));
+        }
+    }
+    return $resolved;
 }
 
 function cms_order_chatgpt_returned_delivery_is_unchanged(array $order, array $delivery): bool
@@ -2225,7 +2247,7 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
             if ($orderId === '' || !isset($byId[$orderId])) continue;
             $transient = preg_match('/(?:Busy|Deferred|Timeout|RateLimit|Network|Connection|Transport|Lock|Temporary|temporar|قفل|معوق|اتصال|ارتباط|تلاش مجدد)/iu', $type . ' ' . $message) === 1;
             if ($transient) continue;
-            $permanent = preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده)/iu', $type . ' ' . $message) === 1;
+            $permanent = $group === 'failures' || preg_match('/(?:Invalid|Mismatch|Missing|Duplicate|Rejected|Schema|Validation|DomainException|InvalidArgument|JsonException|Incomplete|Snapshot|Identity|ContentStudioDuplicate|نامعتبر|مطابقت|تکراری|رد شده|ناقص|پیدا نشد|تغییر کرده)/iu', $type . ' ' . $message) === 1;
             if (!$permanent) continue;
             if (isset($returned[$orderId])) continue;
             try {
@@ -2395,6 +2417,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     continue;
                 }
                 if ($kind === 'deliveries' && ($currentOrder['status'] ?? '') === 'returned') {
+                    cms_order_chatgpt_resolve_returned_deliveries($module, $id);
                     cms_order_chatgpt_update_local_order($module, $id, [
                         'status' => 'delivery_received',
                         'status_note' => 'نسخه اصلاح‌شده تحویل دریافت شد و دوباره اعتبارسنجی می‌شود.',
