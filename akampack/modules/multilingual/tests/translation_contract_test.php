@@ -338,6 +338,34 @@ try {
 $assert($themeHasTurkeyFlagAlt && $themeHomeGuardRejected,
     'the real AkamPack theme HTML exports image alt text as translation segments and cannot pass English import while Persian content remains');
 
+$sourceCustomHtml = ['sections' => [[
+    'type' => 'html',
+    'html' => '<section><img src="/media/k7.webp" alt="پرچم ترکیه"><strong>۲۵</strong><p>ظرفیت ۲۵۰ میکرون</p></section>',
+]]];
+$targetCustomHtmlEnglish = ['sections' => [[
+    'type' => 'html',
+    'html' => '<section><img src="/media/k7.webp" alt="Turkey flag"><strong>25</strong><p>Capacity 250 microns</p></section>',
+]]];
+$customHtmlEnglishAccepted = true;
+try {
+    cms_multilingual_assert_html_fields_preserve_protected_tokens($sourceCustomHtml, $targetCustomHtmlEnglish, 'en');
+} catch (Throwable) {
+    $customHtmlEnglishAccepted = false;
+}
+$targetCustomHtmlArabicDigitChange = ['sections' => [[
+    'type' => 'html',
+    'html' => '<section><img src="/media/k7.webp" alt="علم تركيا"><strong>٢٥</strong><p>سعة ۲۵۰ ميكرون</p></section>',
+]]];
+$customHtmlArabicDigitChangeRejected = false;
+try {
+    cms_multilingual_assert_html_fields_preserve_protected_tokens($sourceCustomHtml, $targetCustomHtmlArabicDigitChange, 'ar');
+} catch (DomainException) {
+    $customHtmlArabicDigitChangeRejected = true;
+}
+$assert($customHtmlEnglishAccepted && $customHtmlArabicDigitChangeRejected,
+    'custom HTML may translate image alt text while preserving number-only nodes, measurements, URLs and the exact Arabic source digit glyphs');
+
+
 $sharedSourcesStart = strpos($translationServiceSource, 'function cms_multilingual_shared_sources(PDO $pdo): array');
 $sharedSourcesEnd = strpos($translationServiceSource, "\nfunction cms_multilingual_export_shared(", $sharedSourcesStart === false ? 0 : $sharedSourcesStart + 10);
 $sharedSourcesCode = $sharedSourcesStart !== false && $sharedSourcesEnd !== false
