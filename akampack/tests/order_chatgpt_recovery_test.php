@@ -596,6 +596,25 @@ try {
         'multilingual', $remoteMalformedOrderId, 'فایل JSON تحویل قابل خواندن نیست.',
         'JsonException', null, 'multilingual-en-94.json', true, str_repeat('9', 40)
     );
+
+    $longReturnOrderId = str_repeat('a', 96);
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', 'multilingual', $longReturnOrderId), [
+        'schema_version' => 1, 'module' => 'multilingual', 'order_id' => $longReturnOrderId,
+        'internal_order_id' => $longReturnOrderId, 'request_id' => 'multilingual-en-95',
+        'status' => 'delivery_received', 'remote_order_filename' => 'multilingual-en-95.json',
+        'expected_delivery_path' => cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/multilingual-en-95.json',
+    ]);
+    $longReturn = cms_order_chatgpt_mark_delivery_returned(
+        'multilingual', $longReturnOrderId, 'شناسه سفارش در بیشترین طول مجاز است.',
+        'DomainException', [
+            'schema_version' => 1, 'site_id' => CMS_SITE_ID, 'module' => 'multilingual',
+            'order_id' => $longReturnOrderId, 'internal_order_id' => $longReturnOrderId,
+            'request_id' => 'multilingual-en-95', 'status' => 'ready',
+        ], 'multilingual-en-95.json', true, str_repeat('8', 40)
+    );
+    $assert(!empty($longReturn['reason_path']) && isset($remoteFiles[$longReturn['reason_path']])
+        && strlen(basename($longReturn['reason_path'])) <= 128,
+        'maximum-length valid order IDs still receive a GitHub return-reason file with a safe bounded filename');
     $remoteMalformedReason = json_decode($remoteFiles[$remoteMalformedReturn['reason_path']] ?? '', true);
     $remoteMalformedReturnAgain = cms_order_chatgpt_mark_delivery_returned(
         'multilingual', $remoteMalformedOrderId, 'فایل JSON تحویل قابل خواندن نیست.',
