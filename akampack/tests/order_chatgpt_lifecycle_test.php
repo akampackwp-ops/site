@@ -102,6 +102,7 @@ try {
         if (isset($fixture['request_id'])) $package['request_id'] = $fixture['request_id'];
         if ($module === 'multilingual') {
             $package['request_id'] = 'multilingual-ar';
+            $package['_kaveh_local_actor_id'] = 73;
             $package['bundle'] = [
                 'format' => 'kaveh-translation-bundle',
                 'schema' => 1,
@@ -135,6 +136,13 @@ try {
         if (in_array($fixture['module'], ['seo', 'multilingual'], true)) {
             $assert(($local['automation_key'] ?? '') === $fixture['module'] . ':lifecycle-idempotency:' . $fixture['id'],
                 $fixture['module'] . ' persists its automation idempotency key in the initial local outbox write');
+        }
+        if ($fixture['module'] === 'multilingual') {
+            $assert(($local['actor_id'] ?? 0) === 73,
+                'multilingual actor ownership is persisted atomically with the initial local order');
+            $outbox = cms_order_chatgpt_json_read(cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $fixture['id'] . '.json');
+            $assert(!array_key_exists('_kaveh_local_actor_id', $outbox),
+                'private actor reference is stripped before the order enters the GitHub-bound outbox');
         }
     }
 
