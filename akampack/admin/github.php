@@ -861,6 +861,25 @@ foreach ($orders as $promptOrder) {
     ];
 }
 $returnedPromptRecords = cms_order_chatgpt_list_returned_deliveries($promptActualModule);
+$promptSensitiveRedactor = static function (mixed $value) use (&$promptSensitiveRedactor): mixed {
+    if (!is_array($value)) return $value;
+    $safe = [];
+    foreach ($value as $key => $item) {
+        if (is_string($key) && preg_match('/(?:token|secret|password|authorization|credential|private[_-]?key|api[_-]?key)/i', $key) === 1) {
+            $safe[$key] = '[REDACTED]';
+        } else {
+            $safe[$key] = $promptSensitiveRedactor($item);
+        }
+    }
+    return $safe;
+};
+$promptJson = static function (mixed $value) use ($promptSensitiveRedactor): string {
+    try {
+        return json_encode($promptSensitiveRedactor($value), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    } catch (Throwable) {
+        return '[JSON details could not be encoded safely]';
+    }
+};
 $moduleSourcePath = $promptActualModule === 'seo' ? 'akampack/seo/' : 'akampack/modules/' . $promptActualModule . '/';
 $promptLines = [
     '# دستورکار انجام سفارش‌های Kaveh CMS',
@@ -870,6 +889,11 @@ $promptLines = [
     'ماژول: ' . $moduleCount['label'] . ' (' . $promptActualModule . ')',
     'مسیر کد ماژول برای بررسی: ' . $moduleSourcePath,
     '',
+    '## روش استفاده و هدف این دستورکار',
+    'این متن از پنل نصب محلی تولید شده و باید به‌تنهایی برای بررسی تمام سفارش‌های همین ماژول کافی باشد. تمام خطاها، علت‌های مرجوعی، وضعیت‌ها و اطلاعات سفارش‌های جایگزین درج‌شده در ادامه را بررسی کن؛ از کاربر نخواه دوباره شناسه، متن خطا یا فایل سفارش را دستی پیدا و ارسال کند.',
+    'برای سفارش‌های جایگزین، ابتدا JSON کامل پیوست‌شده در همین دستورکار را بخوان. اگر سفارش قبلاً در GitHub نیز منتشر شده، نسخه GitHub و status_path را دوباره بخوان و تطبیق بده. اگر سفارش محلی هنوز ارسال نشده، از همین JSON پیوست‌شده استفاده کن و آن را به‌عنوان سفارش تازه و مستقل پردازش کن؛ هرگز فرض نکن فایل آن از قبل در GitHub موجود است.',
+    'هیچ سفارش مرجوعی یا نیازمند اصلاح را دوباره در مسیر تحویل قبلی بازنویسی نکن. خطای هر سفارش را مستقل تحلیل کن و فقط سفارش جایگزین معتبر را پردازش کن.',
+    '',
     '## سفارش‌های فعال این ماژول',
 ];
 foreach ($promptOrders as $promptOrder) {
@@ -877,6 +901,10 @@ foreach ($promptOrders as $promptOrder) {
     if ($promptOrder['request_id'] !== '') $promptLines[] = '  شناسه درخواست: ' . $promptOrder['request_id'];
     $promptLines[] = '  شناسه داخلی: ' . $promptOrder['internal_order_id'];
     $promptLines[] = '  وضعیت: ' . $promptOrder['status'];
+    if (!empty($promptOrder['status_note'])) $promptLines[] = '  جزئیات وضعیت/خطا: ' . (string) $promptOrder['status_note'];
+    if (!empty($promptOrder['send_error'])) $promptLines[] = '  خطای ارسال: ' . (string) $promptOrder['send_error'];
+    if (!empty($promptOrder['return_reason'])) $promptLines[] = '  علت مرجوعی ثبت‌شده: ' . (string) $promptOrder['return_reason'];
+    if (!empty($promptOrder['return_error_type'])) $promptLines[] = '  نوع خطای مرجوعی: ' . (string) $promptOrder['return_error_type'];
     $promptLines[] = '  مسیر کامل فایل سفارش در مخزن: ' . $promptOrder['path'];
     if ($promptOrder['status_path'] !== '') $promptLines[] = '  مسیر کامل فایل وضعیت در مخزن: ' . $promptOrder['status_path'];
     if ($promptOrder['delivery_path'] !== '') $promptLines[] = '  مسیر کامل فایل تحویل در مخزن: ' . $promptOrder['delivery_path'];
@@ -898,6 +926,19 @@ if ($revisionPromptOrders !== []) {
         if (!empty($revisionPromptOrder['expected_delivery_path'])) $promptLines[] = '  مسیر تحویل قبلی: ' . (string) $revisionPromptOrder['expected_delivery_path'];
         if (!empty($revisionLocal['revision_replacement_order_id'])) $promptLines[] = '  شناسه جایگزین ثبت‌شده: ' . (string) $revisionLocal['revision_replacement_order_id'];
         if (!empty($revisionPromptOrder['status_note'])) $promptLines[] = '  علت نیاز به اصلاح: ' . (string) $revisionPromptOrder['status_note'];
+        foreach (['note', 'error', 'error_message', 'error_type', 'error_code', 'failure_context', 'failure_details', 'validation_errors', 'errors', 'issues', 'failed_segments', 'segment_errors'] as $detailKey) {
+            if (!array_key_exists($detailKey, $revisionPromptOrder) || $revisionPromptOrder[$detailKey] === '' || $revisionPromptOrder[$detailKey] === null || $revisionPromptOrder[$detailKey] === []) continue;
+            $promptLines[] = '  جزئیات ' . $detailKey . ': ' . (is_scalar($revisionPromptOrder[$detailKey])
+                ? (string) $revisionPromptOrder[$detailKey]
+                : $promptJson($revisionPromptOrder[$detailKey]));
+        }
+        $promptLines[] = '  اطلاعات خطای ثبت‌شده در سفارش محلی:';
+        $promptLines[] = '  ' . $promptJson(array_intersect_key($revisionLocal, array_flip([
+            'status', 'status_note', 'return_reason', 'return_error_type', 'send_error',
+            'error', 'error_message', 'error_type', 'error_code', 'failure_context',
+            'failure_details', 'validation_errors', 'errors', 'issues', 'failed_segments',
+            'segment_errors', 'revision_replacement_order_id',
+        ])));
     }
 }
 if ($returnedPromptRecords !== []) {
@@ -920,7 +961,26 @@ if ($returnedPromptRecords !== []) {
             if ($replacementOrderId !== '') {
                 $promptLines[] = '  شناسه سفارش جایگزین: ' . $replacementOrderId;
                 $replacementLocalOrder = $localPromptOrdersById[$replacementOrderId] ?? [];
-                if (!empty($replacementLocalOrder['order_path'])) $promptLines[] = '  مسیر سفارش جایگزین: ' . (string) $replacementLocalOrder['order_path'];
+                if ($replacementLocalOrder !== []) {
+                    $promptLines[] = '  شناسه نمایشی سفارش جایگزین: ' . (string) ($replacementLocalOrder['request_id'] ?? 'ثبت نشده');
+                    $promptLines[] = '  وضعیت سفارش جایگزین: ' . (string) ($replacementLocalOrder['status'] ?? 'نامشخص');
+                    foreach (['order_path', 'status_path', 'expected_delivery_path', 'send_error', 'status_note'] as $replacementField) {
+                        if (!empty($replacementLocalOrder[$replacementField])) {
+                            $promptLines[] = '  ' . $replacementField . ' سفارش جایگزین: ' . (string) $replacementLocalOrder[$replacementField];
+                        }
+                    }
+                    $promptLines[] = '  JSON کامل سفارش جایگزین (شامل bundle و تمام segmentها):';
+                    $replacementJson = $promptJson($replacementLocalOrder);
+                    if (strlen($replacementJson) <= 720000) {
+                        $promptLines[] = '[BEGIN ORDER JSON]';
+                        $promptLines[] = $replacementJson;
+                        $promptLines[] = '[END ORDER JSON]';
+                    } else {
+                        $promptLines[] = '  JSON کامل از حد مجاز متن دستورکار بزرگ‌تر است؛ از مسیر سفارش بالا آن را از منبع معتبر دریافت کن و تا دریافت کامل آن ترجمه را شروع نکن.';
+                    }
+                } else {
+                    $promptLines[] = '  فایل کامل سفارش جایگزین در فضای خصوصی محلی پیدا نشد؛ فقط با شناسه و مسیر بالا آن را از منبع معتبر بررسی کن و محتوای آن را حدس نزن.';
+                }
             } else {
                 $promptLines[] = '  سفارش جایگزین هنوز در اطلاعات محلی ثبت نشده؛ سفارش جدید نساز و موضوع را برای اجرای بازسازی CMS گزارش کن.';
             }
@@ -928,6 +988,12 @@ if ($returnedPromptRecords !== []) {
             $promptLines[] = '  دستور اصلاح: فایل تحویل آرشیوشده را اصلاح کن و نسخه معتبر را فقط در expected_delivery_path اصلی همین سفارش ثبت کن.';
         }
         if (!empty($returnedRecord['request_id'])) $promptLines[] = '  شناسه درخواست: ' . (string) $returnedRecord['request_id'];
+        if (!empty($returnedRecord['error_type'])) $promptLines[] = '  نوع دقیق خطا: ' . (string) $returnedRecord['error_type'];
+        if (!empty($returnedRecord['returned_at'])) $promptLines[] = '  زمان مرجوعی: ' . (string) $returnedRecord['returned_at'];
+        if (!empty($returnedRecord['delivery_sha256'])) $promptLines[] = '  SHA-256 تحویل معیوب: ' . (string) $returnedRecord['delivery_sha256'];
+        $promptLines[] = '  فایل تحویل هنگام مرجوعی قابل خواندن بود: ' . (!empty($returnedRecord['delivery_available']) ? 'بله' : 'خیر');
+        if (!empty($returnedRecord['archive_error'])) $promptLines[] = '  خطای آرشیو: ' . (string) $returnedRecord['archive_error'];
+        if (!empty($returnedRecord['reason_file'])) $promptLines[] = '  فایل محلی گزارش مرجوعی: ' . (string) $returnedRecord['reason_file'];
         if (!empty($returnedRecord['order_path'])) $promptLines[] = '  مسیر سفارش اصلی: ' . (string) $returnedRecord['order_path'];
         if (!empty($returnedRecord['status_path'])) $promptLines[] = '  مسیر وضعیت سفارش: ' . (string) $returnedRecord['status_path'];
         $promptLines[] = '  علت مرجوعی: ' . (string) ($returnedRecord['reason'] ?? 'علت در فایل مرجوعی ثبت نشده است.');
