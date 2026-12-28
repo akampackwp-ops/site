@@ -457,15 +457,42 @@ function cms_multilingual_translate_shared_html(PDO $pdo, string $locale, string
     return (string) $attributes['html'];
 }
 
-/** Ensure a custom navigation fragment has a switcher slot inside its semantic root. */
+/** Place generated locale links inside the authored "Select Website Language" control. */
 function cms_multilingual_custom_html_ensure_switcher_slot(string $html): string
 {
-    if (str_contains($html, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')) return $html;
+    $slot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+    // Move an existing legacy slot out of the main navigation before placing it in the dropdown.
+    $html = str_replace($slot, '', $html);
+    $converted = false;
+    $html = preg_replace_callback(
+        '~(<a\\b[^>]*\\bclass\\s*=\\s*(["\\'])([^"\\']*)\\2[^>]*>)(.*?)(</a>)~is',
+        static function (array $matches) use (&$converted, $slot): string {
+            if ($converted
+                || preg_match('/(?:^|\\s)button(?:\\s|$)/i', $matches[3]) !== 1
+                || preg_match('/(?:^|\\s)outline(?:\\s|$)/i', $matches[3]) !== 1) {
+                return $matches[0];
+            }
+            $label = trim(preg_replace('/\\s+/u', ' ', strip_tags($matches[4])) ?? '');
+            if (preg_match('/(?:انتخاب\\s+زبان(?:\\s+سایت)?|select\\s+website\\s+language)/iu', $label) !== 1) {
+                return $matches[0];
+            }
+            $summaryOpen = preg_replace('/^<a\\b/i', '<summary', $matches[1], 1) ?? $matches[1];
+            $summaryOpen = preg_replace('/\\s+href\\s*=\\s*(["\\']).*?\\1/i', '', $summaryOpen) ?? $summaryOpen;
+            $converted = true;
+            return '<details class="public-language-control">'
+                . $summaryOpen . $matches[4] . '</summary>'
+                . '<div class="public-language-dropdown">' . $slot . '</div>'
+                . '</details>';
+        },
+        $html
+    ) ?? $html;
+    if ($converted) return $html;
+    // Older/custom headers without the named language control retain the safe legacy placement.
     foreach (['</nav>', '</header>'] as $closingTag) {
         $position = strripos($html, $closingTag);
-        if ($position !== false) return substr_replace($html, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', $position, 0);
+        if ($position !== false) return substr_replace($html, $slot, $position, 0);
     }
-    return $html . '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+    return $html . $slot;
 }
 
 /** Detect a root semantic element without requiring the optional DOM extension. */
