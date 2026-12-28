@@ -568,7 +568,15 @@ try {
                 'request_id' => $order['request_id'] ?? '',
                 'kind' => $order['order_kind'] ?? '',
                 'status' => $order['status'] ?? '',
-            ], cms_order_chatgpt_local_orders('multilingual')),
+                'remote_presence' => cms_multilingual_order_remote_presence($order),
+                'is_join_ar' => cms_multilingual_order_is_join_for_locale($order, 'ar'),
+                'covers' => cms_multilingual_sent_order_covers_package(
+                    ['bundle' => ['content_packages' => [$order['bundle']['content_packages'][0] ?? []]]],
+                    $actorIsolationPackage
+                ),
+                'source' => $order['bundle']['content_packages'][0]['source'] ?? null,
+                'sent_segment' => $order['bundle']['content_packages'][0]['segments'][0] ?? null,
+            ], array_values(array_filter(cms_order_chatgpt_local_orders('multilingual'), static fn(array $order): bool => in_array($order['order_id'] ?? '', [$actorAJoinId, $actorBJoinId], true)))),
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
     // Rejected-order deletion must remove only its own records, return every SEO
