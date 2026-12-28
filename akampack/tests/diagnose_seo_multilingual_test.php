@@ -14,8 +14,8 @@ try {
 $required = [
     "define('CMS_SKIP_MODULE_BOOT', true)",
     "cms_content_json_load(",
-    '$contentTree = is_array($document[\'content\'] ?? null)',
-    '$featured = is_array($contentTree[\'featured_image\'] ?? null)',
+    "\$contentTree = is_array(\$document['content'] ?? null)",
+    "\$featured = is_array(\$contentTree['featured_image'] ?? null)",
     "cms_seo_source_metadata_hash(",
     "cms_seo_content_category(",
     "editor-audits",
