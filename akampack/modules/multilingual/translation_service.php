@@ -1074,7 +1074,8 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             && ($known['source_text'] ?? null) === $sourceValue
             && is_string($known['translation'] ?? null)
             && trim($known['translation']) !== ''
-            && !cms_multilingual_translation_is_source_copy($sourceValue, $known['translation'], $targetLocale)) {
+            && !cms_multilingual_translation_is_source_copy($sourceValue, $known['translation'], $targetLocale)
+            && cms_multilingual_translation_preserves_protected_tokens($sourceValue, $known['translation'], $targetLocale)) {
             $targetMetadata[$field] = (string) $known['translation'];
             continue;
         }
