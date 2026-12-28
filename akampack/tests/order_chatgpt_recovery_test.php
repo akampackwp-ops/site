@@ -554,7 +554,8 @@ try {
         && is_int($deliveryImportPosition)
         && $unchangedDeliveryCheckPosition < $deliveryImportPosition
         && str_contains($multilingualOrderSource, "'status' => 'superseded'")
-        && str_contains($multilingualOrderSource, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است'),
+        && str_contains($multilingualOrderSource, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است')
+        && str_contains($multilingualOrderSource, 'رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است'),
         'unchanged rejected deliveries are not retried, while stale source snapshots are superseded instead of remaining active failures');
 
     $malformedRemoteOrder = $translationLocal;
