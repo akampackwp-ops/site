@@ -1048,6 +1048,54 @@ try {
         $faultPackage['target']['seo_title'] = 'Second Runtime Recovery | Kaveh';
         $faultPackage['target']['seo_description'] = 'A second page for multi-content delivery recovery tests.';
         $faultPackage['target']['seo_keyword'] = 'multi content recovery';
+        // Shared translation may commit before content staging begins. Ensure the
+        // site meets the same SEO prerequisite as a real eligible installation.
+        $pdo->exec(
+            "UPDATE content_items
+             SET seo_title = CASE WHEN TRIM(COALESCE(seo_title, '')) = '' THEN CONCAT(title, ' | SEO') ELSE seo_title END,
+                 seo_description = CASE WHEN TRIM(COALESCE(seo_description, '')) = '' THEN CONCAT('SEO description for ', slug) ELSE seo_description END,
+                 seo_keyword = CASE WHEN TRIM(COALESCE(seo_keyword, '')) = '' THEN CONCAT('keyword ', slug) ELSE seo_keyword END
+             WHERE status = 'published' AND content_type IN ('page','article')"
+        );
+        $faultSharedPackage = cms_multilingual_export_shared($pdo, 'en');
+        foreach ($faultSharedPackage['segments'] as $index => &$sharedSegment) {
+            $sharedSegment['translation'] = ($sharedSegment['key'] ?? '') === 'site:footer:site_name'
+                ? 'Migration Test Site'
+                : 'English shared component ' . chr(65 + $index);
+        }
+        unset($sharedSegment);
+        $faultSharedSourceHash = cms_multilingual_shared_source_hash($pdo, 'en');
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_translation_jobs
+                (source_content_id, locale, source_hash, status, attempts, last_error)
+             VALUES (:source_id, 'en', :source_hash, 'processing', 1, NULL)"
+        )->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $sharedJobQuery = $pdo->prepare(
+            'SELECT status, last_error FROM mod_multilingual_translation_jobs
+             WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
+             ORDER BY id DESC LIMIT 1'
+        );
+        $sharedJobQuery->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'locale' => 'en',
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $sharedDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . '_shared';
+        foreach (['header.html', 'footer.html'] as $sharedFilename) {
+            $sharedPath = $sharedDirectory . DIRECTORY_SEPARATOR . $sharedFilename;
+            if (is_link($sharedPath)) throw new RuntimeException('Refusing to overwrite a symlinked shared chrome test artifact.');
+            if (!array_key_exists($sharedPath, $artifactSnapshots)) {
+                $artifactSnapshots[$sharedPath] = is_file($sharedPath)
+                    ? ['content' => (string) file_get_contents($sharedPath), 'mode' => fileperms($sharedPath) & 0777]
+                    : null;
+            }
+        }
+        if (!is_dir($sharedDirectory)) $temporaryArtifactDirectories[] = $sharedDirectory;
+
         foreach ($faultPackage['segments'] as $index => &$faultSegment) {
             $faultSegment['translation'] = 'Second page translated content with clear context';
         }
@@ -1057,7 +1105,7 @@ try {
             'schema' => 2,
             'source_locale' => 'fa-IR',
             'content_packages' => [$runtimePackage, $faultPackage],
-            'shared_packages' => [],
+            'shared_packages' => [$faultSharedPackage],
         ];
         $faultEntryQuery = $pdo->prepare(
             'SELECT * FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
@@ -1098,6 +1146,18 @@ try {
         $afterSecondStageFailure = $faultEntryQuery->fetch(PDO::FETCH_ASSOC);
         $assert($stageFailureObserved,
             'the injected database trigger really interrupts staging package two; observed error: ' . $stageFailureMessage);
+        $sharedJobQuery->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'locale' => 'en',
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $sharedJobAfterStageFailure = $sharedJobQuery->fetch(PDO::FETCH_ASSOC);
+        $assert(is_array($sharedJobAfterStageFailure)
+            && ($sharedJobAfterStageFailure['status'] ?? '') === 'done'
+            && ($sharedJobAfterStageFailure['last_error'] ?? null) === null
+            && is_file($sharedDirectory . DIRECTORY_SEPARATOR . 'header.html')
+            && is_file($sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html'),
+            'shared translations committed before a later page-stage failure still rebuild complete header/footer and finalize their independent job');
         $assert(is_array($afterFirstStageFailure) && ($afterFirstStageFailure['status'] ?? '') === 'published',
             'staging failure leaves package one live in its prior published state');
         $assert(is_array($afterFirstStageFailure) && (string) ($afterFirstStageFailure['pending_body_html_path'] ?? '') !== '',
