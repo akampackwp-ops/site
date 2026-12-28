@@ -113,6 +113,44 @@ $remove = static function (string $path) use (&$remove): void {
 };
 
 try {
+    $returnOrderId = 'return-test-0001';
+    $returnOrder = [
+        'schema_version' => 1, 'module' => 'multilingual', 'order_id' => $returnOrderId,
+        'internal_order_id' => $returnOrderId, 'request_id' => 'multilingual-en-91',
+        'status' => 'delivery_received', 'remote_order_filename' => 'multilingual-en-91.json',
+        'expected_delivery_path' => cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/multilingual-en-91.json',
+    ];
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('orders', 'multilingual', $returnOrderId), $returnOrder);
+    $returnDelivery = [
+        'schema_version' => 1, 'module' => 'multilingual', 'order_id' => $returnOrderId,
+        'internal_order_id' => $returnOrderId, 'request_id' => 'multilingual-en-91',
+        'status' => 'ready', 'segments' => [['id' => 's-return', 'text' => 'incomplete']],
+    ];
+    cms_order_chatgpt_json_write(cms_order_chatgpt_local_path('deliveries', 'multilingual', $returnOrderId), $returnDelivery);
+    $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
+        'multilingual', $returnOrderId, 'قطعه ترجمه‌شده ناقص است.', 'DomainException', null, 'multilingual-en-91.json', false
+    );
+    $returnedOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $returnOrderId));
+    $returnedDeliveryCopy = cms_order_chatgpt_json_read(cms_order_chatgpt_private_root() . '/' . $returnedRecord['local_delivery_path']);
+    $returnedRecords = cms_order_chatgpt_list_returned_deliveries('multilingual');
+    $assert(($returnedOrder['status'] ?? '') === 'returned'
+        && ($returnedOrder['return_reason'] ?? '') === 'قطعه ترجمه‌شده ناقص است.'
+        && $returnedDeliveryCopy === $returnDelivery
+        && count(array_filter($returnedRecords, static fn(array $item): bool => ($item['order_id'] ?? '') === $returnOrderId)) === 1,
+        'permanent delivery failures are archived with an immutable payload and a durable reason while the order is marked returned');
+    $assert(cms_order_chatgpt_returned_delivery_is_unchanged($returnedOrder, $returnDelivery),
+        'an unchanged returned delivery is recognized and will not be re-imported on every refresh');
+    $correctedReturnDelivery = $returnDelivery;
+    $correctedReturnDelivery['segments'][0]['text'] = 'complete translated segment';
+    $assert(!cms_order_chatgpt_returned_delivery_is_unchanged($returnedOrder, $correctedReturnDelivery),
+        'a corrected delivery with a new payload hash is allowed back into validation');
+    $capturedIssue = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
+        'failures' => [['order_id' => $returnOrderId, 'type' => 'DomainException', 'message' => 'قطعه ناقص است.']],
+        'deferred' => [],
+    ], false);
+    $assert(($capturedIssue['count'] ?? 0) === 0,
+        'capturing the same already-returned payload is idempotent and does not create duplicate return records');
+
     $automationSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt_automation.php');
     $assert(is_string($automationSource)
         && str_contains($automationSource, 'function cms_order_chatgpt_reconcile_published_content_events')
