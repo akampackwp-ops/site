@@ -2440,7 +2440,6 @@ function cms_order_chatgpt_mark_orphan_delivery_returned(
 /** Convert permanent import/validation failures into durable returned deliveries. */
 function cms_order_chatgpt_capture_returned_import_issues(string $module, array $syncResult, bool $publishRemote = true): array
 {
-    $deferred = array_fill_keys(array_map('strval', is_array($syncResult['deferred'] ?? null) ? $syncResult['deferred'] : []), true);
     $orders = cms_order_chatgpt_local_orders($module);
     $byId = [];
     $byFilename = [];
