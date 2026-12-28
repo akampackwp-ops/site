@@ -2138,7 +2138,8 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
     $archiveError = '';
     $remoteDirectory = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned';
     $remoteArchiveCandidate = $remoteDirectory . '/' . $archiveFilename;
-    $remoteReasonCandidate = $remoteArchiveCandidate . '.return.json';
+    $remoteReasonFilename = 'return-' . substr(hash('sha256', $module . "\0" . $orderId . "\0" . $archiveFilename), 0, 32) . '.json';
+    $remoteReasonCandidate = $remoteDirectory . '/' . $remoteReasonFilename;
     $returnedAt = gmdate(DATE_ATOM);
     $record = [
         'schema_version' => 1,
