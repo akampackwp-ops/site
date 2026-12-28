@@ -29,7 +29,7 @@ $assert(($delivery['properties']['schema_version']['const'] ?? null) === 1, 'del
 foreach (['schema_version', 'module', 'order_id', 'internal_order_id', 'request_id', 'remote_order_filename', 'package_type', 'order_system', 'queue_status', 'task', 'order_path', 'status_path', 'expected_delivery_path', 'status', 'bundle_sha256', 'bundle', 'brand_reference', 'site_id'] as $field) {
     $assert(in_array($field, $order['required'] ?? [], true), 'order requires ' . $field);
 }
-foreach (['schema_version', 'module', 'site_id', 'order_id', 'internal_order_id', 'request_id', 'remote_order_filename', 'package_type', 'delivery_type', 'status', 'source_bundle_sha256', 'bundle'] as $field) {
+foreach (['schema_version', 'module', 'site_id', 'order_id', 'internal_order_id', 'request_id', 'remote_order_filename', 'package_type', 'delivery_type', 'status', 'source_bundle_sha256'] as $field) {
     $assert(in_array($field, $delivery['required'] ?? [], true), 'delivery requires ' . $field);
 }
 foreach (['schema_version', 'module', 'site_id', 'order_id', 'internal_order_id', 'request_id', 'remote_order_filename', 'status', 'updated_at', 'note'] as $field) {
@@ -57,7 +57,11 @@ $assert(($order['properties']['remote_order_filename']['pattern'] ?? null) === $
 $assert(($order['properties']['package_type']['const'] ?? null) === 'translation_bundle_request', 'order package type is fixed');
 $assert(($order['properties']['order_system']['const'] ?? null) === 'kaveh-order-chatgpt', 'order uses the central order system');
 $assert(($delivery['properties']['package_type']['const'] ?? null) === 'delivery', 'delivery package type is fixed');
-$assert(($delivery['properties']['delivery_type']['const'] ?? null) === 'multilingual_translation_bundle', 'delivery type is fixed');
+$assert(($delivery['properties']['delivery_type']['enum'] ?? []) === ['multilingual_translation_bundle', 'multilingual_translation_response'], 'delivery supports legacy bundles and isolated translation responses');
+$assert(is_array($delivery['properties']['translation_response'] ?? null)
+    && in_array(['required' => ['translation_response'], 'not' => ['required' => ['bundle']]], $delivery['anyOf'] ?? [], true)
+    && in_array(['required' => ['bundle'], 'not' => ['required' => ['translation_response']]], $delivery['anyOf'] ?? [], true),
+    'delivery must contain exactly one of the legacy bundle or isolated response');
 $assert(($delivery['properties']['status']['const'] ?? null) === 'ready', 'only ready deliveries satisfy the delivery schema');
 $assert(($order['properties']['queue_status']['enum'] ?? []) === ['pending', 'processing', 'needs_revision', 'failed', 'completed'], 'order queue states match the worker lifecycle');
 $assert(($order['properties']['bundle_sha256']['pattern'] ?? null) === '^[a-f0-9]{64}$', 'order bundle fingerprint is SHA-256');
