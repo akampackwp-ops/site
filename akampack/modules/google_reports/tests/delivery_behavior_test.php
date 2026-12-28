@@ -12,6 +12,10 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     }
 };
 
+$googleReportsSource = (string) file_get_contents(dirname(__DIR__) . '/lib.php');
+$assert(str_contains($googleReportsSource, '$permanentDeliveryFailure = $deliveryError instanceof InvalidArgumentException')
+    && str_contains($googleReportsSource, 'if (!$permanentDeliveryFailure) $deferred[] = $name;'),
+    'Google Reports separates permanent invalid deliveries from transient deferred retries');
 $assert(google_reports_delivery_string_length('سلام') === 4, 'delivery length counts Unicode characters');
 $assert(google_reports_delivery_string_length('') === 0, 'empty string length is zero');
 $assert(google_reports_delivery_string_length(str_repeat('ا', 12000)) === 12000, 'multibyte character length counts Unicode code points');
