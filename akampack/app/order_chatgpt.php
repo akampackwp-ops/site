@@ -2047,18 +2047,38 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
         $archiveError = '';
         $remoteArchivePath = (string) ($record['returned_delivery_path'] ?? '');
         $remoteReasonPath = (string) ($record['returned_reason_path'] ?? '');
+        $remoteRoot = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/';
+        $hasPayload = !empty($record['delivery_available']);
+        $hasRemoteArchive = $hasPayload && str_starts_with($remoteArchivePath, $remoteRoot);
+        $hasRemoteReason = str_starts_with($remoteReasonPath, $remoteRoot);
+        $needsArchiveRetry = $hasPayload && (!empty($record['archive_error']) || !$hasRemoteArchive);
+        $needsReasonRetry = !$hasRemoteReason;
+        if (!$publishRemote || (!$needsArchiveRetry && !$needsReasonRetry)) {
+            return [
+                'module' => $module,
+                'order_id' => $orderId,
+                'reason' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
+                'delivery_path' => $remoteArchivePath,
+                'reason_path' => $remoteReasonPath,
+                'delivery_sha256' => (string) ($record['delivery_sha256'] ?? ''),
+                'delivery_available' => $hasPayload,
+                'archive_error' => (string) ($record['archive_error'] ?? ''),
+                'already_returned' => true,
+            ];
+        }
         if ($publishRemote) {
-            $remoteRoot = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/';
-            if ($archiveFilename !== '' && !str_starts_with($remoteArchivePath, $remoteRoot)) {
+            if ($hasPayload && $archiveFilename !== '' && !str_starts_with($remoteArchivePath, $remoteRoot)) {
                 $remoteArchivePath = $remoteRoot . $archiveFilename;
             }
-            if ($archiveFilename !== '' && $remoteArchivePath !== '' && !empty($record['delivery_available']) && $localArchivePath !== '') {
+            if ($needsArchiveRetry && $archiveFilename !== '' && $remoteArchivePath !== '' && $localArchivePath !== '') {
                 try {
                     $payload = cms_order_chatgpt_json_read($localArchivePath);
                     cms_order_chatgpt_github_write($remoteArchivePath, $payload, 'Retry returned delivery archive for ' . $module . '/' . $orderId);
                 } catch (Throwable $archiveErrorException) {
                     $archiveError = substr($archiveErrorException->getMessage(), 0, 500);
                 }
+            } elseif ($needsArchiveRetry) {
+                $archiveError = 'نسخه محلی تحویل مرجوعی برای انتشار مجدد در دسترس نیست.';
             }
             if ($archiveFilename !== '') {
                 $reasonName = 'return-' . substr(hash('sha256', $module . "\\0" . $orderId . "\\0" . $archiveFilename), 0, 32) . '.json';
