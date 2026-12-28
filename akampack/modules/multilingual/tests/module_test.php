@@ -673,6 +673,9 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_n
     && str_contains($translationOrderSource, "if ((\$oldOrder['status'] ?? '') !== 'returned')")
     && str_contains($translationOrderSource, 'cms_order_chatgpt_mark_delivery_returned('),
     'returned orders retry only when their replacement is missing or terminal, without re-archiving immutable deliveries');
+$assert(str_contains($translationOrderSource, 'count($existingReplacementIds) === 1 ? ($existingReplacementIds[0] ?? \'\') : \'\'')
+    && !str_contains($translationOrderSource, 'برای سفارش‌های مرجوعی این زبان چند شناسه جایگزین متفاوت ثبت شده است'),
+    'multiple terminal replacement IDs are consolidated into one verified current locale join instead of blocking all returned orders');
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_needs_revision_rebuild(')
     && str_contains($translationOrderSource, 'cms_multilingual_order_needs_revision_rebuild($candidateOrder, $localRevisionOrdersById)')
     && str_contains($translationOrderSource, 'cms_multilingual_requeue_needs_revision_orders(')
