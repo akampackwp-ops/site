@@ -321,6 +321,32 @@ $assert(str_contains($attributeDocument['sections'][0]['html'], 'alt="Product im
     && str_contains($attributeDocument['sections'][0]['html'], 'data-alt="داده"'),
     'importing an alt translation changes only its attribute value in the source HTML');
 
+cms_multilingual_assert_target_html_localized(
+    '<nav class="public-language-switcher"><a>فارسی</a></nav><p>Turkey production 30</p><img alt="Turkey flag">',
+    'en'
+);
+$persianAltBlocked = false;
+try {
+    cms_multilingual_assert_target_html_localized('<p>Turkey production 30</p><img alt="پرچم ترکیه">', 'en');
+} catch (DomainException) {
+    $persianAltBlocked = true;
+}
+$persianDigitsBlocked = false;
+try {
+    cms_multilingual_assert_target_html_localized('<p>Production capacity: ۳۰ tonnes</p>', 'en');
+} catch (DomainException) {
+    $persianDigitsBlocked = true;
+}
+$arabicLocalizedAccepted = true;
+try {
+    cms_multilingual_assert_target_html_localized('<p>أكثر من ۲۵٪</p><img alt="علم تركيا">', 'ar');
+} catch (Throwable) {
+    $arabicLocalizedAccepted = false;
+}
+$assert($persianAltBlocked && $persianDigitsBlocked && $arabicLocalizedAccepted,
+    'publication completeness rejects Persian accessibility text and non-ASCII English digits while preserving Arabic source digit glyphs and the native language switcher');
+
+
 $htmlBackedDocument = [
     'sections' => [
         [
