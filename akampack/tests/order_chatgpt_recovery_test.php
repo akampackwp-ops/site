@@ -281,7 +281,7 @@ try {
 
     $assert(str_contains($githubAdminSource, 'تحویل نادیده‌گرفته‌شده')
         && str_contains($githubAdminSource, '$totalReturned += (int) ($returnedImportIssues[\'count\'] ?? 0)')
-        && str_contains($githubAdminSource, "$"."returnedImportIssues['keys'][$identity]"),
+        && str_contains($githubAdminSource, '$returnedImportIssues[\'keys\'][$identity]'),
         'manual refresh summaries separate returned files from ignored files and report the active returned total');
 
 
