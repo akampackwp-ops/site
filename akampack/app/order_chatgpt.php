@@ -2790,6 +2790,10 @@ function cms_order_chatgpt_sync_module(string $module): array
             if (cms_order_chatgpt_readable_filename_matches($module, $name)) {
                 $id = $readableOrderIds[$name] ?? '';
                 if (!cms_order_chatgpt_id_valid($id)) {
+                    if (cms_order_chatgpt_order_is_tombstoned($module, '', $name)) {
+                        $recordIgnored($kind, $name);
+                        continue;
+                    }
                     try {
                         $orderPackage = cms_order_chatgpt_github_read(cms_order_chatgpt_remote_directory($module,'orders') . '/' . $name);
                         $candidateId = $orderPackage['internal_order_id'] ?? $orderPackage['order_id'] ?? null;
@@ -2819,6 +2823,10 @@ function cms_order_chatgpt_sync_module(string $module): array
                     $result['errors'][] = ['file' => $name, 'type' => 'LocalOrderMappingMissing', 'message' => 'شناسه داخلی سفارش از روی چرخه محلی و نام فایل نمایشی قابل بازیابی نیست.'];
                     continue;
                 }
+            }
+            if (cms_order_chatgpt_order_is_tombstoned($module, $id, $name)) {
+                $recordIgnored($kind, $name);
+                continue;
             }
             try {
                 $remoteBlobSha = is_string($entry['sha'] ?? null)
