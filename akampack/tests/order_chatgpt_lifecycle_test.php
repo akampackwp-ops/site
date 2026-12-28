@@ -547,7 +547,7 @@ try {
     $reasonRetryOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'seo', $reasonRetryId));
     $reasonRetryLocal = (string) ($reasonRetryOrder['returned_delivery_local_path'] ?? '');
     $reasonRetryFilename = basename($reasonRetryLocal);
-    $expectedReasonPath = $returnedRoot . 'return-' . substr(hash('sha256', 'seo' . "\\0" . $reasonRetryId . "\\0" . $reasonRetryFilename), 0, 32) . '.json';
+    $expectedReasonPath = $returnedRoot . 'return-' . substr(hash('sha256', 'seo' . "\0" . $reasonRetryId . "\0" . $reasonRetryFilename), 0, 32) . '.json';
     $assert(!empty($firstReasonAttempt['archive_error']) && ($firstReasonAttempt['reason_path'] ?? '') === '',
         'a failed remote reason write remains visible and does not claim a published reason path');
     $secondReasonAttempt = cms_order_chatgpt_mark_delivery_returned(
