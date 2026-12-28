@@ -19,6 +19,8 @@ $required = [
     "editor-audits",
     "outbox/multilingual/",
     "deliveries/multilingual/",
+    "revision_replacement_order_ids",
+    "replacement_orders",
     "'remote_github_checks_performed' => false",
 ];
 foreach ($required as $needle) {
