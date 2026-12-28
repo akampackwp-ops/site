@@ -6549,7 +6549,6 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
     $localesToRefresh = [];
     $localesWithSharedChanges = [];
     $sourceIdsToRefresh = [];
-    $publishedPackages = [];
     $publishFailure = null;
     foreach ($bundle['shared_packages'] as $package) {
         $sharedCount += cms_multilingual_import_shared($pdo, $package, true);
@@ -6591,7 +6590,6 @@ function cms_multilingual_import_bundle(PDO $pdo, array $bundle, int $actorId): 
                 $actorId,
                 true
             );
-            $publishedPackages[] = $package;
             $published++;
             $localesToRefresh[(string) $package['target']['locale']] = true;
             $sourceIdsToRefresh[(string) $package['source']['content_id']] = true;
