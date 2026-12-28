@@ -675,6 +675,7 @@ function cms_multilingual_queue_locale_join_bundle(
     $order['pending_count'] = $bundle['pending_count'];
     $order['bundle_sha256'] = $bundleHash;
     $order['bundle'] = $bundle;
+    $order['_kaveh_local_actor_id'] = $actorId;
     $task = [
         'title' => 'ترجمه تجمیعی · ' . $locale,
         'instructions' => 'تمام بسته‌های محتوایی و رشته‌های مشترک داخل این سفارش را فقط به زبان مقصد مشخص‌شده ترجمه کن. شناسه‌ها، ساختار، source hash، metadata fingerprint و segmenter_version را عیناً حفظ کن؛ اگر segmenter_version در سفارش legacy وجود ندارد، آن را نسخه ۱ در نظر بگیر و مقدار جدیدی اختراع نکن. مقدار و ترتیب همه عددها را دقیق حفظ کن، اما رقم‌ها را مطابق زبان مقصد بنویس: در انگلیسی فقط رقم لاتین مثل 30، 250 و 1400؛ هرگز رقم فارسی یا عربی‌هندی در متن انگلیسی نیاور. در عربی شکل رقم‌های مبدأ را دقیقاً حفظ کن و آن‌ها را به عربی‌هندی یا لاتین تبدیل نکن. عددهایی را که در مبدأ به رقم نوشته شده‌اند به حروف تبدیل نکن؛ اگر عدد ترتیبی یا عددی در مبدأ با واژه آمده، آن را با واژه مقصد ترجمه کن و رقم تازه اضافه نکن. سال/تاریخ شمسی را به میلادی تبدیل نکن. واحدها را به زبان مقصد ترجمه کن، بدون تغییر مقدار عددی یا بُعد فیزیکی؛ میکرون را به میلی‌متر و کیلوگرم را به گرم تبدیل نکن. مثلاً ۲۵ میکرون می‌تواند در انگلیسی 25 microns و ۵۰۰ میلی‌متر می‌تواند 500 mm شود. پیش از ترجمه نام شرکت و برند، brand_reference متصل به سفارش را بخوان و فقط شکل‌های تأییدشده نام و برند را به کار ببر. متن فارسی را در هیچ زبان مقصد غیر فارسی باقی نگذار. در عربی از شکل نوشتاری عربی استفاده کن و حروف اختصاصی فارسی را باقی نگذار. اگر نام حقوقی انگلیسی/عربی در brand_reference تأیید نشده، آن را جعل نکن و از برند عمومی تأییدشده سایت استفاده کن. متن alt تصویر، نام کشورها و همه متن‌های قابل‌مشاهده را کامل ترجمه کن. برای برگه‌های صفحه‌ساز، متن دکمه و تیتر را کوتاه و هم‌اندازه متن فارسی نگه دار و شکست خط‌های موجود را تغییر نده؛ در مقالات آزادی بیشتری داری. همه کدهای فنی، شناسه‌های محصول و واژه‌های لاتین موجود در مبدأ یا brand_reference را دقیقاً حفظ کن. در متن راست‌به‌چپ، میان حروف فارسی/عربی و هر کد لاتین فاصله بگذار و حرف ربط یا حرف اضافه را به کد نچسبان.',
@@ -864,6 +865,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         $order['pending_count'] = $contentPendingCount;
         $order['bundle'] = $bundle;
         $order['bundle_sha256'] = hash('sha256', json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        $order['_kaveh_local_actor_id'] = $actorId;
         $order['status'] = 'open';
         $task = [
             'title' => 'ترجمه محتوا · ' . (string)($source['title'] ?? '') . ' · ' . $locale,
@@ -916,6 +918,7 @@ function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, st
         'pending_count' => $contentPendingCount,
         'bundle_sha256' => $bundleHash,
         'bundle' => $bundle,
+        '_kaveh_local_actor_id' => $actorId,
     ];
     $task = [
         'title' => 'ترجمه محتوا · ' . (string)($source['title'] ?? '') . ' · ' . $locale,
