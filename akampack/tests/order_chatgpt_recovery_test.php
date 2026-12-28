@@ -140,6 +140,11 @@ try {
         'permanent delivery failures are archived with an immutable payload and a durable reason while the order is marked returned');
     $assert(cms_order_chatgpt_returned_delivery_is_unchanged($returnedOrder, $returnDelivery),
         'an unchanged returned delivery is recognized and will not be re-imported on every refresh');
+    $returnedOrderWithBlob = $returnedOrder;
+    $returnedOrderWithBlob['returned_remote_blob_sha'] = str_repeat('c', 40);
+    $assert(cms_order_chatgpt_returned_blob_is_unchanged($returnedOrderWithBlob, str_repeat('c', 40))
+        && !cms_order_chatgpt_returned_blob_is_unchanged($returnedOrderWithBlob, str_repeat('d', 40)),
+        'unchanged malformed JSON is deduplicated by GitHub blob SHA and a new blob is retried');
     $correctedReturnDelivery = $returnDelivery;
     $correctedReturnDelivery['segments'][0]['text'] = 'complete translated segment';
     $assert(!cms_order_chatgpt_returned_delivery_is_unchanged($returnedOrder, $correctedReturnDelivery),
