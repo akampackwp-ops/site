@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261228-080200-cab3ed78",
+  "internal_order_id": "ml-20261228-080200-cab3ed78",
+  "request_id": "multilingual-join-ar-3",
+  "remote_order_filename": "multilingual-join-ar-3.json",
+  "status": "processing",
+  "updated_at": "2026-12-28T10:45:40.162Z",
+  "note": "تحویل ترجمه در GitHub ثبت شد؛ در انتظار دریافت و اعتبارسنجی توسط CMS."
+}
