@@ -1485,14 +1485,7 @@ try {
              ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash), translation = VALUES(translation), status = 'approved'"
         );
         foreach (($archiveSharedPackage['segments'] ?? []) as $sharedSegment) {
-            $sharedTokens = cms_multilingual_extract_protected_tokens((string) ($sharedSegment['source'] ?? ''));
-            $sharedTranslation = 'English' . ($sharedTokens !== [] ? ' ' . implode(' ', $sharedTokens) : '');
-            $sharedTranslation = strtr($sharedTranslation, [
-                '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
-                '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
-                '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
-                '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
-            ]);
+            $sharedTranslation = 'English';
             if (!cms_multilingual_translation_preserves_protected_tokens(
                 (string) $sharedSegment['source'],
                 $sharedTranslation,
