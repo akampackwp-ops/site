@@ -183,6 +183,21 @@ try {
     $assert(($unparseableOrder['returned_remote_blob_sha'] ?? '') === str_repeat('b', 40)
         && empty($unparseableReturn['delivery_available']),
         'malformed JSON deliveries retain the GitHub blob identity so an unchanged bad file is not retried on every refresh');
+    $orphanReturn = cms_order_chatgpt_mark_orphan_delivery_returned(
+        'multilingual', 'unmapped-delivery.json', '', 'فایل تحویل به سفارش محلی قابل اتصال نیست.',
+        'LocalOrderMappingMissing', str_repeat('e', 40), false
+    );
+    $orphanReturnAgain = cms_order_chatgpt_mark_orphan_delivery_returned(
+        'multilingual', 'unmapped-delivery.json', '', 'فایل تحویل به سفارش محلی قابل اتصال نیست.',
+        'LocalOrderMappingMissing', str_repeat('e', 40), false
+    );
+    $orphanRecords = array_filter(
+        cms_order_chatgpt_list_returned_deliveries('multilingual'),
+        static fn(array $item): bool => !empty($item['orphan']) && ($item['fingerprint'] ?? '') === ($orphanReturn['fingerprint'] ?? '')
+    );
+    $assert(($orphanReturn['order_id'] ?? '') === ($orphanReturnAgain['order_id'] ?? '')
+        && count($orphanRecords) === 1 && ($orphanReturn['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/unmapped-delivery.json',
+        'unmapped malformed/duplicate files enter the returned queue once with their original path and reason');
 
     $contentStudioSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
     $googleReportsSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
