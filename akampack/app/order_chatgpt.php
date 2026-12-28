@@ -2264,9 +2264,10 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
         // module payload from GitHub (or the unsent outbox) before deleting its source.
         $sourcePackage = null;
         $remoteFilename = $order['remote_order_filename'] ?? null;
-        if (is_string($remoteFilename) && cms_order_chatgpt_readable_filename_matches($module, $remoteFilename)) {
+        if (is_string($remoteFilename)
+            && (cms_order_chatgpt_readable_filename_matches($module, $remoteFilename) || $remoteFilename === $orderId . '.json')) {
             $expectedSourcePath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $remoteFilename;
-            if (($order['order_path'] ?? null) !== $expectedSourcePath) {
+            if (($order['order_path'] ?? $expectedSourcePath) !== $expectedSourcePath) {
                 throw new RuntimeException('مسیر سفارش اصلی برای بازیابی بسته حذف معتبر نیست.');
             }
             $sourcePackage = cms_order_chatgpt_github_read_if_exists($expectedSourcePath);
@@ -2274,6 +2275,17 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
         if ($sourcePackage === null) {
             $outboxPath = cms_order_chatgpt_private_root() . '/outbox/' . $module . '/' . $orderId . '.json';
             if (is_file($outboxPath) && !is_link($outboxPath)) $sourcePackage = cms_order_chatgpt_json_read($outboxPath);
+        }
+        $priorTombstonePath = cms_order_chatgpt_private_root() . '/deleted/' . $module . '/' . $orderId . '.json';
+        if ($sourcePackage === null && is_file($priorTombstonePath) && !is_link($priorTombstonePath)) {
+            $priorTombstone = cms_order_chatgpt_json_read($priorTombstonePath);
+            if (($priorTombstone['module'] ?? null) !== $module
+                || ($priorTombstone['order_id'] ?? null) !== $orderId
+                || !cms_order_chatgpt_remote_record_belongs_to_site($priorTombstone)) {
+                throw new RuntimeException('نشانگر حذف قبلی با هویت سفارش جاری مطابقت ندارد.');
+            }
+            if (is_array($priorTombstone['bundle'] ?? null)) $order['bundle'] = $priorTombstone['bundle'];
+            if (is_array($priorTombstone['seo_content_ids'] ?? null)) $order['seo_content_ids'] = $priorTombstone['seo_content_ids'];
         }
         if (is_array($sourcePackage)) {
             $sourceId = $sourcePackage['internal_order_id'] ?? $sourcePackage['order_id'] ?? null;
@@ -2286,7 +2298,8 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
                 if (is_array($sourcePackage[$payloadKey] ?? null)) $order[$payloadKey] = $sourcePackage[$payloadKey];
             }
         }
-        if ($module === 'seo' && !is_array($order['seo_package']['items'] ?? null)) {
+        if ($module === 'seo' && !is_array($order['seo_package']['items'] ?? null)
+            && !is_array($order['seo_content_ids'] ?? null)) {
             throw new RuntimeException('بسته اصلی سئو برای تشخیص محتوای نیازمند سفارش مجدد در دسترس نیست؛ حذف متوقف شد.');
         }
         if ($module === 'multilingual' && !is_array($order['bundle'] ?? null)) {
@@ -2351,6 +2364,9 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
         }
 
         $seoContentIds = [];
+        foreach (($order['seo_content_ids'] ?? []) as $savedContentId) {
+            if (is_string($savedContentId) && trim($savedContentId) !== '') $seoContentIds[$savedContentId] = true;
+        }
         foreach (($order['seo_package']['items'] ?? []) as $seoItem) {
             $contentId = is_array($seoItem) ? ($seoItem['content_id'] ?? null) : null;
             if (is_string($contentId) && trim($contentId) !== '') $seoContentIds[$contentId] = true;
@@ -2368,6 +2384,8 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
             'module' => $module,
             'order_id' => $orderId,
             'remote_order_filename' => (string) ($order['remote_order_filename'] ?? ''),
+            'seo_content_ids' => $seoContentIds,
+            'bundle' => is_array($order['bundle'] ?? null) ? $order['bundle'] : [],
             'deleted_at' => gmdate(DATE_ATOM),
             'remote_paths' => $deletedRemote,
         ]);
