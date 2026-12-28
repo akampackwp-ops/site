@@ -1,0 +1,20 @@
+{
+    "schema_version": 1,
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "module": "multilingual",
+    "order_id": "ml-20261228-080216-c395d177",
+    "request_id": "multilingual-join-en-3",
+    "internal_order_id": "ml-20261228-080216-c395d177",
+    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-en-3.json",
+    "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/status/multilingual-join-en-3.json",
+    "error_type": "TranslationValidationFailure",
+    "reason": "متن فارسی یا عربی در محتوای قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری زبان مقصد باقی مانده است؛ قطعه‌های ناقص را ترجمه و بسته تازه دریافت کنید.",
+    "returned_at": "2026-12-28T11:13:04+00:00",
+    "delivery_sha256": "8d15514afd3403d5aa9984d397169c852bbdee1094066b593b2202db3e72cf92",
+    "delivery_available": true,
+    "local_delivery_path": "deliveries/multilingual/.returned/ml-20261228-080216-c395d177-20261228111304-05476ed7b0.json",
+    "source_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/multilingual-join-en-3.json",
+    "source_blob_sha": "8224dacc28b5fe7c2b2b3a73c3d0ab07c1bdc16a",
+    "returned_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/ml-20261228-080216-c395d177-20261228111304-05476ed7b0.json",
+    "returned_reason_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/return-8b0594f3b9c8297deee81d60ade373cc.json"
+}
