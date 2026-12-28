@@ -14,7 +14,6 @@ document.addEventListener('click', event => {
   if (destination) window.location.assign(destination);
 });
 
-
 const toggle = document.querySelector('.public-menu-toggle');
 const header = toggle?.closest('.public-header');
 const navigation = document.getElementById('public-navigation');
@@ -45,5 +44,96 @@ if (toggle && header && navigation) {
     if (window.innerWidth > 760) close();
   });
 }
+
+const formMessages = {
+  fa: {required:'تکمیل این فیلد الزامی است.', email:'لطفاً یک نشانی ایمیل معتبر وارد کنید.', phone:'لطفاً شماره همراه را بررسی کنید.', generic:'مقدار واردشده معتبر نیست.', sending:'در حال ارسال درخواست…', sent:'درخواست شما با موفقیت ارسال شد. کارشناسان آکام‌پک با شما تماس می‌گیرند.', failed:'ارسال درخواست انجام نشد. لطفاً دوباره تلاش کنید.'},
+  en: {required:'Please fill out this field.', email:'Please enter a valid email address.', phone:'Please check the phone number.', generic:'Please enter a valid value.', sending:'Sending your request…', sent:'Your request has been sent successfully. Our team will contact you.', failed:'Your request could not be sent. Please try again.'},
+  ar: {required:'يرجى ملء هذا الحقل.', email:'يرجى إدخال عنوان بريد إلكتروني صالح.', phone:'يرجى التحقق من رقم الهاتف.', generic:'يرجى إدخال قيمة صالحة.', sending:'جارٍ إرسال طلبك…', sent:'تم إرسال طلبك بنجاح. سيتواصل معك فريقنا.', failed:'تعذر إرسال طلبك. يرجى المحاولة مرة أخرى.'},
+  fr: {required:'Veuillez remplir ce champ.', email:'Veuillez saisir une adresse e-mail valide.', phone:'Veuillez vérifier le numéro de téléphone.', generic:'Veuillez saisir une valeur valide.', sending:'Envoi de votre demande…', sent:'Votre demande a bien été envoyée. Notre équipe vous contactera.', failed:'Votre demande n’a pas pu être envoyée. Veuillez réessayer.'},
+  ru: {required:'Заполните это поле.', email:'Введите действительный адрес электронной почты.', phone:'Проверьте номер телефона.', generic:'Введите допустимое значение.', sending:'Отправка запроса…', sent:'Ваш запрос успешно отправлен. Наши специалисты свяжутся с вами.', failed:'Не удалось отправить запрос. Попробуйте ещё раз.'},
+  tr: {required:'Lütfen bu alanı doldurun.', email:'Lütfen geçerli bir e-posta adresi girin.', phone:'Lütfen telefon numarasını kontrol edin.', generic:'Lütfen geçerli bir değer girin.', sending:'Talebiniz gönderiliyor…', sent:'Talebiniz başarıyla gönderildi. Ekibimiz sizinle iletişime geçecek.', failed:'Talebiniz gönderilemedi. Lütfen tekrar deneyin.'},
+  zh: {required:'请填写此字段。', email:'请输入有效的电子邮件地址。', phone:'请检查电话号码。', generic:'请输入有效内容。', sending:'正在发送请求…', sent:'请求已成功发送。我们的团队将与您联系。', failed:'请求发送失败，请重试。'}
+};
+
+const language = (document.documentElement.lang || 'fa').toLowerCase().split('-')[0];
+const messages = formMessages[language] || formMessages.en;
+
+document.querySelectorAll('form.contact-form[action*="contact-submit.php"]').forEach(form => {
+  form.noValidate = true;
+  const status = document.createElement('p');
+  status.className = 'contact-form-status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  form.append(status);
+
+  const honeypot = document.createElement('input');
+  honeypot.type = 'text';
+  honeypot.name = '_website';
+  honeypot.autocomplete = 'off';
+  honeypot.tabIndex = -1;
+  honeypot.setAttribute('aria-hidden', 'true');
+  honeypot.style.cssText = 'position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important;';
+  form.append(honeypot);
+
+  const localizedMessage = field => {
+    const validity = field.validity;
+    if (validity.valueMissing) return messages.required;
+    if (validity.typeMismatch && field.type === 'email') return messages.email;
+    if (validity.typeMismatch && field.type === 'tel') return messages.phone;
+    return messages.generic;
+  };
+
+  form.addEventListener('input', event => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) {
+      event.target.setCustomValidity('');
+    }
+  });
+  form.addEventListener('change', event => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) {
+      event.target.setCustomValidity('');
+    }
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    status.textContent = '';
+    const fields = Array.from(form.querySelectorAll('input, textarea, select')).filter(field => field !== honeypot);
+    let firstInvalid = null;
+    for (const field of fields) {
+      field.setCustomValidity('');
+      if (!field.validity.valid) {
+        field.setCustomValidity(localizedMessage(field));
+        if (!firstInvalid) firstInvalid = field;
+      }
+    }
+    if (firstInvalid) {
+      firstInvalid.reportValidity();
+      firstInvalid.focus();
+      return;
+    }
+
+    const submit = form.querySelector('button[type="submit"], input[type="submit"]');
+    if (submit) submit.disabled = true;
+    status.textContent = messages.sending;
+    try {
+      const data = new FormData(form);
+      data.set('_locale', language);
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: {Accept:'application/json', 'X-Requested-With':'XMLHttpRequest'},
+        credentials: 'same-origin'
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.message || messages.failed);
+      status.textContent = result.message || messages.sent;
+      form.reset();
+    } catch (error) {
+      status.textContent = error instanceof Error && error.message ? error.message : messages.failed;
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+});
 
 })();
