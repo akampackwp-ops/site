@@ -14,8 +14,11 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 $importerSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
 $assert(str_contains($importerSource, "'revision_orders_returned' => array_values(array_unique(\$revisionOrdersReturned))")
     && str_contains($importerSource, "\$revisionResult['returned']")
-    && str_contains($importerSource, "'RevisionOrderCreationFailure'"),
-    'multilingual import exposes returned rejected orders and correction-order creation failures to the status UI');
+    && str_contains($importerSource, "'RevisionOrderCreationFailure'")
+    && str_contains($importerSource, "'RevisionOrderRebuildFailure'")
+    && str_contains($importerSource, "\$revisionFailureMessage")
+    && str_contains($importerSource, "\$failureContext"),
+    'multilingual import exposes returned rejected orders and every correction-order failure, including thrown rebuild errors and target context, to the status UI');
 
 $throws = static function (callable $callback, string $message) use ($assert): void {
     try {
