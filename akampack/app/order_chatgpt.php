@@ -2230,6 +2230,12 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
     }
     $returned = [];
     $keys = [];
+    $reportedReturned = [];
+    foreach (($syncResult['returned'] ?? []) as $returnedId) {
+        if (!is_string($returnedId) || !cms_order_chatgpt_id_valid($returnedId)) continue;
+        $reportedReturned[$returnedId] = true;
+        $keys[$returnedId] = true;
+    }
     foreach (['failures', 'sync_errors', 'errors'] as $group) {
         foreach (($syncResult[$group] ?? []) as $issue) {
             if (!is_array($issue)) continue;
@@ -2267,12 +2273,13 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                 $keys[$orderId] = true;
                 if ($filename !== '') $keys[$filename] = true;
                 if (empty($record['already_returned'])) $returned[$orderId] = $record;
+                else $reportedReturned[$orderId] = true;
             } catch (Throwable $returnError) {
                 error_log('Could not archive returned ' . $module . ' delivery ' . $orderId . ': ' . get_class($returnError));
             }
         }
     }
-    return ['records' => array_values($returned), 'keys' => $keys, 'count' => count($returned)];
+    return ['records' => array_values($returned), 'keys' => $keys, 'count' => count(array_unique(array_merge(array_keys($returned), array_keys($reportedReturned))))];
 }
 
 function cms_order_chatgpt_sync_module(string $module): array
