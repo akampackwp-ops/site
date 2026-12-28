@@ -1,7 +1,7 @@
 {
   "slug": "multilingual",
   "name": "مدیریت چندزبانه",
-  "version": "1.18.19",
+  "version": "1.18.20",
   "api": 1,
   "entry": "module.php",
   "public_entry": "public.php",
