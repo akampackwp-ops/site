@@ -40,6 +40,56 @@ $assert(cms_order_chatgpt_timestamp_valid('2026-12-27T13:10:48.240Z')
     && cms_order_chatgpt_timestamp_valid('2026-12-27T13:10:48+03:30')
     && !cms_order_chatgpt_timestamp_valid('2026-12-27'),
     'order status timestamps require a complete ISO-8601 datetime with timezone');
+
+$seoGateSource = [
+    'public_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+    'content_type' => 'page',
+    'source_hash' => hash('sha256', 'page-source'),
+    'title' => 'عنوان صفحه',
+    'slug' => 'page-title',
+    'excerpt' => '',
+    'seo_title' => 'عنوان سئو',
+    'seo_description' => 'توضیحات متا',
+    'seo_keyword' => 'کلیدواژه',
+];
+$seoGateReport = [
+    'schema_version' => 1,
+    'content_id' => $seoGateSource['public_id'],
+    'content_type' => 'page',
+    'score' => 100,
+    'status' => 'clear',
+    'findings' => [],
+    'source_sha256' => $seoGateSource['source_hash'],
+    'source_metadata_sha256' => cms_multilingual_source_metadata_hash($seoGateSource),
+    'metrics' => ['featured_image' => true, 'missing_alt_count' => 0],
+];
+$assert(cms_multilingual_content_seo_score_matches($seoGateSource, $seoGateReport),
+    'a page enters translation only with a current clear score-100 audit and verified featured image/alt metrics');
+$pendingSeoGate = $seoGateReport;
+$pendingSeoGate['status'] = 'pending';
+$pendingSeoGate['findings'] = [['code' => 'featured_image_alt_missing']];
+$assert(!cms_multilingual_content_seo_score_matches($seoGateSource, $pendingSeoGate),
+    'a score-100 report with pending findings cannot unlock page translation');
+$missingImageSeoGate = $seoGateReport;
+$missingImageSeoGate['metrics']['featured_image'] = false;
+$assert(!cms_multilingual_content_seo_score_matches($seoGateSource, $missingImageSeoGate),
+    'a page without a verified featured image cannot unlock translation');
+$missingAltSeoGate = $seoGateReport;
+$missingAltSeoGate['metrics']['missing_alt_count'] = 1;
+$assert(!cms_multilingual_content_seo_score_matches($seoGateSource, $missingAltSeoGate),
+    'a page with any missing image alt text cannot unlock translation');
+$missingMetricsSeoGate = $seoGateReport;
+unset($missingMetricsSeoGate['metrics']);
+$assert(!cms_multilingual_content_seo_score_matches($seoGateSource, $missingMetricsSeoGate),
+    'a page with absent image evidence cannot unlock translation');
+$articleSeoGateSource = $seoGateSource;
+$articleSeoGateSource['content_type'] = 'article';
+$articleSeoGateReport = $seoGateReport;
+$articleSeoGateReport['content_type'] = 'article';
+unset($articleSeoGateReport['metrics']);
+$articleSeoGateReport['source_metadata_sha256'] = cms_multilingual_source_metadata_hash($articleSeoGateSource);
+$assert(cms_multilingual_content_seo_score_matches($articleSeoGateSource, $articleSeoGateReport),
+    'articles require a current clear score-100 content audit without page-only featured-image rules');
 $orderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/order.schema.json'), true);
 $deliverySchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/delivery.schema.json'), true);
 $orderPackageProperties = $orderSchema['properties']['bundle']['properties']['content_packages']['items']['properties'] ?? [];
