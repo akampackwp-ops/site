@@ -1415,6 +1415,8 @@ function cms_order_chatgpt_import_multilingual(): array
                 || preg_match('/\\A[a-f0-9]{64}\\z/D', $remoteBundleSha) !== 1) {
                 throw new InvalidArgumentException('هویت یا بسته سفارش مرجع GitHub معتبر نیست؛ سفارش محلی با نسخه اصلی تطبیق ندارد.');
             }
+            $responseMode = ($delivery['delivery_type'] ?? '') === 'multilingual_translation_response';
+            $legacyBundleMode = ($delivery['delivery_type'] ?? '') === 'multilingual_translation_bundle';
             if (($delivery['schema_version'] ?? null) !== 1
                 || ($delivery['module'] ?? null) !== 'multilingual'
                 || ($delivery['site_id'] ?? null) !== cms_order_chatgpt_site_id()
@@ -1423,20 +1425,39 @@ function cms_order_chatgpt_import_multilingual(): array
                 || ($delivery['request_id'] ?? null) !== $remoteRequestId
                 || ($delivery['remote_order_filename'] ?? null) !== $remoteFilename
                 || ($delivery['package_type'] ?? '') !== 'delivery'
-                || ($delivery['delivery_type'] ?? '') !== 'multilingual_translation_bundle'
+                || (!$responseMode && !$legacyBundleMode)
                 || ($delivery['status'] ?? '') !== 'ready'
-                || !is_array($delivery['bundle'] ?? null)
-                || ($delivery['bundle']['format'] ?? null) !== 'kaveh-translation-bundle'
-                || !in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)
-                || ($delivery['bundle']['source_locale'] ?? null) !== 'fa-IR'
                 || !is_string($delivery['source_bundle_sha256'] ?? null)
-                || !hash_equals($remoteBundleSha, $delivery['source_bundle_sha256'])
-                || !cms_multilingual_delivery_matches_order_bundle($remoteBundle, $delivery['bundle'])) {
-                throw new InvalidArgumentException('ساختار یا شناسه بسته تحویل ترجمه با سفارش اصلی GitHub مطابقت ندارد.');
+                || !hash_equals($remoteBundleSha, $delivery['source_bundle_sha256'])) {
+                throw new InvalidArgumentException('ساختار یا شناسه تحویل ترجمه با سفارش اصلی GitHub مطابقت ندارد.');
+            }
+            if ($responseMode) {
+                if (!is_array($delivery['translation_response'] ?? null)
+                    || array_key_exists('bundle', $delivery)) {
+                    throw new InvalidArgumentException('پاسخ مستقل ترجمه نباید فایل یا ساختار اصلی سفارش را بازنویسی کند.');
+                }
+                $importBundle = cms_multilingual_translation_response_to_bundle(
+                    $remoteBundle,
+                    $delivery['translation_response'],
+                    $remoteBundleSha
+                );
+            } else {
+                if (!is_array($delivery['bundle'] ?? null)
+                    || ($delivery['bundle']['format'] ?? null) !== 'kaveh-translation-bundle'
+                    || !in_array(($delivery['bundle']['schema'] ?? null), [1, 2], true)) {
+                    throw new InvalidArgumentException('بسته تحویل قدیمی ترجمه معتبر نیست.');
+                }
+                $importBundle = $delivery['bundle'];
+            }
+            if (($importBundle['format'] ?? null) !== 'kaveh-translation-bundle'
+                || !in_array(($importBundle['schema'] ?? null), [1, 2], true)
+                || ($importBundle['source_locale'] ?? null) !== 'fa-IR'
+                || !cms_multilingual_delivery_matches_order_bundle($remoteBundle, $importBundle)) {
+                throw new InvalidArgumentException('شناسه‌ها یا ساختار ترجمه با سفارش اصلی GitHub مطابقت ندارد.');
             }
             $actorId = (int) ($localOrder['actor_id'] ?? 0);
             if ($actorId < 1) throw new RuntimeException('مدیر ثبت‌کننده سفارش برای ثبت ممیزی پیدا نشد.');
-            $result = cms_multilingual_import_bundle(cms_auth_db(), $delivery['bundle'], $actorId);
+            $result = cms_multilingual_import_bundle(cms_auth_db(), $importBundle, $actorId);
             try {
                 $remoteOrder['status'] = 'received';
                 $remoteOrder['queue_status'] = 'completed';
