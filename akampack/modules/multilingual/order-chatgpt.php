@@ -1982,6 +1982,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 || !is_string($locale)
                 || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) continue;
             $targets[$locale]['content'][$contentId] = true;
+            $targets[$locale]['content_orders'][$contentId][$orderId] = true;
             $targets[$locale]['orders'][$orderId] = $order;
             if (is_string($replacementId) && cms_order_chatgpt_id_valid($replacementId)) {
                 $targets[$locale]['existing_replacements'][$orderId] = $replacementId;
@@ -1992,6 +1993,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             if (is_string($locale)
                 && preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) === 1) {
                 $targets[$locale]['shared'] = true;
+                $targets[$locale]['shared_orders'][$orderId] = true;
                 $targets[$locale]['orders'][$orderId] = $order;
                 if (is_string($replacementId) && cms_order_chatgpt_id_valid($replacementId)) {
                     $targets[$locale]['existing_replacements'][$orderId] = $replacementId;
@@ -2007,6 +2009,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
     $checked = 0;
     foreach ($targets as $locale => $target) {
         $contentPackages = [];
+        $blockedOrders = [];
         foreach (array_keys($target['content'] ?? []) as $contentId) {
             $checked++;
             try {
@@ -2027,6 +2030,9 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                     $readinessFailure = 'گزارش ممیزی سئوی معتبر با امتیاز ۱۰۰ برای نسخه فعلی محتوا و اطلاعات سئوی آن وجود ندارد؛ گزارش ممکن است ثبت نشده یا قدیمی باشد.';
                 }
                 if ($readinessFailure !== '') {
+                    foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
+                        $blockedOrders[(string) $blockedOrderId] = true;
+                    }
                     $failed[] = [
                         'content_id' => (string) $contentId,
                         'locale' => $locale,
@@ -2038,8 +2044,20 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 if (!is_array($package)) throw new RuntimeException('بسته تازه ترجمه ساخته نشد.');
                 if (($package['segments'] ?? []) !== [] || ($package['metadata_segments'] ?? []) !== []) {
                     $contentPackages[] = $package;
+                } else {
+                    foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
+                        $blockedOrders[(string) $blockedOrderId] = true;
+                    }
+                    $failed[] = [
+                        'content_id' => (string) $contentId,
+                        'locale' => $locale,
+                        'message' => 'بسته فعلی این محتوا قطعه ترجمه قابل تأییدی ندارد؛ سفارش مبدأ به جایگزین متصل نشد.',
+                    ];
                 }
             } catch (Throwable $exception) {
+                foreach (array_keys($target['content_orders'][$contentId] ?? []) as $blockedOrderId) {
+                    $blockedOrders[(string) $blockedOrderId] = true;
+                }
                 $failed[] = [
                     'content_id' => (string) $contentId,
                     'locale' => $locale,
@@ -2093,6 +2111,9 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                     $sharedPackages[] = $shared;
                 }
             } catch (Throwable $exception) {
+                foreach (array_keys($target['shared_orders'] ?? []) as $blockedOrderId) {
+                    $blockedOrders[(string) $blockedOrderId] = true;
+                }
                 $failed[] = [
                     'locale' => $locale,
                     'order_kind' => 'shared-strings',
@@ -2131,6 +2152,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
                 && is_array($candidateLocales) && in_array((string) $locale, $candidateLocales, true)
                 && is_array($candidateBundle)
                 && $candidateHasLifecycleEvidence
+                && ($contentPackages !== [] || $sharedPackages !== [])
                 && !in_array($candidateStatus, ['needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed'], true);
             if ($candidateValid) {
                 foreach ($contentPackages as $requiredPackage) {
@@ -2209,6 +2231,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
 
         if ($replacementId !== '') {
             foreach (($target['orders'] ?? []) as $oldOrderId => $oldOrder) {
+                if (isset($blockedOrders[(string) $oldOrderId])) continue;
                 try {
                     // Persist the replacement identity first so a retry cannot
                     // create another correction if archiving the old delivery fails.
