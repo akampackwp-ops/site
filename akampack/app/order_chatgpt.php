@@ -2337,23 +2337,14 @@ function cms_order_chatgpt_delete_rejected_order(string $module, string $orderId
             if (!@unlink($localPath)) throw new RuntimeException('حذف یکی از فایل‌های محلی سفارش انجام نشد.');
         }
 
-        $deletedRoot = cms_order_chatgpt_private_root() . '/deleted/' . $module;
-        if (is_link(cms_order_chatgpt_private_root() . '/deleted') || is_link($deletedRoot)) {
-            throw new RuntimeException('مسیر نشانگر حذف سفارش معتبر نیست.');
-        }
-        if (!is_dir($deletedRoot) && !@mkdir($deletedRoot, 0700, true) && !is_dir($deletedRoot)) {
-            throw new RuntimeException('ثبت نشانگر حذف سفارش ممکن نشد.');
-        }
-        $tombstone = $deletedRoot . '/' . $orderId . '.json';
-        cms_order_chatgpt_json_write($tombstone, [
-            'schema_version' => 1,
-            'site_id' => cms_order_chatgpt_site_id(),
+        return [
             'module' => $module,
             'order_id' => $orderId,
-            'deleted_at' => gmdate(DATE_ATOM),
-            'remote_paths' => $deletedRemote,
-        ]);
-        return ['module' => $module, 'order_id' => $orderId, 'content_id' => (string) ($order['content_id'] ?? ''), 'bundle' => is_array($order['bundle'] ?? null) ? $order['bundle'] : [], 'deleted_remote' => count($deletedRemote)];
+            'content_id' => (string) ($seoContentIds[0] ?? ($order['content_id'] ?? '')),
+            'content_ids' => $seoContentIds,
+            'bundle' => is_array($order['bundle'] ?? null) ? $order['bundle'] : [],
+            'deleted_remote' => count($deletedRemote),
+        ];
     } finally {
         flock($lock, LOCK_UN);
         fclose($lock);
@@ -2664,6 +2655,40 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
     foreach ($ordersAfterCapture as $order) if (($order['status'] ?? '') === 'returned' && is_string($order['order_id'] ?? null)) $activeReturnedIds[$order['order_id']] = true;
     foreach (cms_order_chatgpt_list_returned_deliveries($module) as $record) if (is_string($record['order_id'] ?? null)) $activeReturnedIds[$record['order_id']] = true;
     return ['records' => array_values($returned), 'keys' => $keys, 'count' => count($activeReturnedIds)];
+}
+
+/**
+ * Check the durable deletion ledger before importing remote status or delivery files.
+ * The readable filename lookup also works after the local order row has been removed.
+ */
+function cms_order_chatgpt_order_is_tombstoned(string $module, string $orderId = '', string $remoteFilename = ''): bool
+{
+    if (!cms_order_chatgpt_module_valid($module)) return false;
+    $root = cms_order_chatgpt_private_root() . '/deleted';
+    $directory = $root . '/' . $module;
+    if (is_link($root) || is_link($directory) || !is_dir($directory)) return false;
+    if ($orderId !== '' && cms_order_chatgpt_id_valid($orderId)) {
+        $path = $directory . '/' . $orderId . '.json';
+        if (is_file($path) && !is_link($path)) {
+            $record = cms_order_chatgpt_json_read($path);
+            if (($record['module'] ?? null) === $module
+                && ($record['order_id'] ?? null) === $orderId
+                && cms_order_chatgpt_remote_record_belongs_to_site($record)) return true;
+        }
+    }
+    if ($remoteFilename === '' || basename($remoteFilename) !== $remoteFilename) return false;
+    foreach (glob($directory . '/*.json') ?: [] as $path) {
+        if (is_link($path) || !is_file($path)) continue;
+        try {
+            $record = cms_order_chatgpt_json_read($path);
+        } catch (Throwable) {
+            continue;
+        }
+        if (($record['module'] ?? null) === $module
+            && ($record['remote_order_filename'] ?? null) === $remoteFilename
+            && cms_order_chatgpt_remote_record_belongs_to_site($record)) return true;
+    }
+    return false;
 }
 
 function cms_order_chatgpt_sync_module(string $module): array
