@@ -4957,6 +4957,39 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
     if (!is_string($body) || !hash_equals((string) $entry['body_html_hash'], hash('sha256', $body))) {
         throw new RuntimeException('هش بدنه HTML ترجمه با فایل ذخیره‌شده مطابقت ندارد.');
     }
+    $equivalenceVerified = (int) ($entry['equivalence_verified'] ?? 0) === 1;
+    if ($equivalenceVerified) {
+        try {
+            if (!is_string($sourceRow['source_hash'] ?? null)
+                || !is_string($entry['source_hash'] ?? null)
+                || !hash_equals((string) $sourceRow['source_hash'], (string) $entry['source_hash'])) {
+                $equivalenceVerified = false;
+            } else {
+                cms_multilingual_assert_target_html_localized($body, (string) $entry['locale']);
+                $coveragePackage = cms_multilingual_export_package(
+                    $pdo,
+                    (string) $entry['source_content_id'],
+                    (string) $entry['locale']
+                );
+                if (($coveragePackage['segments'] ?? []) !== []
+                    || ($coveragePackage['metadata_segments'] ?? []) !== []) {
+                    $equivalenceVerified = false;
+                }
+            }
+        } catch (Throwable $coverageError) {
+            $equivalenceVerified = false;
+            error_log('Multilingual translation coverage check failed closed for ' . (string) $entry['source_content_id']
+                . '/' . (string) $entry['locale'] . ': ' . substr($coverageError->getMessage(), 0, 400));
+        }
+        if (!$equivalenceVerified) {
+            $pdo->prepare(
+                'UPDATE mod_multilingual_entries
+                 SET equivalence_verified = 0, verified_by = NULL, verified_at = NULL
+                 WHERE id = :id AND equivalence_verified = 1'
+            )->execute(['id' => (int) $entry['id']]);
+            $entry['equivalence_verified'] = 0;
+        }
+    }
     $language = $pdo->prepare('SELECT direction FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1');
     $language->execute(['locale' => $entry['locale']]);
     $direction = $language->fetchColumn();
@@ -4973,7 +5006,7 @@ function cms_multilingual_rebuild_published_entry(PDO $pdo, array $entry): bool
         $canonicalPath,
         (string) $entry['content_type'],
         (string) $entry['source_content_id'],
-        (int) ($entry['equivalence_verified'] ?? 0) === 1
+        $equivalenceVerified
             ? (is_string($entry['robots'] ?? null) ? (string) $entry['robots'] : null)
             : 'noindex,follow'
     );
