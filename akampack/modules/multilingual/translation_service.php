@@ -6020,6 +6020,54 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
     cms_multilingual_queue_source_changes($pdo, [$sourceId], $reason);
 }
 
+/** Recover translation jobs abandoned by a terminated provider worker. */
+function cms_multilingual_recover_stale_translation_jobs(PDO $pdo): array
+{
+    if ($pdo->inTransaction()) throw new RuntimeException('بازیابی صف ترجمه به اتصال بدون تراکنش نیاز دارد.');
+    $staleJobs = $pdo->query(
+        "SELECT id, source_content_id, locale, source_hash, attempts
+         FROM mod_multilingual_translation_jobs
+         WHERE status = 'processing' AND updated_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if ($staleJobs === []) return ['requeued' => 0, 'failed' => 0];
+    $duplicateQuery = $pdo->prepare(
+        "SELECT status FROM mod_multilingual_translation_jobs
+         WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
+           AND status IN ('pending','failed')"
+    );
+    $recoverStale = $pdo->prepare(
+        "UPDATE mod_multilingual_translation_jobs SET status = :status,
+            last_error = 'Worker lease expired', updated_at = CURRENT_TIMESTAMP
+         WHERE id = :id AND status = 'processing'"
+    );
+    $deleteStale = $pdo->prepare(
+        "DELETE FROM mod_multilingual_translation_jobs WHERE id = :id AND status = 'processing'"
+    );
+    $requeued = 0;
+    $failed = 0;
+    foreach ($staleJobs as $stale) {
+        $duplicateQuery->execute([
+            'source_id' => $stale['source_content_id'],
+            'locale' => $stale['locale'],
+            'source_hash' => $stale['source_hash'],
+        ]);
+        $duplicates = $duplicateQuery->fetchAll(PDO::FETCH_COLUMN);
+        $hasPending = in_array('pending', $duplicates, true);
+        $status = ((int) $stale['attempts'] >= 5 || $hasPending) ? 'failed' : 'pending';
+        if ($status === 'failed' && in_array('failed', $duplicates, true)) {
+            $deleteStale->execute(['id' => (int) $stale['id']]);
+            if ($deleteStale->rowCount() === 1) $failed++;
+            continue;
+        }
+        $recoverStale->execute(['status' => $status, 'id' => (int) $stale['id']]);
+        if ($recoverStale->rowCount() === 1) {
+            if ($status === 'pending') $requeued++;
+            else $failed++;
+        }
+    }
+    return ['requeued' => $requeued, 'failed' => $failed];
+}
+
 /** Process automatic translation jobs when an optional provider is configured. */
 function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): array
 {
@@ -6027,32 +6075,12 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
         throw new InvalidArgumentException('اندازه دسته ترجمه یا وضعیت تراکنش معتبر نیست.');
     }
     $configuration = cms_multilingual_provider_configuration();
-    $staleJobs = $pdo->query(
-        "SELECT id, source_content_id, locale, source_hash, attempts
-         FROM mod_multilingual_translation_jobs
-         WHERE status = 'processing' AND updated_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)"
-    )->fetchAll(PDO::FETCH_ASSOC);
+    cms_multilingual_recover_stale_translation_jobs($pdo);
     $pendingDuplicate = $pdo->prepare(
         "SELECT 1 FROM mod_multilingual_translation_jobs
          WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
            AND status = 'pending' LIMIT 1"
     );
-    foreach ($staleJobs as $stale) {
-        $pendingDuplicate->execute([
-            'source_id' => $stale['source_content_id'],
-            'locale' => $stale['locale'],
-            'source_hash' => $stale['source_hash'],
-        ]);
-        $hasPending = $pendingDuplicate->fetchColumn() !== false;
-        $pdo->prepare(
-            "UPDATE mod_multilingual_translation_jobs SET status = :status,
-                last_error = 'Worker lease expired', updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id AND status = 'processing'"
-        )->execute([
-            'status' => ((int) $stale['attempts'] >= 5 || $hasPending) ? 'failed' : 'pending',
-            'id' => (int) $stale['id'],
-        ]);
-    }
 
     if ($configuration === null) {
         return [
