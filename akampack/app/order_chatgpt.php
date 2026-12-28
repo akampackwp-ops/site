@@ -2456,6 +2456,9 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
     foreach (($syncResult['returned'] ?? []) as $returnedId) {
         if (!is_string($returnedId) || !cms_order_chatgpt_id_valid($returnedId)) continue;
         $keys[$returnedId] = true;
+        $returnedOrder = $byId[$returnedId] ?? null;
+        $returnedFilename = is_array($returnedOrder) ? ($returnedOrder['remote_order_filename'] ?? null) : null;
+        if (is_string($returnedFilename) && $returnedFilename !== '') $keys[$returnedFilename] = true;
     }
     foreach (['failures', 'sync_errors', 'errors'] as $group) {
         foreach (($syncResult[$group] ?? []) as $issue) {
