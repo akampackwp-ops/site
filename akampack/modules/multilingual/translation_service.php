@@ -1552,6 +1552,100 @@ function cms_multilingual_content_url_path(string $prefix, string $contentType, 
     return $path . rawurlencode($slug) . '/';
 }
 
+/** Verify every currently registered shared string has a valid approved translation. */
+function cms_multilingual_shared_translations_complete(PDO $pdo, string $locale): bool
+{
+    if ($locale === 'fa-IR') return true;
+    $sources = cms_multilingual_shared_sources($pdo);
+    if ($sources === []) return true;
+    $statement = $pdo->prepare(
+        "SELECT component_key, source_hash, translation, status
+         FROM mod_multilingual_shared WHERE locale = :locale"
+    );
+    $statement->execute(['locale' => $locale]);
+    $translations = [];
+    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $translations[(string) $row['component_key']] = $row;
+    }
+    foreach ($sources as $source) {
+        $key = (string) ($source['key'] ?? '');
+        $value = (string) ($source['source'] ?? '');
+        $row = $translations[$key] ?? null;
+        if (!is_array($row) || ($row['status'] ?? '') !== 'approved'
+            || !is_string($row['source_hash'] ?? null)
+            || !hash_equals(hash('sha256', $value), (string) $row['source_hash'])
+            || !is_string($row['translation'] ?? null)
+            || trim((string) $row['translation']) === ''
+            || cms_multilingual_translation_is_source_copy($value, (string) $row['translation'], $locale)
+            || !cms_multilingual_translation_preserves_protected_tokens($value, (string) $row['translation'], $locale)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/** Summarize only current translation work and public-output jobs for the language settings panel. */
+function cms_multilingual_locale_queue_status(PDO $pdo): array
+{
+    $locales = $pdo->query(
+        'SELECT locale, is_enabled, is_public_ready FROM mod_multilingual_languages
+         WHERE is_source = 0 ORDER BY locale'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $status = [];
+    foreach ($locales as $row) {
+        $locale = (string) $row['locale'];
+        $status[$locale] = [
+            'is_enabled' => (int) $row['is_enabled'] === 1,
+            'is_public_ready' => (int) $row['is_public_ready'] === 1,
+            'translation_pending' => 0,
+            'translation_processing' => 0,
+            'translation_failed' => 0,
+            'build_pending' => 0,
+            'build_processing' => 0,
+            'build_failed' => 0,
+        ];
+    }
+    if ($status === []) return $status;
+    $translations = $pdo->query(
+        "SELECT j.locale,
+            SUM(j.status = 'pending') AS pending_count,
+            SUM(j.status = 'processing') AS processing_count,
+            SUM(j.status = 'failed') AS failed_count
+         FROM mod_multilingual_translation_jobs j
+         WHERE j.status IN ('pending','processing','failed')
+           AND (j.source_content_id = " . $pdo->quote(CMS_MULTILINGUAL_SHARED_JOB_ID) . " OR EXISTS (
+               SELECT 1 FROM content_items c
+               WHERE c.public_id = j.source_content_id AND c.status = 'published'
+                 AND c.source_hash = j.source_hash
+           ))
+         GROUP BY j.locale"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($translations as $row) {
+        $locale = (string) $row['locale'];
+        if (!isset($status[$locale])) continue;
+        $status[$locale]['translation_pending'] = (int) $row['pending_count'];
+        $status[$locale]['translation_processing'] = (int) $row['processing_count'];
+        $status[$locale]['translation_failed'] = (int) $row['failed_count'];
+    }
+    $builds = $pdo->query(
+        "SELECT locale,
+            SUM(status = 'pending') AS pending_count,
+            SUM(status = 'processing') AS processing_count,
+            SUM(status = 'failed') AS failed_count
+         FROM mod_multilingual_build_queue
+         WHERE status IN ('pending','processing','failed')
+         GROUP BY locale"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($builds as $row) {
+        $locale = (string) $row['locale'];
+        if (!isset($status[$locale])) continue;
+        $status[$locale]['build_pending'] = (int) $row['pending_count'];
+        $status[$locale]['build_processing'] = (int) $row['processing_count'];
+        $status[$locale]['build_failed'] = (int) $row['failed_count'];
+    }
+    return $status;
+}
+
 /** Promote a re-enabled locale only after all current translations and public-output jobs succeed. */
 function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
 {
@@ -1595,6 +1689,7 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
         $locale = (string) $localeValue;
         $outstandingTranslations->execute(['locale' => $locale, 'shared_id' => CMS_MULTILINGUAL_SHARED_JOB_ID]);
         if ((int) $outstandingTranslations->fetchColumn() !== 0) continue;
+        if (!cms_multilingual_shared_translations_complete($pdo, $locale)) continue;
         $missingEntries->execute(['locale' => $locale]);
         if ((int) $missingEntries->fetchColumn() !== 0) continue;
         $outstandingBuilds->execute(['locale' => $locale]);
