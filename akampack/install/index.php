@@ -378,6 +378,7 @@ try {
         ['023_add_site_favicon', 'site_settings', 'createdSiteSettingsTable'],
         ['024_default_article_category', 'site_settings', 'createdSiteSettingsTable'],
         ['025_site_sync_bridge', 'site_sync_api_keys', 'createdSiteSyncApiKeysTable'],
+        ['026_contact_form_email', 'site_settings', 'createdSiteSettingsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';
@@ -415,7 +416,7 @@ try {
             // Mark before ALTER so a partially applied digest migration is cleaned up safely.
             $createdMediaItemsTable = true;
         }
-        if (in_array($version, ['023_add_site_favicon', '024_default_article_category'], true)) {
+        if (in_array($version, ['023_add_site_favicon', '024_default_article_category', '026_contact_form_email'], true)) {
             // Mark before ALTER so a failed settings-column migration is cleaned up safely.
             $createdSiteSettingsTable = true;
         }
