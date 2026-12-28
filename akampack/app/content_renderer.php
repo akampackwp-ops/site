@@ -373,6 +373,13 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                                 $node->setAttribute('rel', 'noopener noreferrer');
                             }
                         }
+                        // Legacy contact forms used mailto:, which only opens a mail app.
+                        // Route them through the site's server-side contact handler instead.
+                        if ($tag === 'form' && preg_match('/\\Amailto:[^?\\s]+\\z/i', $node->getAttribute('action')) === 1) {
+                            $node->setAttribute('action', (defined('CMS_BASE_PATH') ? CMS_BASE_PATH : '') . '/contact-submit.php');
+                            $node->setAttribute('method', 'post');
+                            $node->setAttribute('enctype', 'multipart/form-data');
+                        }
                         $walk($node);
                     }
                 }
