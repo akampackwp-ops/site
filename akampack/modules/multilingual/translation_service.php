@@ -762,7 +762,7 @@ function cms_multilingual_html_protected_signature(string $html, string $locale)
         [$kind, $value] = array_pad(explode("\0", (string) $item, 2), 2, '');
         if ($kind === 'html_tag') {
             $value = preg_replace(
-                '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|placeholder)\\s*=\\s*(["\\']).*?\\2/is',
+                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|placeholder)\\s*=\\s*([\\"\']).*?\\2/is",
                 '$1=""',
                 $value
             ) ?? $value;
