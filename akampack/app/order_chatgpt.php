@@ -800,6 +800,10 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         || (string) ($package['internal_order_id'] ?? $package['order_id'] ?? $package['request_id'] ?? '') !== $orderId) {
         throw new InvalidArgumentException('شناسه سفارش با بسته ورودی مطابقت ندارد.');
     }
+    $localActorId = $module === 'multilingual' && is_int($package['_kaveh_local_actor_id'] ?? null)
+        ? max(0, $package['_kaveh_local_actor_id'])
+        : 0;
+    unset($package['_kaveh_local_actor_id']);
     $siteId = cms_order_chatgpt_site_id();
     $siteName = defined('CMS_SITE_NAME') && is_string(CMS_SITE_NAME) ? trim(CMS_SITE_NAME) : '';
     if ($siteName !== '') {
@@ -883,6 +887,7 @@ function cms_order_chatgpt_queue_local_unlocked(string $module, string $orderId,
         'remote_order_filename' => $package['remote_order_filename'] ?? null,
         'internal_order_id' => $orderId,
         'request_id' => is_string($package['request_id'] ?? null) ? $package['request_id'] : '',
+        'actor_id' => $module === 'multilingual' ? $localActorId : (int) ($existingLocal['actor_id'] ?? 0),
         'order_kind' => is_string($package['order_kind'] ?? null) ? $package['order_kind'] : '',
         'task_title' => $package['task']['title'],
         'source_package_type' => (string) ($package['package_type'] ?? ''),
@@ -921,6 +926,10 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
         || ($package['module'] ?? null) !== $module) {
         throw new InvalidArgumentException('به‌روزرسانی سفارش فقط برای شناسه معتبر ترجمه مجاز است.');
     }
+    $localActorId = is_int($package['_kaveh_local_actor_id'] ?? null)
+        ? max(0, $package['_kaveh_local_actor_id'])
+        : 0;
+    unset($package['_kaveh_local_actor_id']);
     cms_order_chatgpt_storage_bootstrap();
     $lockPath = cms_order_chatgpt_private_root() . '/locks/' . $module . '-' . $orderId . '.lock';
     $lock = cms_order_chatgpt_open_submit_lock($lockPath);
@@ -1020,6 +1029,7 @@ function cms_order_chatgpt_queue_existing_order_update(string $module, string $o
         cms_order_chatgpt_json_write($outboxPath, $package);
         $changes = [
             'status' => 'queued',
+            'actor_id' => $localActorId > 0 ? $localActorId : (int) ($local['actor_id'] ?? 0),
             'local_outbox' => true,
             'remote_update_pending' => false,
             'automation_key' => is_string($package['automation_key'] ?? null) ? substr($package['automation_key'], 0, 512) : '',
