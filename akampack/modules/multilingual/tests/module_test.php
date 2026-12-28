@@ -665,12 +665,18 @@ $assert($mergedAgain['created_at'] === '2026-12-27T00:00:00Z',
     'updating an unsent locale join preserves its original creation timestamp');
 
 $githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
-$assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue_needs_revision_orders(')
-    && str_contains($translationOrderSource, 'needs_revision')
-    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(')
-    && str_contains($translationOrderSource, 'cms_multilingual_create_auto_shared_chatgpt_orders(')
-    && str_contains($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders(')
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_order_needs_revision_rebuild(')
+    && str_contains($translationOrderSource, "if (!cms_multilingual_order_needs_revision_rebuild(\$order, \$localOrdersById)")
+    && str_contains($translationOrderSource, "if (\$status === 'needs_revision') return true;")
+    && str_contains($translationOrderSource, "if (\$status !== 'returned') return false;")
+    && str_contains($translationOrderSource, "['needs_revision', 'returned', 'superseded', 'cancelled', 'rejected', 'failed']")
+    && str_contains($translationOrderSource, "if ((\$oldOrder['status'] ?? '') !== 'returned')")
+    && str_contains($translationOrderSource, 'cms_order_chatgpt_mark_delivery_returned('),
+    'returned orders retry only when their replacement is missing or terminal, without re-archiving immutable deliveries');
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_order_needs_revision_rebuild(')
+    && str_contains($translationOrderSource, 'cms_multilingual_order_needs_revision_rebuild($candidateOrder, $localRevisionOrdersById)')
+    && str_contains($translationOrderSource, 'cms_multilingual_requeue_needs_revision_orders(')
     && strpos($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders(') < strpos($githubAdminSource, 'cms_order_chatgpt_publish_queued(1, $multilingualKeys)'),
-    'the next explicit translation send regenerates missing body/shared deltas from needs-revision orders before publishing the queue');
+    'the next explicit translation send reconciles needs-revision orders and returned orders with missing/terminal replacements before publishing the queue');
 
 fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
