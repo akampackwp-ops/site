@@ -289,7 +289,9 @@ try {
     $translationLocal = cms_order_chatgpt_json_read($translationOrderPath);
     $translationLocal['status'] = 'needs_revision';
     $translationLocal['status_updated_at'] = gmdate(DATE_ATOM, time() - 60);
-    $translationLocal['failed_delivery_sha256'] = hash_file('sha256', $translationDeliveryPath);
+    // Older rejected orders may not have a persisted failed-delivery hash.
+    // The identical already-stored payload must still preserve needs_revision.
+    unset($translationLocal['failed_delivery_sha256']);
     cms_order_chatgpt_json_write($translationOrderPath, $translationLocal);
     $translationRemoteStatusPath = cms_order_chatgpt_remote_order_path('multilingual', 'status', $translationId, $remoteOrders['multilingual']);
     cms_order_chatgpt_github_write($translationRemoteStatusPath, [
