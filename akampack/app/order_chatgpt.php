@@ -2023,7 +2023,8 @@ function cms_order_chatgpt_mark_delivery_returned(
     string $errorType = 'DeliveryValidationFailure',
     ?array $delivery = null,
     ?string $sourceFile = null,
-    bool $publishRemote = true
+    bool $publishRemote = true,
+    ?string $sourceBlobSha = null
 ): array {
     if (!cms_order_chatgpt_module_valid($module) || !cms_order_chatgpt_id_valid($orderId)) {
         throw new InvalidArgumentException('هویت سفارش مرجوعی معتبر نیست.');
@@ -2107,6 +2108,7 @@ function cms_order_chatgpt_mark_delivery_returned(
         'delivery_available' => is_array($delivery),
         'local_delivery_path' => 'deliveries/' . $module . '/.returned/' . $archiveFilename,
         'source_delivery_path' => $expectedRemoteDeliveryPath,
+        'source_blob_sha' => is_string($sourceBlobSha) && preg_match('/\\A[a-f0-9]{40}\\z/iD', $sourceBlobSha) === 1 ? strtolower($sourceBlobSha) : '',
         'returned_delivery_path' => '',
         'returned_reason_path' => '',
     ];
@@ -2147,6 +2149,7 @@ function cms_order_chatgpt_mark_delivery_returned(
         'returned_delivery_local_path' => $record['local_delivery_path'],
         'return_archive_error' => $archiveError,
         'return_source_file' => is_string($sourceFile) ? basename($sourceFile) : '',
+        'returned_remote_blob_sha' => is_string($sourceBlobSha) && preg_match('/\\A[a-f0-9]{40}\\z/iD', $sourceBlobSha) === 1 ? strtolower($sourceBlobSha) : '',
     ];
     cms_order_chatgpt_update_local_order($module, $orderId, $changes);
     return [
@@ -2258,7 +2261,8 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                     $type,
                     null,
                     $filename !== '' ? $filename : null,
-                    $publishRemote
+                    $publishRemote,
+                    is_string($issue['remote_blob_sha'] ?? null) ? $issue['remote_blob_sha'] : null
                 );
                 $keys[$orderId] = true;
                 if ($filename !== '') $keys[$filename] = true;
@@ -2369,6 +2373,41 @@ function cms_order_chatgpt_sync_module(string $module): array
                 }
             }
             try {
+                $remoteBlobSha = is_string($entry['sha'] ?? null)
+                    && preg_match('/\A[a-f0-9]{40}\z/iD', $entry['sha']) === 1
+                    ? strtolower($entry['sha']) : '';
+                if ($kind === 'deliveries' && $remoteBlobSha !== '') {
+                    $preOrderPath = cms_order_chatgpt_local_path('orders', $module, $id);
+                    if (is_file($preOrderPath) && !is_link($preOrderPath)) {
+                        $preOrder = cms_order_chatgpt_json_read($preOrderPath);
+                        if (($preOrder['status'] ?? '') === 'returned'
+                            && empty($preOrder['returned_delivery_sha256'])
+                            && is_string($preOrder['returned_remote_blob_sha'] ?? null)
+                            && hash_equals($preOrder['returned_remote_blob_sha'], $remoteBlobSha)) {
+                            $recordIgnored($kind, $name);
+                            continue;
+                        }
+                        if (($preOrder['status'] ?? '') === 'returned'
+                            && empty($preOrder['returned_delivery_sha256'])
+                            && is_string($preOrder['returned_remote_blob_sha'] ?? null)
+                            && !hash_equals($preOrder['returned_remote_blob_sha'], $remoteBlobSha)) {
+                            cms_order_chatgpt_resolve_returned_deliveries($module, $id);
+                            cms_order_chatgpt_update_local_order($module, $id, [
+                                'status' => 'delivery_received',
+                                'status_note' => 'نسخه جدید تحویل دریافت شد و دوباره اعتبارسنجی می‌شود.',
+                                'returned_at' => null,
+                                'return_reason' => null,
+                                'return_error_type' => null,
+                                'returned_delivery_sha256' => null,
+                                'returned_remote_blob_sha' => null,
+                                'returned_delivery_path' => null,
+                                'returned_reason_path' => null,
+                                'returned_delivery_local_path' => null,
+                                'return_archive_error' => null,
+                            ]);
+                        }
+                    }
+                }
                 $remote = cms_order_chatgpt_github_read($directory . '/' . $name);
                 $remoteModule = $remote['module'] ?? null;
                 $remoteId = array_key_exists('internal_order_id', $remote) ? $remote['internal_order_id'] : (array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null));
@@ -2646,7 +2685,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 }
             } catch (Throwable $exception) {
                 $recordIgnored($kind, $name);
-                $result['errors'][] = ['file' => $name, 'type' => get_class($exception), 'message' => substr($exception->getMessage(), 0, 500)];
+                $result['errors'][] = ['file' => $name, 'type' => get_class($exception), 'message' => substr($exception->getMessage(), 0, 500), 'remote_blob_sha' => $remoteBlobSha ?? ''];
                 error_log('ChatGPT order synchronization skipped ' . $module . '/' . $name . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
             }
         }
