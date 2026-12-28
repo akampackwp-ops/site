@@ -1741,6 +1741,12 @@ function google_reports_sync_deliveries_unlocked(): array {
     // synchronization exactly once so resolved preflight conditions never leak
     // into the rejected-delivery count or the admin diagnostics.
     $synced = cms_order_chatgpt_sync_module('google_reports');
+    $returnedOrderFiles = [];
+    foreach (cms_order_chatgpt_local_orders('google_reports') as $centralOrder) {
+        if (($centralOrder['status'] ?? '') !== 'returned') continue;
+        $returnedFilename = $centralOrder['remote_order_filename'] ?? null;
+        if (is_string($returnedFilename) && $returnedFilename !== '') $returnedOrderFiles[$returnedFilename] = true;
+    }
     $imported = [];
     $ignored = $synced['ignored'] ?? [];
     $deferred = [];
@@ -1753,6 +1759,7 @@ function google_reports_sync_deliveries_unlocked(): array {
     foreach (google_reports_json_files($deliveryDirectory) as $deliveryPath) {
         $name = basename($deliveryPath);
         if (!preg_match('/\\A(?:google-reports-[1-5]|gr-[0-9]{8}-[0-9]{6}-[a-f0-9]{8})\\.json\\z/D', $name)) continue;
+        if (isset($returnedOrderFiles[$name])) continue;
         try {
             $delivery = cms_order_chatgpt_json_read($deliveryPath);
             if (!google_reports_delivery_is_valid($delivery, $name)) { $message='فایل تحویل با قرارداد delivery.schema.json سازگار نیست؛ خروجی را اصلاح کن.'; google_reports_mark_order_needs_revision((string) pathinfo($name, PATHINFO_FILENAME), $message); $ignored[] = $name; $failures[]=['file'=>$name,'type'=>'InvalidDeliverySchema','message'=>$message]; continue; }
