@@ -203,6 +203,15 @@ try {
         && ($orphanReturn['site_id'] ?? '') === CMS_SITE_ID
         && count($orphanRecords) === 1 && ($orphanReturn['source_delivery_path'] ?? '') === cms_order_chatgpt_remote_directory('multilingual', 'deliveries') . '/unmapped-delivery.json',
         'unmapped malformed/duplicate files enter the returned queue once with their original path and reason');
+    $deferredPermanent = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
+        'deferred' => ['multilingual-en-93.json'],
+        'failures' => [[
+            'order_id' => $returnOrderId, 'file' => 'multilingual-en-93.json',
+            'type' => 'DomainException', 'message' => 'قطعه ترجمه‌شده ناقص است.',
+        ]],
+    ], false);
+    $assert(isset($deferredPermanent['keys'][$returnOrderId]),
+        'permanent validation failures are quarantined even if an adapter also reported the file as deferred');
     $capturedOrphan = cms_order_chatgpt_capture_returned_import_issues('multilingual', [
         'errors' => [[
             'order_id' => 'unknown-order-0001', 'file' => 'unknown-delivery.json',
