@@ -822,7 +822,14 @@ $assert($mergedAgain['created_at'] === '2026-12-27T00:00:00Z',
     'updating an unsent locale join preserves its original creation timestamp');
 
 $githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
-$assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId): array')
+$assert(str_contains($translationOrderSource, 'if ($completedReplacementId !== null')
+    && str_contains($translationOrderSource, "($order['revision_replacement_order_id'] ?? null) !== $completedReplacementId")
+    && str_contains($translationOrderSource, '$postDeliveryRecovery = cms_multilingual_requeue_needs_revision_orders(')
+    && strpos($translationOrderSource, "cms_order_chatgpt_mark_completed('multilingual', (string) \$orderId, \$result)")
+        < strpos($translationOrderSource, '$postDeliveryRecovery = cms_multilingual_requeue_needs_revision_orders('),
+    'successful correction delivery rechecks only its linked returned orders after completion, allowing deferred memory pages to publish');
+
+$assert(str_contains($translationOrderSource, 'function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, ?string $completedReplacementId = null): array')
     && str_contains($translationOrderSource, '$result = cms_multilingual_with_automation_order_lock(')
     && str_contains($translationOrderSource, 'static fn(): array => cms_multilingual_queue_locale_join_bundle(')
     && str_contains($translationOrderSource, 'function cms_multilingual_with_automation_order_lock('),
