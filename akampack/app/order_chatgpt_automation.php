@@ -132,7 +132,27 @@ function cms_order_chatgpt_publication_marker_clear(string $contentId): void
     }
 }
 
-function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?string $revisionKey = null): array
+/** Decide whether an existing event may be reactivated by this enqueue source. */
+function cms_order_chatgpt_content_event_should_reactivate(array $existingEvent, bool $allowFailedRetry): bool
+{
+    $status = (string) ($existingEvent['status'] ?? '');
+    if ($status === 'failed') return $allowFailedRetry;
+    if ($status === 'processed') {
+        return in_array((string) ($existingEvent['result'] ?? ''), [
+            'waiting-for-seo',
+            'waiting-for-seo-metadata',
+            'waiting-for-seo-score-100',
+            'no-enabled-target-languages',
+        ], true);
+    }
+    if ($status === 'waiting') {
+        return in_array((string) ($existingEvent['result'] ?? ''), [
+            'multilingual-module-update-required-or-inactive',
+        ], true);
+    }
+    return false;
+}
+function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?string $revisionKey = null, bool $allowFailedRetry = true): array
 {
     if (!cms_content_json_id_is_valid($contentId)) {
         throw new InvalidArgumentException('شناسه محتوای صف خودکار معتبر نیست.');
@@ -173,7 +193,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
     }
     $path = $directory . DIRECTORY_SEPARATOR . $contentId . '-' . $fingerprint . '.json';
     return cms_order_chatgpt_with_content_event_lock($contentId, $fingerprint, static function () use (
-        $path, $contentId, $fingerprint, $fingerprintInput, $revisionKey, $content, $eventType, $targetLocale
+        $path, $contentId, $fingerprint, $fingerprintInput, $revisionKey, $content, $eventType, $targetLocale, $allowFailedRetry
     ): array {
         if ($eventType === 'published_content') {
             cms_order_chatgpt_publication_marker_store($contentId, $fingerprint);
@@ -182,13 +202,7 @@ function cms_order_chatgpt_enqueue_content_event(PDO $pdo, string $contentId, ?s
         }
         if (is_file($path) && !is_link($path)) {
             $existingEvent = cms_order_chatgpt_json_read($path);
-            $retryableProcessedResults = ['waiting-for-seo', 'waiting-for-seo-metadata', 'waiting-for-seo-score-100', 'no-enabled-target-languages'];
-            $retryableWaitingResults = ['multilingual-module-update-required-or-inactive'];
-            if (($existingEvent['status'] ?? '') === 'failed'
-                || (($existingEvent['status'] ?? '') === 'processed'
-                    && in_array(($existingEvent['result'] ?? ''), $retryableProcessedResults, true))
-                || (($existingEvent['status'] ?? '') === 'waiting'
-                    && in_array(($existingEvent['result'] ?? ''), $retryableWaitingResults, true))) {
+            if (cms_order_chatgpt_content_event_should_reactivate($existingEvent, $allowFailedRetry)) {
                 $existingEvent['status'] = 'pending';
                 $existingEvent['attempts'] = 0;
                 unset($existingEvent['last_error']);
@@ -285,7 +299,8 @@ function cms_order_chatgpt_reconcile_published_content_events(PDO $pdo, bool $fo
                 $result = cms_order_chatgpt_enqueue_content_event(
                     $pdo,
                     $contentId,
-                    'translation-reconcile-per-locale-v3'
+                    'translation-reconcile-per-locale-v3',
+                    false
                 );
                 if (!empty($result['queued']) && empty($result['duplicate'])) {
                     $queued++;
