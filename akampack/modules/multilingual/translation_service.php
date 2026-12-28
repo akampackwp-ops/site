@@ -690,12 +690,11 @@ function cms_multilingual_segment_fingerprint(array $segment): string
 function cms_multilingual_translation_is_source_copy(string $source, string $translation, string $locale = ''): bool
 {
     $baseLocale = strtolower(explode('-', $locale)[0]);
-    // Non-Arabic target locales must never contain copied Persian/Arabic-script text.
-    if ($baseLocale !== '' && !in_array($baseLocale, ['ar', 'fa'], true)
-        && preg_match('/\\p{Arabic}/u', $translation) === 1) return true;
-    // Arabic shares most of its script with Persian; reject Persian-specific letters
-    // without hardcoding any one installation's company or brand name.
-    if ($baseLocale === 'ar' && preg_match('/[پچژگکیۀ]/u', $translation) === 1) return true;
+    // Reject Persian-specific letters in every non-Persian target locale without
+    // hardcoding any one installation's company or brand name. Standard Arabic-script
+    // brand forms remain possible when approved by the active brand reference.
+    if ($baseLocale !== '' && $baseLocale !== 'fa'
+        && preg_match('/[پچژگکیۀ]/u', $translation) === 1) return true;
 
     if (!hash_equals($source, $translation) || preg_match('/\\p{Arabic}/u', $source) !== 1) return false;
     $normalizedSource = preg_replace('/[\\s\\p{Z}\\p{P}\\x{200C}\\x{200D}]+/u', '', trim($source));
