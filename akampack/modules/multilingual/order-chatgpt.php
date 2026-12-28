@@ -2038,11 +2038,13 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId):
             is_array($target['existing_replacements'] ?? null) ? $target['existing_replacements'] : [],
             static fn($id): bool => is_string($id) && cms_order_chatgpt_id_valid($id)
         )));
-        if (count($existingReplacementIds) > 1) {
-            $failed[] = ['locale' => $locale, 'message' => 'برای سفارش‌های مرجوعی این زبان چند شناسه جایگزین متفاوت ثبت شده است؛ برای جلوگیری از اتصال اشتباه، هیچ سفارش قدیمی مرجوع نشد.'];
-            continue;
-        }
-        $replacementId = $existingReplacementIds[0] ?? '';
+        // Several returned source orders may legitimately point to different
+        // failed/terminal replacement attempts. They are all being rebuilt in
+        // this pass, so do not abort the whole locale: create one verified join
+        // covering the current deltas, then atomically relink each old order.
+        // A single prior replacement is still eligible for reuse after the
+        // complete bundle-coverage checks below.
+        $replacementId = count($existingReplacementIds) === 1 ? ($existingReplacementIds[0] ?? '') : '';
         if ($replacementId !== '') {
             $candidate = $localOrdersById[$replacementId] ?? null;
             $candidateStatus = is_array($candidate) ? (string) ($candidate['status'] ?? '') : '';
