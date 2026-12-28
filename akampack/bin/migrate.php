@@ -116,14 +116,15 @@ try {
     $siteFaviconMigration = '023_add_site_favicon';
     $defaultArticleCategoryMigration = '024_default_article_category';
     $siteSyncBridgeMigration = '025_site_sync_bridge';
+    $contactFormEmailMigration = '026_contact_form_email';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration, $siteFaviconMigration, $defaultArticleCategoryMigration, $siteSyncBridgeMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration, $siteFaviconMigration, $defaultArticleCategoryMigration, $siteSyncBridgeMigration, $contactFormEmailMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 025; a pending migration beyond the reviewed 025 path requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 026; a pending migration beyond the reviewed 026 path requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -219,6 +220,12 @@ try {
     $mediaContentSha256State = cms_migration_media_content_sha256_database_state($pdo);
     $mediaContentSha256IsRecorded = in_array($mediaContentSha256Migration, $plan['applied'], true);
     $faviconSchemaState = cms_migration_site_favicon_schema_state($pdo);
+    $contactFormEmailSchemaState = cms_migration_contact_form_email_schema_state($pdo);
+    $contactFormEmailIsRecorded = in_array($contactFormEmailMigration, $plan['applied'], true);
+    if ($contactFormEmailSchemaState === 'inconsistent'
+        || ($contactFormEmailIsRecorded && $contactFormEmailSchemaState !== 'present')) {
+        throw new RuntimeException('The site_settings.contact_form_email column does not match migration 026.');
+    }
     $siteFaviconIsRecorded = in_array($siteFaviconMigration, $plan['applied'], true);
     $defaultArticleCategoryState = cms_migration_default_article_category_schema_state($pdo);
     $siteSyncBridgeState = cms_migration_site_sync_bridge_database_state($pdo);
@@ -574,6 +581,12 @@ try {
                     }
                 }
 
+            } elseif ($migration['version'] === $contactFormEmailMigration) {
+                if ($contactFormEmailSchemaState !== 'present') $pdo->exec($migration['sql']);
+                $contactFormEmailSchemaState = cms_migration_contact_form_email_schema_state($pdo);
+                if ($contactFormEmailSchemaState !== 'present') {
+                    throw new RuntimeException('Migration 026 ran but its exact contact form email column postcondition could not be verified; history was not recorded.');
+                }
             } elseif ($migration['version'] === $siteSyncBridgeMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
                 $statements = is_array($statements)
