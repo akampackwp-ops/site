@@ -2081,7 +2081,7 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
                 $archiveError = 'نسخه محلی تحویل مرجوعی برای انتشار مجدد در دسترس نیست.';
             }
             if ($archiveFilename !== '') {
-                $reasonName = 'return-' . substr(hash('sha256', $module . "\\0" . $orderId . "\\0" . $archiveFilename), 0, 32) . '.json';
+                $reasonName = 'return-' . substr(hash('sha256', $module . "\0" . $orderId . "\0" . $archiveFilename), 0, 32) . '.json';
                 if (!str_starts_with($remoteReasonPath, $remoteRoot)) $remoteReasonPath = $remoteRoot . $reasonName;
             }
             $record['returned_delivery_path'] = $remoteArchivePath;
