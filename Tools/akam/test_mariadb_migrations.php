@@ -2095,6 +2095,12 @@ try {
                 (target_type, target_key, locale, reason, status, attempts)
              VALUES ('site', 'worker-recovery-probe-pending-duplicate', 'en', 'worker-recovery-test', 'pending', 0)"
         )->execute();
+        $staleProbeInsert->execute(['target' => 'worker-recovery-probe-existing-failed', 'attempts' => 5]);
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue
+                (target_type, target_key, locale, reason, status, attempts)
+             VALUES ('site', 'worker-recovery-probe-existing-failed', 'en', 'worker-recovery-test', 'failed', 5)"
+        )->execute();
         $staleRecoveryResult = cms_multilingual_with_publish_lock(
             static fn (): array => cms_multilingual_recover_stale_build_jobs($pdo)
         );
@@ -2110,8 +2116,10 @@ try {
             && isset($staleProbeStates['worker-recovery-probe-max-attempts']['failed'])
             && isset($staleProbeStates['worker-recovery-probe-pending-duplicate']['failed'])
             && isset($staleProbeStates['worker-recovery-probe-pending-duplicate']['pending'])
+            && isset($staleProbeStates['worker-recovery-probe-existing-failed']['failed'])
+            && !isset($staleProbeStates['worker-recovery-probe-existing-failed']['processing'])
             && (int) ($staleRecoveryResult['requeued'] ?? 0) >= 1
-            && (int) ($staleRecoveryResult['failed'] ?? 0) >= 2,
+            && (int) ($staleRecoveryResult['failed'] ?? 0) >= 3,
             'a stopped worker requeues recoverable jobs but fails exhausted or superseded processing rows without losing the newer pending job');
         $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'");
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
