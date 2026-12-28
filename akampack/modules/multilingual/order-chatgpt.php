@@ -1488,10 +1488,18 @@ function cms_order_chatgpt_import_multilingual(): array
             }
             foreach (($revisionResult['failed'] ?? []) as $revisionFailure) {
                 if (is_array($revisionFailure)) {
+                    $failureContext = [];
+                    foreach (['locale', 'content_id', 'order_kind', 'replacement_order_id'] as $contextKey) {
+                        if (is_scalar($revisionFailure[$contextKey] ?? null) && (string) $revisionFailure[$contextKey] !== '') {
+                            $failureContext[] = $contextKey . '=' . (string) $revisionFailure[$contextKey];
+                        }
+                    }
+                    $failureMessage = (string) ($revisionFailure['message'] ?? 'ساخت سفارش جایگزین ناموفق بود.');
+                    if ($failureContext !== []) $failureMessage .= ' [' . implode(', ', $failureContext) . ']';
                     $failures[] = [
                         'order_id' => (string) ($revisionFailure['order_id'] ?? ''),
                         'type' => 'RevisionOrderCreationFailure',
-                        'message' => (string) ($revisionFailure['message'] ?? 'ساخت سفارش جایگزین ناموفق بود.'),
+                        'message' => $failureMessage,
                     ];
                 }
             }
@@ -1502,8 +1510,13 @@ function cms_order_chatgpt_import_multilingual(): array
                 }
             }
         } catch (Throwable $revisionError) {
-            error_log('Multilingual correction-order rebuild deferred: '
-                . get_class($revisionError) . ' / ' . substr($revisionError->getMessage(), 0, 500));
+            $revisionFailureMessage = get_class($revisionError) . ': ' . substr($revisionError->getMessage(), 0, 1500);
+            $failures[] = [
+                'order_id' => '',
+                'type' => 'RevisionOrderRebuildFailure',
+                'message' => $revisionFailureMessage,
+            ];
+            error_log('Multilingual correction-order rebuild deferred: ' . $revisionFailureMessage);
         }
     }
     foreach ($sync['deliveries'] ?? [] as $orderId) {
