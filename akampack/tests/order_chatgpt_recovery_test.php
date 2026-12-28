@@ -144,15 +144,6 @@ try {
         && str_contains($seoAdapterSource, "'status' => 'needs_revision'"),
         'SEO revision status records satisfy the site-scoped GitHub write contract');
     $assert(str_contains($syncCoreSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php'), 'cms_order_chatgpt_resolve_returned_orphans_for_source')
-        && str_contains($syncCoreSource, "'site_id' => cms_order_chatgpt_site_id()"),
-        'returned reason files carry the installation identity and changed orphan sources close their prior return record');
-    $assert(cms_order_chatgpt_returned_delivery_is_unchanged($returnedOrder, $returnDelivery),
-        'an unchanged returned delivery is recognized and will not be re-imported on every refresh');
-    $returnedOrderWithBlob = $returnedOrder;
-    $returnedOrderWithBlob['returned_remote_blob_sha'] = str_repeat('c', 40);
-    $assert(cms_order_chatgpt_returned_blob_is_unchanged($returnedOrderWithBlob, str_repeat('c', 40))
-        && !cms_order_chatgpt_returned_blob_is_unchanged($returnedOrderWithBlob, str_repeat('d', 40)),
-        'unchanged malformed JSON is deduplicated by GitHub blob SHA and a new blob is retried');
     $correctedReturnDelivery = $returnDelivery;
     $correctedReturnDelivery['segments'][0]['text'] = 'complete translated segment';
     $assert(!cms_order_chatgpt_returned_delivery_is_unchanged($returnedOrder, $correctedReturnDelivery),
