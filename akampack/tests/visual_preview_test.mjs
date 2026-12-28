@@ -13,10 +13,14 @@ const contentEdit = read('akampack/admin/content-edit.php');
 const articleEdit = read('akampack/admin/article-edit.php');
 const menuRepository = read('akampack/app/menu_repository.php');
 const renderer = read('akampack/app/content_renderer.php');
+const pageScript = read('akampack/assets/page.js');
 
+assert.doesNotThrow(() => new Script(pageScript), 'public page script must parse as JavaScript');
 for (const [name, source] of Object.entries({ engine, menu, footer, builder })) {
   assert.doesNotThrow(() => new Script(source), name + ' must parse as JavaScript');
 }
+
+assert.ok(pageScript.includes(".video-play, .profile-team-video[data-video-src], .profile-land-note button[data-video-src]") && pageScript.includes("source.src = sourceUrl") && pageScript.includes('video.load();'), 'profile video buttons must open the shared video popup and load each button own source');
 
 for (const directive of [
   "default-src 'none'",
