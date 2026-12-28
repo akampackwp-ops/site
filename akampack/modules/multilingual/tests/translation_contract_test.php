@@ -855,8 +855,10 @@ $assert($receiveInit !== false && $receiveUse !== false && $receiveResult !== fa
     'GitHub receive update state is initialized before accumulation and retained in the AJAX response');
 $assert(str_contains($orderSource, '$remoteOrder = cms_order_chatgpt_github_read($remoteOrderPath)')
     && str_contains($orderSource, '$remoteBundleSha')
-    && str_contains($orderSource, 'cms_multilingual_delivery_matches_order_bundle($remoteBundle, $delivery[\'bundle\'])'),
-    'multilingual delivery identity is checked against the immutable remote order bundle rather than a stale local snapshot');
+    && str_contains($orderSource, 'cms_multilingual_translation_response_to_bundle(')
+    && str_contains($orderSource, 'cms_multilingual_delivery_matches_order_bundle($remoteBundle, $importBundle)')
+    && str_contains($orderSource, 'multilingual_translation_bundle'),
+    'multilingual delivery is reconstructed from the immutable remote order bundle or accepted through the legacy bundle contract');
 $assert(str_contains($orderSource, "'site_id' => cms_order_chatgpt_site_id()")
     && str_contains($orderSource, "'internal_order_id' => (string) " . '$orderId')
     && str_contains($orderSource, "'request_id' => " . '$statusRequestId')
