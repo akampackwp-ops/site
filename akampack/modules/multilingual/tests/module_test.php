@@ -866,9 +866,9 @@ $assert(str_contains($translationOrderSource, '$memoryPackagesToPublish[] = [')
 
 $assert(str_contains($translationOrderSource, 'No delta means every current body and metadata segment has')
     && str_contains($translationOrderSource, '$memoryPublishedLocales[(string) $locale] = true;')
-    && str_contains($translationOrderSource, '$memoryPublishedSources[(string) $contentId] = true;')
+    && str_contains($translationOrderSource, '$memoryPublishedSources[$contentId] = true;')
     && str_contains($translationOrderSource, 'cms_multilingual_import_and_store($pdo, $package)')
-    && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, (string) $contentId, (string) $locale, $actorId, true)')
+    && str_contains($translationOrderSource, 'cms_multilingual_publish_entry($pdo, $contentId, (string) $locale, $actorId, true)')
     && str_contains($translationOrderSource, 'cms_multilingual_queue_source_changes($pdo, array_keys($memoryPublishedSources), \'translation-published\')')
     && str_contains($translationOrderSource, "SET status = 'done', last_error = NULL")
     && str_contains($translationOrderSource, 'cms_multilingual_build_sitemap($pdo)'),
