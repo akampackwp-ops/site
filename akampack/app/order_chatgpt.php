@@ -492,7 +492,7 @@ function cms_order_chatgpt_archive_remote_file(string $sourcePath,string $archiv
 function cms_order_chatgpt_github_read_if_exists(string $path, ?array $response = null): ?array
 {
     $siteRoot = preg_quote(cms_order_chatgpt_remote_root(), '#');
-    if (preg_match('#\\A' . $siteRoot . '/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)/[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\\.json\\z#D', $path) !== 1) {
+    if (preg_match('#\\A' . $siteRoot . '/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries(?:/returned)?|shared)/[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\\.json\\z#D', $path) !== 1) {
         throw new InvalidArgumentException('مسیر خواندن سفارش GitHub معتبر نیست.');
     }
     $response = $response ?? cms_github_workspace_request('GET', $path);
