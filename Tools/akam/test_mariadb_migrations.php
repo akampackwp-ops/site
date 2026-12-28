@@ -1049,7 +1049,7 @@ try {
         $faultPackage['target']['seo_description'] = 'A second page for multi-content delivery recovery tests.';
         $faultPackage['target']['seo_keyword'] = 'multi content recovery';
         foreach ($faultPackage['segments'] as $index => &$faultSegment) {
-            $faultSegment['translation'] = 'Second page translated segment ' . ($index + 1);
+            $faultSegment['translation'] = 'Second page translated content with clear context';
         }
         unset($faultSegment);
         $faultBundle = [
