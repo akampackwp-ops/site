@@ -151,7 +151,7 @@ assert.match(files.index, /hem2-language-option/);
 assert.match(files.public, /hem2-language-option/);
 assert.match(files.public, /details\.hem2-language\[open\]/);
 assert.match(files.public, /menu\.contains\(event\.target\)/);
-assert.match(files.public, /menu\\.open = false/);
+assert.match(files.public, /menu\.open = false/);
 assert.ok(files.publicCss.includes('.public-nav>.public-language-switcher')
   && files.publicCss.includes('.public-header>.public-language-switcher'),
   'language switcher has styled primary-navigation and no-menu header layouts');
