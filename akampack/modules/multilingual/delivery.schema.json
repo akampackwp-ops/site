@@ -11,10 +11,10 @@
     "delivery_type",
     "status",
     "source_bundle_sha256",
-    "bundle",
     "internal_order_id",
     "request_id",
-    "remote_order_filename"
+    "remote_order_filename",
+    "source_bundle_sha256"
   ],
   "properties": {
     "schema_version": {
@@ -39,7 +39,10 @@
       "const": "delivery"
     },
     "delivery_type": {
-      "const": "multilingual_translation_bundle"
+      "enum": [
+        "multilingual_translation_bundle",
+        "multilingual_translation_response"
+      ]
     },
     "status": {
       "const": "ready"
@@ -208,7 +211,138 @@
     "remote_order_filename": {
       "type": "string",
       "pattern": "^multilingual-(?:(?:join-)?[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?|join)-[1-9][0-9]{0,8}\\.json$"
+    },
+    "translation_response": {
+      "type": "object",
+      "required": [
+        "format",
+        "schema",
+        "source_bundle_sha256",
+        "content",
+        "shared"
+      ],
+      "properties": {
+        "format": {
+          "const": "kaveh-translation-response"
+        },
+        "schema": {
+          "const": 1
+        },
+        "source_bundle_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "content_id",
+              "locale",
+              "translations"
+            ],
+            "properties": {
+              "content_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locale": {
+                "type": "string",
+                "minLength": 2
+              },
+              "translations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "shared": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "locale",
+              "translations"
+            ],
+            "properties": {
+              "locale": {
+                "type": "string",
+                "minLength": 2
+              },
+              "translations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "id",
+                    "text"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "anyOf": [
+    {
+      "required": [
+        "bundle"
+      ],
+      "not": {
+        "required": [
+          "translation_response"
+        ]
+      }
+    },
+    {
+      "required": [
+        "translation_response"
+      ],
+      "not": {
+        "required": [
+          "bundle"
+        ]
+      }
+    }
+  ]
 }
