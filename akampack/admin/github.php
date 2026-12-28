@@ -974,7 +974,8 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
         || ($order['queue_status'] ?? '') === 'completed') return false;
     $module = (string) ($order['module'] ?? '');
     // Orders from optional modules are visible only while their module is active.
-    if (in_array($module, ['content_studio', 'google_reports'], true)
+    if (($order['status'] ?? '') !== 'returned'
+        && in_array($module, ['content_studio', 'google_reports'], true)
         && ($moduleState[$module]['status'] ?? '') !== 'active') {
         return false;
     }
@@ -984,8 +985,6 @@ $visibleOrders = array_values(array_filter($orders, static function (array $orde
 // Orphaned returned files have no local order row, but they still belong in the
 // visible order list so every quarantined problem is discoverable from this page.
 foreach (array_keys($moduleDefinitions) as $returnedModule) {
-    if (in_array($returnedModule, ['content_studio', 'google_reports'], true)
-        && ($moduleState[$returnedModule]['status'] ?? '') !== 'active') continue;
     foreach (cms_order_chatgpt_list_returned_deliveries($returnedModule) as $returnedRecord) {
         if (empty($returnedRecord['orphan'])) continue;
         $visibleOrders[] = [
