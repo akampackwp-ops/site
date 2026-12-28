@@ -455,7 +455,8 @@ try {
         && str_contains($githubAdminSource, 'SHA-256 تحویل معیوب:')
         && str_contains($githubAdminSource, 'جزئیات وضعیت/خطا:')
         && str_contains($githubAdminSource, 'اطلاعات خطای ثبت‌شده در سفارش محلی:')
-        && str_contains($githubAdminSource, 'JSON کامل وضعیت GitHub دریافت‌شده و ذخیره‌شده برای این سفارش:')
+        && !str_contains($githubAdminSource, "cms_order_chatgpt_local_path('status'")
+        && str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
         && str_contains($githubAdminSource, 'JSON کامل گزارش مرجوعی (علت، نوع خطا، زمان، hash و مسیرهای آرشیو):')
         && str_contains($githubAdminSource, 'از کاربر نخواه دوباره شناسه، متن خطا یا فایل سفارش را دستی پیدا و ارسال کند'),
         'the one-click ChatGPT prompt carries detailed rejection diagnostics and is self-contained for the user');
