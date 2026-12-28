@@ -66,12 +66,22 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
 
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
     $checks++;
     if (!$condition) throw new RuntimeException('Order lifecycle test failed: ' . $message);
 };
+    $failedEvent = ['status' => 'failed', 'attempts' => 10, 'result' => 'persistent-error'];
+    $assert(!cms_order_chatgpt_content_event_should_reactivate($failedEvent, false),
+        'routine published-content reconciliation never resets a terminally failed event');
+    $assert(cms_order_chatgpt_content_event_should_reactivate($failedEvent, true),
+        'an explicit enqueue may deliberately retry a failed event');
+    $assert(cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'waiting-for-seo-score-100'], false),
+        'a processed event waiting for a fresh SEO score remains eligible for automatic reactivation');
+    $assert(cms_order_chatgpt_content_event_should_reactivate(['status' => 'waiting', 'result' => 'multilingual-module-update-required-or-inactive'], false),
+        'an event waiting for a module update remains eligible after the module becomes available');
 $remove = static function (string $path) use (&$remove): void {
     if (!file_exists($path) && !is_link($path)) return;
     if (is_dir($path) && !is_link($path)) {
