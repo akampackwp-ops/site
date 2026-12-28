@@ -253,7 +253,7 @@ $sharedJobSource = $sharedJobStart !== false
     ? substr($translationServiceSource, $sharedJobStart, $sharedJobEnd !== false ? $sharedJobEnd - $sharedJobStart : null)
     : '';
 $sharedDeltaLookup = strpos($sharedJobSource, 'SELECT source_hash, translation FROM mod_multilingual_shared');
-$sharedChromeCheck = strpos($sharedJobSource, "($chromeResult['status'] ?? '') === 'needs_translation'");
+$sharedChromeCheck = strpos($sharedJobSource, "(\$chromeResult['status'] ?? '') === 'needs_translation'");
 $sharedDoneUpdate = strpos($sharedJobSource, "SET status = 'done', last_error = NULL");
 $assert($sharedDeltaLookup !== false
     && str_contains($sharedJobSource, 'cms_multilingual_translation_is_source_copy')
@@ -265,7 +265,7 @@ $assert($sharedChromeCheck !== false && $sharedDoneUpdate !== false && $sharedCh
 $sharedBundleBuild = strpos($bundleImportSource, 'cms_multilingual_build_shared_chrome($pdo, $locale');
 $sharedBundleFinalize = strpos($bundleImportSource, "SET status = :status, last_error = :error");
 $assert(str_contains($bundleImportSource, '$sharedJobsToFinalize[$locale]')
-    && str_contains($bundleImportSource, "$needsTranslation ? 'failed' : 'done'")
+    && str_contains($bundleImportSource, "\$needsTranslation ? 'failed' : 'done'")
     && $sharedBundleBuild !== false && $sharedBundleFinalize !== false && $sharedBundleBuild < $sharedBundleFinalize,
     'manual bundle imports keep shared jobs failed until localized shared chrome is actually built');
 
