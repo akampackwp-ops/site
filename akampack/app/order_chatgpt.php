@@ -2238,9 +2238,9 @@ function cms_order_chatgpt_capture_returned_import_issues(string $module, array 
                     $filename !== '' ? $filename : null,
                     $publishRemote
                 );
-                $returned[$orderId] = $record;
                 $keys[$orderId] = true;
                 if ($filename !== '') $keys[$filename] = true;
+                if (empty($record['already_returned'])) $returned[$orderId] = $record;
             } catch (Throwable $returnError) {
                 error_log('Could not archive returned ' . $module . ' delivery ' . $orderId . ': ' . get_class($returnError));
             }
