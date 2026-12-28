@@ -601,6 +601,9 @@ try {
     $assert(str_contains($githubAdminSource, 'needs_revision و returned هر دو در یک چرخه مرجوعی/اصلاح قرار دارند')
         && str_contains($githubAdminSource, 'وضعیت داخلی سفارش قدیمی را returned می‌کند'),
         'generated translation prompt treats needs_revision as the remote rejection marker for the same returned/correction workflow');
+    $assert(str_contains($githubAdminSource, '$hasRejectedOrders')
+        && str_contains($githubAdminSource, "in_array($" . "orderStatus, ['returned', 'needs_revision'], true)"),
+        'needs_revision remains visible and is counted with returned orders in the GitHub summary');
     $assert(str_contains($githubAdminSource, 'سفارش جایگزین مستقل با')
         && str_contains($githubAdminSource, 'سفارش جایگزین: '),
         'generated translation prompt explains the immutable replacement-order lifecycle');
