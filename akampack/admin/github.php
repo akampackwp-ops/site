@@ -985,14 +985,21 @@ if ($returnedPromptRecords !== []) {
                             $promptLines[] = '  ' . $replacementField . ' سفارش جایگزین: ' . (string) $replacementLocalOrder[$replacementField];
                         }
                     }
-                    $promptLines[] = '  JSON کامل سفارش جایگزین (شامل bundle و تمام segmentها):';
-                    $replacementJson = $promptJson($replacementLocalOrder);
-                    if (strlen($replacementJson) <= 720000) {
-                        $promptLines[] = '[BEGIN ORDER JSON]';
-                        $promptLines[] = $replacementJson;
-                        $promptLines[] = '[END ORDER JSON]';
+                    $replacementStatus = (string) ($replacementLocalOrder['status'] ?? '');
+                    $replacementIsRemote = !empty($replacementLocalOrder['github_commit'])
+                        || in_array($replacementStatus, ['sent', 'processing', 'completed', 'delivery_received'], true);
+                    if ($replacementIsRemote) {
+                        $promptLines[] = '  سفارش جایگزین در GitHub منتشر شده است؛ JSON کامل را فقط از order_path دقیق بالا دریافت کن و با status_path تطبیق بده. از درج دوباره bundle و segmentها در این دستورکار خودداری شده است.';
                     } else {
-                        $promptLines[] = '  JSON کامل از حد مجاز متن دستورکار بزرگ‌تر است؛ از مسیر سفارش بالا آن را از منبع معتبر دریافت کن و تا دریافت کامل آن ترجمه را شروع نکن.';
+                        $promptLines[] = '  سفارش جایگزین هنوز در GitHub منتشر نشده است؛ چون فایل مرجع فقط در فضای محلی موجود است، JSON کامل آن در ادامه آمده است.';
+                        $replacementJson = $promptJson($replacementLocalOrder);
+                        if (strlen($replacementJson) <= 720000) {
+                            $promptLines[] = '[BEGIN ORDER JSON]';
+                            $promptLines[] = $replacementJson;
+                            $promptLines[] = '[END ORDER JSON]';
+                        } else {
+                            $promptLines[] = '  JSON سفارش محلی از حد مجاز متن دستورکار بزرگ‌تر است؛ ابتدا آن را از مسیر امن محلی در دسترس پردازشگر قرار بده و تا دریافت کامل آن ترجمه را شروع نکن.';
+                        }
                     }
                 } else {
                     $promptLines[] = '  فایل کامل سفارش جایگزین در فضای خصوصی محلی پیدا نشد؛ فقط با شناسه و مسیر بالا آن را از منبع معتبر بررسی کن و محتوای آن را حدس نزن.';
@@ -1009,8 +1016,7 @@ if ($returnedPromptRecords !== []) {
         if (!empty($returnedRecord['delivery_sha256'])) $promptLines[] = '  SHA-256 تحویل معیوب: ' . (string) $returnedRecord['delivery_sha256'];
         $promptLines[] = '  فایل تحویل هنگام مرجوعی قابل خواندن بود: ' . (!empty($returnedRecord['delivery_available']) ? 'بله' : 'خیر');
         if (!empty($returnedRecord['archive_error'])) $promptLines[] = '  خطای آرشیو: ' . (string) $returnedRecord['archive_error'];
-        $promptLines[] = '  JSON کامل گزارش مرجوعی (علت، نوع خطا، زمان، hash و مسیرهای آرشیو):';
-        $promptLines[] = $promptJson($returnedRecord);
+        $promptLines[] = '  گزارش کامل مرجوعی و payload تحویل عمداً در پرامت کپی نمی‌شود؛ برای بررسی جزئیات، فایل علت مرجوعی و مسیر تحویل آرشیوشده/منبع را مستقیماً از GitHub بخوان.';
         if (!empty($returnedRecord['reason_file'])) $promptLines[] = '  فایل محلی گزارش مرجوعی: ' . (string) $returnedRecord['reason_file'];
         if (!empty($returnedRecord['order_path'])) $promptLines[] = '  مسیر سفارش اصلی: ' . (string) $returnedRecord['order_path'];
         if (!empty($returnedRecord['status_path'])) $promptLines[] = '  مسیر وضعیت سفارش: ' . (string) $returnedRecord['status_path'];
