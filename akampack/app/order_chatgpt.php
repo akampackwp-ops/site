@@ -2722,7 +2722,11 @@ function cms_order_chatgpt_sync_module(string $module): array
                     // and must not be reported as rejected/duplicate files.
                     continue;
                 }
-                if (in_array(($currentOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)) {
+                if (in_array(($currentOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)
+                    || ($module === 'multilingual' && ($currentOrder['status'] ?? '') === 'returned')) {
+                    // A multilingual return is terminal: its immutable source order
+                    // must never be revived by a late status or delivery file. A fresh
+                    // replacement order carries every subsequent translation attempt.
                     $recordIgnored($kind, $name);
                     continue;
                 }
@@ -2871,13 +2875,10 @@ function cms_order_chatgpt_sync_module(string $module): array
                         // A rejected marker newer than the actual delivery must
                         // restore needs_revision even if an earlier buggy sync
                         // advanced the local status timestamp afterward.
-                        $rejectedCurrentDelivery = $module === 'multilingual'
+                        $authoritativeMultilingualRevision = $module === 'multilingual'
                             && $status === 'needs_revision'
-                            && ($currentOrder['status'] ?? '') === 'delivery_received'
-                            && is_string($currentOrder['delivery_received_at'] ?? null)
-                            && cms_order_chatgpt_timestamp_valid($currentOrder['delivery_received_at'])
-                            && strtotime($remoteUpdatedAt) > strtotime($currentOrder['delivery_received_at']);
-                        if (!$authoritativeCompletedDelivery && !$rejectedCurrentDelivery
+                            && !in_array(($currentOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected', 'returned'], true);
+                        if (!$authoritativeCompletedDelivery && !$authoritativeMultilingualRevision
                             && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
                             $recordIgnored($kind, $name);
@@ -2966,22 +2967,12 @@ function cms_order_chatgpt_sync_module(string $module): array
                             'delivery_remote_blob_sha' => $remoteBlobSha,
                             'artifacts' => $artifactMetadata,
                         ];
-                        // A previously rejected delivery must remain needs_revision while
-                        // the exact same local payload is being synchronized again. The
-                        // multilingual importer rebuilds its replacement before its
-                        // failed-delivery hash shortcut runs; promoting this unchanged file
-                        // to delivery_received here would hide the revision from that pass.
-                        $unchangedRejectedDelivery = ($currentOrder['status'] ?? '') === 'needs_revision'
-                            && (
-                                $sameExistingDelivery
-                                || (
-                                    is_string($currentOrder['failed_delivery_sha256'] ?? null)
-                                    && preg_match('/\\A[a-f0-9]{64}\\z/D', $currentOrder['failed_delivery_sha256']) === 1
-                                    && is_file($deliveryPath)
-                                    && !is_link($deliveryPath)
-                                    && hash_equals($currentOrder['failed_delivery_sha256'], (string) hash_file('sha256', $deliveryPath))
-                                )
-                            );
+                        // A remote needs_revision marker is authoritative for a multilingual order.
+                        // Preserve it even if the local delivery file is missing or its old
+                        // failure hash was never recorded; this sync must not revive the
+                        // rejected order before the replacement builder can archive it.
+                        $unchangedRejectedDelivery = $module === 'multilingual'
+                            && ($currentOrder['status'] ?? '') === 'needs_revision';
                         if (($currentOrder['status'] ?? '') !== 'completed' && !$unchangedRejectedDelivery) {
                             $deliveryChanges['status'] = 'delivery_received';
                         }
