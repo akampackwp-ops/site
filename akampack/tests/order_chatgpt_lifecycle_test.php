@@ -438,6 +438,14 @@ try {
     $assert(str_contains($seoSource, "'deferred' => \$deferred") && str_contains($translationSource, "'deferred' => \$deferred") && str_contains($contentSource, "'deferred'=>\$deferred"), 'SEO, Content Studio and multilingual imports keep transient failures retryable instead of counting them as rejected deliveries');
 
     $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
+    $githubTransportSource = (string) file_get_contents(dirname(__DIR__) . '/app/github.php');
+    $assert(str_contains($githubTransportSource, 'CURLOPT_CONNECTTIMEOUT => 10')
+        && str_contains($githubTransportSource, 'CURLOPT_TIMEOUT => 30')
+        && str_contains($githubTransportSource, 'CURLOPT_LOW_SPEED_TIME => 20'),
+        'GitHub publishing allows a bounded network window suitable for slow HTTPS routes');
+    $assert(str_contains($githubAdminSource, "'failed_orders' => $" . "failedOrderDetails")
+        && str_contains($githubAdminSource, "'error' => substr((string) ($" . "failedOrder['send_error']"),
+        'multilingual publish action returns the exact local transport error for failed orders');
     $refreshStart = strpos($githubAdminSource, "if ($" . "action === 'refresh_all_orders')");
     $refreshEnd = $refreshStart === false ? false : strpos($githubAdminSource, "} elseif ($" . "action === 'save_execution_mode')", $refreshStart);
     $refreshCode = $refreshStart !== false && $refreshEnd !== false
