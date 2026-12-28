@@ -37,21 +37,45 @@
 
 قرارداد ورودی و خروجی در `akampack/modules/multilingual/order.schema.json` و `delivery.schema.json` تعریف شده است. هر سفارش شامل یک بخش مستقل از بسته `kaveh-translation-bundle` با schema نسخه ۲ است. هر `content_package` نیز از قالب `kaveh-translation-package` با schema نسخه ۳ استفاده می‌کند. بسته‌ها برای سازگاری با GitHub Contents API به چند سفارش کوچک تقسیم می‌شوند؛ هر سفارش را مستقل پردازش کن و هرگز بسته‌های مختلف را با هم ادغام یا شناسه‌های آن‌ها را جابه‌جا نکن.
 
-در تحویل، فایل JSON باید شامل این فیلدها باشد:
+## قرارداد خروجی مستقل (الزامی برای سفارش‌های جدید)
 
-- `schema_version: 1`
-- `module: "multilingual"`
-- `site_id`: شناسه دقیق نصب
-- `order_id` و `internal_order_id`: شناسه داخلی دقیق همان سفارش
-- `request_id`: شناسه خوانای دقیق سفارش
-- `remote_order_filename`: نام فایل خوانای دقیق سفارش با پسوند `.json`
+فایل اصلی سفارش فقط مرجع خواندنی است. **هرگز bundle اصلی را در فایل تحویل کپی یا بازنویسی نکن.** فایل تحویل جدید باید envelope استاندارد زیر را داشته باشد:
+
+- `schema_version: 1`، `module: "multilingual"`، `site_id`، `order_id`، `internal_order_id`، `request_id` و `remote_order_filename`: عیناً از سفارش جاری کپی شوند.
 - `package_type: "delivery"`
-- `delivery_type: "multilingual_translation_bundle"`
+- `delivery_type: "multilingual_translation_response"`
 - `status: "ready"`
-- `source_bundle_sha256`: مقدار `bundle_sha256` سفارش، بدون تغییر
-- `bundle`: همان ساختار `kaveh-translation-bundle` با ترجمه‌های کامل
+- `source_bundle_sha256`: عیناً برابر `bundle_sha256` سفارش باشد.
+- `translation_response`: فقط شناسه‌های مرجع و متن ترجمه‌شده را در قالب زیر نگه دارد؛ هیچ source، path، hash، target metadata یا فیلد ساختاری دیگری در آن مجاز نیست.
 
-مقدار `target.locale` در هر بسته ثابت است. تمام شناسه‌ها، مسیرها، متن مبدأ، `sha256` و `metadata_sha256` باید عیناً حفظ شوند. کدهای فنی لاتین مانند `LDPE`، `LLDPE`، `HDPE` و `PE` را ترجمه یا آوانویسی نکن؛ در متن عربی و سایر زبان‌های راست‌به‌چپ، حرف ربط/حرف اضافه بومی را با فاصله از کد لاتین جدا کن (مانند `و LDPE`، نه `وLDPE`). `metadata_sha256` اثرانگشت مستقل عنوان، نامک، خلاصه و سه فیلد SEO است؛ آن را بازتولید یا تغییر نده. هیچ محتوای تازه‌ای اضافه نکن. سایت کل bundle را با اعتبارسنجی سخت‌گیرانه وارد می‌کند؛ اگر هر مورد ناقص یا قدیمی باشد، سفارش به `needs_revision` برمی‌گردد.
+```json
+{
+  "format": "kaveh-translation-response",
+  "schema": 1,
+  "source_bundle_sha256": "<exact bundle_sha256>",
+  "content": [
+    {
+      "content_id": "<exact source.content_id>",
+      "locale": "<exact target.locale>",
+      "translations": [
+        {"id": "<exact segment or meta_field id>", "text": "<translation>"}
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "locale": "<exact target_locale>",
+      "translations": [
+        {"key": "<exact shared key>", "id": "<exact shared id>", "text": "<translation>"}
+      ]
+    }
+  ]
+}
+```
+
+برای هر بسته محتوایی دقیقاً یک رکورد در `content` بساز و تمام IDهای segment و `meta_<field>` را دقیقاً یک‌بار در آن برگردان. برای هر زبان رشته مشترک دقیقاً یک رکورد در `shared` بساز و همه key/idها را دقیقاً یک‌بار برگردان. هیچ ID را ترجمه، اصلاح، بازتولید یا مرتب‌سازی مجدد نکن. پاسخ باید فقط همین داده‌های ترجمه را حمل کند؛ Kaveh خودش پاسخ را با سفارش مرجع ترکیب می‌کند. فایل تحویل قدیمی با `delivery_type: "multilingual_translation_bundle"` همچنان فقط برای سازگاری سفارش‌های قبلی پذیرفته می‌شود.
+
+مقدار `target.locale` ثابت است. اعداد، واحدها، کدهای فنی، متن HTML و سایر قواعد ترجمه همچنان با اعتبارسنجی کامل سمت CMS کنترل می‌شوند. اگر حتی یک ترجمه ناقص، خالی، تکراری، اضافه یا دارای ID ناشناخته باشد، تحویل نباید `ready` شود و باید `needs_revision` ثبت شود.
 
 
 ## چک‌لیست اجباری کیفیت ترجمه برای مدل پردازشگر
