@@ -2955,7 +2955,20 @@ function cms_order_chatgpt_sync_module(string $module): array
                             'delivery_remote_blob_sha' => $remoteBlobSha,
                             'artifacts' => $artifactMetadata,
                         ];
-                        if (($currentOrder['status'] ?? '') !== 'completed') $deliveryChanges['status'] = 'delivery_received';
+                        // A previously rejected delivery must remain needs_revision while
+                        // the exact same local payload is being synchronized again. The
+                        // multilingual importer rebuilds its replacement before its
+                        // failed-delivery hash shortcut runs; promoting this unchanged file
+                        // to delivery_received here would hide the revision from that pass.
+                        $unchangedRejectedDelivery = ($currentOrder['status'] ?? '') === 'needs_revision'
+                            && is_string($currentOrder['failed_delivery_sha256'] ?? null)
+                            && preg_match('/\\A[a-f0-9]{64}\\z/D', $currentOrder['failed_delivery_sha256']) === 1
+                            && is_file($deliveryPath)
+                            && !is_link($deliveryPath)
+                            && hash_equals($currentOrder['failed_delivery_sha256'], (string) hash_file('sha256', $deliveryPath));
+                        if (($currentOrder['status'] ?? '') !== 'completed' && !$unchangedRejectedDelivery) {
+                            $deliveryChanges['status'] = 'delivery_received';
+                        }
                         cms_order_chatgpt_update_local_order_unlocked($module, $id, $deliveryChanges);
                         $result['deliveries'][] = $id;
                     } finally {
