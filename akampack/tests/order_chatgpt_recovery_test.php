@@ -151,6 +151,13 @@ try {
     $assert(($capturedIssue['count'] ?? 0) === 0,
         'capturing the same already-returned payload is idempotent and does not create duplicate return records');
 
+    $githubAdminSource = (string) file_get_contents(dirname(__DIR__) . '/admin/github.php');
+    $assert(str_contains($githubAdminSource, 'cms_order_chatgpt_capture_returned_import_issues')
+        && str_contains($githubAdminSource, 'github-returned-count')
+        && str_contains($githubAdminSource, 'مرجوعی')
+        && str_contains($githubAdminSource, 'returned_reason_path'),
+        'GitHub dashboard exposes returned counts and gives ChatGPT the returned folder and exact reason paths');
+
     $automationSource = file_get_contents(dirname(__DIR__) . '/app/order_chatgpt_automation.php');
     $assert(is_string($automationSource)
         && str_contains($automationSource, 'function cms_order_chatgpt_reconcile_published_content_events')
