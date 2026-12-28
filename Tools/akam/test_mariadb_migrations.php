@@ -1077,10 +1077,12 @@ try {
              END"
         );
         $stageFailureObserved = false;
+        $stageFailureMessage = '';
         try {
             cms_multilingual_import_bundle($pdo, $faultBundle, $authorId);
         } catch (Throwable $stageError) {
-            $stageFailureObserved = str_contains($stageError->getMessage(), 'simulated second package staging failure');
+            $stageFailureMessage = $stageError->getMessage();
+            $stageFailureObserved = str_contains($stageFailureMessage, 'simulated second package staging failure');
         } finally {
             $pdo->exec('DROP TRIGGER IF EXISTS ' . $stageFailureTrigger);
         }
@@ -1089,7 +1091,7 @@ try {
         $faultEntryQuery->execute(['source_id' => $faultSourceId, 'locale' => 'en']);
         $afterSecondStageFailure = $faultEntryQuery->fetch(PDO::FETCH_ASSOC);
         $assert($stageFailureObserved,
-            'the injected database trigger really interrupts staging package two');
+            'the injected database trigger really interrupts staging package two; observed error: ' . $stageFailureMessage);
         $assert(is_array($afterFirstStageFailure) && ($afterFirstStageFailure['status'] ?? '') === 'published',
             'staging failure leaves package one live in its prior published state');
         $assert(is_array($afterFirstStageFailure) && (string) ($afterFirstStageFailure['pending_body_html_path'] ?? '') !== '',
