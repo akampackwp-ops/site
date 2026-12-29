@@ -1039,7 +1039,7 @@ $multiLocaleReplacementChanges = cms_multilingual_revision_replacement_changes(
 $multiLocaleReplacementOrder = array_merge($multiLocaleReplacementOrder, $multiLocaleReplacementChanges);
 $assert(cms_multilingual_revision_replacement_for_locale($multiLocaleReplacementOrder, 'en') === $enReplacement
     && cms_multilingual_revision_replacement_for_locale($multiLocaleReplacementOrder, 'ar') === $arReplacement
-    && ($multiLocaleReplacementOrder['revision_replacement_order_id'] ?? 'not-null') === null,
+    && ($multiLocaleReplacementOrder['revision_replacement_order_id'] ?? null) === $enReplacement,
     'a multi-locale returned source order retains a distinct replacement join for every locale without overwriting the first link');
 $legacyReplacementOrder = ['revision_replacement_order_id' => $enReplacement];
 $assert(cms_multilingual_revision_replacement_for_locale($legacyReplacementOrder, 'en') === $enReplacement
