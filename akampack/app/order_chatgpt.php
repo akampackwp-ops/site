@@ -3685,6 +3685,9 @@ function cms_order_chatgpt_sync_returned_markers(string $module): array
             } else {
                 $marker = cms_order_chatgpt_publish_returned_order_marker($module, $orderId, $local, []);
                 cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
+                    'local_outbox' => false,
+                    'send_error' => '',
+                    'remote_update_pending' => false,
                     'remote_return_pending' => ($marker['synced'] ?? false) !== true,
                     'remote_return_marker_synced' => ($marker['synced'] ?? false) === true,
                     'remote_return_synced_at' => ($marker['synced'] ?? false) === true ? gmdate(DATE_ATOM) : null,
@@ -3705,6 +3708,9 @@ function cms_order_chatgpt_sync_returned_markers(string $module): array
             $message = substr($exception->getMessage(), 0, 500);
             try {
                 cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
+                    'local_outbox' => false,
+                    'send_error' => '',
+                    'remote_update_pending' => false,
                     'remote_return_pending' => true,
                     'remote_return_marker_synced' => false,
                     'remote_return_error' => $message,
