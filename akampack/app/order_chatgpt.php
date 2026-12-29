@@ -1073,6 +1073,22 @@ function cms_order_chatgpt_unlink_if_identity(string $path, array $identity): bo
 
 /** Publish a bounded batch of locally queued orders from the GitHub dashboard. */
 
+/**
+ * Remove private transport bookkeeping before an order payload is written to GitHub.
+ * These fields describe this installation's local retry queue, not translator work.
+ */
+function cms_order_chatgpt_remote_order_payload(array $package): array
+{
+    unset(
+        $package['local_outbox'],
+        $package['send_attempts'],
+        $package['send_error'],
+        $package['remote_update_pending'],
+        $package['outbox_cleanup_pending']
+    );
+    return $package;
+}
+
 function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys = null): array
 {
     if ($limit < 1 || $limit > 200) throw new InvalidArgumentException('محدوده ارسال صف سفارش معتبر نیست.');
@@ -1136,7 +1152,7 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
             }
             // Local transport state belongs only in private order storage, never in the remote task.
-            unset($package['local_outbox'], $package['send_error'], $package['remote_update_pending'], $package['outbox_cleanup_pending']);
+            $package = cms_order_chatgpt_remote_order_payload($package);
             if (!empty($package['_kaveh_archive_previous_slot'])) {
                 if (!cms_order_chatgpt_module_valid($module)) {
                     throw new RuntimeException('ماژول سفارش برای آرشیو جایگاه معتبر نیست.');
