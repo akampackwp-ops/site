@@ -537,11 +537,13 @@ $assert($translationNoticeSource !== ''
     && !str_contains($translationNoticeSource, 'delivery.schema.json'),
     'translation notification generation writes plain-text notices from published content without SEO or JSON order dependencies');
 $sourceBuildPosition = strpos($translationNoticeSource, 'cms_multilingual_build_source_entry($pdo, $contentId)');
-$sourceSyncPosition = strpos($translationNoticeSource, 'cms_multilingual_sync_published_html_to_github($pdo, 500)');
+$sourceVerifyPosition = strpos($translationNoticeSource, '$sourceOutputQuery =');
 $noticeWritePosition = strpos($translationNoticeSource, "$" . "noticePath = 'sites/'");
-$assert($sourceBuildPosition !== false && $sourceSyncPosition !== false && $noticeWritePosition !== false
-    && $sourceBuildPosition < $sourceSyncPosition && $sourceSyncPosition < $noticeWritePosition,
-    'the Persian source HTML is built and confirmed in GitHub before its plain-text translation notice is created');
+$assert($sourceBuildPosition !== false && $sourceVerifyPosition !== false && $noticeWritePosition !== false
+    && $sourceVerifyPosition < $noticeWritePosition
+    && str_contains($translationNoticeSource, 'hash_file(\'sha256\', $sourceFile)')
+    && !str_contains($translationNoticeSource, 'cms_github_workspace_request'),
+    'the Persian source HTML and local output hash are verified before a plain-text notice is queued without a GitHub request');
 $assert(str_contains($translationNoticeSource, 'INSERT INTO mod_multilingual_entries')
     && str_contains($translationNoticeSource, "'draft', :html_path")
     && str_contains($translationNoticeSource, 'html_path')
