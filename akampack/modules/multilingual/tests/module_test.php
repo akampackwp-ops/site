@@ -109,6 +109,11 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_ent
 $assert(str_contains($serviceSource, 'published/fa/')
     && str_contains($serviceSource, "['published', 'fa',"),
     'Persian page and article output paths use the public static tree');
+$homeLocaleMap = json_decode((string) file_get_contents($siteRoot . '/published/locale-home-map.html'), true, 32, JSON_THROW_ON_ERROR);
+$assert(($homeLocaleMap['locales']['fa'] ?? '') === 'آکام-پک'
+    && ($homeLocaleMap['locales']['ar'] ?? '') === 'أكام-باك'
+    && !array_key_exists('fa-IR', $homeLocaleMap['locales'] ?? []),
+    'published homepage routing uses fa and the Arabic homepage slug rather than fa-IR or a Latin Arabic slug');
  $assert(str_contains($moduleSource, "locale = 'fa-IR'")
     && str_contains($moduleSource, "locale = 'fa'")
     && str_contains($moduleSource, "published/fa-IR/")
