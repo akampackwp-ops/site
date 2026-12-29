@@ -653,7 +653,7 @@ $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-c
 $centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
 $remotePayloadStart = strpos($centralOrderSource, 'function cms_order_chatgpt_remote_order_payload(');
-$remotePayloadEnd = $remotePayloadStart === false ? false : strpos($centralOrderSource, '\n}', $remotePayloadStart);
+$remotePayloadEnd = $remotePayloadStart === false ? false : strpos($centralOrderSource, "\n}", $remotePayloadStart);
 $remotePayloadCode = $remotePayloadStart !== false && $remotePayloadEnd !== false
     ? substr($centralOrderSource, $remotePayloadStart, $remotePayloadEnd - $remotePayloadStart)
     : '';
