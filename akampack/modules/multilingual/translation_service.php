@@ -4185,11 +4185,11 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                     $completed++;
                     continue;
                 }
-                if ($job['locale'] !== 'fa-IR' && ($sourceRow['status'] ?? '') !== 'published') {
-                    // An unpublished source invalidates every locale output. Remove
-                    // its local HTML and entry row; the GitHub artifact ledger below
-                    // deletes the corresponding remote static file after commit.
+                if (($sourceRow['status'] ?? '') !== 'published') {
+                    // Unpublishing a source removes its Persian and destination HTML.
+                    // The artifact ledger later removes the corresponding GitHub files.
                     cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
+                    if ($job['locale'] === 'fa-IR') $sourceArchiveDirty = true;
                     cms_multilingual_build_homepage_map($pdo);
                     $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                         ->execute(['id' => (int) $job['id']]);
@@ -4254,6 +4254,23 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 'locale' => $job['locale'], 'id' => (int) $job['id'],
             ]);
             if ($entryTransaction) $pdo->commit();
+
+            // Once the canonical Persian HTML has been built and its queue
+            // transaction committed, publish a plain-text notice for each enabled
+            // destination locale. A transient GitHub error requeues this source
+            // change instead of silently losing the notification.
+            if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR') {
+                try {
+                    $noticeResult = cms_multilingual_publish_translation_notices($pdo, (string) $job['target_key']);
+                    if (!in_array($noticeResult['status'] ?? '', ['published', 'not-published'], true)) {
+                        throw new RuntimeException('وضعیت انتشار اعلان ترجمه قابل تأیید نیست.');
+                    }
+                } catch (Throwable $noticeException) {
+                    error_log('Multilingual translation notice publish failed: ' . $noticeException->getMessage());
+                    cms_multilingual_queue_source_change($pdo, (string) $job['target_key'], 'translation-notice-retry');
+                    $failed++;
+                }
+            }
             $completed++;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
