@@ -4920,6 +4920,16 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     return 'published/' . $locale . '/articles/index.html';
 }
 
+/** Queue a retry for the Persian source archive after a deferred rebuild fails. */
+function cms_multilingual_queue_source_archive_retry(PDO $pdo): void
+{
+    $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
+    )->execute();
+}
+
 /** Generate the Persian home archive from SQL metadata and the shared source-language shell. */
 function cms_multilingual_build_source_archive(PDO $pdo): string
 {
