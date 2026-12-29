@@ -1,6 +1,84 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Publish one small plain-text GitHub notice per target locale. This is deliberately
+ * outside order-chatgpt: no JSON order, delivery, status or private outbox is created.
+ * Repeated source changes update the same notice file until the translation is handled.
+ */
+function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null): array
+{
+    if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
+        || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) !== 1
+        || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $contentId) !== 1) {
+        throw new InvalidArgumentException('هویت سایت یا محتوای اعلان ترجمه معتبر نیست.');
+    }
+    $sourceQuery = $pdo->prepare(
+        "SELECT public_id, content_type, title, slug
+         FROM content_items WHERE public_id = :id AND status = 'published' LIMIT 1"
+    );
+    $sourceQuery->execute(['id' => $contentId]);
+    $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($source) || !in_array($source['content_type'] ?? '', ['page', 'article'], true)) {
+        return ['status' => 'not-published', 'published' => [], 'unchanged' => []];
+    }
+    $locales = $targetLocales;
+    if ($locales === null) {
+        $locales = $pdo->query(
+            'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
+        )->fetchAll(PDO::FETCH_COLUMN);
+    }
+    if (!is_array($locales)) throw new RuntimeException('فهرست زبان‌های مقصد معتبر نیست.');
+    require_once dirname(__DIR__, 2) . '/app/github.php';
+    $type = (string) $source['content_type'];
+    $slug = (string) $source['slug'];
+    if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
+        throw new RuntimeException('نامک محتوای منتشرشده برای اعلان ترجمه معتبر نیست.');
+    }
+    $sourcePath = 'published/fa-IR/' . $type . '/' . $slug . '/index.html';
+    $published = [];
+    $unchanged = [];
+    foreach (array_values(array_unique($locales)) as $locale) {
+        if (!is_string($locale)
+            || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
+            || $locale === 'fa-IR') {
+            throw new InvalidArgumentException('زبان مقصد اعلان ترجمه معتبر نیست.');
+        }
+        $targetPath = 'published/' . $locale . '/' . $type . '/' . $slug . '/index.html';
+        $body = "محتوای منتشرشده یا تغییرکرده و نیازمند بررسی ترجمه\n"
+            . 'عنوان: ' . trim((string) $source['title']) . "\n"
+            . 'زبان مقصد: ' . $locale . "\n"
+            . 'مبدأ: ' . $sourcePath . "\n"
+            . 'مقصد: ' . $targetPath . "\n"
+            . "اقدام: HTML فارسی را با HTML مقصد مقایسه کن؛ فقط بخش‌های تغییرکرده را ترجمه و مستقیماً در فایل HTML مقصد اعمال کن. ساختار HTML، کلاس‌ها، پیوندها و ویژگی‌های دسترس‌پذیری را حفظ کن.\n";
+        $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
+        $existing = cms_github_workspace_request('GET', $noticePath);
+        $existingContent = is_string($existing['content'] ?? null)
+            ? base64_decode((string) $existing['content'], true) : false;
+        if (is_string($existingContent) && hash_equals($body, $existingContent)) {
+            $unchanged[] = $locale;
+            continue;
+        }
+        $payload = [
+            'message' => 'Update plain-text translation notice for ' . $locale . ' ' . $contentId,
+            'content' => base64_encode($body),
+            'branch' => 'main',
+        ];
+        if (is_string($existing['sha'] ?? null)
+            && preg_match('/\A[a-f0-9]{40}\z/iD', $existing['sha']) === 1) {
+            $payload['sha'] = $existing['sha'];
+        }
+        $written = cms_github_workspace_request('PUT', $noticePath, $payload);
+        if (($written['content']['path'] ?? null) !== $noticePath
+            || !is_string($written['content']['sha'] ?? null)
+            || preg_match('/\A[a-f0-9]{40}\z/iD', $written['content']['sha']) !== 1) {
+            throw new RuntimeException('ثبت اعلان متنی ترجمه در GitHub تأیید نشد: ' . $locale);
+        }
+        $published[] = $locale;
+    }
+    return ['status' => 'published', 'published' => $published, 'unchanged' => $unchanged];
+}
+
 /** Marker interface for permanent translation failures that require a correction order. */
 interface CmsMultilingualRecoverableTranslationViolation {}
 
