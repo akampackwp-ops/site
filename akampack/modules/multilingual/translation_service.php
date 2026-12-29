@@ -391,6 +391,10 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         "UPDATE mod_multilingual_entries
          SET html_hash = :hash,
              source_hash = IF(:current_source = 1, :source_hash, source_hash),
+             source_meta_hash = IF(:current_source = 1, :source_meta_hash, source_meta_hash),
+             equivalence_verified = IF(:current_source = 1, 1, equivalence_verified),
+             verified_by = IF(:current_source = 1, NULL, verified_by),
+             verified_at = IF(:current_source = 1, CURRENT_TIMESTAMP, verified_at),
              status = IF(:current_status = 1, 'published', status),
              title = CASE WHEN :title <> '' THEN :title ELSE title END,
              published_at = IF(:current_published = 1, COALESCE(published_at, CURRENT_TIMESTAMP), published_at)
@@ -429,6 +433,20 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     throw new RuntimeException('HTML مقصد دریافت‌شده از GitHub معتبر یا امن نیست: ' . $relativePath);
                 }
                 cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
+                $sourceRelative = 'published/fa-IR/' . $artifact['type'] . '/' . (string) ($artifact['source_slug'] ?? '') . '/index.html';
+                if (preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
+                    throw new RuntimeException('مسیر HTML فارسی مبدأ برای اعتبارسنجی ترجمه معتبر نیست.');
+                }
+                $sourceFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceRelative);
+                if (is_link($sourceFile) || !is_file($sourceFile)
+                    || !cms_multilingual_path_within(realpath($sourceFile) ?: '', $root)) {
+                    throw new RuntimeException('HTML فارسی مبدأ برای مقایسه ترجمه موجود نیست: ' . $sourceRelative);
+                }
+                $sourceHtml = file_get_contents($sourceFile);
+                if (!is_string($sourceHtml) || $sourceHtml === '') {
+                    throw new RuntimeException('خواندن HTML فارسی مبدأ برای مقایسه ترجمه ناموفق بود.');
+                }
+                cms_multilingual_assert_html_translation_structure($sourceHtml, $remoteHtml, $artifact['locale']);
                 $remoteHash = hash('sha256', $remoteHtml);
                 $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
                 $translationMatchesCurrentSource = $artifact['source_fingerprint'] !== ''
@@ -467,6 +485,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     $updateTargetHash->execute([
                         'hash' => $remoteHash,
                         'source_hash' => $artifact['current_source_hash'],
+                        'source_meta_hash' => hash('sha256', (string) ($artifact['source_title'] ?? '') . "\x1f" . (string) ($artifact['source_slug'] ?? '')),
                         'current_source' => $isCurrent,
                         'current_status' => $isCurrent,
                         'current_published' => $isCurrent,
@@ -590,17 +609,6 @@ require_once dirname(__DIR__, 2) . '/app/redirects.php';
  * Keep this policy in the shared service so both order creation and delivery
  * import enforce the same rule.
  */
-function cms_multilingual_source_metadata_hash(array $source): string
-{
-    return hash('sha256', implode("\x1F", [
-        (string) ($source['title'] ?? ''),
-        (string) ($source['slug'] ?? ''),
-        (string) ($source['excerpt'] ?? ''),
-        (string) ($source['seo_title'] ?? ''),
-        (string) ($source['seo_description'] ?? ''),
-        (string) ($source['seo_keyword'] ?? ''),
-    ]));
-}
 
 /** Escape one JSON Pointer token according to RFC 6901. */
 function cms_multilingual_pointer_token(string $token): string
@@ -1010,6 +1018,58 @@ function cms_multilingual_translation_is_source_copy(string $source, string $tra
 }
 
 /**
+ * Compare the actual page body with its Persian source before accepting a direct
+ * GitHub HTML edit. This protects layout, links, visible-node completeness,
+ * accessibility attributes, numbers, units and technical tokens without JSON segments.
+ */
+function cms_multilingual_assert_html_translation_structure(string $sourceHtml, string $targetHtml, string $locale): void
+{
+    if (preg_match('~<main\\b[^>]*>(.*?)</main\\s*>~is', $sourceHtml, $sourceMatch) !== 1
+        || preg_match('~<main\\b[^>]*>(.*?)</main\\s*>~is', $targetHtml, $targetMatch) !== 1) {
+        throw new DomainException('HTML مبدأ و مقصد باید هر دو یک بخش main معتبر داشته باشند.');
+    }
+    $sourceMain = (string) $sourceMatch[1];
+    $targetMain = (string) $targetMatch[1];
+    $sourceSignature = cms_multilingual_html_protected_signature($sourceMain, $locale);
+    $targetSignature = cms_multilingual_html_protected_signature($targetMain, $locale);
+    if ($sourceSignature !== $targetSignature) {
+        throw new DomainException('ساختار تگ‌ها، کلاس‌ها، پیوندها، منابع تصویر یا ترتیب مقادیر محافظت‌شده در HTML مقصد با مبدأ یکسان نیست.');
+    }
+
+    $sourceText = cms_multilingual_html_text_transform($sourceMain);
+    $targetText = cms_multilingual_html_text_transform($targetMain);
+    $sourceAttributes = cms_multilingual_html_attribute_transform($sourceMain);
+    $targetAttributes = cms_multilingual_html_attribute_transform($targetMain);
+    if (count($sourceText['nodes'] ?? []) !== count($targetText['nodes'] ?? [])
+        || count($sourceAttributes['nodes'] ?? []) !== count($targetAttributes['nodes'] ?? [])) {
+        throw new DomainException('تعداد متن‌های قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری در HTML مقصد با مبدأ یکسان نیست.');
+    }
+
+    foreach ($sourceText['nodes'] as $index => $sourceNode) {
+        $sourceValue = (string) ($sourceNode['source'] ?? '');
+        $targetValue = (string) ($targetText['nodes'][$index]['source'] ?? '');
+        if (cms_multilingual_translation_is_source_copy($sourceValue, $targetValue, $locale)
+            || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)
+            || !cms_multilingual_target_translation_is_valid($targetValue, $locale)) {
+            throw new DomainException('یکی از متن‌های قابل‌مشاهده مقصد ترجمه نشده یا مقدار محافظت‌شده آن تغییر کرده است؛ شماره قطعه: ' . ($index + 1));
+        }
+    }
+    foreach ($sourceAttributes['nodes'] as $index => $sourceNode) {
+        $sourceAttribute = (string) ($sourceNode['attribute'] ?? '');
+        $targetNode = $targetAttributes['nodes'][$index] ?? [];
+        $targetAttribute = (string) ($targetNode['attribute'] ?? '');
+        $sourceValue = (string) ($sourceNode['source'] ?? '');
+        $targetValue = (string) ($targetNode['source'] ?? '');
+        if ($sourceAttribute !== $targetAttribute
+            || cms_multilingual_translation_is_source_copy($sourceValue, $targetValue, $locale)
+            || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)
+            || !cms_multilingual_target_translation_is_valid($targetValue, $locale)) {
+            throw new DomainException('یکی از ویژگی‌های دسترس‌پذیری مقصد ترجمه نشده یا ساختار آن تغییر کرده است؛ شماره ویژگی: ' . ($index + 1));
+        }
+    }
+}
+
+/**
  * Reject incomplete target HTML before it can become a publishable translation.
  * Language names in the public switcher are not page content and are excluded.
  */
@@ -1348,7 +1408,7 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
            AND (e.id IS NULL OR e.status <> 'published' OR COALESCE(e.equivalence_verified, 0) <> 1
                 OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
                 OR e.source_meta_hash IS NULL
-                OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
+                OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256))"
     );
     $outstandingBuilds = $pdo->prepare(
         "SELECT COUNT(*) FROM mod_multilingual_build_queue
