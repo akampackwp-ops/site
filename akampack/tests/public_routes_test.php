@@ -63,11 +63,13 @@ $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && st
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
 $assert(!str_contains($rewrite, 'published/fa/page/') && !str_contains($rewrite, 'published/$1/page/'), 'published page artifacts never use a page directory');
-$assert(str_contains($rewrite, 'published/fa/$1/index.html')
-    && str_contains($rewrite, 'published/$1/$2/index.html')
-    && !str_contains($rewrite, 'published/$1/article/$2/index.html')
-    && str_contains($rewrite, 'published/$1/blog/index.html'),
-    'Persian and translated pages and articles use locale-root slugs while archives use /blog/');
+$assert(str_contains($rewrite, 'RewriteRule ^$ static.php?locale=fa&type=home')
+    && str_contains($rewrite, 'static.php?locale=fa&type=page&slug=$1')
+    && str_contains($rewrite, 'static.php?locale_prefix=$1&type=page&slug=$2')
+    && str_contains($rewrite, 'static.php?locale=fa&type=archive')
+    && !str_contains($rewrite, 'published/fa/$1/index.html')
+    && !str_contains($rewrite, 'published/$1/$2/index.html'),
+    'public Persian and translated URLs route through the shared-fragment composer without exposing internal cache paths');
 $assert(str_contains($rewrite, '(?!articles?(?:/|$)|page(?:/|$)|article(?:/|$)')
     && str_contains($rewrite, 'type=archive')
     && str_contains($rewrite, 'RewriteCond %{REQUEST_FILENAME} !-f'),
