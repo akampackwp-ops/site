@@ -760,7 +760,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
 function cms_multilingual_base_path(): string
 {
     $basePath = defined('CMS_BASE_PATH') ? (string) CMS_BASE_PATH : '';
-    $basePath = trim(str_replace('\\\\', '/', $basePath));
+    $basePath = trim(str_replace('\\', '/', $basePath));
 
     // A Windows filesystem path is never a public URL prefix. Older/local
     // configurations can accidentally leak C:/... into the generated <base>.
@@ -770,8 +770,8 @@ function cms_multilingual_base_path(): string
         $documentRootInput = isset($_SERVER['DOCUMENT_ROOT']) ? (string) $_SERVER['DOCUMENT_ROOT'] : '';
         $documentRoot = $documentRootInput !== '' ? realpath($documentRootInput) : false;
         if ($applicationRoot === false || $documentRoot === false) return '';
-        $applicationPath = rtrim(str_replace('\\\\', '/', $applicationRoot), '/');
-        $documentPath = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+        $applicationPath = rtrim(str_replace('\\', '/', $applicationRoot), '/');
+        $documentPath = rtrim(str_replace('\\', '/', $documentRoot), '/');
         $compareApplication = PHP_OS_FAMILY === 'Windows' ? strtolower($applicationPath) : $applicationPath;
         $compareDocument = PHP_OS_FAMILY === 'Windows' ? strtolower($documentPath) : $documentPath;
         if ($compareApplication === $compareDocument) return '';
@@ -779,7 +779,7 @@ function cms_multilingual_base_path(): string
         $basePath = substr($applicationPath, strlen($documentPath));
     }
 
-    $basePath = '/' . trim(str_replace('\\\\', '/', $basePath), '/');
+    $basePath = '/' . trim(str_replace('\\', '/', $basePath), '/');
     if ($basePath === '/') return '';
     if (preg_match('~\\A/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]+\\z~D', $basePath) !== 1
         || preg_match('~(?:^|/)\\.{1,2}(?:/|$)~', $basePath) === 1) {
