@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261228-200615-a1c68aeb",
+  "internal_order_id": "ml-20261228-200615-a1c68aeb",
+  "request_id": "multilingual-en-7",
+  "remote_order_filename": "multilingual-en-7.json",
+  "status": "processing",
+  "updated_at": "2026-12-29T13:30:27.050Z",
+  "note": "ترجمه سفارش با حفظ کامل شناسه‌ها و ساختار بسته در حال پردازش است."
+}

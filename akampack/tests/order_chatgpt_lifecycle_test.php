@@ -194,7 +194,7 @@ try {
         $published = array_merge($published, $batch['published'] ?? []);
     }
     $assert(count($published) === 4, 'the four module orders are all published exactly once');
-    $assert(count($remoteFiles) === 4, 'GitHub contains one remote order file for each module after publication');
+    $assert(count($remoteFiles) === 5, 'GitHub contains four remote order files plus the initial multilingual processing acknowledgement after publication');
 
     $remoteOrders = [];
     foreach ($fixtures as $fixture) {
@@ -215,6 +215,39 @@ try {
                 && !array_key_exists('remote_update_pending', $remote)
                 && !array_key_exists('outbox_cleanup_pending', $remote),
                 'remote translation tasks never contain private local outbox or stale transport error fields');
+            $statusPath = cms_order_chatgpt_remote_order_path('multilingual', 'status', $id, $local);
+            $initialStatus = cms_order_chatgpt_github_read($statusPath);
+            $assert(($initialStatus['status'] ?? '') === 'processing'
+                && ($initialStatus['order_id'] ?? '') === $id
+                && ($initialStatus['internal_order_id'] ?? '') === $id
+                && ($initialStatus['request_id'] ?? '') === ($remote['request_id'] ?? '')
+                && ($initialStatus['remote_order_filename'] ?? '') === ($remote['remote_order_filename'] ?? ''),
+                'publishing a multilingual order automatically creates a complete, identity-bound processing status');
+            unset($remoteFiles[$statusPath]);
+            $failPutPrefix = $statusPath;
+            $statusRetryFailed = false;
+            try {
+                cms_order_chatgpt_ensure_multilingual_processing_status($remote);
+            } catch (Throwable) {
+                $statusRetryFailed = true;
+            }
+            $assert($statusRetryFailed && !isset($remoteFiles[$statusPath]),
+                'a failed initial status write remains retryable and never fabricates a successful acknowledgement');
+            $failPutPrefix = null;
+            $retriedStatus = cms_order_chatgpt_ensure_multilingual_processing_status($remote);
+            $assert(($retriedStatus['status'] ?? '') === 'processing'
+                && isset($remoteFiles[$statusPath]),
+                'retry after a transient status write failure creates the missing processing acknowledgement');
+            $needsRevision = $retriedStatus;
+            $needsRevision['status'] = 'needs_revision';
+            $needsRevision['note'] = 'Fixture: translation needs revision.';
+            cms_order_chatgpt_github_write($statusPath, $needsRevision, 'Lifecycle needs-revision status fixture');
+            $preservedStatus = cms_order_chatgpt_ensure_multilingual_processing_status($remote);
+            $assert(($preservedStatus['status'] ?? '') === 'needs_revision',
+                're-publishing an existing multilingual order never resets a needs_revision status to processing');
+            $needsRevision['status'] = 'processing';
+            $needsRevision['note'] = 'Fixture reset to processing for subsequent lifecycle assertions.';
+            cms_order_chatgpt_github_write($statusPath, $needsRevision, 'Lifecycle reset processing status fixture');
         }
     }
 
@@ -281,7 +314,7 @@ try {
         cms_order_chatgpt_github_write($deliveryPath, $delivery, 'Lifecycle delivery fixture');
     }
     cms_order_chatgpt_local_path('deliveries', 'google_reports', 'google-reports-bootstrap');
-    $assert(count($remoteFiles) === 12, 'GitHub has four orders, four statuses and four deliveries with matching filenames');
+    $assert(count($remoteFiles) === 12, 'GitHub has four orders, four statuses and four deliveries, with multilingual status acknowledged during publication');
 
     foreach ($fixtures as $fixture) {
         $module = $fixture['module'];

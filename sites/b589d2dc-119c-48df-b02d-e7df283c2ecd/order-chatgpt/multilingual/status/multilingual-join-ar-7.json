@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261228-200552-8cf028c6",
+  "internal_order_id": "ml-20261228-200552-8cf028c6",
+  "request_id": "multilingual-join-ar-7",
+  "remote_order_filename": "multilingual-join-ar-7.json",
+  "status": "processing",
+  "updated_at": "2026-12-29T13:29:47.883Z",
+  "note": "ترجمه بسته عربی در حال پردازش است؛ شناسه‌ها و ساختار بسته مرجع بدون تغییر حفظ می‌شوند."
+}

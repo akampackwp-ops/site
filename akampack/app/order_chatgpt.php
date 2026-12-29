@@ -700,6 +700,78 @@ function cms_order_chatgpt_attach_brand_reference(array &$package, array &$task)
     }
 }
 
+/**
+ * Publish the initial processing acknowledgement for a newly accepted
+ * multilingual order. Existing remote status is immutable from the sender's
+ * perspective: never reset needs_revision/failed or overwrite a later update.
+ */
+function cms_order_chatgpt_ensure_multilingual_processing_status(array $order): array
+{
+    $module = (string) ($order['module'] ?? '');
+    $orderId = (string) ($order['internal_order_id'] ?? $order['order_id'] ?? '');
+    $requestId = $order['request_id'] ?? null;
+    $filename = $order['remote_order_filename'] ?? null;
+    $statusPath = $order['status_path'] ?? null;
+    $expectedPath = cms_order_chatgpt_remote_order_path('multilingual', 'status', $orderId, $order);
+    if ($module !== 'multilingual'
+        || !cms_order_chatgpt_id_valid($orderId)
+        || ($order['order_id'] ?? null) !== $orderId
+        || !is_string($requestId) || $requestId === ''
+        || !is_string($filename) || $filename !== $requestId . '.json'
+        || !is_string($statusPath) || $statusPath !== $expectedPath
+        || !cms_order_chatgpt_remote_record_belongs_to_site($order)) {
+        throw new InvalidArgumentException('هویت یا مسیر وضعیت اولیه سفارش ترجمه معتبر نیست.');
+    }
+
+    $validateExisting = static function (array $status) use ($order, $orderId, $requestId, $filename): array {
+        if (!cms_order_chatgpt_remote_record_belongs_to_site($status)
+            || ($status['module'] ?? null) !== 'multilingual'
+            || ($status['site_id'] ?? null) !== cms_order_chatgpt_site_id()
+            || ($status['order_id'] ?? null) !== $orderId
+            || ($status['internal_order_id'] ?? null) !== $orderId
+            || ($status['request_id'] ?? null) !== $requestId
+            || ($status['remote_order_filename'] ?? null) !== $filename
+            || !in_array(($status['status'] ?? null), ['processing', 'needs_revision', 'failed'], true)
+            || !is_string($status['updated_at'] ?? null)
+            || !is_string($status['note'] ?? null)
+            || trim($status['note']) === '') {
+            throw new RuntimeException('فایل وضعیت موجود متعلق به همین سفارش نیست یا با قرارداد وضعیت ترجمه سازگار نیست؛ بازنویسی متوقف شد.');
+        }
+        return $status;
+    };
+
+    $existing = cms_order_chatgpt_github_read_if_exists($statusPath);
+    if ($existing !== null) return $validateExisting($existing);
+
+    $initial = [
+        'schema_version' => 1,
+        'module' => 'multilingual',
+        'site_id' => cms_order_chatgpt_site_id(),
+        'order_id' => $orderId,
+        'internal_order_id' => $orderId,
+        'request_id' => $requestId,
+        'remote_order_filename' => $filename,
+        'status' => 'processing',
+        'updated_at' => gmdate(DATE_ATOM),
+        'note' => 'سفارش دریافت شد و برای ترجمه در حال پردازش است.',
+    ];
+    try {
+        cms_order_chatgpt_github_write(
+            $statusPath,
+            $initial,
+            'Acknowledge multilingual order ' . $orderId,
+            true
+        );
+        return $initial;
+    } catch (Throwable $writeError) {
+        // A concurrent sender/worker may have created the status after our GET.
+        // Accept only a fully matching status; otherwise keep the publish retryable.
+        $raced = cms_order_chatgpt_github_read_if_exists($statusPath);
+        if ($raced !== null) return $validateExisting($raced);
+        throw $writeError;
+    }
+}
+
 function cms_order_chatgpt_submit(string $module, string $orderId, array $package, array $task = []): array
 {
     cms_order_chatgpt_storage_bootstrap();
@@ -1309,6 +1381,9 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                     true
                 );
                 $remoteCommitSha = (string) ($remote['commit']['sha'] ?? '');
+            }
+            if ($module === 'multilingual') {
+                cms_order_chatgpt_ensure_multilingual_processing_status($package);
             }
             $fresh = cms_order_chatgpt_json_read($localPath);
             // Never resurrect an order that was superseded while the GitHub request
