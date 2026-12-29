@@ -677,6 +677,12 @@ try {
             && $upgradedCategory['name'] === $legacyCategoryBefore['name']
             && $upgradedCategory['slug'] === $legacyCategoryBefore['slug'],
             'real module upgrade preserves translated category mappings and their identifiers');
+        $translationNoticeTableCount = (int) $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_translation_notices'"
+        )->fetchColumn();
+        $assert($translationNoticeTableCount === 1,
+            'real module upgrade creates the local-only translation notice queue table');
         $sourceOutputCount = (int) $pdo->query(
             "SELECT COUNT(*) FROM information_schema.TABLES
              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_source_outputs'"
