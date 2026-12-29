@@ -100,8 +100,11 @@ $assert(str_contains($workerSource, "order-chatgpt-worker.log")
     && str_contains($workerSource, "cms_order_chatgpt_worker_log('start',")
     && str_contains($workerSource, "cms_order_chatgpt_worker_log('info', \$workerMessage)")
     && str_contains($workerSource, "cms_order_chatgpt_worker_log('error',")
-    && str_contains($workerSource, '$workerDuration = round(microtime(true) - $workerStartedAt, 3)'),
-    'the scheduled worker records start, duration, successful sync summaries and fatal errors in the private worker log');
+    && str_contains($workerSource, '$workerDuration = round(microtime(true) - $workerStartedAt, 3)')
+    && str_contains($workerSource, 'Private worker log could not be opened:')
+    && str_contains($workerSource, 'Private worker log write failed:')
+    && str_contains($workerSource, 'Kaveh ChatGPT worker log write failed:'),
+    'the scheduled worker records start, duration, successful sync summaries and fatal errors, and reports log-write failures instead of silently discarding them');
 $seoAutoTry = strpos($workerSource, "try {\n            $" . "seoContentChanges = cms_seo_process_auto_content_changes");
 $seoAutoCatch = $seoAutoTry === false ? false : strpos($workerSource, 'catch (Throwable $seoAutoContentError)', $seoAutoTry);
 $assert($seoAutoTry !== false && $seoAutoCatch !== false,
