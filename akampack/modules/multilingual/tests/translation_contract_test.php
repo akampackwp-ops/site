@@ -349,10 +349,10 @@ $assert(str_contains($promptSource, 'English must use ASCII digits')
     && str_contains($promptSource, 'image alt')
     && str_contains($promptSource, 'brand_reference.documents attached to this order')
     && str_contains($promptSource, 'approved public brand/site name')
-    && str_contains($promptSource, 'never \'1st\' or \'1\'')
+    && str_contains($promptSource, 'never 1st or 1')
     && str_contains($promptSource, 'Never add ISO, certification, standard or measurement codes'),
     'new multilingual orders require target-locale digits, word-based ordinals, no invented standards codes, translated alt/country names and compact page-builder UI copy');
-$assert(str_contains($translationServiceSource, 'never \'1st\' or \'1\'')
+$assert(str_contains($translationServiceSource, 'never 1st or 1')
     && str_contains($translationServiceSource, 'never add ISO, certification, standard or measurement codes'),
     'content translation packages explicitly prohibit converting word-based ordinals into digits and inventing ISO or other standard codes');
 $assert(str_contains($translationServiceSource, 'Do not spell out numbers written as digits in the source')
