@@ -119,7 +119,21 @@ if ($documentRoot !== false && $applicationRootReal !== false) {
         exit('مسیر نصب سامانه باید داخل ریشه عمومی وب‌سرور باشد.');
     }
 } else {
+    // CLI workers do not receive DOCUMENT_ROOT. Allow an explicit, validated
+    // deployment prefix so static HTML is generated for the same URL root as
+    // the web installation (for example /akampack on a local subdirectory).
     $basePath = '';
+    if (PHP_SAPI === 'cli') {
+        $cliBasePath = getenv('CMS_BASE_PATH');
+        if (is_string($cliBasePath) && $cliBasePath !== '') {
+            $cliBasePath = '/' . trim(str_replace('\\\\', '/', trim($cliBasePath)), '/');
+            if ($cliBasePath !== '/'
+                && preg_match('#\\A/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]+\\z#D', $cliBasePath) === 1
+                && preg_match('~(?:^|/)\\.{1,2}(?:/|$)~', $cliBasePath) !== 1) {
+                $basePath = $cliBasePath;
+            }
+        }
+    }
 }
 
 if (!defined('CMS_BASE_PATH')) {
