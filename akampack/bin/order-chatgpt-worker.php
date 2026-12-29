@@ -128,7 +128,7 @@ function cms_order_chatgpt_worker_run(): string
         $modules = [];
         foreach ($orders as $order) {
             $module = (string) ($order['module'] ?? '');
-            if (cms_order_chatgpt_module_valid($module)) $modules[$module] = true;
+            if ($module !== 'multilingual' && cms_order_chatgpt_module_valid($module)) $modules[$module] = true;
         }
         // SEO is a core Kaveh service, not an optional module.
         $coreSeoDirectory = dirname(__DIR__) . '/seo';
@@ -140,7 +140,7 @@ function cms_order_chatgpt_worker_run(): string
         foreach (glob($moduleRoot . '/*/order-chatgpt.php') ?: [] as $adapterPath) {
             $moduleDirectory = dirname($adapterPath);
             $module = basename($moduleDirectory);
-            if (!is_link($moduleDirectory) && !is_link($adapterPath) && cms_order_chatgpt_module_valid($module)) {
+            if ($module !== 'multilingual' && !is_link($moduleDirectory) && !is_link($adapterPath) && cms_order_chatgpt_module_valid($module)) {
                 $modules[$module] = true;
             }
         }
