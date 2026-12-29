@@ -1,6 +1,6 @@
 # ماژول چندزبانه CMS
 
-برنامه تکمیل و ممیزی ماژول در [IMPLEMENTATION_50_STAGES.md](IMPLEMENTATION_50_STAGES.md) شامل خط مبنای مراحل ۱ تا ۵۰ و ادامه پذیرش مراحل ۵۱ تا ۱۰۰ است. سند [IMPLEMENTATION_10_STAGES.md](IMPLEMENTATION_10_STAGES.md) سابقه برنامه معماری قبلی است.
+وضعیت جاری معماری static HTML و ترجمه مستقیم در [IMPLEMENTATION_60_STAGES_STATIC_HTML_AND_DIRECT_TRANSLATION.md](IMPLEMENTATION_60_STAGES_STATIC_HTML_AND_DIRECT_TRANSLATION.md) ثبت می‌شود. اسناد IMPLEMENTATION_50_STAGES.md و IMPLEMENTATION_10_STAGES.md سوابق تاریخی معماری سفارش JSON هستند و مرجع گردش فعال ترجمه نیستند. نسخه فعلی ماژول 1.18.30 است.
 
 ماژول `multilingual` اختیاری است. وقتی فعال نباشد، کد اجرایی آن در bootstrap بارگذاری نمی‌شود و مسیرهای زبان مقصد در دسترس نیستند.
 
