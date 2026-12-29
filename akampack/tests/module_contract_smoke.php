@@ -128,6 +128,10 @@ foreach ($brandReferences as $reference) {
 foreach (['content_studio', 'seo', 'google_reports'] as $module) {
     $assert(str_contains($orderService, "'" . $module . "' => ["), "{$module}: central order service has a dedicated reference list");
 }
+$assert(!str_contains($orderService, "'multilingual' => [")
+    && !str_contains($orderService, "modules/multilingual/order.schema.json"),
+    'the central JSON order service no longer registers multilingual translation orders or schemas');
+
 
 $moduleReferenceSets = [
     'content_studio' => [
