@@ -7,7 +7,7 @@
     "created_at": "2026-12-28T15:02:31+00:00",
     "order_kind": "locale-join",
     "package_type": "translation_bundle_request",
-    "status": "open",
+    "status": "returned",
     "automation_key": "multilingual-join:ar",
     "target_locales": [
         "ar"
@@ -4917,7 +4917,7 @@
     "site_name": "آکام‌پک",
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
     "order_system": "kaveh-order-chatgpt",
-    "queue_status": "pending",
+    "queue_status": "failed",
     "brand_reference": {
         "folder": "akampack/docs-brand",
         "entrypoint": "akampack/docs-brand/README.md",
@@ -4966,5 +4966,11 @@
     },
     "expected_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/multilingual-join-ar-6.json",
     "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/status/multilingual-join-ar-6.json",
-    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-ar-6.json"
+    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-ar-6.json",
+    "returned_at": "2026-12-29T14:38:41+00:00",
+    "return_reason": "تحویل از نظر ساختار و قطعات متنی کامل است، اما در فیلد seo_description از پیش موجود برای محتوای 01MAT2J8D07WDZEHN0AVJTD3XG، مقدارهای عددی/واحد با مبدأ فارسی یکسان نیستند. چون این فیلد در metadata_segments سفارش فعلی وجود ندارد، پاسخ مستقل امکان اصلاح آن را ندارد. تحویل immutable باقی می‌ماند؛ لطفاً از CMS بسته جایگزین تازه‌ای بسازید تا توضیحات سئوی این محتوا دوباره به‌صورت قطعه metadata درخواست شود.",
+    "return_error_type": "TranslationValidationFailure",
+    "returned_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/ml-20261228-150231-2ea253be-20261229143841-b34ffe5134.json",
+    "returned_reason_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/return-8b3769e462a56fedbd3642d2e2c4ade5.json",
+    "updated_at": "2026-12-29T14:38:49+00:00"
 }
