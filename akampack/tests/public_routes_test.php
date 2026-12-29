@@ -70,10 +70,12 @@ $assert(str_contains($rewrite, 'RewriteRule ^$ static.php?locale=fa&type=home')
     && !str_contains($rewrite, 'published/fa/$1/index.html')
     && !str_contains($rewrite, 'published/$1/$2/index.html'),
     'public Persian and translated URLs route through the shared-fragment composer without exposing internal cache paths');
-$assert(str_contains($rewrite, '(?!articles?(?:/|$)|page(?:/|$)|article(?:/|$)')
-    && str_contains($rewrite, 'type=archive')
-    && str_contains($rewrite, 'RewriteCond %{REQUEST_FILENAME} !-f'),
-    'locale-prefixed article archive routes and real files/directories are not intercepted by translated page rewrites');
+$assert(str_contains($rewrite, 'static.php?locale_prefix=$1&type=archive')
+    && str_contains($rewrite, 'static.php?locale_prefix=$1&type=page&slug=$2')
+    && str_contains($rewrite, '|articles(?:/|$)|article(?:/|$)|page(?:/|$)')
+    && str_contains($rewrite, 'RewriteCond %{REQUEST_FILENAME} !-f')
+    && str_contains($rewrite, 'RewriteCond %{REQUEST_FILENAME} !-d'),
+    'locale-prefixed article archives retain their /blog/ routes and real files/directories are not intercepted by translated page rewrites');
 
 $assert(str_contains($rewrite, '%{ENV:REDIRECT_CMS_STATIC_INTERNAL} !=1')
     && str_contains($rewrite, '%{ENV:CMS_STATIC_INTERNAL} !=1')
