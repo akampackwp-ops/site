@@ -210,30 +210,56 @@ function cms_order_chatgpt_worker_run(): string
 
 function cms_order_chatgpt_worker_log(string $level, string $message): void
 {
+    $handle = null;
+    $locked = false;
     try {
         $root = cms_order_chatgpt_private_root();
         $logDirectory = $root . '/logs';
-        if (is_link($root) || is_link($logDirectory) || !is_dir($logDirectory)) return;
+        if (is_link($root) || is_link($logDirectory) || !is_dir($logDirectory)) {
+            throw new RuntimeException('Private worker log directory is missing or unsafe.');
+        }
         $path = $logDirectory . '/order-chatgpt-worker.log';
-        if (is_link($path)) return;
+        if (is_link($path)) {
+            throw new RuntimeException('Private worker log file is a symbolic link.');
+        }
         $handle = @fopen($path, 'c+b');
-        if (!is_resource($handle)) return;
-        try {
-            if (!flock($handle, LOCK_EX)) return;
-            $stat = fstat($handle);
-            if (is_array($stat) && (int)($stat['size'] ?? 0) > 1048576) {
-                ftruncate($handle, 0);
+        if (!is_resource($handle)) {
+            $lastError = error_get_last();
+            throw new RuntimeException('Private worker log could not be opened: ' . (string)($lastError['message'] ?? 'unknown filesystem error'));
+        }
+        if (!flock($handle, LOCK_EX)) {
+            throw new RuntimeException('Private worker log lock could not be acquired.');
+        }
+        $locked = true;
+        $stat = fstat($handle);
+        if (!is_array($stat) || (($stat['mode'] & 0170000) !== 0100000)) {
+            throw new RuntimeException('Private worker log is not a regular file.');
+        }
+        if ((int)($stat['size'] ?? 0) > 1048576 && !ftruncate($handle, 0)) {
+            throw new RuntimeException('Private worker log rotation failed.');
+        }
+        if (fseek($handle, 0, SEEK_END) !== 0) {
+            throw new RuntimeException('Private worker log seek failed.');
+        }
+        $line = gmdate(DATE_ATOM) . ' [' . strtoupper($level) . '] ' . str_replace(["\r", "\n"], ' ', $message) . PHP_EOL;
+        $length = strlen($line);
+        $offset = 0;
+        while ($offset < $length) {
+            $written = fwrite($handle, substr($line, $offset));
+            if (!is_int($written) || $written < 1) {
+                $lastError = error_get_last();
+                throw new RuntimeException('Private worker log write failed: ' . (string)($lastError['message'] ?? 'short write'));
             }
-            fseek($handle, 0, SEEK_END);
-            $line = gmdate(DATE_ATOM) . ' [' . strtoupper($level) . '] ' . str_replace(["\r", "\n"], ' ', $message) . PHP_EOL;
-            fwrite($handle, $line);
-            fflush($handle);
-        } finally {
-            flock($handle, LOCK_UN);
+            $offset += $written;
+        }
+        if (!fflush($handle)) throw new RuntimeException('Private worker log flush failed.');
+    } catch (Throwable $loggingError) {
+        error_log('Kaveh ChatGPT worker log write failed: ' . get_class($loggingError) . ' / ' . $loggingError->getMessage());
+    } finally {
+        if (is_resource($handle)) {
+            if ($locked) flock($handle, LOCK_UN);
             fclose($handle);
         }
-    } catch (Throwable $loggingError) {
-        error_log('Kaveh ChatGPT worker log write failed: ' . get_class($loggingError));
     }
 }
 
