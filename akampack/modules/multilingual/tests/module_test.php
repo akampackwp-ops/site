@@ -1093,10 +1093,10 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_n
     && strpos($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders(') < strpos($githubAdminSource, 'cms_order_chatgpt_publish_queued(1, $multilingualKeys)'),
     'the next explicit translation send reconciles needs-revision orders and returned orders with missing/terminal replacements before publishing the queue');
 
-$assert(str_contains($githubAdminSource, "($ignoredStatusDetail['kind'] ?? '') !== 'status'")
+$assert(str_contains($githubAdminSource, '($ignoredStatusDetail[\\'kind\\'] ?? \\'\\') !== \\'status\\'')
     && str_contains($githubAdminSource, "['recoverable', 'unknown']")
     && str_contains($githubAdminSource, 'Terminal and intentional stale markers are expected immutable history')
-    && !str_contains($githubAdminSource, "count(array_unique(array_filter(\$syncResult['ignored_by_kind']['status']"),
+    && !str_contains($githubAdminSource, "count(array_unique(array_filter(\\$syncResult['ignored_by_kind']['status']"),
     'the translation sync notice counts only actionable invalid status files, not expected terminal or stale history');
 
 fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
