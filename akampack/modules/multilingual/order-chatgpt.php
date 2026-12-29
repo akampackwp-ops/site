@@ -2009,6 +2009,15 @@ function cms_order_chatgpt_import_multilingual(): array
                     error_log('Multilingual needs-revision status could not be saved: ' . get_class($statusError));
                 }
                 $ignored[] = $orderId;
+                $ignoredDetails[] = [
+                    'module' => 'multilingual',
+                    'kind' => 'deliveries',
+                    'file' => (string) ($localOrder['remote_order_filename'] ?? $orderId),
+                    'order_id' => (string) $orderId,
+                    'reason_code' => 'translation_validation_failure',
+                    'reason' => 'تحویل به‌دلیل خطای اعتبارسنجی رد شد؛ سفارش اصلاحی از منبع فعلی ساخته یا بازیابی می‌شود. ' . substr($note, 0, 500),
+                    'classification' => 'recoverable',
+                ];
                 // A permanent translation-content failure immediately creates a fresh
                 // delta order from the current source and approved memory. The rejected
                 // delivery and its immutable source order remain untouched.
