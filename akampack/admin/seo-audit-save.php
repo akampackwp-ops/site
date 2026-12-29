@@ -44,10 +44,6 @@ try {
     }
     $pdo->commit();
     $saved = cms_seo_editor_audit_save($pdo, $contentId, $report);
-    if (($saved['score'] ?? null) === 100) {
-        require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-        cms_order_chatgpt_enqueue_content_event($pdo, $contentId, 'seo-score-updated:' . (string)$saved['source_sha256']);
-    }
     cms_security_audit_log('seo_editor_audit_saved', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
     echo json_encode(['status' => 'saved', 'finding_count' => (int) $saved['finding_count']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 } catch (Throwable $exception) {
