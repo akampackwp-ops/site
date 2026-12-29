@@ -412,7 +412,7 @@ if ($type === 'home' && $moduleActive) {
 }
 $segments = ['published', $locale];
 if ($type === 'archive') {
-    $segments[] = 'articles';
+    $segments[] = 'blog';
     if ($categorySlug !== '') {
         $segments[] = 'category';
         $segments[] = $categorySlug;
