@@ -7,13 +7,20 @@
     "created_at": "2026-12-28T10:04:33+00:00",
     "order_kind": "locale-join",
     "package_type": "translation_bundle_request",
-    "status": "open",
+    "status": "returned",
     "automation_key": "multilingual-join:ar",
     "target_locales": [
         "ar"
     ],
     "pending_count": 889,
     "bundle_sha256": "bb7b6869283e16ad13425976a049e41625135fb2f87f1d8104674d09f25c3da7",
+    "updated_at": "2026-12-29T05:32:28.834Z",
+    "returned_at": "2026-12-28T11:13:11+00:00",
+    "return_reason": "مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است: s_9065c1cc8e8dd8814362",
+    "return_error_type": "InvalidArgumentException",
+    "returned_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/ml-20261228-100433-664e57df-20261228111311-6bd8d44aab.json",
+    "returned_reason_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/return-615ce07eaee482d7ecca50beb735bb7b.json",
+    "returned_by_cms": true,
     "bundle": {
         "format": "kaveh-translation-bundle",
         "schema": 2,
@@ -6454,7 +6461,7 @@
     "site_name": "آکام‌پک",
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
     "order_system": "kaveh-order-chatgpt",
-    "queue_status": "pending",
+    "queue_status": "failed",
     "brand_reference": {
         "folder": "akampack/docs-brand",
         "entrypoint": "akampack/docs-brand/README.md",
