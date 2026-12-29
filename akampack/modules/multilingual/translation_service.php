@@ -14,13 +14,17 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         throw new InvalidArgumentException('هویت سایت یا محتوای اعلان ترجمه معتبر نیست.');
     }
     $sourceQuery = $pdo->prepare(
-        "SELECT public_id, content_type, title, slug
+        "SELECT public_id, content_type, title, slug, source_hash
          FROM content_items WHERE public_id = :id AND status = 'published' LIMIT 1"
     );
     $sourceQuery->execute(['id' => $contentId]);
     $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
     if (!is_array($source) || !in_array($source['content_type'] ?? '', ['page', 'article'], true)) {
         return ['status' => 'not-published', 'published' => [], 'unchanged' => []];
+    }
+    $sourceHash = (string) ($source['source_hash'] ?? '');
+    if (preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
+        throw new RuntimeException('اثر انگشت محتوای فارسی برای اعلان ترجمه معتبر نیست.');
     }
     $locales = $targetLocales;
     if ($locales === null) {
@@ -29,16 +33,62 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         )->fetchAll(PDO::FETCH_COLUMN);
     }
     if (!is_array($locales)) throw new RuntimeException('فهرست زبان‌های مقصد معتبر نیست.');
-    require_once dirname(__DIR__, 2) . '/app/github.php';
+
     $type = (string) $source['content_type'];
-    $slug = (string) $source['slug'];
-    if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
+    $sourceSlug = (string) $source['slug'];
+    if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $sourceSlug) !== 1) {
         throw new RuntimeException('نامک محتوای منتشرشده برای اعلان ترجمه معتبر نیست.');
     }
-    $sourcePath = 'published/fa-IR/' . $type . '/' . $slug . '/index.html';
 
-    // Publish the current canonical Persian HTML before creating a notice. This
-    // prevents the assistant from receiving a path that does not yet exist in GitHub.
+    $findEntry = $pdo->prepare(
+        'SELECT slug, html_path, status FROM mod_multilingual_entries
+         WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+    );
+    $upsertEntry = $pdo->prepare(
+        "INSERT INTO mod_multilingual_entries
+            (source_content_id, content_type, locale, slug, title, status, html_path, source_revision, source_hash)
+         VALUES
+            (:source_id, :content_type, :locale, :slug, :title, 'draft', :html_path, 1, :source_hash)
+         ON DUPLICATE KEY UPDATE
+            content_type = VALUES(content_type),
+            slug = IF(status = 'published', slug, VALUES(slug)),
+            title = IF(status = 'published', title, VALUES(title)),
+            html_path = IF(status = 'published' AND html_path IS NOT NULL, html_path, VALUES(html_path)),
+            source_hash = VALUES(source_hash),
+            source_revision = GREATEST(source_revision, 1),
+            status = IF(status = 'published', 'published', 'draft')"
+    );
+    $targets = [];
+    foreach (array_values(array_unique($locales)) as $locale) {
+        if (!is_string($locale)
+            || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
+            || $locale === 'fa-IR') {
+            throw new InvalidArgumentException('زبان مقصد اعلان ترجمه معتبر نیست.');
+        }
+        $findEntry->execute(['source_id' => $contentId, 'locale' => $locale]);
+        $entry = $findEntry->fetch(PDO::FETCH_ASSOC);
+        $targetSlug = is_array($entry) && is_string($entry['slug'] ?? null)
+            && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $entry['slug']) === 1
+            ? (string) $entry['slug'] : $sourceSlug;
+        $targetPath = 'published/' . $locale . '/' . $type . '/' . $targetSlug . '/index.html';
+        if (is_array($entry) && is_string($entry['html_path'] ?? null)
+            && preg_match('/\Apublished\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\/index\.html\z/uD', $entry['html_path']) === 1) {
+            $targetPath = (string) $entry['html_path'];
+        }
+        $upsertEntry->execute([
+            'source_id' => $contentId,
+            'content_type' => $type,
+            'locale' => $locale,
+            'slug' => $targetSlug,
+            'title' => (string) $source['title'],
+            'html_path' => $targetPath,
+            'source_hash' => $sourceHash,
+        ]);
+        $targets[] = ['locale' => $locale, 'path' => $targetPath];
+    }
+
+    $sourcePath = 'published/fa-IR/' . $type . '/' . $sourceSlug . '/index.html';
+    // Publish the current canonical Persian HTML before creating any notice.
     if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
         throw new RuntimeException('ساخت HTML فارسی پیش از اعلان ترجمه تأیید نشد.');
     }
@@ -53,13 +103,9 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
 
     $published = [];
     $unchanged = [];
-    foreach (array_values(array_unique($locales)) as $locale) {
-        if (!is_string($locale)
-            || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
-            || $locale === 'fa-IR') {
-            throw new InvalidArgumentException('زبان مقصد اعلان ترجمه معتبر نیست.');
-        }
-        $targetPath = 'published/' . $locale . '/' . $type . '/' . $slug . '/index.html';
+    foreach ($targets as $target) {
+        $locale = $target['locale'];
+        $targetPath = $target['path'];
         $body = "محتوای منتشرشده یا تغییرکرده و نیازمند بررسی ترجمه\n"
             . 'عنوان: ' . trim((string) $source['title']) . "\n"
             . 'زبان مقصد: ' . $locale . "\n"
@@ -94,22 +140,6 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     return ['status' => 'published', 'published' => $published, 'unchanged' => $unchanged];
 }
 
-/** Marker interface for permanent translation failures that require a correction order. */
-interface CmsMultilingualRecoverableTranslationViolation {}
-
-/** Translation-content failures that historically used DomainException. */
-class CmsMultilingualTranslationContentViolation extends DomainException implements CmsMultilingualRecoverableTranslationViolation {}
-
-/** Source-language text remains in a translation response that historically used InvalidArgumentException. */
-final class CmsMultilingualSourceCopyViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
-
-/** Malformed or incomplete translation output that can be corrected from the immutable request. */
-final class CmsMultilingualResponseViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
-
-/** Numeric, technical-code, HTML or URL token validation failures. */
-final class CmsMultilingualProtectedTokenViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
-
-/** Verify a named database index has the exact expected columns and uniqueness. */
 function cms_multilingual_index_matches(PDO $pdo, string $table, string $index, array $columns, bool $unique): bool
 {
     foreach ([$table, $index, ...$columns] as $identifier) {
