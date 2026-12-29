@@ -2952,10 +2952,6 @@ $recordIgnored = static function (
             ];
         }
     };
-    $isTerminalSyncStatus = static function (mixed $status) use ($module): bool {
-        if (in_array($status, ['completed', 'superseded', 'cancelled', 'rejected'], true)) return true;
-        return $module === 'multilingual' && in_array($status, ['received', 'returned'], true);
-    };
     $readableOrderIds = [];
     $ambiguousReadableNames = [];
     if (cms_order_chatgpt_module_valid($module)) {
@@ -3138,11 +3134,16 @@ $recordIgnored = static function (
                     // and must not be reported as rejected/duplicate files.
                     continue;
                 }
-                if ($isTerminalSyncStatus($currentOrder['status'] ?? '')) {
-                    // A multilingual return is terminal: its immutable source order
-                    // must never be revived by a late status or delivery file. A fresh
+                if (($currentOrder['status'] ?? '') === 'completed') {
+                    // A completed local order is terminal; late remote markers are expected
+                    // and must not be reported as rejected/duplicate files.
+                    continue;
+                }
+                if (in_array(($currentOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)
+                    || ($module === 'multilingual' && in_array(($currentOrder['status'] ?? ''), ['returned', 'received'], true))) {
+                    // Returned and received multilingual orders are immutable: a fresh
                     // replacement order carries every subsequent translation attempt.
-                    $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش مرجوعی، ردشده، لغوشده یا جایگزین‌شده است؛ فایل دیررس نباید سفارش اصلی را زنده کند.', $id, 'terminal');
+                    $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش مرجوعی، دریافت‌شده، ردشده، لغوشده یا جایگزین‌شده است؛ فایل دیررس نباید سفارش اصلی را زنده کند.', $id, 'terminal');
                     continue;
                 }
                 if ($kind === 'deliveries' && cms_order_chatgpt_returned_delivery_is_unchanged($currentOrder, $remote)) {
@@ -3176,7 +3177,7 @@ $recordIgnored = static function (
                     }
                     try {
                         $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                        if ($isTerminalSyncStatus($currentOrder['status'] ?? '')) {
+                        if (in_array(($currentOrder['status'] ?? ''), ['completed', 'superseded'], true)) {
                             $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش تکمیل یا جایگزین شده است و نشانگر رد دیررس نمی‌تواند وضعیت آن را تغییر دهد.', $id, 'terminal');
                             continue;
                         }
@@ -3240,7 +3241,8 @@ $recordIgnored = static function (
                     }
                     try {
                         $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                        if ($isTerminalSyncStatus($currentOrder['status'] ?? '')) {
+                        if (in_array(($currentOrder['status'] ?? ''), ['superseded', 'completed'], true)
+                            || ($module === 'multilingual' && in_array(($currentOrder['status'] ?? ''), ['received', 'returned'], true))) {
                             $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش تکمیل یا جایگزین شده است و فایل وضعیت دیررس اجازه بازگرداندن آن را ندارد.', $id, 'terminal');
                             continue;
                         }
@@ -3293,7 +3295,7 @@ $recordIgnored = static function (
                         $authoritativeMultilingualRevision = $module === 'multilingual'
                             && $status === 'needs_revision'
                             && ($currentOrder['status'] ?? '') !== 'needs_revision'
-                            && !$isTerminalSyncStatus($currentOrder['status'] ?? '');
+                            && !in_array(($currentOrder['status'] ?? ''), ['completed', 'received', 'superseded', 'cancelled', 'rejected', 'returned'], true);
                         if (!$authoritativeCompletedDelivery && !$authoritativeMultilingualRevision
                             && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
