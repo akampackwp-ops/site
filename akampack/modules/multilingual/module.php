@@ -175,7 +175,7 @@ return [
             do {
                 $backfill = $pdo->prepare(
                     "SELECT id, public_id FROM content_items
-                     WHERE status IN ('draft', 'published') AND id > :last_id
+                     WHERE status = 'published' AND id > :last_id
                      ORDER BY id ASC LIMIT 200"
                 );
                 $backfill->execute(['last_id' => $lastId]);
@@ -214,7 +214,7 @@ return [
             do {
                 $backfill = $pdo->prepare(
                     "SELECT id, public_id FROM content_items
-                     WHERE status IN ('draft', 'published') AND id > :last_id
+                     WHERE status = 'published' AND id > :last_id
                      ORDER BY id ASC LIMIT 200"
                 );
                 $backfill->execute(['last_id' => $lastId]);
@@ -452,7 +452,7 @@ return [
             do {
                 $backfill = $pdo->prepare(
                     "SELECT id, public_id FROM content_items
-                     WHERE status IN ('draft', 'published') AND id > :last_id
+                     WHERE status = 'published' AND id > :last_id
                      ORDER BY id ASC LIMIT 200"
                 );
                 $backfill->execute(['last_id' => $lastId]);
