@@ -116,7 +116,7 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && !str_contains($githubPanelSource, 'صف ترجمه زبان‌ها')
     && str_contains($githubPanelSource, 'سفارش ترجمه جدید')
     && str_contains($githubPanelSource, "'unsent'")
-    && str_contains($githubPanelSource, "'notice_status' => 'sent'")
+    && str_contains($githubPanelSource, 'AS notice_status') && str_contains($githubPanelSource, '$languageNoticeSent')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
     'GitHub dashboard shows translation work in the unified orders list, marks unsent items grey and enables Send only for pending notices');
