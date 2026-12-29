@@ -1688,10 +1688,9 @@ if (!is_string($serviceSource)
 }
 $publishedHtaccess = file_get_contents(dirname(__DIR__) . '/published/.htaccess');
 if (!is_string($publishedHtaccess)
-    || !str_contains($publishedHtaccess, 'env=!CMS_STATIC_FALLBACK')
-    || !str_contains($publishedHtaccess, 'Header always set Cache-Control "no-store" env=CMS_STATIC_FALLBACK')
-    || substr_count($publishedHtaccess, 'E=CMS_STATIC_FALLBACK:1') < 6) {
-    throw new RuntimeException('Only existing published HTML may receive a positive browser cache lifetime; missing-file PHP fallbacks must be no-store.');
+    || !str_contains($publishedHtaccess, 'expr=%{REQUEST_FILENAME} =~ m#\\\\.html$# && %{REQUEST_STATUS} < 400')
+    || !str_contains($publishedHtaccess, 'expr=%{REQUEST_FILENAME} =~ m#static\\\\.php$# || %{REQUEST_STATUS} >= 400')) {
+    throw new RuntimeException('Only successful static HTML responses may receive a positive browser cache lifetime; PHP fallbacks and error responses must be no-store.');
 }
 $workerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 $publishedHtaccess = file_get_contents(dirname(__DIR__) . '/published/.htaccess');
