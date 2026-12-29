@@ -5,6 +5,11 @@ AddDefaultCharset UTF-8
 # Direct requests whose original HTTP request names /published are forbidden.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # A private runtime marker lets Apache tag prebuilt HTML without booting PHP.
+    RewriteCond %{REQUEST_FILENAME} ^(.*/published)/.*$
+    RewriteCond %1/.seo-noindex -f
+    RewriteRule ^ - [E=CMS_SEO_NOINDEX:1]
     RewriteCond %{THE_REQUEST} \s/+[^?\s]*published(?:/|\s) [NC]
     RewriteRule ^ - [F,END,NC]
 
@@ -30,6 +35,7 @@ AddDefaultCharset UTF-8
 </IfModule>
 
 <IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow" env=CMS_SEO_NOINDEX
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set X-Frame-Options "SAMEORIGIN"
