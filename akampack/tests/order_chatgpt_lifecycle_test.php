@@ -523,6 +523,25 @@ try {
         && !array_key_exists('remote_update_pending', $returnedRemoteOrder)
         && ($remoteFiles[$returnedStatusPath] ?? null) === $returnedStatusRawBefore,
         'returned multilingual orders are removed from the remote pending queue while the immutable needs_revision status file remains unchanged');
+    $returnedRemoteOrder['local_outbox'] = true;
+    $returnedRemoteOrder['send_error'] = 'stale transport timeout';
+    $returnedRemoteOrder['remote_update_pending'] = true;
+    cms_order_chatgpt_github_write($returnedRemoteOrderPath, $returnedRemoteOrder, 'Reintroduce stale local-only fields for idempotent return reconciliation');
+    cms_order_chatgpt_update_local_order('multilingual', $translationId, [
+        'remote_return_pending' => true,
+        'remote_return_marker_synced' => false,
+    ]);
+    cms_order_chatgpt_sync_module('multilingual');
+    $returnedRemoteOrderAfterRetry = cms_order_chatgpt_github_read($returnedRemoteOrderPath);
+    $translationAfterRetry = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $translationId));
+    $assert(($returnedRemoteOrderAfterRetry['queue_status'] ?? '') === 'failed'
+        && ($returnedRemoteOrderAfterRetry['status'] ?? '') === 'returned'
+        && !array_key_exists('local_outbox', $returnedRemoteOrderAfterRetry)
+        && !array_key_exists('send_error', $returnedRemoteOrderAfterRetry)
+        && !array_key_exists('remote_update_pending', $returnedRemoteOrderAfterRetry)
+        && !empty($translationAfterRetry['remote_return_marker_synced'])
+        && empty($translationAfterRetry['remote_return_pending']),
+        'an already-returned remote order is idempotently reconciled and stripped of stale transport fields');
     $assert(!in_array($translationId, $returnedSync['deliveries'] ?? [], true),
         'returned multilingual deliveries are terminal and excluded from subsequent imports');
     $returnedIgnore = array_values(array_filter($returnedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
