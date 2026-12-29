@@ -2025,6 +2025,52 @@ function cms_order_chatgpt_returned_delivery_directory(string $module): string
  * Preserve an invalid delivery and its reason without modifying the immutable order.
  * Remote publication is best-effort; the local return record is always durable first.
  */
+/**
+ * Mark a returned order as non-queueable without changing its immutable delivery,
+ * return reason, or status marker file.
+ */
+function cms_order_chatgpt_publish_returned_order_marker(
+    string $module,
+    string $orderId,
+    array $order,
+    array $record = []
+): array {
+    $remotePath = cms_order_chatgpt_remote_order_path($module, 'orders', $orderId, $order);
+    $remoteOrder = cms_order_chatgpt_github_read_if_exists($remotePath);
+    if (!is_array($remoteOrder)) {
+        return ['synced' => false, 'path' => $remotePath, 'error' => 'فایل اصلی سفارش در GitHub برای ثبت وضعیت مرجوعی پیدا نشد.'];
+    }
+    $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
+    if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+        || ($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
+        return ['synced' => false, 'path' => $remotePath, 'error' => 'هویت سفارش GitHub برای ثبت وضعیت مرجوعی تأیید نشد.'];
+    }
+    $queueStatus = (string) ($remoteOrder['queue_status'] ?? 'pending');
+    if ($queueStatus === 'failed' && ($remoteOrder['status'] ?? '') === 'returned') {
+        return ['synced' => true, 'path' => $remotePath, 'error' => ''];
+    }
+    if (in_array($queueStatus, ['completed', 'superseded'], true)
+        || ($remoteOrder['status'] ?? '') === 'received') {
+        return ['synced' => false, 'path' => $remotePath, 'error' => 'سفارش در GitHub قبلاً تکمیل یا جایگزین شده است و نشانگر مرجوعی روی آن اعمال نشد.'];
+    }
+    if (!in_array($queueStatus, ['pending', 'processing', 'needs_revision', 'failed'], true)) {
+        return ['synced' => false, 'path' => $remotePath, 'error' => 'وضعیت صف GitHub برای ثبت مرجوعی معتبر نیست: ' . $queueStatus];
+    }
+
+    $reason = (string) ($record['reason'] ?? $order['return_reason'] ?? $order['status_note'] ?? '');
+    $returnedAt = (string) ($record['returned_at'] ?? $order['returned_at'] ?? gmdate(DATE_ATOM));
+    $remoteOrder['status'] = 'returned';
+    $remoteOrder['queue_status'] = 'failed';
+    $remoteOrder['returned_at'] = $returnedAt;
+    $remoteOrder['return_reason'] = substr($reason, 0, 2000);
+    $remoteOrder['return_error_type'] = substr((string) ($record['error_type'] ?? $order['return_error_type'] ?? 'DeliveryValidationFailure'), 0, 120);
+    $remoteOrder['returned_delivery_path'] = (string) ($record['returned_delivery_path'] ?? $order['returned_delivery_path'] ?? '');
+    $remoteOrder['returned_reason_path'] = (string) ($record['returned_reason_path'] ?? $order['returned_reason_path'] ?? '');
+    $remoteOrder['updated_at'] = gmdate(DATE_ATOM);
+    cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Stop returned ' . $module . ' order ' . $orderId . ' from the pending queue');
+    return ['synced' => true, 'path' => $remotePath, 'error' => ''];
+}
+
 function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, string $orderId, array $order, bool $publishRemote): array
 {
     foreach (cms_order_chatgpt_list_returned_deliveries($module) as $record) {
