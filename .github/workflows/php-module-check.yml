@@ -46,7 +46,6 @@ jobs:
         run: |
           php -l akampack/app/order_chatgpt.php
           php -l akampack/app/order_chatgpt_automation.php
-          php -l akampack/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php
           php -l akampack/modules/multilingual/translation_service.php
           php -l akampack/modules/multilingual/tests/module_test.php
           php -l akampack/modules/multilingual/tests/translation_contract_test.php
@@ -67,3 +66,4 @@ jobs:
         run: php akampack/tests/order_chatgpt_recovery_test.php
       - name: Validate module contracts and regression guards
         run: php akampack/tests/module_contract_smoke.php
+
