@@ -497,30 +497,6 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 // order only when at least one of their three required SEO fields is missing.
                 // A fully populated page skips SEO ordering and may proceed to translation.
                 $eventType = (string) ($event['event_type'] ?? '');
-                $shouldCreateSeoOrder = !in_array($eventType, ['seo_delivery_applied', 'language_enabled', 'seo_score_updated'], true)
-                    && ($eventType !== 'translation_reconcile' || ($current['content_type'] ?? '') === 'page');
-                if ($shouldCreateSeoOrder) {
-                    $seoResult = cms_seo_create_auto_chatgpt_order(
-                        $pdo,
-                        $event['content_id'],
-                        max(1, (int) ($current['author_id'] ?? 1))
-                    );
-                    $event['seo_result'] = (string) ($seoResult['status'] ?? 'seo-order-created');
-                    $event['seo_order_id'] = (string) ($seoResult['order_id'] ?? '');
-                    if (($seoResult['status'] ?? '') === 'order-state-unverified') {
-                        throw new RuntimeException('وضعیت سفارش قبلی سئو در GitHub قابل تأیید نیست؛ رویداد برای تلاش مجدد نگه داشته شد.');
-                    }
-                }
-                if (($event['event_type'] ?? '') === 'published_content') {
-                    require_once dirname(__DIR__) . '/seo/review_service.php';
-                    cms_seo_register_published_content(
-                        $pdo,
-                        $event['content_id'],
-                        (string) ($current['published_at'] ?? ''),
-                        max(1, (int) ($current['author_id'] ?? 1))
-                    );
-                }
-
                 // Translation notifications are independent of SEO readiness and scores.
                 // SEO-specific events never create translation work.
                 if (!in_array($eventType, ['seo_delivery_applied', 'seo_score_updated'], true)) {
@@ -553,6 +529,31 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                     $event['result'] = 'seo-event-only; translation-notice-skipped';
                 }
                 $event['status'] = 'processed';
+
+                $shouldCreateSeoOrder = !in_array($eventType, ['seo_delivery_applied', 'language_enabled', 'seo_score_updated'], true)
+                    && ($eventType !== 'translation_reconcile' || ($current['content_type'] ?? '') === 'page');
+                if ($shouldCreateSeoOrder) {
+                    $seoResult = cms_seo_create_auto_chatgpt_order(
+                        $pdo,
+                        $event['content_id'],
+                        max(1, (int) ($current['author_id'] ?? 1))
+                    );
+                    $event['seo_result'] = (string) ($seoResult['status'] ?? 'seo-order-created');
+                    $event['seo_order_id'] = (string) ($seoResult['order_id'] ?? '');
+                    if (($seoResult['status'] ?? '') === 'order-state-unverified') {
+                        throw new RuntimeException('وضعیت سفارش قبلی سئو در GitHub قابل تأیید نیست؛ رویداد برای تلاش مجدد نگه داشته شد.');
+                    }
+                }
+                if (($event['event_type'] ?? '') === 'published_content') {
+                    require_once dirname(__DIR__) . '/seo/review_service.php';
+                    cms_seo_register_published_content(
+                        $pdo,
+                        $event['content_id'],
+                        (string) ($current['published_at'] ?? ''),
+                        max(1, (int) ($current['author_id'] ?? 1))
+                    );
+                }
+
             }
             $event['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $event);
