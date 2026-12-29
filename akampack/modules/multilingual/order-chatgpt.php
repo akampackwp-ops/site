@@ -1643,7 +1643,7 @@ function cms_order_chatgpt_import_multilingual(): array
         try {
             $localOrderPath = cms_order_chatgpt_local_path('orders', 'multilingual', (string) $orderId);
             $localOrder = cms_order_chatgpt_json_read($localOrderPath);
-            if (in_array(($localOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected', 'returned', 'needs_revision'], true)) {
+            if (in_array(($localOrder['status'] ?? ''), ['completed', 'received', 'superseded', 'cancelled', 'rejected', 'returned', 'needs_revision'], true)) {
                 // A rejected order is handled only by the replacement builder above.
                 // Never re-import its original delivery in the same pass, even when
                 // replacement creation must be retried on the next refresh.
