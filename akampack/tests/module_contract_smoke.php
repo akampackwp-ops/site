@@ -541,6 +541,13 @@ $noticeWritePosition = strpos($translationNoticeSource, "$" . "noticePath = 'sit
 $assert($sourceBuildPosition !== false && $sourceSyncPosition !== false && $noticeWritePosition !== false
     && $sourceBuildPosition < $sourceSyncPosition && $sourceSyncPosition < $noticeWritePosition,
     'the Persian source HTML is built and confirmed in GitHub before its plain-text translation notice is created');
+$assert(str_contains($translationNoticeSource, 'INSERT INTO mod_multilingual_entries')
+    && str_contains($translationNoticeSource, "status = 'draft'")
+    && str_contains($translationNoticeSource, 'html_path')
+    && str_contains($translationNoticeSource, 'WHERE source_content_id = :source_id AND locale = :locale')
+    && str_contains($translationNoticeSource, 'نامک زبان مقصد برای محتوای دیگری رزرو شده است'),
+    'each locale receives one pending HTML target record without creating a JSON order or overwriting another page slug');
+
 $multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
 $assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
