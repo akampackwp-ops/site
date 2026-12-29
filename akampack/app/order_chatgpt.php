@@ -1135,6 +1135,8 @@ function cms_order_chatgpt_publish_queued(int $limit = 50, ?array $onlyOrderKeys
                 || ($package['order_path'] ?? '') !== cms_order_chatgpt_remote_order_path($module,'orders',$orderId,$package)) {
                 throw new RuntimeException('بسته صف محلی با شناسه سفارش مطابقت ندارد.');
             }
+            // Local transport state belongs only in private order storage, never in the remote task.
+            unset($package['local_outbox'], $package['send_error'], $package['remote_update_pending'], $package['outbox_cleanup_pending']);
             if (!empty($package['_kaveh_archive_previous_slot'])) {
                 if (!cms_order_chatgpt_module_valid($module)) {
                     throw new RuntimeException('ماژول سفارش برای آرشیو جایگاه معتبر نیست.');
@@ -2049,6 +2051,17 @@ function cms_order_chatgpt_publish_returned_order_marker(
     }
     $queueStatus = (string) ($remoteOrder['queue_status'] ?? 'pending');
     if ($queueStatus === 'failed' && ($remoteOrder['status'] ?? '') === 'returned') {
+        $hadLocalTransportFields = false;
+        foreach (['local_outbox', 'send_error', 'remote_update_pending', 'outbox_cleanup_pending'] as $localField) {
+            if (array_key_exists($localField, $remoteOrder)) {
+                unset($remoteOrder[$localField]);
+                $hadLocalTransportFields = true;
+            }
+        }
+        if ($hadLocalTransportFields) {
+            $remoteOrder['updated_at'] = gmdate(DATE_ATOM);
+            cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Remove local-only transport fields from returned ' . $module . ' order ' . $orderId);
+        }
         return ['synced' => true, 'path' => $remotePath, 'error' => ''];
     }
     // A remote "received" status only means a delivery was uploaded; it is not
@@ -2069,6 +2082,7 @@ function cms_order_chatgpt_publish_returned_order_marker(
     $remoteOrder['return_error_type'] = substr((string) ($record['error_type'] ?? $order['return_error_type'] ?? 'DeliveryValidationFailure'), 0, 120);
     $remoteOrder['returned_delivery_path'] = (string) ($record['returned_delivery_path'] ?? $order['returned_delivery_path'] ?? '');
     $remoteOrder['returned_reason_path'] = (string) ($record['returned_reason_path'] ?? $order['returned_reason_path'] ?? '');
+    unset($remoteOrder['local_outbox'], $remoteOrder['send_error'], $remoteOrder['remote_update_pending'], $remoteOrder['outbox_cleanup_pending']);
     $remoteOrder['updated_at'] = gmdate(DATE_ATOM);
     cms_order_chatgpt_github_write($remotePath, $remoteOrder, 'Stop returned ' . $module . ' order ' . $orderId . ' from the pending queue');
     return ['synced' => true, 'path' => $remotePath, 'error' => ''];
