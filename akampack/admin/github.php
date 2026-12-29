@@ -430,6 +430,7 @@ try {
 }
 
 $orders = [];
+$languageReviews = [];
 try {
     // Dashboard reads only local state. Do not reconcile SEO or contact GitHub on GET.
     $orders = cms_order_chatgpt_local_orders();
@@ -442,7 +443,6 @@ try {
     ));
     // Translation review is intentionally not an order-chatgpt JSON pipeline.
     // Read pending review state from the local database; no remote request occurs on page load.
-    $languageReviews = [];
     $multilingualService = dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     if (!is_link($multilingualService) && is_file($multilingualService)) {
         require_once $multilingualService;
@@ -550,7 +550,7 @@ $legacyRetryableCount = count(array_filter($orders, static fn(array $order): boo
     && in_array(($order['module'] ?? ''), ['google_reports', 'content_studio'], true)
 ));
 $canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
-$canPublishOtherOrders = $canPublishOrders;
+$canPublishOtherOrders = $canPublishOrders || $languageReviews !== [];
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
