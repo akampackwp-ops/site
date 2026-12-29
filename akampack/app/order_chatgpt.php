@@ -2041,7 +2041,9 @@ function cms_order_chatgpt_publish_returned_order_marker(
         return ['synced' => false, 'path' => $remotePath, 'error' => 'فایل اصلی سفارش در GitHub برای ثبت وضعیت مرجوعی پیدا نشد.'];
     }
     $remoteId = $remoteOrder['internal_order_id'] ?? $remoteOrder['order_id'] ?? null;
-    if (!cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder)
+    $siteIdentityValid = !isset($remoteOrder['site_id']) || cms_order_chatgpt_remote_record_belongs_to_site($remoteOrder);
+    $systemIdentityValid = !isset($remoteOrder['order_system']) || $remoteOrder['order_system'] === 'kaveh-order-chatgpt';
+    if (!$siteIdentityValid || !$systemIdentityValid
         || ($remoteOrder['module'] ?? null) !== $module || $remoteId !== $orderId) {
         return ['synced' => false, 'path' => $remotePath, 'error' => 'هویت سفارش GitHub برای ثبت وضعیت مرجوعی تأیید نشد.'];
     }
@@ -2049,8 +2051,9 @@ function cms_order_chatgpt_publish_returned_order_marker(
     if ($queueStatus === 'failed' && ($remoteOrder['status'] ?? '') === 'returned') {
         return ['synced' => true, 'path' => $remotePath, 'error' => ''];
     }
-    if (in_array($queueStatus, ['completed', 'superseded'], true)
-        || ($remoteOrder['status'] ?? '') === 'received') {
+    // A remote "received" status only means a delivery was uploaded; it is not
+    // terminal until the CMS has moved queue_status to completed.
+    if (in_array($queueStatus, ['completed', 'superseded'], true)) {
         return ['synced' => false, 'path' => $remotePath, 'error' => 'سفارش در GitHub قبلاً تکمیل یا جایگزین شده است و نشانگر مرجوعی روی آن اعمال نشد.'];
     }
     if (!in_array($queueStatus, ['pending', 'processing', 'needs_revision', 'failed'], true)) {
