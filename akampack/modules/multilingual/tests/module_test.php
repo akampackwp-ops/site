@@ -663,8 +663,10 @@ $assert($remotePayloadCode !== ''
     && str_contains($remotePayloadCode, "\$package['send_error']")
     && str_contains($remotePayloadCode, "\$package['remote_update_pending']")
     && str_contains($remotePayloadCode, "\$package['outbox_cleanup_pending']")
-    && str_contains($centralOrderSource, '$package = cms_order_chatgpt_remote_order_payload($package);'),
-    'GitHub order payloads always strip every private local-outbox and retry bookkeeping field before publication');
+    && str_contains($centralOrderSource, '$package = cms_order_chatgpt_remote_order_payload($package);')
+    && str_contains($centralOrderSource, "if (preg_match('#/orders/[^/]+\\\\.json\\\\z#D', \$path) === 1)")
+    && str_contains($centralOrderSource, '\$data = cms_order_chatgpt_remote_order_payload($data);'),
+    'every GitHub order write, including lifecycle updates, strips all private local-outbox and retry bookkeeping fields');
 $assert(str_contains($centralOrderSource, "cms_order_chatgpt_github_read_if_exists((string) (\$package['expected_delivery_path'] ?? ''))")
     && str_contains($centralOrderSource, '$remoteDelivery !== null'),
     'a returned remote delivery is never overwritten by a newer source revision');
