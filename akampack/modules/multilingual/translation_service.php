@@ -111,12 +111,12 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $targetSlug = is_array($entry) && is_string($entry['slug'] ?? null)
             && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $entry['slug']) === 1
             ? (string) $entry['slug'] : $sourceSlug;
-        $targetPath = 'published/' . $locale . '/' . $type . '/' . $targetSlug . '/index.html';
+        $targetPath = 'published/' . $locale . '/' . ($type === 'article' ? 'article/' : '') . $targetSlug . '/index.html';
         $entryPathValid = false;
         $entryPathSlug = '';
         if (is_array($entry) && is_string($entry['html_path'] ?? null)) {
             $entryPathValid = preg_match(
-                '/\Apublished\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD',
+                '/\Apublished\/' . preg_quote($locale, '/') . '\/' . ($type === 'article' ? 'article/' : '') . '([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD',
                 $entry['html_path'],
                 $entryPathMatch
             ) === 1;
@@ -151,7 +151,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $targets[] = ['locale' => $locale, 'path' => $targetPath];
     }
 
-    $sourcePath = 'published/fa/' . $type . '/' . $sourceSlug . '/index.html';
+    $sourcePath = 'published/fa/' . ($type === 'article' ? 'article/' : '') . $sourceSlug . '/index.html';
     $sourceOutputQuery = $pdo->prepare(
         'SELECT source_hash, html_hash FROM mod_multilingual_source_outputs
          WHERE output_key = :output_key AND html_path = :html_path LIMIT 1'
@@ -474,7 +474,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 NULL AS source_content_id, NULL AS current_source_hash,
                 NULL AS translated_source_hash, NULL AS source_title, NULL AS source_slug
          FROM mod_multilingual_source_outputs
-         WHERE html_path LIKE 'published/%/page/%/index.html'
+         WHERE html_path LIKE 'published/%/%/index.html'
             OR html_path LIKE 'published/%/article/%/index.html'
          UNION ALL
          SELECT entry.html_path, COALESCE(entry.html_hash, REPEAT('0', 64)) AS html_hash,
@@ -486,7 +486,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
          INNER JOIN content_items source ON source.public_id = entry.source_content_id
              AND source.status = 'published'
          WHERE entry.status IN ('draft', 'published') AND entry.html_path IS NOT NULL
-           AND (entry.html_path LIKE 'published/%/page/%/index.html'
+           AND (entry.html_path LIKE 'published/%/%/index.html'
              OR entry.html_path LIKE 'published/%/article/%/index.html')
          ORDER BY is_source DESC, html_path"
     )->fetchAll(PDO::FETCH_ASSOC);
@@ -494,7 +494,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     $knownPaths = [];
     foreach ($rows as $row) {
         $path = (string) ($row['html_path'] ?? '');
-        if (preg_match('/\Apublished\/([a-z]{2,3}(?:-[A-Za-z0-9]+)*)\/(page|article)\/([\p{L}\p{M}\p{N}\x{200C}-]{1,190})\/index\.html\z/uD', $path, $matches) !== 1) {
+        if (preg_match('/\Apublished\/([a-z]{2,3}(?:-[A-Za-z0-9]+)*)\/(?:(article)\/)?([\p{L}\p{M}\p{N}\x{200C}-]{1,190})\/index\.html\z/uD', $path, $matches) !== 1) {
             continue;
         }
         $knownPaths[$path] = true;
@@ -523,7 +523,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             'translated_source_hash' => (string) ($row['translated_source_hash'] ?? ''),
             'source_fingerprint' => $sourceFingerprint,
             'locale' => $matches[1],
-            'type' => $matches[2],
+            'type' => ($matches[2] ?? '') === 'article' ? 'article' : 'page',
             'slug' => $matches[3],
         ];
     }
@@ -595,7 +595,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     continue;
                 }
                 cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
-                $sourceRelative = 'published/fa/' . $artifact['type'] . '/' . (string) ($artifact['source_slug'] ?? '') . '/index.html';
+                $sourceRelative = 'published/fa/' . ($artifact['type'] === 'article' ? 'article/' : '') . (string) ($artifact['source_slug'] ?? '') . '/index.html';
                 if (preg_match('/\\Apublished\\/fa\\/(page|article)\\/[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
                     throw new RuntimeException('مسیر HTML فارسی مبدأ برای اعتبارسنجی ترجمه معتبر نیست.');
                 }
@@ -619,7 +619,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     || $sourceRevisionNeedsPromotion || !empty($artifact['is_pending'])) {
                     $directory = cms_multilingual_ensure_directory(
                         $root,
-                        ['published', $artifact['locale'], $artifact['type'], $artifact['slug']]
+                        ($artifact['type'] === 'article' ? ['published', $artifact['locale'], 'article', $artifact['slug']] : ['published', $artifact['locale'], $artifact['slug']])
                     );
                     cms_multilingual_write_html($directory, 'index.html', $remoteHtml);
                     $translatedTitle = '';
@@ -4144,7 +4144,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     }
     $directory = cms_multilingual_ensure_directory(
         $root,
-        ['published', 'fa', $item['content_type'], $item['slug']]
+        ($item['content_type'] === 'article' ? ['published', 'fa', 'article', $item['slug']] : ['published', 'fa', $item['slug']])
     );
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
@@ -4181,7 +4181,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         'entry:' . $sourceId,
         $sourceId,
         (string) $item['source_hash'],
-        'published/fa/' . $item['content_type'] . '/' . $item['slug'] . '/index.html',
+        'published/fa/' . ($item['content_type'] === 'article' ? 'article/' : '') . $item['slug'] . '/index.html',
         hash('sha256', $document)
     );
     return true;

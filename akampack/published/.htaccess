@@ -13,18 +13,20 @@ AddDefaultCharset UTF-8
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^fa/index\.html$ ../static.php?locale=fa&type=home [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa/page/([^/]+)/index\.html$ ../static.php?locale=fa&type=page&slug=$1 [B,QSA,END]
+    RewriteRule ^fa/([^/]+)/index\.html$ ../static.php?locale=fa&type=page&slug=$1 [B,QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^fa/article/([^/]+)/index\.html$ ../static.php?locale=fa&type=article&slug=$1 [B,QSA,END]
 
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/index\.html$ ../static.php?locale=$1&type=home [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/(page|article)/([^/]+)/index\.html$ ../static.php?locale=$1&type=$2&slug=$3 [B,QSA,END]
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/article/([^/]+)/index\.html$ ../static.php?locale=$1&type=article&slug=$2
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/([^/]+)/index\.html$ ../static.php?locale=$1&type=page&slug=$2 [B,QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/index\.html$ ../static.php?locale_prefix=$1&type=home [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/page/([^/]+)/index\.html$ ../static.php?locale_prefix=$1&type=page&slug=$2 [B,QSA,END]
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/([^/]+)/index\.html$ ../static.php?locale_prefix=$1&type=page&slug=$2 [B,QSA,END]
 </IfModule>
 
 <IfModule mod_headers.c>

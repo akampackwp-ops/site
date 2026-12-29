@@ -427,7 +427,7 @@ if ($type === 'archive') {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
-    $segments[] = $type;
+    if ($type === 'article') $segments[] = 'article';
     $segments[] = $slug;
     $segments[] = 'index.html';
 } else {
