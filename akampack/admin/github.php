@@ -345,7 +345,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         ? ' | و ' . (count($ignoredDetailPayload) - count($ignoredDetailLines)) . ' مورد دیگر؛ جزئیات کامل در پاسخ ساختاری همگام‌سازی موجود است.'
                         : '')
                 : '';
-            $notice = 'همگام‌سازی سفارش‌های ترجمه انجام شد. ' . $downloadedCount . ' فایل دریافت و '
+            $downloadSummary = $downloadedCount > 0
+                ? $downloadedCount . ' فایل تحویل دریافت شد'
+                : 'فایل تحویل تازه‌ای برای دریافت وجود نداشت';
+            $notice = 'همگام‌سازی سفارش‌های ترجمه انجام شد. ' . $downloadSummary . ' و '
                 . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' فایل با علت مشخص کنار گذاشته شد، '
                 . $deferredCount . ' مورد معوق و ' . $returnedCount . ' مرجوعی ثبت شد.'
                 . $ignoredDetailsSuffix
@@ -354,7 +357,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // Keep the complete issue list visible; do not silently truncate status details.
             $partialProblems = $moduleIssues;
             $ajaxExtra = [
-                'has_updates' => $importedCount > 0,
+                'has_updates' => $importedCount > 0 || $downloadedCount > 0 || $revisionOrderCount > 0 || $returnedCount > 0 || !empty($syncResult['statuses']) || !empty($syncResult['deliveries']),
                 'has_failures' => $partialProblems !== [],
                 'ignored_details' => $ignoredDetailPayload,
             ];
