@@ -313,6 +313,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ignoredDetailLines = [];
             $ignoredDetailPayload = [];
             $ignoredDetailSeen = [];
+            $ignoredDeliveryCount = 0;
             foreach (($syncResult['ignored_details'] ?? []) as $ignoredDetail) {
                 if (!is_array($ignoredDetail) || ($ignoredDetail['kind'] ?? '') !== 'deliveries') continue;
                 $ignoredFile = trim((string) ($ignoredDetail['file'] ?? ''));
@@ -330,6 +331,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $ignoredKey = $ignoredOrderId . "\0" . $ignoredFile;
                 if (isset($ignoredDetailSeen[$ignoredKey])) continue;
                 $ignoredDetailSeen[$ignoredKey] = true;
+                // Keep the factual ignored-delivery total separate from actionable warning details.
+                $ignoredDeliveryCount++;
                 // Only actionable delivery problems belong in the recurring admin notice.
                 // Expected duplicates and terminal history remain excluded from warning counts.
                 if (!in_array($ignoredClass, ['recoverable', 'unknown'], true)) continue;
@@ -353,7 +356,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         . ($noticeReason !== '' ? ': ' . $noticeReason : '');
                 }
             }
-            $ignoredCount = count($ignoredDetailPayload);
+            $ignoredCount = $ignoredDeliveryCount;
             $ignoredStatusFiles = [];
             foreach (($syncResult['ignored_details'] ?? []) as $ignoredStatusDetail) {
                 if (!is_array($ignoredStatusDetail)
