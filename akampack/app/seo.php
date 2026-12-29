@@ -298,7 +298,7 @@ function cms_seo_canonical_url(array $settings, string $type = 'home', string $s
     if (!in_array($type, ['page', 'article'], true) || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1) {
         return '';
     }
-    $path = $type === 'page' ? '/' . $slug : '/article/' . $slug;
+    $path = '/' . $slug;
     return $base . $path;
 }
 
@@ -369,7 +369,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                 || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1) continue;
             $prefix = (string) $translation['url_prefix'];
             $path = ($prefix !== '' ? rawurlencode($prefix) . '/' : '')
-                . ($type === 'article' ? 'article/' : '') . rawurlencode($slug) . '/';
+                . rawurlencode($slug) . '/';
             $translationGroups[(string) $translation['source_content_id']][$type][(string) $translation['locale']] = [
                 'loc' => $base . '/' . $path,
                 'last_modified' => $translation['last_modified'] ?? null,
@@ -643,7 +643,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = (string) ($row['slug'] ?? '');
             if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
-            $row['loc'] = $base . '/article/' . rawurlencode($slug) . '/';
+            $row['loc'] = $base . '/' . rawurlencode($slug) . '/';
             $versions = [];
             $sourceIndexable = str_starts_with(is_string($row['robots'] ?? null) ? (string) $row['robots'] : $sourceDefaultRobots, 'index,');
             if ($sourceIndexable) $versions['fa'] = $row['loc'];
@@ -715,7 +715,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                 foreach ($localePrefixes as $locale => $prefix) {
                     if ($locale === 'fa' || $prefix === ''
                         || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')) continue;
-                    $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
+                    $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/blog/';
                 }
             }
             $archiveAlternates = $makeAlternates($archiveRootUrls);
@@ -724,7 +724,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                 if ($locale === 'fa' || $prefix === ''
                     || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')
                     || isset($translationGroups[$blogPublicId]['page'][$locale])) continue;
-                $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
+                $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/blog/';
             }
         }
         $archiveLastmod = $archiveRootUrls !== []
@@ -819,7 +819,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                 $prefix = (string) $category['url_prefix'];
                 if (!isset($categoryVersions[$sourceCategoryId])
                     || preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) continue;
-                $loc = $base . '/' . rawurlencode($prefix) . '/articles/category/' . rawurlencode($slug) . '/';
+                $loc = $base . '/' . rawurlencode($prefix) . '/blog/category/' . rawurlencode($slug) . '/';
                 $categoryVersions[$sourceCategoryId][(string) $category['locale']] = $loc;
                 $rows[] = [
                     'loc' => $loc,
