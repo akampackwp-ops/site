@@ -2837,6 +2837,51 @@ function cms_multilingual_shared_chrome_uses_builder(PDO $pdo): bool
     return false;
 }
 
+/**
+ * Render language names in the destination page language. Native labels can
+ * contain Persian/Arabic text and must not leak untranslated text into a target
+ * locale's visible/accessibility content.
+ */
+function cms_multilingual_language_display_name(string $pageLocale, string $languageLocale, string $nativeName): string
+{
+    $labels = [
+        'en' => [
+            'fa-IR' => 'Persian', 'ar' => 'Arabic', 'en' => 'English',
+            'fr-FR' => 'French', 'ru-RU' => 'Russian',
+        ],
+        'ar' => [
+            'fa-IR' => 'الفارسية', 'ar' => 'العربية', 'en' => 'الإنجليزية',
+            'fr-FR' => 'الفرنسية', 'ru-RU' => 'الروسية',
+        ],
+        'fa' => [
+            'fa-IR' => 'فارسی', 'ar' => 'عربی', 'en' => 'انگلیسی',
+            'fr-FR' => 'فرانسوی', 'ru-RU' => 'روسی',
+        ],
+        'fr' => [
+            'fa-IR' => 'persan', 'ar' => 'arabe', 'en' => 'anglais',
+            'fr-FR' => 'français', 'ru-RU' => 'russe',
+        ],
+        'ru' => [
+            'fa-IR' => 'персидский', 'ar' => 'арабский', 'en' => 'английский',
+            'fr-FR' => 'французский', 'ru-RU' => 'русский',
+        ],
+    ];
+    $pageLanguage = strtolower(explode('-', $pageLocale, 2)[0]);
+    $localized = $labels[$pageLanguage][$languageLocale] ?? null;
+    if (is_string($localized) && $localized !== '') return $localized;
+
+    // Unknown language names fall back to English identifiers rather than
+    // leaking a source-language label into a translated public page.
+    return match ($languageLocale) {
+        'fa-IR' => 'Persian',
+        'ar' => 'Arabic',
+        'en' => 'English',
+        'fr-FR' => 'French',
+        'ru-RU' => 'Russian',
+        default => $nativeName,
+    };
+}
+
 function cms_multilingual_build_document(
     PDO $pdo,
     string $locale,
@@ -2936,7 +2981,7 @@ function cms_multilingual_build_document(
             ? rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
             : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
                 . cms_multilingual_content_url_path('', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
-        $sourceName = is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی';
+        $sourceName = cms_multilingual_language_display_name($locale, 'fa-IR', is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی');
         $sourceLinkPath = $isSelectedHomepage
             ? rtrim($basePath, '/') . '/'
             : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
@@ -2999,7 +3044,7 @@ function cms_multilingual_build_document(
                     );
                 $languageLinks[] = '<a href="' . cms_content_render_escape($switcherPath) . '" hreflang="'
                     . cms_content_render_escape($alternate['locale']) . '"'
-                    . ($isCurrentLocale ? ' aria-current="page"' : '') . '>' . cms_content_render_escape($alternate['native_name']) . '</a>';
+                    . ($isCurrentLocale ? ' aria-current="page"' : '') . '>' . cms_content_render_escape(cms_multilingual_language_display_name($locale, (string) $alternate['locale'], (string) $alternate['native_name'])) . '</a>';
             }
         }
     } elseif ($sourceId === '') {
@@ -3063,7 +3108,7 @@ function cms_multilingual_build_document(
             }
             $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR"'
                 . ($locale === 'fa-IR' ? ' aria-current="page"' : '') . '>'
-                . cms_content_render_escape(is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی') . '</a>';
+                . cms_content_render_escape(cms_multilingual_language_display_name($locale, 'fa-IR', is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی')) . '</a>';
             $alternates = $pdo->query(
                 "SELECT locale, native_name, url_prefix, robots FROM mod_multilingual_languages
                  WHERE is_enabled = 1 AND is_source = 0 ORDER BY native_name"
@@ -3119,7 +3164,7 @@ function cms_multilingual_build_document(
                 $languageLinks[] = '<a href="' . cms_content_render_escape($targetPath) . '" hreflang="'
                     . cms_content_render_escape((string) $alternate['locale']) . '"'
                     . ((string) $alternate['locale'] === $locale ? ' aria-current="page"' : '') . '>'
-                    . cms_content_render_escape((string) $alternate['native_name']) . '</a>';
+                    . cms_content_render_escape(cms_multilingual_language_display_name($locale, (string) $alternate['locale'], (string) $alternate['native_name'])) . '</a>';
             }
         }
     }
