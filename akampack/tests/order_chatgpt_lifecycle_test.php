@@ -150,7 +150,7 @@ $assert($seoAutoTry !== false && $seoAutoCatch !== false,
 
     $translationServiceSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
 $noticeFunctionStart = strpos($translationServiceSource, 'function cms_multilingual_publish_translation_notices(');
-$noticeFunctionEnd = $noticeFunctionStart === false ? false : strpos($translationServiceSource, "\\nfunction ", $noticeFunctionStart + 10);
+$noticeFunctionEnd = $noticeFunctionStart === false ? false : strpos($translationServiceSource, "\nfunction ", $noticeFunctionStart + 10);
 $noticeFunctionSource = $noticeFunctionStart === false ? '' : substr($translationServiceSource, $noticeFunctionStart, $noticeFunctionEnd === false ? null : $noticeFunctionEnd - $noticeFunctionStart);
 $assert($noticeFunctionSource !== ''
     && str_contains($noticeFunctionSource, 'translation-notices/')
