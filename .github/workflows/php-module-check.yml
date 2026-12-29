@@ -46,7 +46,7 @@ jobs:
         run: |
           php -l akampack/app/order_chatgpt.php
           php -l akampack/app/order_chatgpt_automation.php
-          php -l akampack/modules/multilingual/order-chatgpt.php
+          php -l akampack/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php
           php -l akampack/modules/multilingual/translation_service.php
           php -l akampack/modules/multilingual/tests/module_test.php
           php -l akampack/modules/multilingual/tests/translation_contract_test.php
