@@ -1006,7 +1006,7 @@ $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_ser
 $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
 $githubCoreSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/github.php');
 
-$workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/multilingual-worker.php');
+$workerSource = (string) file_get_contents(dirname(__DIR__, 3) . '/bin/multilingual-worker.php');
 $githubSyncStart = strpos($serviceSource, 'function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 100)');
 $githubSyncEnd = $githubSyncStart === false
     ? false
