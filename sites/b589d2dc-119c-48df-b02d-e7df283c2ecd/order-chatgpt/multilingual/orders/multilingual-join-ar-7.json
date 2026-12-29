@@ -7,7 +7,7 @@
     "created_at": "2026-12-28T20:05:52+00:00",
     "order_kind": "locale-join",
     "package_type": "translation_bundle_request",
-    "status": "open",
+    "status": "returned",
     "automation_key": "multilingual-join:ar",
     "target_locales": [
         "ar"
@@ -203,7 +203,7 @@
     "site_name": "آکام‌پک",
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
     "order_system": "kaveh-order-chatgpt",
-    "queue_status": "pending",
+    "queue_status": "failed",
     "brand_reference": {
         "folder": "akampack/docs-brand",
         "entrypoint": "akampack/docs-brand/README.md",
@@ -252,5 +252,11 @@
     },
     "expected_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/multilingual-join-ar-7.json",
     "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/status/multilingual-join-ar-7.json",
-    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-ar-7.json"
+    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-ar-7.json",
+    "returned_at": "2026-12-29T14:44:15+00:00",
+    "return_reason": "هدر یا فوتر زبان مقصد هنوز ترجمه کامل ندارد؛ انتشار محتوای این زبان تا تکمیل اجزای مشترک متوقف شد.",
+    "return_error_type": "TranslationValidationFailure",
+    "returned_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/ml-20261228-200552-8cf028c6-20261229144415-48e5669f88.json",
+    "returned_reason_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/return-5000575c9ed09411d904a4c225804777.json",
+    "updated_at": "2026-12-29T14:44:20+00:00"
 }
