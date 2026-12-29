@@ -39,7 +39,7 @@ $GLOBALS['cms_github_test_transport'] = static function ($method, $path, $payloa
     return ['method' => $method, 'path' => $path];
 };
 $paths = [];
-foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'google-reports-1.json', 'seo' => 'seo-1.json', 'multilingual' => 'multilingual-1.json'] as $module => $filename) {
+foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'google-reports-1.json', 'seo' => 'seo-1.json'] as $module => $filename) {
     $package = ['remote_order_filename' => $filename];
     foreach (['orders', 'status', 'deliveries'] as $kind) {
         $path = cms_order_chatgpt_remote_order_path($module, $kind, 'order-123456', $package);
@@ -47,7 +47,7 @@ foreach (['content_studio' => 'content-studio-1.json', 'google_reports' => 'goog
         $paths[$module][$kind] = $response['path'];
     }
 }
-foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567', 'seo' => 'seo-345678', 'multilingual' => 'ml-456789'] as $module => $orderId) {
+foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567', 'seo' => 'seo-345678'] as $module => $orderId) {
     cms_order_chatgpt_queue_local($module, $orderId, ['module' => $module, 'internal_order_id' => $orderId, 'package_type' => 'isolation-test'], ['title' => 'Isolation test', 'instructions' => 'Verify installation routing.']);
 }
 $queuedPackages = [];
@@ -184,8 +184,6 @@ $googleOrderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '
 $googleDeliverySchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/delivery.schema.json'), true);
 $seoOrderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/seo/order.schema.json'), true);
 $seoDeliverySchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/seo/delivery.schema.json'), true);
-$multilingualOrderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order.schema.json'), true);
-$multilingualDeliverySchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/delivery.schema.json'), true);
 $orderServiceSource = (string) file_get_contents(dirname(__DIR__) . '/app/order_chatgpt.php');
 $contentStudioSource = (string) file_get_contents(dirname(__DIR__) . '/modules/content_studio/lib.php');
 $googleReportsSource = (string) file_get_contents(dirname(__DIR__) . '/modules/google_reports/lib.php');
@@ -218,9 +216,16 @@ foreach ($brandInstructionPaths as $relativePath) {
     $instruction = file_get_contents(dirname(__DIR__) . '/' . $relativePath);
     $assert(is_string($instruction) && !str_contains($instruction, 'akampack/docs-brand'), 'order instruction uses the active brand reference instead of a hardcoded AkamPack path: ' . $relativePath);
 }
-$assert(is_array($seoOrderSchema) && str_starts_with((string) ($seoOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/') && str_starts_with((string) ($multilingualOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/'), 'SEO and multilingual orders also use site-scoped GitHub paths');
-$assert(in_array('site_id', $seoOrderSchema['required'] ?? [], true) && in_array('site_id', $seoDeliverySchema['required'] ?? [], true) && in_array('site_id', $multilingualOrderSchema['required'] ?? [], true) && in_array('site_id', $multilingualDeliverySchema['required'] ?? [], true), 'SEO and multilingual order and delivery schemas require explicit site ownership');
-$assert(str_contains((string) ($seoOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand') && str_contains((string) ($multilingualOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'), 'SEO and multilingual brand references are installation-configurable');
+$assert(is_array($seoOrderSchema) && str_starts_with((string) ($seoOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/')
+    && in_array('site_id', $seoOrderSchema['required'] ?? [], true)
+    && in_array('site_id', $seoDeliverySchema['required'] ?? [], true),
+    'SEO orders and deliveries use site-scoped GitHub paths and explicit ownership');
+$assert(str_contains((string) ($seoOrderSchema['properties']['brand_reference']['properties']['entrypoint']['pattern'] ?? ''), 'docs-brand'),
+    'SEO brand references are installation-configurable');
+$assert(!is_file(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php')
+    && !is_file(dirname(__DIR__) . '/modules/multilingual/order.schema.json')
+    && !is_file(dirname(__DIR__) . '/modules/multilingual/delivery.schema.json'),
+    'multilingual is excluded from generic order site-isolation paths');
 
 try {
     $siteA = '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10';
@@ -232,10 +237,10 @@ try {
     $expectedNameA = 'Test Site ' . substr($siteA, 0, 8);
     $expectedNameB = 'Test Site ' . substr($siteB, 0, 8);
     $assert(($first['site_name'] ?? null) === $expectedNameA && ($second['site_name'] ?? null) === $expectedNameB, 'each installation has a distinct human-readable label');
-    $assert(count($first['queued_site_names'] ?? []) === 4 && count($second['queued_site_names'] ?? []) === 4 && !in_array(null, $first['queued_site_names'], true) && !in_array(null, $second['queued_site_names'], true) && !array_diff(array_values($first['queued_site_names']), [$expectedNameA]) && !array_diff(array_values($second['queued_site_names']), [$expectedNameB]), 'all four module order packages carry the trusted installation label');
-    $assert(count($first['queued_task_site_names'] ?? []) === 4 && count($second['queued_task_site_names'] ?? []) === 4 && !in_array(null, $first['queued_task_site_names'], true) && !in_array(null, $second['queued_task_site_names'], true) && !array_diff(array_values($first['queued_task_site_names']), [$expectedNameA]) && !array_diff(array_values($second['queued_task_site_names']), [$expectedNameB]), 'all four module tasks carry the same trusted installation label');
+    $assert(count($first['queued_site_names'] ?? []) === 3 && count($second['queued_site_names'] ?? []) === 3 && !in_array(null, $first['queued_site_names'], true) && !in_array(null, $second['queued_site_names'], true) && !array_diff(array_values($first['queued_site_names']), [$expectedNameA]) && !array_diff(array_values($second['queued_site_names']), [$expectedNameB]), 'all three order modules carry the trusted installation label');
+    $assert(count($first['queued_task_site_names'] ?? []) === 3 && count($second['queued_task_site_names'] ?? []) === 3 && !in_array(null, $first['queued_task_site_names'], true) && !in_array(null, $second['queued_task_site_names'], true) && !array_diff(array_values($first['queued_task_site_names']), [$expectedNameA]) && !array_diff(array_values($second['queued_task_site_names']), [$expectedNameB]), 'all three order module tasks carry the same trusted installation label');
     $assert(($first['private_root'] ?? null) !== ($second['private_root'] ?? null), 'independent installations resolve to different private order roots');
-    foreach (['content_studio', 'google_reports', 'seo', 'multilingual'] as $module) {
+    foreach (['content_studio', 'google_reports', 'seo'] as $module) {
         foreach (['orders', 'status', 'deliveries'] as $kind) {
             $pathA = $first['paths'][$module][$kind] ?? null;
             $pathB = $second['paths'][$module][$kind] ?? null;
