@@ -74,9 +74,9 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
     if (!$condition) throw new RuntimeException('Order lifecycle test failed: ' . $message);
 };
 $workerSource = (string) file_get_contents(dirname(__DIR__) . '/bin/order-chatgpt-worker.php');
-$autoQueueTry = strpos($workerSource, 'try {\n            $autoQueue = cms_order_chatgpt_process_auto_events');
+$autoQueueTry = strpos($workerSource, "try {\n            $" . "autoQueue = cms_order_chatgpt_process_auto_events");
 $autoQueueCatch = $autoQueueTry === false ? false : strpos($workerSource, 'catch (Throwable $autoQueueError)', $autoQueueTry);
-$seoQueueTry = strpos($workerSource, 'try {\n            $seoReviewQueue = cms_seo_process_review_queue');
+$seoQueueTry = strpos($workerSource, "try {\n            $" . "seoReviewQueue = cms_seo_process_review_queue");
 $seoQueueCatch = $seoQueueTry === false ? false : strpos($workerSource, 'catch (Throwable $seoReviewQueueError)', $seoQueueTry);
 $moduleImportLoop = strpos($workerSource, 'foreach (array_keys($modules) as $module)');
 $assert($autoQueueTry !== false && $autoQueueCatch !== false && $moduleImportLoop !== false
