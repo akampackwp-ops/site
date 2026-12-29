@@ -77,7 +77,7 @@
       if (!slug) return;
       viewLink.href = viewLink.dataset.homepageView === '1'
         ? cmsBase + '/'
-        : cmsBase + '/page/' + encodeURIComponent(slug) + '/';
+        : cmsBase + '/' + encodeURIComponent(slug) + '/';
     } else {
       viewLink.href = cmsBase + '/admin/content-preview.php?id=' + encodeURIComponent(publicId);
     }
