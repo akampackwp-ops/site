@@ -434,10 +434,10 @@ try {
     // A remote needs_revision marker must not reopen an order already received
     // and completed locally, even when the stale marker has a newer timestamp.
     $completedStatusRaw = $remoteFiles[$completedStatusPath];
-    cms_order_chatgpt_update_local_order('multilingual', $completedId, [
-        'status' => 'received',
-        'status_updated_at' => gmdate(DATE_ATOM, time() - 7200),
-    ]);
+    $receivedFixtureOrder = cms_order_chatgpt_json_read($completedLocalOrderPath);
+    $receivedFixtureOrder['status'] = 'received';
+    $receivedFixtureOrder['status_updated_at'] = gmdate(DATE_ATOM, time() - 7200);
+    cms_order_chatgpt_json_write($completedLocalOrderPath, $receivedFixtureOrder);
     cms_order_chatgpt_github_write($completedStatusPath, [
         'schema_version' => 1,
         'site_id' => CMS_SITE_ID,
