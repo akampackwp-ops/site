@@ -29,7 +29,7 @@ $assert(str_contains($documentBuilder, '<!--KAVEH_SHARED_HEADER-->')
 $assert(str_contains($static, '$legacyHeaderPattern')
     && str_contains($static, '$legacyFooterPattern')
     && str_contains($static, 'data-cms-builder')
-    && str_contains($static, 'shared locale header'),
+    && str_contains($static, '$sharedHeader'),
     'legacy cached builder wrappers are replaced by the shared locale header and footer at delivery');
 $assert(str_contains($static, '$sharedDirectory')
     && str_contains($static, 'str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html)')
