@@ -44,8 +44,8 @@ function cms_order_chatgpt_worker_run(): string
 
     try {
         $workerPdo = cms_auth_db();
-        // Auxiliary content automation must never prevent already-published
-        // GitHub orders and deliveries (especially translations) from syncing.
+        // Content automation now publishes plain-text translation notices;
+        // the legacy multilingual JSON order pipeline is not executed here.
         try {
             $autoQueue = cms_order_chatgpt_process_auto_events($workerPdo, 50);
         } catch (Throwable $autoQueueError) {
@@ -81,7 +81,7 @@ function cms_order_chatgpt_worker_run(): string
                         $moduleName = (string)($candidate['module'] ?? '');
                         $candidateId = (string)($candidate['order_id'] ?? '');
                         if (!cms_order_chatgpt_module_valid($moduleName) || !cms_order_chatgpt_id_valid($candidateId)) continue;
-                        if (!in_array($moduleName, ['seo', 'multilingual', 'content_studio', 'google_reports'], true)) continue;
+                        if (!in_array($moduleName, ['seo', 'content_studio', 'google_reports'], true)) continue;
                         if ($moduleName !== 'seo') {
                             $states = cms_module_state_read();
                             if (($states[$moduleName]['status'] ?? '') !== 'active') continue;
