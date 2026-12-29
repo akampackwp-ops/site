@@ -372,3 +372,20 @@ Commits:
 - MariaDB 10.11 و 11.4: هرکدام ۲۰۱ assertion.
 - Windows tests موفق؛ expanded UI/SEO: هر ۶ job موفق.
 - Run IDs: PHP tests 52362230425؛ module checks 52362230549؛ SEO editor 52362230498؛ Windows 52362230409؛ expanded UI/SEO 52362230512. MariaDB runs روی کد معادل تولیدی 52362009291 و هر دو نسخه موفق بودند؛ commitهای بعدی فقط تست lifecycle و مستندات را تکمیل کردند.
+
+
+## تفکیک آمار تحویل‌های نادیده‌گرفته‌شده از هشدارهای همگام‌سازی — ۱۴۰۵/۱۰/۰۸
+
+کد نهایی مورد آزمون: `31a3b04b695b4ee64e42cd320fb4846bf51e26a8`
+
+- شمار واقعی تحویل‌های کنارگذاشته‌شده از جزئیات هشدارهای تکراری جدا شد؛ اکنون تعداد بر پایهٔ تحویل‌های یکتای نادیده‌گرفته‌شده محاسبه می‌شود، اما جزئیات هشدار فقط موارد `recoverable` و `unknown` را نشان می‌دهد.
+- نشانگرهای قدیمی/عمدی و وضعیت‌های terminal در اعلان تکراری مدیریت نمایش داده نمی‌شوند؛ حفاظت immutable سفارش‌های terminal حفظ شده است.
+- قراردادهای تست ترجمه برای شمارش مستقل و فیلتر جزئیات به‌روزرسانی شدند.
+- PHP module checks — run `52526071836`: موفق.
+- PHP syntax and tests — run `52526071693`: موفق.
+- SEO editor checks — run `52526071579`: موفق.
+- Windows tests — run `52526071546`: موفق؛ PHP lint: ۲۲۱/۲۲۱، PHP tests: ۵۴/۵۴، Node syntax: ۳۷/۳۷، Node tests: ۶/۶.
+- Expanded UI/SEO/browser suites — run `52526071492`: موفق؛ هر ۶ job موفق، شامل Firefox، WebKit، Public UI، Builder/editor، SEO و sitemap چندزبانه.
+- MariaDB integration — run `52526071438`: موفق؛ MariaDB 10.11 و 11.4.
+
+این تأیید فقط رفتار شمارش و اعلان همگام‌سازی و مجموعه آزمون‌های ثبت‌شده را پوشش می‌دهد؛ آزمون end-to-end با داده خصوصی نصب XAMPP و انتقال واقعی GitHub همچنان در فهرست کارهای باز باقی است.
