@@ -41,7 +41,9 @@ $assert(!str_contains($serviceSource, 'mod_multilingual_translation_jobs')
     && !str_contains($serviceSource, 'kaveh-translation-package')
     && !str_contains($serviceSource, 'function cms_multilingual_export_package(')
     && !str_contains($serviceSource, 'function cms_multilingual_import_bundle(')
-    && !str_contains($serviceSource, 'function cms_multilingual_process_translation_jobs('),
+    && !str_contains($serviceSource, 'function cms_multilingual_process_translation_jobs(')
+    && !str_contains($serviceSource, 'function cms_multilingual_publish_entry(')
+    && !str_contains($serviceSource, 'function cms_multilingual_publish_entry_unlocked('),
     'translation service contains no legacy JSON order, bundle, delivery or provider queue implementation');
 $assert(!str_contains($serviceSource, 'cms_multilingual_content_seo_ready')
     && !str_contains($serviceSource, 'cms_multilingual_site_seo_ready'),
