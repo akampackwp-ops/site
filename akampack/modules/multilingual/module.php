@@ -247,6 +247,19 @@ return [
         },
         'update' => static function (array $context): void {
             $pdo = ($context['database'])();
+            // Permanently retire the old provider-driven translation job queue.
+            // No active worker consumes this table; pending work is represented by
+            // plain-text GitHub notices and direct destination-HTML edits instead.
+            $legacyTranslationJobs = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_translation_jobs'")->fetchColumn();
+            if ($legacyTranslationJobs !== false) {
+                $pdo->exec(
+                    "UPDATE mod_multilingual_translation_jobs
+                     SET status = 'cancelled', last_error = 'Retired in favor of direct HTML review'
+                     WHERE status IN ('pending', 'processing', 'failed')"
+                );
+                $pdo->exec('DROP TABLE mod_multilingual_translation_jobs');
+            }
+
             $columns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_entries')->fetchAll(PDO::FETCH_COLUMN);
             if (!in_array('body_html_path', $columns, true)) {
                 $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN body_html_path VARCHAR(255) NULL AFTER html_path');
