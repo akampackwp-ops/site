@@ -2940,7 +2940,7 @@ $recordIgnored = static function (
     ) use (&$result, $module): void {
         if ($kind === 'status') $result['ignored_statuses'][] = $name;
         else $result['ignored'][] = $name;
-        if (count($result['ignored_details']) < 200) {
+        if (count($result['ignored_details']) < 5000) {
             $result['ignored_details'][] = [
                 'module' => $module,
                 'kind' => $kind,
