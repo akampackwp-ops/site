@@ -9,6 +9,12 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     if (!$condition) throw new RuntimeException('Multilingual HTML validation contract failed: ' . $message);
 };
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+$assert(cms_multilingual_language_display_name('en', 'fa-IR', 'فارسی') === 'Persian'
+    && cms_multilingual_language_display_name('en', 'ar', 'العربية') === 'Arabic',
+    'English language switchers localize Persian and Arabic language names without leaking RTL text');
+$assert(cms_multilingual_language_display_name('ar', 'fa-IR', 'فارسی') === 'الفارسية'
+    && cms_multilingual_language_display_name('ar', 'en', 'English') === 'الإنجليزية',
+    'Arabic language switchers display language names in Arabic');
 
 $assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2 و LDPE', 'Visit number 2 and LDPE', 'en'),
     'English output preserves technical codes and uses ASCII digits');
