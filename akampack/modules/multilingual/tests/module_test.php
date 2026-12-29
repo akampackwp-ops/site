@@ -699,6 +699,9 @@ $assert(str_contains($joinQueueCode, "if ((int) (\$candidate['actor_id'] ?? 0) !
 
 $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
     'both initial and locale-join orders require a real local outbox and a verified absent remote copy before mutation');
+$assert(substr_count($translationOrderSource, 'if the source has 2, return 2—not ۲ or ٢') === 2
+    && substr_count($translationOrderSource, 'اگر مبدأ 2 است، مقصد نیز باید 2 باشد نه ۲ یا ٢') === 3,
+    'every initial and locale-join translation prompt explicitly demonstrates exact Persian, Arabic-Indic and Latin digit preservation');
 $assert(str_contains($translationOrderSource, 'cms_multilingual_translation_is_source_copy(')
     && !str_contains($translationOrderSource, "hash_equals(\$segment['source'], (string)\$stored['translation'])"),
     'shared translation reconciliation preserves the approved Persian legal company name instead of repeatedly re-queuing it');
