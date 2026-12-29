@@ -669,7 +669,8 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-module-summary>span>span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px;font-size:11px;font-weight:600}
 .github-module-summary>span>span:nth-child(2){background:#f1f2f3;color:#555b62}
 .github-module-summary>span>span:nth-child(3){background:#eaf7ee;color:#18713a}
-@media(max-width:900px){.github-module-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:520px){.github-module-summary{grid-template-columns:1fr}}
+@media(max-width:900px){.github-module-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.github-module-summary{grid-template-columns:1fr}}
 .github-order{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;transition:background .15s ease,padding .15s ease}
 .github-order:hover{padding-inline:10px;background:#f8fbfb}
 .github-order-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf5f4;color:#34716c;font-size:17px}
