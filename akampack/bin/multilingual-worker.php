@@ -101,33 +101,23 @@ try {
     }
     $reconciledJobs = cms_multilingual_queue_missing_source_html($pdo);
     $buildResult = $buildService($pdo, $limit);
-    if (!function_exists('cms_multilingual_sync_published_html_to_github')) {
-        require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
-    }
-    $githubSyncResult = cms_multilingual_sync_published_html_to_github($pdo, min(500, max(100, $limit * 5)));
-
-    // Create review notices only after one batch sync has confirmed the Persian
-    // source files in GitHub. This keeps GitHub API work bounded for large queues.
-    $confirmedSourcePaths = array_merge(
-        is_array($githubSyncResult['synced'] ?? null) ? $githubSyncResult['synced'] : [],
-        is_array($githubSyncResult['unchanged'] ?? null) ? $githubSyncResult['unchanged'] : []
-    );
+    // The background worker is local-only: build static HTML and queue plain-text
+    // notices. GitHub API calls are reserved for the dashboard's Send/Receive actions.
     $noticeFailures = 0;
+    $queuedNoticeCount = 0;
+    $unchangedNoticeCount = 0;
     $noticeSourceIds = is_array($buildResult['notice_source_ids'] ?? null)
         ? array_values(array_unique(array_filter($buildResult['notice_source_ids'], 'is_string'))) : [];
     foreach ($noticeSourceIds as $noticeSourceId) {
         try {
-            $noticeResult = cms_multilingual_publish_translation_notices(
-                $pdo,
-                $noticeSourceId,
-                null,
-                $confirmedSourcePaths
-            );
-            if (!in_array($noticeResult['status'] ?? '', ['published', 'not-published'], true)) {
-                throw new RuntimeException('وضعیت انتشار اعلان ترجمه قابل تأیید نیست.');
+            $noticeResult = cms_multilingual_publish_translation_notices($pdo, $noticeSourceId);
+            if (!in_array($noticeResult['status'] ?? '', ['queued', 'not-published'], true)) {
+                throw new RuntimeException('وضعیت صف اعلان ترجمه قابل تأیید نیست.');
             }
+            $queuedNoticeCount += count($noticeResult['queued'] ?? []);
+            $unchangedNoticeCount += count($noticeResult['unchanged'] ?? []);
         } catch (Throwable $noticeException) {
-            error_log('Multilingual translation notice publish failed: ' . $noticeException->getMessage());
+            error_log('Multilingual translation notice queue failed: ' . $noticeException->getMessage());
             try {
                 cms_multilingual_queue_source_change($pdo, $noticeSourceId, 'translation-notice-retry');
             } catch (Throwable $queueException) {
@@ -154,16 +144,14 @@ try {
     fwrite(
         STDOUT,
         sprintf(
-            "Multilingual build queue: reconciled=%d processed=%d failed_this_run=%d failed_total=%d pending=%d; GitHub HTML synced=%d pulled=%d unchanged=%d deleted=%d. Translation notices are plain text.\n",
+            "Multilingual local build queue: reconciled=%d processed=%d failed_this_run=%d failed_total=%d pending=%d; translation notices queued=%d unchanged=%d. GitHub sync is deferred to dashboard Send/Receive.\n",
             $reconciledJobs,
             (int) ($buildResult['processed'] ?? 0),
             (int) ($buildResult['failed'] ?? 0),
             $failedTotal,
             (int) ($buildResult['remaining'] ?? 0),
-            count($githubSyncResult['synced'] ?? []),
-            count($githubSyncResult['pulled'] ?? []),
-            count($githubSyncResult['unchanged'] ?? []),
-            count($githubSyncResult['deleted'] ?? [])
+            $queuedNoticeCount,
+            $unchangedNoticeCount
         )
     );
 } catch (Throwable $exception) {
