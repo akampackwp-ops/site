@@ -1055,6 +1055,13 @@ $assert($sourceArchiveRecoveryCatch !== false && $sourceArchiveRecoveryQueue !==
     && str_contains($translationServiceSource, "ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0"),
     'a failed Persian archive refresh after memory-only recovery calls the shared durable, idempotent retry scheduler');
 
+$workerSourceArchiveCatch = strpos($translationServiceSource, 'Persian source archive rebuild failed');
+$workerSourceArchiveQueue = $workerSourceArchiveCatch === false
+    ? false
+    : strpos($translationServiceSource, 'cms_multilingual_queue_source_archive_retry($pdo)', $workerSourceArchiveCatch);
+$assert($workerSourceArchiveCatch !== false && $workerSourceArchiveQueue !== false,
+    'the scheduled build worker uses the same durable source-archive retry scheduler when its deferred rebuild fails');
+
 
 $multiLocaleReplacementOrder = [];
 $enReplacement = 'ml-20261229-120000-abcdef12';
