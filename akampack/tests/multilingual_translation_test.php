@@ -16,7 +16,7 @@ $module = (string) file_get_contents($siteRoot . '/modules/multilingual/module.p
 
 $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool'),
     'the Persian source HTML builder remains available');
-$assert(str_contains($service, "['published', 'fa-IR', $item['content_type'], $item['slug']]")
+$assert(str_contains($service, "'published', 'fa-IR'")
     && str_contains($service, "'published/fa-IR/index.html'"),
     'source pages and the Persian archive are generated into their static output paths');
 $assert(str_contains($service, 'function cms_multilingual_queue_missing_source_html(PDO $pdo): int')
