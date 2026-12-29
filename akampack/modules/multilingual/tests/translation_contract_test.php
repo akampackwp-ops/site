@@ -27,6 +27,8 @@ $assert(str_contains($coreOrderSource, "'ignored_details' => []")
     && str_contains($importerSource, "'unchanged_failed_delivery'")
     && str_contains($githubAdminSource, "'ignored_details' => \$ignoredDetailPayload")
     && str_contains($githubAdminSource, "(\$ignoredDetail['kind'] ?? 'deliveries') !== 'deliveries'")
+    && str_contains($githubAdminSource, "\$ignoredOrderId . ' / ' . \$ignoredFile")
+    && str_contains($githubAdminSource, "\$noticeReason !== ''")
     && str_contains($githubAdminSource, 'جزئیات فایل‌های کنارگذاشته‌شده:')
     && str_contains($githubAdminSource, 'قابل بازیابی'),
     'translation synchronization returns bounded per-file reasons and recovery classifications from sync through import to the admin response');
