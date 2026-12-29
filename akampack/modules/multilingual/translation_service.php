@@ -141,6 +141,40 @@ function cms_multilingual_ensure_segment_memory_table(PDO $pdo): void
     );
 }
 
+/**
+ * Existing installations do not gain indexes when CREATE TABLE IF NOT EXISTS
+ * runs after a module update. Ensure the composite lookup index used by package
+ * export exists before reading translation memory for a source/locale pair.
+ */
+function cms_multilingual_ensure_segment_memory_lookup_index(PDO $pdo): void
+{
+    static $checkedConnections = [];
+    $connectionKey = (string) spl_object_id($pdo);
+    if (isset($checkedConnections[$connectionKey])) return;
+
+    $indexExists = $pdo->prepare(
+        "SELECT 1 FROM information_schema.statistics
+         WHERE table_schema = DATABASE()
+           AND table_name = 'mod_multilingual_segment_memory'
+           AND index_name = 'mod_multilingual_segment_memory_lookup'
+         LIMIT 1"
+    );
+    $indexExists->execute();
+    if ($indexExists->fetchColumn() === false) {
+        try {
+            $pdo->exec(
+                'ALTER TABLE mod_multilingual_segment_memory
+                 ADD INDEX mod_multilingual_segment_memory_lookup (source_content_id, locale, status)'
+            );
+        } catch (PDOException $exception) {
+            // Another request may have created the same index concurrently.
+            $indexExists->execute();
+            if ($indexExists->fetchColumn() === false) throw $exception;
+        }
+    }
+    $checkedConnections[$connectionKey] = true;
+}
+
 /** Return the installation URL prefix calculated by the central bootstrap. */
 function cms_multilingual_base_path(): string
 {
@@ -1112,6 +1146,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
         && cms_multilingual_slug_is_valid((string) $existingCategory['entry_slug'])
         ? (string) $existingCategory['entry_slug'] : null;
     $allSegments = cms_multilingual_collect_segments($loaded['document']['content']);
+    cms_multilingual_ensure_segment_memory_lookup_index($pdo);
     $memoryQuery = $pdo->prepare(
         "SELECT segment_id, path, source_hash, source_text, translation, status
          FROM mod_multilingual_segment_memory
