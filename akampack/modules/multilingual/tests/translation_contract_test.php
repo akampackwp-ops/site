@@ -826,9 +826,9 @@ $assert($manualCode !== ''
 $githubAdminSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php'));
 $assert(!str_contains($githubAdminSource, 'multilingual_shared')
     && !str_contains($githubAdminSource, "'multilingual' => 'ترجمه محتوا'")
-    && !str_contains($githubAdminSource, 'multilingual-join-<locale>-<number>')
-    && str_contains($githubAdminSource, 'روند سفارش JSON ترجمه غیرفعال شده است'),
-    'the GitHub admin no longer exposes shared-string or per-content JSON translation order instructions');
+    && str_contains($githubAdminSource, 'روند سفارش JSON ترجمه غیرفعال شده است')
+    && !str_contains($githubAdminSource, 'name="action" value="publish_multilingual_orders"'),
+    'the GitHub admin no longer exposes legacy translation order cards or active send controls');
 $pairCount = 0;
 foreach (['page-1', 'page-2', 'page-3', 'page-4', 'page-5'] as $pageId) {
     foreach (['ar', 'en'] as $locale) {
