@@ -2743,7 +2743,8 @@ function cms_multilingual_store_source_output(
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
         || preg_match('/\\Apublished\\/fa\\/(?:article\\/)?[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
-            && $relativePath !== 'published/fa/blog/index.html') {
+            && $relativePath !== 'published/fa/blog/index.html'
+            && $relativePath !== 'published/fa/index.html') {
         throw new InvalidArgumentException('فراداده خروجی فارسی معتبر نیست.');
     }
     $statement = $pdo->prepare(
