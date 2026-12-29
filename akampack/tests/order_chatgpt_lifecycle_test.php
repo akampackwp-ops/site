@@ -679,6 +679,40 @@ try {
         && empty($repairedDeletedArchives['archive_error']),
         'retry verifies the actual GitHub archive and reason files, restoring either one if its recorded path was deleted remotely');
 
+    // Existing paths are not proof of intact immutable records: a remote object
+    // can be replaced or partially corrupted independently of the local return index.
+    $remoteFiles[$deletedRemoteArchivePath] = json_encode([
+        'schema_version' => 1,
+        'site_id' => CMS_SITE_ID,
+        'module' => 'seo',
+        'order_id' => $archiveRetryId,
+        'payload' => ['proof' => 'tampered-delivery'],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $remoteFiles[$deletedRemoteReasonPath] = json_encode([
+        'site_id' => CMS_SITE_ID,
+        'module' => 'seo',
+        'order_id' => 'foreign-returned-order',
+        'delivery_sha256' => str_repeat('d', 64),
+        'reason' => 'tampered reason',
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $repairedCorruptArchives = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $archiveRetryId, 'Retry after remote archive corruption.', 'TranslationValidationFailure',
+        $archiveRetryDelivery, 'seo-return-archive-retry-1.json', true, str_repeat('d', 40)
+    );
+    $verifiedRemoteArchive = json_decode((string) ($remoteFiles[$deletedRemoteArchivePath] ?? ''), true);
+    $verifiedRemoteReason = json_decode((string) ($remoteFiles[$deletedRemoteReasonPath] ?? ''), true);
+    $assert(is_array($verifiedRemoteArchive)
+        && hash_equals(
+            (string) ($archiveRetryOrderAfter['delivery_sha256'] ?? ''),
+            cms_order_chatgpt_delivery_payload_sha256($verifiedRemoteArchive)
+        )
+        && ($verifiedRemoteReason['site_id'] ?? null) === CMS_SITE_ID
+        && ($verifiedRemoteReason['module'] ?? null) === 'seo'
+        && ($verifiedRemoteReason['order_id'] ?? null) === $archiveRetryId
+        && ($verifiedRemoteReason['reason'] ?? null) === 'Simulated archive retry.'
+        && empty($repairedCorruptArchives['archive_error']),
+        'retry repairs corrupt archive payloads and reason records instead of trusting an existing GitHub path');
+
     // Payload-free returns (used by multilingual revision rebuilding) must also
     // recover by order identity if the local order-index update was interrupted.
     $payloadFreeReturnId = 'seo-payload-free-return-20261228';
