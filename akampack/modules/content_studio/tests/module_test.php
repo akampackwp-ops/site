@@ -66,7 +66,7 @@ $assert(str_contains($githubAdminSource,'name="action" value="refresh_all_orders
     && !str_contains($githubAdminSource,'$orderDisplayNumbers')
     && !str_contains($githubAdminSource,'data-save-indicator'),
     'GitHub dashboard retains the other-order refresh action and removes the legacy translation refresh control');
-$assert(str_contains($githubAdminSource,"in_array($action, ['publish_multilingual_orders', 'refresh_multilingual_orders'], true)")
+$assert(str_contains($githubAdminSource, 'in_array($action, [\'publish_multilingual_orders\', \'refresh_multilingual_orders\'], true)')
     && !str_contains($githubAdminSource,'cms_order_chatgpt_import_multilingual()')
     && !str_contains($githubAdminSource,'cms_multilingual_requeue_needs_revision_orders('),
     'legacy translation receive actions are blocked and no longer import JSON deliveries or status files');
@@ -1065,7 +1065,8 @@ $assert(str_contains($githubAdminSource,'remote_order_filename')
     && str_contains($githubAdminSource,'استودیو محتوا و مقالات')
     && str_contains($githubAdminSource,'گزارش و تحلیل گوگل')
     && str_contains($githubAdminSource,'cms_github_order_readable_datetime')
-    && !str_contains($githubAdminSource,'multilingual-join-'),
+    && !str_contains($githubAdminSource, "'multilingual' => 'ترجمه محتوا'")
+    && str_contains($githubAdminSource, '(($order[\'module\'] ?? \'\') !== \'multilingual\')'),
     'GitHub order list keeps other module sequence names and excludes legacy translation orders');
 $assert(str_contains($librarySource,"$"."storedDraft=$"."state['cms_draft']")&&str_contains($librarySource,"cms_content_repository_find($"."pdo,$"."storedPublicId)")&&str_contains($librarySource,"content_studio_draft_source_matches($"."storedRecord['source_document']['content']??[],$"."article,$"."file)"),'repeated CMS draft creation reuses only a stored draft whose identity, source hash and article source still match');
 $completionStart=strpos($librarySource,'function content_studio_complete_article');$completionEnd=strpos($librarySource,'function content_studio_queue_items',$completionStart);$completionSource=$completionStart!==false&&$completionEnd!==false?substr($librarySource,$completionStart,$completionEnd-$completionStart):'';
