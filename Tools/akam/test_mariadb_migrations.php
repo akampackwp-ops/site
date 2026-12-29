@@ -1938,14 +1938,12 @@ try {
         $savedRobotsValue = $savedTranslationRobots->fetchColumn();
         $assert($savedRobotsValue === 'noindex,follow'
             && !isset($robotsSavedSitemap[$currentTranslatedArticleUrl])
-            && !isset($robotsSavedSitemap[$sourceArticleUrl]['en'])
-            ,
+            && !isset($robotsSavedSitemap[$sourceArticleUrl]['en']),
             'saving a translated page robots override persists independent SEO metadata and removes its URL and hreflang from the sitemap without rebuilding assistant-owned HTML');
         cms_multilingual_save_entry_robots($pdo, $articlePublicId, 'en', null);
         $robotsResetSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(isset($robotsResetSitemap[$currentTranslatedArticleUrl])
-            && ($robotsResetSitemap[$sourceArticleUrl]['en'] ?? null) === $currentTranslatedArticleUrl
-            , 'clearing a translated page robots override restores its sitemap URL and reciprocal hreflang independently of translation HTML');
+            && ($robotsResetSitemap[$sourceArticleUrl]['en'] ?? null) === $currentTranslatedArticleUrl, 'clearing a translated page robots override restores its sitemap URL and reciprocal hreflang independently of translation HTML');
     }
 
 
