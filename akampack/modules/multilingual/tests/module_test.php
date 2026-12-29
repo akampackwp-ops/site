@@ -128,8 +128,11 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, 'translation-notices/')
     && str_contains($noticeSource, 'akampack-source-fingerprint')
     && str_contains($noticeSource, 'بدون وابستگی به سئو')
+    && str_contains($noticeSource, 'کل سکشن فعلی را از HTML فارسی بردار و جایگزین سکشن متناظر')
+    && str_contains($noticeSource, 'data-*')
+    && str_contains($noticeSource, 'سکشن‌های بدون تغییر را دست‌نخورده نگه دار')
     && !str_contains($noticeSource, 'seo_'),
-    'published content creates one plain-text, SEO-independent GitHub review notice per locale');
+    'published content creates a plain-text notice requiring complete changed-section replacement and SEO isolation');
 $queueStart = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(');
 $queueEnd = $queueStart === false ? false : strpos($serviceSource, "\nfunction ", $queueStart + 10);
 $queueSource = $queueStart === false ? '' : substr($serviceSource, $queueStart, $queueEnd === false ? null : $queueEnd - $queueStart);
