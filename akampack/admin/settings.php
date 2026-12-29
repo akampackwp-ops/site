@@ -116,6 +116,8 @@ if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
             $faviconPreviewUrl = cms_media_public_url($faviconItem);
         } else {
             $faviconItem = null;
+            $faviconPreviewUrl = '';
+            $faviconPreviewFallbackUrl = '';
         }
     } catch (Throwable $exception) {
         // Keep the authenticated media endpoint as a fallback for legacy files
