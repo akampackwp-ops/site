@@ -1501,9 +1501,7 @@ try {
             'html_path' => 'published/en/article/' . $deleteEnglishSlug . '/index.html',
             'html_hash' => hash_file('sha256', $deleteEnglishFile),
             'body_path' => $deleteBodyPath,
-            'body_hash' => hash('sha256', $deleteBodyHtml),
             'pending_body_path' => $deletePendingBodyPath,
-            'pending_body_hash' => hash('sha256', $deletePendingBodyHtml),
             'source_hash' => str_repeat('f', 64),
         ]);
         $pdo->prepare(
