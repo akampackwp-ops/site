@@ -266,16 +266,11 @@ $sharedJobEnd = $sharedJobStart === false ? false : strpos($translationServiceSo
 $sharedJobSource = $sharedJobStart !== false
     ? substr($translationServiceSource, $sharedJobStart, $sharedJobEnd !== false ? $sharedJobEnd - $sharedJobStart : null)
     : '';
-$sharedDeltaLookup = strpos($sharedJobSource, 'SELECT source_hash, translation FROM mod_multilingual_shared');
-$sharedChromeCheck = strpos($sharedJobSource, '($chromeResult[\'status\'] ?? \'\') === \'needs_translation\'');
-$sharedDoneUpdate = strpos($sharedJobSource, "SET status = 'done', last_error = NULL");
-$assert($sharedDeltaLookup !== false
-    && str_contains($sharedJobSource, 'cms_multilingual_translation_is_source_copy')
-    && str_contains($sharedJobSource, 'cms_multilingual_target_translation_is_valid')
-    && str_contains($sharedJobSource, 'cms_multilingual_translation_preserves_protected_tokens'),
-    'automatic shared translation jobs retry missing, source-copy, invalid or token-damaged approved segments');
-$assert($sharedChromeCheck !== false && $sharedDoneUpdate !== false && $sharedChromeCheck < $sharedDoneUpdate,
-    'automatic shared translation jobs cannot become done until generated header/footer passes localization validation');
+$assert(str_contains($sharedJobSource, "'retired' => true")
+    && str_contains($sharedJobSource, 'Legacy provider translation retired; use direct HTML review')
+    && !str_contains($sharedJobSource, 'cms_multilingual_provider_translate(')
+    && !str_contains($sharedJobSource, 'cms_multilingual_provider_translate_shared('),
+    'legacy automatic shared/content provider translation is retired and cannot create translations');
 $sharedFailureBuild = strpos($bundleImportSource, 'cms_multilingual_build_shared_chrome($pdo, (string) $locale, true)');
 $sharedFailureFinalize = $sharedFailureBuild === false
     ? false
