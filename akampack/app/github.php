@@ -1219,8 +1219,11 @@ function cms_github_api_request(string $repository, string $branch, string $meth
             throw new RuntimeException('هویت سایت برای دسترسی به فضای سفارش‌های GitHub معتبر نیست.');
         }
         $ownedRemoteRoot = 'sites/' . CMS_SITE_ID . '/order-chatgpt/';
+        $ownedTranslationNoticeRoot = 'sites/' . CMS_SITE_ID . '/translation-notices/';
         $ownedSeoReportPath = 'sites/' . CMS_SITE_ID . '/seo/reports/current.json';
-        if (!str_starts_with($path, $ownedRemoteRoot) && $path !== $ownedSeoReportPath) {
+        if (!str_starts_with($path, $ownedRemoteRoot)
+            && !str_starts_with($path, $ownedTranslationNoticeRoot)
+            && $path !== $ownedSeoReportPath) {
             throw new InvalidArgumentException('دسترسی به فضای سفارش‌های سایت دیگر مجاز نیست.');
         }
     }
