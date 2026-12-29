@@ -2688,17 +2688,24 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
             || !is_string($segment['source_hash'] ?? null)
             || !is_string($segment['translation'] ?? null)
             || !isset($current[$segment['key']])
-            || isset($seen[$segment['key']])
-            || $current[$segment['key']] !== $segment['source']
+            || isset($seen[$segment['key']])) {
+            throw new CmsMultilingualTranslationContentViolation('قطعه مشترک ناقص یا تکراری است: ' . (is_array($segment) && is_string($segment['key'] ?? null) ? $segment['key'] : 'unknown'));
+        }
+        if ($current[$segment['key']] !== $segment['source']
             || !hash_equals(hash('sha256', $current[$segment['key']]), $segment['source_hash'])
-            || $segment['id'] !== 'sh_' . substr(hash('sha256', $segment['key']), 0, 20)
-            || trim($segment['translation']) === ''
-            || strlen($segment['translation']) > 2000
-            || preg_match('//u', $segment['translation']) !== 1
-            || cms_multilingual_translation_is_source_copy($segment['source'], $segment['translation'], $locale)
-            || !cms_multilingual_target_translation_is_valid($segment['translation'], $locale)
-            || !cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'], $locale)) {
-            throw new InvalidArgumentException('ترجمه مشترک ناقص، تکراری، قدیمی یا دارای نشانه فنی/عددی تغییر یافته است: ' . (is_array($segment) && is_string($segment['key'] ?? null) ? $segment['key'] : 'unknown'));
+            || $segment['id'] !== 'sh_' . substr(hash('sha256', $segment['key']), 0, 20)) {
+            throw new CmsMultilingualTranslationContentViolation('قطعه مشترک با نسخه فعلی منبع تطبیق ندارد: ' . $segment['key']);
+        }
+        if (trim($segment['translation']) === '' || strlen($segment['translation']) > 2000
+            || preg_match('//u', $segment['translation']) !== 1) {
+            throw new CmsMultilingualTranslationContentViolation('ترجمه قطعه مشترک ناقص یا نامعتبر است: ' . $segment['key']);
+        }
+        if (cms_multilingual_translation_is_source_copy($segment['source'], $segment['translation'], $locale)
+            || !cms_multilingual_target_translation_is_valid($segment['translation'], $locale)) {
+            throw new CmsMultilingualTranslationContentViolation('ترجمه قطعه مشترک هنوز با زبان مقصد سازگار نیست: ' . $segment['key']);
+        }
+        if (!cms_multilingual_translation_preserves_protected_tokens($segment['source'], $segment['translation'], $locale)) {
+            throw new CmsMultilingualProtectedTokenViolation('نشانه فنی یا عددی قطعه مشترک تغییر کرده است: ' . $segment['key']);
         }
         $seen[$segment['key']] = true;
         $validated[] = $segment;
