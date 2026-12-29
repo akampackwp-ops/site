@@ -817,6 +817,7 @@ try {
              SET e.source_meta_hash = SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256)
              WHERE e.status = 'published' AND e.equivalence_verified = 1 AND e.source_hash = c.source_hash"
         );
+        $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE locale IN ('en', 'ar')");
         cms_multilingual_finalize_locale_readiness($pdo);
         cms_multilingual_build_homepage_map($pdo);
         cms_multilingual_build_locale_map($pdo);
