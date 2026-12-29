@@ -9,7 +9,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     if (!$condition) throw new RuntimeException('Multilingual HTML validation contract failed: ' . $message);
 };
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
-$adminContent = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/content.php');
+$adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
 $assert(str_contains($adminContent, "CMS_BASE_PATH . '/' . rawurlencode((string) \$item['slug']) . '/'")
     && !str_contains($adminContent, "($type === 'page' ? 'page/' : 'article/')"),
     'published content list links use the root-level canonical slug without legacy page/article prefixes');
