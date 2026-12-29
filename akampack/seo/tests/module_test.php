@@ -34,6 +34,19 @@ $assert($visibilityPanelPosition !== false && $mainClosePosition !== false && $v
     'search visibility settings are rendered at the bottom of the SEO page');
 $assert(!str_contains($adminSource, 'با فعال‌کردن این گزینه، صفحات عمومی سایت'),
     'the long search visibility explanation is removed from the SEO page');
+
+$assert(str_contains($adminSource, 'grid-template-columns:repeat(5,minmax(0,1fr))'),
+    'SEO content score cards use five desktop columns');
+$assert(str_contains($adminSource, '<h2>وضعیت گزارش گوگل</h2>')
+    && !str_contains($adminSource, 'وضعیت کلیدواژه‌های گزارش گوگل'),
+    'Google report section uses the shorter heading');
+$assert(!str_contains($adminSource, 'شناسه گزارش:')
+    && !str_contains($adminSource, 'seo-google-limitations')
+    && !str_contains($adminSource, 'تمام عبارت‌های موجود در جدیدترین گزارش ذخیره‌شده نمایش داده می‌شوند'),
+    'internal snapshot identifier and Google report caveats are omitted from the SEO dashboard');
+$assert(str_contains($adminSource, 'action" value="enqueue_editor_audits"')
+    && str_contains($adminSource, 'action" value="enqueue_page_seo_orders"'),
+    'manual SEO enqueue controls remain available because these actions are not automatically triggered by publishing');
 $orderSchema = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $deliverySchema = json_decode((string) file_get_contents($root . '/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $assert(in_array('brand_reference', $orderSchema['required'] ?? [], true) && in_array('brand_reference', $orderSchema['properties']['task']['required'] ?? [], true) && isset($orderSchema['properties']['brand_reference']['properties']['entrypoint']) && isset($orderSchema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']), 'SEO order schema requires the central brand reference at root and inside task');
