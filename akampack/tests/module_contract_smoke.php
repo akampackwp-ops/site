@@ -101,7 +101,6 @@ foreach ([
 foreach ([
     'order-chatgpt/content_studio/README.md',
     'order-chatgpt/seo/README.md',
-    'order-chatgpt/multilingual/README.md',
     'order-chatgpt/google_reports/README.md',
     'modules/google_reports/CHATGPT_WORKFLOW.md',
     'modules/google_reports/AI-ANALYSIS-GUIDE.md',
@@ -163,8 +162,6 @@ $moduleReferenceSets = [
         'akampack/docs-brand/company-info/knowledge/products/README.md',
     ],
     'multilingual' => [
-        'akampack/order-chatgpt/multilingual/README.md',
-        'docs-cms/website-development/php-managed-website/order-chatgpt/multilingual/README.md',
         'docs-cms/website-development/php-managed-website/modules/multilingual/README.md',
         'akampack/modules/multilingual/order.schema.json',
         'akampack/modules/multilingual/delivery.schema.json',
