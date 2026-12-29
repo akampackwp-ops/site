@@ -2014,12 +2014,19 @@ function cms_order_chatgpt_import_multilingual(): array
                     error_log('Multilingual needs-revision status could not be saved: ' . get_class($statusError));
                 }
                 $ignored[] = $orderId;
+                $validationReasonCode = match (true) {
+                    $exception instanceof CmsMultilingualSourceCopyViolation => 'source_copy_remaining',
+                    $exception instanceof CmsMultilingualProtectedTokenViolation => 'protected_token_mismatch',
+                    $exception instanceof CmsMultilingualResponseViolation => 'incomplete_translation_response',
+                    $exception instanceof CmsMultilingualTranslationContentViolation => 'translation_content_invalid',
+                    default => 'translation_validation_failure',
+                };
                 $ignoredDetails[] = [
                     'module' => 'multilingual',
                     'kind' => 'deliveries',
                     'file' => (string) ($localOrder['remote_order_filename'] ?? $orderId),
                     'order_id' => (string) $orderId,
-                    'reason_code' => 'translation_validation_failure',
+                    'reason_code' => $validationReasonCode,
                     'reason' => 'تحویل به‌دلیل خطای اعتبارسنجی رد شد؛ سفارش اصلاحی از منبع فعلی ساخته یا بازیابی می‌شود. ' . substr($note, 0, 500),
                     'classification' => 'recoverable',
                 ];
