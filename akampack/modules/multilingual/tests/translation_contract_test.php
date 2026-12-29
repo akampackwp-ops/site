@@ -975,6 +975,8 @@ $assert($githubSyncCode !== ''
     && str_contains($githubSyncCode, 'HTML ترجمه‌شده باید عنوان اصلی h1 داشته باشد')
     && str_contains($githubSyncCode, 'akampack-source-fingerprint')
     && str_contains($githubSyncCode, 'sourceRevisionNeedsPromotion')
+    && str_contains($githubSyncCode, "if (!\$translationMatchesCurrentSource)")
+    && str_contains($githubSyncCode, 'leave the notice open until the assistant updates the marker')
     && str_contains($githubSyncCode, 'source_hash = IF(:current_source = 1, :source_hash, source_hash)')
     && str_contains($githubSyncCode, "if (!\$isSource && !empty(\$artifact['is_pending']))")
     && str_contains($githubSyncCode, 'Never upload an old local')
