@@ -21,7 +21,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.34', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.35', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -44,7 +44,10 @@ $assert(!str_contains($serviceSource, 'mod_multilingual_translation_jobs')
     && !str_contains($serviceSource, 'function cms_multilingual_import_bundle(')
     && !str_contains($serviceSource, 'function cms_multilingual_process_translation_jobs(')
     && !str_contains($serviceSource, 'function cms_multilingual_publish_entry(')
-    && !str_contains($serviceSource, 'function cms_multilingual_publish_entry_unlocked('),
+    && !str_contains($serviceSource, 'function cms_multilingual_publish_entry_unlocked(')
+    && !str_contains($serviceSource, 'function cms_multilingual_rebuild_published_entry(')
+    && !str_contains($serviceSource, 'cms_multilingual_with_publish_lock')
+    && str_contains($serviceSource, 'cms_multilingual_with_build_lock'),
     'translation service contains no legacy JSON order, bundle, delivery or provider queue implementation');
 $assert(!str_contains($serviceSource, 'cms_multilingual_content_seo_ready')
     && !str_contains($serviceSource, 'cms_multilingual_site_seo_ready'),
