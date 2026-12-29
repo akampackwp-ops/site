@@ -3026,7 +3026,16 @@ function cms_order_chatgpt_sync_module(string $module): array
     $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'ignored_details' => [], 'errors' => [], 'completion_markers' => [], 'return_markers' => []];
     $result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module);
     $result['return_markers'] = cms_order_chatgpt_sync_returned_markers($module);
-$recordIgnored = static function (
+    foreach (($result['return_markers']['errors'] ?? []) as $markerError) {
+        if (is_array($markerError)) {
+            $result['errors'][] = [
+                'file' => (string) ($markerError['order_id'] ?? ''),
+                'type' => 'RemoteReturnMarkerPending',
+                'message' => (string) ($markerError['message'] ?? 'نشانگر مرجوعی در صف GitHub همگام نشد.'),
+            ];
+        }
+    }
+    $recordIgnored = static function (
         string $kind,
         string $name,
         string $reasonCode = 'not_eligible',
