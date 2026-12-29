@@ -475,7 +475,7 @@ $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_even
     && str_contains($contentRepository, "\$publicationEvent = \$targetStatus === 'published' ? 'publication:'"),
     'Creating a draft queues content automation without creating a public translation notice');
 $assert(str_contains($automation, "in_array((\$content['status'] ?? ''), ['draft', 'published'], true)"), 'Automatic SEO events accept saved drafts and published content');
-$assert(str_contains($automation, "if (($current['status'] ?? '') !== 'published')")
+$assert(str_contains($automation, "if ((\$current['status'] ?? '') !== 'published')")
     && str_contains($automation, "cms_multilingual_publish_translation_notices("),
     'translation notices are emitted only after the source page or article is published');
 $assert(str_contains($automation, "'saved_content_changed'")
