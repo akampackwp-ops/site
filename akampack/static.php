@@ -155,6 +155,31 @@ if (!is_string($locale)
     http_response_code(400);
     exit('مسیر خروجی معتبر نیست.');
 }
+// If a root-level article HTML artifact is missing, resolve its real content type
+// before falling back to the dynamic renderer; pages keep priority on a valid page slug.
+if ($type === 'page' && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) === 1) {
+    require_once __DIR__ . '/app/content_repository.php';
+    $routePdo = cms_db($config);
+    if ($locale === 'fa') {
+        $publishedPage = cms_content_repository_find_published_by_slug($routePdo, 'page', $slug);
+        if ($publishedPage === null
+            && cms_content_repository_find_published_by_slug($routePdo, 'article', $slug) !== null) {
+            $type = 'article';
+        }
+    } elseif ($moduleActive) {
+        $publishedPage = $routePdo->prepare(
+            "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'page' AND slug = :slug AND status = 'published' LIMIT 1"
+        );
+        $publishedPage->execute(['locale' => $locale, 'slug' => $slug]);
+        if ($publishedPage->fetchColumn() === false) {
+            $publishedArticle = $routePdo->prepare(
+                "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND slug = :slug AND status = 'published' LIMIT 1"
+            );
+            $publishedArticle->execute(['locale' => $locale, 'slug' => $slug]);
+            if ($publishedArticle->fetchColumn() !== false) $type = 'article';
+        }
+    }
+}
 
 if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
     if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
