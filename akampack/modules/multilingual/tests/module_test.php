@@ -28,7 +28,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.51', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.52', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -114,6 +114,12 @@ $assert(str_contains($serviceSource, 'published/fa/')
     && str_contains($moduleSource, "published/fa-IR/")
     && str_contains($moduleSource, "published/fa/"),
     'module upgrade migrates the legacy Persian locale and stored HTML paths without deleting source data');
+ $assert(str_contains($moduleSource, 'Preflight every locale-bearing table')
+    && str_contains($moduleSource, "WHERE `locale` = 'fa'")
+    && str_contains($moduleSource, '$pdo->beginTransaction()')
+    && str_contains($moduleSource, '$pdo->rollBack()')
+    && str_contains($moduleSource, 'سوابق GitHub برای مسیرهای فارسی قدیمی و جدید'),
+    'fa-IR migration checks locale/path collisions before filesystem changes and applies database updates transactionally');
  $assert(str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
     && str_contains($moduleSource, "WHERE locale IN ('ar', 'en')")
     && str_contains($moduleSource, "SET status = 'draft', html_hash = NULL")
