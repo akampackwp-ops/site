@@ -1,21 +1,17 @@
 {
     "slug": "multilingual",
     "name": "مدیریت چندزبانه",
-    "version": "1.18.30",
+    "version": "1.18.31",
     "api": 1,
     "entry": "module.php",
     "public_entry": "public.php",
     "routes": [],
     "services": [
-        "translation.export_package",
-        "translation.import_package",
         "translation.languages",
         "translation.save_language",
         "translation.save_source_robots",
         "translation.save_entry_robots",
         "translation.delete_language",
-        "translation.export_shared",
-        "translation.import_shared",
         "translation.queue_rebuild",
         "translation.publish_entry",
         "translation.process_queue"
