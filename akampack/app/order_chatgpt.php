@@ -3134,11 +3134,6 @@ $recordIgnored = static function (
                     // and must not be reported as rejected/duplicate files.
                     continue;
                 }
-                if (($currentOrder['status'] ?? '') === 'completed') {
-                    // A completed local order is terminal; late remote markers are expected
-                    // and must not be reported as rejected/duplicate files.
-                    continue;
-                }
                 if (in_array(($currentOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)
                     || ($module === 'multilingual' && in_array(($currentOrder['status'] ?? ''), ['returned', 'received'], true))) {
                     // Returned and received multilingual orders are immutable: a fresh
