@@ -28,7 +28,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.55', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.56', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -167,6 +167,8 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, 'کل سکشن فعلی را از HTML فارسی بردار و جایگزین سکشن متناظر')
     && str_contains($noticeSource, 'data-*')
     && str_contains($noticeSource, 'سکشن‌های بدون تغییر را دست‌نخورده نگه دار')
+    && str_contains($noticeSource, 'گروه شرکت وطن گسترده ایرانیان پارسیان')
+    && str_contains($noticeSource, 'کدهای فنی PE، LDPE، LLDPE و HDPE')
     && str_contains($noticeSource, 'INSERT INTO mod_multilingual_translation_notices')
     && !str_contains($noticeSource, 'cms_github_workspace_request')
     && !str_contains($noticeSource, 'seo_'),
