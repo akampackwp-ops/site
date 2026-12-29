@@ -105,6 +105,42 @@ try {
         require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     }
     $githubSyncResult = cms_multilingual_sync_published_html_to_github($pdo, min(500, max(100, $limit * 5)));
+
+    // Create review notices only after one batch sync has confirmed the Persian
+    // source files in GitHub. This keeps GitHub API work bounded for large queues.
+    $confirmedSourcePaths = array_merge(
+        is_array($githubSyncResult['synced'] ?? null) ? $githubSyncResult['synced'] : [],
+        is_array($githubSyncResult['unchanged'] ?? null) ? $githubSyncResult['unchanged'] : []
+    );
+    $noticeFailures = 0;
+    $noticeSourceIds = is_array($buildResult['notice_source_ids'] ?? null)
+        ? array_values(array_unique(array_filter($buildResult['notice_source_ids'], 'is_string'))) : [];
+    foreach ($noticeSourceIds as $noticeSourceId) {
+        try {
+            $noticeResult = cms_multilingual_publish_translation_notices(
+                $pdo,
+                $noticeSourceId,
+                null,
+                $confirmedSourcePaths
+            );
+            if (!in_array($noticeResult['status'] ?? '', ['published', 'not-published'], true)) {
+                throw new RuntimeException('وضعیت انتشار اعلان ترجمه قابل تأیید نیست.');
+            }
+        } catch (Throwable $noticeException) {
+            error_log('Multilingual translation notice publish failed: ' . $noticeException->getMessage());
+            try {
+                cms_multilingual_queue_source_change($pdo, $noticeSourceId, 'translation-notice-retry');
+            } catch (Throwable $queueException) {
+                error_log('Multilingual translation notice retry enqueue failed: ' . $queueException->getMessage());
+            }
+            $noticeFailures++;
+        }
+    }
+    $buildResult['failed'] = (int) ($buildResult['failed'] ?? 0) + $noticeFailures;
+    $buildResult['remaining'] = (int) $pdo->query(
+        "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'pending'"
+    )->fetchColumn();
+
     // A newly received assistant-edited page becomes a published locale entry;
     // refresh the sitemap after the pull so it is discoverable immediately.
     if (function_exists('cms_multilingual_build_sitemap')) {
