@@ -1191,9 +1191,13 @@ try {
         $archiveRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'akampack' . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'blog';
         $archivePageOne = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'index.html');
         $archivePageTwo = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html');
-        $assert(str_contains($archivePageOne, '>Persian</a>')
-            && !str_contains($archivePageOne, '>فارسی</a>'),
-            'English public language switcher renders the Persian language name in English without leaking Persian script');
+        $archiveSwitcher = '';
+        if (preg_match('~<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->(.*?)<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->~s', $archivePageOne, $archiveSwitcherMatch) === 1) {
+            $archiveSwitcher = $archiveSwitcherMatch[1];
+        }
+        $assert(str_contains($archiveSwitcher, '>Persian</a>')
+            && !str_contains($archiveSwitcher, '>فارسی</a>'),
+            'English archive stores its page-specific Persian language link in the switcher payload for shared-header composition');
         $assert(str_contains($archivePageOne, 'rel="next" href="/en/blog/page/2/"')
             && str_contains($archivePageTwo, 'rel="prev" href="/en/blog/"')
             && str_contains($archivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/blog/page/2/"'),
