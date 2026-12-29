@@ -1097,7 +1097,7 @@ $assert(str_contains($githubAdminSource, '$ignoredStatusDetail')
     && str_contains($githubAdminSource, "['recoverable', 'unknown']")
     && str_contains($githubAdminSource, 'Terminal and intentional stale markers are expected immutable history')
     && str_contains($githubAdminSource, '$ignoredStatusFiles[$statusFile] = true;')
-    && !str_contains($githubAdminSource, "count(array_unique(array_filter("),
+    && str_contains($githubAdminSource, '$ignoredStatusFileCount = count($ignoredStatusFiles);'),
     'the translation sync notice counts only actionable invalid status files, not expected terminal or stale history');
 
 fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
