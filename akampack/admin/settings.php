@@ -430,7 +430,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'enabled' => $enabled,
                 ];
                 if ($current !== [] && (bool) ($current['is_enabled'] ?? false) === $enabled) continue;
-                cms_multilingual_save_language($pdo, $input);
+                cms_multilingual_save_language($pdo, $input, false);
             }
             // Preserve legacy translation data while disabling unsupported language outputs.
             foreach ($currentByLocale as $locale => $current) {
@@ -443,7 +443,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'direction' => (string) $current['direction'],
                     'robots' => (string) ($current['robots'] ?? 'index,follow'),
                     'enabled' => false,
-                ]);
+                ], false);
             }
             // Saving language preferences is deliberately settings-only.
             // Static HTML, switchers and translation notices are rebuilt only by
