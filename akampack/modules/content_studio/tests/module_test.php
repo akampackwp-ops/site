@@ -66,10 +66,11 @@ $assert(str_contains($githubAdminSource,'name="action" value="refresh_all_orders
     && !str_contains($githubAdminSource,'$orderDisplayNumbers')
     && !str_contains($githubAdminSource,'data-save-indicator'),
     'GitHub dashboard retains the other-order refresh action and removes the legacy translation refresh control');
-$assert(str_contains($githubAdminSource, 'in_array($action, [\'publish_multilingual_orders\', \'refresh_multilingual_orders\'], true)')
-    && !str_contains($githubAdminSource,'cms_order_chatgpt_import_multilingual()')
-    && !str_contains($githubAdminSource,'cms_multilingual_requeue_needs_revision_orders('),
-    'legacy translation receive actions are blocked and no longer import JSON deliveries or status files');
+$assert(!str_contains($githubAdminSource, 'publish_multilingual_orders')
+    && !str_contains($githubAdminSource, 'refresh_multilingual_orders')
+    && !str_contains($githubAdminSource, 'cms_order_chatgpt_import_multilingual()')
+    && !str_contains($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders('),
+    'legacy translation receive actions and JSON delivery/status import code are completely absent');
 $assert(str_contains($githubAdminSource,"foreach (['failures', 'sync_errors', 'errors'] as \$issueGroup)")&&str_contains($githubAdminSource,'$moduleIssues[] =')&&str_contains($githubAdminSource,'$partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8)'),'GitHub refresh reports per-order delivery import and synchronization errors instead of showing a misleading clean success');
 foreach (['workerSource', 'socialWorkerSource', 'socialQueueSource', 'orderSource', 'githubCoreSource', 'publisherSource', 'adminSource', 'bootstrapSource', 'configExampleSource', 'librarySource', 'contentRepositorySource', 'workflowSource', 'githubAdminSource', 'githubJsSource', 'centralOrderWorkerSource', 'workerInstallSource', 'moduleAdapterSource'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
