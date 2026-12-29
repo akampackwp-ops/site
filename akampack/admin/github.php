@@ -41,9 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-        if (in_array($action, ['publish_multilingual_orders', 'refresh_multilingual_orders'], true)) {
-            throw new RuntimeException('روند سفارش JSON ترجمه غیرفعال شده است؛ ترجمه از طریق اعلان متنی مستقل انجام می‌شود.');
-        } elseif ($action === 'publish_queued_orders') {
+        if ($action === 'publish_queued_orders') {
             // Publish a bounded batch in this single admin action. Each order is still
             // written as its own GitHub file/commit; this also works when browser
             // JavaScript is unavailable and the form falls back to normal POST.
@@ -184,7 +182,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // Optional order pipelines are included only when their modules are active.
             foreach (glob(dirname(__DIR__) . '/modules/*/order-chatgpt.php') ?: [] as $adapterPath) {
                 $moduleName = basename(dirname($adapterPath));
-                // Multilingual deliveries have their own isolated receive action.
+                // Multilingual review is direct HTML and has no central order adapter.
                 if ($moduleName === 'multilingual') continue;
                 if (!cms_order_chatgpt_module_valid($moduleName)
                     || ($moduleState[$moduleName]['status'] ?? '') !== 'active'
@@ -380,7 +378,7 @@ if ($isAjax) {
     // optional module reports a recoverable failure. Keep the AJAX action
     // successful so the button does not show a false total-failure mark; retain
     // the module diagnostics in the status message and structured response.
-    if (in_array(($action ?? ''), ['refresh_all_orders', 'refresh_multilingual_orders'], true) && $error !== '' && !empty($partialProblems) && $notice !== '') {
+    if (in_array(($action ?? ''), ['refresh_all_orders'], true) && $error !== '' && !empty($partialProblems) && $notice !== '') {
         cms_admin_json_response(true, $notice . ' ' . $error, 200, [
             'partial' => true,
             'module_errors' => array_values($partialProblems),
