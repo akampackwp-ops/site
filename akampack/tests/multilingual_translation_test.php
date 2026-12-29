@@ -1686,6 +1686,13 @@ if (!is_string($serviceSource)
     || !str_contains($serviceSource, "VALUES ('site', 'source-chrome', 'fa-IR', 'source-html-backfill', 'pending')")) {
     throw new RuntimeException('Persian HTML backfill must use a bounded source-only reconciliation and queue missing page and homepage artifacts.');
 }
+$publishedHtaccess = file_get_contents(dirname(__DIR__) . '/published/.htaccess');
+if (!is_string($publishedHtaccess)
+    || !str_contains($publishedHtaccess, 'env=!CMS_STATIC_FALLBACK')
+    || !str_contains($publishedHtaccess, 'Header always set Cache-Control "no-store" env=CMS_STATIC_FALLBACK')
+    || substr_count($publishedHtaccess, 'E=CMS_STATIC_FALLBACK:1') < 6) {
+    throw new RuntimeException('Only existing published HTML may receive a positive browser cache lifetime; missing-file PHP fallbacks must be no-store.');
+}
 $workerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 $publishedHtaccess = file_get_contents(dirname(__DIR__) . '/published/.htaccess');
 if (!is_string($workerSource)
