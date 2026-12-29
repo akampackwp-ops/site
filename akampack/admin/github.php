@@ -513,7 +513,7 @@ $languageReviewPromptLines = [
     'مخزن akampackwp-ops/site، شاخه main.',
     'اعلان‌های ترجمه را از مسیر sites/' . (defined('CMS_SITE_ID') ? CMS_SITE_ID : '[site-id]') . '/translation-notices/ بخوان و فقط موارد معوق همین سایت و زبان‌های فعال را پردازش کن.',
     'برای هر مورد، HTML کامل و فعلی فارسی و HTML مقصد را از مسیرهای دقیق اعلان باز کن. اگر هر بخشی از یک سکشن مانند hero تغییر کرده است، ابتدا کل سکشن متناظر در HTML مقصد را با نسخه کامل همان سکشن از HTML فارسی فعلی جایگزین کن؛ اصلاح چند متن یا patch کردن چند تگ کافی نیست. تمام تگ‌ها، ترتیب عناصر، id، class، data-*، ویژگی‌ها، لینک‌ها، منابع رسانه‌ای و ساختار جدید سکشن باید از منبع فارسی تازه منتقل شوند. فقط پس از جایگزینی کامل، متن قابل‌مشاهده و ویژگی‌های متنی دسترس‌پذیری همان سکشن را ترجمه کن. سکشن‌های بدون تغییر را دست‌نخورده نگه دار.',
-    'هیچ ساختار، کلاس، شناسه، لینک یا منبع رسانه‌ای جدیدی از خودت نساز. متن فارسی نباید در متن قابل‌مشاهده یا ویژگی‌های متنی مقصد باقی بماند. نام رسمی شرکت «گروه شرکت وطن گسترده ایرانیان پارسیان» و «وطن گسترده ایرانیان» است؛ «وطن گستر» غلط است. کدهای PE، LDPE، LLDPE و HDPE و مقادیر فنی را دقیق حفظ کن؛ در انگلیسی ارقام لاتین استفاده کن. سئو خارج از این فرایند است.',
+    'هیچ ساختار، کلاس، شناسه، لینک یا منبع رسانه‌ای جدیدی از خودت نساز. متن فارسی نباید در متن قابل‌مشاهده یا ویژگی‌های متنی مقصد باقی بماند. در برگه‌های صفحه‌ساز، طول بصری متن ترجمه‌شده را تا حد ممکن دقیقاً برابر متن فارسی نگه دار؛ طول تیترها، توضیحات، کارت‌ها و به‌ویژه متن دکمه‌ها باید با نمونه فارسی هم‌اندازه باشد تا شکست خط، ارتفاع سکشن، عرض و ابعاد دکمه‌ها و چیدمان صفحه تغییر نکند. متن دکمه را کوتاه و هم‌اندازه متن اصلی انتخاب کن و اجازه نده دکمه یا تیتر به خط اضافه برود. نام رسمی شرکت «گروه شرکت وطن گسترده ایرانیان پارسیان» و «وطن گسترده ایرانیان» است؛ «وطن گستر» غلط است. کدهای PE، LDPE، LLDPE و HDPE و مقادیر فنی را دقیق حفظ کن. در تمام زبان‌های مقصد، همه اعداد را الزاماً با رقم لاتین 0 تا 9 بنویس؛ هرگز رقم فارسی یا عربی به‌کار نبر. سئو خارج از این فرایند است.',
     '',
     '## موارد منتظر بررسی'
 ];
@@ -760,6 +760,9 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 
 <?php if (count($moduleCounts) > 0): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
+<?php $moduleSummaryIndex = 0; $renderLanguageSummaryCard = static function () use ($languageReviewPrompt, $languageWaitingCount, $languageChangedCount): void { ?>
+<span class="github-module-summary-card"><strong><span>ترجمه محتوا</span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($languageReviewPrompt) ?>" aria-label="کپی دستورکار و موارد ترجمه" title="کپی دستورکار و موارد ترجمه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>در انتظار ترجمه: <?= $languageWaitingCount ?></span><span>نیازمند بازبینی: <?= $languageChangedCount ?></span></span>
+<?php }; ?>
 
 <?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
 <?php
