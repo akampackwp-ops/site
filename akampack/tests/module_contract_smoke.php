@@ -553,6 +553,13 @@ $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/
 $assert(!in_array('translation.export_bundle', $multilingualManifest['services'] ?? [], true)
     && !in_array('translation.import_bundle', $multilingualManifest['services'] ?? [], true),
     'the multilingual module no longer exposes legacy JSON bundle export/import services');
+$assert(!is_file($root . '/modules/multilingual/order-chatgpt.php')
+    && !is_file($root . '/modules/multilingual/order.schema.json')
+    && !is_file($root . '/modules/multilingual/delivery.schema.json')
+    && !is_file($root . '/modules/multilingual/status.schema.json')
+    && is_file($root . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php'),
+    'the retired multilingual order adapter and schemas exist only as isolated test fixtures, never in the runtime module');
+
 $legacySiteOrderDirectories = glob(dirname($root) . '/sites/*/order-chatgpt/multilingual', GLOB_ONLYDIR) ?: [];
 $assert($legacySiteOrderDirectories === [],
     'the repository contains no per-site multilingual JSON order, status or delivery directory');
