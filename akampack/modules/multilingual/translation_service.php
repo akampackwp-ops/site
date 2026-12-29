@@ -152,23 +152,37 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     }
 
     $sourcePath = 'published/fa/' . $type . '/' . $sourceSlug . '/index.html';
-    if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
-        throw new RuntimeException('ساخت HTML فارسی پیش از صف‌کردن اعلان ترجمه تأیید نشد.');
-    }
     $sourceOutputQuery = $pdo->prepare(
         'SELECT source_hash, html_hash FROM mod_multilingual_source_outputs
          WHERE output_key = :output_key AND html_path = :html_path LIMIT 1'
     );
-    $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
-    $sourceOutput = $sourceOutputQuery->fetch(PDO::FETCH_ASSOC);
     $siteRoot = realpath(dirname(__DIR__, 2));
     $sourceFile = $siteRoot !== false
         ? $siteRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourcePath) : '';
-    if (!is_array($sourceOutput)
-        || !hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))
-        || $siteRoot === false || $sourceFile === '' || is_link($sourceFile) || !is_file($sourceFile)
-        || !cms_multilingual_path_within(realpath($sourceFile) ?: '', $siteRoot)
-        || !hash_equals((string) ($sourceOutput['html_hash'] ?? ''), (string) @hash_file('sha256', $sourceFile))) {
+    $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
+    $sourceOutput = $sourceOutputQuery->fetch(PDO::FETCH_ASSOC);
+    $sourceDiskHash = $sourceFile !== '' && !is_link($sourceFile) && is_file($sourceFile)
+        ? @hash_file('sha256', $sourceFile) : false;
+    $sourceOutputValid = is_array($sourceOutput)
+        && hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))
+        && $siteRoot !== false && $sourceFile !== ''
+        && cms_multilingual_path_within(realpath($sourceFile) ?: '', $siteRoot)
+        && is_string($sourceDiskHash)
+        && hash_equals((string) ($sourceOutput['html_hash'] ?? ''), $sourceDiskHash);
+    if (!$sourceOutputValid) {
+        if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
+            throw new RuntimeException('ساخت HTML فارسی پیش از صف‌کردن اعلان ترجمه تأیید نشد.');
+        }
+        $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
+        $sourceOutput = $sourceOutputQuery->fetch(PDO::FETCH_ASSOC);
+        $sourceDiskHash = $sourceFile !== '' && !is_link($sourceFile) && is_file($sourceFile)
+            ? @hash_file('sha256', $sourceFile) : false;
+        $sourceOutputValid = is_array($sourceOutput)
+            && hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))
+            && is_string($sourceDiskHash)
+            && hash_equals((string) ($sourceOutput['html_hash'] ?? ''), $sourceDiskHash);
+    }
+    if (!$sourceOutputValid) {
         throw new RuntimeException('فایل HTML فارسی ثبت‌شده با اثر انگشت خروجی یکسان نیست؛ اعلان ترجمه به تعویق افتاد.');
     }
 
