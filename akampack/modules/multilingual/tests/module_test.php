@@ -916,6 +916,7 @@ $assert($mergedAgain['created_at'] === '2026-12-27T00:00:00Z',
     'updating an unsent locale join preserves its original creation timestamp');
 
 $githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
+$centralWorkerSource = (string) file_get_contents(dirname(__DIR__, 3) . '/bin/order-chatgpt-worker.php');
 $assert(str_contains($translationOrderSource, 'if ($completedReplacementId !== null')
     && str_contains($translationOrderSource, 'cms_multilingual_revision_order_links_replacement($order, $completedReplacementId)')
     && str_contains($translationOrderSource, '$postDeliveryRecovery = cms_multilingual_requeue_needs_revision_orders(')
@@ -1117,6 +1118,16 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_n
     && str_contains($translationOrderSource, 'cms_multilingual_requeue_needs_revision_orders(')
     && strpos($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders(') < strpos($githubAdminSource, 'cms_order_chatgpt_publish_queued(1, $multilingualKeys)'),
     'the next explicit translation send reconciles needs-revision orders and returned orders with missing/terminal replacements before publishing the queue');
+
+$assert(str_contains($centralWorkerSource, "'deferred ' . \$deferredCount")
+    && str_contains($centralWorkerSource, "'failures ' . \$failureCount")
+    && str_contains($centralWorkerSource, "'sync errors ' . \$syncErrorCount")
+    && str_contains($centralWorkerSource, "'replacements created ' . \$revisionCreatedCount")
+    && str_contains($centralWorkerSource, "'old orders returned ' . \$revisionReturnedCount")
+    && str_contains($centralWorkerSource, "Kaveh ChatGPT import failure for ")
+    && str_contains($centralWorkerSource, "Kaveh ChatGPT sync error for ")
+    && str_contains($centralWorkerSource, "\$moduleError->getMessage()"),
+    'central worker reports deferred imports, rebuild failures, replacement lifecycle counts and actionable sync errors in its summary and error log');
 
 $assert(str_contains($githubAdminSource, '$ignoredStatusDetail')
     && str_contains($githubAdminSource, "['recoverable', 'unknown']")
