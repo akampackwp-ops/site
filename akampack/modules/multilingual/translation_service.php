@@ -36,6 +36,21 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         throw new RuntimeException('نامک محتوای منتشرشده برای اعلان ترجمه معتبر نیست.');
     }
     $sourcePath = 'published/fa-IR/' . $type . '/' . $slug . '/index.html';
+
+    // Publish the current canonical Persian HTML before creating a notice. This
+    // prevents the assistant from receiving a path that does not yet exist in GitHub.
+    if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
+        throw new RuntimeException('ساخت HTML فارسی پیش از اعلان ترجمه تأیید نشد.');
+    }
+    $syncResult = cms_multilingual_sync_published_html_to_github($pdo, 500);
+    $availableSourcePaths = array_merge(
+        is_array($syncResult['synced'] ?? null) ? $syncResult['synced'] : [],
+        is_array($syncResult['unchanged'] ?? null) ? $syncResult['unchanged'] : []
+    );
+    if (!in_array($sourcePath, $availableSourcePaths, true)) {
+        throw new RuntimeException('ثبت HTML فارسی در GitHub پیش از اعلان ترجمه تأیید نشد.');
+    }
+
     $published = [];
     $unchanged = [];
     foreach (array_values(array_unique($locales)) as $locale) {
