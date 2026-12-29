@@ -1002,6 +1002,30 @@ $throws(static function (): void {
 $rewriteSource = (string) file_get_contents(dirname(__DIR__, 3) . '/.htaccess');
 $staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
 $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+
+$automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
+$githubCoreSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/github.php');
+$noticeFunctionStart = strpos($serviceSource, 'function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null)');
+$noticeFunctionEnd = $noticeFunctionStart === false
+    ? false
+    : strpos($serviceSource, "\nfunction ", $noticeFunctionStart + 10);
+$noticeFunctionCode = $noticeFunctionStart !== false && $noticeFunctionEnd !== false
+    ? substr($serviceSource, $noticeFunctionStart, $noticeFunctionEnd - $noticeFunctionStart)
+    : '';
+$assert($noticeFunctionCode !== ''
+    && str_contains($noticeFunctionCode, 'translation-notices/')
+    && str_contains($noticeFunctionCode, '.txt')
+    && str_contains($noticeFunctionCode, 'published/fa-IR/')
+    && str_contains($noticeFunctionCode, 'published/\' . $locale . \'/')
+    && str_contains($noticeFunctionCode, 'base64_encode($body)')
+    && !str_contains($noticeFunctionCode, 'order-chatgpt/multilingual'),
+    'translation work is announced using one plain-text notice per locale outside the legacy order folder');
+$assert(str_contains($githubCoreSource, 'translation-notices/[a-z]{2,3}')
+    && str_contains($automationSource, 'cms_multilingual_publish_translation_notices(')
+    && str_contains($automationSource, "['seo_delivery_applied', 'seo_score_updated']")
+    && !str_contains($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content('),
+    'content automation publishes translation notices independently of SEO and no longer creates legacy translation orders');
+
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
 $settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
 $moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
