@@ -966,9 +966,14 @@ $assert($githubSyncCode !== ''
     && str_contains($githubSyncCode, 'mod_multilingual_github_artifacts')
     && str_contains($githubSyncCode, 'hash_equals((string) $stored[\'html_hash\'], $expectedHash)')
     && str_contains($githubSyncCode, "cms_github_workspace_request('PUT', \$relativePath, \$payload)")
+    && str_contains($githubSyncCode, "cms_github_workspace_request('GET', \$relativePath)")
+    && str_contains($githubSyncCode, 'cms_multilingual_write_html($directory, \'index.html\', $remoteHtml)')
+    && str_contains($githubSyncCode, 'cms_multilingual_assert_target_html_localized($remoteHtml, $artifact[\'locale\'])')
+    && str_contains($githubSyncCode, 'UPDATE mod_multilingual_entries SET html_hash = :hash')
+    && str_contains($githubSyncCode, "'pulled' => $pulled")
     && str_contains($githubSyncCode, "cms_github_workspace_request('DELETE', \$trackedPath")
     && str_contains($workerSource, 'cms_multilingual_sync_published_html_to_github($pdo'),
-    'the CLI worker commits generated Persian and translated page/article HTML to GitHub after builds, without overwriting unchanged target files');
+    'the CLI worker pushes Persian HTML and pulls validated assistant-edited target HTML from GitHub without overwriting remote edits');
 $assert(str_contains($githubCoreSource, 'published/[a-z]{2,3}')
     && str_contains($githubCoreSource, 'index\\\\.html)\\\\z#uD'),
     'GitHub transport accepts only validated public page/article HTML artifact paths');
