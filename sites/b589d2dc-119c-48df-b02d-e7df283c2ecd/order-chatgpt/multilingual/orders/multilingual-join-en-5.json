@@ -7,7 +7,7 @@
     "created_at": "2026-12-28T20:06:03+00:00",
     "order_kind": "locale-join",
     "package_type": "translation_bundle_request",
-    "status": "open",
+    "status": "returned",
     "automation_key": "multilingual-join:en",
     "target_locales": [
         "en"
@@ -437,7 +437,7 @@
     "site_name": "آکام‌پک",
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
     "order_system": "kaveh-order-chatgpt",
-    "queue_status": "pending",
+    "queue_status": "failed",
     "brand_reference": {
         "folder": "akampack/docs-brand",
         "entrypoint": "akampack/docs-brand/README.md",
@@ -486,5 +486,11 @@
     },
     "expected_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/multilingual-join-en-5.json",
     "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/status/multilingual-join-en-5.json",
-    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-en-5.json"
+    "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-en-5.json",
+    "returned_at": "2026-12-29T14:38:29+00:00",
+    "return_reason": "تحویل مستقل در بازبینی رد شد: قطعه‌های s_c5bddbacbb6b0d8f8814 و s_183d863a27fb1702c175 و s_54f5a454dec4b2948fd3 و s_226e3e85630e404eacdb و s_6004e6b72e58991993ce اعداد ترتیبیِ نوشته‌شده با حروف را به رقم تازه تبدیل کرده‌اند؛ قطعه‌های s_78f5e4f0dc91079ceefc و s_e0f967ea47ba8e3e69e8 و s_4e22d87233b1c170974e و s_cf833393956ee2db9101 نیز نشانه ISO را بدون وجود در مبدأ افزوده‌اند. فایل تحویل قبلی دست‌نخورده و immutable می‌ماند؛ این سفارش باید از مسیر needs_revision و بسته جایگزین اصلاح شود.",
+    "return_error_type": "TranslationValidationFailure",
+    "returned_delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/ml-20261228-200603-90bab077-20261229143829-2632c227b6.json",
+    "returned_reason_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/returned/return-ac19e41993115e40f1be7a2c287020ca.json",
+    "updated_at": "2026-12-29T14:38:34+00:00"
 }
