@@ -512,6 +512,27 @@ if ($canServe) {
         http_response_code(503);
         exit('خروجی سایت در دسترس نیست.');
     }
+    // Apply the current media-library favicon to every static page at delivery
+    // time. Existing translated HTML can therefore receive favicon updates
+    // without rewriting or retranslating its content.
+    $faviconManifest = $published . DIRECTORY_SEPARATOR . 'site-favicon.html';
+    if (!is_link($faviconManifest) && is_file($faviconManifest)
+        && filesize($faviconManifest) <= 8192 && is_readable($faviconManifest)) {
+        $faviconLink = file_get_contents($faviconManifest);
+        if (is_string($faviconLink)
+            && preg_match('~\\A<link rel="icon" href="/[^"<>]+" type="image/(?:png|jpeg|webp)">\\z~D', $faviconLink) === 1) {
+            $iconQuote = '["' . chr(39) . ']';
+            $existingIconPattern = '~<link\\b(?=[^>]*\\brel\\s*=\\s*' . $iconQuote
+                . '(?:shortcut\\s+)?icon' . $iconQuote . ')[^>]*>\\s*~i';
+            $html = preg_replace($existingIconPattern, '', $html) ?? $html;
+            $html = preg_replace_callback(
+                '~</head>~i',
+                static fn (array $match): string => $faviconLink . $match[0],
+                $html,
+                1
+            ) ?? $html;
+        }
+    }
     $sharedInlineMarker = '<!--KAVEH_SHARED_CHROME_INLINE-->';
     $sharedAlreadyInlined = str_contains($html, $sharedInlineMarker);
     if ($sharedAlreadyInlined) {
