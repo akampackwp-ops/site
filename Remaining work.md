@@ -68,3 +68,9 @@
 3. آزمون مرورگر، دیتابیس، HTTP و سرویس خارجی جداگانه در محیط آزمایشی انجام شود.
 4. اگر ابزار یا محیط لازم در دسترس نیست، مورد باز می‌ماند و PASS فرض نمی‌شود.
 5. خلاصه نتیجه و شناسه commit/run به تاریخچه منتقل می‌شود؛ گزارش‌های قدیمی در این فایل تکرار نمی‌شوند.
+### نتیجهٔ اجرای دور بازیابی آرشیو حافظه — ۲۹ دسامبر ۲۰۲۶
+
+- [x] در مسیر `cms_multilingual_requeue_needs_revision_orders()` اگر بازسازی آرشیو فارسی پس از انتشار ترجمه‌های حافظه شکست بخورد، اکنون job پایدار `source-chrome` با دلیل `source-archive-retry` در `mod_multilingual_build_queue` ثبت/فعال می‌شود؛ retry به‌صورت upsert است و job تکراری موازی نمی‌سازد. کامیت کد: `e600f270f04640da9da716ae798bc456e11fd406`.
+- [x] آزمون رگرسیون وجود صف retry و فعال‌سازی idempotent آن اضافه شد. کامیت آزمون: `0df5bcd0f9fd43155aa1a5ecb1b793da5e0f970a`.
+- [x] CI روی SHA نهایی `0df5bcd0f9fd`: PHP module checks، MariaDB 10.11، MariaDB 11.4، Windows tests، PHP 8.5 syntax/isolated tests و expanded UI/SEO/browser suites همگی موفق شدند. اجرای expanded شامل Firefox، WebKit، Public UI، Builder/Editor JS، SEO و multilingual sitemap/locale بود.
+- [ ] آزمون integration واحد برای اجرای خود requeue با دیتابیس MariaDB و GitHub transport شبیه‌سازی‌شده همچنان باز است؛ به‌ویژه قطع پس از publish حافظه پیش از return archive، شکست یکی از چند publish، شکست archive و بازیابی local index. آزمون‌های بالا این سناریوها را اثبات نمی‌کنند.
