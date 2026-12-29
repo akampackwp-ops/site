@@ -4016,14 +4016,14 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
         $output->execute(['output_key' => 'entry:' . $sourceId]);
         $relative = $output->fetchColumn();
         if (is_string($relative)) {
-            if (preg_match('/\Apublished\/fa\/(page|article)\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
+            if (preg_match('/\Apublished\/fa\/(?:(article)\/)?([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
             cms_multilingual_record_slug_redirect($root, 'fa', (($match[1] ?? '') === 'article' ? 'article' : 'page'), $match[2], null, 410);
             cms_multilingual_purge_generated_file(
                 $root,
                 $relative,
-                '/\Apublished\/fa\/(?:page|article)\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\/index\.html\z/uD'
+                '/\Apublished\/fa\/(?:article\/)?[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\/index\.html\z/uD'
             );
         }
         $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :output_key')
