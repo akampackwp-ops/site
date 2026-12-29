@@ -763,6 +763,7 @@ $assert(str_contains($brandLanguageRules, 'LDPE') && str_contains($brandLanguage
 $automationSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php'));
 $settingsSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php'));
 $seoAuditSaveSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo-audit-save.php'));
+$seoOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php'));
 $assert(str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)')
     && !str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale(')
     && !str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders('),
@@ -773,10 +774,11 @@ $assert(str_contains($automationSource, "'language_enabled'")
     && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_store')
     && str_contains($automationSource, 'cms_multilingual_publish_translation_notices('),
     'publication and language reconciliation create text notices without generating translation order files');
-$assert(str_contains($seoAuditSaveSource, 'seo-score-updated:')
+$assert(!str_contains($seoAuditSaveSource, 'cms_order_chatgpt_enqueue_content_event(')
+    && !str_contains($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event(')
     && !str_contains($automationSource, 'waiting-for-seo-score-100')
     && !str_contains($automationSource, 'waiting-for-seo-metadata'),
-    'SEO audit updates remain independent and never gate or reactivate translation notice work');
+    'SEO audit and delivery updates do not enqueue or gate translation notice work');
 $assert(str_contains($automationSource, "'translation-reconcile-per-locale-v3'")
     && str_contains($automationSource, "'translation_reconcile'")
     && str_contains($automationSource, "['seo_delivery_applied', 'language_enabled', 'seo_score_updated', 'translation_reconcile']"),
