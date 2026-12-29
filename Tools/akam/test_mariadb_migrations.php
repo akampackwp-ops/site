@@ -870,7 +870,7 @@ try {
             'missing Persian static HTML is discovered and queued without checking SEO metadata');
         $assert(cms_multilingual_build_source_entry($pdo, $runtimeSourceId)
             && is_file($runtimeOutputFile),
-            'the Persian source builder creates a real static page from canonical JSON');
+            'the Persian source builder creates a real static page from canonical JSON with no JSON delivery workflow');
         $runtimeOutputRecord = $pdo->prepare(
             "SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs
              WHERE output_key = :key LIMIT 1"
