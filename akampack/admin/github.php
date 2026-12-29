@@ -267,16 +267,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $downloadedCount = count($syncResult['deliveries']);
             }
             $importedCount = count($syncResult['imported'] ?? []);
-            $ignoredItems = array_values(array_filter(
-                is_array($syncResult['ignored'] ?? null) ? $syncResult['ignored'] : [],
-                static function ($item) use ($returnedImportIssues): bool {
-                    $identity = is_string($item) ? $item : (is_array($item)
-                        ? (string) ($item['order_id'] ?? $item['file'] ?? $item['path'] ?? '') : '');
-                    return !isset($returnedImportIssues['keys'][$identity])
-                        && !isset($returnedImportIssues['keys'][basename($identity)]);
-                }
-            ));
-            $ignoredCount = count($ignoredItems);
+            // The core sync "ignored" list also contains order-directory entries.
+            // Count only delivery records after filtering the structured diagnostics below.
+            $ignoredCount = 0;
             $deferredCount = count($syncResult['deferred'] ?? []);
             $moduleIssues = [];
             foreach (['failures', 'sync_errors', 'errors'] as $issueGroup) {
@@ -311,14 +304,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $replacementLinks = array_values(array_unique($replacementLinks));
             $ignoredDetailLines = [];
             $ignoredDetailPayload = [];
+            $ignoredDetailSeen = [];
             foreach (($syncResult['ignored_details'] ?? []) as $ignoredDetail) {
-                if (!is_array($ignoredDetail) || ($ignoredDetail['kind'] ?? 'deliveries') !== 'deliveries') continue;
+                if (!is_array($ignoredDetail) || ($ignoredDetail['kind'] ?? '') !== 'deliveries') continue;
                 $ignoredFile = trim((string) ($ignoredDetail['file'] ?? ''));
                 $ignoredOrderId = trim((string) ($ignoredDetail['order_id'] ?? ''));
                 $ignoredReason = trim((string) ($ignoredDetail['reason'] ?? ''));
                 $ignoredCode = trim((string) ($ignoredDetail['reason_code'] ?? 'unknown'));
                 $ignoredClass = (string) ($ignoredDetail['classification'] ?? 'unknown');
                 if ($ignoredFile === '' && $ignoredOrderId === '') continue;
+                $ignoredKey = $ignoredOrderId . "\0" . $ignoredFile;
+                if (isset($ignoredDetailSeen[$ignoredKey])) continue;
+                $ignoredDetailSeen[$ignoredKey] = true;
                 $ignoredIdentity = $ignoredOrderId !== '' ? $ignoredOrderId . ' / ' . $ignoredFile : $ignoredFile;
                 $noticeReason = preg_replace('/[\\s\\p{Z}]+/u', ' ', $ignoredReason) ?? $ignoredReason;
                 if (preg_match('/^(.{0,180})/us', $noticeReason, $noticeMatch) === 1 && strlen($noticeMatch[1]) < strlen($noticeReason)) {
@@ -339,6 +336,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         . ($noticeReason !== '' ? ': ' . $noticeReason : '');
                 }
             }
+            $ignoredCount = count($ignoredDetailPayload);
             $ignoredDetailsSuffix = $ignoredDetailLines !== []
                 ? ' جزئیات فایل‌های کنارگذاشته‌شده: ' . implode(' | ', $ignoredDetailLines)
                     . (count($ignoredDetailPayload) > count($ignoredDetailLines)
