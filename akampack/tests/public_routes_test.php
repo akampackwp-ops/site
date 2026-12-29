@@ -22,6 +22,7 @@ $assert(is_string($static) && str_contains($static, '$pathHasSymlink'), 'static 
 $assert(str_contains($static, 'array_slice($segments, 2)'), 'static path checks begin below the locale root');
 $assert(str_contains($static, 'dirname($localeRootReal) === $publishedRootReal'), 'locale output directory must be a direct child of published root');
 $assert(str_contains($static, '$realFile'), 'static output resolves the final file before serving it');
+$assert(str_contains($static, 'cms_content_repository_find_published_by_slug($routePdo, \'article\', $slug)') && str_contains($static, "content_type = 'article'") && str_contains($static, "\$type = 'article';"), 'missing root-level article HTML falls back to the correct article renderer without an /article/ URL');
 $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
