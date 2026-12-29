@@ -2521,7 +2521,7 @@ function cms_multilingual_store_source_output(
     string $relativePath,
     string $htmlHash
 ): void {
-    if (preg_match('/\\A[a-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
+    if (preg_match('/\\A[A-Za-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
         || preg_match('/\\Apublished\\/fa-IR\\/(?:page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
