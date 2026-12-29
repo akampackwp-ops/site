@@ -42,7 +42,7 @@ Options -Indexes
 
   # The published tree is never directly addressable. Internal rewrites from public
   # routes are allowed; direct browser requests are rejected by THE_REQUEST.
-  RewriteCond %{THE_REQUEST} \\s/+[^?\\s]*published(?:/|\\s) [NC]
+  RewriteCond %{THE_REQUEST} \s/+[^?\s]*published(?:/|\s) [NC]
   RewriteRule ^published(/|$) - [F,END,NC]
 
   # Static-first HTML delivery. Existing files are served by Apache without PHP;
