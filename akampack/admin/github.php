@@ -325,10 +325,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $ignoredReason = substr($ignoredReason, 0, 1000);
                 $ignoredCode = trim((string) ($ignoredDetail['reason_code'] ?? 'unknown'));
                 $ignoredClass = (string) ($ignoredDetail['classification'] ?? 'unknown');
+                if (!in_array($ignoredClass, ['intentional', 'recoverable', 'terminal', 'unknown'], true)) $ignoredClass = 'unknown';
                 if ($ignoredFile === '' && $ignoredOrderId === '') continue;
                 $ignoredKey = $ignoredOrderId . "\0" . $ignoredFile;
                 if (isset($ignoredDetailSeen[$ignoredKey])) continue;
                 $ignoredDetailSeen[$ignoredKey] = true;
+                // Only actionable delivery problems belong in the recurring admin notice.
+                // Expected duplicates and terminal history remain excluded from warning counts.
+                if (!in_array($ignoredClass, ['recoverable', 'unknown'], true)) continue;
                 $ignoredIdentity = $ignoredOrderId !== '' ? $ignoredOrderId . ' / ' . $ignoredFile : $ignoredFile;
                 $noticeReason = preg_replace('/[\\s\\p{Z}]+/u', ' ', $ignoredReason) ?? $ignoredReason;
                 if (preg_match('/^(.{0,180})/us', $noticeReason, $noticeMatch) === 1 && strlen($noticeMatch[1]) < strlen($noticeReason)) {
