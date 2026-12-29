@@ -318,7 +318,7 @@ $assert(str_contains($translationOrderSource, 'InvalidArgumentException || $exce
     'permanently stale translation deliveries are marked needs_revision instead of retrying forever');
 $assert(str_contains($translationOrderSource, 'if ($staleSourceSnapshot) {')
     && !str_contains($translationOrderSource, 'if ($staleSourceSnapshot || $invalidProtectedTokens) {')
-    && str_contains($translationOrderSource, '$exception instanceof CmsMultilingualTranslationContentViolation')
+    && str_contains($translationOrderSource, '$exception instanceof CmsMultilingualRecoverableTranslationViolation')
     && str_contains($translationOrderSource, '($bundleReadyForImport || $invalidTranslationContent)')
     && str_contains($translationOrderSource, 'cms_multilingual_requeue_needs_revision_orders('),
     'permanent body, metadata, shared-string and protected-token validation failures enter needs_revision recovery and create or reuse a safe replacement');
