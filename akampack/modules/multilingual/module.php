@@ -388,6 +388,14 @@ return [
                      WHERE source_content_id = :source_id AND locale = 'ar' AND slug = 'akam-pack'"
                 );
                 $renameArabicSlug->execute(['source_id' => $arabicHomeSourceId]);
+                cms_multilingual_record_slug_redirect(
+                    $siteRoot,
+                    'ar',
+                    'page',
+                    'akam-pack',
+                    'أكام-باك',
+                    301
+                );
                 $artifactTable = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_github_artifacts'")->fetchColumn();
                 if ($artifactTable !== false) {
                     $oldArtifactPath = 'published/ar/page/akam-pack/index.html';
