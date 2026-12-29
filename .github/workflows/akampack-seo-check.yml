@@ -17,7 +17,6 @@ on:
       - "akampack/seo/order-chatgpt.php"
       - "akampack/seo/package_service.php"
       - "akampack/app/order_chatgpt_automation.php"
-      - "akampack/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php"
       - "akampack/modules/multilingual/translation_service.php"
       - "akampack/tests/seo_metadata_fingerprint_test.php"
       - "akampack/tests/order_chatgpt_recovery_test.php"
@@ -37,7 +36,6 @@ on:
       - "akampack/seo/order-chatgpt.php"
       - "akampack/seo/package_service.php"
       - "akampack/app/order_chatgpt_automation.php"
-      - "akampack/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php"
       - "akampack/modules/multilingual/translation_service.php"
       - "akampack/tests/seo_metadata_fingerprint_test.php"
       - "akampack/tests/order_chatgpt_recovery_test.php"
@@ -90,3 +88,4 @@ jobs:
           php akampack/seo/tests/module_test.php
       - name: Check SEO analyzer JavaScript syntax
         run: node --check akampack/admin/assets/seo-audit.js
+
