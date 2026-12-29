@@ -410,25 +410,35 @@ try {
 
 $orders = [];
 try {
-    // Optional modules may be removed; reconcile Content Studio slots only while its code exists.
-    if (function_exists('content_studio_ensure_open_slots')) {
-        content_studio_ensure_open_slots();
-    }
-    require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
-    try {
-        cms_seo_reconcile_unsent_page_orders(cms_auth_db());
-    } catch (Throwable $seoReconcileError) {
-        error_log('SEO page-order reconciliation failed: ' . get_class($seoReconcileError));
-    }
+    // Dashboard reads only local state. Do not reconcile SEO or contact GitHub on GET.
     $orders = cms_order_chatgpt_local_orders();
-    // Superseded Content Studio duplicates stay in private storage for audit,
-    // but are excluded from the active GitHub order list.
+    // Superseded/completed orders remain in private storage for audit, not in the active list.
     $orders = array_values(array_filter($orders, static fn(array $order): bool =>
-        (($order['module'] ?? '') !== 'multilingual')
-        && !(in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
+        !(in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
             || (in_array(($order['module'] ?? ''), ['content_studio', 'google_reports'], true) && ($order['status'] ?? '') === 'delivery_received')
             || ($order['queue_status'] ?? '') === 'completed')
     ));
+    // Translation review is intentionally not an order-chatgpt JSON pipeline.
+    // Read pending review state from the local database; no remote request occurs on page load.
+    $languageReviews = [];
+    $multilingualService = dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+    if (!is_link($multilingualService) && is_file($multilingualService)) {
+        require_once $multilingualService;
+        try {
+            $reviewQuery = cms_auth_db()->query(
+                "SELECT entry.locale, entry.content_type, entry.slug, entry.status, entry.html_path,
+                        source.title, entry.source_hash, source.source_hash AS current_source_hash
+                 FROM mod_multilingual_entries entry
+                 INNER JOIN content_items source ON source.public_id = entry.source_content_id
+                 WHERE source.status = 'published'
+                   AND (entry.status = 'draft' OR entry.source_hash <> source.source_hash)
+                 ORDER BY entry.locale, source.title"
+            );
+            $languageReviews = $reviewQuery->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $reviewError) {
+            error_log('Local multilingual review list unavailable: ' . get_class($reviewError));
+        }
+    }
 } catch (Throwable $exception) {
     error_log('CMS ChatGPT order list unavailable: ' . get_class($exception) . ' / ' . $exception->getMessage());
     $error = $error !== '' ? $error : 'فهرست سفارش‌ها قابل خواندن نیست.';
@@ -660,6 +670,25 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 </nav>
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
+<section class="github-card github-card-wide" aria-labelledby="github-language-reviews-title">
+<div class="github-order-heading"><div class="github-order-title"><h2 id="github-language-reviews-title">بررسی ترجمه زبان‌ها</h2><span class="github-status">HTML مستقیم</span></div></div>
+<p class="github-muted">این فهرست از وضعیت محلی صفحات ترجمه‌نشده یا تغییرکرده خوانده می‌شود؛ بازکردن پنل هیچ درخواستی به GitHub نمی‌فرستد.</p>
+<?php if ($languageReviews === []): ?>
+<p class="github-empty">درخواست ترجمه معوقی در فهرست محلی وجود ندارد.</p>
+<?php else: ?>
+<div class="github-order-list">
+<?php foreach ($languageReviews as $languageReview): ?>
+<article class="github-order-item">
+<div class="github-order-item-main">
+<strong><?= cms_escape((string) ($languageReview['title'] ?? 'محتوای بدون عنوان')) ?></strong>
+<span><?= cms_escape(strtoupper((string) ($languageReview['locale'] ?? ''))) ?> · <?= ($languageReview['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه' ?> · <?= ($languageReview['status'] ?? '') === 'draft' ? 'در انتظار ترجمه' : 'منبع تغییر کرده؛ نیازمند بازبینی' ?></span>
+<code><?= cms_escape((string) ($languageReview['html_path'] ?? 'مسیر HTML هنوز تعیین نشده')) ?></code>
+</div>
+</article>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
+</section>
 <section class="github-card github-card-wide">
 <div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 
