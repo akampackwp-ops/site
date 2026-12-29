@@ -766,8 +766,7 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
         return $location . ': «' . $snippet . '»';
     };
     $localizedPattern = $baseLocale === 'ar' ? '/[پچژگکیۀ]/u' : '/\\p{Arabic}/u';
-    if (($baseLocale === 'ar' && preg_match($localizedPattern, $checkedText) === 1)
-        || ($baseLocale !== 'ar' && preg_match($localizedPattern, $checkedText) === 1)) {
+    if (preg_match($localizedPattern, $checkedText) === 1) {
         $diagnostic = '';
         foreach (($textResult['nodes'] ?? []) as $node) {
             if (is_array($node) && preg_match($localizedPattern, (string) ($node['source'] ?? '')) === 1) {
@@ -1398,20 +1397,20 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         $segmentId = $segment['id'];
         $segmentPath = $segment['path'];
         if (!isset($expectedById[$segmentId])) {
-            throw new InvalidArgumentException('شناسه قطعه در نسخه منبع این سفارش وجود ندارد: ' . $segmentId);
+            throw new InvalidArgumentException('شناسه قطعه در نسخه منبع این سفارش وجود ندارد؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         if (isset($seen[$segmentId])) {
-            throw new InvalidArgumentException('شناسه قطعه ترجمه تکراری است: ' . $segmentId);
+            throw new InvalidArgumentException('شناسه قطعه ترجمه تکراری است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         if ($expectedById[$segmentId]['path'] !== $segmentPath) {
-            throw new InvalidArgumentException('مسیر قطعه با نسخه منبع مطابقت ندارد: ' . $segmentId . ' (' . $segmentPath . ')');
+            throw new InvalidArgumentException('مسیر قطعه با نسخه منبع مطابقت ندارد؛ content_id=' . $id . '; segment_id=' . $segmentId . '; expected_path=' . (string) $expectedById[$segmentId]['path'] . '; received_path=' . $segmentPath);
         }
         if ($expectedById[$segmentId]['source'] !== ($segment['source'] ?? null)) {
-            throw new InvalidArgumentException('متن مبدأ قطعه با نسخه ثبت‌شده مطابقت ندارد: ' . $segmentId);
+            throw new InvalidArgumentException('متن مبدأ قطعه با نسخه ثبت‌شده مطابقت ندارد؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         if (trim($segment['translation']) === '' || strlen($segment['translation']) > 20000
             || preg_match('//u', $segment['translation']) !== 1) {
-            throw new InvalidArgumentException('ترجمه قطعه خالی، بیش‌ازحد بلند یا UTF-8 نامعتبر است: ' . $segmentId);
+            throw new InvalidArgumentException('ترجمه قطعه خالی، بیش‌ازحد بلند یا UTF-8 نامعتبر است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         $sourceText = (string) $expectedById[$segmentId]['source'];
         if (cms_multilingual_translation_is_source_copy($sourceText, $segment['translation'], $locale)) {
