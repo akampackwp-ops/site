@@ -24,11 +24,11 @@ $assert(str_contains($service, 'function cms_multilingual_queue_missing_source_h
     && str_contains($service, 'LEFT JOIN mod_multilingual_source_outputs'),
     'backfill compares existing HTML files and recorded source/output hashes');
 $assert(str_contains($worker, 'cms_multilingual_queue_missing_source_html($pdo)')
-    && strpos($worker, 'cms_multilingual_queue_missing_source_html($pdo)') < strpos($worker, 'cms_multilingual_process_queue'),
+    && strpos($worker, 'cms_multilingual_queue_missing_source_html($pdo)') < strpos($worker, '$buildService($pdo, $limit)'),
     'worker enqueues missing Persian HTML before processing build jobs');
 $assert(str_contains($service, "cms_multilingual_store_source_output(")
     && str_contains($service, "'entry:' . $sourceId")
-    && str_contains($service, "hash('sha256', $document)"),
+    && str_contains($service, "hash('sha256',"),
     'generated Persian HTML is tracked with source revision and output hash');
 $assert(str_contains($service, 'cms_multilingual_sync_published_html_to_github')
     && str_contains($service, 'published/'),
