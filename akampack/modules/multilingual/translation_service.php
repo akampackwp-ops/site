@@ -250,12 +250,18 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     $active = [];
     foreach ($rows as $row) {
         $path = (string) ($row['html_path'] ?? '');
-        if (preg_match('/\Apublished\/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\/(?:page|article)\/[\p{L}\p{M}\p{N}\x{200C}-]{1,190}\/index\.html\z/uD', $path) !== 1) {
+        if (preg_match('/\Apublished\/([a-z]{2,3}(?:-[A-Za-z0-9]+)*)\/(page|article)\/([\p{L}\p{M}\p{N}\x{200C}-]{1,190})\/index\.html\z/uD', $path, $matches) !== 1) {
             continue;
         }
         $hash = (string) ($row['html_hash'] ?? '');
         if (preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) continue;
-        $active[$path] = ['hash' => $hash, 'is_source' => (int) ($row['is_source'] ?? 0) === 1];
+        $active[$path] = [
+            'hash' => $hash,
+            'is_source' => (int) ($row['is_source'] ?? 0) === 1,
+            'locale' => $matches[1],
+            'type' => $matches[2],
+            'slug' => $matches[3],
+        ];
     }
 
     $lookup = $pdo->prepare(
@@ -266,24 +272,80 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
          VALUES (:path, :hash, :sha)
          ON DUPLICATE KEY UPDATE html_hash = VALUES(html_hash), github_sha = VALUES(github_sha), synced_at = CURRENT_TIMESTAMP'
     );
+    $updateTargetHash = $pdo->prepare(
+        "UPDATE mod_multilingual_entries SET html_hash = :hash
+         WHERE html_path = :path AND status = 'published'"
+    );
     $synced = [];
+    $pulled = [];
     $unchanged = [];
     foreach ($active as $relativePath => $artifact) {
         $expectedHash = $artifact['hash'];
         $isSource = $artifact['is_source'];
         $lookup->execute(['path' => $relativePath]);
         $stored = $lookup->fetch(PDO::FETCH_ASSOC);
-        if (is_array($stored)
+        $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+        if (is_link(dirname($file)) || is_link($file)
+            || !cms_multilingual_path_within(dirname($file), $root)) {
+            throw new RuntimeException('مسیر HTML عمومی برای همگام‌سازی امن نیست: ' . $relativePath);
+        }
+
+        if (!$isSource) {
+            // GitHub is authoritative for target HTML after an assistant edit.
+            // Pull remote changes before any local legacy cache can be considered.
+            $existing = cms_github_workspace_request('GET', $relativePath);
+            $remoteSha = is_string($existing['sha'] ?? null) ? $existing['sha'] : '';
+            if ($remoteSha !== '' && preg_match('/\A[a-f0-9]{40}\z/iD', $remoteSha) === 1) {
+                $remoteHtml = is_string($existing['content'] ?? null)
+                    ? base64_decode((string) $existing['content'], true) : false;
+                if (!is_string($remoteHtml) || $remoteHtml === '' || strlen($remoteHtml) > 33554432
+                    || preg_match('//u', $remoteHtml) !== 1
+                    || stripos($remoteHtml, '<!doctype html') === false
+                    || stripos($remoteHtml, '<html') === false
+                    || stripos($remoteHtml, '</html>') === false
+                    || stripos($remoteHtml, '<?php') !== false
+                    || preg_match('~<[^>]+\son[a-z][a-z0-9_-]*\s*=|(?:href|src)\s*=\s*["\']\s*javascript:~i', $remoteHtml) === 1) {
+                    throw new RuntimeException('HTML مقصد دریافت‌شده از GitHub معتبر یا امن نیست: ' . $relativePath);
+                }
+                cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
+                $remoteHash = hash('sha256', $remoteHtml);
+                $localHash = is_file($file) ? (string) @hash_file('sha256', $file) : '';
+                $storedSha = is_array($stored) ? (string) ($stored['github_sha'] ?? '') : '';
+                $storedHash = is_array($stored) ? (string) ($stored['html_hash'] ?? '') : '';
+                if (!is_file($file) || !hash_equals($remoteHash, $localHash)
+                    || !hash_equals($remoteSha, $storedSha) || !hash_equals($remoteHash, $storedHash)) {
+                    $directory = cms_multilingual_ensure_directory(
+                        $root,
+                        ['published', $artifact['locale'], $artifact['type'], $artifact['slug']]
+                    );
+                    cms_multilingual_write_html($directory, 'index.html', $remoteHtml);
+                    $updateTargetHash->execute(['hash' => $remoteHash, 'path' => $relativePath]);
+                    $upsert->execute(['path' => $relativePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
+                    $pulled[] = $relativePath;
+                } else {
+                    $unchanged[] = $relativePath;
+                }
+                continue;
+            }
+            if (is_array($stored)
+                && preg_match('/\A[a-f0-9]{40}\z/iD', (string) ($stored['github_sha'] ?? '')) === 1) {
+                // A missing remote target is not recreated from an old local translation cache.
+                $unchanged[] = $relativePath;
+                continue;
+            }
+        }
+
+        if ($isSource && is_array($stored)
+            && hash_equals((string) $stored['html_hash'], $expectedHash)
             && preg_match('/\A[a-f0-9]{40}\z/iD', (string) $stored['github_sha']) === 1
-            && (!$isSource || hash_equals((string) $stored['html_hash'], $expectedHash))) {
-            // Target HTML is assistant-owned after its first appearance in GitHub.
-            // Never replace it from the local legacy translation cache.
+            && is_file($file) && !is_link($file)
+            && hash_equals($expectedHash, (string) @hash_file('sha256', $file))) {
             $unchanged[] = $relativePath;
             continue;
         }
         if (count($synced) >= $limit) break;
-        $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
-        if (is_link($file) || !is_file($file) || !cms_multilingual_path_within(realpath($file) ?: '', $root)) {
+        if (!is_file($file) || is_link($file)
+            || !cms_multilingual_path_within(realpath($file) ?: '', $root)) {
             throw new RuntimeException('فایل HTML عمومی برای همگام‌سازی امن یا موجود نیست: ' . $relativePath);
         }
         $html = file_get_contents($file);
@@ -291,14 +353,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             throw new RuntimeException('هش فایل HTML عمومی با خروجی ثبت‌شده مطابقت ندارد: ' . $relativePath);
         }
         $existing = cms_github_workspace_request('GET', $relativePath);
-        if (!$isSource && !is_array($stored)
-            && is_string($existing['sha'] ?? null)
-            && preg_match('/\A[a-f0-9]{40}\z/iD', $existing['sha']) === 1) {
-            // Adopt an existing target file without replacing potentially newer assistant edits.
-            $upsert->execute(['path' => $relativePath, 'hash' => $expectedHash, 'sha' => $existing['sha']]);
-            $unchanged[] = $relativePath;
-            continue;
-        }
         $payload = [
             'message' => 'Sync generated public HTML ' . $relativePath,
             'content' => base64_encode($html),
@@ -338,7 +392,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             ->execute(['path' => $trackedPath]);
         $deleted[] = $trackedPath;
     }
-    return ['synced' => $synced, 'unchanged' => $unchanged, 'deleted' => $deleted];
+    return ['synced' => $synced, 'pulled' => $pulled, 'unchanged' => $unchanged, 'deleted' => $deleted];
 }
 
 function cms_multilingual_ensure_segment_memory_table(PDO $pdo): void
