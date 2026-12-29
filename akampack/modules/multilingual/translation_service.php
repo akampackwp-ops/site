@@ -6,7 +6,7 @@ declare(strict_types=1);
  * outside order-chatgpt: no JSON order, delivery, status or private outbox is created.
  * Repeated source changes update the same notice file until the translation is handled.
  */
-function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null): array
+function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null, ?array $confirmedSourcePaths = null): array
 {
     if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
         || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) !== 1
@@ -126,15 +126,23 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     }
 
     $sourcePath = 'published/fa-IR/' . $type . '/' . $sourceSlug . '/index.html';
-    // Publish the current canonical Persian HTML before creating any notice.
-    if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
-        throw new RuntimeException('ساخت HTML فارسی پیش از اعلان ترجمه تأیید نشد.');
+    // The worker normally builds and syncs all source HTML in one batch, then
+    // passes the confirmed paths here. Standalone callers retain a safe fallback.
+    if ($confirmedSourcePaths === null) {
+        if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
+            throw new RuntimeException('ساخت HTML فارسی پیش از اعلان ترجمه تأیید نشد.');
+        }
+        $syncResult = cms_multilingual_sync_published_html_to_github($pdo, 500);
+        $availableSourcePaths = array_merge(
+            is_array($syncResult['synced'] ?? null) ? $syncResult['synced'] : [],
+            is_array($syncResult['unchanged'] ?? null) ? $syncResult['unchanged'] : []
+        );
+    } else {
+        $availableSourcePaths = array_values(array_filter(
+            $confirmedSourcePaths,
+            static fn ($path): bool => is_string($path)
+        ));
     }
-    $syncResult = cms_multilingual_sync_published_html_to_github($pdo, 500);
-    $availableSourcePaths = array_merge(
-        is_array($syncResult['synced'] ?? null) ? $syncResult['synced'] : [],
-        is_array($syncResult['unchanged'] ?? null) ? $syncResult['unchanged'] : []
-    );
     if (!in_array($sourcePath, $availableSourcePaths, true)) {
         throw new RuntimeException('ثبت HTML فارسی در GitHub پیش از اعلان ترجمه تأیید نشد.');
     }
@@ -4280,6 +4288,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
     $completed = 0;
     $failed = 0;
     $sourceArchiveDirty = false;
+    $noticeSourceIds = [];
     foreach ($jobs as $job) {
         $claim = $pdo->prepare(
             "UPDATE mod_multilingual_build_queue SET status = 'processing', attempts = attempts + 1
@@ -4387,21 +4396,10 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
             ]);
             if ($entryTransaction) $pdo->commit();
 
-            // Once the canonical Persian HTML has been built and its queue
-            // transaction committed, publish a plain-text notice for each enabled
-            // destination locale. A transient GitHub error requeues this source
-            // change instead of silently losing the notification.
+            // Defer GitHub notice writes until the worker has synchronized the
+            // whole HTML batch once; this avoids one network sync per changed page.
             if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR') {
-                try {
-                    $noticeResult = cms_multilingual_publish_translation_notices($pdo, (string) $job['target_key']);
-                    if (!in_array($noticeResult['status'] ?? '', ['published', 'not-published'], true)) {
-                        throw new RuntimeException('وضعیت انتشار اعلان ترجمه قابل تأیید نیست.');
-                    }
-                } catch (Throwable $noticeException) {
-                    error_log('Multilingual translation notice publish failed: ' . $noticeException->getMessage());
-                    cms_multilingual_queue_source_change($pdo, (string) $job['target_key'], 'translation-notice-retry');
-                    $failed++;
-                }
+                $noticeSourceIds[] = (string) $job['target_key'];
             }
             $completed++;
         } catch (Throwable $exception) {
@@ -4446,9 +4444,12 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
     } catch (Throwable $exception) {
         error_log('Multilingual locale readiness finalization failed: ' . $exception->getMessage());
     }
-    return ['processed' => $completed, 'failed' => $failed, 'remaining' => (int) $pdo->query(
-        "SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'pending'"
-    )->fetchColumn()];
+    return [
+        'processed' => $completed,
+        'failed' => $failed,
+        'remaining' => (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE status = 'pending'")->fetchColumn(),
+        'notice_source_ids' => array_values(array_unique($noticeSourceIds)),
+    ];
 }
 
 /** Mark shared chrome as changed whenever the menu or public site settings are edited. */
