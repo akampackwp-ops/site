@@ -34,7 +34,8 @@ foreach (['translation.export_package', 'translation.import_package', 'translati
     $assert(!in_array($service, $manifest['services'] ?? [], true), 'legacy package/publish service is absent: ' . $service);
 }
 $assert(!str_contains($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingual_translation_jobs')
-    && str_contains($moduleSource, 'DROP TABLE mod_multilingual_translation_jobs'),
+    && str_contains($moduleSource, 'DROP TABLE mod_multilingual_translation_jobs')
+    && str_contains($moduleSource, 'DROP TABLE mod_multilingual_segment_memory'),
     'upgrade removes the retired provider queue and fresh installs do not recreate it');
 $assert(!str_contains($serviceSource, 'mod_multilingual_translation_jobs')
     && !str_contains($serviceSource, 'kaveh-translation-bundle')
@@ -67,6 +68,18 @@ $sourceChangeEnd = $sourceChangeStart === false ? false : strpos($serviceSource,
 $sourceChangeCode = $sourceChangeStart === false ? '' : substr($serviceSource, $sourceChangeStart, $sourceChangeEnd === false ? null : $sourceChangeEnd - $sourceChangeStart);
 $assert(!str_contains($sourceChangeCode, 'seo_') && !str_contains($sourceChangeCode, 'site_seo_ready'),
     'source-change scheduling has no SEO dependency');
+$noticeStart = strpos($serviceSource, 'function cms_multilingual_publish_translation_notices(');
+$noticeEnd = $noticeStart === false ? false : strpos($serviceSource, "\nfunction ", $noticeStart + 10);
+$noticeSource = $noticeStart === false ? '' : substr($serviceSource, $noticeStart, $noticeEnd === false ? null : $noticeEnd - $noticeStart);
+$assert($noticeSource !== ''
+    && str_contains($noticeSource, 'translation-notices/')
+    && str_contains($noticeSource, 'akampack-source-fingerprint')
+    && str_contains($noticeSource, 'بدون وابستگی به سئو')
+    && !str_contains($noticeSource, 'seo_'),
+    'published content creates one plain-text, SEO-independent GitHub review notice per locale');
+$assert(str_contains($serviceSource, 'cms_multilingual_assert_html_translation_structure(')
+    && str_contains($serviceSource, 'equivalence_verified = IF(:current_source = 1, 1, equivalence_verified)'),
+    'only a structurally validated HTML response for the exact source fingerprint is promoted to a verified locale page');
 $assert(str_contains($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)')
     && strpos($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)') < strpos($workerSource, '$buildService($pdo, $limit)'),
     'worker reconciles Persian HTML before processing the durable static-output queue');
