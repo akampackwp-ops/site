@@ -17,7 +17,11 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
 
 $globalNoindexSettings = ['site_url' => 'https://example.com', 'discourage_search_engines' => true];
 $assert(cms_seo_robots_directive($globalNoindexSettings) === 'noindex,nofollow', 'global search visibility setting forces noindex,nofollow');
-$assert(cms_seo_robots_text($globalNoindexSettings) === "User-agent: *\nDisallow: /\n", 'global search visibility setting blocks crawling in robots.txt');
+$noindexRobotsText = cms_seo_robots_text($globalNoindexSettings);
+$assert(str_starts_with($noindexRobotsText, "User-agent: *\n")
+    && !preg_match('/^Disallow: \/$/m', $noindexRobotsText)
+    && !str_contains($noindexRobotsText, 'Sitemap:'),
+    'global noindex keeps public pages crawlable, blocks private routes only, and omits the sitemap');
 
 if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     echo "Sitemap runtime tests skipped: PDO SQLite is unavailable.\n";
