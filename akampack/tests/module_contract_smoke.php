@@ -503,7 +503,11 @@ $assert(($seoDeliverySchema['properties']['seo_package']['properties']['schema']
 $assert(in_array('source_metadata_sha256', $seoOrderSchema['properties']['seo_package']['properties']['items']['items']['required'] ?? [], true), 'SEO order schema requires the source metadata fingerprint');
 $assert(in_array('source_metadata_sha256', $seoDeliverySchema['properties']['seo_package']['properties']['items']['items']['required'] ?? [], true), 'SEO delivery schema requires the source metadata fingerprint');
 $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The central worker automatically creates missing SEO orders');
-$assert(str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event') && str_contains($seoOrders, 'seo-delivery-'), 'A successfully imported SEO delivery enqueues a retryable translation event for the central worker');
+$assert(str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event')
+    && str_contains($seoOrders, 'seo_delivery_applied')
+    && str_contains($automation, "['seo_delivery_applied', 'seo_score_updated']")
+    && str_contains($automation, 'seo-event-only; translation-notice-skipped'),
+    'SEO delivery events remain in the SEO workflow and explicitly skip translation notice creation');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
 $bootstrapSource = (string) file_get_contents($root . '/app/bootstrap.php');
 $assert(str_contains($bootstrapSource, 'CMS_ORDER_CHATGPT_REQUEST_AUTOMATION_REGISTERED')
