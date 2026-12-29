@@ -136,6 +136,54 @@ function cms_seo_site_url_validate(string $value): string
     return $scheme . '://' . (str_contains($host, ':') ? '[' . $host . ']' : $host) . $port . $path;
 }
 
+function cms_seo_static_noindex_marker_sync(bool $enabled): void
+{
+    $cmsRoot = realpath(dirname(__DIR__));
+    $publishedPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'published';
+    if ($cmsRoot === false || is_link($publishedPath) || !is_dir($publishedPath)) return;
+    $publishedRoot = realpath($publishedPath);
+    if ($publishedRoot === false || !is_dir($publishedRoot)) return;
+    $rootPrefix = rtrim(str_replace(chr(92), '/', $cmsRoot), '/') . '/';
+    $publishedNormalized = str_replace(chr(92), '/', $publishedRoot);
+    if (!str_starts_with($publishedNormalized . '/', $rootPrefix)) {
+        throw new RuntimeException('مسیر خروجی ایستای سئو خارج از ریشه مجاز است.');
+    }
+
+    $marker = $publishedRoot . DIRECTORY_SEPARATOR . '.seo-noindex';
+    if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
+        throw new RuntimeException('نشانگر محدودسازی ایندکس معتبر نیست.');
+    }
+    if (!$enabled) {
+        if (is_file($marker) && !@unlink($marker)) {
+            throw new RuntimeException('غیرفعال‌کردن نشانگر noindex خروجی ایستا ناموفق بود.');
+        }
+        return;
+    }
+    if (is_file($marker)) return;
+
+    $temporary = $marker . '.tmp.' . bin2hex(random_bytes(8));
+    $handle = @fopen($temporary, 'x+b');
+    if (!is_resource($handle)) throw new RuntimeException('نشانگر noindex خروجی ایستا ساخته نشد.');
+    try {
+        $payload = "noindex,nofollow\\n";
+        if (fwrite($handle, $payload) !== strlen($payload) || !fflush($handle)) {
+            throw new RuntimeException('نوشتن نشانگر noindex خروجی ایستا کامل نشد.');
+        }
+        if (PHP_OS_FAMILY !== 'Windows' && !@chmod($temporary, 0644)) {
+            throw new RuntimeException('مجوز نشانگر noindex خروجی ایستا تنظیم نشد.');
+        }
+    } catch (Throwable $exception) {
+        fclose($handle);
+        @unlink($temporary);
+        throw $exception;
+    }
+    fclose($handle);
+    if (!@rename($temporary, $marker)) {
+        @unlink($temporary);
+        throw new RuntimeException('فعال‌سازی نشانگر noindex خروجی ایستا ناموفق بود.');
+    }
+}
+
 function cms_seo_settings_get(): array
 {
     $defaults = cms_seo_settings_defaults();
@@ -176,6 +224,7 @@ function cms_seo_settings_get(): array
             $settings['site_url'] = $detectedUrl;
         }
     }
+    cms_seo_static_noindex_marker_sync(!empty($settings['discourage_search_engines']));
     return $settings;
 }
 
@@ -224,6 +273,7 @@ function cms_seo_settings_save(array $input): array
         throw new RuntimeException('انتشار اتمیک تنظیمات سئو ناموفق بود.');
     }
     if (PHP_OS_FAMILY !== 'Windows' && !@chmod($path, 0600)) throw new RuntimeException('مجوز فایل تنظیمات سئو تنظیم نشد.');
+    cms_seo_static_noindex_marker_sync(!empty($settings['discourage_search_engines']));
     return $settings;
 }
 
@@ -833,18 +883,20 @@ function cms_seo_robots_text(array $settings): string
 {
     $url = (string) ($settings['site_url'] ?? '');
     $host = (string) (parse_url($url, PHP_URL_HOST) ?: '');
-    if (!empty($settings['discourage_search_engines'])
-        || ($host !== '' && cms_seo_host_is_nonproduction($host))) {
-        return "User-agent: *\nDisallow: /\n";
+    if ($host !== '' && cms_seo_host_is_nonproduction($host)) {
+        return "User-agent: *\\nDisallow: /\\n";
     }
-    $basePath = (string) (parse_url($url, PHP_URL_PATH) ?: '');
-    $basePath = rtrim($basePath, '/');
+    $basePath = rtrim((string) (parse_url($url, PHP_URL_PATH) ?: ''), '/');
     $lines = ['User-agent: *'];
     foreach (['admin/', 'app/', 'storage/', 'private/', 'modules/', 'install/', 'api/', 'index.php', 'static.php', 'search.php'] as $path) {
         $lines[] = 'Disallow: ' . $basePath . '/' . $path;
     }
-    if ($url !== '') $lines[] = 'Sitemap: ' . rtrim($url, '/') . '/sitemap_index.xml';
-    return implode("\n", $lines) . "\n";
+    // Public pages must remain crawlable so crawlers can read their noindex directives.
+    // Do not advertise a sitemap while site-wide indexing is discouraged.
+    if (empty($settings['discourage_search_engines']) && $url !== '') {
+        $lines[] = 'Sitemap: ' . rtrim($url, '/') . '/sitemap_index.xml';
+    }
+    return implode("\\n", $lines) . "\\n";
 }
 
 
