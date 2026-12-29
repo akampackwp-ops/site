@@ -559,32 +559,6 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                     $waiting++;
                     return;
                 }
-                if (!function_exists('cms_multilingual_create_auto_chatgpt_orders_for_content')) {
-                    throw new RuntimeException('سرویس خودکار سفارش ترجمه در دسترس نیست.');
-                }
-                $targetLocales = null;
-                if ($eventType === 'language_enabled') {
-                    $targetLocale = is_string($event['target_locale'] ?? null) ? $event['target_locale'] : '';
-                    if ($targetLocale === '') throw new RuntimeException('زبان هدف رویداد فعال‌سازی معتبر نیست.');
-                    $targetLocales = [$targetLocale];
-                }
-                $allowInitialCreation = $eventType === 'language_enabled'
-                    || cms_order_chatgpt_publication_marker_exists((string)$event['content_id']);
-                $result = cms_multilingual_create_auto_chatgpt_orders_for_content(
-                    $pdo,
-                    $event['content_id'],
-                    max(1, (int) ($current['author_id'] ?? 1)),
-                    $targetLocales,
-                    $allowInitialCreation
-                );
-                if (in_array(($result['status'] ?? ''), ['waiting-for-seo-metadata', 'waiting-for-seo-score-100'], true)) {
-                    $event['status'] = 'waiting';
-                    $event['result'] = (string)$result['status'];
-                    $event['updated_at'] = gmdate(DATE_ATOM);
-                    cms_order_chatgpt_json_write($path, $event);
-                    $waiting++;
-                    return;
-                }
                 if (!empty($result['failed'])) {
                     throw new RuntimeException('ارسال سفارش ترجمه ناموفق بود؛ جزئیات: ' . substr((string) json_encode($result['failed'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 3000));
                 }
