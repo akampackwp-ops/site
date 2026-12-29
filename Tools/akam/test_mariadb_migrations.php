@@ -811,6 +811,15 @@ try {
         $assert(cms_multilingual_shared_translations_complete($pdo, 'en')
             && cms_multilingual_shared_translations_complete($pdo, 'ar'),
             'shared HTML chrome has valid translated rows for each enabled locale');
+        $pdo->exec(
+            "UPDATE mod_multilingual_entries e
+             INNER JOIN content_items c ON c.public_id = e.source_content_id
+             SET e.source_meta_hash = SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256)
+             WHERE e.status = 'published' AND e.equivalence_verified = 1 AND e.source_hash = c.source_hash"
+        );
+        cms_multilingual_finalize_locale_readiness($pdo);
+        cms_multilingual_build_homepage_map($pdo);
+        cms_multilingual_build_locale_map($pdo);
 
         // Exercise the canonical Persian JSON -> static HTML build and missing-output reconciliation on MariaDB.
         $legacyJobsNow = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_translation_jobs'")->fetchColumn();
