@@ -470,6 +470,10 @@ try {
     $returnedRemoteOrderPath = cms_order_chatgpt_remote_order_path('multilingual', 'orders', $translationId, $translationLocal);
     $returnedStatusPath = cms_order_chatgpt_remote_order_path('multilingual', 'status', $translationId, $translationLocal);
     $returnedStatusRawBefore = $remoteFiles[$returnedStatusPath] ?? null;
+    $remoteReceivedBeforeCmsValidation = cms_order_chatgpt_github_read($returnedRemoteOrderPath);
+    $remoteReceivedBeforeCmsValidation['status'] = 'received';
+    $remoteReceivedBeforeCmsValidation['queue_status'] = 'pending';
+    cms_order_chatgpt_github_write($returnedRemoteOrderPath, $remoteReceivedBeforeCmsValidation, 'Simulate uploaded delivery before CMS validation');
     $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
         'multilingual',
         $translationId,
