@@ -112,8 +112,9 @@ $assert(str_contains($noticeSource, '$confirmedSourcePaths === null')
     'notice publication accepts the worker batch confirmation and avoids a redundant GitHub sync per page');
 $assert(str_contains($noticeSource, 'mod_multilingual_source_outputs')
     && str_contains($noticeSource, 'hash_equals($sourceHash, (string) ($sourceOutput[\'source_hash\'] ?? \'\'))')
-    && str_contains($noticeSource, 'hash_file(\'sha256\', $sourceFile)'),
-    'a notice is emitted only when the synced Persian HTML and output hash match the current source revision');
+    && str_contains($noticeSource, 'hash_file(\'sha256\', $sourceFile)')
+    && strpos($noticeSource, 'if ($confirmedSourcePaths === null)') < strpos($noticeSource, '$sourceOutputQuery ='),
+    'a notice is emitted only after the current source HTML is built/synced and its output hash matches the current source revision');
 $assert(str_contains($queueSource, 'if (($sourceRow[\'status\'] ?? \'\') !== \'published\')')
     && str_contains($queueSource, 'cms_multilingual_purge_deleted_source($pdo'),
     'unpublishing a source purges Persian and destination HTML instead of generating translation notices');
