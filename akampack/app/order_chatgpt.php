@@ -2130,6 +2130,9 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
             }
             cms_order_chatgpt_update_local_order($module, $orderId, [
                 'status' => 'returned',
+                'local_outbox' => false,
+                'send_error' => '',
+                'remote_update_pending' => false,
                 'status_note' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
                 'return_reason' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
                 'return_error_type' => (string) ($record['error_type'] ?? 'DeliveryValidationFailure'),
@@ -2204,6 +2207,9 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
         }
         cms_order_chatgpt_update_local_order($module, $orderId, [
             'status' => 'returned',
+            'local_outbox' => false,
+            'send_error' => '',
+            'remote_update_pending' => false,
             'status_note' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
             'return_reason' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
             'return_error_type' => (string) ($record['error_type'] ?? 'DeliveryValidationFailure'),
@@ -2437,6 +2443,9 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
 
     $changes = [
         'status' => 'returned',
+        'local_outbox' => false,
+        'send_error' => '',
+        'remote_update_pending' => false,
         'status_note' => $reason,
         'return_reason' => $reason,
         'return_error_type' => substr($errorType, 0, 120),
