@@ -13,7 +13,7 @@
     ],
     "pending_count": 174,
     "bundle_sha256": "729fcf875c63fb72c82b3084e7688f16b1ffccc3346db2e1aec62a8d336c47b1",
-    "updated_at": "2026-12-29T05:32:28.834Z",
+    "updated_at": "2026-12-29T05:38:18.882Z",
     "returned_at": "2026-12-28T20:01:07+00:00",
     "return_reason": "قطعه ترجمه‌شده ناقص است یا متن فارسی/عربی منبع در خروجی مقصد باقی مانده است: s_a1c0da35adb3b4e176e8",
     "return_error_type": "TranslationValidationFailure",

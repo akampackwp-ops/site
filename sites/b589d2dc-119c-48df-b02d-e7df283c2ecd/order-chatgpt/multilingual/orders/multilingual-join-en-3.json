@@ -5,7 +5,7 @@
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
     "status": "returned",
     "created_at": "2026-12-28T08:02:16+00:00",
-    "updated_at": "2026-12-29T05:32:28.834Z",
+    "updated_at": "2026-12-29T05:38:18.882Z",
     "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-en-3.json",
     "delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/multilingual-join-en-3.json",
     "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/status/multilingual-join-en-3.json",
@@ -18,9 +18,7 @@
     "source_package_type": "translation_bundle_request",
     "automation_key": "multilingual-join:en",
     "quantity": 1,
-    "local_outbox": true,
     "send_attempts": 0,
-    "send_error": "",
     "target_locales": [
         "en"
     ],
@@ -30,7 +28,6 @@
     "content_title": "فیلم شیرینگ",
     "source_hash": "8c9ca2d915960985a2b0a43911fe7ca0d83e113576d76ae0017d7a9d3764649b",
     "source_meta_hash": "70a29a348cdf2e5911020c5c1927d6d908998f52f2c7a15e7e59f99696548d09",
-    "remote_update_pending": false,
     "returned_at": "2026-12-28T11:13:04+00:00",
     "return_reason": "متن فارسی یا عربی در محتوای قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری زبان مقصد باقی مانده است؛ قطعه‌های ناقص را ترجمه و بسته تازه دریافت کنید.",
     "return_error_type": "TranslationValidationFailure",

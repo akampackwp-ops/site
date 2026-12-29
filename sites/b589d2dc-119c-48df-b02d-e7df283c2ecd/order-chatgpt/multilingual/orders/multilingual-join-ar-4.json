@@ -14,7 +14,7 @@
     ],
     "pending_count": 889,
     "bundle_sha256": "bb7b6869283e16ad13425976a049e41625135fb2f87f1d8104674d09f25c3da7",
-    "updated_at": "2026-12-29T05:32:28.834Z",
+    "updated_at": "2026-12-29T05:38:18.882Z",
     "returned_at": "2026-12-28T11:13:11+00:00",
     "return_reason": "مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است: s_9065c1cc8e8dd8814362",
     "return_error_type": "InvalidArgumentException",

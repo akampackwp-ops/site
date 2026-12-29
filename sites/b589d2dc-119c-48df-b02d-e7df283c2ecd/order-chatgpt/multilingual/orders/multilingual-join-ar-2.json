@@ -5,7 +5,7 @@
     "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
     "status": "returned",
     "created_at": "2026-12-27T15:12:11+00:00",
-    "updated_at": "2026-12-29T05:32:28.834Z",
+    "updated_at": "2026-12-29T05:38:18.882Z",
     "order_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/orders/multilingual-join-ar-2.json",
     "delivery_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/deliveries/multilingual-join-ar-2.json",
     "status_path": "sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/order-chatgpt/multilingual/status/multilingual-join-ar-2.json",
@@ -17,9 +17,7 @@
     "source_package_type": "translation_bundle_request",
     "automation_key": "multilingual-join:ar",
     "quantity": 1,
-    "local_outbox": true,
     "send_attempts": 1,
-    "send_error": "ارتباط امن با GitHub برقرار نشد: Operation timed out after 4000 milliseconds with 0 bytes received",
     "actor_id": 1,
     "target_locales": [
         "ar"
@@ -30,7 +28,6 @@
     "content_title": "آکام‌پک",
     "source_hash": "660d55aba57f1b72fb1edb60afd915f934199a1f8500535ed7b037921ca1da35",
     "source_meta_hash": "38e9eb3db4cc3967b2e8c5a7c93e4975d80b564ddd7b4df9bd352e1386747c30",
-    "remote_update_pending": false,
     "returned_at": "2026-12-28T10:04:34+00:00",
     "return_reason": "قطعه ترجمه‌شده ناقص است یا متن فارسی/عربی منبع در خروجی مقصد باقی مانده است: s_1de04eaba25c2ce79e81",
     "return_error_type": "TranslationValidationFailure",
