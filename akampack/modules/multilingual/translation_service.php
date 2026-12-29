@@ -2651,7 +2651,19 @@ function cms_multilingual_site_origin(): string
 function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $force = false): array
 {
     static $built = [];
-    if (!$force && isset($built[$locale])) return $built[$locale];
+    if (!$force && isset($built[$locale])) {
+        $cachedRoot = realpath(dirname(__DIR__, 2));
+        $cacheValid = $cachedRoot !== false;
+        foreach ($built[$locale] as $cachedPath) {
+            $cachedFile = $cachedRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, (string) $cachedPath);
+            if (is_link($cachedFile) || !is_file($cachedFile)) {
+                $cacheValid = false;
+                break;
+            }
+        }
+        if ($cacheValid) return $built[$locale];
+        unset($built[$locale]);
+    }
     require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
     require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
     require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
