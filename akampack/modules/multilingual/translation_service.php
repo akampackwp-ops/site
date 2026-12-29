@@ -1947,7 +1947,7 @@ function cms_multilingual_remove_locale_outputs(string $locale, array $entries =
 
 /** Validate and persist an optional target locale; disabling hides output but preserves all translation data. */
 /** Validate and persist an optional target locale; the Persian source locale cannot be disabled. */
-function cms_multilingual_save_language(PDO $pdo, array $input): void
+function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOutputs = true): void
 {
     $locale = $input['locale'] ?? null;
     $urlPrefix = $input['url_prefix'] ?? null;
@@ -2034,37 +2034,39 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
         )->execute(['old_prefix' => $oldPrefix, 'locale' => $locale]);
     }
 
-    try {
-        cms_multilingual_build_locale_map($pdo);
-    } catch (Throwable $exception) {
-        // Fail closed rather than retaining a public prefix for a disabled locale.
-        $mapPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-map.html';
-        if (is_link($mapPath)) throw new RuntimeException('نقشه مسیر زبان symlink است.');
-        if (is_file($mapPath) && !@unlink($mapPath)) {
-            throw new RuntimeException('نقشه مسیر زبان بازسازی یا غیرفعال نشد.');
+    if ($rebuildOutputs) {
+        try {
+            cms_multilingual_build_locale_map($pdo);
+        } catch (Throwable $exception) {
+            // Fail closed rather than retaining a public prefix for a disabled locale.
+            $mapPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-map.html';
+            if (is_link($mapPath)) throw new RuntimeException('نقشه مسیر زبان symlink است.');
+            if (is_file($mapPath) && !@unlink($mapPath)) {
+                throw new RuntimeException('نقشه مسیر زبان بازسازی یا غیرفعال نشد.');
+            }
+            error_log('Locale map rebuild failed after language settings change: ' . $exception->getMessage());
         }
-        error_log('Locale map rebuild failed after language settings change: ' . $exception->getMessage());
-    }
-    try {
-        cms_multilingual_build_sitemap($pdo);
-    } catch (Throwable $exception) {
-        error_log('Multilingual sitemap refresh after language settings change failed: ' . $exception->getMessage());
-    }
-    if (!$enabled) {
-        // Disabled locales must not retain queued public-output rebuilds.
-        // Re-enabling the locale schedules a fresh, complete rebuild.
-        $pdo->prepare('DELETE FROM mod_multilingual_build_queue WHERE locale = :locale')
-            ->execute(['locale' => $locale]);
-        cms_multilingual_remove_locale_outputs($locale);
-    }
-    cms_multilingual_queue_source_chrome($pdo);
-    cms_multilingual_queue_all_switcher_rebuilds($pdo);
-    if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
-        cms_multilingual_queue_locale_refresh($pdo, $locale);
-        cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
-    } elseif ($enabled && (($oldPrefix !== null && $oldPrefix !== $urlPrefix) || $settingsChanged)) {
-        cms_multilingual_build_shared_chrome($pdo, $locale, true);
-        cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
+        try {
+            cms_multilingual_build_sitemap($pdo);
+        } catch (Throwable $exception) {
+            error_log('Multilingual sitemap refresh after language settings change failed: ' . $exception->getMessage());
+        }
+        if (!$enabled) {
+            // Disabled locales must not retain queued public-output rebuilds.
+            // Re-enabling the locale schedules a fresh, complete rebuild.
+            $pdo->prepare('DELETE FROM mod_multilingual_build_queue WHERE locale = :locale')
+                ->execute(['locale' => $locale]);
+            cms_multilingual_remove_locale_outputs($locale);
+        }
+        cms_multilingual_queue_source_chrome($pdo);
+        cms_multilingual_queue_all_switcher_rebuilds($pdo);
+        if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
+            cms_multilingual_queue_locale_refresh($pdo, $locale);
+            cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
+        } elseif ($enabled && (($oldPrefix !== null && $oldPrefix !== $urlPrefix) || $settingsChanged)) {
+            cms_multilingual_build_shared_chrome($pdo, $locale, true);
+            cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
+        }
     }
 }
 
