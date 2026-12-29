@@ -28,9 +28,9 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.50', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.51', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
-    'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations'] as $table) {
+    'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
 }
 foreach (['mod_multilingual_translation_jobs', 'mod_multilingual_segment_memory'] as $table) {
@@ -93,6 +93,11 @@ $assert(str_contains($typographySource, 'font-family:DanaDigits;')
     && !str_contains($siteCssSource, 'DanaLatin')
     && !str_contains($portraitCssSource, ' Dana,sans-serif'),
     'admin and Persian pages use FaNum while original Dana glyphs are restricted to ASCII digits on English pages');
+$assert(!str_contains($workerSource, 'cms_multilingual_sync_published_html_to_github')
+    && !str_contains($workerSource, 'cms_github_workspace_request')
+    && str_contains($workerSource, 'cms_multilingual_publish_translation_notices')
+    && str_contains($githubPanelSource, 'cms_multilingual_publish_queued_translation_notices'),
+    'background worker queues notices locally while only the explicit GitHub Send action publishes them');
 $assert(str_contains($githubPanelSource, 'بررسی ترجمه زبان‌ها')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageReviews !== [];')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
@@ -138,8 +143,10 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, 'کل سکشن فعلی را از HTML فارسی بردار و جایگزین سکشن متناظر')
     && str_contains($noticeSource, 'data-*')
     && str_contains($noticeSource, 'سکشن‌های بدون تغییر را دست‌نخورده نگه دار')
+    && str_contains($noticeSource, 'INSERT INTO mod_multilingual_translation_notices')
+    && !str_contains($noticeSource, 'cms_github_workspace_request')
     && !str_contains($noticeSource, 'seo_'),
-    'published content creates a plain-text notice requiring complete changed-section replacement and SEO isolation');
+    'published content queues a plain-text complete-section translation notice locally without GitHub or SEO side effects');
 $queueStart = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(');
 $queueEnd = $queueStart === false ? false : strpos($serviceSource, "\nfunction ", $queueStart + 10);
 $queueSource = $queueStart === false ? '' : substr($serviceSource, $queueStart, $queueEnd === false ? null : $queueEnd - $queueStart);
