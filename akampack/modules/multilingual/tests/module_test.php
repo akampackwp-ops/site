@@ -1136,8 +1136,10 @@ $assert(str_contains($centralWorkerSource, ', deferred ') && str_contains($centr
 
 
 $assert(str_contains($centralWorkerSource, "['seo', 'content_studio', 'google_reports']")
-    && !str_contains($centralWorkerSource, "['seo', 'multilingual', 'content_studio', 'google_reports']"),
-    'the central OpenAI worker cannot execute archived multilingual JSON orders');
+    && !str_contains($centralWorkerSource, "['seo', 'multilingual', 'content_studio', 'google_reports']")
+    && str_contains($centralWorkerSource, "\$module !== 'multilingual'")
+    && str_contains($centralWorkerSource, "\$module !== 'multilingual' && !is_link"),
+    'the central worker neither executes nor imports archived multilingual JSON orders');
 
 $assert(str_contains($githubAdminSource, 'روند سفارش JSON ترجمه غیرفعال شده است')
     && !str_contains($githubAdminSource, '$ignoredStatusDetail')
