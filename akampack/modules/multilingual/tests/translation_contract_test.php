@@ -23,6 +23,8 @@ $assert(str_contains($coreOrderSource, "'ignored_by_kind' => []")
     && str_contains($coreOrderSource, "'stale_status_timestamp'")
     && str_contains($coreOrderSource, "'remote_identity_mismatch'")
     && str_contains($importerSource, "'ignored_by_kind' => \$sync['ignored_by_kind'] ?? []")
+    && substr_count($importerSource, 'MANDATORY FINAL QA:') === 2
+    && str_contains($importerSource, 'در عربی رقم‌ها باید دقیقاً همان نویسه مبدأ باشند')
     && str_contains($importerSource, "'downloaded_deliveries' => array_values(array_unique(\$sync['deliveries'] ?? []))")
     && str_contains($importerSource, "'reason_code' => 'translation_validation_failure'")
     && str_contains($importerSource, "'classification' => 'recoverable'")
