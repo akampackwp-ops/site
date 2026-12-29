@@ -7,6 +7,7 @@ $repository = file_get_contents($root . '/app/content_repository.php');
 $menuRepository = file_get_contents($root . '/app/menu_repository.php');
 $seo = file_get_contents($root . '/app/seo.php');
 $rewrite = file_get_contents($root . '/.htaccess');
+$publishedRewrite = file_get_contents($root . '/published/.htaccess');
 $slugScript = file_get_contents($root . '/admin/assets/page-slug.js');
 $static = file_get_contents($root . '/static.php');
 $search = file_get_contents($root . '/search.php');
@@ -61,6 +62,28 @@ $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && st
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
 $assert(str_contains($rewrite, '^page/') && str_contains($rewrite, '^article/'), 'Apache rewrites canonical page and article paths');
+$assert(str_contains($rewrite, 'published/fa-IR/page/$1/index.html [B,PT,L]')
+    && str_contains($rewrite, 'published/$1/$2/$3/index.html [B,PT,L]')
+    && str_contains($rewrite, 'published/$1/page/$2/index.html [B,PT,L]'),
+    'canonical Persian and translated page/article routes internally map to prebuilt HTML before PHP');
+$assert(str_contains($rewrite, '%{THE_REQUEST}')
+    && str_contains($rewrite, 'RewriteRule ^published(/|$) - [F,END,NC]')
+    && is_string($publishedRewrite)
+    && str_contains($publishedRewrite, '%{THE_REQUEST}')
+    && str_contains($publishedRewrite, 'RewriteRule ^ - [F,END,NC]'),
+    'direct public requests to the published artifact tree remain forbidden while internal rewrites are allowed');
+$assert(is_string($publishedRewrite)
+    && str_contains($publishedRewrite, 'RewriteCond %{REQUEST_FILENAME} !-f')
+    && str_contains($publishedRewrite, '../static.php?locale=fa-IR&type=page&slug=$1')
+    && str_contains($publishedRewrite, '../static.php?locale=$1&type=$2&slug=$3')
+    && !str_contains($publishedRewrite, 'Require all denied'),
+    'missing static artifacts safely fall back to the existing PHP renderer without blocking internal static file access');
+$assert(is_string($publishedRewrite)
+    && str_contains($publishedRewrite, 'Header always set Content-Security-Policy')
+    && str_contains($publishedRewrite, 'Header always set X-Content-Type-Options')
+    && str_contains($publishedRewrite, 'Header always set Cache-Control'),
+    'Apache-served HTML retains the public security and cache revalidation headers');
+
 $assert(str_contains($static, '$unmappedLocalePrefix = $prefix') && str_contains($static, '$type = \'page\';')
     && str_contains($static, '$slug = $unmappedLocalePrefix'), 'an unmapped single-segment path is resolved as a Persian page slug, not an inactive language');
 $assert(str_contains($static, 'locale-unavailable.html')
