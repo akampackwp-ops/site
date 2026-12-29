@@ -549,8 +549,9 @@ try {
     ));
     $assert(count($returnedIgnore) === 1
         && ($returnedIgnore[0]['reason_code'] ?? '') === 'terminal_order_status'
-        && ($returnedIgnore[0]['classification'] ?? '') === 'terminal',
-        'returned multilingual delivery reports its exact order ID, terminal reason code, and non-retryable classification');
+        && ($returnedIgnore[0]['classification'] ?? '') === 'terminal'
+        && count($returnedSync['ignored_by_kind']['deliveries'] ?? []) === 1,
+        'returned multilingual delivery reports its exact order ID, terminal reason code, non-retryable classification and per-kind count');
 
     // Even a changed blob at the old delivery path cannot revive a returned
     // multilingual order; only its separately identified replacement is valid.
@@ -947,8 +948,10 @@ try {
     $ignoredDeletedStatuses = array_filter($deletedSync['ignored_statuses'] ?? [], static fn($name): bool => $name === $deletedFilename);
     $ignoredDeletedDeliveries = array_filter($deletedSync['ignored'] ?? [], static fn($name): bool => $name === $deletedFilename);
     $assert(!is_file(cms_order_chatgpt_local_path('orders', 'seo', $deleteId))
-        && count($ignoredDeletedStatuses) === 1 && count($ignoredDeletedDeliveries) === 1,
-        'sync ignores reappearing status and delivery files for a tombstoned order without resurrecting it');
+        && count($ignoredDeletedStatuses) === 1 && count($ignoredDeletedDeliveries) === 1
+        && count($deletedSync['ignored_by_kind']['status'] ?? []) === 1
+        && count($deletedSync['ignored_by_kind']['deliveries'] ?? []) === 1,
+        'sync ignores reappearing status and delivery files for a tombstoned order without resurrecting it and preserves separate per-kind counts');
     $deletedIgnore = array_values(array_filter($deletedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
         ($detail['kind'] ?? '') === 'deliveries' && ($detail['file'] ?? '') === $deletedFilename
     ));
