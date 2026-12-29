@@ -149,6 +149,10 @@ try {
                 'shared_packages' => [],
             ];
             $package['bundle_sha256'] = hash('sha256', json_encode($package['bundle'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+            $package['local_outbox'] = true;
+            $package['send_error'] = 'stale transport timeout';
+            $package['remote_update_pending'] = true;
+            $package['outbox_cleanup_pending'] = true;
         }
         if (in_array($module, ['seo', 'multilingual'], true)) {
             $package['automation_key'] = $module . ':lifecycle-idempotency:' . $id;
@@ -199,6 +203,13 @@ try {
         $assert(($remote['internal_order_id'] ?? '') === $id && basename($remotePath) === $fixture['filename'], $module . ' remote order preserves both internal and readable identities');
         $assert(($remote['expected_delivery_path'] ?? '') === cms_order_chatgpt_remote_order_path($module, 'deliveries', $id, $local), $module . ' stores the exact matching delivery path');
         $assert(($remote['status_path'] ?? '') === cms_order_chatgpt_remote_order_path($module, 'status', $id, $local), $module . ' stores the exact matching status path');
+        if ($module === 'multilingual') {
+            $assert(!array_key_exists('local_outbox', $remote)
+                && !array_key_exists('send_error', $remote)
+                && !array_key_exists('remote_update_pending', $remote)
+                && !array_key_exists('outbox_cleanup_pending', $remote),
+                'remote translation tasks never contain private local outbox or stale transport error fields');
+        }
     }
 
     // Compatibility: immutable legacy multilingual records without site_id are
