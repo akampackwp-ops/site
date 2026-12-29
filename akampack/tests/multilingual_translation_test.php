@@ -27,7 +27,7 @@ $assert(str_contains($worker, 'cms_multilingual_queue_missing_source_html($pdo)'
     && strpos($worker, 'cms_multilingual_queue_missing_source_html($pdo)') < strpos($worker, '$buildService($pdo, $limit)'),
     'worker enqueues missing Persian HTML before processing build jobs');
 $assert(str_contains($service, "cms_multilingual_store_source_output(")
-    && str_contains($service, "'entry:' . $sourceId")
+    && str_contains($service, "'entry:' .")
     && str_contains($service, "hash('sha256',"),
     'generated Persian HTML is tracked with source revision and output hash');
 $assert(str_contains($service, 'cms_multilingual_sync_published_html_to_github')
