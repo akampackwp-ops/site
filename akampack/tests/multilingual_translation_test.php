@@ -17,7 +17,7 @@ $module = (string) file_get_contents($siteRoot . '/modules/multilingual/module.p
 $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool'),
     'the Persian source HTML builder remains available');
 $assert(str_contains($service, "'published', 'fa'")
-    && str_contains($service, "'published/fa/index.html'"),
+    && str_contains($service, "'published/fa/blog/index.html'") && str_contains($service, "'published/fa/' . \$row['slug'] . '/index.html'"),
     'source pages and the Persian archive are generated into their static output paths');
 $assert(str_contains($service, 'function cms_multilingual_queue_missing_source_html(PDO $pdo): int')
     && str_contains($service, 'source-html-backfill')
@@ -33,7 +33,7 @@ $assert(str_contains($service, "cms_multilingual_store_source_output(")
 $assert(str_contains($service, 'cms_multilingual_sync_published_html_to_github')
     && str_contains($service, 'published/'),
     'generated public HTML is synchronized with the GitHub published tree');
-$assert(str_contains($rootRewrite, 'published/fa/index.html')
+$assert(str_contains($rootRewrite, 'published/fa/index.html') && str_contains($rootRewrite, 'published/fa/blog/index.html')
     && str_contains($rootRewrite, 'static.php'),
     'Apache resolves the generated Persian HTML before invoking the PHP fallback');
 $assert(str_contains($publishedRules, 'Cache-Control "public, max-age=300')
