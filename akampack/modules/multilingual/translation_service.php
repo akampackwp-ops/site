@@ -126,6 +126,24 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     }
 
     $sourcePath = 'published/fa-IR/' . $type . '/' . $sourceSlug . '/index.html';
+    $sourceOutputQuery = $pdo->prepare(
+        'SELECT source_hash, html_hash FROM mod_multilingual_source_outputs
+         WHERE output_key = :output_key AND html_path = :html_path LIMIT 1'
+    );
+    $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
+    $sourceOutput = $sourceOutputQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($sourceOutput)
+        || !hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))) {
+        throw new RuntimeException('HTML فارسی ثبت‌شده با نسخه فعلی منبع یکسان نیست؛ اعلان ترجمه به تعویق افتاد.');
+    }
+    $siteRoot = realpath(dirname(__DIR__, 2));
+    $sourceFile = $siteRoot !== false
+        ? $siteRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourcePath) : '';
+    if ($siteRoot === false || $sourceFile === '' || is_link($sourceFile) || !is_file($sourceFile)
+        || !cms_multilingual_path_within(realpath($sourceFile) ?: '', $siteRoot)
+        || !hash_equals((string) ($sourceOutput['html_hash'] ?? ''), (string) @hash_file('sha256', $sourceFile))) {
+        throw new RuntimeException('فایل HTML فارسی ثبت‌شده با اثر انگشت خروجی یکسان نیست؛ اعلان ترجمه به تعویق افتاد.');
+    }
     // The worker normally builds and syncs all source HTML in one batch, then
     // passes the confirmed paths here. Standalone callers retain a safe fallback.
     if ($confirmedSourcePaths === null) {
