@@ -46,6 +46,15 @@ Options -Indexes
   RewriteCond %{ENV:CMS_STATIC_INTERNAL} !=1
   RewriteRule ^published(/|$) - [F,END,NC]
 
+  # Prebuilt blog archive pages are served directly by Apache; PHP is only a missing-file fallback.
+  RewriteRule ^blog/category/([^/]+)/page/((?:[2-9]|[1-9][0-9]{1,5}))/?$ published/fa/blog/category/$1/page/$2/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]
+  RewriteRule ^blog/category/([^/]+)/?$ published/fa/blog/category/$1/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]
+  RewriteRule ^blog/page/((?:[2-9]|[1-9][0-9]{1,5}))/?$ published/fa/blog/page/$1/index.html [PT,L,E=CMS_STATIC_INTERNAL:1]
+  RewriteRule ^blog/?$ published/fa/blog/index.html [PT,L,E=CMS_STATIC_INTERNAL:1]
+  RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/blog/category/([^/]+)/page/((?:[2-9]|[1-9][0-9]{1,5}))/?$ published/$1/blog/category/$2/page/$3/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]
+  RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/blog/category/([^/]+)/?$ published/$1/blog/category/$2/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]
+  RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/blog/page/((?:[2-9]|[1-9][0-9]{1,5}))/?$ published/$1/blog/page/$2/index.html [PT,L,E=CMS_STATIC_INTERNAL:1]
+  RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/blog/?$ published/$1/blog/index.html [PT,L,E=CMS_STATIC_INTERNAL:1]
   # Static-first HTML delivery. Existing files are served by Apache without PHP;
   # published/.htaccess falls back to static.php only when an artifact is missing.
   RewriteRule ^$ published/fa/index.html [PT,L,E=CMS_STATIC_INTERNAL:1]
