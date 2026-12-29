@@ -978,8 +978,8 @@ $githubSyncCode = $githubSyncStart !== false && $githubSyncEnd !== false
 $assert($githubSyncCode !== ''
     && str_contains($githubSyncCode, 'mod_multilingual_github_artifacts')
     && str_contains($githubSyncCode, 'hash_equals((string) $stored[\'html_hash\'], $expectedHash)')
-    && str_contains($githubSyncCode, "cms_github_workspace_request('PUT', $relativePath, $payload)")
-    && str_contains($githubSyncCode, "cms_github_workspace_request('DELETE', $trackedPath")
+    && str_contains($githubSyncCode, "cms_github_workspace_request('PUT', \$relativePath, \$payload)")
+    && str_contains($githubSyncCode, "cms_github_workspace_request('DELETE', \$trackedPath")
     && str_contains($workerSource, 'cms_multilingual_sync_published_html_to_github($pdo'),
     'the CLI worker commits generated Persian and translated page/article HTML to GitHub after builds, without overwriting unchanged target files');
 $assert(str_contains($githubCoreSource, 'published/[a-z]{2,3}')
