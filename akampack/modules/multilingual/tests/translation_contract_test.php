@@ -318,6 +318,17 @@ $assert(cms_multilingual_translation_is_source_copy('متن فارسی', 'متن
     && !cms_multilingual_translation_is_source_copy('متن فارسی', 'النص العربي', 'ar'),
     'all non-Persian locales reject copied Persian text and Arabic rejects Persian-specific letters without hardcoded company names');
 $translationServiceSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/translation_service.php'));
+$metadataExportStart = strpos($translationServiceSource, 'function cms_multilingual_export_package(');
+$metadataExportEnd = $metadataExportStart === false ? false : strpos($translationServiceSource, "\nfunction ", $metadataExportStart + 10);
+$metadataExportCode = $metadataExportStart !== false && $metadataExportEnd !== false
+    ? substr($translationServiceSource, $metadataExportStart, $metadataExportEnd - $metadataExportStart)
+    : '';
+$assert($metadataExportCode !== ''
+    && str_contains($metadataExportCode, "cms_multilingual_target_translation_is_valid(\$known['translation'], \$targetLocale)")
+    && str_contains($metadataExportCode, "cms_multilingual_translation_preserves_protected_tokens(\$sourceValue, \$known['translation'], \$targetLocale)")
+    && str_contains($metadataExportCode, "\$targetMetadata[\$field] = '';")
+    && str_contains($metadataExportCode, "'metadata_segments' => \$metadataSegments"),
+    'stale metadata memory that violates target-language or protected-token rules is re-requested as a fresh metadata delta instead of poisoning later imports');
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies locale-aware source-copy checks consistently to body, metadata and shared strings');
 $promptSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
