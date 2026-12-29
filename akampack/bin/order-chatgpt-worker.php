@@ -128,15 +128,44 @@ function cms_order_chatgpt_worker_run(): string
                     $handler = 'cms_order_chatgpt_import_' . $module;
                     if (function_exists($handler)) {
                         $result = $handler();
-                        $summary[$module] = 'imported ' . count($result['imported'] ?? []) . ', ignored ' . count($result['ignored'] ?? []);
+                        $importedCount = count($result['imported'] ?? []);
+                        $ignoredCount = count($result['ignored'] ?? []);
+                        $deferredCount = count($result['deferred'] ?? []);
+                        $failureCount = count($result['failures'] ?? []);
+                        $syncErrorCount = count($result['sync_errors'] ?? []);
+                        $revisionCreatedCount = count($result['revision_orders_created'] ?? []);
+                        $revisionReturnedCount = count($result['revision_orders_returned'] ?? []);
+                        foreach (($result['failures'] ?? []) as $failure) {
+                            if (!is_array($failure)) continue;
+                            $failureOrder = (string) ($failure['order_id'] ?? '');
+                            $failureType = (string) ($failure['type'] ?? 'ImportFailure');
+                            $failureMessage = substr((string) ($failure['message'] ?? 'unknown failure'), 0, 1000);
+                            error_log('Kaveh ChatGPT import failure for ' . $module
+                                . ($failureOrder !== '' ? '/' . $failureOrder : '')
+                                . ' [' . $failureType . ']: ' . $failureMessage);
+                        }
+                        foreach (($result['sync_errors'] ?? []) as $syncError) {
+                            if (!is_array($syncError)) continue;
+                            error_log('Kaveh ChatGPT sync error for ' . $module . ': '
+                                . substr((string) ($syncError['message'] ?? json_encode($syncError)), 0, 1000));
+                        }
+                        $summary[$module] = 'imported ' . $importedCount
+                            . ', ignored ' . $ignoredCount
+                            . ', deferred ' . $deferredCount
+                            . ', failures ' . $failureCount
+                            . ', sync errors ' . $syncErrorCount
+                            . ', replacements created ' . $revisionCreatedCount
+                            . ', old orders returned ' . $revisionReturnedCount;
                         continue;
                     }
                 }
                 $result = cms_order_chatgpt_sync_module($module);
                 $summary[$module] = 'received ' . count($result['deliveries']) . ' delivery(s), updated ' . count($result['statuses']) . ' status(es)';
             } catch (Throwable $moduleError) {
-                error_log('Kaveh ChatGPT module sync failed for ' . $module . ': ' . get_class($moduleError));
-                $summary[$module] = 'failed: ' . get_class($moduleError);
+                $moduleErrorMessage = substr($moduleError->getMessage(), 0, 1000);
+                error_log('Kaveh ChatGPT module sync failed for ' . $module . ': '
+                    . get_class($moduleError) . ' / ' . $moduleErrorMessage);
+                $summary[$module] = 'failed: ' . get_class($moduleError) . ' / ' . $moduleErrorMessage;
             }
         }
         $seoContentChanges = cms_seo_process_auto_content_changes($workerPdo, 20);
