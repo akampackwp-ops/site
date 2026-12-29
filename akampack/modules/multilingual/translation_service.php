@@ -1086,8 +1086,10 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     $categoryQuery->execute(['content_id' => (int) $source['id']]);
     $sourceCategories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
     $targetCategory = ['name' => '', 'slug' => '', 'source_category_id' => null];
+    // Read the existing entry's category and route in one indexed lookup.
+    // The unique (source_content_id, locale) key makes this a single-row read.
     $existingCategoryQuery = $pdo->prepare(
-        'SELECT c.name, c.slug, c.source_category_id
+        'SELECT c.name, c.slug AS category_slug, c.source_category_id, e.slug AS entry_slug
          FROM mod_multilingual_entries e
          LEFT JOIN mod_multilingual_categories c ON c.id = e.category_id
          WHERE e.source_content_id = :source_id AND e.locale = :locale LIMIT 1'
@@ -1095,10 +1097,10 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     $existingCategoryQuery->execute(['source_id' => $sourceContentId, 'locale' => $targetLocale]);
     $existingCategory = $existingCategoryQuery->fetch(PDO::FETCH_ASSOC);
     if (is_array($existingCategory) && is_string($existingCategory['name'] ?? null)
-        && is_string($existingCategory['slug'] ?? null)) {
+        && is_string($existingCategory['category_slug'] ?? null)) {
         $targetCategory = [
             'name' => (string) $existingCategory['name'],
-            'slug' => (string) $existingCategory['slug'],
+            'slug' => (string) $existingCategory['category_slug'],
             'source_category_id' => $existingCategory['source_category_id'] === null
                 ? null : (int) $existingCategory['source_category_id'],
         ];
@@ -1106,15 +1108,9 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
     // Existing translated routes are stable identifiers. Keep the current
     // target slug even when legacy segment memory is incomplete, so a body
     // backfill cannot silently rename or orphan an already-published page.
-    $existingEntryQuery = $pdo->prepare(
-        'SELECT slug FROM mod_multilingual_entries
-         WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
-    );
-    $existingEntryQuery->execute(['source_id' => $sourceContentId, 'locale' => $targetLocale]);
-    $existingEntry = $existingEntryQuery->fetch(PDO::FETCH_ASSOC);
-    $existingTargetSlug = is_array($existingEntry) && is_string($existingEntry['slug'] ?? null)
-        && cms_multilingual_slug_is_valid((string) $existingEntry['slug'])
-        ? (string) $existingEntry['slug'] : null;
+    $existingTargetSlug = is_array($existingCategory) && is_string($existingCategory['entry_slug'] ?? null)
+        && cms_multilingual_slug_is_valid((string) $existingCategory['entry_slug'])
+        ? (string) $existingCategory['entry_slug'] : null;
     $allSegments = cms_multilingual_collect_segments($loaded['document']['content']);
     $memoryQuery = $pdo->prepare(
         "SELECT segment_id, path, source_hash, source_text, translation, status
