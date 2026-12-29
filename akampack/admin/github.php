@@ -435,7 +435,8 @@ try {
     $orders = cms_order_chatgpt_local_orders();
     // Superseded/completed orders remain in private storage for audit, not in the active list.
     $orders = array_values(array_filter($orders, static fn(array $order): bool =>
-        !(in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
+        (($order['module'] ?? '') !== 'multilingual')
+        && !(in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
             || (in_array(($order['module'] ?? ''), ['content_studio', 'google_reports'], true) && ($order['status'] ?? '') === 'delivery_received')
             || ($order['queue_status'] ?? '') === 'completed')
     ));
