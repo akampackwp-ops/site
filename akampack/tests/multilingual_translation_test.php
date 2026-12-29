@@ -793,7 +793,7 @@ if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($moduleSource, "'update' => static function (array \$context): void")
     || substr_count($moduleSource, "'update' => static function") !== 1
     || !str_contains($moduleSource, 'cms_multilingual_build_homepage_map($pdo);')
-    || !str_contains($moduleManifestSource, '1.18.30')
+    || !str_contains($moduleManifestSource, '1.18.31')
     || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($staticSource, 'locale-home-map.html')
@@ -1043,7 +1043,7 @@ if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($moduleSource, "'update' => static function (array \$context): void")
     || substr_count($moduleSource, "'update' => static function") !== 1
     || !str_contains($moduleSource, 'cms_multilingual_build_homepage_map($pdo);')
-    || !str_contains($moduleManifestSource, '1.18.30')
+    || !str_contains($moduleManifestSource, '1.18.31')
     || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($staticSource, 'locale-home-map.html')
@@ -1271,7 +1271,7 @@ if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($moduleSource, "'update' => static function (array \$context): void")
     || substr_count($moduleSource, "'update' => static function") !== 1
     || !str_contains($moduleSource, 'cms_multilingual_build_homepage_map($pdo);')
-    || !str_contains($moduleManifestSource, '1.18.30')
+    || !str_contains($moduleManifestSource, '1.18.31')
     || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($staticSource, 'locale-home-map.html')
@@ -1499,7 +1499,7 @@ if ($homepageMapBuilderOffset === false || $homepageMapPayloadOffset === false
     || !str_contains($moduleSource, "'update' => static function (array \$context): void")
     || substr_count($moduleSource, "'update' => static function") !== 1
     || !str_contains($moduleSource, 'cms_multilingual_build_homepage_map($pdo);')
-    || !str_contains($moduleManifestSource, '1.18.30')
+    || !str_contains($moduleManifestSource, '1.18.31')
     || !str_contains($serviceSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($settingsRepoSource, 'cms_multilingual_build_homepage_map($pdo);')
     || !str_contains($staticSource, 'locale-home-map.html')
