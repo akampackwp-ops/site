@@ -3049,7 +3049,7 @@ function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
     if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
-    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'ignored_details' => [], 'errors' => [], 'completion_markers' => [], 'return_markers' => []];
+    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'ignored_by_kind' => [], 'ignored_details' => [], 'errors' => [], 'completion_markers' => [], 'return_markers' => []];
     $result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module);
     try {
         $result['return_markers'] = cms_order_chatgpt_sync_returned_markers($module);
@@ -3078,6 +3078,10 @@ function cms_order_chatgpt_sync_module(string $module): array
     ) use (&$result, $module): void {
         if ($kind === 'status') $result['ignored_statuses'][] = $name;
         else $result['ignored'][] = $name;
+        if (!isset($result['ignored_by_kind'][$kind]) || !is_array($result['ignored_by_kind'][$kind])) {
+            $result['ignored_by_kind'][$kind] = [];
+        }
+        $result['ignored_by_kind'][$kind][] = $name;
         if (count($result['ignored_details']) < 5000) {
             $result['ignored_details'][] = [
                 'module' => $module,
