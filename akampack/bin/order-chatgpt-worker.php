@@ -220,7 +220,7 @@ function cms_order_chatgpt_worker_log(string $level, string $message): void
                 ftruncate($handle, 0);
             }
             fseek($handle, 0, SEEK_END);
-            $line = gmdate(DATE_ATOM) . ' [' . strtoupper($level) . '] ' . str_replace(["\\r", "\\n"], ' ', $message) . PHP_EOL;
+            $line = gmdate(DATE_ATOM) . ' [' . strtoupper($level) . '] ' . str_replace(["\r", "\n"], ' ', $message) . PHP_EOL;
             fwrite($handle, $line);
             fflush($handle);
         } finally {
@@ -241,6 +241,6 @@ try {
     $workerError = get_class($exception) . ' / ' . $exception->getMessage();
     cms_order_chatgpt_worker_log('error', 'Kaveh ChatGPT order worker failed: ' . $workerError);
     error_log('Kaveh ChatGPT order worker failed: ' . $workerError);
-    fwrite(STDERR, 'Kaveh ChatGPT order worker failed. Check the server error log.\\n');
+    fwrite(STDERR, "Kaveh ChatGPT order worker failed. Check the server error log.\n");
     exit(1);
 }
