@@ -3025,7 +3025,14 @@ function cms_order_chatgpt_sync_module(string $module): array
     if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
     $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'ignored_details' => [], 'errors' => [], 'completion_markers' => [], 'return_markers' => []];
     $result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module);
-    $result['return_markers'] = cms_order_chatgpt_sync_returned_markers($module);
+    try {
+        $result['return_markers'] = cms_order_chatgpt_sync_returned_markers($module);
+    } catch (Throwable $markerSyncError) {
+        $result['return_markers'] = [
+            'synced' => [],
+            'errors' => [['order_id' => '', 'message' => substr($markerSyncError->getMessage(), 0, 500)]],
+        ];
+    }
     foreach (($result['return_markers']['errors'] ?? []) as $markerError) {
         if (is_array($markerError)) {
             $result['errors'][] = [
