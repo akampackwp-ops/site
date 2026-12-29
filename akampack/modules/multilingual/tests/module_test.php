@@ -559,6 +559,43 @@ $completeSentOrder = ['bundle' => ['content_packages' => [$coveragePackage]]];
 $assert(!cms_multilingual_sent_order_covers_package($partialSentOrder, $coveragePackage)
     && cms_multilingual_sent_order_covers_package($completeSentOrder, $coveragePackage),
     'an immutable sent order covers a page only when every required body segment is present');
+
+$sharedCoveredSegment = ['key' => 'nav:home', 'source_hash' => str_repeat('c', 64), 'source' => 'خانه'];
+$sharedNewSegment = ['key' => 'nav:contact', 'source_hash' => str_repeat('d', 64), 'source' => 'تماس'];
+$sentCoverageOrder = [
+    'order_id' => 'old-join',
+    'bundle' => [
+        'content_packages' => [$partialSentPackage],
+        'shared_packages' => [['target_locale' => 'fr-FR', 'segments' => [$sharedCoveredSegment]]],
+    ],
+];
+$requestedSharedPackage = ['target_locale' => 'fr-FR', 'segments' => [$sharedCoveredSegment, $sharedNewSegment]];
+$filteredCoverage = cms_multilingual_filter_sent_order_coverage(
+    [$coveragePackage],
+    [$requestedSharedPackage],
+    [$sentCoverageOrder],
+    'fr-FR'
+);
+$assert(count($filteredCoverage['content_packages']) === 1
+    && count($filteredCoverage['content_packages'][0]['segments'] ?? []) === 1
+    && ($filteredCoverage['content_packages'][0]['segments'][0]['id'] ?? '') === 'seg_body'
+    && count($filteredCoverage['shared_packages']) === 1
+    && count($filteredCoverage['shared_packages'][0]['segments'] ?? []) === 1
+    && ($filteredCoverage['shared_packages'][0]['segments'][0]['key'] ?? '') === 'nav:contact'
+    && ($filteredCoverage['covered_order_ids'][0] ?? '') === 'old-join',
+    'new locale joins contain only body and shared segments not already covered by any sent immutable order');
+$secondSentPackage = $partialSentPackage;
+$secondSentPackage['segments'] = [$coveragePackage['segments'][1]];
+$secondSentOrder = ['order_id' => 'second-join', 'bundle' => ['content_packages' => [$secondSentPackage]]];
+$fullyCovered = cms_multilingual_filter_sent_order_coverage(
+    [$coveragePackage],
+    [],
+    [$sentCoverageOrder, $secondSentOrder],
+    'fr-FR'
+);
+$assert($fullyCovered['content_packages'] === []
+    && count($fullyCovered['covered_order_ids']) === 2,
+    'coverage can be combined across multiple sent orders without generating a duplicate join');
 $coveragePackage = [
     'source' => ['content_id' => 'page-a', 'revision' => 7, 'sha256' => str_repeat('a', 64), 'metadata_sha256' => str_repeat('b', 64)],
     'target' => ['locale' => 'fr-FR'],
@@ -656,7 +693,8 @@ $joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
 $assert(str_contains($joinQueueCode, "if ((int) (\$candidate['actor_id'] ?? 0) !== \$actorId) continue;")
     && str_contains($joinQueueCode, 'if (cms_multilingual_order_delivery_exists($id))')
     && !str_contains($joinQueueCode, "queue_status'] ?? '') === 'completed'")
-    && str_contains($joinQueueCode, 'cms_multilingual_sent_order_covers_package'),
+    && str_contains($joinQueueCode, 'cms_multilingual_sent_order_covers_package')
+    && str_contains($joinQueueCode, 'cms_multilingual_filter_sent_order_coverage'),
     'locale joins are actor-isolated while completed immutable joins remain eligible for full segment coverage checks');
 
 $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
