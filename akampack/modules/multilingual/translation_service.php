@@ -1,11 +1,17 @@
 <?php
 declare(strict_types=1);
 
-/** Permanent translation-content validation failures that should enter correction-order recovery. */
-class CmsMultilingualTranslationContentViolation extends InvalidArgumentException {}
+/** Marker interface for permanent translation failures that require a correction order. */
+interface CmsMultilingualRecoverableTranslationViolation {}
+
+/** Translation-content failures that historically used DomainException. */
+class CmsMultilingualTranslationContentViolation extends DomainException implements CmsMultilingualRecoverableTranslationViolation {}
+
+/** Source-language text remains in a translation response that historically used InvalidArgumentException. */
+final class CmsMultilingualSourceCopyViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
 
 /** Numeric, technical-code, HTML or URL token validation failures. */
-final class CmsMultilingualProtectedTokenViolation extends CmsMultilingualTranslationContentViolation {}
+final class CmsMultilingualProtectedTokenViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
 
 /** Verify a named database index has the exact expected columns and uniqueness. */
 function cms_multilingual_index_matches(PDO $pdo, string $table, string $index, array $columns, bool $unique): bool
@@ -864,7 +870,7 @@ function cms_multilingual_assert_html_fields_preserve_protected_tokens(array $so
                 if (!is_string($targetHtml)
                     || cms_multilingual_html_protected_signature($sourceValue['html'], $locale)
                         !== cms_multilingual_html_protected_signature($targetHtml, $locale)) {
-                    throw new CmsMultilingualProtectedTokenViolation('عدد، واحد، پیوند، کد فنی یا ساختار HTML در بخش سفارشی تغییر کرده است.');
+                    throw new CmsMultilingualTranslationContentViolation('عدد، واحد، پیوند، کد فنی یا ساختار HTML در بخش سفارشی تغییر کرده است.');
                 }
             }
             if (is_array($targetValue)) {
@@ -919,7 +925,7 @@ function cms_multilingual_assert_complete_target_segments(
             throw new CmsMultilingualTranslationContentViolation('متن فارسی یا عربی منبع در قطعه مقصد باقی مانده است؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
         }
         if (!cms_multilingual_translation_preserves_protected_tokens($sourceSegment['source'], $targetSegment['source'], $locale)) {
-            throw new CmsMultilingualProtectedTokenViolation('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
+            throw new CmsMultilingualTranslationContentViolation('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
         }
         if (!cms_multilingual_target_translation_is_valid($targetSegment['source'], $locale)) {
             throw new CmsMultilingualTranslationContentViolation('متن قطعه با زبان مقصد سازگار نیست؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
@@ -1424,7 +1430,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         }
         $sourceText = (string) $expectedById[$segmentId]['source'];
         if (cms_multilingual_translation_is_source_copy($sourceText, $segment['translation'], $locale)) {
-            throw new CmsMultilingualTranslationContentViolation('متن فارسی بدون ترجمه در قطعه باقی مانده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
+            throw new CmsMultilingualSourceCopyViolation('متن فارسی بدون ترجمه در قطعه باقی مانده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'], $locale)) {
             throw new CmsMultilingualProtectedTokenViolation('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
