@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/** Stable marker for numeric, technical-code, HTML or URL token validation failures. */
+final class CmsMultilingualProtectedTokenViolation extends InvalidArgumentException {}
+
 /** Verify a named database index has the exact expected columns and uniqueness. */
 function cms_multilingual_index_matches(PDO $pdo, string $table, string $index, array $columns, bool $unique): bool
 {
@@ -1417,7 +1420,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             throw new InvalidArgumentException('متن فارسی بدون ترجمه در قطعه باقی مانده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'], $locale)) {
-            throw new InvalidArgumentException('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
+            throw new CmsMultilingualProtectedTokenViolation('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         $seen[$segmentId] = true;
         cms_multilingual_pointer_set($translated, $segmentPath, $segment['translation']);
