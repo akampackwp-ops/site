@@ -64,8 +64,9 @@ $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links 
 $assert(!str_contains($rewrite, 'published/fa/page/') && !str_contains($rewrite, 'published/$1/page/'), 'published page artifacts never use a page directory');
 $assert(str_contains($rewrite, 'published/fa/$1/index.html')
     && str_contains($rewrite, 'published/$1/$2/index.html')
-    && str_contains($rewrite, 'published/$1/article/$2/index.html'),
-    'Persian and translated pages are served from locale roots while articles retain /article/');
+    && !str_contains($rewrite, 'published/$1/article/$2/index.html')
+    && str_contains($rewrite, 'published/$1/blog/index.html'),
+    'Persian and translated pages and articles use locale-root slugs while archives use /blog/');
 $assert(str_contains($rewrite, '(?!articles?(?:/|$)|page(?:/|$)|article(?:/|$)')
     && str_contains($rewrite, 'type=archive')
     && str_contains($rewrite, 'RewriteCond %{REQUEST_FILENAME} !-f'),
@@ -97,7 +98,7 @@ $assert(str_contains($static, 'locale-unavailable.html')
     && str_contains($static, 'http_response_code(410)')
     && str_contains($static, 'isset($localeUnavailablePrefixes[$prefix])'),
     'disabled or permanently deleted locale URLs return 410 instead of falling through to a Persian page with the same slug');
-$assert(str_contains($index, "\$basePath . '/' . (string) \$entry['slug']") && str_contains($index, "\$basePath . '/article/' . (string) \$entry['slug']"), 'home list links use canonical page and article content paths');
+$assert(str_contains($index, "\$basePath . '/' . (string) \$entry['slug']") && str_contains($index, "\$basePath . '/' . (string) \$entry['slug']"), 'home list links use canonical page and article content paths');
 $assert(str_contains($index, 'Content-Security-Policy:'), 'public pages receive a restrictive content security policy');
 $assert(str_contains($index, 'Cache-Control: public, max-age=0, must-revalidate'), 'public content is revalidated so withdrawals are not left cached');
 $assert(str_contains($index, 'X-Robots-Tag: noindex, nofollow'), 'missing content is excluded from search indexing');
