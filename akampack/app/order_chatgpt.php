@@ -3023,8 +3023,9 @@ function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
     if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
-    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'ignored_details' => [], 'errors' => [], 'completion_markers' => []];
+    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'ignored_details' => [], 'errors' => [], 'completion_markers' => [], 'return_markers' => []];
     $result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module);
+    $result['return_markers'] = cms_order_chatgpt_sync_returned_markers($module);
 $recordIgnored = static function (
         string $kind,
         string $name,
@@ -3594,6 +3595,82 @@ function cms_order_chatgpt_sync_completed_markers(string $module): array
         }
     }
     return $synced;
+}
+
+function cms_order_chatgpt_sync_returned_markers(string $module): array
+{
+    if (!cms_order_chatgpt_module_valid($module)) {
+        throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
+    }
+    $synced = [];
+    $errors = [];
+    $returnRecords = [];
+    foreach (cms_order_chatgpt_list_returned_deliveries($module) as $record) {
+        $recordOrderId = $record['order_id'] ?? null;
+        if (is_string($recordOrderId) && cms_order_chatgpt_id_valid($recordOrderId)) {
+            $returnRecords[$recordOrderId] = $record;
+        }
+    }
+
+    foreach (cms_order_chatgpt_local_orders($module) as $indexedOrder) {
+        if (($indexedOrder['status'] ?? '') !== 'returned') continue;
+        if (($indexedOrder['remote_return_marker_synced'] ?? false) === true
+            && ($indexedOrder['remote_return_pending'] ?? false) !== true
+            && empty($indexedOrder['return_archive_error'])) {
+            continue;
+        }
+        $orderId = $indexedOrder['order_id'] ?? null;
+        if (!is_string($orderId) || !cms_order_chatgpt_id_valid($orderId)) {
+            $errors[] = ['order_id' => '', 'message' => 'شناسه سفارش مرجوعی برای همگام‌سازی نشانگر صف معتبر نیست.'];
+            continue;
+        }
+        $lock = cms_order_chatgpt_open_submit_lock(cms_order_chatgpt_private_root() . '/locks/returned-' . $module . '-' . $orderId . '.lock');
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            fclose($lock);
+            continue;
+        }
+        try {
+            $local = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $orderId));
+            if (($local['status'] ?? '') !== 'returned') continue;
+            if (isset($returnRecords[$orderId])) {
+                cms_order_chatgpt_retry_returned_archive_unlocked($module, $orderId, $local, true);
+            } else {
+                $marker = cms_order_chatgpt_publish_returned_order_marker($module, $orderId, $local, []);
+                cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
+                    'remote_return_pending' => ($marker['synced'] ?? false) !== true,
+                    'remote_return_marker_synced' => ($marker['synced'] ?? false) === true,
+                    'remote_return_synced_at' => ($marker['synced'] ?? false) === true ? gmdate(DATE_ATOM) : null,
+                    'remote_return_error' => (string) ($marker['error'] ?? ''),
+                ]);
+            }
+            $updated = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', $module, $orderId));
+            if (($updated['remote_return_marker_synced'] ?? false) === true
+                && ($updated['remote_return_pending'] ?? false) !== true) {
+                $synced[] = $orderId;
+            } else {
+                $errors[] = [
+                    'order_id' => $orderId,
+                    'message' => (string) ($updated['remote_return_error'] ?? 'نشانگر مرجوعی در صف GitHub هنوز تأیید نشده است.'),
+                ];
+            }
+        } catch (Throwable $exception) {
+            $message = substr($exception->getMessage(), 0, 500);
+            try {
+                cms_order_chatgpt_update_local_order_unlocked($module, $orderId, [
+                    'remote_return_pending' => true,
+                    'remote_return_marker_synced' => false,
+                    'remote_return_error' => $message,
+                ]);
+            } catch (Throwable) {
+                // Preserve the original retryable failure.
+            }
+            $errors[] = ['order_id' => $orderId, 'message' => $message];
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+    return ['synced' => $synced, 'errors' => $errors];
 }
 
 function cms_order_chatgpt_mark_completed(string $module, string $orderId, array $metadata = []): array
