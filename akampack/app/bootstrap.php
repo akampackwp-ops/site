@@ -126,7 +126,7 @@ if ($documentRoot !== false && $applicationRootReal !== false) {
     if (PHP_SAPI === 'cli') {
         $cliBasePath = getenv('CMS_BASE_PATH');
         if (is_string($cliBasePath) && $cliBasePath !== '') {
-            $cliBasePath = '/' . trim(str_replace('\\\\', '/', trim($cliBasePath)), '/');
+            $cliBasePath = '/' . trim(str_replace('\\', '/', trim($cliBasePath)), '/');
             if ($cliBasePath !== '/'
                 && preg_match('#\\A/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]+\\z#D', $cliBasePath) === 1
                 && preg_match('~(?:^|/)\\.{1,2}(?:/|$)~', $cliBasePath) !== 1) {
