@@ -4163,10 +4163,11 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 $pdo->beginTransaction();
                 $entryTransaction = true;
                 $sourceExists = $pdo->prepare(
-                    'SELECT public_id FROM content_items WHERE public_id = :source_id FOR UPDATE'
+                    'SELECT public_id, status FROM content_items WHERE public_id = :source_id FOR UPDATE'
                 );
                 $sourceExists->execute(['source_id' => $job['target_key']]);
-                if ($sourceExists->fetchColumn() === false) {
+                $sourceRow = $sourceExists->fetch(PDO::FETCH_ASSOC);
+                if (!is_array($sourceRow)) {
                     cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
                     if ($job['locale'] === 'fa-IR') $sourceArchiveDirty = true;
                     // A deleted source may have been the selected homepage or blog landing page.
@@ -4180,6 +4181,18 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                         'type' => $job['target_type'], 'target' => $job['target_key'],
                         'locale' => $job['locale'], 'id' => (int) $job['id'],
                     ]);
+                    $pdo->commit();
+                    $completed++;
+                    continue;
+                }
+                if ($job['locale'] !== 'fa-IR' && ($sourceRow['status'] ?? '') !== 'published') {
+                    // An unpublished source invalidates every locale output. Remove
+                    // its local HTML and entry row; the GitHub artifact ledger below
+                    // deletes the corresponding remote static file after commit.
+                    cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
+                    cms_multilingual_build_homepage_map($pdo);
+                    $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
+                        ->execute(['id' => (int) $job['id']]);
                     $pdo->commit();
                     $completed++;
                     continue;
