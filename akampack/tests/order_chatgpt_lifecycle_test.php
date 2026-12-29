@@ -176,7 +176,5 @@ $assert($seoAutoTry !== false && $seoAutoCatch !== false,
         'generated translation prompt explains the immutable replacement-order lifecycle');
 
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
-} finally {
-    unset($GLOBALS['cms_github_test_transport']);
-    $remove($root);
-}
+unset($GLOBALS['cms_github_test_transport']);
+$remove($root);
