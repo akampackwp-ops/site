@@ -3651,7 +3651,10 @@ function cms_order_chatgpt_sync_returned_markers(string $module): array
         if (($indexedOrder['status'] ?? '') !== 'returned') continue;
         if (($indexedOrder['remote_return_marker_synced'] ?? false) === true
             && ($indexedOrder['remote_return_pending'] ?? false) !== true
-            && empty($indexedOrder['return_archive_error'])) {
+            && empty($indexedOrder['return_archive_error'])
+            && empty($indexedOrder['local_outbox'])
+            && empty($indexedOrder['send_error'])
+            && ($indexedOrder['remote_update_pending'] ?? false) !== true) {
             continue;
         }
         $pendingOrders[] = $indexedOrder;
