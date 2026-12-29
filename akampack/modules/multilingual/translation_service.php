@@ -432,9 +432,19 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     || preg_match('~<[^>]+\son[a-z][a-z0-9_-]*\s*=|(?:href|src)\s*=\s*["\']\s*javascript:~i', $remoteHtml) === 1) {
                     throw new RuntimeException('HTML مقصد دریافت‌شده از GitHub معتبر یا امن نیست: ' . $relativePath);
                 }
+                $remoteHash = hash('sha256', $remoteHtml);
+                $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
+                $translationMatchesCurrentSource = $artifact['source_fingerprint'] !== ''
+                    && str_contains($remoteHtml, $sourceMarker);
+                if (!$translationMatchesCurrentSource) {
+                    // GitHub may contain an older translation revision. Keep it as-is
+                    // and leave the notice open until the assistant updates the marker.
+                    $unchanged[] = $relativePath;
+                    continue;
+                }
                 cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
                 $sourceRelative = 'published/fa-IR/' . $artifact['type'] . '/' . (string) ($artifact['source_slug'] ?? '') . '/index.html';
-                if (preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
+                if (preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[\\p{L}\\p{M}\\N\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
                     throw new RuntimeException('مسیر HTML فارسی مبدأ برای اعتبارسنجی ترجمه معتبر نیست.');
                 }
                 $sourceFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceRelative);
@@ -447,16 +457,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     throw new RuntimeException('خواندن HTML فارسی مبدأ برای مقایسه ترجمه ناموفق بود.');
                 }
                 cms_multilingual_assert_html_translation_structure($sourceHtml, $remoteHtml, $artifact['locale']);
-                $remoteHash = hash('sha256', $remoteHtml);
-                $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
-                $translationMatchesCurrentSource = $artifact['source_fingerprint'] !== ''
-                    && str_contains($remoteHtml, $sourceMarker);
-                if (!$translationMatchesCurrentSource) {
-                    // GitHub may contain an older translation revision. Keep it as-is
-                    // and leave the notice open until the assistant updates the marker.
-                    $unchanged[] = $relativePath;
-                    continue;
-                }
                 $localHash = is_file($file) ? (string) @hash_file('sha256', $file) : '';
                 $storedSha = is_array($stored) ? (string) ($stored['github_sha'] ?? '') : '';
                 $storedHash = is_array($stored) ? (string) ($stored['html_hash'] ?? '') : '';
