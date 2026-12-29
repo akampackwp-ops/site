@@ -893,7 +893,7 @@ $assert($mergedAgain['created_at'] === '2026-12-27T00:00:00Z',
 
 $githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
 $assert(str_contains($translationOrderSource, 'if ($completedReplacementId !== null')
-    && str_contains($translationOrderSource, '($order[\'revision_replacement_order_id\'] ?? null) !== $completedReplacementId')
+    && str_contains($translationOrderSource, 'cms_multilingual_revision_order_links_replacement($order, $completedReplacementId)')
     && str_contains($translationOrderSource, '$postDeliveryRecovery = cms_multilingual_requeue_needs_revision_orders(')
     && strpos($translationOrderSource, 'cms_order_chatgpt_mark_completed(\'multilingual\', (string) $orderId, $result)')
         < strpos($translationOrderSource, '$postDeliveryRecovery = cms_multilingual_requeue_needs_revision_orders('),
