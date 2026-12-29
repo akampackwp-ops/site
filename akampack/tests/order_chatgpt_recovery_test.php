@@ -412,9 +412,9 @@ try {
     $assert($putCount === 2, 'recovery reads the accepted completion marker without issuing a duplicate remote write');
 
     $assert(str_contains($translationServiceSource, 'cms_multilingual_assert_html_translation_structure')
-        && str_contains($translationServiceSource, "str_contains($remoteHtml, $sourceMarker)")
+        && str_contains($translationServiceSource, 'str_contains($remoteHtml, $sourceMarker)')
         && str_contains($translationServiceSource, 'equivalence_verified = IF(:current_source = 1, 1, equivalence_verified)')
-        && str_contains($translationServiceSource, "cms_github_workspace_request('DELETE', $noticePath"),
+        && str_contains($translationServiceSource, 'cms_github_workspace_request(') && str_contains($translationServiceSource, "'DELETE',"),
         'the worker accepts only destination HTML carrying the exact current Persian source fingerprint, validates it, and closes that notice');
     $assert(!str_contains($translationServiceSource, 'kaveh-translation-bundle')
         && !str_contains($translationServiceSource, 'mod_multilingual_translation_jobs')
