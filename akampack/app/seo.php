@@ -308,7 +308,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $localePrefixes[(string) $language['locale']] = (string) $language['url_prefix'];
             $localeRobots[(string) $language['locale']] = (string) ($language['robots'] ?? 'index,follow');
         }
-        $sourceRobotsValue = $pdo->query("SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1")->fetchColumn();
+        $sourceRobotsValue = $pdo->query("SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa' AND is_source = 1 LIMIT 1")->fetchColumn();
         if (is_string($sourceRobotsValue)) $sourceDefaultRobots = $sourceRobotsValue;
         foreach ($translationRows as $translation) {
             $type = (string) $translation['content_type'];
@@ -329,7 +329,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         // The multilingual module is optional; missing tables leave core sitemaps unchanged.
     }
     $makeAlternates = static function (array $versions): array {
-        if (isset($versions['fa-IR'])) $versions['x-default'] = $versions['fa-IR'];
+        if (isset($versions['fa'])) $versions['x-default'] = $versions['fa'];
         return $versions;
     };
     // Reserve room for every enabled locale's translated URL in each child sitemap.
@@ -505,7 +505,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         if (str_starts_with($homeSourceRobotsForCount, 'index,')) $homeRootCount++;
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
-                if ($locale === 'fa-IR' || $prefix === ''
+                if ($locale === 'fa' || $prefix === ''
                     || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')) continue;
                 $hasVerifiedHomepage = $homepageId <= 0
                     || (is_string($homePublicIdForCount)
@@ -518,13 +518,13 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             if (str_starts_with($sourceDefaultRobots, 'index,')) $archiveRootCount++;
             if ($multilingualReady) {
                 foreach ($localePrefixes as $locale => $prefix) {
-                    if ($locale !== 'fa-IR' && $prefix !== ''
+                    if ($locale !== 'fa' && $prefix !== ''
                         && str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')) $archiveRootCount++;
                 }
             }
         } elseif ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
-                if ($locale !== 'fa-IR' && $prefix !== ''
+                if ($locale !== 'fa' && $prefix !== ''
                     && str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')
                     && !isset($translationGroups[$blogPublicId]['page'][$locale])) $archiveRootCount++;
             }
@@ -594,7 +594,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $row['loc'] = $base . '/article/' . rawurlencode($slug) . '/';
             $versions = [];
             $sourceIndexable = str_starts_with(is_string($row['robots'] ?? null) ? (string) $row['robots'] : $sourceDefaultRobots, 'index,');
-            if ($sourceIndexable) $versions['fa-IR'] = $row['loc'];
+            if ($sourceIndexable) $versions['fa'] = $row['loc'];
             foreach ($translationGroups[(string) $row['public_id']]['article'] ?? [] as $locale => $translation) {
                 $versions[$locale] = $translation['loc'];
             }
@@ -637,11 +637,11 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $blogPublicId = $blog->fetchColumn();
             if (!is_string($blogPublicId) || $blogPublicId === '') $blogPublicId = null;
         }
-        $homeVersions = str_starts_with($homeSourceRobots ?? $sourceDefaultRobots, 'index,') ? ['fa-IR' => $base . '/'] : [];
+        $homeVersions = str_starts_with($homeSourceRobots ?? $sourceDefaultRobots, 'index,') ? ['fa' => $base . '/'] : [];
         $homeRootUrls = $homeVersions;
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
-                if ($locale === 'fa-IR' || $prefix === '') continue;
+                if ($locale === 'fa' || $prefix === '') continue;
                 $localeHomeUrl = $base . '/' . rawurlencode($prefix) . '/';
                 $hasVerifiedHomepage = $homepageId <= 0
                     ? str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')
@@ -658,10 +658,10 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $archiveRootUrls = [];
         $archiveAlternates = [];
         if ($blogHomepageId <= 0 || !is_string($blogPublicId)) {
-            if (str_starts_with($sourceDefaultRobots, 'index,')) $archiveRootUrls['fa-IR'] = $base . '/blog/';
+            if (str_starts_with($sourceDefaultRobots, 'index,')) $archiveRootUrls['fa'] = $base . '/blog/';
             if ($multilingualReady) {
                 foreach ($localePrefixes as $locale => $prefix) {
-                    if ($locale === 'fa-IR' || $prefix === ''
+                    if ($locale === 'fa' || $prefix === ''
                         || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')) continue;
                     $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
                 }
@@ -669,7 +669,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $archiveAlternates = $makeAlternates($archiveRootUrls);
         } elseif ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
-                if ($locale === 'fa-IR' || $prefix === ''
+                if ($locale === 'fa' || $prefix === ''
                     || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')
                     || isset($translationGroups[$blogPublicId]['page'][$locale])) continue;
                 $archiveRootUrls[$locale] = $base . '/' . rawurlencode($prefix) . '/articles/';
@@ -681,13 +681,13 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $rows = [];
         if ($page === 1) {
             foreach ($homeRootUrls as $homeLocale => $homeUrl) {
-                $homeTranslation = $homeLocale !== 'fa-IR' && is_string($homePublicId)
+                $homeTranslation = $homeLocale !== 'fa' && is_string($homePublicId)
                     ? ($translationGroups[$homePublicId]['page'][$homeLocale] ?? null) : null;
-                $hasVerifiedHomepage = $homepageId <= 0 || $homeLocale === 'fa-IR'
+                $hasVerifiedHomepage = $homepageId <= 0 || $homeLocale === 'fa'
                     || is_array($homeTranslation);
                 $rows[] = [
                     'loc' => $homeUrl,
-                    'last_modified' => $homeLocale === 'fa-IR'
+                    'last_modified' => $homeLocale === 'fa'
                         ? $homeLastmod : (is_array($homeTranslation) ? ($homeTranslation['last_modified'] ?? null) : null),
                     'public_id' => $homePublicId ?? null,
                     'alternates' => $hasVerifiedHomepage ? $homeAlternates : [],
@@ -708,7 +708,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             $row['loc'] = $base . '/' . rawurlencode($slug) . '/';
             $versions = [];
             $sourceIndexable = str_starts_with(is_string($row['robots'] ?? null) ? (string) $row['robots'] : $sourceDefaultRobots, 'index,');
-            if ($sourceIndexable) $versions['fa-IR'] = $row['loc'];
+            if ($sourceIndexable) $versions['fa'] = $row['loc'];
             foreach ($translationGroups[(string) $row['public_id']]['page'] ?? [] as $locale => $translation) {
                 $versions[$locale] = $translation['loc'];
             }
@@ -740,7 +740,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $slug = (string) ($row['slug'] ?? '');
         if (preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $slug) !== 1) continue;
         $row['loc'] = $base . '/blog/category/' . rawurlencode($slug) . '/';
-        $categoryVersions[(string) $row['id']]['fa-IR'] = $row['loc'];
+        $categoryVersions[(string) $row['id']]['fa'] = $row['loc'];
         $rows[] = $row;
     }
     if ($multilingualReady) {
