@@ -2779,11 +2779,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
             error_log('Persian archive rebuild after memory recovery failed: ' . $exception->getMessage());
             // Keep the failed source archive durable and retryable; a completed
             // translation-memory recovery must not silently lose its archive refresh.
-            $pdo->prepare(
-                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-                 VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')
-                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
-            )->execute();
+            cms_multilingual_queue_source_archive_retry($pdo);
         }
         try {
             cms_multilingual_build_sitemap($pdo);
