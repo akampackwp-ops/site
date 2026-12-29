@@ -310,6 +310,11 @@ $assert(str_contains($translationServiceSource, 'throw new DomainException(\'ف�
 $assert(str_contains($translationOrderSource, 'InvalidArgumentException || $exception instanceof DomainException')
     && str_contains($translationOrderSource, "'status' => 'needs_revision'"),
     'permanently stale translation deliveries are marked needs_revision instead of retrying forever');
+$assert(str_contains($translationOrderSource, 'if ($staleSourceSnapshot) {')
+    && !str_contains($translationOrderSource, 'if ($staleSourceSnapshot || $invalidProtectedTokens) {')
+    && str_contains($translationOrderSource, '($bundleReadyForImport || $invalidProtectedTokens)')
+    && str_contains($translationOrderSource, 'cms_multilingual_requeue_needs_revision_orders('),
+    'protected-token validation failures enter the needs_revision recovery path and automatically create or reuse a safe replacement instead of becoming permanently superseded');
 $assert(str_contains($translationServiceSource, 'cms_multilingual_content_seo_ready($source)')
     && str_contains($translationServiceSource, 'تهیه بسته ترجمه تا تکمیل عنوان سئو'),
     'direct translation package exports also reject pages or articles with incomplete SEO metadata');
