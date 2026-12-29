@@ -95,6 +95,17 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, 'بدون وابستگی به سئو')
     && !str_contains($noticeSource, 'seo_'),
     'published content creates one plain-text, SEO-independent GitHub review notice per locale');
+$queueStart = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(');
+$queueEnd = $queueStart === false ? false : strpos($serviceSource, "\nfunction ", $queueStart + 10);
+$queueSource = $queueStart === false ? '' : substr($serviceSource, $queueStart, $queueEnd === false ? null : $queueEnd - $queueStart);
+$assert($queueSource !== ''
+    && str_contains($queueSource, 'cms_multilingual_publish_translation_notices($pdo')
+    && str_contains($queueSource, 'translation-notice-retry')
+    && str_contains($queueSource, 'if ($entryTransaction) $pdo->commit();'),
+    'a successful Persian HTML build automatically publishes its text notice, and transient GitHub failures requeue the source');
+$assert(str_contains($queueSource, "if (($sourceRow['status'] ?? '') !== 'published')")
+    && str_contains($queueSource, 'cms_multilingual_purge_deleted_source($pdo'),
+    'unpublishing a source purges Persian and destination HTML instead of generating translation notices');
 $assert(str_contains($serviceSource, 'cms_multilingual_assert_html_translation_structure(')
     && str_contains($serviceSource, 'equivalence_verified = IF(:current_source = 1, 1, equivalence_verified)'),
     'only a structurally validated HTML response for the exact source fingerprint is promoted to a verified locale page');
