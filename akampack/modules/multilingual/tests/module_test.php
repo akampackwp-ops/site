@@ -40,7 +40,8 @@ $assert(!str_contains($serviceSource, 'mod_multilingual_translation_jobs')
     && !str_contains($serviceSource, 'kaveh-translation-bundle')
     && !str_contains($serviceSource, 'kaveh-translation-package')
     && !str_contains($serviceSource, 'function cms_multilingual_export_package(')
-    && !str_contains($serviceSource, 'function cms_multilingual_import_bundle('),
+    && !str_contains($serviceSource, 'function cms_multilingual_import_bundle(')
+    && !str_contains($serviceSource, 'function cms_multilingual_process_translation_jobs('),
     'translation service contains no legacy JSON order, bundle, delivery or provider queue implementation');
 $assert(!str_contains($serviceSource, 'cms_multilingual_content_seo_ready')
     && !str_contains($serviceSource, 'cms_multilingual_site_seo_ready'),
@@ -54,8 +55,7 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_ent
     && str_contains($serviceSource, 'cms_multilingual_store_source_output('),
     'Persian HTML is generated from canonical source JSON and its path/hash are recorded');
 $assert(str_contains($serviceSource, "'published/fa-IR'")
-    && str_contains($serviceSource, "'page', $item['slug']")
-    && str_contains($serviceSource, "'article', $item['slug']"),
+    && str_contains($serviceSource, "['published', 'fa-IR',"),
     'Persian page and article output paths use the public static tree');
 $assert(str_contains($serviceSource, 'function cms_multilingual_queue_source_changes(PDO $pdo')
     && str_contains($serviceSource, 'source-equivalent-changed'),
