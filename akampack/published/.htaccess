@@ -11,20 +11,20 @@ AddDefaultCharset UTF-8
     # Missing artifacts retain the existing safe PHP fallback; existing HTML is
     # returned by Apache as a file, with no bootstrap, database or module runtime.
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/index\.html$ ../static.php?locale=fa-IR&type=home [QSA,END]
+    RewriteRule ^fa-IR/index\.html$ ../static.php?locale=fa-IR&type=home [QSA,END,E=CMS_STATIC_FALLBACK:1]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/page/([^/]+)/index\.html$ ../static.php?locale=fa-IR&type=page&slug=$1 [B,QSA,END]
+    RewriteRule ^fa-IR/page/([^/]+)/index\.html$ ../static.php?locale=fa-IR&type=page&slug=$1 [B,QSA,END,E=CMS_STATIC_FALLBACK:1]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/article/([^/]+)/index\.html$ ../static.php?locale=fa-IR&type=article&slug=$1 [B,QSA,END]
+    RewriteRule ^fa-IR/article/([^/]+)/index\.html$ ../static.php?locale=fa-IR&type=article&slug=$1 [B,QSA,END,E=CMS_STATIC_FALLBACK:1]
 
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/index\.html$ ../static.php?locale=$1&type=home [QSA,END]
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/index\.html$ ../static.php?locale=$1&type=home [QSA,END,E=CMS_STATIC_FALLBACK:1]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/(page|article)/([^/]+)/index\.html$ ../static.php?locale=$1&type=$2&slug=$3 [B,QSA,END]
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/(page|article)/([^/]+)/index\.html$ ../static.php?locale=$1&type=$2&slug=$3 [B,QSA,END,E=CMS_STATIC_FALLBACK:1]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/index\.html$ ../static.php?locale_prefix=$1&type=home [QSA,END]
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/index\.html$ ../static.php?locale_prefix=$1&type=home [QSA,END,E=CMS_STATIC_FALLBACK:1]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/page/([^/]+)/index\.html$ ../static.php?locale_prefix=$1&type=page&slug=$2 [B,QSA,END]
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/page/([^/]+)/index\.html$ ../static.php?locale_prefix=$1&type=page&slug=$2 [B,QSA,END,E=CMS_STATIC_FALLBACK:1]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -33,5 +33,6 @@ AddDefaultCharset UTF-8
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
     Header always set Content-Security-Policy "default-src 'self'; img-src 'self' https: data:; media-src 'self' https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
-    Header always set Cache-Control "public, max-age=300, stale-while-revalidate=60"
+    Header always set Cache-Control "public, max-age=300, stale-while-revalidate=60" env=!CMS_STATIC_FALLBACK
+    Header always set Cache-Control "no-store" env=CMS_STATIC_FALLBACK
 </IfModule>
