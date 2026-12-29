@@ -31,7 +31,7 @@ function cms_multilingual_ensure_translation_notices_table(PDO $pdo): void
  * Queue one local plain-text notice per target locale. No GitHub API calls are
  * made here; the dashboard's explicit Send action publishes queued notices.
  */
-function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null, ?array $confirmedSourcePaths = null): array
+function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null): array
 {
     if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
         || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) !== 1
@@ -768,9 +768,8 @@ require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
 require_once dirname(__DIR__, 2) . '/app/redirects.php';
 
 /**
- * SEO metadata is a prerequisite for translating any published page or article.
- * Keep this policy in the shared service so both order creation and delivery
- * import enforce the same rule.
+ * SEO metadata is rendered only as page metadata. It is not a prerequisite,
+ * trigger, freshness input, or approval condition for direct HTML translation.
  */
 
 /** Escape one JSON Pointer token according to RFC 6901. */
