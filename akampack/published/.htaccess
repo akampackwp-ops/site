@@ -20,6 +20,14 @@ AddDefaultCharset UTF-8
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^fa/([^/]+)/index\.html$ ../static.php?locale=fa&type=page&slug=$1 [B,QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^fa/blog/category/([^/]+)/page/([2-9][0-9]*)/index\.html$ ../static.php?locale=fa&type=archive&category_slug=$1&archive_page=$2 [B,QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^fa/blog/category/([^/]+)/index\.html$ ../static.php?locale=fa&type=archive&category_slug=$1 [B,QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^fa/blog/page/([2-9][0-9]*)/index\.html$ ../static.php?locale=fa&type=archive&archive_page=$1 [QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^fa/blog/index\.html$ ../static.php?locale=fa&type=archive [QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^fa/article/([^/]+)/index\.html$ ../static.php?locale=fa&type=article&slug=$1 [B,QSA,END]
 
     RewriteCond %{REQUEST_FILENAME} !-f
