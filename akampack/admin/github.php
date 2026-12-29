@@ -49,8 +49,32 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $languageSyncSummary = '';
             try {
                 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
-                $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'send');
-                $languageNotices = cms_multilingual_publish_queued_translation_notices(cms_auth_db(), 500);
+                $translationDb = cms_auth_db();
+                cms_multilingual_ensure_translation_notices_table($translationDb);
+                // Convert every currently open translation review into a durable,
+                // revision-specific notice before publishing the pending notices.
+                $openReviews = $translationDb->query(
+                    "SELECT DISTINCT entry.source_content_id, entry.locale
+                     FROM mod_multilingual_entries entry
+                     INNER JOIN content_items source ON source.public_id = entry.source_content_id
+                     INNER JOIN mod_multilingual_languages language
+                       ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
+                     WHERE source.status = 'published'
+                       AND (entry.status = 'draft' OR entry.source_hash <> source.source_hash)
+                     ORDER BY entry.source_content_id, entry.locale"
+                )->fetchAll(PDO::FETCH_ASSOC);
+                $reviewLocalesBySource = [];
+                foreach ($openReviews as $openReview) {
+                    $sourceId = (string) ($openReview['source_content_id'] ?? '');
+                    $locale = (string) ($openReview['locale'] ?? '');
+                    if ($sourceId === '' || $locale === '') continue;
+                    $reviewLocalesBySource[$sourceId][] = $locale;
+                }
+                foreach ($reviewLocalesBySource as $sourceId => $locales) {
+                    cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales);
+                }
+                $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
+                $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
                 $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
                     . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت؛ اعلان ترجمه: '
                     . count($languageNotices['published'] ?? []) . ' ارسال، '
@@ -451,11 +475,20 @@ try {
     if (!is_link($multilingualService) && is_file($multilingualService)) {
         require_once $multilingualService;
         try {
-            $reviewQuery = cms_auth_db()->query(
+            $reviewDb = cms_auth_db();
+            cms_multilingual_ensure_translation_notices_table($reviewDb);
+            $reviewQuery = $reviewDb->query(
                 "SELECT entry.source_content_id, entry.locale, entry.content_type, entry.slug, entry.status, entry.html_path,
-                        source.title, entry.source_hash, source.source_hash AS current_source_hash
+                        source.title, entry.source_hash, source.source_hash AS current_source_hash,
+                        CASE WHEN notice.source_fingerprint = SHA2(CONCAT(source.source_hash, CHAR(31),
+                                  COALESCE(source.title, ''), CHAR(31), COALESCE(source.slug, '')), 256)
+                             THEN COALESCE(notice.status, 'pending') ELSE 'pending' END AS notice_status
                  FROM mod_multilingual_entries entry
                  INNER JOIN content_items source ON source.public_id = entry.source_content_id
+                 INNER JOIN mod_multilingual_languages language
+                   ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
+                 LEFT JOIN mod_multilingual_translation_notices notice
+                   ON notice.source_content_id = entry.source_content_id AND notice.locale = entry.locale
                  WHERE source.status = 'published'
                    AND (entry.status = 'draft' OR entry.source_hash <> source.source_hash)
                  ORDER BY entry.locale, source.title"
@@ -474,7 +507,7 @@ $languageChangedCount = count(array_filter($languageReviews, static fn(array $re
     !hash_equals((string) ($review['source_hash'] ?? ''), (string) ($review['current_source_hash'] ?? ''))
 ));
 $languageReviewCount = count($languageReviews);
-$languageWaitingCount = max(0, $languageReviewCount - $languageChangedCount);
+$languageWaitingCount = count(array_filter($languageReviews, static fn(array $review): bool => ($review['notice_status'] ?? 'pending') !== 'sent'));
 $languageReviewPromptLines = [
     '# دستورکار ترجمه HTML آکام‌پک',
     'مخزن akampackwp-ops/site، شاخه main.',
@@ -579,7 +612,7 @@ $legacyRetryableCount = count(array_filter($orders, static fn(array $order): boo
     && in_array(($order['module'] ?? ''), ['google_reports', 'content_studio'], true)
 ));
 $canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
-$canPublishOtherOrders = $canPublishOrders || $languageReviews !== [];
+$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
@@ -940,14 +973,10 @@ foreach (array_keys($moduleDefinitions) as $returnedModule) {
 }
 ?>
 <?php if (!$visibleOrders && $languageReviews === []): ?><div class="github-empty">سفارش باز یا ناموفقی برای نمایش وجود ندارد.</div><?php else: ?>
-<?php if ($languageReviews !== []): ?>
-<div class="github-language-review-list">
-<div class="github-order-heading"><div class="github-order-title"><h3>صف ترجمه زبان‌ها</h3></div></div>
-<?php foreach ($languageReviews as $languageReview): $languageChanged = !hash_equals((string) ($languageReview['source_hash'] ?? ''), (string) ($languageReview['current_source_hash'] ?? '')); ?>
-<article class="github-order"><span class="github-order-icon" aria-hidden="true">文</span><div class="github-order-copy"><strong><?= cms_escape((string) ($languageReview['title'] ?? 'محتوای بدون عنوان')) ?></strong><small><?= cms_escape(strtoupper((string) ($languageReview['locale'] ?? ''))) ?> · <?= ($languageReview['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه' ?> · <?= $languageChanged ? 'منبع تغییر کرده؛ نیازمند بازبینی' : 'در انتظار ترجمه' ?></small><small dir="ltr"><?= cms_escape((string) ($languageReview['html_path'] ?? 'مسیر HTML هنوز تعیین نشده')) ?></small></div><div class="github-order-side"><span class="github-order-state <?= $languageChanged ? 'needs_revision' : 'queued' ?>"><?= $languageChanged ? 'نیازمند بازبینی' : 'در انتظار ترجمه' ?></span></div></article>
+<?php foreach ($languageReviews as $languageReview): ?>
+<?php $languageNoticeSent = ($languageReview['notice_status'] ?? 'pending') === 'sent'; ?>
+<article class="github-order"><span class="github-order-icon" aria-hidden="true">文</span><div class="github-order-copy"><strong><?= cms_escape((string) ($languageReview['title'] ?? 'محتوای بدون عنوان')) ?></strong><small>سفارش ترجمه جدید · <?= cms_escape(strtoupper((string) ($languageReview['locale'] ?? ''))) ?> · <?= ($languageReview['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه' ?></small><small dir="ltr"><?= cms_escape((string) ($languageReview['html_path'] ?? 'مسیر HTML هنوز تعیین نشده')) ?></small></div><div class="github-order-side"><span class="github-order-state <?= $languageNoticeSent ? 'pending' : 'unsent' ?>"><?= $languageNoticeSent ? 'ارسال شده' : 'ارسال نشده' ?></span></div></article>
 <?php endforeach; ?>
-</div>
-<?php endif; ?>
 <?php foreach ($visibleOrders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = ($state === 'pending' && !cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) ? 'ارسال تأییدنشده' : ($labels[$state] ?? $state); $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(empty($order['is_returned_orphan'])&&!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''&&$orderPath!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=$state!=='returned'&&(!empty($order['local_outbox'])||in_array($state,['queued','send_failed'],true)); $canViewOrder=empty($order['is_returned_orphan'])&&$orderUrl!==''&&!$contentQueued&&!in_array($state,['failed'],true); ?>
 <?php $slotFilename=$order['remote_order_filename']??null;$slotRequestId=is_string($order['request_id']??null)?$order['request_id']:null;$slotPrefix=cms_order_chatgpt_readable_order_prefix($module,$slotRequestId);$slotNumberPattern=in_array($module,['content_studio','google_reports'],true)?'[1-5]':'[1-9][0-9]{0,8}';if(is_string($slotFilename)&&preg_match('/\\A'.preg_quote($slotPrefix,'/').'-'.$slotNumberPattern.'\\.json\\z/D',$slotFilename)===1){$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$slotFilename;$orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):'';$displayOrderId=substr($slotFilename,0,-5);}else{$displayOrderId=!empty($order['is_returned_orphan'])&&is_string($order['returned_source_file']??null)&&$order['returned_source_file']!==''?(string)$order['returned_source_file']:$orderId;}$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=!empty($order['is_returned_orphan'])?(($moduleLabels[$module]??$module).' · فایل مرجوعی بدون سفارش'):($module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT')))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
 <?php
