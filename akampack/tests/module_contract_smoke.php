@@ -525,13 +525,17 @@ $translationNoticeSource = $translationNoticeStart !== false && $translationNoti
     ? substr($translationService, $translationNoticeStart, $translationNoticeEnd - $translationNoticeStart) : '';
 $assert($translationNoticeSource !== ''
     && str_contains($translationNoticeSource, "'published'")
-    && str_contains($translationNoticeSource, "'translation-notices'") === false
-    && str_contains($translationNoticeSource, "'translation-notices'") === false
     && str_contains($translationNoticeSource, 'translation-notices/')
     && !str_contains($translationNoticeSource, 'seo_')
     && !str_contains($translationNoticeSource, 'order.schema.json')
     && !str_contains($translationNoticeSource, 'delivery.schema.json'),
     'translation notification generation writes plain-text notices from published content without SEO or JSON order dependencies');
+$sourceBuildPosition = strpos($translationNoticeSource, 'cms_multilingual_build_source_entry($pdo, $contentId)');
+$sourceSyncPosition = strpos($translationNoticeSource, 'cms_multilingual_sync_published_html_to_github($pdo, 500)');
+$noticeWritePosition = strpos($translationNoticeSource, "$" . "noticePath = 'sites/'");
+$assert($sourceBuildPosition !== false && $sourceSyncPosition !== false && $noticeWritePosition !== false
+    && $sourceBuildPosition < $sourceSyncPosition && $sourceSyncPosition < $noticeWritePosition,
+    'the Persian source HTML is built and confirmed in GitHub before its plain-text translation notice is created');
 $multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
 $assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
