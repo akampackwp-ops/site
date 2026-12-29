@@ -1014,7 +1014,10 @@ $settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/
 $moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
 $mariaDbIntegrationSource = (string) file_get_contents(dirname(__DIR__, 4) . '/Tools/akam/test_mariadb_migrations.php');
 
-$entryInsertStart = strpos($serviceSource, '"INSERT INTO mod_multilingual_entries');
+$firstEntryInsertStart = strpos($serviceSource, '"INSERT INTO mod_multilingual_entries');
+$entryInsertStart = $firstEntryInsertStart === false
+    ? false
+    : strpos($serviceSource, '"INSERT INTO mod_multilingual_entries', $firstEntryInsertStart + 10);
 $entryInsertEnd = $entryInsertStart === false ? false : strpos($serviceSource, "\n        );", $entryInsertStart);
 $entryInsertSql = $entryInsertStart !== false && $entryInsertEnd !== false
     ? substr($serviceSource, $entryInsertStart, $entryInsertEnd - $entryInsertStart)
