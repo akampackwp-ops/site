@@ -426,7 +426,8 @@ try {
     // Superseded Content Studio duplicates stay in private storage for audit,
     // but are excluded from the active GitHub order list.
     $orders = array_values(array_filter($orders, static fn(array $order): bool =>
-        !(in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
+        (($order['module'] ?? '') !== 'multilingual')
+        && !(in_array(($order['status'] ?? ''), ['superseded', 'completed', 'cancelled', 'rejected'], true)
             || (in_array(($order['module'] ?? ''), ['content_studio', 'google_reports'], true) && ($order['status'] ?? '') === 'delivery_received')
             || ($order['queue_status'] ?? '') === 'completed')
     ));
@@ -447,7 +448,6 @@ $labels = [
 ];
 $moduleLabels = [
     'google_reports' => 'گزارش و تحلیل گوگل',
-    'multilingual' => 'ترجمه محتوا',
     'seo' => 'سئو',
     'content_studio' => 'استودیو محتوا و مقالات',
     'languages' => 'مدیریت زبان‌ها',
@@ -464,7 +464,6 @@ foreach (cms_modules_catalog() as $modulePackage) {
 $moduleDefinitions = [
     'content_studio' => ['label' => 'تولید مقاله', 'always' => false],
     'seo' => ['label' => 'سئو', 'always' => true],
-    'multilingual' => ['label' => 'ترجمه محتوا', 'always' => false],
     'google_reports' => ['label' => 'گزارش گوگل', 'always' => false],
 ];
 $moduleCounts = [];
@@ -521,16 +520,7 @@ $legacyRetryableCount = count(array_filter($orders, static fn(array $order): boo
     && in_array(($order['module'] ?? ''), ['google_reports', 'content_studio'], true)
 ));
 $canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
-$canPublishMultilingualOrders = count(array_filter($orders, static fn(array $order): bool =>
-    ($order['module'] ?? '') === 'multilingual'
-    && !empty($order['local_outbox'])
-    && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
-)) > 0;
-$canPublishOtherOrders = count(array_filter($orders, static fn(array $order): bool =>
-    ($order['module'] ?? '') !== 'multilingual'
-    && !empty($order['local_outbox'])
-    && in_array(($order['status'] ?? ''), ['queued', 'send_failed'], true)
-)) + $legacyRetryableCount > 0;
+$canPublishOtherOrders = $canPublishOrders;
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
@@ -673,7 +663,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_multilingual_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌های ترجمه</button></form><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سایر سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_multilingual_orders"><button type="submit" class="github-retry-button"<?= $canPublishMultilingualOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌های ترجمه</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سایر سفارش‌ها</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سایر سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سایر سفارش‌ها</button></form></div></div>
 
 <?php if (count($moduleCounts) > 0): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
