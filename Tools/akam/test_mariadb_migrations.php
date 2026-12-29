@@ -1077,13 +1077,115 @@ try {
                  seo_keyword = CASE WHEN TRIM(COALESCE(seo_keyword, '')) = '' THEN CONCAT('keyword ', slug) ELSE seo_keyword END
              WHERE status = 'published' AND content_type IN ('page','article')"
         );
+        // Verify the production upgrade removed the legacy queue, then recreate
+        // an isolated test-only fixture for compatibility tests of historical bundle
+        // import helpers. No runtime manifest or worker creates or consumes this table.
         $legacyJobsTable = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_translation_jobs'")->fetchColumn();
         $retiredJobs = cms_multilingual_process_translation_jobs($pdo);
         $assert($legacyJobsTable === false
             && ($retiredJobs['retired'] ?? false) === true
             && (int) ($retiredJobs['remaining'] ?? -1) === 0,
             'provider translation jobs are absent after upgrade and the legacy processor cannot execute automatic translation');
+        $pdo->exec(
+            "CREATE TABLE mod_multilingual_translation_jobs (
+                id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                source_content_id CHAR(26) NOT NULL,
+                locale VARCHAR(35) NOT NULL,
+                source_hash CHAR(64) NOT NULL,
+                status ENUM('pending','processing','done','failed','cancelled') NOT NULL DEFAULT 'pending',
+                attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+                last_error VARCHAR(500) NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY mod_multilingual_translation_job_unique (source_content_id, locale, source_hash, status),
+                KEY mod_multilingual_translation_job_queue_index (status, updated_at, id),
+                KEY mod_multilingual_translation_job_source_index (source_content_id, locale)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+        );
+        $faultSharedPackage = cms_multilingual_export_shared($pdo, 'en');
+        foreach ($faultSharedPackage['segments'] as $index => &$sharedSegment) {
+            $sharedSegment['translation'] = ($sharedSegment['key'] ?? '') === 'site:footer:site_name'
+                ? 'Migration Test Site'
+                : 'English shared component ' . chr(65 + $index);
+        }
+        unset($sharedSegment);
+        $faultSharedSourceHash = cms_multilingual_shared_source_hash($pdo, 'en');
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_translation_jobs
+                (source_content_id, locale, source_hash, status, attempts, last_error)
+             VALUES (:source_id, 'en', :source_hash, 'processing', 1, NULL)"
+        )->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $sharedJobQuery = $pdo->prepare(
+            'SELECT status, last_error FROM mod_multilingual_translation_jobs
+             WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
+             ORDER BY id DESC LIMIT 1'
+        );
+        $sharedJobQuery->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'locale' => 'en',
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $sharedDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . '_shared';
+        foreach (['header.html', 'footer.html'] as $sharedFilename) {
+            $sharedPath = $sharedDirectory . DIRECTORY_SEPARATOR . $sharedFilename;
+            if (is_link($sharedPath)) throw new RuntimeException('Refusing to overwrite a symlinked shared chrome test artifact.');
+            if (!array_key_exists($sharedPath, $artifactSnapshots)) {
+                $artifactSnapshots[$sharedPath] = is_file($sharedPath)
+                    ? ['content' => (string) file_get_contents($sharedPath), 'mode' => fileperms($sharedPath) & 0777]
+                    : null;
+            }
+        }
+        if (!is_dir($sharedDirectory)) $temporaryArtifactDirectories[] = $sharedDirectory;
 
+        foreach ($faultPackage['segments'] as $index => &$faultSegment) {
+            $faultSegment['translation'] = 'Second page translated content with clear context';
+        }
+        unset($faultSegment);
+        $faultBundle = [
+            'format' => 'kaveh-translation-bundle',
+            'schema' => 2,
+            'source_locale' => 'fa-IR',
+            'content_packages' => [$runtimePackage, $faultPackage],
+            'shared_packages' => [$faultSharedPackage],
+        ];
+        $faultEntryQuery = $pdo->prepare(
+            'SELECT * FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+        );
+        $faultSecondOutput = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . $faultTargetSlug . DIRECTORY_SEPARATOR . 'index.html';
+        if (is_link($faultSecondOutput) || file_exists($faultSecondOutput)) {
+            throw new RuntimeException('Refusing to overwrite an existing second-page fault-injection output.');
+        }
+        $artifactSnapshots[$faultSecondOutput] = null;
+        $faultSecondDirectory = dirname($faultSecondOutput);
+        if (!is_dir($faultSecondDirectory)) $temporaryArtifactDirectories[] = $faultSecondDirectory;
+        $faultRuntimeOutputBefore = (string) file_get_contents($runtimeOutputFile);
+
+        $stageFailureTrigger = 'test_multilingual_stage_fail_' . bin2hex(random_bytes(4));
+        $pdo->exec(
+            "CREATE TRIGGER {$stageFailureTrigger} BEFORE INSERT ON mod_multilingual_entries
+             FOR EACH ROW
+             BEGIN
+                 IF NEW.source_content_id = " . $pdo->quote($faultSourceId) . " THEN
+                     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'simulated second package staging failure';
+                 END IF;
+             END"
+        );
+        $stageFailureObserved = false;
+        $stageFailureMessage = '';
+        try {
+            cms_multilingual_import_bundle($pdo, $faultBundle, $authorId);
+        } catch (Throwable $stageError) {
+            $stageFailureMessage = $stageError->getMessage();
+            $stageFailureObserved = str_contains($stageFailureMessage, 'simulated second package staging failure');
+        } finally {
+            $pdo->exec('DROP TRIGGER IF EXISTS ' . $stageFailureTrigger);
+        }
         $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
         $afterFirstStageFailure = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
         $faultEntryQuery->execute(['source_id' => $faultSourceId, 'locale' => 'en']);
@@ -1170,6 +1272,75 @@ try {
             && (int) $faultMemoryCount->fetchColumn() === count($runtimePackage['segments']) + count($faultPackage['segments'])
                 + 12,
             'replaying the same delivery after partial staging and publication converges both pages without duplicate entries or approved memory');
+
+        // If a committed shared package omits a required header string, the
+        // independent shared job must be failed rather than falsely completed.
+        $sharedHeaderBeforeIncomplete = (string) file_get_contents($sharedDirectory . DIRECTORY_SEPARATOR . 'header.html');
+        $sharedFooterBeforeIncomplete = (string) file_get_contents($sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html');
+        $pdo->prepare(
+            "DELETE FROM mod_multilingual_shared
+             WHERE locale = 'en' AND component_key = 'site:footer:site_name'"
+        )->execute();
+        $pdo->prepare(
+            "UPDATE mod_multilingual_translation_jobs
+             SET status = 'processing', attempts = attempts + 1, last_error = NULL
+             WHERE source_content_id = :source_id AND locale = 'en' AND source_hash = :source_hash AND status = 'done'"
+        )->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $partialSharedPackage = $faultSharedPackage;
+        $partialSharedPackage['segments'] = array_values(array_filter(
+            $partialSharedPackage['segments'],
+            static fn (array $segment): bool => ($segment['key'] ?? '') !== 'site:footer:site_name'
+        ));
+        $partialSharedBundle = $faultBundle;
+        $partialSharedBundle['shared_packages'] = [$partialSharedPackage];
+        $partialStageTrigger = 'test_multilingual_partial_shared_' . bin2hex(random_bytes(4));
+        $pdo->exec(
+            "CREATE TRIGGER {$partialStageTrigger} BEFORE INSERT ON mod_multilingual_entries
+             FOR EACH ROW
+             BEGIN
+                 IF NEW.source_content_id = " . $pdo->quote($faultSourceId) . " THEN
+                     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'simulated content staging failure after partial shared commit';
+                 END IF;
+             END"
+        );
+        try {
+            cms_multilingual_import_bundle($pdo, $partialSharedBundle, $authorId);
+            throw new RuntimeException('Partial shared delivery should have stopped at the injected page staging failure.');
+        } catch (Throwable $partialSharedError) {
+            if (!str_contains($partialSharedError->getMessage(), 'simulated content staging failure after partial shared commit')) {
+                throw $partialSharedError;
+            }
+        } finally {
+            $pdo->exec('DROP TRIGGER IF EXISTS ' . $partialStageTrigger);
+        }
+        $sharedJobQuery->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'locale' => 'en',
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $incompleteSharedJob = $sharedJobQuery->fetch(PDO::FETCH_ASSOC);
+        $assert(is_array($incompleteSharedJob)
+            && ($incompleteSharedJob['status'] ?? '') === 'failed'
+            && str_contains((string) ($incompleteSharedJob['last_error'] ?? ''), 'untranslated')
+            && (string) file_get_contents($sharedDirectory . DIRECTORY_SEPARATOR . 'header.html') === $sharedHeaderBeforeIncomplete
+            && (string) file_get_contents($sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html') === $sharedFooterBeforeIncomplete,
+            'a partially translated shared package is marked failed after a later page-stage error and never overwrites the last valid shared chrome');
+
+        $cmsSharedRestore = cms_multilingual_import_bundle($pdo, $faultBundle, $authorId);
+        $sharedJobQuery->execute([
+            'source_id' => CMS_MULTILINGUAL_SHARED_JOB_ID,
+            'locale' => 'en',
+            'source_hash' => $faultSharedSourceHash,
+        ]);
+        $restoredSharedJob = $sharedJobQuery->fetch(PDO::FETCH_ASSOC);
+        $assert(($cmsSharedRestore['content_count'] ?? 0) === 2
+            && is_array($restoredSharedJob) && ($restoredSharedJob['status'] ?? '') === 'done'
+            && is_file($sharedDirectory . DIRECTORY_SEPARATOR . 'header.html')
+            && is_file($sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html'),
+            'a later complete shared delivery restores the chrome and returns its failed job to done');
 
         $runtimeEntryQuery->execute(['source_id' => $runtimeSourceId, 'locale' => 'en']);
         $runtimeEntry = $runtimeEntryQuery->fetch(PDO::FETCH_ASSOC);
@@ -1401,7 +1572,9 @@ try {
                    AND locale = 'fa-IR' AND reason = 'runtime-source-change'"
             )->execute();
         }
-                $pdo->prepare('DELETE FROM mod_multilingual_segment_memory WHERE source_content_id = :source_id')
+        $pdo->prepare('DELETE FROM mod_multilingual_translation_jobs WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $runtimeSourceId]);
+        $pdo->prepare('DELETE FROM mod_multilingual_segment_memory WHERE source_content_id = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
         $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE source_content_id = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
@@ -2299,9 +2472,78 @@ try {
             && (int) ($staleRecoveryResult['failed'] ?? 0) >= 3,
             'a stopped worker requeues recoverable jobs but fails exhausted or superseded processing rows without losing the newer pending job');
         $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'");
-        $legacyJobsTableAfterRecovery = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_translation_jobs'")->fetchColumn();
-        $assert($legacyJobsTableAfterRecovery === false,
-            'the old provider translation queue is not recreated by worker recovery or locale readiness checks');
+        $translationProbeIds = [
+            '00000000000000000000000001',
+            '00000000000000000000000002',
+            '00000000000000000000000003',
+            '00000000000000000000000004',
+        ];
+        $pdo->prepare(
+            "DELETE FROM mod_multilingual_translation_jobs
+             WHERE source_content_id IN (:id1, :id2, :id3, :id4) AND locale = 'en'"
+        )->execute([
+            'id1' => $translationProbeIds[0], 'id2' => $translationProbeIds[1],
+            'id3' => $translationProbeIds[2], 'id4' => $translationProbeIds[3],
+        ]);
+        $staleTranslationInsert = $pdo->prepare(
+            "INSERT INTO mod_multilingual_translation_jobs
+                (source_content_id, locale, source_hash, status, attempts, updated_at)
+             VALUES (:source_id, 'en', :source_hash, 'processing', :attempts,
+                     DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 11 MINUTE))"
+        );
+        foreach ($translationProbeIds as $probeIndex => $probeId) {
+            $staleTranslationInsert->execute([
+                'source_id' => $probeId,
+                'source_hash' => hash('sha256', 'translation-worker-recovery-' . $probeIndex),
+                'attempts' => $probeIndex === 1 || $probeIndex === 3 ? 5 : 2,
+            ]);
+        }
+        $translationProbeHashes = [];
+        foreach ($translationProbeIds as $probeIndex => $probeId) {
+            $translationProbeHashes[$probeId] = hash('sha256', 'translation-worker-recovery-' . $probeIndex);
+        }
+        $translationProbeDuplicate = $pdo->prepare(
+            "INSERT INTO mod_multilingual_translation_jobs
+                (source_content_id, locale, source_hash, status, attempts)
+             VALUES (:source_id, 'en', :source_hash, :status, 0)"
+        );
+        $translationProbeDuplicate->execute([
+            'source_id' => $translationProbeIds[2], 'source_hash' => $translationProbeHashes[$translationProbeIds[2]],
+            'status' => 'pending',
+        ]);
+        $translationProbeDuplicate->execute([
+            'source_id' => $translationProbeIds[3], 'source_hash' => $translationProbeHashes[$translationProbeIds[3]],
+            'status' => 'failed',
+        ]);
+        $translationRecoveryResult = cms_multilingual_recover_stale_translation_jobs($pdo);
+        $translationProbeRows = $pdo->prepare(
+            "SELECT source_content_id, status FROM mod_multilingual_translation_jobs
+             WHERE source_content_id IN (:id1, :id2, :id3, :id4) AND locale = 'en'"
+        );
+        $translationProbeRows->execute([
+            'id1' => $translationProbeIds[0], 'id2' => $translationProbeIds[1],
+            'id3' => $translationProbeIds[2], 'id4' => $translationProbeIds[3],
+        ]);
+        $translationProbeStates = [];
+        foreach ($translationProbeRows->fetchAll(PDO::FETCH_ASSOC) as $translationProbeRow) {
+            $translationProbeStates[(string) $translationProbeRow['source_content_id']][(string) $translationProbeRow['status']] = true;
+        }
+        $assert(isset($translationProbeStates[$translationProbeIds[0]]['pending'])
+            && isset($translationProbeStates[$translationProbeIds[1]]['failed'])
+            && isset($translationProbeStates[$translationProbeIds[2]]['failed'])
+            && isset($translationProbeStates[$translationProbeIds[2]]['pending'])
+            && isset($translationProbeStates[$translationProbeIds[3]]['failed'])
+            && !isset($translationProbeStates[$translationProbeIds[3]]['processing'])
+            && (int) ($translationRecoveryResult['requeued'] ?? 0) >= 1
+            && (int) ($translationRecoveryResult['failed'] ?? 0) >= 3,
+            'stale provider translation jobs recover with bounded retries and preserve pending or failed duplicates safely');
+        $pdo->prepare(
+            "DELETE FROM mod_multilingual_translation_jobs
+             WHERE source_content_id IN (:id1, :id2, :id3, :id4) AND locale = 'en'"
+        )->execute([
+            'id1' => $translationProbeIds[0], 'id2' => $translationProbeIds[1],
+            'id3' => $translationProbeIds[2], 'id4' => $translationProbeIds[3],
+        ]);
 
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(!isset($reenabledSitemap[$renamedArticleUrl])
