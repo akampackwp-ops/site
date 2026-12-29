@@ -12,6 +12,20 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     }
 };
 $importerSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$coreOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
+$githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
+$assert(str_contains($coreOrderSource, "'ignored_details' => []")
+    && str_contains($coreOrderSource, "'reason_code' => \$reasonCode")
+    && str_contains($coreOrderSource, "'classification' => in_array(\$classification")
+    && str_contains($coreOrderSource, "'tombstoned_order'")
+    && str_contains($coreOrderSource, "'stale_status_timestamp'")
+    && str_contains($coreOrderSource, "'remote_identity_mismatch'")
+    && str_contains($importerSource, "'ignored_details' => array_slice(\$ignoredDetails, 0, 200)")
+    && str_contains($importerSource, "'unchanged_failed_delivery'")
+    && str_contains($githubAdminSource, "'ignored_details' => \$ignoredDetailPayload")
+    && str_contains($githubAdminSource, 'جزئیات فایل‌های کنارگذاشته‌شده:')
+    && str_contains($githubAdminSource, 'قابل بازیابی'),
+    'translation synchronization returns bounded per-file reasons and recovery classifications from sync through import to the admin response');
 $assert(str_contains($importerSource, "'revision_orders_returned' => array_values(array_unique(\$revisionOrdersReturned))")
     && str_contains($importerSource, "\$revisionResult['returned']")
     && str_contains($importerSource, "'RevisionOrderCreationFailure'")
