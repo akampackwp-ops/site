@@ -377,7 +377,7 @@ return [
                 $siteRoot = realpath(dirname(__DIR__, 2));
                 if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای تغییر نامک عربی در دسترس نیست.');
                 $oldArabicDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . 'akam-pack';
-                $newArabicDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . 'أکام-باك';
+                $newArabicDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . 'أكام-باك';
                 $moveDirectorySafely($oldArabicDirectory, $newArabicDirectory);
                 $renameArabicSlug = $pdo->prepare(
                     "UPDATE mod_multilingual_entries
