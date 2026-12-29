@@ -771,6 +771,46 @@ try {
             'source_id' => $articlePublicId,
         ]);
         $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale IN ('en', 'ar')");
+        // The new workflow edits page HTML directly, but shared chrome still needs
+        // translated rows so homepage/sitemap integration tests exercise ready locales.
+        $sharedSourcesForMaps = cms_multilingual_shared_sources($pdo);
+        $sharedUpsertForMaps = $pdo->prepare(
+            "INSERT INTO mod_multilingual_shared (component_key, locale, source_hash, translation, status)
+             VALUES (:component_key, :locale, :source_hash, :translation, 'approved')
+             ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash), translation = VALUES(translation), status = 'approved'"
+        );
+        foreach (['en', 'ar'] as $sharedLocale) {
+            foreach ($sharedSourcesForMaps as $sharedSource) {
+                $sharedText = (string) ($sharedSource['source'] ?? '');
+                $sharedTranslation = $sharedLocale === 'en'
+                    ? 'English'
+                    : (($sharedSource['key'] ?? '') === 'site:footer:site_name'
+                        ? 'موقع الاختبار' : 'نص عربي للمكوّن المشترك');
+                $protected = cms_multilingual_protected_translation_tokens($sharedText, $sharedLocale);
+                $protectedParts = [];
+                foreach (($protected['tokens'] ?? []) as $protectedToken) {
+                    $parts = explode("\0", (string) $protectedToken, 2);
+                    if (isset($parts[1]) && $parts[1] !== '') $protectedParts[] = $parts[1];
+                }
+                foreach (($protected['number_sequence'] ?? []) as $numberToken) {
+                    $protectedParts[] = (string) $numberToken;
+                }
+                if ($protectedParts !== []) $sharedTranslation .= ' ' . implode(' ', array_unique($protectedParts));
+                if (!cms_multilingual_translation_preserves_protected_tokens($sharedText, $sharedTranslation, $sharedLocale)
+                    || cms_multilingual_translation_is_source_copy($sharedText, $sharedTranslation, $sharedLocale)) {
+                    throw new RuntimeException('Could not create a valid shared HTML fixture for ' . (string) ($sharedSource['key'] ?? 'unknown'));
+                }
+                $sharedUpsertForMaps->execute([
+                    'component_key' => (string) $sharedSource['key'],
+                    'locale' => $sharedLocale,
+                    'source_hash' => hash('sha256', $sharedText),
+                    'translation' => $sharedTranslation,
+                ]);
+            }
+        }
+        $assert(cms_multilingual_shared_translations_complete($pdo, 'en')
+            && cms_multilingual_shared_translations_complete($pdo, 'ar'),
+            'shared HTML chrome has valid translated rows for each enabled locale');
 
         // Exercise the canonical Persian JSON -> static HTML build and missing-output reconciliation on MariaDB.
         $legacyJobsNow = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_translation_jobs'")->fetchColumn();
