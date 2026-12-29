@@ -1416,8 +1416,8 @@ try {
         foreach (['en', 'ar'] as $locale) {
             $withdrawalState->execute(['source_id' => $withdrawPublicId, 'locale' => $locale]);
             $state = $withdrawalState->fetch(PDO::FETCH_ASSOC);
-            $assert(is_array($state) && $state['status'] === 'review' && (int) $state['equivalence_verified'] === 0,
-                'unpublished source moves its ' . $locale . ' translation back to review and revokes equivalence verification');
+            $assert($state === false,
+                'unpublished source removes its ' . $locale . ' translation mapping after local HTML purge; GitHub artifact sync removes the remote file');
         }
         $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE source_content_id = :source_id')
             ->execute(['source_id' => $withdrawPublicId]);
