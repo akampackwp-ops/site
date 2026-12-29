@@ -1,7 +1,7 @@
 {
     "slug": "multilingual",
     "name": "مدیریت چندزبانه",
-    "version": "1.18.50",
+    "version": "1.18.51",
     "api": 1,
     "entry": "module.php",
     "public_entry": "public.php",
@@ -28,7 +28,8 @@
         "mod_multilingual_build_queue",
         "mod_multilingual_prefix_redirects",
         "mod_multilingual_source_outputs",
-        "mod_multilingual_migrations"
+        "mod_multilingual_migrations",
+        "mod_multilingual_translation_notices"
     ],
     "shared_components": {
         "navigation": [
