@@ -2686,11 +2686,27 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
             foreach (($target['orders'] ?? []) as $oldOrderId => $oldOrder) {
                 if (isset($blockedOrders[(string) $oldOrderId])) continue;
                 try {
+                    // Locale targets were collected from one initial snapshot. Reload
+                    // the latest local order before writing each locale link so a
+                    // later locale cannot erase links persisted by an earlier locale.
+                    $latestOldOrder = null;
+                    foreach (cms_order_chatgpt_local_orders('multilingual') as $currentOrder) {
+                        if (is_array($currentOrder)
+                            && ($currentOrder['order_id'] ?? null) === (string) $oldOrderId) {
+                            $latestOldOrder = $currentOrder;
+                            break;
+                        }
+                    }
+                    if (!is_array($latestOldOrder)) {
+                        throw new RuntimeException('سفارش مرجوعی برای ثبت پیوند جایگزین در فضای محلی پیدا نشد.');
+                    }
+                    $oldOrder = $latestOldOrder;
+
                     // Persist the replacement identity first so a retry cannot
                     // create another correction if archiving the old delivery fails.
                     $oldReplacementId = cms_multilingual_revision_replacement_for_locale($oldOrder, (string) $locale);
                     if ($oldReplacementId !== $replacementId) {
-                        cms_order_chatgpt_update_local_order(
+                        $oldOrder = cms_order_chatgpt_update_local_order(
                             'multilingual',
                             (string) $oldOrderId,
                             cms_multilingual_revision_replacement_changes($oldOrder, (string) $locale, $replacementId)
