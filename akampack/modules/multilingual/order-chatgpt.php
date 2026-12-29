@@ -633,10 +633,9 @@ function cms_multilingual_queue_locale_join_bundle(
         // different administrator's translation work to that order or treat
         // their immutable delivery as coverage for this actor's correction.
         if ((int) ($candidate['actor_id'] ?? 0) !== $actorId) continue;
-        // Callers that explicitly require a fresh immutable request bypass all
-        // existing joins. The revision reconciler may reuse one only after the
-        // complete current delta has been proven present below.
-        if ($forceNew) continue;
+        // A forced correction must get a fresh immutable request, but it must
+        // still respect work already covered by another active immutable join.
+        // Only mutable local joins are bypassed; sent-order coverage is checked below.
         if (!cms_multilingual_order_is_join_for_locale($candidate, $locale)) continue;
         $status = (string)($candidate['status'] ?? '');
         // Completed orders remain immutable, but their delivery must still be
@@ -658,6 +657,9 @@ function cms_multilingual_queue_locale_join_bundle(
             $sentOrders[] = $candidate;
             continue;
         }
+        // Do not mutate/reuse an unpublished join during forced correction,
+        // but do not discard the sent-order coverage collected above.
+        if ($forceNew) continue;
         $remoteAbsentQueuedOrder = in_array($status, ['queued', 'send_failed'], true)
             && !cms_order_chatgpt_commit_is_valid($candidate['github_commit'] ?? null)
             && !empty($candidate['local_outbox']) && $outboxExists;
