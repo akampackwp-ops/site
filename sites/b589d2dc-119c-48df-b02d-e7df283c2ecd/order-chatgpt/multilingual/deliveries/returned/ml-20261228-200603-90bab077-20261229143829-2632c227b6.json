@@ -1,0 +1,243 @@
+{
+    "schema_version": 1,
+    "module": "multilingual",
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "order_id": "ml-20261228-200603-90bab077",
+    "internal_order_id": "ml-20261228-200603-90bab077",
+    "request_id": "multilingual-join-en-5",
+    "remote_order_filename": "multilingual-join-en-5.json",
+    "package_type": "delivery",
+    "delivery_type": "multilingual_translation_response",
+    "status": "ready",
+    "source_bundle_sha256": "90e687b5e13a7d300b2c33019756a46b97808655266abe94626683a789087907",
+    "translation_response": {
+        "format": "kaveh-translation-response",
+        "schema": 1,
+        "source_bundle_sha256": "90e687b5e13a7d300b2c33019756a46b97808655266abe94626683a789087907",
+        "content": [
+            {
+                "content_id": "01MAA794B45VF2W09VJ84AJK0A",
+                "locale": "en",
+                "translations": [
+                    {
+                        "id": "s_ae9afc97c9afcfb45fad",
+                        "text": "AkamPack, the brand of Vatan Gostareh Iranian Parsian Group, began its manufacturing operations in 1400, producing polymer films and packaging products for industrial, commercial, and agricultural applications."
+                    },
+                    {
+                        "id": "s_1de04eaba25c2ce79e81",
+                        "text": "Polyethylene film"
+                    },
+                    {
+                        "id": "s_66ff20fcb255c875d8d9",
+                        "text": "Stretch film"
+                    },
+                    {
+                        "id": "s_5fd7476cbb1294238858",
+                        "text": "Silage film"
+                    },
+                    {
+                        "id": "s_dd87e30cfa309c5ff09e",
+                        "text": "Shrink film"
+                    },
+                    {
+                        "id": "s_a4c96d1deea24d14e542",
+                        "text": "AkamPack company manager at the production line"
+                    },
+                    {
+                        "id": "s_9a69df9659deeced45da",
+                        "text": "AkamPack deputy manager at the production line"
+                    },
+                    {
+                        "id": "s_9ac9f0f9503d43e27c3e",
+                        "text": "Meeting of the AkamPack sales manager and CEO"
+                    },
+                    {
+                        "id": "s_066046d5b7297db7ea53",
+                        "text": "Launch of AkamPack's second production site"
+                    },
+                    {
+                        "id": "s_97eb1069efaf2eeeb307",
+                        "text": "The company manager alongside production-line equipment"
+                    },
+                    {
+                        "id": "s_47c0da3530f343840f1c",
+                        "text": "AkamPack deputy manager visits the new factory"
+                    },
+                    {
+                        "id": "s_dad62d87a49b80fe139d",
+                        "text": "Visit by AkamPack's deputy manager"
+                    },
+                    {
+                        "id": "s_b25fa45c75821a47bb04",
+                        "text": "AkamPack CEO visits the new factory"
+                    },
+                    {
+                        "id": "s_9065c1cc8e8dd8814362",
+                        "text": "Visit to AkamPack's production site No. 2"
+                    },
+                    {
+                        "id": "s_7027d66b72cc722e46dd",
+                        "text": "AkamPack production site No. 2"
+                    },
+                    {
+                        "id": "s_e37c112f19878b0e9b91",
+                        "text": "AkamPack CEO visits the factory"
+                    },
+                    {
+                        "id": "s_60aa622c018816991978",
+                        "text": "AkamPack sales manager"
+                    },
+                    {
+                        "id": "s_ea187f66bc18c5842bc7",
+                        "text": "AkamPack deputy manager"
+                    },
+                    {
+                        "id": "s_5866a0569f6b89aa27b3",
+                        "text": "AkamPack CEO"
+                    },
+                    {
+                        "id": "s_5168ad8cd58c68f7ba69",
+                        "text": "Flag of Iraq"
+                    },
+                    {
+                        "id": "s_4f260797c8cb546d3be8",
+                        "text": "Flag of Afghanistan"
+                    },
+                    {
+                        "id": "s_9a35e63010c1d1c27d70",
+                        "text": "Flag of Russia"
+                    },
+                    {
+                        "id": "s_9238d5c10b3c4e43ccfa",
+                        "text": "Flag of Georgia"
+                    },
+                    {
+                        "id": "s_6417095fc659e1a285f4",
+                        "text": "Flag of Armenia"
+                    },
+                    {
+                        "id": "s_6a425065525e71687ba3",
+                        "text": "Flag of Turkmenistan"
+                    },
+                    {
+                        "id": "s_8f1e90b71ca7dd28a370",
+                        "text": "Flag of Turkey"
+                    },
+                    {
+                        "id": "s_5ddd716688bb5cb7007c",
+                        "text": "Vatan Gostareh Iranian Parsian Group, under the AkamPack brand, began its manufacturing operations in 1400. Focusing on packaging films—including stretch film, shrink film, polyethylene film, and silage stretch film—the company aims to meet the needs of various industries through its manufacturing capabilities and understanding of diverse packaging applications."
+                    },
+                    {
+                        "id": "s_553a77768aba4ede06d4",
+                        "text": "AkamPack flag on the company premises"
+                    },
+                    {
+                        "id": "s_c83a3046161042b81400",
+                        "text": "Shahrivar 1403"
+                    },
+                    {
+                        "id": "s_c5bddbacbb6b0d8f8814",
+                        "text": "The 18th Iran Plast International Exhibition"
+                    },
+                    {
+                        "id": "s_226e3e85630e404eacdb",
+                        "text": "AkamPack participated in the 18th Iran Plast International Exhibition in Shahrivar 1403."
+                    },
+                    {
+                        "id": "s_594f81482165e2ae7f08",
+                        "text": "Dey 1403"
+                    },
+                    {
+                        "id": "s_183d863a27fb1702c175",
+                        "text": "The 31st International Printing, Packaging and Related Machinery Exhibition"
+                    },
+                    {
+                        "id": "s_d008d21e7f3bcd694173",
+                        "text": "AkamPack presented its products at the International Printing and Packaging Exhibition in Dey 1403."
+                    },
+                    {
+                        "id": "s_99c6ce7878d8a635e1ca",
+                        "text": "Shahrivar 1404"
+                    },
+                    {
+                        "id": "s_54f5a454dec4b2948fd3",
+                        "text": "The 19th Iran Plast International Exhibition"
+                    },
+                    {
+                        "id": "s_6004e6b72e58991993ce",
+                        "text": "AkamPack participated in the 19th Iran Plast International Exhibition in 1404."
+                    },
+                    {
+                        "id": "s_4c1455f4f166c198ed92",
+                        "text": "Overview of the AkamPack exhibition booth with its structure and blue displays"
+                    },
+                    {
+                        "id": "s_89965006f707941be483",
+                        "text": "A woman writing or recording information beside the Iranian flag at the AkamPack booth"
+                    },
+                    {
+                        "id": "s_3e88aa15b4c1ea7b7788",
+                        "text": "Visitors speaking with an AkamPack representative at the exhibition booth"
+                    },
+                    {
+                        "id": "s_114641c625d03de01f6a",
+                        "text": "Interview with the AkamPack CEO at the exhibition booth"
+                    },
+                    {
+                        "id": "s_633d9be6b6730b07db57",
+                        "text": "Alis"
+                    },
+                    {
+                        "id": "s_003d2617b52d1f89c97d",
+                        "text": "Damavand"
+                    },
+                    {
+                        "id": "s_e8d9c178be96add0a2a0",
+                        "text": "Zamzam"
+                    },
+                    {
+                        "id": "s_4173bbb584a8d51aded5",
+                        "text": "SAIPA"
+                    },
+                    {
+                        "id": "s_2f28efd6af90f06e75fb",
+                        "text": "Alis"
+                    },
+                    {
+                        "id": "s_60f747786bfc42bc97a2",
+                        "text": "Behnoush"
+                    },
+                    {
+                        "id": "s_4c81ea5a98f2a6519484",
+                        "text": "Nestlé Waters"
+                    },
+                    {
+                        "id": "s_234f1898103f39d1ea81",
+                        "text": "Darou Pakhsh"
+                    },
+                    {
+                        "id": "s_78f5e4f0dc91079ceefc",
+                        "text": "ISO 9001:2015 standard certificate"
+                    },
+                    {
+                        "id": "s_e0f967ea47ba8e3e69e8",
+                        "text": "ISO 10002:2018 standard certificate"
+                    },
+                    {
+                        "id": "s_4e22d87233b1c170974e",
+                        "text": "ISO 45001:2018 standard certificate"
+                    },
+                    {
+                        "id": "s_cf833393956ee2db9101",
+                        "text": "ISO 14001:2015 standard certificate"
+                    },
+                    {
+                        "id": "meta_seo_description",
+                        "text": "AkamPack, the packaging-film brand, manufactures stretch film, shrink film, polyethylene film, and silage stretch film. Explore its products and packaging solutions."
+                    }
+                ]
+            }
+        ],
+        "shared": []
+    }
+}
