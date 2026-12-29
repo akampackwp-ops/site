@@ -796,7 +796,7 @@ try {
         && $unchangedDeliveryCheckPosition < $deliveryImportPosition
         && str_contains($multilingualOrderSource, "'status' => 'superseded'")
         && str_contains($multilingualOrderSource, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است')
-        && str_contains($multilingualOrderSource, 'رقم یا ترتیب عددی، واحد اندازه‌گیری، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است'),
+        && str_contains($multilingualOrderSource, '$exception instanceof CmsMultilingualRecoverableTranslationViolation'),
         'unchanged rejected deliveries are not retried, while stale source snapshots are superseded instead of remaining active failures');
     $queueContentOrderPosition = strpos($multilingualOrderSource, 'function cms_multilingual_queue_content_locale_order');
     $terminalOrderFilterPosition = is_int($queueContentOrderPosition)
