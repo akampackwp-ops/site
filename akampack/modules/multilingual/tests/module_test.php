@@ -120,6 +120,12 @@ $assert(str_contains($queueSource, 'if (($sourceRow[\'status\'] ?? \'\') !== \'p
 $assert(str_contains($serviceSource, 'cms_multilingual_assert_html_translation_structure(')
     && str_contains($serviceSource, 'equivalence_verified = IF(:current_source = 1, 1, equivalence_verified)'),
     'only a structurally validated HTML response for the exact source fingerprint is promoted to a verified locale page');
+$sharedChromeStart = strpos($serviceSource, 'function cms_multilingual_build_shared_chrome(');
+$sharedChromeEnd = $sharedChromeStart === false ? false : strpos($serviceSource, "\nfunction ", $sharedChromeStart + 10);
+$sharedChromeSource = $sharedChromeStart === false ? '' : substr($serviceSource, $sharedChromeStart, $sharedChromeEnd === false ? null : $sharedChromeEnd - $sharedChromeStart);
+$assert(str_contains($sharedChromeSource, 'is_file($cachedFile)')
+    && str_contains($sharedChromeSource, 'unset($built[$locale])'),
+    'shared chrome cache is invalidated when locale disable/unpublish cleanup removes its HTML files');
 $assert(str_contains($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)')
     && strpos($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)') < strpos($workerSource, '$buildService($pdo, $limit)'),
     'worker reconciles Persian HTML before processing the durable static-output queue');
