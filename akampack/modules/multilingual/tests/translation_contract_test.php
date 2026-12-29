@@ -1873,7 +1873,7 @@ $sourceRebuildCode = $sourceRebuildStart !== false && $sourceRebuildEnd !== fals
     : '';
 $assert($sourceRebuildCode !== ''
     && str_contains($sourceRebuildCode, "FROM content_items WHERE status = 'published'")
-    && str_contains($sourceRebuildCode, "'published/fa-IR/' . $sourceRow['content_type']")
+    && str_contains($sourceRebuildCode, '\'published/fa-IR/\' . $sourceRow[\'content_type\']')
     && str_contains($sourceRebuildCode, 'hash_file(\'sha256\', $output)')
     && str_contains($sourceRebuildCode, 'hash_equals((string) $stored[\'source_hash\'], (string) $sourceRow[\'source_hash\'])')
     && str_contains($sourceRebuildCode, "'source-html-outdated'"),
@@ -1888,7 +1888,7 @@ $sourceBuilderCode = $sourceBuilderStart !== false && $sourceBuilderEnd !== fals
 $assert($sourceBuilderCode !== ''
     && str_contains($sourceBuilderCode, 'cms_content_json_load((string) $item[\'content_type\'], $sourceId)')
     && str_contains($sourceBuilderCode, 'cms_content_render_document($source[\'document\'][\'content\'])')
-    && str_contains($sourceBuilderCode, "'published/fa-IR/' . $item['content_type'] . '/' . $item['slug'] . '/index.html'")
+    && str_contains($sourceBuilderCode, '\'published/fa-IR/\' . $item[\'content_type\'] . \'/\' . $item[\'slug\'] . \'/index.html\'')
     && str_contains($sourceBuilderCode, 'cms_multilingual_store_source_output('),
     'Persian HTML is built from canonical content JSON and records its source revision and generated artifact hash');
 $assert(str_contains($serviceSource, 'if ($job[\'locale\'] === \'fa-IR\') {')
