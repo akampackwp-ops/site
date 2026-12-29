@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261228-200554-d593e5d9",
+  "internal_order_id": "ml-20261228-200554-d593e5d9",
+  "request_id": "multilingual-ar-7",
+  "remote_order_filename": "multilingual-ar-7.json",
+  "package_type": "delivery",
+  "delivery_type": "multilingual_translation_response",
+  "status": "ready",
+  "source_bundle_sha256": "2a151dc8a428ba77983de7ff2e7f09b206b6b7989a5a22397a9e859e16246ebc",
+  "translation_response": {
+    "format": "kaveh-translation-response",
+    "schema": 1,
+    "source_bundle_sha256": "2a151dc8a428ba77983de7ff2e7f09b206b6b7989a5a22397a9e859e16246ebc",
+    "content": [
+      {
+        "content_id": "01MAXYGXG52JDXPX1YSYRGQR9Y",
+        "locale": "ar",
+        "translations": [
+          {
+            "id": "s_e46b5a5dd81dbd751c9f",
+            "text": "تواصل معنا"
+          },
+          {
+            "id": "s_ce9450686879c14cd559",
+            "text": "تواصل مع فريق AkamPack"
+          },
+          {
+            "id": "s_ca74ffe6dafed97f81a9",
+            "text": "نحن مستعدون للتواصل معكم"
+          },
+          {
+            "id": "s_dbdd0f4aa689dac23ad6",
+            "text": "كل تواصل يبدأ"
+          },
+          {
+            "id": "s_ae9afc97c9afcfb45fad",
+            "text": "بحوار نرحب به دائمًا"
+          },
+          {
+            "id": "s_b440b7a4bad985dfc099",
+            "text": "سواء كنتم بحاجة إلى استشارة، أو ترغبون في التعرف على منتجاتنا، أو طلب عرض سعر، أو بحث فرص التعاون، يسعدنا تواصلكم معنا. فريق AkamPack مستعد للإجابة عن استفساراتكم ومساعدتكم."
+          },
+          {
+            "id": "s_8b95557b22f6112477a9",
+            "text": "تواصلوا معنا ↓"
+          },
+          {
+            "id": "s_a1c0da35adb3b4e176e8",
+            "text": "مدير الموارد البشرية في AkamPack"
+          },
+          {
+            "id": "s_e77cb6fe46c3d8a06198",
+            "text": "طرق التواصل مع AkamPack"
+          },
+          {
+            "id": "s_830ea29943fec527e9a3",
+            "text": "بداية علاقة تواصل مستمرة"
+          },
+          {
+            "id": "s_637b91ddb2aa3194c90d",
+            "text": "للحصول على الاستشارات أو عروض الأسعار أو معلومات المنتجات أو متابعة طلباتكم، يمكنكم التواصل مع فريق AkamPack عبر القنوات التالية."
+          },
+          {
+            "id": "s_bf6a478f4749510796bf",
+            "text": "المبيعات والاستشارات"
+          },
+          {
+            "id": "s_8d73e44639b3a797229f",
+            "text": "البريد الإلكتروني العام"
+          },
+          {
+            "id": "s_933e17f6fabcee40586a",
+            "text": "info@akampack.com"
+          },
+          {
+            "id": "s_619a76b23de3f24bbea2",
+            "text": "خط الاتصال الثاني"
+          },
+          {
+            "id": "s_bc9a77e34382929a738c",
+            "text": "دعم العملاء"
+          },
+          {
+            "id": "s_01fc36a111a62d03f753",
+            "text": "support@akampack.com"
+          },
+          {
+            "id": "s_0244a4f09977ffb2acb7",
+            "text": "إرسال استفسار"
+          },
+          {
+            "id": "s_600108ce113b644b38d3",
+            "text": "كيف يمكننا مساعدتكم؟"
+          },
+          {
+            "id": "s_ae0024c2c607fe2f0534",
+            "text": "أرسلوا إلينا ملاحظاتكم أو طلباتكم، وسيتواصل معكم فريق AkamPack في أقرب وقت لمراجعتها ومتابعتها."
+          },
+          {
+            "id": "s_53ca92e9fe666346c69d",
+            "text": "نحن إلى جانبكم"
+          },
+          {
+            "id": "s_80b1635ae2f06f3a7a5a",
+            "text": "الاستشارة والإرشاد"
+          },
+          {
+            "id": "s_5675917b0c92a2cfda38",
+            "text": "الاسم الكامل"
+          },
+          {
+            "id": "s_f57c8166f308d8026ac3",
+            "text": "رقم الهاتف المحمول"
+          },
+          {
+            "id": "s_8da44da583d7d1aeb364",
+            "text": "موضوع الاستفسار"
+          },
+          {
+            "id": "s_39e7c2bad554d80d86a0",
+            "text": "استشارات ومعلومات المنتجات"
+          },
+          {
+            "id": "s_47c990ec068cf9b5b037",
+            "text": "التعاون التجاري"
+          },
+          {
+            "id": "s_e9eefd308a1e99ca6c6e",
+            "text": "متابعة الطلب"
+          },
+          {
+            "id": "s_bb51515a3bb0cd9b6a9f",
+            "text": "مواضيع أخرى"
+          },
+          {
+            "id": "s_5ed087126a66e6b6f4e6",
+            "text": "البريد الإلكتروني"
+          },
+          {
+            "id": "s_c1b938d6dce5c9baf6c1",
+            "text": "نص الرسالة"
+          },
+          {
+            "id": "s_aa3ad74cb40fd2eea889",
+            "text": "إرسال الاستفسار"
+          },
+          {
+            "id": "s_1de04eaba25c2ce79e81",
+            "text": "مدير المبيعات في AkamPack"
+          },
+          {
+            "id": "s_8b449cd2f5c91e4c441d",
+            "text": "اسمكم"
+          },
+          {
+            "id": "s_c79f47b0c95909a41644",
+            "text": "رقم الاتصال"
+          },
+          {
+            "id": "s_2152278b2573072667c5",
+            "text": "بريدكم الإلكتروني"
+          },
+          {
+            "id": "s_708f1d883b774595ba4e",
+            "text": "اكتبوا رسالتكم..."
+          },
+          {
+            "id": "s_13c6882994ad0161efaa",
+            "text": "عنوان مقر AkamPack"
+          },
+          {
+            "id": "s_cdcad5706a9736219491",
+            "text": "يسعدنا استقبالكم"
+          },
+          {
+            "id": "s_5efcfb87b329a3f59ec7",
+            "text": "لزيارة مقرنا والتعرف عن قرب على أنشطة AkamPack ومنتجاتها، يمكنكم التوجه إلى العنوان التالي."
+          },
+          {
+            "id": "s_7c9643697d5af70f115b",
+            "text": "طهران، قضاء بهارستان، المدينة الصناعية قلعة مير، شارع الشهيد شهرياري، مبنى رقم ۱۲۲"
+          },
+          {
+            "id": "s_04eaaa8bf6f3f85ee976",
+            "text": "عرض الموقع على الخريطة"
+          },
+          {
+            "id": "s_a4c96d1deea24d14e542",
+            "text": "ردهة شركة AkamPack"
+          },
+          {
+            "id": "meta_title",
+            "text": "تواصل معنا"
+          },
+          {
+            "id": "meta_slug",
+            "text": "تواصل-معنا"
+          },
+          {
+            "id": "meta_seo_title",
+            "text": "تواصل مع AkamPack | معلومات الاتصال وطرق التواصل"
+          },
+          {
+            "id": "meta_seo_description",
+            "text": "للتواصل مع AkamPack ومتابعة الطلبات والاستفسارات المتعلقة بأفلام التغليف، يُرجى الاطلاع على معلومات الاتصال الواردة في هذه الصفحة."
+          },
+          {
+            "id": "meta_seo_keyword",
+            "text": "التواصل مع AkamPack"
+          }
+        ]
+      }
+    ],
+    "shared": []
+  }
+}
