@@ -537,6 +537,22 @@ try {
         $pdo->exec('ALTER TABLE mod_multilingual_languages DROP INDEX mod_multilingual_languages_prefix_unique');
         $pdo->exec('ALTER TABLE mod_multilingual_languages DROP COLUMN robots');
         foreach ([
+            'body_html_hash' => 'CHAR(64) NULL',
+            'pending_category_id' => 'BIGINT UNSIGNED NULL',
+            'pending_slug' => 'VARCHAR(190) NULL',
+            'pending_title' => 'VARCHAR(360) NULL',
+            'pending_excerpt' => 'VARCHAR(1000) NULL',
+            'pending_body_html_hash' => 'CHAR(64) NULL',
+            'pending_source_revision' => 'INT UNSIGNED NULL',
+            'pending_source_hash' => 'CHAR(64) NULL',
+            'pending_source_meta_hash' => 'CHAR(64) NULL',
+            'pending_seo_title' => 'VARCHAR(360) NULL',
+            'pending_seo_description' => 'VARCHAR(500) NULL',
+            'pending_seo_keyword' => 'VARCHAR(255) NULL',
+        ] as $legacyColumn => $legacyDefinition) {
+            $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN ' . $legacyColumn . ' ' . $legacyDefinition);
+        }
+        foreach ([
             'body_html_path', 'pending_body_html_path', 'source_meta_hash', 'seo_keyword',
         ] as $legacyMissingColumn) {
             $pdo->exec('ALTER TABLE mod_multilingual_entries DROP COLUMN ' . $legacyMissingColumn);
