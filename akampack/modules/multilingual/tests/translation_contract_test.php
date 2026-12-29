@@ -1046,7 +1046,7 @@ $assert(str_contains($translationServiceSource, 'interface CmsMultilingualRecove
     'body, metadata, shared-string, HTML and protected-token validation use stable recoverable exception classes');
 
 $assert(str_contains($orderSource, 'RevisionOrderOwnershipUnknown')
-    && str_contains($orderSource, 'مالکیت سفارش مرجوعی قدیمی قابل اثبات نیست'),
+    && str_contains($orderSource, 'مالک سفارش ترجمه قدیمی ثبت نشده است'),
     'legacy returned orders without a provable owner are surfaced as blocked instead of silently remaining without a replacement');
 
 $assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
