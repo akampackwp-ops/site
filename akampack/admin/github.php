@@ -50,8 +50,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             try {
                 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
                 $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500);
+                $languageNotices = cms_multilingual_publish_queued_translation_notices(cms_auth_db(), 500);
                 $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
-                    . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت.';
+                    . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت؛ اعلان ترجمه: '
+                    . count($languageNotices['published'] ?? []) . ' ارسال، '
+                    . count($languageNotices['unchanged'] ?? []) . ' بدون تغییر، '
+                    . count($languageNotices['failed'] ?? []) . ' ناموفق.';
             } catch (Throwable $languageSyncError) {
                 $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
                 error_log('Manual multilingual HTML send failed: ' . get_class($languageSyncError));
