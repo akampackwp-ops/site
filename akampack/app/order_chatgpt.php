@@ -2406,6 +2406,18 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
         }
     }
 
+    $remoteMarkerSynced = false;
+    $remoteMarkerError = '';
+    if ($publishRemote) {
+        try {
+            $marker = cms_order_chatgpt_publish_returned_order_marker($module, $orderId, $order, $record);
+            $remoteMarkerSynced = ($marker['synced'] ?? false) === true;
+            $remoteMarkerError = (string) ($marker['error'] ?? '');
+        } catch (Throwable $markerError) {
+            $remoteMarkerError = substr($markerError->getMessage(), 0, 500);
+        }
+    }
+
     $changes = [
         'status' => 'returned',
         'status_note' => $reason,
@@ -2419,6 +2431,9 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
         'return_archive_error' => $archiveError,
         'return_source_file' => is_string($sourceFile) ? basename($sourceFile) : '',
         'returned_remote_blob_sha' => is_string($sourceBlobSha) && preg_match('/\\A[a-f0-9]{40}\\z/iD', $sourceBlobSha) === 1 ? strtolower($sourceBlobSha) : '',
+        'remote_return_pending' => !$remoteMarkerSynced,
+        'remote_return_marker_synced' => $remoteMarkerSynced,
+        'remote_return_error' => $remoteMarkerError,
     ];
     cms_order_chatgpt_update_local_order($module, $orderId, $changes);
     return [
@@ -2431,6 +2446,8 @@ function cms_order_chatgpt_mark_delivery_returned_unlocked(
         'delivery_sha256' => $payloadHash,
         'delivery_available' => is_array($delivery),
         'archive_error' => $archiveError,
+        'remote_return_pending' => !$remoteMarkerSynced,
+        'remote_return_error' => $remoteMarkerError,
         'already_returned' => false,
     ];
 }
