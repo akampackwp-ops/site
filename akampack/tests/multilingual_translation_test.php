@@ -26,9 +26,11 @@ $assert(str_contains($documentBuilder, '<!--KAVEH_SHARED_HEADER-->')
     && !str_contains($documentBuilder, 'header.html')
     && !str_contains($documentBuilder, 'footer.html'),
     'cached page documents retain only shared-chrome slots and never inline locale header/footer files');
-$assert(str_contains($static, "preg_match('/<header\\\\b[^>]*>.*?<\\\\/header>/s'")
-    && str_contains($static, "preg_replace('/<header\\\\b[^>]*>.*?<\\\\/header>/s'"),
-    'legacy cached pages with theme-specific header classes are upgraded from the shared locale header at delivery');
+$assert(str_contains($static, '$legacyHeaderPattern')
+    && str_contains($static, '$legacyFooterPattern')
+    && str_contains($static, 'data-cms-builder')
+    && str_contains($static, 'shared locale header'),
+    'legacy cached builder wrappers are replaced by the shared locale header and footer at delivery');
 $assert(str_contains($static, '$sharedDirectory')
     && str_contains($static, 'str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html)')
     && str_contains($static, "header('Cache-Control: public, max-age=0, must-revalidate')"),
