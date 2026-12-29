@@ -66,7 +66,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
              slug = IF(status = 'published', slug, :slug),
              title = IF(status = 'published', title, :title),
              html_path = IF(status = 'published' AND html_path IS NOT NULL, html_path, :html_path),
-             source_hash = :source_hash,
+             source_hash = IF(status = 'published', source_hash, :source_hash),
              source_revision = GREATEST(source_revision, 1),
              status = IF(status = 'published', 'published', 'draft'),
              html_hash = IF(status = 'published', html_hash, NULL),
@@ -150,7 +150,8 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'مبدأ: ' . $sourcePath . "\n"
             . 'مقصد: ' . $targetPath . "\n"
             . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
-            . "اقدام: HTML فارسی را با HTML مقصد مقایسه کن؛ فقط بخش‌های تغییرکرده را ترجمه و مستقیماً در فایل HTML مقصد اعمال کن. ساختار HTML، کلاس‌ها، پیوندها و ویژگی‌های دسترس‌پذیری را حفظ کن. پس از commit موفق فایل HTML مقصد، همین فایل اعلان متنی را حذف کن.\n";
+            . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
+            . "اقدام: HTML فارسی را با HTML مقصد مقایسه کن؛ فقط بخش‌های تغییرکرده را ترجمه و مستقیماً در فایل HTML مقصد اعمال کن. ساختار HTML، کلاس‌ها، پیوندها و ویژگی‌های دسترس‌پذیری را حفظ کن. نشانگر بالا را دقیقاً در ابتدای HTML مقصد نگه دار/به‌روز کن تا CMS نسخه ترجمه را تشخیص دهد. پس از commit موفق فایل HTML مقصد، همین فایل اعلان متنی را حذف کن.\n";
         $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
         $existing = cms_github_workspace_request('GET', $noticePath);
         $existingContent = is_string($existing['content'] ?? null)
@@ -322,13 +323,18 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
 
     $rows = $pdo->query(
-        "SELECT html_path, html_hash, 1 AS is_source, 0 AS is_pending
+        "SELECT html_path, html_hash, 1 AS is_source, 0 AS is_pending,
+                NULL AS source_content_id, NULL AS current_source_hash,
+                NULL AS translated_source_hash, NULL AS source_title, NULL AS source_slug
          FROM mod_multilingual_source_outputs
          WHERE html_path LIKE 'published/%/page/%/index.html'
             OR html_path LIKE 'published/%/article/%/index.html'
          UNION ALL
          SELECT entry.html_path, COALESCE(entry.html_hash, REPEAT('0', 64)) AS html_hash,
-                0 AS is_source, IF(entry.status = 'draft', 1, 0) AS is_pending
+                0 AS is_source, IF(entry.status = 'draft', 1, 0) AS is_pending,
+                entry.source_content_id, source.source_hash AS current_source_hash,
+                entry.source_hash AS translated_source_hash,
+                source.title AS source_title, source.slug AS source_slug
          FROM mod_multilingual_entries entry
          INNER JOIN content_items source ON source.public_id = entry.source_content_id
              AND source.status = 'published'
@@ -345,10 +351,28 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         }
         $hash = (string) ($row['html_hash'] ?? '');
         if (preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) continue;
+        $isSource = (int) ($row['is_source'] ?? 0) === 1;
+        $currentSourceHash = (string) ($row['current_source_hash'] ?? '');
+        $sourceContentId = (string) ($row['source_content_id'] ?? '');
+        $sourceFingerprint = '';
+        if (!$isSource) {
+            if (preg_match('/\A[a-f0-9]{64}\z/D', $currentSourceHash) !== 1
+                || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $sourceContentId) !== 1) {
+                continue;
+            }
+            $sourceFingerprint = hash(
+                'sha256',
+                $currentSourceHash . "\x1f" . (string) ($row['source_title'] ?? '') . "\x1f" . (string) ($row['source_slug'] ?? '')
+            );
+        }
         $active[$path] = [
             'hash' => $hash,
-            'is_source' => (int) ($row['is_source'] ?? 0) === 1,
+            'is_source' => $isSource,
             'is_pending' => (int) ($row['is_pending'] ?? 0) === 1,
+            'source_content_id' => $sourceContentId,
+            'current_source_hash' => $currentSourceHash,
+            'translated_source_hash' => (string) ($row['translated_source_hash'] ?? ''),
+            'source_fingerprint' => $sourceFingerprint,
             'locale' => $matches[1],
             'type' => $matches[2],
             'slug' => $matches[3],
@@ -366,9 +390,10 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     $updateTargetHash = $pdo->prepare(
         "UPDATE mod_multilingual_entries
          SET html_hash = :hash,
-             status = 'published',
+             source_hash = IF(:current_source = 1, :source_hash, source_hash),
+             status = IF(:current_status = 1, 'published', status),
              title = CASE WHEN :title <> '' THEN :title ELSE title END,
-             published_at = COALESCE(published_at, CURRENT_TIMESTAMP)
+             published_at = IF(:current_published = 1, COALESCE(published_at, CURRENT_TIMESTAMP), published_at)
          WHERE html_path = :path AND status IN ('draft', 'published')"
     );
     $synced = [];
@@ -405,11 +430,17 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 }
                 cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
                 $remoteHash = hash('sha256', $remoteHtml);
+                $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
+                $translationMatchesCurrentSource = $artifact['source_fingerprint'] !== ''
+                    && str_contains($remoteHtml, $sourceMarker);
                 $localHash = is_file($file) ? (string) @hash_file('sha256', $file) : '';
                 $storedSha = is_array($stored) ? (string) ($stored['github_sha'] ?? '') : '';
                 $storedHash = is_array($stored) ? (string) ($stored['html_hash'] ?? '') : '';
+                $sourceRevisionNeedsPromotion = $translationMatchesCurrentSource
+                    && !hash_equals((string) $artifact['current_source_hash'], (string) $artifact['translated_source_hash']);
                 if (!is_file($file) || !hash_equals($remoteHash, $localHash)
-                    || !hash_equals($remoteSha, $storedSha) || !hash_equals($remoteHash, $storedHash)) {
+                    || !hash_equals($remoteSha, $storedSha) || !hash_equals($remoteHash, $storedHash)
+                    || $sourceRevisionNeedsPromotion) {
                     $directory = cms_multilingual_ensure_directory(
                         $root,
                         ['published', $artifact['locale'], $artifact['type'], $artifact['slug']]
@@ -423,10 +454,19 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             'UTF-8'
                         ));
                     }
-                    if (!empty($artifact['is_pending']) && $translatedTitle === '') {
+                    if (!empty($artifact['is_pending']) && $translationMatchesCurrentSource && $translatedTitle === '') {
                         throw new RuntimeException('HTML ترجمه‌شده باید عنوان اصلی h1 داشته باشد: ' . $relativePath);
                     }
-                    $updateTargetHash->execute(['hash' => $remoteHash, 'title' => $translatedTitle, 'path' => $relativePath]);
+                    $isCurrent = $translationMatchesCurrentSource ? 1 : 0;
+                    $updateTargetHash->execute([
+                        'hash' => $remoteHash,
+                        'source_hash' => $artifact['current_source_hash'],
+                        'current_source' => $isCurrent,
+                        'current_status' => $isCurrent,
+                        'current_published' => $isCurrent,
+                        'title' => $translatedTitle,
+                        'path' => $relativePath,
+                    ]);
                     $upsert->execute(['path' => $relativePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
                     $pulled[] = $relativePath;
                 } else {
