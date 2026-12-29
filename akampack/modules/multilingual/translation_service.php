@@ -3256,6 +3256,84 @@ function cms_multilingual_import_shared(PDO $pdo, array $package, bool $deferBui
 }
 
 /** Queue all currently known translations for a safe, bounded background rebuild. */
+/**
+ * Queue only missing or stale Persian HTML artifacts. Unlike the full locale
+ * reconciliation, this bounded path avoids per-entry translated-locale lookups
+ * on every two-minute worker tick.
+ */
+function cms_multilingual_queue_missing_source_html(PDO $pdo): int
+{
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $rows = $pdo->query(
+        "SELECT c.public_id, c.content_type, c.slug, c.source_hash,
+                o.source_hash AS output_source_hash, o.html_path, o.html_hash
+         FROM content_items c
+         LEFT JOIN mod_multilingual_source_outputs o
+           ON o.output_key = CONCAT('entry:', c.public_id)
+         WHERE c.status = 'published'
+         ORDER BY c.public_id"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $insert = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('entry', :target_key, 'fa-IR', 'source-html-backfill', 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
+             attempts = 0, updated_at = CURRENT_TIMESTAMP"
+    );
+    $queued = 0;
+    foreach ($rows as $row) {
+        $relative = 'published/fa-IR/' . $row['content_type'] . '/' . $row['slug'] . '/index.html';
+        $absolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        $fileHash = !is_link($absolute) && is_file($absolute) ? hash_file('sha256', $absolute) : false;
+        $valid = is_string($row['output_source_hash'] ?? null)
+            && hash_equals((string) $row['source_hash'], (string) $row['output_source_hash'])
+            && is_string($row['html_path'] ?? null)
+            && hash_equals($relative, (string) $row['html_path'])
+            && is_string($row['html_hash'] ?? null)
+            && is_string($fileHash)
+            && hash_equals((string) $row['html_hash'], $fileHash);
+        if ($valid) continue;
+        $insert->execute(['target_key' => (string) $row['public_id']]);
+        $queued += $insert->rowCount() > 0 ? 1 : 0;
+    }
+
+    $articleHashes = $pdo->query(
+        "SELECT source_hash FROM content_items
+         WHERE content_type = 'article' AND status = 'published'
+         ORDER BY published_at DESC, id DESC"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $archiveHash = hash('sha256', implode('|', $articleHashes));
+    $archiveQuery = $pdo->prepare(
+        "SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs
+         WHERE output_key = 'site:home' LIMIT 1"
+    );
+    $archiveQuery->execute();
+    $archive = $archiveQuery->fetch(PDO::FETCH_ASSOC);
+    $archiveRelative = 'published/fa-IR/index.html';
+    $archiveAbsolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $archiveRelative);
+    $archiveFileHash = !is_link($archiveAbsolute) && is_file($archiveAbsolute)
+        ? hash_file('sha256', $archiveAbsolute) : false;
+    $archiveValid = is_array($archive)
+        && is_string($archive['source_hash'] ?? null)
+        && hash_equals($archiveHash, (string) $archive['source_hash'])
+        && is_string($archive['html_path'] ?? null)
+        && hash_equals($archiveRelative, (string) $archive['html_path'])
+        && is_string($archive['html_hash'] ?? null)
+        && is_string($archiveFileHash)
+        && hash_equals((string) $archive['html_hash'], $archiveFileHash);
+    if (!$archiveValid) {
+        $queueArchive = $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+             VALUES ('site', 'source-chrome', 'fa-IR', 'source-html-backfill', 'pending')
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
+                 attempts = 0, updated_at = CURRENT_TIMESTAMP"
+        );
+        $queueArchive->execute();
+        $queued += $queueArchive->rowCount() > 0 ? 1 : 0;
+    }
+    return $queued;
+}
+
 function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
 {
     $locales = $pdo->query(
