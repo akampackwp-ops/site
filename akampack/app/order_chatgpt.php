@@ -3613,6 +3613,18 @@ function cms_order_chatgpt_sync_returned_markers(string $module): array
     }
     $synced = [];
     $errors = [];
+    $pendingOrders = [];
+    foreach (cms_order_chatgpt_local_orders($module) as $indexedOrder) {
+        if (($indexedOrder['status'] ?? '') !== 'returned') continue;
+        if (($indexedOrder['remote_return_marker_synced'] ?? false) === true
+            && ($indexedOrder['remote_return_pending'] ?? false) !== true
+            && empty($indexedOrder['return_archive_error'])) {
+            continue;
+        }
+        $pendingOrders[] = $indexedOrder;
+    }
+    if ($pendingOrders === []) return ['synced' => [], 'errors' => []];
+
     $returnRecords = [];
     foreach (cms_order_chatgpt_list_returned_deliveries($module) as $record) {
         $recordOrderId = $record['order_id'] ?? null;
@@ -3621,13 +3633,7 @@ function cms_order_chatgpt_sync_returned_markers(string $module): array
         }
     }
 
-    foreach (cms_order_chatgpt_local_orders($module) as $indexedOrder) {
-        if (($indexedOrder['status'] ?? '') !== 'returned') continue;
-        if (($indexedOrder['remote_return_marker_synced'] ?? false) === true
-            && ($indexedOrder['remote_return_pending'] ?? false) !== true
-            && empty($indexedOrder['return_archive_error'])) {
-            continue;
-        }
+    foreach ($pendingOrders as $indexedOrder) {
         $orderId = $indexedOrder['order_id'] ?? null;
         if (!is_string($orderId) || !cms_order_chatgpt_id_valid($orderId)) {
             $errors[] = ['order_id' => '', 'message' => 'شناسه سفارش مرجوعی برای همگام‌سازی نشانگر صف معتبر نیست.'];
