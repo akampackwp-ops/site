@@ -267,8 +267,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $downloadedCount = count($syncResult['deliveries']);
             }
             $importedCount = count($syncResult['imported'] ?? []);
-            // The core sync "ignored" list also contains order-directory entries.
-            // Count only delivery records after filtering the structured diagnostics below.
+            $openTranslationOrderIds = [];
+            foreach (cms_order_chatgpt_local_orders('multilingual') as $openTranslationOrder) {
+                $openTranslationOrderId = (string) ($openTranslationOrder['order_id'] ?? '');
+                if (!cms_order_chatgpt_id_valid($openTranslationOrderId)
+                    || in_array(($openTranslationOrder['status'] ?? ''), ['completed', 'received', 'returned', 'superseded', 'cancelled', 'rejected'], true)
+                    || ($openTranslationOrder['queue_status'] ?? '') === 'completed') continue;
+                $openTranslationOrderIds[$openTranslationOrderId] = true;
+            }
+            $openTranslationOrderCount = count($openTranslationOrderIds);
+            // Count only unique delivery records; returned issues are reported separately.
             $ignoredCount = 0;
             $deferredCount = count($syncResult['deferred'] ?? []);
             $moduleIssues = [];
@@ -350,8 +358,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         : '')
                 : '';
             $downloadSummary = $downloadedCount > 0
-                ? $downloadedCount . ' فایل تحویل دریافت شد'
-                : 'فایل تحویل تازه‌ای برای دریافت وجود نداشت';
+                ? $downloadedCount . ' فایل تحویل تازه از GitHub دریافت شد'
+                : ($openTranslationOrderCount > 0
+                    ? 'در این نوبت تحویل تازه‌ای از GitHub ثبت نشده؛ ' . $openTranslationOrderCount . ' سفارش باز برای ادامه پردازش حفظ شد'
+                    : 'در این نوبت تحویل تازه‌ای در GitHub ثبت نشده است');
             $notice = 'همگام‌سازی سفارش‌های ترجمه انجام شد. ' . $downloadSummary . ' و '
                 . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل ترجمه با علت مشخص کنار گذاشته شد'
                 . ($ignoredStatusFileCount > 0 ? ' و ' . $ignoredStatusFileCount . ' فایل وضعیت قدیمی/نامعتبر کنار گذاشته شد' : '')
