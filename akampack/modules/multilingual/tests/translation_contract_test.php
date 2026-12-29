@@ -1033,6 +1033,7 @@ $assert($importCode !== '' && $requeueAt !== false && $deliveryLoopAt !== false
 $assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
     && str_contains($orderSource, 'cms_multilingual_requeue_needs_revision_orders(')
     && str_contains($orderSource, '$bundleReadyForImport = true;')
+    && str_contains($orderSource, '$exception instanceof CmsMultilingualProtectedTokenViolation')
     && str_contains($orderSource, 'if (($bundleReadyForImport || $invalidProtectedTokens)')
     && str_contains($orderSource, "'revision_orders_created' => array_values(array_unique(\$revisionOrdersCreated))"),
     'permanent multilingual delivery validation failures automatically create fresh correction deltas without mutating rejected deliveries');
