@@ -130,18 +130,11 @@ $assert($seoAutoTry !== false && $seoAutoCatch !== false,
         && !str_contains($githubAdminSource, 'multilingual-join-<locale>-<number>')
         && !str_contains($githubAdminSource, 'order-chatgpt/multilingual/README.md'),
         'the GitHub admin no longer generates the retired multilingual JSON order prompt');
-    $assert(str_contains($githubAdminSource, 'نوع دقیق خطا:')
-        && str_contains($githubAdminSource, 'SHA-256 تحویل معیوب:')
-        && str_contains($githubAdminSource, 'جزئیات وضعیت/خطا:')
-        && str_contains($githubAdminSource, 'اطلاعات خطای ثبت‌شده در سفارش محلی:')
-        && !str_contains($githubAdminSource, "cms_order_chatgpt_local_path('status'")
-        && str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
-        && str_contains($githubAdminSource, 'گزارش کامل مرجوعی و payload تحویل عمداً در پرامت کپی نمی‌شود')
-        && str_contains($githubAdminSource, 'از کاربر نخواه دوباره شناسه، متن خطا یا فایل سفارش را دستی پیدا و ارسال کند'),
-        'the one-click ChatGPT prompt carries detailed rejection diagnostics and is self-contained for the user');
-    $assert(str_contains($githubAdminSource, "'status_note' => is_string($" . "promptOrder['status_note']")
-        && str_contains($githubAdminSource, "'return_error_type' => is_string($" . "promptOrder['return_error_type']"),
-        'active order prompt entries retain local error and return metadata instead of dropping it');
+    $assert(!str_contains($githubAdminSource, 'نوع دقیق خطا:')
+        && !str_contains($githubAdminSource, 'SHA-256 تحویل معیوب:')
+        && !str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
+        && !str_contains($githubAdminSource, 'از کاربر نخواه دوباره شناسه، متن خطا یا فایل سفارش را دستی پیدا و ارسال کن'),
+        'legacy translation-order diagnostic instructions are absent from the GitHub prompt builder');
     $refreshStart = strpos($githubAdminSource, "if ($" . "action === 'refresh_all_orders')");
     $refreshEnd = $refreshStart === false ? false : strpos($githubAdminSource, "} elseif ($" . "action === 'save_execution_mode')", $refreshStart);
     $refreshCode = $refreshStart !== false && $refreshEnd !== false
