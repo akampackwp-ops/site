@@ -518,6 +518,7 @@ $languageReviewPromptLines = [
     '## موارد منتظر بررسی'
 ];
 foreach ($languageReviews as $review) {
+    if (($review['notice_status'] ?? 'pending') === 'sent') continue;
     $languageReviewPromptLines[] = '- ' . (string) ($review['title'] ?? 'محتوای بدون عنوان')
         . ' | ' . strtoupper((string) ($review['locale'] ?? ''))
         . ' | ' . (($review['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه')
