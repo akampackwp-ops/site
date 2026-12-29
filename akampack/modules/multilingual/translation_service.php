@@ -3859,7 +3859,8 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $pdo, $locale, $direction, $heading . ' — ' . $siteName,
         $siteTagline,
         $homeBody,
-        $urlPrefix !== '' ? $urlPrefix . '/' : '', 'article', ''
+        $urlPrefix !== '' ? $urlPrefix . '/' : '', 'article', '', null,
+        ['page' => 1, 'source_category_id' => 0]
     );
     $blogDirectory = cms_multilingual_ensure_directory($root, ['published', $locale, 'blog']);
     cms_multilingual_write_html($blogDirectory, 'index.html', $homeDocument);
