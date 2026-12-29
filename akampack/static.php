@@ -462,6 +462,28 @@ $localeRootPath = $root !== false
     ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
     : '';
 $path = $root !== false ? $root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $segments) : '';
+// Destination locales may still have the previous article/archive folder layout on disk.
+// Serve those verified legacy artifacts until the next successful build writes the new root/blog paths.
+if ($root !== false && $locale !== 'fa') {
+    $legacySegments = null;
+    if ($type === 'article') {
+        $legacySegments = ['published', $locale, 'article', $slug, 'index.html'];
+    } elseif ($type === 'archive') {
+        $legacySegments = ['published', $locale, 'articles'];
+        if ($categorySlug !== '') $legacySegments[] = 'category';
+        if ($categorySlug !== '') $legacySegments[] = $categorySlug;
+        if ($archivePage > 1) $legacySegments[] = 'page';
+        if ($archivePage > 1) $legacySegments[] = (string) $archivePage;
+        $legacySegments[] = 'index.html';
+    }
+    if (is_array($legacySegments)) {
+        $legacyFile = $root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $legacySegments);
+        if (!is_file($path) && !is_link($legacyFile) && is_file($legacyFile)) {
+            $segments = $legacySegments;
+            $path = $legacyFile;
+        }
+    }
+}
 $pathHasSymlink = false;
 if ($path !== '' && $localeRootPath !== '') {
     $checkedPath = $localeRootPath;
