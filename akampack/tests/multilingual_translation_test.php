@@ -55,9 +55,10 @@ $assert(str_contains($service, "cms_multilingual_store_source_output(")
 $assert(str_contains($service, 'cms_multilingual_sync_published_html_to_github')
     && str_contains($service, 'published/'),
     'generated public HTML is synchronized with the GitHub published tree');
-$assert(str_contains($rootRewrite, 'published/fa/index.html') && str_contains($rootRewrite, 'published/fa/blog/index.html')
-    && str_contains($rootRewrite, 'static.php'),
-    'Apache resolves the generated Persian HTML before invoking the PHP fallback');
+$assert(str_contains($rootRewrite, 'RewriteRule ^$ static.php?locale=fa&type=home')
+    && str_contains($rootRewrite, 'static.php?locale=fa&type=page')
+    && str_contains($rootRewrite, 'Public HTML routes go through static.php'),
+    'all public page routes pass through the shared-fragment composer while keeping their public URLs unchanged');
 $assert(str_contains($publishedRules, 'Cache-Control "public, max-age=300')
     && str_contains($publishedRules, 'Cache-Control "no-store"'),
     'successful static HTML receives a bounded cache while fallback and errors are not stored');
