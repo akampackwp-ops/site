@@ -1393,9 +1393,6 @@ function cms_multilingual_locale_queue_status(PDO $pdo): array
         $status[$locale] = [
             'is_enabled' => (int) $row['is_enabled'] === 1,
             'is_public_ready' => (int) $row['is_public_ready'] === 1,
-            'translation_pending' => 0,
-            'translation_processing' => 0,
-            'translation_failed' => 0,
             'build_pending' => 0,
             'build_processing' => 0,
             'build_failed' => 0,
