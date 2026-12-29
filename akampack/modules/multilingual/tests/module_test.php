@@ -98,11 +98,12 @@ $assert($noticeSource !== ''
 $queueStart = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(');
 $queueEnd = $queueStart === false ? false : strpos($serviceSource, "\nfunction ", $queueStart + 10);
 $queueSource = $queueStart === false ? '' : substr($serviceSource, $queueStart, $queueEnd === false ? null : $queueEnd - $queueStart);
-$assert($queueSource !== ''
-    && str_contains($queueSource, '$noticeSourceIds[] = (string) $job[\'target_key\']')
-    && str_contains($queueSource, "'notice_source_ids' => array_values(array_unique($noticeSourceIds))")
-    && str_contains($queueSource, 'if ($entryTransaction) $pdo->commit();')
-    && str_contains($workerSource, 'cms_multilingual_publish_translation_notices(')
+$assert($queueSource !== '' && str_contains($queueSource, '$noticeSourceIds[] = (string) $job[\'target_key\']'),
+    'successful Persian source builds are collected for deferred translation notice publication');
+$assert(str_contains($queueSource, "'notice_source_ids' => array_values(array_unique($noticeSourceIds))")
+    && str_contains($queueSource, 'if ($entryTransaction) $pdo->commit();'),
+    'the queue result returns deduplicated source IDs only after its build transaction commits');
+$assert(str_contains($workerSource, 'cms_multilingual_publish_translation_notices(')
     && str_contains($workerSource, 'translation-notice-retry')
     && strpos($workerSource, 'cms_multilingual_sync_published_html_to_github') < strpos($workerSource, 'cms_multilingual_publish_translation_notices('),
     'the worker batches GitHub HTML sync before publishing notices and requeues transient notice failures');
