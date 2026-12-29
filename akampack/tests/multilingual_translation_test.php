@@ -1678,6 +1678,14 @@ if (substr_count($switcherSource, 'aria-current="page"') < 4
     throw new RuntimeException('The active locale must be marked in page and archive language switchers.');
 }
 
+$serviceSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
+if (!is_string($serviceSource)
+    || !str_contains($serviceSource, 'function cms_multilingual_queue_missing_source_html(PDO $pdo): int')
+    || !str_contains($serviceSource, "LEFT JOIN mod_multilingual_source_outputs o")
+    || !str_contains($serviceSource, "VALUES ('entry', :target_key, 'fa-IR', 'source-html-backfill', 'pending')")
+    || !str_contains($serviceSource, "VALUES ('site', 'source-chrome', 'fa-IR', 'source-html-backfill', 'pending')")) {
+    throw new RuntimeException('Persian HTML backfill must use a bounded source-only reconciliation and queue missing page and homepage artifacts.');
+}
 $workerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 $publishedHtaccess = file_get_contents(dirname(__DIR__) . '/published/.htaccess');
 if (!is_string($workerSource)
