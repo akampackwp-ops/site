@@ -28,7 +28,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.53', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.54', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -101,6 +101,9 @@ $assert(!str_contains($workerSource, 'cms_multilingual_sync_published_html_to_gi
 $assert(str_contains($serviceSource, "string \$direction = 'both'")
     && str_contains($serviceSource, "if (\$direction === 'send' && !\$isSource)")
     && str_contains($serviceSource, "if (\$direction === 'receive' && \$isSource)")
+    && str_contains($serviceSource, '$knownPaths[$path] = true;')
+    && str_contains($serviceSource, 'isset($knownPaths[$trackedPath])')
+    && str_contains($serviceSource, "if (\$direction !== 'receive')")
     && str_contains($githubPanelSource, "cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'send')")
     && str_contains($githubPanelSource, "cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'receive')"),
     'GitHub Send uploads source HTML and notices while Receive only pulls reviewed destination HTML');
