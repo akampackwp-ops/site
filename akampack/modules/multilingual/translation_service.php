@@ -1,8 +1,11 @@
 <?php
 declare(strict_types=1);
 
-/** Stable marker for numeric, technical-code, HTML or URL token validation failures. */
-final class CmsMultilingualProtectedTokenViolation extends InvalidArgumentException {}
+/** Permanent translation-content validation failures that should enter correction-order recovery. */
+class CmsMultilingualTranslationContentViolation extends InvalidArgumentException {}
+
+/** Numeric, technical-code, HTML or URL token validation failures. */
+final class CmsMultilingualProtectedTokenViolation extends CmsMultilingualTranslationContentViolation {}
 
 /** Verify a named database index has the exact expected columns and uniqueness. */
 function cms_multilingual_index_matches(PDO $pdo, string $table, string $index, array $columns, bool $unique): bool
@@ -852,7 +855,7 @@ function cms_multilingual_assert_html_fields_preserve_protected_tokens(array $so
 {
     foreach ($source as $key => $sourceValue) {
         if (!array_key_exists($key, $target)) {
-            throw new DomainException('ساختار محتوای ترجمه‌شده با منبع یکسان نیست.');
+            throw new CmsMultilingualTranslationContentViolation('ساختار محتوای ترجمه‌شده با منبع یکسان نیست.');
         }
         $targetValue = $target[$key];
         if (is_array($sourceValue)) {
@@ -861,7 +864,7 @@ function cms_multilingual_assert_html_fields_preserve_protected_tokens(array $so
                 if (!is_string($targetHtml)
                     || cms_multilingual_html_protected_signature($sourceValue['html'], $locale)
                         !== cms_multilingual_html_protected_signature($targetHtml, $locale)) {
-                    throw new DomainException('عدد، واحد، پیوند، کد فنی یا ساختار HTML در بخش سفارشی تغییر کرده است.');
+                    throw new CmsMultilingualProtectedTokenViolation('عدد، واحد، پیوند، کد فنی یا ساختار HTML در بخش سفارشی تغییر کرده است.');
                 }
             }
             if (is_array($targetValue)) {
@@ -877,8 +880,7 @@ function cms_multilingual_assert_complete_target_segments(
     array $targetContent,
     string $locale,
     string $contentId = ''
-): void
-{
+): void {
     cms_multilingual_assert_html_fields_preserve_protected_tokens($sourceContent, $targetContent, $locale);
     $targetSegments = cms_multilingual_collect_segments($targetContent);
     $sourceById = [];
@@ -891,14 +893,14 @@ function cms_multilingual_assert_complete_target_segments(
     }
     foreach ($targetSegments as $segment) {
         if (!is_array($segment) || !is_string($segment['id'] ?? null) || isset($targetById[$segment['id']])) {
-            throw new DomainException('ساختار قطعه‌های ترجمه‌شده تکراری یا نامعتبر است؛ content_id=' . $contentId . '؛ segment_id=' . (string) ($segment['id'] ?? 'نامعتبر') . '؛ path=' . (string) ($segment['path'] ?? 'نامشخص'));
+            throw new CmsMultilingualTranslationContentViolation('ساختار قطعه‌های ترجمه‌شده تکراری یا نامعتبر است؛ content_id=' . $contentId . '؛ segment_id=' . (string) ($segment['id'] ?? 'نامعتبر') . '؛ path=' . (string) ($segment['path'] ?? 'نامشخص'));
         }
         $targetById[$segment['id']] = $segment;
     }
     if (count($sourceById) !== count($targetById)) {
         $missingIds = array_values(array_diff(array_keys($sourceById), array_keys($targetById)));
         $missingSegment = $missingIds !== [] ? ($sourceById[$missingIds[0]] ?? []) : [];
-        throw new DomainException(
+        throw new CmsMultilingualTranslationContentViolation(
             'یک یا چند قطعه از محتوای فارسی در خروجی زبان مقصد ترجمه نشده است؛ بسته کامل و تازه لازم است.'
             . ' content_id=' . $contentId
             . '; segment_id=' . (string) ($missingIds[0] ?? 'unknown')
@@ -910,15 +912,20 @@ function cms_multilingual_assert_complete_target_segments(
         if (!is_array($targetSegment)
             || ($targetSegment['path'] ?? null) !== ($sourceSegment['path'] ?? null)
             || !is_string($sourceSegment['source'] ?? null)
-            || !is_string($targetSegment['source'] ?? null)
-            || cms_multilingual_translation_is_source_copy($sourceSegment['source'], $targetSegment['source'], $locale)
-            || !cms_multilingual_translation_preserves_protected_tokens($sourceSegment['source'], $targetSegment['source'], $locale)
-            || !cms_multilingual_target_translation_is_valid($targetSegment['source'], $locale)) {
-            throw new DomainException('قطعه ترجمه‌شده ناقص است یا متن فارسی/عربی منبع در خروجی مقصد باقی مانده است؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
+            || !is_string($targetSegment['source'] ?? null)) {
+            throw new CmsMultilingualTranslationContentViolation('قطعه ترجمه‌شده ناقص یا با مسیر منبع ناسازگار است؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
+        }
+        if (cms_multilingual_translation_is_source_copy($sourceSegment['source'], $targetSegment['source'], $locale)) {
+            throw new CmsMultilingualTranslationContentViolation('متن فارسی یا عربی منبع در قطعه مقصد باقی مانده است؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
+        }
+        if (!cms_multilingual_translation_preserves_protected_tokens($sourceSegment['source'], $targetSegment['source'], $locale)) {
+            throw new CmsMultilingualProtectedTokenViolation('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
+        }
+        if (!cms_multilingual_target_translation_is_valid($targetSegment['source'], $locale)) {
+            throw new CmsMultilingualTranslationContentViolation('متن قطعه با زبان مقصد سازگار نیست؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
         }
     }
 }
-
 function cms_multilingual_segment_delta(array $segments, array $memoryRows, string $locale = ''): array
 {
     $exact = [];
@@ -1417,7 +1424,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         }
         $sourceText = (string) $expectedById[$segmentId]['source'];
         if (cms_multilingual_translation_is_source_copy($sourceText, $segment['translation'], $locale)) {
-            throw new InvalidArgumentException('متن فارسی بدون ترجمه در قطعه باقی مانده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
+            throw new CmsMultilingualTranslationContentViolation('متن فارسی بدون ترجمه در قطعه باقی مانده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'], $locale)) {
             throw new CmsMultilingualProtectedTokenViolation('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
@@ -1441,10 +1448,13 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
     foreach ($allowedMetadataFields as $field) {
         $sourceValue = is_string($source[$field] ?? null) ? $source[$field] : '';
         $targetValue = is_string($target[$field] ?? null) ? $target[$field] : '';
-        if ($sourceValue !== '' && $targetValue !== ''
-            && (cms_multilingual_translation_is_source_copy($sourceValue, $targetValue, $locale)
-                || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale))) {
-            throw new InvalidArgumentException('فیلد metadata مقصد ترجمه نشده یا مقدار عددی/نشانه فنی آن تغییر کرده است: ' . $field);
+        if ($sourceValue !== '' && $targetValue !== '') {
+            if (cms_multilingual_translation_is_source_copy($sourceValue, $targetValue, $locale)) {
+                throw new CmsMultilingualTranslationContentViolation('فیلد metadata مقصد ترجمه نشده است: ' . $field);
+            }
+            if (!cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)) {
+                throw new CmsMultilingualProtectedTokenViolation('مقدار عددی یا نشانه فنی فیلد metadata تغییر کرده است: ' . $field);
+            }
         }
     }
     if (($package['schema'] ?? null) === 3) {
@@ -1463,10 +1473,14 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
                 || !is_string($metadataSegment['source_hash'] ?? null)
                 || !hash_equals(hash('sha256', $sourceValue), $metadataSegment['source_hash'])
                 || !is_string($target[$field] ?? null)
-                || trim($target[$field]) === ''
-                || cms_multilingual_translation_is_source_copy($sourceValue, $target[$field], $locale)
-                || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field], $locale)) {
-                throw new InvalidArgumentException('فیلد metadata ترجمه ناقص، تکراری یا دارای مقدار عددی یا نشانه فنی تغییر یافته است: ' . $field);
+                || trim($target[$field]) === '') {
+                throw new CmsMultilingualTranslationContentViolation('فیلد metadata ترجمه ناقص یا تکراری است: ' . $field);
+            }
+            if (cms_multilingual_translation_is_source_copy($sourceValue, $target[$field], $locale)) {
+                throw new CmsMultilingualTranslationContentViolation('فیلد metadata هنوز به زبان مبدأ است: ' . $field);
+            }
+            if (!cms_multilingual_translation_preserves_protected_tokens($sourceValue, $target[$field], $locale)) {
+                throw new CmsMultilingualProtectedTokenViolation('مقدار عددی یا نشانه فنی فیلد metadata تغییر کرده است: ' . $field);
             }
             $seenMetadataFields[$field] = true;
         }
@@ -1479,7 +1493,7 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
             if (is_string($sourceValue) && $sourceValue !== ''
                 && is_string($targetValue) && $targetValue !== ''
                 && !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)) {
-                throw new InvalidArgumentException('مقدار عددی یا نشانه فنی یکی از فیلدهای metadata تغییر کرده است: ' . $field);
+                throw new CmsMultilingualProtectedTokenViolation('مقدار عددی یا نشانه فنی یکی از فیلدهای metadata تغییر کرده است: ' . $field);
             }
         }
     }
