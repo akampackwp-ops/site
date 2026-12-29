@@ -481,7 +481,7 @@ $assert(str_contains($automation, "if ((\$current['status'] ?? '') !== 'publishe
 $assert(str_contains($automation, "'saved_content_changed'")
     && str_contains($automation, "'translation-reconcile-per-locale-v3'"),
     'content reconciliation events have a stable versioned identity independent from SEO audit state');
-$assert(str_contains($automation, "'automation_version' => 4"), 'Draft-aware automation uses a new event fingerprint version');
+$assert(str_contains($automation, "'automation_version' => 5"), 'Translation event fingerprint version 5 excludes SEO-only metadata changes');
 $assert(str_contains($seoOrders, "unset(\$identityItem['status'])"), 'SEO order idempotency ignores draft-to-published status transitions');
 $assert(str_contains($seoOrders, "\$identityItems = \$package['items']") && !str_contains($seoOrders, "\$identityPackage = \$package"), 'SEO order idempotency excludes volatile package timestamps');
 $assert(str_contains($seoOrders, 'function cms_seo_order_remote_presence')
