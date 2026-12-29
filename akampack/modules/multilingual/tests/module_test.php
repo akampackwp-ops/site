@@ -1048,10 +1048,12 @@ $assert(str_contains($translationOrderSource, 'No delta means every current body
 $sourceArchiveRecoveryCatch = strpos($translationOrderSource, "Persian archive rebuild after memory recovery failed");
 $sourceArchiveRecoveryQueue = $sourceArchiveRecoveryCatch === false
     ? false
-    : strpos($translationOrderSource, "VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')", $sourceArchiveRecoveryCatch);
+    : strpos($translationOrderSource, 'cms_multilingual_queue_source_archive_retry($pdo)', $sourceArchiveRecoveryCatch);
 $assert($sourceArchiveRecoveryCatch !== false && $sourceArchiveRecoveryQueue !== false
-    && strpos($translationOrderSource, "ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0", $sourceArchiveRecoveryCatch) !== false,
-    'a failed Persian archive refresh after memory-only recovery is durably queued and reactivated idempotently for the build worker');
+    && str_contains($translationServiceSource, 'function cms_multilingual_queue_source_archive_retry(PDO $pdo): void')
+    && str_contains($translationServiceSource, "VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')")
+    && str_contains($translationServiceSource, "ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0"),
+    'a failed Persian archive refresh after memory-only recovery calls the shared durable, idempotent retry scheduler');
 
 
 $multiLocaleReplacementOrder = [];
