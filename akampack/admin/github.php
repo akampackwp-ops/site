@@ -313,6 +313,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     || isset($returnedImportIssues['keys'][$ignoredFile])
                     || isset($returnedImportIssues['keys'][basename($ignoredFile)])) continue;
                 $ignoredReason = trim((string) ($ignoredDetail['reason'] ?? ''));
+                $ignoredReason = preg_replace('/(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)/i', '[REDACTED]', $ignoredReason) ?? '';
+                $ignoredReason = substr($ignoredReason, 0, 1000);
                 $ignoredCode = trim((string) ($ignoredDetail['reason_code'] ?? 'unknown'));
                 $ignoredClass = (string) ($ignoredDetail['classification'] ?? 'unknown');
                 if ($ignoredFile === '' && $ignoredOrderId === '') continue;
