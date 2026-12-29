@@ -99,7 +99,7 @@ try {
     if (!function_exists('cms_multilingual_queue_missing_source_html')) {
         require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     }
-    $reconciledJobs = cms_multilingual_queue_missing_source_html($pdo, false);
+    $reconciledJobs = cms_multilingual_queue_missing_source_html($pdo);
     $buildResult = $buildService($pdo, $limit);
     if (!function_exists('cms_multilingual_sync_published_html_to_github')) {
         require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
