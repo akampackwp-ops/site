@@ -864,7 +864,7 @@ try {
             'source_hash' => $runtimeSaved['hash'],
             'author_id' => $authorId,
         ]);
-        $runtimeOutputRelative = 'published/fa/page/' . $runtimeSourceSlug . '/index.html';
+        $runtimeOutputRelative = 'published/fa/' . $runtimeSourceSlug . '/index.html';
         $runtimeOutputFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $runtimeOutputRelative);
         if (is_link($runtimeOutputFile) || file_exists($runtimeOutputFile)) {
             throw new RuntimeException('Refusing to overwrite an existing Persian source HTML integration output.');
@@ -947,11 +947,11 @@ try {
         // MariaDB rows; verify canonical, hreflang and in-page language switcher output.
         $sourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId
+            '/source-guide/', 'article', $articlePublicId
         );
         $englishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId
+            '/en/guide-english/', 'article', $articlePublicId
         );
         $arabicDocument = cms_multilingual_build_document(
             $pdo, 'ar', 'rtl', 'دليل عربي', '', '<p>نص عربي</p>',
@@ -1052,8 +1052,8 @@ try {
             && str_contains($sitemapXml, 'hreflang="fa"')
             && str_contains($sitemapXml, 'hreflang="en"')
             && str_contains($sitemapXml, 'hreflang="x-default"')
-            && str_contains($sitemapXml, 'http://migration-test.example.test/article/source-guide/')
-            && str_contains($sitemapXml, 'http://migration-test.example.test/en/article/guide-english/'),
+            && str_contains($sitemapXml, 'http://migration-test.example.test/source-guide/')
+            && str_contains($sitemapXml, 'http://migration-test.example.test/en/guide-english/'),
             'post-upgrade sitemap contains canonical homepage and article URLs with reciprocal hreflang and x-default');
 
         $urlBlocks = static function (string $xml): array {
@@ -1074,8 +1074,8 @@ try {
             return $result;
         };
         $parsedSitemap = $urlBlocks($sitemapXml);
-        $sourceArticleUrl = 'http://migration-test.example.test/article/source-guide/';
-        $translatedArticleUrl = 'http://migration-test.example.test/en/article/guide-english/';
+        $sourceArticleUrl = 'http://migration-test.example.test/source-guide/';
+        $translatedArticleUrl = 'http://migration-test.example.test/en/guide-english/';
         $assert(($parsedSitemap[$sourceArticleUrl]['en'] ?? null) === $translatedArticleUrl
             && ($parsedSitemap[$translatedArticleUrl]['fa'] ?? null) === $sourceArticleUrl
             && ($parsedSitemap[$sourceArticleUrl]['x-default'] ?? null) === $sourceArticleUrl,
@@ -1108,7 +1108,7 @@ try {
         $seoCategoryXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'http://migration-test.example.test'], 'category');
         $seoCategoryEntries = $urlBlocks($seoCategoryXml);
         $sourceCategoryUrl = 'http://migration-test.example.test/blog/category/legacy-category/';
-        $translatedCategoryUrl = 'http://migration-test.example.test/en/articles/category/legacy-category-en/';
+        $translatedCategoryUrl = 'http://migration-test.example.test/en/blog/category/legacy-category-en/';
         $assert(($seoCategoryEntries[$sourceCategoryUrl]['en'] ?? null) === $translatedCategoryUrl
             && ($seoCategoryEntries[$translatedCategoryUrl]['fa'] ?? null) === $sourceCategoryUrl,
             'core SEO category sitemap emits reciprocal hreflang for a published translated category using each locale slug');
@@ -1187,7 +1187,7 @@ try {
             ]);
         }
         cms_multilingual_build_archive($pdo, 'en');
-        $archiveRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'akampack' . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'articles';
+        $archiveRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'akampack' . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'blog';
         $archivePageOne = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'index.html');
         $archivePageTwo = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html');
         $assert(str_contains($archivePageOne, '>Persian</a>')
@@ -1250,11 +1250,11 @@ try {
             'core SEO post sitemap also excludes noindex locale URLs and hreflang alternates');
         $noindexSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId, 'index,follow'
+            '/source-guide/', 'article', $articlePublicId, 'index,follow'
         );
         $noindexEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId, 'noindex,follow'
+            '/en/guide-english/', 'article', $articlePublicId, 'noindex,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang="en"')
             && str_contains($noindexSourceDocument, 'href="/en/article/guide-english/"')
@@ -1266,11 +1266,11 @@ try {
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa'");
         $noindexSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId, 'noindex,follow'
+            '/source-guide/', 'article', $articlePublicId, 'noindex,follow'
         );
         $indexableEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId, 'index,follow'
+            '/en/guide-english/', 'article', $articlePublicId, 'index,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang=')
             && str_contains($noindexSourceDocument, 'public-language-switcher')
@@ -1288,7 +1288,7 @@ try {
         );
         $noindexCurrentArchive = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
-            '/en/articles/', 'article', '', 'noindex,follow', ['page' => 1]
+            '/en/blog/', 'article', '', 'noindex,follow', ['page' => 1]
         );
         $assert(!str_contains($noindexEnglishArchive, '<link rel="alternate" hreflang="en"')
             && str_contains($noindexEnglishArchive, 'href="http://migration-test.example.test/en/articles/"')
@@ -1300,7 +1300,7 @@ try {
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $noindexSourceArchive = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
-            '/en/articles/', 'article', '', 'index,follow', ['page' => 1]
+            '/en/blog/', 'article', '', 'index,follow', ['page' => 1]
         );
         $assert(!str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="fa"')
             && !str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="x-default"')
@@ -1325,7 +1325,7 @@ try {
             'ar' => 'withdrawal-ar-' . $withdrawSuffix,
         ];
         $withdrawHash = str_repeat('e', 64);
-        $withdrawSourcePath = 'published/fa/article/' . $withdrawSlugs['fa'] . '/index.html';
+        $withdrawSourcePath = 'published/fa/' . $withdrawSlugs['fa'] . '/index.html';
         $withdrawSourceFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $withdrawSourcePath);
         $withdrawRedirectPaths = [];
         foreach (array_keys($withdrawSlugs) as $locale) {
@@ -1340,7 +1340,7 @@ try {
                     ? ['content' => (string) file_get_contents($redirectPath), 'mode' => fileperms($redirectPath) & 0777]
                     : null;
             }
-            $outputPath = 'published/' . $locale . '/article/' . $slug . '/index.html';
+            $outputPath = 'published/' . $locale . '/' . $slug . '/index.html';
             $outputFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $outputPath);
             if (is_link($outputFile) || file_exists($outputFile)) {
                 throw new RuntimeException('Refusing to overwrite an existing withdrawal fixture output.');
@@ -1453,8 +1453,8 @@ try {
         $deleteSuffix = substr(hash('sha256', $uuid()), 0, 10);
         $deleteSourceSlug = 'deleted-source-' . $deleteSuffix;
         $deleteEnglishSlug = 'deleted-translation-' . $deleteSuffix;
-        $deleteSourcePath = 'published/fa/article/' . $deleteSourceSlug . '/index.html';
-        $deleteEnglishPath = 'published/en/article/' . $deleteEnglishSlug . '/index.html';
+        $deleteSourcePath = 'published/fa/' . $deleteSourceSlug . '/index.html';
+        $deleteEnglishPath = 'published/en/' . $deleteEnglishSlug . '/index.html';
         $deleteSourceFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $deleteSourcePath);
         $deleteEnglishFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $deleteEnglishPath);
         $deletePrivateRoot = $private . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
@@ -1522,7 +1522,7 @@ try {
         )->execute([
             'source_id' => $deleteFixtureId,
             'slug' => $deleteEnglishSlug,
-            'html_path' => 'published/en/article/' . $deleteEnglishSlug . '/index.html',
+            'html_path' => 'published/en/' . $deleteEnglishSlug . '/index.html',
             'html_hash' => hash_file('sha256', $deleteEnglishFile),
             'body_path' => $deleteBodyPath,
             'pending_body_path' => $deletePendingBodyPath,
@@ -1587,7 +1587,7 @@ try {
         $missingHomepageTranslationSitemap = (string) file_get_contents($sitemapFile);
         $missingHomepageParsed = $urlBlocks($missingHomepageTranslationSitemap);
         $assert(!isset($missingHomepageParsed['http://migration-test.example.test/en/'])
-            && isset($missingHomepageParsed['http://migration-test.example.test/en/articles/']),
+            && isset($missingHomepageParsed['http://migration-test.example.test/en/blog/']),
             'a locale without a published verified selected-homepage translation omits its locale root but retains its valid translated article archive; sitemap locations: ' . implode(' | ', array_keys($missingHomepageParsed)));
         $seoMissingHomepageEntries = $urlBlocks(cms_seo_sitemap_xml(
             $pdo,
@@ -1713,7 +1713,7 @@ try {
             'disabling a locale removes its complete generated public output directory');
         $disabledEnglishDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId
+            '/source-guide/', 'article', $articlePublicId
         );
         $assert(!str_contains($disabledEnglishDocument, 'hreflang="en"')
             && !str_contains($disabledEnglishDocument, 'href="http://migration-test.example.test/eng/'),
@@ -1896,7 +1896,7 @@ try {
         $updatedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english-updated/';
         $updatedSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId
+            '/source-guide/', 'article', $articlePublicId
         );
         $updatedEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
@@ -1924,7 +1924,7 @@ try {
         $withdrawnSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $withdrawnSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId
+            '/source-guide/', 'article', $articlePublicId
         );
         $assert(!isset($withdrawnSitemap[$updatedArticleUrl])
             && !isset($withdrawnSitemap[$sourceArticleUrl]['en'])
