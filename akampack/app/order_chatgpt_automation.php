@@ -528,7 +528,6 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 } else {
                     $event['result'] = 'seo-event-only; translation-notice-skipped';
                 }
-                $event['status'] = 'processed';
 
                 $shouldCreateSeoOrder = !in_array($eventType, ['seo_delivery_applied', 'language_enabled', 'seo_score_updated'], true)
                     && ($eventType !== 'translation_reconcile' || ($current['content_type'] ?? '') === 'page');
@@ -553,7 +552,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                         max(1, (int) ($current['author_id'] ?? 1))
                     );
                 }
-
+                $event['status'] = 'processed';
             }
             $event['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $event);
