@@ -172,6 +172,22 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     return ['status' => 'published', 'published' => $published, 'unchanged' => $unchanged];
 }
 
+/** Marker interface for permanent translation failures that require a correction order. */
+interface CmsMultilingualRecoverableTranslationViolation {}
+
+/** Translation-content failures that historically used DomainException. */
+class CmsMultilingualTranslationContentViolation extends DomainException implements CmsMultilingualRecoverableTranslationViolation {}
+
+/** Source-language text remains in a translation response that historically used InvalidArgumentException. */
+final class CmsMultilingualSourceCopyViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
+
+/** Malformed or incomplete translation output that can be corrected from the immutable request. */
+final class CmsMultilingualResponseViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
+
+/** Numeric, technical-code, HTML or URL token validation failures. */
+final class CmsMultilingualProtectedTokenViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
+
+/** Verify a named database index has the exact expected columns and uniqueness. */
 function cms_multilingual_index_matches(PDO $pdo, string $table, string $index, array $columns, bool $unique): bool
 {
     foreach ([$table, $index, ...$columns] as $identifier) {
