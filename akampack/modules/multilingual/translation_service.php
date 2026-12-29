@@ -3320,8 +3320,7 @@ function cms_multilingual_build_document(
             }
         }
     } elseif ($sourceId === '') {
-        $isArticleArchive = str_starts_with($canonicalPath, '/blog')
-            || str_contains($canonicalPath, '/blog/');
+        $isArticleArchive = preg_match('~(?:^|/)blog(?:/|$)~', '/' . ltrim($canonicalPath, '/')) === 1;
         $archivePage = max(1, (int) ($archiveContext['page'] ?? 1));
         $archiveCategoryId = isset($archiveContext['source_category_id'])
             ? (int) $archiveContext['source_category_id'] : 0;
