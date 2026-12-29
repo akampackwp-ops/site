@@ -677,16 +677,7 @@ function cms_multilingual_queue_locale_join_bundle(
         }
     }
 
-    $existingBundle = is_array($mutable['bundle'] ?? null) ? $mutable['bundle'] : [];
-    $bundle = cms_multilingual_join_bundle_merge($existingBundle, $contentPackages, $sharedPackages, $locale);
-    if ($bundle['pending_count'] < 1) return ['status' => 'no-delta', 'order_id' => '', 'failed' => []];
-
-    // Keep a single open locale join below the GitHub Contents API file-size ceiling.
-    if (cms_multilingual_order_bundle_size($bundle) > 700000) {
-        return ['status' => 'join-size-limit', 'order_id' => '', 'failed' => [['locale' => $locale, 'message' => 'حجم سفارش تجمیعی از سقف امن GitHub بیشتر شد؛ سفارش قبلی دست‌نخورده ماند.']]];
-    }
-
-    // A sent join already containing every requested revision is sufficient coverage.
+    $sentCoverageOrders = [];
     foreach ($sentOrders as $sentOrder) {
         try {
             $sentBundle = cms_multilingual_order_immutable_bundle($sentOrder);
@@ -700,42 +691,50 @@ function cms_multilingual_queue_locale_join_bundle(
                 ]],
             ];
         }
-        $sentContent = [];
-        foreach (($sentBundle['content_packages'] ?? []) as $package) {
-            if (is_array($package)) {
-                $key = (string)($package['source']['content_id'] ?? '') . "\0" . (string)($package['target']['locale'] ?? '');
-                $sentContent[$key] = $package;
-            }
+        $sentCoverageOrders[] = [
+            'order_id' => (string) ($sentOrder['order_id'] ?? ''),
+            'bundle' => $sentBundle,
+        ];
+    }
+
+    // Do not resend a page or shared key already covered by any active immutable
+    // order. A newer join may contain only the genuinely uncovered additions.
+    $coverage = cms_multilingual_filter_sent_order_coverage(
+        $contentPackages,
+        $sharedPackages,
+        $sentCoverageOrders,
+        $locale
+    );
+    $contentPackages = $coverage['content_packages'];
+    $sharedPackages = $coverage['shared_packages'];
+    $coveredOrderIds = $coverage['covered_order_ids'];
+
+    $existingBundle = is_array($mutable['bundle'] ?? null) ? $mutable['bundle'] : [];
+    if ($existingBundle !== []) {
+        $existingCoverage = cms_multilingual_filter_sent_order_coverage(
+            $existingBundle['content_packages'] ?? [],
+            $existingBundle['shared_packages'] ?? [],
+            $sentCoverageOrders,
+            $locale
+        );
+        $existingBundle['content_packages'] = $existingCoverage['content_packages'];
+        $existingBundle['shared_packages'] = $existingCoverage['shared_packages'];
+    }
+    $bundle = cms_multilingual_join_bundle_merge($existingBundle, $contentPackages, $sharedPackages, $locale);
+    if ($bundle['pending_count'] < 1) {
+        if (is_array($mutable)
+            && !cms_multilingual_retire_unpublished_order($mutable, 'سفارش محلی بازِ بدون قطعه تازه پس از تأیید پوشش سفارش‌های ارسال‌شده بازنشسته شد.')) {
+            return ['status' => 'order-state-conflict', 'order_id' => (string) ($mutable['order_id'] ?? ''), 'failed' => [['order_id' => (string) ($mutable['order_id'] ?? ''), 'message' => 'سفارش محلی بدون قطعه تازه قابل بازنشسته‌سازی امن نیست.']]];
         }
-        $covered = true;
-        foreach ($contentPackages as $package) {
-            $key = (string)($package['source']['content_id'] ?? '') . "\0" . $locale;
-            $sentPackage = $sentContent[$key] ?? null;
-            // Matching revision hashes are not enough: a sent delta may have
-            // omitted body segments. Verify every required segment and metadata
-            // field before treating the immutable join as complete coverage.
-            if (!is_array($sentPackage)
-                || !cms_multilingual_sent_order_covers_package(
-                    ['bundle' => ['content_packages' => [$sentPackage]]],
-                    $package
-                )) { $covered = false; break; }
+        if ($coveredOrderIds !== []) {
+            return ['status' => 'already-queued', 'order_id' => $coveredOrderIds[0], 'order_ids' => $coveredOrderIds, 'failed' => []];
         }
-        $sentShared = [];
-        foreach (($sentBundle['shared_packages'] ?? []) as $sentPackage) {
-            foreach (($sentPackage['segments'] ?? []) as $segment) {
-                if (is_array($segment)) $sentShared[(string)($segment['key'] ?? '')] = (string)($segment['source_hash'] ?? '');
-            }
-        }
-        foreach ($sharedPackages as $sharedPackage) {
-            foreach (($sharedPackage['segments'] ?? []) as $segment) {
-                if (!is_array($segment) || ($sentShared[(string)($segment['key'] ?? '')] ?? null) !== (string)($segment['source_hash'] ?? '')) {
-                    $covered = false; break 2;
-                }
-            }
-        }
-        if ($covered && ($contentPackages !== [] || $sharedPackages !== [])) {
-            return ['status' => 'already-queued', 'order_id' => (string)($sentOrder['order_id'] ?? ''), 'failed' => []];
-        }
+        return ['status' => 'no-delta', 'order_id' => '', 'failed' => []];
+    }
+
+    // Keep a single open locale join below the GitHub Contents API file-size ceiling.
+    if (cms_multilingual_order_bundle_size($bundle) > 700000) {
+        return ['status' => 'join-size-limit', 'order_id' => '', 'failed' => [['locale' => $locale, 'message' => 'حجم سفارش تجمیعی از سقف امن GitHub بیشتر شد؛ سفارش قبلی دست‌نخورده ماند.']]];
     }
 
     $orderId = is_array($mutable) ? (string)$mutable['order_id'] : 'ml-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
@@ -840,6 +839,81 @@ function cms_multilingual_sent_order_covers_package(array $order, array $package
         return true;
     }
     return false;
+}
+
+/**
+ * Remove content and shared-string revisions already covered by immutable sent locale orders.
+ * Coverage is exact by source revision, segment identity/path/source and shared source hash.
+ */
+function cms_multilingual_filter_sent_order_coverage(
+    array $contentPackages,
+    array $sharedPackages,
+    array $sentOrders,
+    string $locale
+): array {
+    $sharedCoverage = [];
+    foreach ($sentOrders as $sentOrder) {
+        $bundle = $sentOrder['bundle'] ?? null;
+        if (!is_array($bundle)) continue;
+        $orderId = (string) ($sentOrder['order_id'] ?? '');
+        foreach (($bundle['shared_packages'] ?? []) as $sharedPackage) {
+            if (!is_array($sharedPackage) || ($sharedPackage['target_locale'] ?? null) !== $locale) continue;
+            foreach (($sharedPackage['segments'] ?? []) as $segment) {
+                if (!is_array($segment) || !is_string($segment['key'] ?? null)
+                    || !is_string($segment['source_hash'] ?? null)) continue;
+                $sharedCoverage[$segment['key']][$segment['source_hash']] = $orderId;
+            }
+        }
+    }
+
+    $remainingContent = [];
+    $coveredOrderIds = [];
+    foreach ($contentPackages as $package) {
+        $coveredBy = '';
+        foreach ($sentOrders as $sentOrder) {
+            if (cms_multilingual_sent_order_covers_package($sentOrder, $package)) {
+                $coveredBy = (string) ($sentOrder['order_id'] ?? '');
+                break;
+            }
+        }
+        if ($coveredBy !== '') {
+            $coveredOrderIds[$coveredBy] = true;
+            continue;
+        }
+        $remainingContent[] = $package;
+    }
+
+    $remainingShared = [];
+    foreach ($sharedPackages as $sharedPackage) {
+        if (!is_array($sharedPackage) || ($sharedPackage['target_locale'] ?? null) !== $locale) {
+            $remainingShared[] = $sharedPackage;
+            continue;
+        }
+        $remainingSegments = [];
+        foreach (($sharedPackage['segments'] ?? []) as $segment) {
+            if (!is_array($segment) || !is_string($segment['key'] ?? null)
+                || !is_string($segment['source_hash'] ?? null)) {
+                $remainingSegments[] = $segment;
+                continue;
+            }
+            $coveredBy = $sharedCoverage[$segment['key']][$segment['source_hash']] ?? '';
+            if ($coveredBy !== '') {
+                $coveredOrderIds[$coveredBy] = true;
+                continue;
+            }
+            $remainingSegments[] = $segment;
+        }
+        if ($remainingSegments !== []) {
+            $sharedPackage['segments'] = $remainingSegments;
+            $remainingShared[] = $sharedPackage;
+        }
+    }
+
+    return [
+        'content_packages' => array_values($remainingContent),
+        'shared_packages' => array_values($remainingShared),
+        'covered_order_ids' => array_values(array_keys($coveredOrderIds)),
+    ];
 }
 
 function cms_multilingual_queue_content_locale_order(PDO $pdo, array $source, string $locale, array $package, int $actorId, bool $allowInitialCreation = false): array
