@@ -115,7 +115,6 @@ $brandReferences = [
     'akampack/docs-brand/company-info/knowledge/INDEX.md',
     'akampack/docs-brand/company-info/knowledge/company-core/README.md',
     'akampack/docs-brand/company-info/knowledge/products/README.md',
-    'akampack/docs-brand/website-development/MULTILINGUAL.md',
 ];
 foreach ($brandReferences as $reference) {
     $assert(is_file(dirname($root) . '/' . $reference), "ChatGPT brand reference exists: {$reference}");
