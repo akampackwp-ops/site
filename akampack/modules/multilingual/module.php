@@ -269,8 +269,8 @@ return [
             if (!in_array('body_html_path', $columns, true)) {
                 $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN body_html_path VARCHAR(255) NULL AFTER html_path');
             }
-            if (!in_array('body_html_hash', $columns, true)) {
-                $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN body_html_hash CHAR(64) NULL AFTER body_html_path');
+            if (!in_array('pending_body_html_path', $columns, true)) {
+                $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN pending_body_html_path VARCHAR(255) NULL AFTER body_html_path');
             }
             $languageColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN);
             if (!in_array('url_prefix', $languageColumns, true)) {
@@ -327,26 +327,25 @@ return [
                      ON UPDATE RESTRICT ON DELETE SET NULL'
                 );
             }
-            $pendingColumns = [
-                'pending_category_id' => 'BIGINT UNSIGNED NULL',
-                'pending_slug' => 'VARCHAR(190) NULL',
-                'pending_title' => 'VARCHAR(360) NULL',
-                'pending_excerpt' => 'VARCHAR(1000) NULL',
+            $entryColumns = [
                 'pending_body_html_path' => 'VARCHAR(255) NULL',
-                'pending_body_html_hash' => 'CHAR(64) NULL',
-                'pending_source_revision' => 'INT UNSIGNED NULL',
-                'pending_source_hash' => 'CHAR(64) NULL',
-                'pending_source_meta_hash' => 'CHAR(64) NULL',
                 'source_meta_hash' => 'CHAR(64) NULL',
-                'pending_seo_title' => 'VARCHAR(360) NULL',
-                'pending_seo_description' => 'VARCHAR(500) NULL',
-                'pending_seo_keyword' => 'VARCHAR(255) NULL',
                 'seo_keyword' => 'VARCHAR(255) NULL',
                 'robots' => 'VARCHAR(30) NULL DEFAULT NULL',
             ];
-            foreach ($pendingColumns as $column => $definition) {
+            foreach ($entryColumns as $column => $definition) {
                 if (!in_array($column, $columns, true)) {
                     $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN ' . $column . ' ' . $definition);
+                }
+            }
+            $columns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_entries')->fetchAll(PDO::FETCH_COLUMN);
+            foreach ([
+                'body_html_hash', 'pending_category_id', 'pending_slug', 'pending_title', 'pending_excerpt',
+                'pending_body_html_hash', 'pending_source_revision', 'pending_source_hash',
+                'pending_source_meta_hash', 'pending_seo_title', 'pending_seo_description', 'pending_seo_keyword',
+            ] as $obsoleteColumn) {
+                if (in_array($obsoleteColumn, $columns, true)) {
+                    $pdo->exec('ALTER TABLE mod_multilingual_entries DROP COLUMN ' . $obsoleteColumn);
                 }
             }
             cms_multilingual_ensure_source_outputs_table($pdo);
@@ -391,6 +390,14 @@ return [
                     KEY mod_multilingual_prefix_redirect_locale_index (locale)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
+            // source_meta_hash now tracks only the page title and slug. SEO fields
+            // never participate in translation freshness or public readiness.
+            $pdo->exec(
+                "UPDATE mod_multilingual_entries e
+                 INNER JOIN content_items c ON c.public_id = e.source_content_id
+                 SET e.source_meta_hash = SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256)
+                 WHERE e.status = 'published' AND e.equivalence_verified = 1 AND e.source_hash = c.source_hash"
+            );
             $pdo->exec(
                 "UPDATE mod_multilingual_entries e
                  LEFT JOIN content_items c ON c.public_id = e.source_content_id
@@ -398,10 +405,10 @@ return [
                  WHERE e.status = 'published'
                    AND (c.public_id IS NULL OR c.status <> 'published' OR e.source_hash <> c.source_hash
                         OR e.source_meta_hash IS NULL
-                        OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
+                        OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256))"
             );
             cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-upgrade');
-            // Recheck stored target HTML and segment-memory coverage in bounded background batches.
+            // Reconcile source HTML and GitHub-managed destination pages in bounded background batches.
             cms_multilingual_queue_rebuild($pdo, true);
             $activeLocales = $pdo->query(
                 'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
