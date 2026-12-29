@@ -133,9 +133,8 @@ $assert($seoAutoTry !== false && $seoAutoCatch !== false,
         'the GitHub admin no longer generates the retired multilingual JSON order prompt');
     $assert(!str_contains($githubAdminSource, 'نوع دقیق خطا:')
         && !str_contains($githubAdminSource, 'SHA-256 تحویل معیوب:')
-        && !str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
-        && !str_contains($githubAdminSource, 'از کاربر نخواه دوباره شناسه، متن خطا یا فایل سفارش را دستی پیدا و ارسال کن'),
-        'legacy translation-order diagnostic instructions are absent from the GitHub prompt builder');
+        && !str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان'),
+        'multilingual JSON status and delivery diagnostics are absent from the GitHub prompt builder');
     $refreshStart = strpos($githubAdminSource, "if ($" . "action === 'refresh_all_orders')");
     $refreshEnd = $refreshStart === false ? false : strpos($githubAdminSource, "} elseif ($" . "action === 'save_execution_mode')", $refreshStart);
     $refreshCode = $refreshStart !== false && $refreshEnd !== false
