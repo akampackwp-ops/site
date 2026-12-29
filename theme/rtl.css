@@ -7,7 +7,7 @@ html[lang="fa"] {
 }
 
 html[lang="fa"] body {
-  font-family: Dana, sans-serif;
+  font-family: DanaFaNum, sans-serif;
   font-feature-settings: "ss01";
   text-align: start;
   padding-inline-start: max(0px, env(safe-area-inset-right));
