@@ -45,7 +45,7 @@ $pdo->exec("CREATE TABLE mod_multilingual_entries (
     updated_at TEXT, published_at TEXT, robots TEXT NULL DEFAULT NULL
 )");
 $pdo->exec("INSERT INTO mod_multilingual_languages (locale, url_prefix, is_enabled, robots, is_source) VALUES
-    ('fa-IR', '', 1, 'index,follow', 1),
+    ('fa', '', 1, 'index,follow', 1),
     ('en', 'en', 1, 'index,follow', 0),
     ('ar', 'ar', 1, 'index,follow', 0)");
 $pdo->exec("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at) VALUES
@@ -63,7 +63,7 @@ $assert(!str_contains($xml, '<loc>https://example.test/ar/</loc>'), 'untranslate
 $assert(!str_contains($xml, 'https://example.test/home-persian/'), 'selected homepage is not duplicated at its ordinary Persian page slug');
 $assert(!str_contains($xml, 'https://example.test/en/home-english/'), 'translated homepage is not duplicated at its independent translated slug');
 $assert(!str_contains($xml, 'https://example.test/ar/home-arabic/'), 'unverified homepage translation is never published in the sitemap');
-$assert(str_contains($xml, 'hreflang="fa-IR" href="https://example.test/"')
+$assert(str_contains($xml, 'hreflang="fa" href="https://example.test/"')
     && str_contains($xml, 'hreflang="en" href="https://example.test/en/"'), 'verified homepage roots have reciprocal locale alternates');
 $assert(!preg_match('~<loc>https://example\\.test/ar/</loc>~', $xml),
     'an untranslated locale root is not emitted as a non-existent sitemap URL');
