@@ -48,6 +48,31 @@ $throws = static function (callable $callback, string $message) use ($assert): v
     $assert(false, $message);
 };
 
+$diagnosticMessage = static function (callable $callback): string {
+    try {
+        $callback();
+    } catch (Throwable $exception) {
+        return $exception->getMessage();
+    }
+    return '';
+};
+$visibleLanguageDiagnostic = $diagnosticMessage(static fn () => cms_multilingual_assert_target_html_localized('<p>فیلم شیرینگ</p>', 'en'));
+$assert(str_contains($visibleLanguageDiagnostic, 'متن قابل‌مشاهده شماره 0')
+    && str_contains($visibleLanguageDiagnostic, 'فیلم شیرینگ'),
+    'untranslated visible text errors identify the exact text-node index and a safe source excerpt');
+$attributeLanguageDiagnostic = $diagnosticMessage(static fn () => cms_multilingual_assert_target_html_localized('<img alt="فیلم شیرینگ">', 'en'));
+$assert(str_contains($attributeLanguageDiagnostic, 'ویژگی alt شماره 0')
+    && str_contains($attributeLanguageDiagnostic, 'فیلم شیرینگ'),
+    'untranslated accessibility text errors identify the exact attribute and source excerpt');
+$arabicLanguageDiagnostic = $diagnosticMessage(static fn () => cms_multilingual_assert_target_html_localized('<img alt="پرچم">', 'ar'));
+$assert(str_contains($arabicLanguageDiagnostic, 'ویژگی alt شماره 0')
+    && str_contains($arabicLanguageDiagnostic, 'پرچم'),
+    'Persian-only letters remaining in Arabic accessibility text are pinpointed');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('سال 2', 'عام ۲', 'ar')
+    && cms_multilingual_translation_preserves_protected_tokens('سال 2', 'عام 2', 'ar')
+    && cms_multilingual_translation_preserves_protected_tokens('سال ۱۴۰۰', 'year 1400', 'en'),
+    'Arabic preserves source digit glyphs exactly while English normalizes Persian source digits to ASCII');
+
 $assert(cms_order_chatgpt_commit_is_valid(str_repeat('a', 40))
     && !cms_order_chatgpt_commit_is_valid('pending')
     && !cms_order_chatgpt_commit_is_valid(str_repeat('a', 39)),
