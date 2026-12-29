@@ -209,6 +209,9 @@ $assert(!str_contains($settingsSource, "'fr' =>")
     && !str_contains($settingsSource, "'tr' =>")
     && str_contains($settingsSource, "'url_prefix' => 'zh'"),
     'language settings do not use short locale aliases or a seed-incompatible Chinese URL prefix');
+$assert(is_subclass_of(CmsMultilingualProtectedTokenViolation::class, InvalidArgumentException::class)
+    && (new CmsMultilingualProtectedTokenViolation('protected-token test')) instanceof CmsMultilingualProtectedTokenViolation,
+    'protected-token violations use a stable exception type rather than matching localized error-message text');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_ensure_segment_memory_table')
     && substr_count($moduleSource, 'cms_multilingual_ensure_segment_memory_table($pdo)') === 2,
     'module install and upgrade create durable segment memory');
