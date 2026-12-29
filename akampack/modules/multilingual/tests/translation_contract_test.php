@@ -1030,8 +1030,10 @@ $assert($importCode !== '' && $requeueAt !== false && $deliveryLoopAt !== false
     && str_contains($orderSource, 'if ($orderActorId < 1 || $orderActorId !== $actorId'),
     'rejected multilingual deliveries are requeued before duplicate-file skips, while legacy orders without a provable actor fail closed instead of inheriting the current administrator');
 
-$assert(str_contains($translationServiceSource, 'class CmsMultilingualTranslationContentViolation extends InvalidArgumentException')
-    && str_contains($translationServiceSource, 'class CmsMultilingualProtectedTokenViolation extends CmsMultilingualTranslationContentViolation')
+$assert(str_contains($translationServiceSource, 'interface CmsMultilingualRecoverableTranslationViolation')
+    && str_contains($translationServiceSource, 'class CmsMultilingualTranslationContentViolation extends DomainException')
+    && str_contains($translationServiceSource, 'class CmsMultilingualProtectedTokenViolation extends InvalidArgumentException')
+    && str_contains($translationServiceSource, 'class CmsMultilingualSourceCopyViolation extends InvalidArgumentException')
     && str_contains($translationServiceSource, 'throw new CmsMultilingualTranslationContentViolation')
     && str_contains($translationServiceSource, 'throw new CmsMultilingualProtectedTokenViolation'),
     'body, metadata, shared-string, HTML and protected-token validation use stable recoverable exception classes');
