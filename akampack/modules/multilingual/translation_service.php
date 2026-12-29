@@ -4838,7 +4838,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
              SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
              WHERE c.public_id IN ($in) AND e.status = 'published'
                AND (c.status <> 'published' OR e.source_hash <> c.source_hash
-                    OR COALESCE(e.source_meta_hash, '') <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, ''), CHAR(31), COALESCE(c.seo_title, ''), CHAR(31), COALESCE(c.seo_description, ''), CHAR(31), COALESCE(c.seo_keyword, '')), 256))"
+                    OR COALESCE(e.source_meta_hash, '') <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256))"
         );
         $markStale->execute($params);
         $affected += $markStale->rowCount();
