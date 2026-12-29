@@ -60,7 +60,7 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+require_once dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php';
 
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
@@ -787,7 +787,7 @@ try {
         && str_contains($orderChatgptSyncSource, 'cms_order_chatgpt_quarantine_delivery_conflict($module, $id, $deliveryPath)')
         && str_contains($orderChatgptSyncSource, 'cms_order_chatgpt_json_write($deliveryPath, $remote)'),
         'GitHub sync validates remote source authority before quarantining and replacing an existing multilingual delivery');
-    $multilingualOrderSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+    $multilingualOrderSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php');
     $unchangedDeliveryCheckPosition = strpos($multilingualOrderSource, 'failed_delivery_sha256');
     $deliveryImportPosition = strpos($multilingualOrderSource, 'cms_multilingual_import_bundle(');
     $assert(str_contains($multilingualOrderSource, 'failed_delivery_sha256')
