@@ -62,7 +62,7 @@ $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && st
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
 $assert(str_contains($rewrite, '^page/') && str_contains($rewrite, '^article/'), 'Apache rewrites canonical page and article paths');
-$assert(str_contains($rewrite, 'published/fa-IR/page/$1/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]')
+$assert(str_contains($rewrite, 'published/fa/page/$1/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]')
     && str_contains($rewrite, 'published/$1/$2/$3/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]')
     && str_contains($rewrite, 'published/$1/page/$2/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]'),
     'canonical Persian and translated page/article routes internally map to prebuilt HTML before PHP');
@@ -80,7 +80,7 @@ $assert(str_contains($rewrite, '%{ENV:REDIRECT_CMS_STATIC_INTERNAL} !=1')
     'direct public requests to the published artifact tree remain forbidden while internal rewrites are allowed');
 $assert(is_string($publishedRewrite)
     && str_contains($publishedRewrite, 'RewriteCond %{REQUEST_FILENAME} !-f')
-    && str_contains($publishedRewrite, '../static.php?locale=fa-IR&type=page&slug=$1')
+    && str_contains($publishedRewrite, '../static.php?locale=fa&type=page&slug=$1')
     && str_contains($publishedRewrite, '../static.php?locale=$1&type=$2&slug=$3')
     && !str_contains($publishedRewrite, 'Require all denied'),
     'missing static artifacts safely fall back to the existing PHP renderer without blocking internal static file access');
