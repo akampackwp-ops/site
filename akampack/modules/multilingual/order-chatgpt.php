@@ -2203,16 +2203,24 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
         if ($localId !== '' && cms_order_chatgpt_id_valid($localId)) $localOrdersById[$localId] = $localOrder;
     }
     foreach ($localOrders as $order) {
-        $orderActorId = (int) ($order['actor_id'] ?? 0);
-        // An actor-less legacy order cannot safely be assigned to the caller.
-        // Fail closed; the importer reports the ownership issue once.
-        if ($orderActorId < 1 || $orderActorId !== $actorId
-            || !cms_multilingual_order_needs_revision_rebuild($order, $localOrdersById)) continue;
+        if (!cms_multilingual_order_needs_revision_rebuild($order, $localOrdersById)) continue;
         if ($completedReplacementId !== null
             && (($order['status'] ?? '') !== 'returned'
                 || ($order['revision_replacement_order_id'] ?? null) !== $completedReplacementId)) continue;
         $orderId = (string) ($order['order_id'] ?? '');
         if (!cms_order_chatgpt_id_valid($orderId)) continue;
+        $orderActorId = (int) ($order['actor_id'] ?? 0);
+        // An actor-less legacy order cannot safely be assigned to the caller.
+        // Surface the ownership block instead of silently leaving a returned order unrepaired.
+        if ($orderActorId < 1) {
+            $preflightFailed[] = [
+                'order_id' => $orderId,
+                'type' => 'RevisionOrderOwnershipUnknown',
+                'message' => 'مالکیت سفارش مرجوعی قدیمی قابل اثبات نیست؛ برای جلوگیری از ساخت سفارش اصلاحی به نام مدیر دیگر، جایگزین خودکار ساخته نشد.',
+            ];
+            continue;
+        }
+        if ($orderActorId !== $actorId) continue;
         $replacementId = $order['revision_replacement_order_id'] ?? null;
         try {
             $bundle = cms_multilingual_order_immutable_bundle($order);
