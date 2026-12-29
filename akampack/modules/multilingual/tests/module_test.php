@@ -107,7 +107,7 @@ $assert(str_contains($serviceSource, "string \$direction = 'both'")
     && str_contains($serviceSource, '$knownPaths[$path] = true;')
     && str_contains($serviceSource, 'isset($knownPaths[$trackedPath])')
     && str_contains($serviceSource, "if (\$direction !== 'receive')")
-    && str_contains($githubPanelSource, "cms_multilingual_sync_published_html_to_github(\\$translationDb, 500, 'send')")
+    && str_contains($githubPanelSource, "cms_multilingual_sync_published_html_to_github(\$translationDb, 500, 'send')")
     && str_contains($githubPanelSource, 'cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales)')
     && str_contains($githubPanelSource, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)')
     && str_contains($githubPanelSource, "cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'receive')"),
