@@ -1027,6 +1027,12 @@ $assert(str_contains($githubCoreSource, 'translation-notices/[a-z]{2,3}')
     && !str_contains($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content('),
     'content automation publishes translation notices independently of SEO and no longer creates legacy translation orders');
 
+
+$assert(!str_contains($githubAdminSource, 'name="action" value="publish_multilingual_orders"')
+    && !str_contains($githubAdminSource, 'name="action" value="refresh_multilingual_orders"')
+    && !str_contains($githubAdminSource, "'multilingual' => 'ترجمه محتوا'"),
+    'the GitHub admin no longer exposes legacy multilingual JSON order controls or order-list entries');
+
 $seoSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/seo.php');
 $settingsAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
 $moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
