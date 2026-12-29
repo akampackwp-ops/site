@@ -3183,6 +3183,8 @@ function cms_multilingual_build_document(
     require_once dirname(__DIR__, 2) . '/app/menu_repository.php';
     require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
     require_once dirname(__DIR__, 2) . '/app/assets.php';
+    require_once dirname(__DIR__, 2) . '/app/media_repository.php';
+    $faviconLink = cms_media_repository_favicon_link($pdo);
     $basePath = cms_multilingual_base_path();
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $isSelectedHomepage = false;
@@ -3211,7 +3213,7 @@ function cms_multilingual_build_document(
         . cms_content_render_escape($direction) . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<base href="' . cms_content_render_escape(($basePath === '' ? '/' : $basePath . '/')) . '">'
-        . '<title>' . $escapedTitle . '</title>';
+        . '<title>' . $escapedTitle . '</title>' . $faviconLink;
     if ($description !== '') $html .= '<meta name="description" content="' . cms_content_render_escape($description) . '">';
     $html .= '<meta name="robots" content="' . cms_content_render_escape($robots) . '">'
         . '<meta property="og:type" content="' . ($contentType === 'article' && $sourceId !== '' ? 'article' : 'website') . '">'
