@@ -1158,9 +1158,10 @@ try {
         && str_contains($githubTransportSource, 'CURLOPT_TIMEOUT => 30')
         && str_contains($githubTransportSource, 'CURLOPT_LOW_SPEED_TIME => 20'),
         'GitHub publishing allows a bounded network window suitable for slow HTTPS routes');
-    $assert(str_contains($githubAdminSource, "'failed_orders' => $" . "failedOrderDetails")
-        && str_contains($githubAdminSource, "'error' => substr((string) ($" . "failedOrder['send_error']"),
-        'multilingual publish action returns the exact local transport error for failed orders');
+    $assert(str_contains($githubAdminSource, "in_array($action, ['publish_multilingual_orders', 'refresh_multilingual_orders'], true)")
+        && str_contains($githubAdminSource, 'روند سفارش JSON ترجمه غیرفعال شده است')
+        && !str_contains($githubAdminSource, 'name="action" value="publish_multilingual_orders"'),
+        'legacy multilingual JSON order publishing and refresh actions are disabled in the GitHub admin');
     $assert(str_contains($githubAdminSource, 'if ($replacementIsRemote)')
         && str_contains($githubAdminSource, '$replacementJson = $promptJson($replacementLocalOrder);')
         && str_contains($githubAdminSource, '[BEGIN ORDER JSON]')
