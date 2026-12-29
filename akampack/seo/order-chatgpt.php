@@ -546,15 +546,6 @@ function cms_order_chatgpt_import_seo(): array
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 throw $exception;
             }
-            // Requeue each item only after SEO metadata is committed. The central worker
-            // creates translation orders and owns retry/backoff if GitHub submission fails.
-            require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-            foreach (($delivery['seo_package']['items'] ?? []) as $seoItem) {
-                $contentId = is_array($seoItem) ? (string) ($seoItem['content_id'] ?? '') : '';
-                if ($contentId !== '') {
-                    cms_order_chatgpt_enqueue_content_event($pdo, $contentId, 'seo-delivery-' . (string) $orderId);
-                }
-            }
             $remotePath = cms_order_chatgpt_remote_order_path('seo', 'orders', (string) $orderId, $localOrder);
             try {
                 $remoteOrder = cms_order_chatgpt_github_read($remotePath);
