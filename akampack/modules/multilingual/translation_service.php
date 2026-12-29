@@ -491,17 +491,16 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
          ORDER BY is_source DESC, html_path"
     )->fetchAll(PDO::FETCH_ASSOC);
     $active = [];
+    $knownPaths = [];
     foreach ($rows as $row) {
         $path = (string) ($row['html_path'] ?? '');
         if (preg_match('/\Apublished\/([a-z]{2,3}(?:-[A-Za-z0-9]+)*)\/(page|article)\/([\p{L}\p{M}\p{N}\x{200C}-]{1,190})\/index\.html\z/uD', $path, $matches) !== 1) {
             continue;
         }
+        $knownPaths[$path] = true;
         $hash = (string) ($row['html_hash'] ?? '');
         if (preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) continue;
         $isSource = (int) ($row['is_source'] ?? 0) === 1;
-        if (($direction === 'send' && !$isSource) || ($direction === 'receive' && $isSource)) {
-            continue;
-        }
         $currentSourceHash = (string) ($row['current_source_hash'] ?? '');
         $sourceContentId = (string) ($row['source_content_id'] ?? '');
         $sourceFingerprint = '';
@@ -556,6 +555,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     foreach ($active as $relativePath => $artifact) {
         $expectedHash = $artifact['hash'];
         $isSource = $artifact['is_source'];
+        if (($direction === 'send' && !$isSource) || ($direction === 'receive' && $isSource)) {
+            continue;
+        }
         $lookup->execute(['path' => $relativePath]);
         $stored = $lookup->fetch(PDO::FETCH_ASSOC);
         $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
@@ -736,7 +738,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             ->fetchAll(PDO::FETCH_COLUMN);
         foreach ($trackedRows as $trackedPath) {
         $trackedPath = (string) $trackedPath;
-        if (isset($active[$trackedPath])) continue;
+        if (isset($knownPaths[$trackedPath])) continue;
         if (count($deleted) >= $limit) break;
         $existing = cms_github_workspace_request('GET', $trackedPath);
         if (is_string($existing['sha'] ?? null)
