@@ -2846,10 +2846,18 @@ function cms_multilingual_site_origin(): string
     static $cached = null;
     if (is_string($cached)) return $cached;
     $origin = '';
+    // CLI maintenance workers have no HTTP_HOST. Permit an explicit deployment
+    // origin for one CLI invocation; web requests remain config/host-derived.
+    if (PHP_SAPI === 'cli') {
+        $cliOrigin = getenv('CMS_SITE_ORIGIN');
+        if (is_string($cliOrigin) && trim($cliOrigin) !== '') {
+            $origin = trim($cliOrigin);
+        }
+    }
     $configPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config.php';
     if (!is_link($configPath) && is_file($configPath) && is_readable($configPath)) {
         $config = require $configPath;
-        if (is_array($config) && is_string($config['site_origin'] ?? null)) {
+        if ($origin === '' && is_array($config) && is_string($config['site_origin'] ?? null)) {
             $origin = trim($config['site_origin']);
         }
     }
@@ -4622,6 +4630,15 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                     // A deleted source may have been the selected homepage or blog landing page.
                     // Refresh the DB-free route map before committing the purge and completing the job.
                     cms_multilingual_build_homepage_map($pdo);
+                    // Remove an older completed row before this queue item transitions to done.
+                    $pdo->prepare(
+                        "DELETE FROM mod_multilingual_build_queue
+                         WHERE target_type = :type AND target_key = :target AND locale = :locale
+                           AND status = 'done' AND id <> :id"
+                    )->execute([
+                        'type' => $job['target_type'], 'target' => $job['target_key'],
+                        'locale' => $job['locale'], 'id' => (int) $job['id'],
+                    ]);
                     $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                         ->execute(['id' => (int) $job['id']]);
                     $pdo->prepare("DELETE FROM mod_multilingual_build_queue
@@ -4640,6 +4657,15 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                     cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
                     if ($job['locale'] === 'fa') $sourceArchiveDirty = true;
                     cms_multilingual_build_homepage_map($pdo);
+                    // Remove an older completed row before this queue item transitions to done.
+                    $pdo->prepare(
+                        "DELETE FROM mod_multilingual_build_queue
+                         WHERE target_type = :type AND target_key = :target AND locale = :locale
+                           AND status = 'done' AND id <> :id"
+                    )->execute([
+                        'type' => $job['target_type'], 'target' => $job['target_key'],
+                        'locale' => $job['locale'], 'id' => (int) $job['id'],
+                    ]);
                     $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                         ->execute(['id' => (int) $job['id']]);
                     $pdo->commit();
@@ -4660,6 +4686,15 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
             );
             $localeEnabled->execute(['locale' => $job['locale']]);
             if ($job['locale'] !== 'fa' && (int) $localeEnabled->fetchColumn() !== 1) {
+                // Remove an older completed row before this queue item transitions to done.
+                $pdo->prepare(
+                    "DELETE FROM mod_multilingual_build_queue
+                     WHERE target_type = :type AND target_key = :target AND locale = :locale
+                       AND status = 'done' AND id <> :id"
+                )->execute([
+                    'type' => $job['target_type'], 'target' => $job['target_key'],
+                    'locale' => $job['locale'], 'id' => (int) $job['id'],
+                ]);
                 $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                     ->execute(['id' => (int) $job['id']]);
                 if ($entryTransaction) $pdo->commit();
@@ -4694,6 +4729,15 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
             }
             cms_multilingual_build_homepage_map($pdo);
+            // Remove an older completed row before this queue item transitions to done.
+            $pdo->prepare(
+                "DELETE FROM mod_multilingual_build_queue
+                 WHERE target_type = :type AND target_key = :target AND locale = :locale
+                   AND status = 'done' AND id <> :id"
+            )->execute([
+                'type' => $job['target_type'], 'target' => $job['target_key'],
+                'locale' => $job['locale'], 'id' => (int) $job['id'],
+            ]);
             $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                 ->execute(['id' => (int) $job['id']]);
             $pdo->prepare("DELETE FROM mod_multilingual_build_queue
