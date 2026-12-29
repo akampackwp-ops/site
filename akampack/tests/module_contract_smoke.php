@@ -550,7 +550,11 @@ $assert(str_contains($translationNoticeSource, 'INSERT INTO mod_multilingual_ent
 
 $multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
-$assert(!in_array('translation.export_bundle', $multilingualManifest['services'] ?? [], true)
+$assert(!in_array('translation.export_package', $multilingualManifest['services'] ?? [], true)
+    && !in_array('translation.import_package', $multilingualManifest['services'] ?? [], true)
+    && !in_array('translation.export_shared', $multilingualManifest['services'] ?? [], true)
+    && !in_array('translation.import_shared', $multilingualManifest['services'] ?? [], true)
+    && !in_array('translation.export_bundle', $multilingualManifest['services'] ?? [], true)
     && !in_array('translation.import_bundle', $multilingualManifest['services'] ?? [], true),
     'the multilingual module no longer exposes legacy JSON bundle export/import services');
 $assert(!is_file($root . '/modules/multilingual/order-chatgpt.php')
