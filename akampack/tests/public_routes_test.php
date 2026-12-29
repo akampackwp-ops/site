@@ -71,7 +71,8 @@ $assert(str_contains($rewrite, '(?!articles?(?:/|$)|page(?:/|$)|article(?:/|$)')
     && str_contains($rewrite, 'RewriteCond %{REQUEST_FILENAME} !-f'),
     'locale-prefixed article archive routes and real files/directories are not intercepted by translated page rewrites');
 
-$assert(str_contains($rewrite, '%{THE_REQUEST}')
+$assert(str_contains($rewrite, '%{ENV:REDIRECT_CMS_STATIC_INTERNAL} !=1')
+    && str_contains($rewrite, '%{ENV:CMS_STATIC_INTERNAL} !=1')
     && str_contains($rewrite, 'RewriteRule ^published(/|$) - [F,END,NC]')
     && is_string($publishedRewrite)
     && str_contains($publishedRewrite, '%{THE_REQUEST}')
