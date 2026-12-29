@@ -72,7 +72,9 @@ if (defined('CMS_INSTALLATION_ID') || !define('CMS_INSTALLATION_ID', $config['in
 }
 
 $brandReferenceFolder = $config['brand_reference_folder'];
-$repositoryRoot = dirname($applicationRoot);
+// brand_reference_folder is repository-relative to the application root,
+// alongside config.php. Do not resolve it from the application's parent.
+$repositoryRoot = $applicationRoot;
 if (!cms_installation_brand_reference_folder_resolves_safely($repositoryRoot, $brandReferenceFolder)) {
     http_response_code(503);
     exit('مسیر بانک دانش برند وجود ندارد، از ریشه مجاز خارج می‌شود یا شامل symlink است.');
