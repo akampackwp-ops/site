@@ -7,7 +7,7 @@ body,nav{font-size:clamp(.8125rem,.79rem + .12vw,.875rem)}
 *,::after,::before{box-sizing:border-box}
 em{font-style:normal}
 html{direction:ltr;overflow-x:clip;scroll-padding-top:100px;scroll-behavior:smooth}
-body{--story-line:#294257;--story-blue:#28749b;--story-paper:#eef0ef;--profile-blue:#28749b;--profile-line:#294257;min-width:320px;font-family:DanaFaNum,DanaLatin,Tahoma,Arial,sans-serif;font-weight:400;line-height:1.85;color:var(--ink);background:#fff}
+body{--story-line:#294257;--story-blue:#28749b;--story-paper:#eef0ef;--profile-blue:#28749b;--profile-line:#294257;min-width:320px;font-family:DanaFaNum,Tahoma,Arial,sans-serif;font-weight:400;line-height:1.85;color:var(--ink);background:#fff}
 .brand,.button,h1,h2,h3,h4{font-weight:700}
 code,h1,h2,h3,h4,pre,small,strong,td,th{overflow-wrap:anywhere;word-break:normal}
 a,blockquote,button,dd,label,li,main a,main blockquote,main button,main dd,main label,main li,main p,p{overflow-wrap:anywhere}
@@ -164,14 +164,6 @@ header .wrap{gap:8px}
 .footer-main>.wrap>a{min-height:35px;padding:7px 8px;font-size:9px}
 .footer-links nav a{font-size:8px}
 }
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-thin.ttf) format("truetype");font-style:normal;font-weight:100;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF;}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-extralight.ttf) format("truetype");font-style:normal;font-weight:200;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF;}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-light.ttf) format("truetype");font-style:normal;font-weight:300;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF;}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-regular.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF;}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-medium.ttf) format("truetype");font-style:normal;font-weight:500;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF;}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-bold.ttf) format("truetype");font-style:normal;font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF;}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-extrabold.ttf) format("truetype");font-style:normal;font-weight:800;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF;}
-@font-face{font-family:DanaLatin;src:url(fonts/dana-latin/dana-black.ttf) format("truetype");font-style:normal;font-weight:900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF;}
 @font-face{font-family:DanaFaNum;src:url(fonts/DanaFaNum-Light.woff2) format("woff2");font-weight:300;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
 @font-face{font-family:DanaFaNum;src:url(fonts/DanaFaNum-Regular.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
 @font-face{font-family:DanaFaNum;src:url(fonts/DanaFaNum-Bold.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;}
