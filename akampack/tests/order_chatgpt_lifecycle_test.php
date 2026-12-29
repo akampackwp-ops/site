@@ -1008,7 +1008,7 @@ try {
         'GitHub send button and unsent summary use the same two supported queue paths');
 
     $multilingualOrderSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
-    $assert(str_contains($multilingualOrderSource, "['completed', 'superseded', 'cancelled', 'rejected', 'returned', 'needs_revision']"),
+    $assert(str_contains($multilingualOrderSource, "['completed', 'received', 'superseded', 'cancelled', 'rejected', 'returned', 'needs_revision']"),
         'multilingual importer never re-imports rejected or returned source deliveries');
     $assert(str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
         && str_contains($githubAdminSource, 'expected_delivery_path قبلی آن را اصلاح/بازنویسی'),
