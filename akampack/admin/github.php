@@ -350,7 +350,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             $ignoredCount = count($ignoredDetailPayload);
-            $ignoredStatusFileCount = count(array_unique(array_filter($syncResult['ignored_by_kind']['status'] ?? [], 'is_string')));
+            $ignoredStatusFiles = [];
+            foreach (($syncResult['ignored_details'] ?? []) as $ignoredStatusDetail) {
+                if (!is_array($ignoredStatusDetail)
+                    || ($ignoredStatusDetail['kind'] ?? '') !== 'status'
+                    || !in_array(($ignoredStatusDetail['classification'] ?? 'unknown'), ['recoverable', 'unknown'], true)) continue;
+                $statusFile = trim((string) ($ignoredStatusDetail['file'] ?? ''));
+                if ($statusFile !== '') $ignoredStatusFiles[$statusFile] = true;
+            }
+            // Terminal and intentional stale markers are expected immutable history,
+            // not actionable synchronization failures to repeat in every admin notice.
+            $ignoredStatusFileCount = count($ignoredStatusFiles);
             $ignoredDetailsSuffix = $ignoredDetailLines !== []
                 ? ' جزئیات فایل‌های کنارگذاشته‌شده: ' . implode(' | ', $ignoredDetailLines)
                     . (count($ignoredDetailPayload) > count($ignoredDetailLines)
