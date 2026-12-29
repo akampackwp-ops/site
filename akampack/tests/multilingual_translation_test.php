@@ -1678,4 +1678,17 @@ if (substr_count($switcherSource, 'aria-current="page"') < 4
     throw new RuntimeException('The active locale must be marked in page and archive language switchers.');
 }
 
+$workerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
+$publishedHtaccess = file_get_contents(dirname(__DIR__) . '/published/.htaccess');
+if (!is_string($workerSource)
+    || !str_contains($workerSource, 'cms_multilingual_queue_rebuild($pdo, false)')
+    || strpos($workerSource, 'cms_multilingual_queue_rebuild($pdo, false)') > strpos($workerSource, '$buildResult = $buildService($pdo, $limit)')
+    || !str_contains($workerSource, '$reconciledJobs')
+    || !is_string($publishedHtaccess)
+    || !str_contains($publishedHtaccess, 'Header always set Cache-Control "public, max-age=300, stale-while-revalidate=60"')
+    || !str_contains($publishedHtaccess, 'RewriteCond %{REQUEST_FILENAME} !-f')
+    || !str_contains($publishedHtaccess, '../static.php?locale=fa-IR&type=page&slug=$1')) {
+    throw new RuntimeException('The multilingual worker must backfill missing Persian HTML before processing and published HTML must be cacheable with a guarded missing-file fallback.');
+}
+
 echo "Multilingual translation tests passed.\n";
