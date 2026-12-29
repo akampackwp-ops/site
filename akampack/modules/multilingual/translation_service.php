@@ -4019,7 +4019,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
             if (preg_match('/\Apublished\/fa\/(page|article)\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
-            cms_multilingual_record_slug_redirect($root, 'fa', $match[1], $match[2], null, 410);
+            cms_multilingual_record_slug_redirect($root, 'fa', (($match[1] ?? '') === 'article' ? 'article' : 'page'), $match[2], null, 410);
             cms_multilingual_purge_generated_file(
                 $root,
                 $relative,
@@ -4047,11 +4047,11 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
     }
     $publicPath = (string) ($entry['html_path'] ?? '');
     if ($publicPath !== '') {
-        $publicPattern = '/\\Apublished\\/' . preg_quote($locale, '/') . '\\/(page|article)\\/([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*)\\/index\\.html\\z/uD';
+        $publicPattern = '/\\Apublished\\/' . preg_quote($locale, '/') . '\\/(?:(article)\\/)?([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*)\\/index\\.html\\z/uD';
         if (preg_match($publicPattern, $publicPath, $publicMatch) !== 1) {
             throw new RuntimeException('مسیر HTML عمومی ترجمه معتبر نیست.');
         }
-        cms_multilingual_record_slug_redirect($root, $locale, $publicMatch[1], $publicMatch[2], null, 410);
+        cms_multilingual_record_slug_redirect($root, $locale, (($publicMatch[1] ?? '') === 'article' ? 'article' : 'page'), $publicMatch[2], null, 410);
         cms_multilingual_purge_generated_file($root, $publicPath, $publicPattern);
     }
 
@@ -4118,8 +4118,8 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $oldOutputPath = $oldOutputQuery->fetchColumn();
     $oldSlug = null;
     if (is_string($oldOutputPath)
-        && preg_match('/\\Apublished\\/fa\\/(page|article)\\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1
-        && $oldMatch[1] === $item['content_type']) {
+        && preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1
+        && (($oldMatch[1] ?? '') === 'article' ? 'article' : 'page') === $item['content_type']) {
         $oldSlug = $oldMatch[2];
     }
     if ($item['status'] === 'published') {
@@ -4149,7 +4149,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
         if (is_string($oldOutputPath)
-            && preg_match('/\\Apublished\\/fa\\/(page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1) {
+            && preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1) {
             $oldFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldOutputPath);
             if (!is_link($oldFile) && is_file($oldFile)
                 && cms_multilingual_path_within(realpath($oldFile) ?: '', $root)) @unlink($oldFile);
