@@ -1022,6 +1022,34 @@ $assert(str_contains($translationOrderSource, 'No delta means every current body
     'complete packages are reconstructed and published from approved memory while only remaining deltas enter the correction order');
 
 
+$multiLocaleReplacementOrder = [];
+$enReplacement = 'ml-20261229-120000-abcdef12';
+$arReplacement = 'ml-20261229-120001-abcdef13';
+$multiLocaleReplacementChanges = cms_multilingual_revision_replacement_changes(
+    $multiLocaleReplacementOrder,
+    'en',
+    $enReplacement
+);
+$multiLocaleReplacementOrder = array_merge($multiLocaleReplacementOrder, $multiLocaleReplacementChanges);
+$multiLocaleReplacementChanges = cms_multilingual_revision_replacement_changes(
+    $multiLocaleReplacementOrder,
+    'ar',
+    $arReplacement
+);
+$multiLocaleReplacementOrder = array_merge($multiLocaleReplacementOrder, $multiLocaleReplacementChanges);
+$assert(cms_multilingual_revision_replacement_for_locale($multiLocaleReplacementOrder, 'en') === $enReplacement
+    && cms_multilingual_revision_replacement_for_locale($multiLocaleReplacementOrder, 'ar') === $arReplacement
+    && ($multiLocaleReplacementOrder['revision_replacement_order_id'] ?? 'not-null') === null,
+    'a multi-locale returned source order retains a distinct replacement join for every locale without overwriting the first link');
+$legacyReplacementOrder = ['revision_replacement_order_id' => $enReplacement];
+$assert(cms_multilingual_revision_replacement_for_locale($legacyReplacementOrder, 'en') === $enReplacement
+    && cms_multilingual_revision_replacement_for_locale($legacyReplacementOrder, 'ar') === $enReplacement,
+    'legacy scalar replacement links remain readable until exact immutable locale coverage is verified');
+$assert(str_contains($translationOrderSource, 'revision_replacement_order_ids')
+    && str_contains($translationOrderSource, 'cms_multilingual_revision_replacement_for_locale($order, $locale)')
+    && str_contains($translationOrderSource, 'cms_multilingual_revision_replacement_changes($oldOrder, (string) $locale, $replacementId)'),
+    'replacement lookup and persistence are locale-scoped for multi-locale source orders');
+
 $assert(str_contains($translationOrderSource, 'count($existingReplacementIds) === 1 ? ($existingReplacementIds[0] ?? \'\') : \'\'')
     && str_contains($translationOrderSource, '$candidateHasLifecycleEvidence')
     && str_contains($translationOrderSource, '$candidatePresence === true')
