@@ -610,7 +610,7 @@ if ($canServe) {
         $html = str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html);
     } elseif (is_string($sharedHeader) && is_string($sharedFooter)) {
         // Compatibility for pages generated before shared-fragment delivery was introduced.
-        if (preg_match('/<header class="public-header">.*?<\/header>/s', $html, $oldHeader) === 1) {
+        if (preg_match('/<header\\b[^>]*>.*?<\\/header>/s', $html, $oldHeader) === 1) {
             $languageSwitcher = '';
             if (preg_match('/<nav class="public-language-switcher"[^>]*>.*?<\/nav>/s', $oldHeader[0], $switcher) === 1) {
                 $languageSwitcher = $switcher[0];
@@ -623,7 +623,7 @@ if ($canServe) {
                         ? substr_replace($replacementHeader, $languageSwitcher, strripos($replacementHeader, '</header>'), 0)
                         : $replacementHeader . $languageSwitcher);
             }
-            $html = preg_replace('/<header class="public-header">.*?<\/header>/s', $replacementHeader, $html, 1) ?? $html;
+            $html = preg_replace('/<header\\b[^>]*>.*?<\\/header>/s', $replacementHeader, $html, 1) ?? $html;
         }
         $nestedFooterPattern = '/<footer\\b[^>]*>\\s*(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>/s';
         if (preg_match($nestedFooterPattern, $html) === 1) {
