@@ -1938,9 +1938,11 @@ $assert(!str_contains($moduleSource, "'translation.export_package'")
     && !str_contains($moduleSource, "'translation.export_shared'")
     && !str_contains($moduleSource, "'translation.import_shared'"),
     'the production multilingual service registry exposes no legacy JSON package or shared-string import/export endpoints');
-$assert(str_contains($queueProcessorCode, '$sourceNoticeIds[(string) $job[\'target_key\']] = true;')
-    && str_contains($queueProcessorCode, 'cms_multilingual_publish_translation_notices($pdo, $sourceId)')
-    && str_contains($queueProcessorCode, 'cms_multilingual_queue_source_change($pdo, $sourceId, \'translation-notice-retry\')'),
-    'successful Persian source HTML rebuilds publish one direct-HTML text notice after commit and retry safely when GitHub is unavailable');
+$automationSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php');
+$assert(str_contains($queueProcessorCode, 'if (!cms_multilingual_build_source_entry($pdo, (string) $job[\\'target_key\\']))')
+    && str_contains($automationSource, 'cms_multilingual_publish_translation_notices(')
+    && str_contains($automationSource, 'Translation notifications are independent of SEO readiness and scores.')
+    && str_contains($automationSource, "['seo_delivery_applied', 'seo_score_updated']"),
+    'the build worker refuses incomplete Persian HTML and content-event automation publishes text notices independently of SEO-only events');
 
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
