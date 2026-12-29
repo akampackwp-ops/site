@@ -667,6 +667,18 @@ try {
         && count(array_filter(cms_order_chatgpt_list_returned_deliveries('seo'), static fn(array $r): bool => ($r['order_id'] ?? '') === $archiveRetryId)) === 1,
         'archive retry reuses one local immutable return record without duplicating quarantine files');
 
+    $deletedRemoteArchivePath = (string) ($archiveRetryOrderAfter['returned_delivery_path'] ?? '');
+    $deletedRemoteReasonPath = (string) ($archiveRetryOrderAfter['returned_reason_path'] ?? '');
+    unset($remoteFiles[$deletedRemoteArchivePath], $remoteFiles[$deletedRemoteReasonPath]);
+    $repairedDeletedArchives = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $archiveRetryId, 'Retry after remote archive deletion.', 'TranslationValidationFailure',
+        $archiveRetryDelivery, 'seo-return-archive-retry-1.json', true, str_repeat('d', 40)
+    );
+    $assert($deletedRemoteArchivePath !== '' && isset($remoteFiles[$deletedRemoteArchivePath])
+        && $deletedRemoteReasonPath !== '' && isset($remoteFiles[$deletedRemoteReasonPath])
+        && empty($repairedDeletedArchives['archive_error']),
+        'retry verifies the actual GitHub archive and reason files, restoring either one if its recorded path was deleted remotely');
+
     // Payload-free returns (used by multilingual revision rebuilding) must also
     // recover by order identity if the local order-index update was interrupted.
     $payloadFreeReturnId = 'seo-payload-free-return-20261228';
