@@ -517,7 +517,7 @@ try {
                 status VARCHAR(20) NOT NULL DEFAULT 'approved'
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
         );
-        $pdo->exec("DELETE FROM mod_multilingual_languages WHERE locale NOT IN ('fa-IR', 'en')");
+        $pdo->exec("DELETE FROM mod_multilingual_languages WHERE locale NOT IN ('fa', 'en')");
         $pdo->exec("UPDATE mod_multilingual_languages SET native_name = 'English custom', url_prefix = 'en', is_enabled = 0 WHERE locale = 'en'");
         $pdo->exec("INSERT INTO content_categories (name, slug) VALUES ('Legacy category', 'legacy-category')");
         $sourceCategoryId = (int) $pdo->lastInsertId();
@@ -703,17 +703,17 @@ try {
         $assert($beforeRetry === $afterRetry,
             're-running the real module upgrade is idempotent and does not duplicate translation, category, language or redirect records');
 
-        $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_type = 'site' AND target_key = 'source-chrome' AND locale = 'fa-IR'");
+        $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_type = 'site' AND target_key = 'source-chrome' AND locale = 'fa'");
         $pdo->exec(
             "INSERT INTO mod_multilingual_build_queue
                 (target_type, target_key, locale, reason, status, attempts)
-             VALUES ('site', 'source-chrome', 'fa-IR', 'old-source-archive-error', 'pending', 4)"
+             VALUES ('site', 'source-chrome', 'fa', 'old-source-archive-error', 'pending', 4)"
         );
         cms_multilingual_queue_source_archive_retry($pdo);
         cms_multilingual_queue_source_archive_retry($pdo);
         $sourceArchiveRetryRows = $pdo->query(
             "SELECT reason, status, attempts FROM mod_multilingual_build_queue
-             WHERE target_type = 'site' AND target_key = 'source-chrome' AND locale = 'fa-IR' AND status = 'pending'"
+             WHERE target_type = 'site' AND target_key = 'source-chrome' AND locale = 'fa' AND status = 'pending'"
         )->fetchAll(PDO::FETCH_ASSOC);
         $assert(count($sourceArchiveRetryRows) === 1,
             'repeated source-archive retry scheduling keeps exactly one pending MariaDB queue record');
@@ -852,7 +852,7 @@ try {
             'source_hash' => $runtimeSaved['hash'],
             'author_id' => $authorId,
         ]);
-        $runtimeOutputRelative = 'published/fa-IR/page/' . $runtimeSourceSlug . '/index.html';
+        $runtimeOutputRelative = 'published/fa/page/' . $runtimeSourceSlug . '/index.html';
         $runtimeOutputFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $runtimeOutputRelative);
         if (is_link($runtimeOutputFile) || file_exists($runtimeOutputFile)) {
             throw new RuntimeException('Refusing to overwrite an existing Persian source HTML integration output.');
@@ -860,7 +860,7 @@ try {
         $runtimeSourceQueueCount = cms_multilingual_queue_missing_source_html($pdo);
         $runtimeSourceQueue = $pdo->prepare(
             "SELECT reason, status FROM mod_multilingual_build_queue
-             WHERE target_type = 'entry' AND target_key = :source_id AND locale = 'fa-IR' LIMIT 1"
+             WHERE target_type = 'entry' AND target_key = :source_id AND locale = 'fa' LIMIT 1"
         );
         $runtimeSourceQueue->execute(['source_id' => $runtimeSourceId]);
         $runtimeQueuedRow = $runtimeSourceQueue->fetch(PDO::FETCH_ASSOC);
@@ -905,7 +905,7 @@ try {
         cms_multilingual_queue_source_change($pdo, $runtimeSourceId, 'runtime-source-change');
         $runtimeChangedQueue = $pdo->prepare(
             "SELECT reason, status FROM mod_multilingual_build_queue
-             WHERE target_type = 'entry' AND target_key = :source_id AND locale = 'fa-IR' LIMIT 1"
+             WHERE target_type = 'entry' AND target_key = :source_id AND locale = 'fa' LIMIT 1"
         );
         $runtimeChangedQueue->execute(['source_id' => $runtimeSourceId]);
         $runtimeChangedRow = $runtimeChangedQueue->fetch(PDO::FETCH_ASSOC);
@@ -934,7 +934,7 @@ try {
         // Render actual public documents for Persian, English and Arabic against
         // MariaDB rows; verify canonical, hreflang and in-page language switcher output.
         $sourceDocument = cms_multilingual_build_document(
-            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId
         );
         $englishDocument = cms_multilingual_build_document(
@@ -949,16 +949,16 @@ try {
             && str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
             && str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
             && str_contains($sourceDocument, 'public-language-switcher')
-            && str_contains($sourceDocument, 'hreflang="fa-IR" aria-current="page"'),
+            && str_contains($sourceDocument, 'hreflang="fa" aria-current="page"'),
             'rendered Persian article has its own canonical plus verified English and Arabic alternates and switcher');
         $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/guide-english/">')
-            && str_contains($englishDocument, 'hreflang="fa-IR" href="http://migration-test.example.test/article/source-guide/"')
+            && str_contains($englishDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
             && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
             && str_contains($englishDocument, 'public-language-switcher')
             && str_contains($englishDocument, 'hreflang="en" aria-current="page"'),
             'rendered English article has reciprocal Persian and Arabic hreflang and direct same-article switcher links');
         $assert(str_contains($arabicDocument, '<link rel="canonical" href="http://migration-test.example.test/ar/article/dalil-arabi/">')
-            && str_contains($arabicDocument, 'hreflang="fa-IR" href="http://migration-test.example.test/article/source-guide/"')
+            && str_contains($arabicDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
             && str_contains($arabicDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
             && str_contains($arabicDocument, 'public-language-switcher')
             && str_contains($arabicDocument, 'hreflang="ar" aria-current="page"'),
@@ -969,7 +969,7 @@ try {
         $localeMap = json_decode((string) file_get_contents($localeMapPath), true);
         $assert(is_array($homepageMap)
             && ($homepageMap['selected'] ?? false) === true
-            && ($homepageMap['locales']['fa-IR'] ?? null) === 'home-source'
+            && ($homepageMap['locales']['fa'] ?? null) === 'home-source'
             && ($homepageMap['locales']['en'] ?? null) === 'home-english'
             && ($homepageMap['blog_is_homepage'] ?? false) === true
             && ($homepageMap['blog_locales']['en'] ?? null) === 'home-english',
@@ -1000,7 +1000,7 @@ try {
         $switchedHomepageMap = json_decode((string) file_get_contents($homepageMapPath), true);
         $switchedHomepageSitemapXml = (string) file_get_contents($project . DIRECTORY_SEPARATOR . 'sitemap.xml');
         $nextEnglishHomepageUrl = 'http://migration-test.example.test/en/home-next-english/';
-        $assert(($switchedHomepageMap['locales']['fa-IR'] ?? null) === 'home-next'
+        $assert(($switchedHomepageMap['locales']['fa'] ?? null) === 'home-next'
             && ($switchedHomepageMap['locales']['en'] ?? null) === 'home-next-english',
             'changing the selected homepage rebuilds the locale root map with the new Persian and English slugs');
         $assert(($switchedHomepageMap['blog_is_homepage'] ?? true) === false
@@ -1010,7 +1010,7 @@ try {
         preg_match('~<url><loc>http://migration-test\\.example\\.test/en/</loc>(.*?)</url>~', $switchedHomepageSitemapXml, $englishRootSitemapBlock);
         $assert(isset($persianRootSitemapBlock[1], $englishRootSitemapBlock[1])
             && str_contains($persianRootSitemapBlock[1], '<xhtml:link rel="alternate" hreflang="en" href="http://migration-test.example.test/en/"/>')
-            && str_contains($englishRootSitemapBlock[1], '<xhtml:link rel="alternate" hreflang="fa-IR" href="http://migration-test.example.test/"/>'),
+            && str_contains($englishRootSitemapBlock[1], '<xhtml:link rel="alternate" hreflang="fa" href="http://migration-test.example.test/"/>'),
             'switching the selected homepage keeps reciprocal locale-root sitemap alternates on the root URLs');
         $assert(!str_contains($persianRootSitemapBlock[1] ?? '', 'http://migration-test.example.test/en/home-english/')
             && !str_contains($englishRootSitemapBlock[1] ?? '', 'http://migration-test.example.test/en/home-english/'),
@@ -1037,7 +1037,7 @@ try {
         $assert($sitemapXml !== ''
             && str_contains($sitemapXml, 'http://migration-test.example.test/')
             && str_contains($sitemapXml, 'http://migration-test.example.test/en/')
-            && str_contains($sitemapXml, 'hreflang="fa-IR"')
+            && str_contains($sitemapXml, 'hreflang="fa"')
             && str_contains($sitemapXml, 'hreflang="en"')
             && str_contains($sitemapXml, 'hreflang="x-default"')
             && str_contains($sitemapXml, 'http://migration-test.example.test/article/source-guide/')
@@ -1065,7 +1065,7 @@ try {
         $sourceArticleUrl = 'http://migration-test.example.test/article/source-guide/';
         $translatedArticleUrl = 'http://migration-test.example.test/en/article/guide-english/';
         $assert(($parsedSitemap[$sourceArticleUrl]['en'] ?? null) === $translatedArticleUrl
-            && ($parsedSitemap[$translatedArticleUrl]['fa-IR'] ?? null) === $sourceArticleUrl
+            && ($parsedSitemap[$translatedArticleUrl]['fa'] ?? null) === $sourceArticleUrl
             && ($parsedSitemap[$sourceArticleUrl]['x-default'] ?? null) === $sourceArticleUrl,
             'source and translated article sitemap entries contain reciprocal canonical hreflang and x-default links');
 
@@ -1074,13 +1074,13 @@ try {
         $seoHomeUrl = 'http://migration-test.example.test/';
         $seoEnglishHomeUrl = 'http://migration-test.example.test/en/';
         $assert(($seoPageEntries[$seoHomeUrl]['en'] ?? null) === $seoEnglishHomeUrl
-            && ($seoPageEntries[$seoEnglishHomeUrl]['fa-IR'] ?? null) === $seoHomeUrl
+            && ($seoPageEntries[$seoEnglishHomeUrl]['fa'] ?? null) === $seoHomeUrl
             && ($seoPageEntries[$seoHomeUrl]['x-default'] ?? null) === $seoHomeUrl,
             'core SEO page sitemap emits reciprocal canonical hreflang for the selected translated homepage');
         $seoPostXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'http://migration-test.example.test'], 'post');
         $seoPostEntries = $urlBlocks($seoPostXml);
         $assert(($seoPostEntries[$sourceArticleUrl]['en'] ?? null) === $translatedArticleUrl
-            && ($seoPostEntries[$translatedArticleUrl]['fa-IR'] ?? null) === $sourceArticleUrl,
+            && ($seoPostEntries[$translatedArticleUrl]['fa'] ?? null) === $sourceArticleUrl,
             'core SEO article sitemap emits reciprocal canonical hreflang for verified translated articles');
 
         // A category appears in the category sitemap only when it has a published
@@ -1098,7 +1098,7 @@ try {
         $sourceCategoryUrl = 'http://migration-test.example.test/blog/category/legacy-category/';
         $translatedCategoryUrl = 'http://migration-test.example.test/en/articles/category/legacy-category-en/';
         $assert(($seoCategoryEntries[$sourceCategoryUrl]['en'] ?? null) === $translatedCategoryUrl
-            && ($seoCategoryEntries[$translatedCategoryUrl]['fa-IR'] ?? null) === $sourceCategoryUrl,
+            && ($seoCategoryEntries[$translatedCategoryUrl]['fa'] ?? null) === $sourceCategoryUrl,
             'core SEO category sitemap emits reciprocal hreflang for a published translated category using each locale slug');
 
         $translationUpdatedAtStatement = $pdo->prepare(
@@ -1237,7 +1237,7 @@ try {
             && !isset($coreNoindexSitemap[$sourceArticleUrl]['en']),
             'core SEO post sitemap also excludes noindex locale URLs and hreflang alternates');
         $noindexSourceDocument = cms_multilingual_build_document(
-            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId, 'index,follow'
         );
         $noindexEnglishDocument = cms_multilingual_build_document(
@@ -1251,9 +1251,9 @@ try {
             'noindex translated pages remain available in the user switcher but are excluded from every document hreflang set');
 
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
-        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa-IR'");
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa'");
         $noindexSourceDocument = cms_multilingual_build_document(
-            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId, 'noindex,follow'
         );
         $indexableEnglishDocument = cms_multilingual_build_document(
@@ -1262,16 +1262,16 @@ try {
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang=')
             && str_contains($noindexSourceDocument, 'public-language-switcher')
-            && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="fa-IR"')
+            && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="fa"')
             && !str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="x-default"')
             && str_contains($indexableEnglishDocument, '<link rel="alternate" hreflang="en"'),
             'a noindex Persian source is omitted from translated hreflang and x-default while indexable locale peers remain linked; robots='
                 . json_encode($pdo->query("SELECT locale, robots, is_enabled FROM mod_multilingual_languages ORDER BY locale")->fetchAll(PDO::FETCH_ASSOC))
                 . '; alternate-tags=' . implode('|', preg_grep('/<link rel="alternate"/', preg_split('/(?=<link)/', $indexableEnglishDocument) ?: [])));
-        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa-IR'");
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa'");
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'en'");
         $noindexEnglishArchive = cms_multilingual_build_document(
-            $pdo, 'fa-IR', 'rtl', 'بلاگ', '', '<p>آرشیو فارسی</p>',
+            $pdo, 'fa', 'rtl', 'بلاگ', '', '<p>آرشیو فارسی</p>',
             '/blog/', 'article', '', 'index,follow', ['page' => 1]
         );
         $noindexCurrentArchive = cms_multilingual_build_document(
@@ -1284,19 +1284,19 @@ try {
             && str_contains($noindexCurrentArchive, 'public-language-switcher'),
             'noindex archive locales stay in navigation but never enter archive hreflang sets');
 
-        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa-IR'");
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa'");
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $noindexSourceArchive = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'Articles', '', '<p>English archive</p>',
             '/en/articles/', 'article', '', 'index,follow', ['page' => 1]
         );
-        $assert(!str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="fa-IR"')
+        $assert(!str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="fa"')
             && !str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="x-default"')
             && str_contains($noindexSourceArchive, '<link rel="alternate" hreflang="en"')
             && str_contains($noindexSourceArchive, 'href="http://migration-test.example.test/blog/"'),
             'noindex Persian archive source is excluded from hreflang and x-default while its navigation link remains');
 
-        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa-IR'");
+        $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'fa'");
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'index,follow' WHERE locale = 'en'");
         $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = " . $pdo->quote($articlePublicId));
         cms_multilingual_build_sitemap($pdo);
@@ -1308,12 +1308,12 @@ try {
         $withdrawPublicId = '01JGFJJ0000000000000000004';
         $withdrawSuffix = substr(hash('sha256', $uuid()), 0, 10);
         $withdrawSlugs = [
-            'fa-IR' => 'withdrawal-fa-' . $withdrawSuffix,
+            'fa' => 'withdrawal-fa-' . $withdrawSuffix,
             'en' => 'withdrawal-en-' . $withdrawSuffix,
             'ar' => 'withdrawal-ar-' . $withdrawSuffix,
         ];
         $withdrawHash = str_repeat('e', 64);
-        $withdrawSourcePath = 'published/fa-IR/article/' . $withdrawSlugs['fa-IR'] . '/index.html';
+        $withdrawSourcePath = 'published/fa/article/' . $withdrawSlugs['fa'] . '/index.html';
         $withdrawSourceFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $withdrawSourcePath);
         $withdrawRedirectPaths = [];
         foreach (array_keys($withdrawSlugs) as $locale) {
@@ -1344,7 +1344,7 @@ try {
                 throw new RuntimeException('Could not write withdrawal fixture output.');
             }
             $withdrawRedirectPaths[$locale] = $redirectPath;
-            if ($locale !== 'fa-IR') {
+            if ($locale !== 'fa') {
                 $insertTranslation = $pdo->prepare(
                     "INSERT INTO mod_multilingual_entries
                         (source_content_id, content_type, locale, slug, title, status, html_path, html_hash,
@@ -1369,7 +1369,7 @@ try {
              VALUES (:public_id, 'article', :slug, 'Withdrawal fixture', '', 'published', 'fixture/withdrawal.json', :source_hash, :author_id, CURRENT_TIMESTAMP)"
         )->execute([
             'public_id' => $withdrawPublicId,
-            'slug' => $withdrawSlugs['fa-IR'],
+            'slug' => $withdrawSlugs['fa'],
             'source_hash' => $withdrawHash,
             'author_id' => $authorId,
         ]);
@@ -1404,7 +1404,7 @@ try {
         }
         $withdrawSitemap = (string) file_get_contents($project . DIRECTORY_SEPARATOR . cms_multilingual_build_sitemap($pdo));
         $withdrawUrls = [
-            'fa-IR' => 'http://migration-test.example.test/article/' . rawurlencode($withdrawSlugs['fa-IR']) . '/',
+            'fa' => 'http://migration-test.example.test/article/' . rawurlencode($withdrawSlugs['fa']) . '/',
             'en' => 'http://migration-test.example.test/en/article/' . rawurlencode($withdrawSlugs['en']) . '/',
             'ar' => 'http://migration-test.example.test/ar/article/' . rawurlencode($withdrawSlugs['ar']) . '/',
         ];
@@ -1441,7 +1441,7 @@ try {
         $deleteSuffix = substr(hash('sha256', $uuid()), 0, 10);
         $deleteSourceSlug = 'deleted-source-' . $deleteSuffix;
         $deleteEnglishSlug = 'deleted-translation-' . $deleteSuffix;
-        $deleteSourcePath = 'published/fa-IR/article/' . $deleteSourceSlug . '/index.html';
+        $deleteSourcePath = 'published/fa/article/' . $deleteSourceSlug . '/index.html';
         $deleteEnglishPath = 'published/en/article/' . $deleteEnglishSlug . '/index.html';
         $deleteSourceFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $deleteSourcePath);
         $deleteEnglishFile = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $deleteEnglishPath);
@@ -1454,10 +1454,10 @@ try {
         $deleteBodyHtml = '<p>private translated body fixture</p>';
         $deletePendingBodyHtml = '<p>pending translated body fixture</p>';
         $deletePublicFiles = [
-            'fa-IR' => $deleteSourceFile,
+            'fa' => $deleteSourceFile,
             'en' => $deleteEnglishFile,
         ];
-        foreach (['fa-IR', 'en'] as $locale) {
+        foreach (['fa', 'en'] as $locale) {
             $temporaryArtifactDirectories[] = $publishedPath . DIRECTORY_SEPARATOR . $locale;
             $temporaryArtifactDirectories[] = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . 'article';
         }
@@ -1541,7 +1541,7 @@ try {
         $disabledDeleteQueue->execute(['source_id' => $deleteFixtureId]);
         $assert((int) $disabledDeleteQueue->fetchColumn() === 1,
             'deleting a source queues cleanup for its disabled translated locale');
-        cms_multilingual_purge_deleted_source($pdo, $deleteFixtureId, 'fa-IR');
+        cms_multilingual_purge_deleted_source($pdo, $deleteFixtureId, 'fa');
         cms_multilingual_purge_deleted_source($pdo, $deleteFixtureId, 'en');
         $deletedTranslationCount = $pdo->prepare(
             'SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = :source_id'
@@ -1552,7 +1552,7 @@ try {
         );
         $deletedSourceOutputCount->execute(['output_key' => 'entry:' . $deleteFixtureId]);
         $deleteRedirects = [];
-        foreach (['fa-IR' => $deleteSourceSlug, 'en' => $deleteEnglishSlug] as $locale => $slug) {
+        foreach (['fa' => $deleteSourceSlug, 'en' => $deleteEnglishSlug] as $locale => $slug) {
             $redirectPath = $publishedPath . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
             $redirectData = is_file($redirectPath) ? json_decode((string) file_get_contents($redirectPath), true) : null;
             $deleteRedirects[$locale] = is_array($redirectData)
@@ -1562,7 +1562,7 @@ try {
             && !is_file($deleteBodyFile) && !is_file($deletePendingBodyFile)
             && (int) $deletedTranslationCount->fetchColumn() === 0
             && (int) $deletedSourceOutputCount->fetchColumn() === 0
-            && $deleteRedirects['fa-IR'] && $deleteRedirects['en'],
+            && $deleteRedirects['fa'] && $deleteRedirects['en'],
             'deleting a source purges Persian and disabled-locale public/private files, removes translation rows and records terminal 410 redirects');
         $pdo->prepare(
             "DELETE FROM mod_multilingual_build_queue
@@ -1700,7 +1700,7 @@ try {
         $assert(!file_exists($disabledOutputMarker) && !is_dir($disabledOutputDirectory),
             'disabling a locale removes its complete generated public output directory');
         $disabledEnglishDocument = cms_multilingual_build_document(
-            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId
         );
         $assert(!str_contains($disabledEnglishDocument, 'hreflang="en"')
@@ -1821,7 +1821,7 @@ try {
         $pdo->beginTransaction();
         $pdo->prepare(
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status, attempts)
-             VALUES ('entry', :source_id, 'fa-IR', 'previous-source-revision', 'done', 4),
+             VALUES ('entry', :source_id, 'fa', 'previous-source-revision', 'done', 4),
                     ('entry', :source_id, 'en', 'previous-source-revision', 'done', 4)
              ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'done',
                  attempts = 4, updated_at = CURRENT_TIMESTAMP"
@@ -1830,7 +1830,7 @@ try {
         $revivedQueue = $pdo->prepare(
             "SELECT locale, status, attempts FROM mod_multilingual_build_queue
              WHERE target_type = 'entry' AND target_key = :source_id
-               AND locale IN ('fa-IR', 'en') AND status = 'pending' ORDER BY locale"
+               AND locale IN ('fa', 'en') AND status = 'pending' ORDER BY locale"
         );
         $revivedQueue->execute(['source_id' => $articlePublicId]);
         $revivedRows = $revivedQueue->fetchAll(PDO::FETCH_ASSOC);
@@ -1883,7 +1883,7 @@ try {
         $oldPrefixArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
         $updatedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english-updated/';
         $updatedSourceDocument = cms_multilingual_build_document(
-            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId
         );
         $updatedEnglishDocument = cms_multilingual_build_document(
@@ -1911,7 +1911,7 @@ try {
         cms_multilingual_build_sitemap($pdo);
         $withdrawnSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $withdrawnSourceDocument = cms_multilingual_build_document(
-            $pdo, 'fa-IR', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
+            $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId
         );
         $assert(!isset($withdrawnSitemap[$updatedArticleUrl])
