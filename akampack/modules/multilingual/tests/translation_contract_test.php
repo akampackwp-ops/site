@@ -25,8 +25,8 @@ $assert(cms_multilingual_translation_is_source_copy('عنوان فارسی', 'ع
 $assert(!cms_multilingual_translation_is_source_copy('متوسط', 'متوسط', 'ar'),
     'valid shared Arabic spelling remains allowed for Arabic');
 
-$sourceHtml = '<main><section class="hero"><h1>عنوان فارسی</h1><p>بیش از ۲۵۰٪ با LDPE</p><img src="/media/a.webp" alt="تصویر فارسی"><a href="/page/">پیوند</a></section></main>';
-$targetHtml = '<main><section class="hero"><h1>English title</h1><p>More than 250% with LDPE</p><img src="/media/a.webp" alt="Product image"><a href="/page/">Link</a></section></main>';
+$sourceHtml = '<header class="site"><nav><a href="/page/">خانه</a></nav></header><main><section class="hero"><h1>عنوان فارسی</h1><p>بیش از ۲۵۰٪ با LDPE</p><img src="/media/a.webp" alt="تصویر فارسی"><a href="/page/">پیوند</a></section></main><footer class="site"><p>تماس</p></footer>';
+$targetHtml = '<header class="site"><nav><a href="/page/">Home</a></nav></header><main><section class="hero"><h1>English title</h1><p>More than 250% with LDPE</p><img src="/media/a.webp" alt="Product image"><a href="/page/">Link</a></section></main><footer class="site"><p>Contact</p></footer>';
 $sourceSignature = cms_multilingual_html_protected_signature($sourceHtml, 'en');
 $targetSignature = cms_multilingual_html_protected_signature($targetHtml, 'en');
 $assert($sourceSignature['structure'] === $targetSignature['structure'],
