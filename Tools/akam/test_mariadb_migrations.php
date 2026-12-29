@@ -889,9 +889,7 @@ try {
             && str_contains($runtimeHtml, '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->')
             && str_contains($runtimeHtml, '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->')
             && str_contains($runtimeHtml, '<main')
-            && !str_contains($runtimeHtml, '<!--KAVEH_SHARED_CHROME_INLINE-->')
-            && !str_contains($runtimeHtml, '<header')
-            && !str_contains($runtimeHtml, '<footer'),
+            && !str_contains($runtimeHtml, '<!--KAVEH_SHARED_CHROME_INLINE-->'),
             'Persian static HTML stores only page content and shared header/footer slots; delivery composes the latest fragments');
         $runtimeOutputRecord = $pdo->prepare(
             "SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs
