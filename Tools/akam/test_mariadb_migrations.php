@@ -648,6 +648,25 @@ try {
         $assert($beforeRetry === $afterRetry,
             're-running the real module upgrade is idempotent and does not duplicate translation, category, language or redirect records');
 
+        $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_type = 'site' AND target_key = 'source-chrome' AND locale = 'fa-IR'");
+        $pdo->exec(
+            "INSERT INTO mod_multilingual_build_queue
+                (target_type, target_key, locale, reason, status, attempts)
+             VALUES ('site', 'source-chrome', 'fa-IR', 'old-source-archive-error', 'pending', 4)"
+        );
+        cms_multilingual_queue_source_archive_retry($pdo);
+        cms_multilingual_queue_source_archive_retry($pdo);
+        $sourceArchiveRetryRows = $pdo->query(
+            "SELECT reason, status, attempts FROM mod_multilingual_build_queue
+             WHERE target_type = 'site' AND target_key = 'source-chrome' AND locale = 'fa-IR' AND status = 'pending'"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $assert(count($sourceArchiveRetryRows) === 1,
+            'repeated source-archive retry scheduling keeps exactly one pending MariaDB queue record');
+        $assert(($sourceArchiveRetryRows[0]['reason'] ?? '') === 'source-archive-retry'
+            && ($sourceArchiveRetryRows[0]['status'] ?? '') === 'pending'
+            && (int) ($sourceArchiveRetryRows[0]['attempts'] ?? -1) === 0,
+            'source-archive retry scheduling refreshes the durable reason, pending state and retry budget');
+
         // Exercise the post-upgrade locale/homepage/sitemap artifacts against actual
         // MariaDB rows, including a published and explicitly verified same-page locale.
         $authorId = (int) $pdo->query("SELECT id FROM users ORDER BY id LIMIT 1")->fetchColumn();
