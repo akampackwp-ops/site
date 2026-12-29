@@ -286,14 +286,19 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
 
     $rows = $pdo->query(
-        "SELECT html_path, html_hash, 1 AS is_source FROM mod_multilingual_source_outputs
+        "SELECT html_path, html_hash, 1 AS is_source, 0 AS is_pending
+         FROM mod_multilingual_source_outputs
          WHERE html_path LIKE 'published/%/page/%/index.html'
             OR html_path LIKE 'published/%/article/%/index.html'
          UNION ALL
-         SELECT html_path, html_hash, 0 AS is_source FROM mod_multilingual_entries
-         WHERE status = 'published' AND html_path IS NOT NULL
-           AND (html_path LIKE 'published/%/page/%/index.html'
-             OR html_path LIKE 'published/%/article/%/index.html')
+         SELECT entry.html_path, COALESCE(entry.html_hash, REPEAT('0', 64)) AS html_hash,
+                0 AS is_source, IF(entry.status = 'draft', 1, 0) AS is_pending
+         FROM mod_multilingual_entries entry
+         INNER JOIN content_items source ON source.public_id = entry.source_content_id
+             AND source.status = 'published'
+         WHERE entry.status IN ('draft', 'published') AND entry.html_path IS NOT NULL
+           AND (entry.html_path LIKE 'published/%/page/%/index.html'
+             OR entry.html_path LIKE 'published/%/article/%/index.html')
          ORDER BY is_source DESC, html_path"
     )->fetchAll(PDO::FETCH_ASSOC);
     $active = [];
@@ -307,6 +312,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         $active[$path] = [
             'hash' => $hash,
             'is_source' => (int) ($row['is_source'] ?? 0) === 1,
+            'is_pending' => (int) ($row['is_pending'] ?? 0) === 1,
             'locale' => $matches[1],
             'type' => $matches[2],
             'slug' => $matches[3],
@@ -322,8 +328,12 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
          ON DUPLICATE KEY UPDATE html_hash = VALUES(html_hash), github_sha = VALUES(github_sha), synced_at = CURRENT_TIMESTAMP'
     );
     $updateTargetHash = $pdo->prepare(
-        "UPDATE mod_multilingual_entries SET html_hash = :hash
-         WHERE html_path = :path AND status = 'published'"
+        "UPDATE mod_multilingual_entries
+         SET html_hash = :hash,
+             status = 'published',
+             title = CASE WHEN :title <> '' THEN :title ELSE title END,
+             published_at = COALESCE(published_at, CURRENT_TIMESTAMP)
+         WHERE html_path = :path AND status IN ('draft', 'published')"
     );
     $synced = [];
     $pulled = [];
@@ -369,7 +379,15 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         ['published', $artifact['locale'], $artifact['type'], $artifact['slug']]
                     );
                     cms_multilingual_write_html($directory, 'index.html', $remoteHtml);
-                    $updateTargetHash->execute(['hash' => $remoteHash, 'path' => $relativePath]);
+                    $translatedTitle = '';
+                    if (preg_match('~<h1\\b[^>]*>(.*?)</h1\\s*>~is', $remoteHtml, $titleMatch) === 1) {
+                        $translatedTitle = trim(html_entity_decode(
+                            strip_tags((string) $titleMatch[1]),
+                            ENT_QUOTES | ENT_HTML5,
+                            'UTF-8'
+                        ));
+                    }
+                    $updateTargetHash->execute(['hash' => $remoteHash, 'title' => $translatedTitle, 'path' => $relativePath]);
                     $upsert->execute(['path' => $relativePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
                     $pulled[] = $relativePath;
                 } else {
