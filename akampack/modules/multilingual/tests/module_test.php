@@ -209,9 +209,11 @@ $assert(!str_contains($settingsSource, "'fr' =>")
     && !str_contains($settingsSource, "'tr' =>")
     && str_contains($settingsSource, "'url_prefix' => 'zh'"),
     'language settings do not use short locale aliases or a seed-incompatible Chinese URL prefix');
-$assert(is_subclass_of(CmsMultilingualTranslationContentViolation::class, InvalidArgumentException::class)
-    && is_subclass_of(CmsMultilingualProtectedTokenViolation::class, CmsMultilingualTranslationContentViolation::class)
-    && (new CmsMultilingualProtectedTokenViolation('protected-token test')) instanceof CmsMultilingualTranslationContentViolation,
+$assert(is_subclass_of(CmsMultilingualTranslationContentViolation::class, DomainException::class)
+    && is_subclass_of(CmsMultilingualProtectedTokenViolation::class, InvalidArgumentException::class)
+    && is_subclass_of(CmsMultilingualSourceCopyViolation::class, InvalidArgumentException::class)
+    && (new CmsMultilingualProtectedTokenViolation('protected-token test')) instanceof CmsMultilingualRecoverableTranslationViolation
+    && (new CmsMultilingualSourceCopyViolation('source-copy test')) instanceof CmsMultilingualRecoverableTranslationViolation,
     'translation content and protected-token violations use stable exception types rather than matching localized error-message text');
 $assert(str_contains($translationServiceSource, 'function cms_multilingual_ensure_segment_memory_table')
     && substr_count($moduleSource, 'cms_multilingual_ensure_segment_memory_table($pdo)') === 2,
