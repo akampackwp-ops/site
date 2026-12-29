@@ -809,11 +809,11 @@ $upgradeBackfillCode = $upgradeBackfillStart !== false && $upgradeBackfillEnd !=
     : '';
 $assert(($manifest['version'] ?? '') === '1.18.28'
     && str_contains($upgradeBackfillCode, 'multilingual-upgrade-')
-    && str_contains($upgradeBackfillCode, "WHERE status IN ('draft', 'published')")
+    && str_contains($upgradeBackfillCode, "WHERE status = 'published'")
     && str_contains($upgradeBackfillCode, 'ORDER BY id ASC LIMIT 200')
     && str_contains($upgradeBackfillCode, 'cms_order_chatgpt_enqueue_content_event')
     && str_contains($upgradeBackfillCode, '$upgradeRevision'),
-    'module upgrade backfills every existing draft and published content item into the durable automation queue');
+    'module upgrade backfills only published pages and articles into the durable content-event queue');
 $assert(str_contains($moduleSource, 'cms_multilingual_queue_rebuild($pdo, true);'),
     'module upgrade queues a bounded audit of every published translation so incomplete legacy HTML is removed from the index until repaired');
 $assert(!str_contains($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event(')
