@@ -217,3 +217,41 @@
 .language-option .language-option-status{margin-inline-start:auto;max-width:45%;color:#71808a;font-size:10px;line-height:1.5;text-align:end;white-space:normal}
 .language-option .language-option-status.is-ready{color:#21834a}
 .language-option .language-option-status.has-failure{color:#b04444}
+
+
+/* Keep the favicon selector visually neutral inside the dark primary form-button rule. */
+.settings-form .favicon-dropzone{
+  display:grid;
+  place-items:center;
+  width:112px;
+  height:112px;
+  min-height:112px;
+  padding:0;
+  border:1px dashed #b9c8ce;
+  border-radius:9px;
+  background:#f8fafb;
+  color:#71838c;
+  font:inherit;
+  box-shadow:none;
+  appearance:none;
+  -webkit-appearance:none;
+}
+.settings-form .favicon-dropzone:hover,
+.settings-form .favicon-dropzone:focus-visible{
+  border-color:#718f9c;
+  background:#f3f8fa;
+  color:#526773;
+}
+.settings-form .favicon-dropzone:active{transform:none}
+.settings-form .favicon-dropzone-image{width:64px;height:64px;object-fit:contain}
+.settings-form .favicon-dropzone-plus{color:#71838c;font-size:34px;font-weight:300;line-height:1}
+.settings-form .favicon-delete-button{
+  min-height:0;
+  padding:0;
+  border:1px solid #f0d7d7;
+  background:#fff;
+  color:#c34444;
+  box-shadow:none;
+}
+.settings-form .favicon-delete-button:hover{border-color:#e4bcbc;background:#fff7f7;color:#a93232}
+.settings-form .favicon-delete-button[hidden]{display:none}
