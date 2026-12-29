@@ -11,7 +11,6 @@ on:
       - "akampack/app/installation_preflight.php"
       - "akampack/modules/multilingual/module.php"
       - "akampack/modules/multilingual/translation_service.php"
-      - "akampack/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php"
       - "akampack/app/order_chatgpt_automation.php"
       - "akampack/seo/order-chatgpt.php"
       - "akampack/seo/package_service.php"
@@ -82,3 +81,4 @@ jobs:
           MARIADB_USER: root
           MARIADB_PASSWORD: root
         run: php Tools/akam/test_mariadb_migrations.php
+
