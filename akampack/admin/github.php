@@ -473,6 +473,7 @@ try {
 $languageChangedCount = count(array_filter($languageReviews, static fn(array $review): bool =>
     !hash_equals((string) ($review['source_hash'] ?? ''), (string) ($review['current_source_hash'] ?? ''))
 ));
+$languageReviewCount = count($languageReviews);
 $languageWaitingCount = max(0, $languageReviewCount - $languageChangedCount);
 $languageReviewPromptLines = [
     '# دستورکار ترجمه HTML آکام‌پک',
