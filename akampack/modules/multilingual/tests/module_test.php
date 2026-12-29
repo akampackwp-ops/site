@@ -818,9 +818,9 @@ $assert($seoCommitPosition !== false && $seoQueuePosition !== false && $seoCommi
     'SEO delivery commits all metadata before enqueueing the event that may publish a plain-text translation notice');
 $autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(');
 $autoTranslationNoticePosition = strpos($automationSource, 'cms_multilingual_publish_translation_notices(');
-$assert($autoSeoPosition !== false && $autoTranslationNoticePosition !== false && $autoSeoPosition < $autoTranslationNoticePosition
+$assert($autoSeoPosition !== false && $autoTranslationNoticePosition !== false && $autoTranslationNoticePosition < $autoSeoPosition
     && !str_contains($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content('),
-    'content automation handles SEO independently and publishes plain-text translation notices without an SEO prerequisite');
+    'translation notice publication happens before independent SEO work and does not wait for SEO readiness or delivery');
 $assert(str_contains($automationSource, '($seoResult[\'status\'] ?? \'\') === \'order-state-unverified\''),
     'an unverified legacy SEO order keeps its content event retryable instead of silently consuming the SEO prerequisite');
 $assert(str_contains($automationSource, "'seo_title' => trim")
