@@ -543,15 +543,10 @@ $assert(str_contains($translationService, 'function cms_multilingual_source_meta
 $assert(str_contains($translationService, 'metadata_sha256'), 'Translation packages carry a source metadata fingerprint');
 $assert(str_contains($translationService, "'schema' => 3") && str_contains($translationService, "!in_array((\$package['schema'] ?? null), [1, 2, 3], true)"), 'Translation imports accept compatible package schemas only with metadata hash validation');
 $assert(str_contains($translationService, "!in_array((\$bundle['schema'] ?? null), [1, 2], true)"), 'Translation bundle imports accept only compatible schema versions');
-$assert(str_contains($translationOrders, '$sourceMetaHash'), 'Automatic translation order identity includes the complete source metadata fingerprint');
-$assert(str_contains($translationOrders, 'metadata_sha256') && str_contains($translationOrders, 'metadata_segments') && str_contains($translationOrders, 'Translate only the body segments'), 'Automatic translation instructions include SEO metadata and preserve its source fingerprint');
-$assert(str_contains($translationOrders, "!in_array((\$delivery['bundle']['schema'] ?? null), [1, 2], true)"), 'Multilingual delivery importer accepts only compatible bundle schemas');
-$orderSchema = json_decode((string) file_get_contents($root . '/modules/multilingual/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
-$deliverySchema = json_decode((string) file_get_contents($root . '/modules/multilingual/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
-$assert(($orderSchema['properties']['bundle']['properties']['schema']['enum'] ?? null) === [1, 2], 'Multilingual order contract accepts compatible bundle schema versions');
-$assert(($deliverySchema['properties']['bundle']['properties']['schema']['enum'] ?? null) === [1, 2], 'Multilingual delivery contract accepts compatible bundle schema versions');
-$assert(in_array('metadata_sha256', $orderSchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual order schema requires the source metadata fingerprint');
-$assert(in_array('metadata_sha256', $deliverySchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual delivery schema requires the source metadata fingerprint');
+$assert(!str_contains($translationNoticeSource, 'order.schema.json')
+    && !str_contains($translationNoticeSource, 'delivery.schema.json')
+    && !str_contains($translationNoticeSource, 'cms_multilingual_import_chatgpt_orders'),
+    'the notice publisher has no dependency on legacy JSON translation order or delivery packages');
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
 $assert(str_contains($multilingualModule, "WHERE status = 'published' AND id > :last_id"), 'Multilingual install, activation and upgrade backfill only published pages and articles for plain-text notices');
 $assert(str_contains($multilingualModule, '$installRevision') && str_contains($multilingualModule, '$upgradeRevision'), 'Multilingual install and upgrade wake previously waiting automation events');
