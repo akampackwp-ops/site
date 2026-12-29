@@ -3473,64 +3473,11 @@ function cms_multilingual_build_document(
         . '<main><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
         . $assetScripts . '</body></html>';
 
-    // Static-first routes must be complete HTML files: inline shared chrome and
-    // the per-page language switcher at build time instead of requiring static.php.
-    $siteRoot = realpath(dirname(__DIR__, 2));
-    $publishedRoot = $siteRoot !== false ? realpath($siteRoot . DIRECTORY_SEPARATOR . 'published') : false;
-    $sharedDirectoryPath = $siteRoot !== false
-        ? $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_shared'
-        : '';
-    $sharedDirectory = $sharedDirectoryPath !== '' && !is_link($sharedDirectoryPath) && is_dir($sharedDirectoryPath)
-        ? realpath($sharedDirectoryPath) : false;
-    if ($publishedRoot === false || $sharedDirectory === false
-        || !str_starts_with(
-            rtrim(str_replace('\\', '/', $sharedDirectory), '/') . '/',
-            rtrim(str_replace('\\', '/', $publishedRoot), '/') . '/'
-        )) {
-        throw new RuntimeException('اجزای مشترک HTML برای تولید خروجی ایستا در دسترس نیستند.');
-    }
-    $headerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'header.html';
-    $footerPath = $sharedDirectory . DIRECTORY_SEPARATOR . 'footer.html';
-    $sharedHeader = !is_link($headerPath) && is_file($headerPath) && is_readable($headerPath)
-        && filesize($headerPath) <= 1_048_576 ? file_get_contents($headerPath) : false;
-    $sharedFooter = !is_link($footerPath) && is_file($footerPath) && is_readable($footerPath)
-        && filesize($footerPath) <= 1_048_576 ? file_get_contents($footerPath) : false;
-    if (!is_string($sharedHeader) || !is_string($sharedFooter)) {
-        throw new RuntimeException('فایل HTML هدر یا فوتر مشترک برای تولید ایستا موجود نیست.');
-    }
-    $sharedFooter = preg_replace(
-        '/<footer\\s+class=["\\x27]public-footer["\\x27]\\s*>(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>/is',
-        '$1',
-        $sharedFooter
-    ) ?? $sharedFooter;
-    $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
-    if ($languageSwitcher !== '') {
-        if (str_contains($sharedHeader, $switcherSlot)) {
-            $sharedHeader = str_replace($switcherSlot, $languageSwitcher, $sharedHeader);
-        } elseif (str_contains($sharedHeader, '{{KAVEH_LANGUAGE_SWITCHER}}')) {
-            $sharedHeader = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $sharedHeader);
-        } else {
-            $headerClose = strripos($sharedHeader, '</header>');
-            if ($headerClose === false) throw new RuntimeException('جایگاه منوی زبان در هدر مشترک پیدا نشد.');
-            $sharedHeader = substr_replace($sharedHeader, $languageSwitcher, $headerClose, 0);
-        }
-    } else {
-        $sharedHeader = str_replace([$switcherSlot, '{{KAVEH_LANGUAGE_SWITCHER}}'], '', $sharedHeader);
-    }
-    $html = str_replace(
-        ['<!--KAVEH_SHARED_HEADER-->', '<!--KAVEH_SHARED_FOOTER-->'],
-        [$sharedHeader, $sharedFooter],
-        $html
-    );
-    $html = preg_replace(
-        '~<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->.*?<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->~s',
-        '',
-        $html
-    ) ?? $html;
-    if (str_contains($html, '<!--KAVEH_SHARED_HEADER-->') || str_contains($html, '<!--KAVEH_SHARED_FOOTER-->')) {
-        throw new RuntimeException('جایگاه اجزای مشترک در HTML ایستا جایگزین نشد.');
-    }
-    $html = str_replace('</body>', '<!--KAVEH_SHARED_CHROME_INLINE--></body>', $html);
+    // Store only the page-specific document and stable insertion points.
+    // The latest locale header/footer are composed by static.php on every request,
+    // so changing shared chrome never requires rewriting cached page files.
+    // Keep the language-switcher payload page-specific; static.php inserts it
+    // into the locale's shared header when serving this document.
     return cms_asset_version_html($html);
 }
 
