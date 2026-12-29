@@ -81,7 +81,8 @@ $assert(str_contains($rewrite, '%{ENV:REDIRECT_CMS_STATIC_INTERNAL} !=1')
 $assert(is_string($publishedRewrite)
     && str_contains($publishedRewrite, 'RewriteCond %{REQUEST_FILENAME} !-f')
     && str_contains($publishedRewrite, '../static.php?locale=fa&type=page&slug=$1')
-    && str_contains($publishedRewrite, '../static.php?locale=$1&type=$2&slug=$3')
+    && str_contains($publishedRewrite, '../static.php?locale=$1&type=page&slug=$2')
+    && str_contains($publishedRewrite, '../static.php?locale=$1&type=article&slug=$2')
     && !str_contains($publishedRewrite, 'Require all denied'),
     'missing static artifacts safely fall back to the existing PHP renderer without blocking internal static file access');
 $assert(is_string($publishedRewrite)
