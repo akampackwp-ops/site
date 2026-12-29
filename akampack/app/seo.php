@@ -140,7 +140,9 @@ function cms_seo_static_noindex_marker_sync(bool $enabled): void
 {
     $cmsRoot = realpath(dirname(__DIR__));
     $publishedPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'published';
-    if ($cmsRoot === false || is_link($publishedPath) || !is_dir($publishedPath)) return;
+    if ($cmsRoot === false) throw new RuntimeException('ریشه سامانه برای تنظیم noindex معتبر نیست.');
+    if (is_link($publishedPath)) throw new RuntimeException('مسیر خروجی ایستا نمی‌تواند symlink باشد.');
+    if (!is_dir($publishedPath)) return;
     $publishedRoot = realpath($publishedPath);
     if ($publishedRoot === false || !is_dir($publishedRoot)) return;
     $rootPrefix = rtrim(str_replace(chr(92), '/', $cmsRoot), '/') . '/';
