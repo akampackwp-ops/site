@@ -151,7 +151,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'مقصد: ' . $targetPath . "\n"
             . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
             . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
-            . "اقدام: HTML فارسی را با HTML مقصد مقایسه کن؛ فقط بخش‌های تغییرکرده را ترجمه و مستقیماً در فایل HTML مقصد اعمال کن. ساختار HTML، کلاس‌ها، پیوندها و ویژگی‌های دسترس‌پذیری را حفظ کن. نشانگر بالا را دقیقاً در ابتدای HTML مقصد نگه دار/به‌روز کن تا CMS نسخه ترجمه را تشخیص دهد. پس از commit موفق فایل HTML مقصد، همین فایل اعلان متنی را حذف کن.\n";
+            . "اقدام: HTML فارسی را با HTML مقصد مقایسه کن؛ فقط بخش‌های تغییرکرده را ترجمه و مستقیماً در فایل HTML مقصد اعمال کن. ساختار HTML، کلاس‌ها، پیوندها و ویژگی‌های دسترس‌پذیری را حفظ کن. نشانگر بالا را دقیقاً در ابتدای HTML مقصد نگه دار/به‌روز کن تا CMS نسخه ترجمه را تشخیص دهد. فایل اعلان را حذف نکن؛ Worker پس از دریافت HTML و تأیید نشانگر نسخه، آن را خودکار می‌بندد.\n";
         $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
         $existing = cms_github_workspace_request('GET', $noticePath);
         $existingContent = is_string($existing['content'] ?? null)
@@ -446,7 +446,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     && !hash_equals((string) $artifact['current_source_hash'], (string) $artifact['translated_source_hash']);
                 if (!is_file($file) || !hash_equals($remoteHash, $localHash)
                     || !hash_equals($remoteSha, $storedSha) || !hash_equals($remoteHash, $storedHash)
-                    || $sourceRevisionNeedsPromotion) {
+                    || $sourceRevisionNeedsPromotion || !empty($artifact['is_pending'])) {
                     $directory = cms_multilingual_ensure_directory(
                         $root,
                         ['published', $artifact['locale'], $artifact['type'], $artifact['slug']]
@@ -477,6 +477,26 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     $pulled[] = $relativePath;
                 } else {
                     $unchanged[] = $relativePath;
+                }
+                // Close only the notice for this exact source revision. If a newer
+                // source edit created a replacement notice, its fingerprint differs.
+                if (defined('CMS_SITE_ID') && is_string(CMS_SITE_ID)
+                    && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) === 1
+                    && preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', (string) $artifact['source_content_id']) === 1) {
+                    $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $artifact['locale'] . '/' . $artifact['source_content_id'] . '.txt';
+                    $notice = cms_github_workspace_request('GET', $noticePath);
+                    $noticeContent = is_string($notice['content'] ?? null)
+                        ? base64_decode((string) $notice['content'], true) : false;
+                    $noticeSha = is_string($notice['sha'] ?? null) ? $notice['sha'] : '';
+                    if (is_string($noticeContent)
+                        && str_contains($noticeContent, 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $artifact['source_fingerprint'])
+                        && preg_match('/\A[a-f0-9]{40}\z/iD', $noticeSha) === 1) {
+                        cms_github_workspace_request('DELETE', $noticePath, [
+                            'message' => 'Close verified translation notice ' . $artifact['locale'] . ' ' . $artifact['source_content_id'],
+                            'sha' => $noticeSha,
+                            'branch' => 'main',
+                        ]);
+                    }
                 }
                 continue;
             }
