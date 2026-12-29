@@ -80,9 +80,22 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $entry['slug']) === 1
             ? (string) $entry['slug'] : $sourceSlug;
         $targetPath = 'published/' . $locale . '/' . $type . '/' . $targetSlug . '/index.html';
-        if (is_array($entry) && is_string($entry['html_path'] ?? null)
-            && preg_match('/\Apublished\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\/index\.html\z/uD', $entry['html_path']) === 1) {
-            $targetPath = (string) $entry['html_path'];
+        $entryPathValid = false;
+        $entryPathSlug = '';
+        if (is_array($entry) && is_string($entry['html_path'] ?? null)) {
+            $entryPathValid = preg_match(
+                '/\Apublished\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD',
+                $entry['html_path'],
+                $entryPathMatch
+            ) === 1;
+            if ($entryPathValid) $entryPathSlug = (string) ($entryPathMatch[1] ?? '');
+            if (($entry['status'] ?? '') === 'published'
+                && (!$entryPathValid || !hash_equals($targetSlug, $entryPathSlug))) {
+                throw new RuntimeException('مسیر HTML ترجمه منتشرشده با نامک ثبت‌شده آن یکسان نیست: ' . $locale);
+            }
+            if ($entryPathValid && hash_equals($targetSlug, $entryPathSlug)) {
+                $targetPath = (string) $entry['html_path'];
+            }
         }
         $checkSlug->execute(['locale' => $locale, 'slug' => $targetSlug, 'source_id' => $contentId]);
         $slugOwner = $checkSlug->fetchColumn();
