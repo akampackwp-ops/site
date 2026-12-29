@@ -103,7 +103,7 @@ $assert($queueSource !== ''
     && str_contains($queueSource, 'translation-notice-retry')
     && str_contains($queueSource, 'if ($entryTransaction) $pdo->commit();'),
     'a successful Persian HTML build automatically publishes its text notice, and transient GitHub failures requeue the source');
-$assert(str_contains($queueSource, 'if (($sourceRow[\\'status\\'] ?? \\'\\') !== \\'published\\')')
+$assert(str_contains($queueSource, 'if (($sourceRow[\'status\'] ?? \'\') !== \'published\')')
     && str_contains($queueSource, 'cms_multilingual_purge_deleted_source($pdo'),
     'unpublishing a source purges Persian and destination HTML instead of generating translation notices');
 $assert(str_contains($serviceSource, 'cms_multilingual_assert_html_translation_structure(')
