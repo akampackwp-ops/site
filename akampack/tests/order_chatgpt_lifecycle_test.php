@@ -467,6 +467,9 @@ try {
         'a stale needs_revision marker cannot reopen a received multilingual order or re-import its delivery');
     $remoteFiles[$completedStatusPath] = $completedStatusRaw;
 
+    $returnedRemoteOrderPath = cms_order_chatgpt_remote_order_path('multilingual', 'orders', $translationId, $translationLocal);
+    $returnedStatusPath = cms_order_chatgpt_remote_order_path('multilingual', 'status', $translationId, $translationLocal);
+    $returnedStatusRawBefore = $remoteFiles[$returnedStatusPath] ?? null;
     $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
         'multilingual',
         $translationId,
@@ -483,6 +486,13 @@ try {
     $translationAfterReturnSync = cms_order_chatgpt_json_read($translationOrderPath);
     $assert(($translationAfterReturnSync['status'] ?? '') === 'returned',
         'late needs_revision status and delivery files cannot revive a returned multilingual order');
+    $returnedRemoteOrder = cms_order_chatgpt_github_read($returnedRemoteOrderPath);
+    $assert(($returnedRemoteOrder['status'] ?? '') === 'returned'
+        && ($returnedRemoteOrder['queue_status'] ?? '') === 'failed'
+        && !empty($translationAfterReturnSync['remote_return_marker_synced'])
+        && empty($translationAfterReturnSync['remote_return_pending'])
+        && ($remoteFiles[$returnedStatusPath] ?? null) === $returnedStatusRawBefore,
+        'returned multilingual orders are removed from the remote pending queue while the immutable needs_revision status file remains unchanged');
     $assert(!in_array($translationId, $returnedSync['deliveries'] ?? [], true),
         'returned multilingual deliveries are terminal and excluded from subsequent imports');
     $returnedIgnore = array_values(array_filter($returnedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
