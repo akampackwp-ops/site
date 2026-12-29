@@ -49,7 +49,9 @@ $assert(($order['properties']['internal_order_id']['pattern'] ?? null) === $idPa
 $requestIdPattern = '^multilingual-(?:(?:join-)?[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?|join)-[1-9][0-9]{0,8}$';
 $assert(($order['properties']['request_id']['pattern'] ?? null) === $requestIdPattern, 'request id identifies locale or shared order type');
 $assert(($delivery['properties']['request_id']['pattern'] ?? null) === $requestIdPattern, 'delivery can echo the readable request id');
-$assert(($delivery['properties']['internal_order_id']['pattern'] ?? null) === $idPattern, 'delivery can echo the internal order id');
+$assert(($delivery['properties']['internal_order_id']['pattern'] ?? null) === $idPattern, 'delivery can $assert(!str_contains($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingual_translation_jobs'),
+    'new multilingual installs and upgrades no longer create the retired automatic translation-job table');
+echo the internal order id');
 $remoteFilenamePattern = substr($requestIdPattern, 0, -1) . '\\.json$';
 $assert(($order['properties']['remote_order_filename']['pattern'] ?? null) === $remoteFilenamePattern
     && ($delivery['properties']['remote_order_filename']['pattern'] ?? null) === $remoteFilenamePattern
