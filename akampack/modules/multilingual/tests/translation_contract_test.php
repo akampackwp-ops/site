@@ -13,6 +13,10 @@ $assert(cms_multilingual_normalize_base_path('C:\\xampp\\htdocs\\akampack', 'C:\
     'Windows absolute installation paths are converted to the URL path relative to the document root');
 $assert(cms_multilingual_normalize_base_path('C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs\\akampack') === '',
     'Windows filesystem paths never appear in root-installed public URLs');
+$assert(cms_multilingual_html_has_filesystem_urls('<a href="C:/xampp/htdocs/akampack/page/">Page</a>'),
+    'legacy Windows filesystem URLs are recognized so the worker can rebuild malformed static HTML');
+$assert(!cms_multilingual_html_has_filesystem_urls('<a href="/akampack/page/">Page</a><img src="media/item.webp">'),
+    'valid public URLs and relative assets do not trigger unnecessary rebuilds');
 $assert(cms_multilingual_normalize_base_path('/akampack') === '/akampack',
     'valid URL base paths remain unchanged');
 $assert(cms_multilingual_language_display_name('en', 'fa', 'فارسی') === 'Persian'
