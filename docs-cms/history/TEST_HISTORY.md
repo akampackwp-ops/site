@@ -405,3 +405,16 @@ Commits:
 - Expanded UI/SEO — run `52527053539`: پنج job موفق، شامل WebKit، Public UI، Builder، sitemap چندزبانه و SEO؛ Firefox هنگام ثبت این گزارش هنوز در حال اجرا بود و نتیجه نهایی آن تأیید نشده است.
 
 این مورد تا پایان Firefox و تکمیل نهایی runها پیگیری می‌شود؛ آزمون یکپارچهٔ کامل تابع بازسازی چندزبانه با MariaDB و transport واحد همچنان باز است.
+
+## ترمیم آرشیو مرجوعی خراب‌شده و تأیید CI — ۱۴۰۵/۱۰/۰۸
+
+- اصلاح آزمون: `16545a686d30ac7a48f209e567ff96eed7c4c5c4`
+- در اجرای نخست، assertion جدید از فیلد عمومی `delivery_sha256` به‌جای hash ذخیره‌شده در index محلی یعنی `returned_delivery_sha256` استفاده می‌کرد؛ آزمون این خطای خودش را آشکار کرد. assertion به فیلد صحیح تغییر یافت.
+- سناریوی جدید پس از حذف آرشیو و فایل دلیل، محتوای فایل آرشیو را با payload دست‌کاری‌شده و فایل دلیل را با order_id و reason متعلق به رکورد دیگری جایگزین می‌کند؛ retry باید هر دو را در همان مسیرهای immutable ترمیم کند.
+- PHP syntax and tests — run `52527698174`: موفق؛ lint و آزمون‌های ایزوله موفق.
+- PHP module checks — run `52527698307`: موفق.
+- Windows tests — run `52527698232`: موفق.
+- SEO editor checks — run `52527698168`: موفق.
+- Expanded UI/SEO/browser suites — run `52527698181`: هر ۶ job موفق، شامل Firefox، WebKit، Public UI، Builder/editor، SEO و sitemap چندزبانه.
+- این تغییر فقط تست lifecycle را تغییر داد؛ workflow اختصاصی MariaDB به‌علت فیلتر مسیرهای خود برای این commit اجرا نشد. آخرین آزمون MariaDB سبز ثبت‌شده مربوط به commit قبلی است و این گزارش ادعای اجرای مجدد آن را ندارد.
+- آزمون یکپارچهٔ کامل تابع requeue با DB و transport واحد، شامل قطع بین انتشار حافظه و آرشیو مرجوعی، همچنان باز است.
