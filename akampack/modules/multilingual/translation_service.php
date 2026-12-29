@@ -5211,20 +5211,3 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
 }
 
 /** Recover translation jobs abandoned by a terminated provider worker. */
-function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): array
-{
-    if ($limit < 1 || $limit > 25 || $pdo->inTransaction()) {
-        throw new InvalidArgumentException('اندازه دسته ترجمه یا وضعیت تراکنش معتبر نیست.');
-    }
-    // The automatic JSON/provider translation pipeline is retired. Translations
-    // are now reviewed by editing the destination HTML directly in GitHub.
-    return [
-        'processed' => 0,
-        'failed' => 0,
-        'remaining' => 0,
-        'provider_configured' => false,
-        'retired' => true,
-    ];
-}
-
-/** Cancel a queued or failed automatic translation without deleting its history. */
