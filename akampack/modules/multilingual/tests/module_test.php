@@ -28,9 +28,9 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.49', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.50', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
-    'mod_multilingual_build_queue', 'mod_multilingual_source_outputs'] as $table) {
+    'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
 }
 foreach (['mod_multilingual_translation_jobs', 'mod_multilingual_segment_memory'] as $table) {
@@ -109,7 +109,14 @@ $assert(str_contains($serviceSource, 'published/fa/')
     && str_contains($moduleSource, "published/fa-IR/")
     && str_contains($moduleSource, "published/fa/"),
     'module upgrade migrates the legacy Persian locale and stored HTML paths without deleting source data');
- $assert(str_contains($moduleSource, "slug = 'أكام-باك'")
+ $assert(str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
+    && str_contains($moduleSource, "WHERE locale IN ('ar', 'en')")
+    && str_contains($moduleSource, "SET status = 'draft', html_hash = NULL")
+    && str_contains($moduleSource, "item->getFilename() === '_redirects.html'")
+    && str_contains($moduleSource, "published/ar/%")
+    && str_contains($moduleSource, "published/en/%"),
+    'one-time target HTML reset preserves route redirects and source records while preparing fresh Arabic and English translation reviews');
+$assert(str_contains($moduleSource, "slug = 'أكام-باك'")
     && str_contains($moduleSource, "slug = 'akam-pack'")
     && str_contains($moduleSource, "published/ar/page/akam-pack"),
     'Arabic AkamPack page receives an Arabic slug with a guarded file and database path migration');
