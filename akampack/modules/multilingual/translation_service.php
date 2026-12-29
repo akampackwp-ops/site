@@ -111,12 +111,12 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $targetSlug = is_array($entry) && is_string($entry['slug'] ?? null)
             && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $entry['slug']) === 1
             ? (string) $entry['slug'] : $sourceSlug;
-        $targetPath = 'published/' . $locale . '/' . ($type === 'article' ? 'article/' : '') . $targetSlug . '/index.html';
+        $targetPath = 'published/' . $locale . '/' . $targetSlug . '/index.html';
         $entryPathValid = false;
         $entryPathSlug = '';
         if (is_array($entry) && is_string($entry['html_path'] ?? null)) {
             $entryPathValid = preg_match(
-                '/\Apublished\/' . preg_quote($locale, '/') . '\/' . ($type === 'article' ? 'article/' : '') . '([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD',
+                '/\Apublished\/' . preg_quote($locale, '/') . '\/' . '([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD',
                 $entry['html_path'],
                 $entryPathMatch
             ) === 1;
@@ -151,7 +151,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $targets[] = ['locale' => $locale, 'path' => $targetPath];
     }
 
-    $sourcePath = 'published/fa/' . ($type === 'article' ? 'article/' : '') . $sourceSlug . '/index.html';
+    $sourcePath = 'published/fa/' . $sourceSlug . '/index.html';
     $sourceOutputQuery = $pdo->prepare(
         'SELECT source_hash, html_hash FROM mod_multilingual_source_outputs
          WHERE output_key = :output_key AND html_path = :html_path LIMIT 1'
@@ -595,7 +595,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     continue;
                 }
                 cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
-                $sourceRelative = 'published/fa/' . ($artifact['type'] === 'article' ? 'article/' : '') . (string) ($artifact['source_slug'] ?? '') . '/index.html';
+                $sourceRelative = 'published/fa/' . (string) ($artifact['source_slug'] ?? '') . '/index.html';
                 if (preg_match('/\\Apublished\\/fa\\/(?:article\\/)?[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
                     throw new RuntimeException('مسیر HTML فارسی مبدأ برای اعتبارسنجی ترجمه معتبر نیست.');
                 }
@@ -1497,7 +1497,7 @@ function cms_multilingual_slug_is_valid(string $slug): bool
         && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) === 1;
 }
 
-/** Build the canonical public path: pages live at the locale root; articles retain /article/. */
+/** Build the canonical public path: pages and articles both live at the locale root. */
 function cms_multilingual_content_url_path(string $prefix, string $contentType, string $slug): string
 {
     if (!in_array($contentType, ['page', 'article'], true) || !cms_multilingual_slug_is_valid($slug)
@@ -1506,7 +1506,6 @@ function cms_multilingual_content_url_path(string $prefix, string $contentType, 
         throw new InvalidArgumentException('مسیر محتوای چندزبانه معتبر نیست.');
     }
     $path = $prefix !== '' ? trim($prefix, '/') . '/' : '';
-    if ($contentType === 'article') $path .= 'article/';
     return $path . rawurlencode($slug) . '/';
 }
 
@@ -2439,7 +2438,7 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
     );
     $queued = 0;
     foreach ($rows as $row) {
-        $relative = 'published/fa/' . ($row['content_type'] === 'article' ? 'article/' : '') . $row['slug'] . '/index.html';
+        $relative = 'published/fa/' . $row['slug'] . '/index.html';
         $absolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
         $fileHash = !is_link($absolute) && is_file($absolute) ? hash_file('sha256', $absolute) : false;
         $valid = is_string($row['output_source_hash'] ?? null)
@@ -2466,7 +2465,7 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
     );
     $archiveQuery->execute();
     $archive = $archiveQuery->fetch(PDO::FETCH_ASSOC);
-    $archiveRelative = 'published/fa/index.html';
+    $archiveRelative = 'published/fa/blog/index.html';
     $archiveAbsolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $archiveRelative);
     $archiveFileHash = !is_link($archiveAbsolute) && is_file($archiveAbsolute)
         ? hash_file('sha256', $archiveAbsolute) : false;
@@ -2516,7 +2515,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $key = 'entry:' . $sourceRow['public_id'];
         $sourceOutputLookup->execute(['key' => $key]);
         $stored = $sourceOutputLookup->fetch(PDO::FETCH_ASSOC);
-        $relative = 'published/fa/' . ($sourceRow['content_type'] === 'article' ? 'article/' : '') . $sourceRow['slug'] . '/index.html';
+        $relative = 'published/fa/' . $sourceRow['slug'] . '/index.html';
         $output = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
         $outputHash = !is_link($output) && is_file($output) ? hash_file('sha256', $output) : false;
         $outdated = !is_array($stored)
@@ -2547,7 +2546,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     );
     $archiveOutputLookup->execute();
     $storedArchive = $archiveOutputLookup->fetch(PDO::FETCH_ASSOC);
-    $sourceArchiveRelative = 'published/fa/index.html';
+    $sourceArchiveRelative = 'published/fa/blog/index.html';
     $sourceArchiveFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceArchiveRelative);
     $sourceArchiveFileHash = !is_link($sourceArchiveFile) && is_file($sourceArchiveFile)
         ? hash_file('sha256', $sourceArchiveFile) : false;
@@ -2608,7 +2607,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
             }
         }
         $archive = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
-            . DIRECTORY_SEPARATOR . 'articles' . DIRECTORY_SEPARATOR . 'index.html';
+            . DIRECTORY_SEPARATOR . 'blog' . DIRECTORY_SEPARATOR . 'index.html';
         if ($force || $needsSharedRefresh) {
             $count += cms_multilingual_queue_locale_refresh($pdo, (string) $locale);
         } elseif (is_link($archive) || !is_file($archive)) {
@@ -2712,7 +2711,7 @@ function cms_multilingual_store_source_output(
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
         || preg_match('/\\Apublished\\/fa\\/(?:article\\/)?[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
-            && $relativePath !== 'published/fa/index.html') {
+            && $relativePath !== 'published/fa/blog/index.html') {
         throw new InvalidArgumentException('فراداده خروجی فارسی معتبر نیست.');
     }
     $statement = $pdo->prepare(
@@ -3668,7 +3667,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $pageSize = 12;
     $basePath = cms_multilingual_base_path();
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
-    $archiveBase = $basePath . '/' . $urlPrefix . '/articles/';
+    $archiveBase = $basePath . '/' . $urlPrefix . '/blog/';
     $heading = cms_multilingual_shared_value($pdo, $locale, 'blog:published_heading', 'مطالب منتشرشده');
     $articleLabel = cms_multilingual_shared_value($pdo, $locale, 'content:article_label', 'مقاله');
     $searchLabel = cms_multilingual_shared_value($pdo, $locale, 'blog:search_label', 'جستجو در مطالب');
@@ -3747,7 +3746,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $body .= '</nav>';
         $body .= '<div class="public-items">';
         foreach ($entries as $entry) {
-            $url = $basePath . '/' . $urlPrefix . '/article/' . rawurlencode((string) $entry['slug']) . '/';
+            $url = $basePath . '/' . $urlPrefix . '/' . rawurlencode((string) $entry['slug']) . '/';
             $body .= '<article class="public-item"><span>' . cms_content_render_escape($articleLabel) . '</span><h2><a href="'
                 . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
             if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') $body .= '<p>' . cms_content_render_escape($entry['excerpt']) . '</p>';
@@ -3772,7 +3771,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
             ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? $category['id'] ?? 0) : 0]
         );
         cms_multilingual_assert_target_html_localized($document, $locale);
-        $segments = ['published', $locale, 'articles'];
+        $segments = ['published', $locale, 'blog'];
         if ($category !== null) {
             $segments[] = 'category';
             $segments[] = (string) $category['slug'];
@@ -3794,7 +3793,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     $totalQuery->execute(['locale' => $locale]);
     $totalPages = max(1, (int) ceil((int) $totalQuery->fetchColumn() / $pageSize));
     for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
-    $articlesDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . 'articles';
+    $articlesDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . 'blog';
     cms_multilingual_archive_prune_pages($root, $articlesDirectory, $totalPages);
     foreach ($categories as $category) {
         $buildOne($category, 1);
@@ -3887,7 +3886,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
         $body .= '</nav>';
         $body .= '<div class="public-items">';
         foreach ($entries as $entry) {
-            $url = $basePath . '/article/' . rawurlencode((string) $entry['slug']) . '/';
+            $url = $basePath . '/' . rawurlencode((string) $entry['slug']) . '/';
             $body .= '<article class="public-item"><span>مقاله</span><h2><a href="'
                 . cms_content_render_escape($url) . '">' . cms_content_render_escape((string) $entry['title']) . '</a></h2>';
             if (is_string($entry['excerpt']) && $entry['excerpt'] !== '') $body .= '<p>' . cms_content_render_escape($entry['excerpt']) . '</p>';
@@ -3911,7 +3910,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
             (string) $settings['site_tagline'], $body, $canonicalPath, 'article', '', null,
             ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? $category['id'] ?? 0) : 0]
         );
-        $segments = ['published', 'fa', 'articles'];
+        $segments = ['published', 'fa', 'blog'];
         if ($category !== null) {
             $segments[] = 'category';
             $segments[] = (string) $category['slug'];
@@ -3929,7 +3928,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     $countQuery = $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'");
     $totalPages = max(1, (int) ceil((int) $countQuery->fetchColumn() / $pageSize));
     for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
-    $articlesDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa' . DIRECTORY_SEPARATOR . 'articles';
+    $articlesDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa' . DIRECTORY_SEPARATOR . 'blog';
     cms_multilingual_archive_prune_pages($root, $articlesDirectory, $totalPages);
     foreach ($categories as $category) {
         $buildOne($category, 1);
@@ -3964,9 +3963,9 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     $aggregateHash = hash('sha256', implode('|', array_map('strval', $sourceHashes)));
     cms_multilingual_store_source_output(
         $pdo, 'site:home', null, $aggregateHash,
-        'published/fa/index.html', hash('sha256', $homeDocument)
+        'published/fa/blog/index.html', hash('sha256', $homeDocument)
     );
-    return 'published/fa/articles/index.html';
+    return 'published/fa/blog/index.html';
 }
 
 /**
@@ -4144,7 +4143,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     }
     $directory = cms_multilingual_ensure_directory(
         $root,
-        ($item['content_type'] === 'article' ? ['published', 'fa', 'article', $item['slug']] : ['published', 'fa', $item['slug']])
+        ['published', 'fa', $item['slug']]
     );
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
@@ -4181,7 +4180,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         'entry:' . $sourceId,
         $sourceId,
         (string) $item['source_hash'],
-        'published/fa/' . ($item['content_type'] === 'article' ? 'article/' : '') . $item['slug'] . '/index.html',
+        'published/fa/' . $item['slug'] . '/index.html',
         hash('sha256', $document)
     );
     return true;
@@ -4320,7 +4319,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
     foreach ($languages as $language) {
         if (!str_starts_with((string) ($language['robots'] ?? 'index,follow'), 'index,')) continue;
         $archiveUrls[(string) $language['locale']] = $origin . $basePath . '/'
-            . $language['url_prefix'] . '/articles/';
+            . $language['url_prefix'] . '/blog/';
     }
     $archiveDefault = $archiveUrls['fa'] ?? (reset($archiveUrls) ?: '');
     foreach ($archiveUrls as $locale => $archiveUrl) {
