@@ -16,13 +16,19 @@ $moduleSource = (string) file_get_contents($moduleRoot . '/module.php');
 $serviceSource = (string) file_get_contents($moduleRoot . '/translation_service.php');
 $settingsSource = (string) file_get_contents($siteRoot . '/admin/settings.php');
 $workerSource = (string) file_get_contents($siteRoot . '/bin/multilingual-worker.php');
+$githubPanelSource = (string) file_get_contents($siteRoot . '/admin/github.php');
+$typographySource = (string) file_get_contents($siteRoot . '/assets/typography.css');
+$publicCssSource = (string) file_get_contents($siteRoot . '/assets/public.css');
+$adminCssSource = (string) file_get_contents($siteRoot . '/admin/assets/admin-common.css');
+$siteCssSource = (string) file_get_contents($siteRoot . '/assets/site.css');
+$portraitCssSource = (string) file_get_contents(dirname($siteRoot) . '/theme/portrait-slider.css');
 $rootHtaccess = (string) file_get_contents($siteRoot . '/.htaccess');
 $publishedHtaccess = (string) file_get_contents($siteRoot . '/published/.htaccess');
 $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.48', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.49', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -77,6 +83,20 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_save_language(PD
     && str_contains($settingsSource, 'cms_multilingual_save_language($pdo, $input, false)')
     && !str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)'),
     'language settings save persists preferences without generating HTML, queues or translation notices');
+$assert(str_contains($typographySource, 'font-family:DanaDigits;')
+    && str_contains($typographySource, 'unicode-range:U+0030-0039')
+    && str_contains($typographySource, 'html[lang^="en"] body')
+    && str_contains($publicCssSource, 'English public pages use the original Dana face for ASCII digits only')
+    && str_contains($publicCssSource, 'DanaDigits,DanaFaNum,Tahoma')
+    && str_contains($adminCssSource, 'font-family:DanaFaNum,Tahoma,Arial,sans-serif')
+    && !str_contains($adminCssSource, 'DanaLatin')
+    && !str_contains($siteCssSource, 'DanaLatin')
+    && !str_contains($portraitCssSource, ' Dana,sans-serif'),
+    'admin and Persian pages use FaNum while original Dana glyphs are restricted to ASCII digits on English pages');
+$assert(str_contains($githubPanelSource, 'بررسی ترجمه زبان‌ها')
+    && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageReviews !== [];')
+    && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
+    'GitHub panel restores local translation review and enables sending it without a remote request on page load');
 $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool')
     && str_contains($serviceSource, "'fa'")
     && str_contains($serviceSource, 'cms_multilingual_store_source_output('),
