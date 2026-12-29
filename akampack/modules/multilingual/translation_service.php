@@ -26,6 +26,12 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     if (preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
         throw new RuntimeException('اثر انگشت محتوای فارسی برای اعلان ترجمه معتبر نیست.');
     }
+    // Include title and slug so metadata-only content changes refresh the notice;
+    // SEO fields are deliberately excluded from this translation fingerprint.
+    $sourceFingerprint = hash(
+        'sha256',
+        $sourceHash . "\x1f" . (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
+    );
     $locales = $targetLocales;
     if ($locales === null) {
         $locales = $pdo->query(
@@ -143,7 +149,8 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'زبان مقصد: ' . $locale . "\n"
             . 'مبدأ: ' . $sourcePath . "\n"
             . 'مقصد: ' . $targetPath . "\n"
-            . "اقدام: HTML فارسی را با HTML مقصد مقایسه کن؛ فقط بخش‌های تغییرکرده را ترجمه و مستقیماً در فایل HTML مقصد اعمال کن. ساختار HTML، کلاس‌ها، پیوندها و ویژگی‌های دسترس‌پذیری را حفظ کن.\n";
+            . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
+            . "اقدام: HTML فارسی را با HTML مقصد مقایسه کن؛ فقط بخش‌های تغییرکرده را ترجمه و مستقیماً در فایل HTML مقصد اعمال کن. ساختار HTML، کلاس‌ها، پیوندها و ویژگی‌های دسترس‌پذیری را حفظ کن. پس از commit موفق فایل HTML مقصد، همین فایل اعلان متنی را حذف کن.\n";
         $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
         $existing = cms_github_workspace_request('GET', $noticePath);
         $existingContent = is_string($existing['content'] ?? null)
@@ -433,6 +440,13 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 $unchanged[] = $relativePath;
                 continue;
             }
+        }
+
+        if (!$isSource && !empty($artifact['is_pending'])) {
+            // A draft target is only a path reservation. Never upload an old local
+            // cache or source-language fallback into the destination locale.
+            $unchanged[] = $relativePath;
+            continue;
         }
 
         if ($isSource && is_array($stored)
