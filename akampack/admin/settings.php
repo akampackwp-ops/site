@@ -108,11 +108,18 @@ $faviconPreviewUrl = '';
 $faviconPreviewFallbackUrl = '';
 $faviconPublicId = is_string($settings['favicon_media_public_id'] ?? null) ? trim($settings['favicon_media_public_id']) : '';
 if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
+    // Resolve only the saved metadata here. The full media lookup may attempt
+    // legacy-file migration and return no preview even though the media row exists.
     $faviconPreviewFallbackUrl = rtrim((string) CMS_BASE_PATH, '/') . '/media.php?id=' . rawurlencode($faviconPublicId);
     $faviconPreviewUrl = $faviconPreviewFallbackUrl;
     try {
-        $faviconItem = cms_media_repository_find($pdo, $faviconPublicId);
-        if (is_array($faviconItem) && in_array((string) ($faviconItem['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) {
+        $faviconLookup = $pdo->prepare(
+            "SELECT public_id, stored_name, mime_type FROM media_items WHERE public_id = :public_id LIMIT 1"
+        );
+        $faviconLookup->execute(['public_id' => $faviconPublicId]);
+        $faviconItem = $faviconLookup->fetch(PDO::FETCH_ASSOC);
+        if (is_array($faviconItem)
+            && in_array((string) ($faviconItem['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) {
             $faviconPreviewUrl = cms_media_public_url($faviconItem);
         } else {
             $faviconItem = null;
@@ -120,8 +127,7 @@ if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
             $faviconPreviewFallbackUrl = '';
         }
     } catch (Throwable $exception) {
-        // Keep the authenticated media endpoint as a fallback for legacy files
-        // that could not be moved to the public media directory yet.
+        // Keep the media endpoint fallback if metadata URL resolution fails.
         error_log('Site favicon preview could not be loaded: ' . get_class($exception));
     }
 }
