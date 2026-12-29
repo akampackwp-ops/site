@@ -537,11 +537,7 @@ try {
         $pdo->exec('ALTER TABLE mod_multilingual_languages DROP INDEX mod_multilingual_languages_prefix_unique');
         $pdo->exec('ALTER TABLE mod_multilingual_languages DROP COLUMN robots');
         foreach ([
-            'body_html_path', 'body_html_hash', 'pending_category_id', 'pending_slug',
-            'pending_title', 'pending_excerpt', 'pending_body_html_path', 'pending_body_html_hash',
-            'pending_source_revision', 'pending_source_hash', 'pending_source_meta_hash',
-            'source_meta_hash', 'pending_seo_title', 'pending_seo_description',
-            'pending_seo_keyword', 'seo_keyword',
+            'body_html_path', 'pending_body_html_path', 'source_meta_hash', 'seo_keyword',
         ] as $legacyMissingColumn) {
             $pdo->exec('ALTER TABLE mod_multilingual_entries DROP COLUMN ' . $legacyMissingColumn);
         }
@@ -625,10 +621,14 @@ try {
              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_entries'"
         )->fetchAll(PDO::FETCH_COLUMN);
         $assert(in_array('body_html_path', $upgradedColumns, true)
-            && in_array('body_html_hash', $upgradedColumns, true)
-            && in_array('pending_source_meta_hash', $upgradedColumns, true)
-            && in_array('seo_keyword', $upgradedColumns, true),
-            'real module upgrade restores all newer translation metadata columns');
+            && in_array('pending_body_html_path', $upgradedColumns, true)
+            && in_array('source_meta_hash', $upgradedColumns, true)
+            && in_array('seo_keyword', $upgradedColumns, true)
+            && !in_array('body_html_hash', $upgradedColumns, true)
+            && !in_array('pending_source_meta_hash', $upgradedColumns, true)
+            && !in_array('pending_seo_title', $upgradedColumns, true)
+            && !in_array('pending_slug', $upgradedColumns, true),
+            'real module upgrade restores only the active HTML metadata and drops obsolete staging columns');
         $upgradedLanguage = $pdo->query(
             "SELECT native_name, url_prefix, robots, is_enabled FROM mod_multilingual_languages WHERE locale = 'en'"
         )->fetch(PDO::FETCH_ASSOC);
@@ -1491,10 +1491,10 @@ try {
         $pdo->prepare(
             "INSERT INTO mod_multilingual_entries
                 (source_content_id, content_type, locale, slug, title, status, html_path, html_hash,
-                 body_html_path, body_html_hash, pending_body_html_path, pending_body_html_hash,
+                 body_html_path, pending_body_html_path,
                  source_revision, source_hash, equivalence_verified, published_at)
              VALUES (:source_id, 'article', 'en', :slug, 'Deleted translation fixture', 'published',
-                     :html_path, :html_hash, :body_path, :body_hash, :pending_body_path, :pending_body_hash,
+                     :html_path, :html_hash, :body_path, :pending_body_path,
                      1, :source_hash, 1, CURRENT_TIMESTAMP)"
         )->execute([
             'source_id' => $deleteFixtureId,
