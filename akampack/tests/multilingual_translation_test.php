@@ -1689,8 +1689,8 @@ if (!is_string($serviceSource)
 $workerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 $publishedHtaccess = file_get_contents(dirname(__DIR__) . '/published/.htaccess');
 if (!is_string($workerSource)
-    || !str_contains($workerSource, 'cms_multilingual_queue_rebuild($pdo, false)')
-    || strpos($workerSource, 'cms_multilingual_queue_rebuild($pdo, false)') > strpos($workerSource, '$buildResult = $buildService($pdo, $limit)')
+    || !str_contains($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)')
+    || strpos($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)') > strpos($workerSource, '$buildResult = $buildService($pdo, $limit)')
     || !str_contains($workerSource, '$reconciledJobs')
     || !is_string($publishedHtaccess)
     || !str_contains($publishedHtaccess, 'Header always set Cache-Control "public, max-age=300, stale-while-revalidate=60"')
