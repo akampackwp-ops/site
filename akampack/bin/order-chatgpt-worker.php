@@ -44,7 +44,14 @@ function cms_order_chatgpt_worker_run(): string
 
     try {
         $workerPdo = cms_auth_db();
-        $autoQueue = cms_order_chatgpt_process_auto_events($workerPdo, 50);
+        // Auxiliary content automation must never prevent already-published
+        // GitHub orders and deliveries (especially translations) from syncing.
+        try {
+            $autoQueue = cms_order_chatgpt_process_auto_events($workerPdo, 50);
+        } catch (Throwable $autoQueueError) {
+            error_log('Content automation queue failed; continuing order sync: ' . get_class($autoQueueError));
+            $autoQueue = ['processed' => 0, 'failed' => 1];
+        }
         require_once dirname(__DIR__) . '/seo/review_service.php';
         try {
             $seoPeriodicReview = cms_seo_review_schedule_periodic(14);
@@ -52,7 +59,12 @@ function cms_order_chatgpt_worker_run(): string
             error_log('Periodic SEO review scheduling failed: ' . get_class($periodicReviewError));
             $seoPeriodicReview = ['status' => 'failed', 'due' => false];
         }
-        $seoReviewQueue = cms_seo_process_review_queue($workerPdo, 3);
+        try {
+            $seoReviewQueue = cms_seo_process_review_queue($workerPdo, 3);
+        } catch (Throwable $seoReviewQueueError) {
+            error_log('SEO review queue failed; continuing order sync: ' . get_class($seoReviewQueueError));
+            $seoReviewQueue = ['processed' => 0, 'failed' => 1];
+        }
         // Local outbox publication is manual and only runs from /admin/github.php.
         $localQueue = ['published' => [], 'failed' => []];
         $executionConfig = cms_github_config_read();
