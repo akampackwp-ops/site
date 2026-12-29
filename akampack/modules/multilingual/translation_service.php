@@ -644,7 +644,6 @@ require_once dirname(__DIR__, 2) . '/app/content_json.php';
 require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
 require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
 require_once dirname(__DIR__, 2) . '/app/redirects.php';
-require_once __DIR__ . '/provider_adapter.php';
 if (!defined('CMS_MULTILINGUAL_SHARED_JOB_ID')) define('CMS_MULTILINGUAL_SHARED_JOB_ID', '00000000000000000000000000');
 
 /**
@@ -6779,230 +6778,22 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
     if ($limit < 1 || $limit > 25 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('اندازه دسته ترجمه یا وضعیت تراکنش معتبر نیست.');
     }
-    $configuration = cms_multilingual_provider_configuration();
-    cms_multilingual_recover_stale_translation_jobs($pdo);
-    $pendingDuplicate = $pdo->prepare(
-        "SELECT 1 FROM mod_multilingual_translation_jobs
-         WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
-           AND status = 'pending' LIMIT 1"
-    );
-
-    if ($configuration === null) {
-        return [
-            'processed' => 0,
-            'failed' => 0,
-            'remaining' => (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_translation_jobs WHERE status = 'pending'")->fetchColumn(),
-            'provider_configured' => false,
-        ];
+    // The automatic JSON/provider translation pipeline is retired. Translations
+    // are now reviewed by editing the destination HTML directly in GitHub.
+    $tableExists = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_translation_jobs'")->fetchColumn();
+    if ($tableExists !== false) {
+        $pdo->exec(
+            "UPDATE mod_multilingual_translation_jobs
+             SET status = 'cancelled', last_error = 'Legacy provider translation retired; use direct HTML review'
+             WHERE status IN ('pending', 'processing', 'failed')"
+        );
     }
-
-    $jobs = $pdo->query(
-        "SELECT id, source_content_id, locale, source_hash, attempts
-         FROM mod_multilingual_translation_jobs
-         WHERE status = 'pending' AND attempts < 5
-           AND TIMESTAMPDIFF(MINUTE, updated_at, CURRENT_TIMESTAMP) >=
-               CASE attempts WHEN 0 THEN 0 WHEN 1 THEN 1 WHEN 2 THEN 2 WHEN 3 THEN 4 ELSE 8 END
-         ORDER BY id ASC LIMIT " . (int) $limit
-    )->fetchAll(PDO::FETCH_ASSOC);
-
-    $completed = 0;
-    $failed = 0;
-    $localesToRefresh = [];
-    $sourceIdsToRefresh = [];
-    $claim = $pdo->prepare(
-        "UPDATE mod_multilingual_translation_jobs
-         SET status = 'processing', attempts = attempts + 1
-         WHERE id = :id AND status = 'pending'"
-    );
-    foreach ($jobs as $job) {
-        $claim->execute(['id' => (int) $job['id']]);
-        if ($claim->rowCount() !== 1) continue;
-        try {
-            $activeLocale = $pdo->prepare(
-                'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0'
-            );
-            $activeLocale->execute(['locale' => $job['locale']]);
-            if ($activeLocale->fetchColumn() === false) {
-                $pdo->prepare("UPDATE mod_multilingual_translation_jobs SET status = 'cancelled' WHERE id = :id AND status = 'processing'")
-                    ->execute(['id' => (int) $job['id']]);
-                continue;
-            }
-            if ((string) $job['source_content_id'] === CMS_MULTILINGUAL_SHARED_JOB_ID) {
-                $sharedPackage = cms_multilingual_export_shared($pdo, (string) $job['locale']);
-                $sharedHash = cms_multilingual_shared_source_hash($pdo, (string) $job['locale']);
-                if (!hash_equals((string) $job['source_hash'], $sharedHash)) {
-                    $pdo->prepare(
-                        "UPDATE mod_multilingual_translation_jobs
-                         SET status = 'cancelled', last_error = 'Shared sources changed'
-                         WHERE id = :id AND status = 'processing'"
-                    )->execute(['id' => (int) $job['id']]);
-                    continue;
-                }
-                $knownShared = $pdo->prepare(
-                    "SELECT source_hash, translation FROM mod_multilingual_shared
-                     WHERE locale = :locale AND component_key = :key AND status = 'approved' LIMIT 1"
-                );
-                $deltaSegments = [];
-                foreach ($sharedPackage['segments'] as $segment) {
-                    $knownShared->execute(['locale' => $job['locale'], 'key' => $segment['key']]);
-                    $known = $knownShared->fetch(PDO::FETCH_ASSOC);
-                    $knownHash = is_array($known) ? (string) ($known['source_hash'] ?? '') : '';
-                    $knownTranslation = is_array($known) ? (string) ($known['translation'] ?? '') : '';
-                    $invalidKnownTranslation = !is_array($known)
-                        || !cms_multilingual_target_translation_is_valid($knownTranslation, (string) $job['locale'])
-                        || cms_multilingual_translation_is_source_copy((string) $segment['source'], $knownTranslation, (string) $job['locale'])
-                        || !cms_multilingual_translation_preserves_protected_tokens((string) $segment['source'], $knownTranslation, (string) $job['locale']);
-                    if (!is_string($knownHash) || !hash_equals($segment['source_hash'], $knownHash) || $invalidKnownTranslation) {
-                        $deltaSegments[] = $segment;
-                    }
-                }
-                if ($deltaSegments !== []) {
-                    $sharedPackage['segments'] = $deltaSegments;
-                    $translatedShared = cms_multilingual_provider_translate_shared($sharedPackage);
-                    if (($translatedShared['target_locale'] ?? null) !== $job['locale']) {
-                        throw new RuntimeException('پاسخ ترجمه اجزای مشترک متعلق به زبان دیگری است.');
-                    }
-                    $jobState = $pdo->prepare('SELECT status FROM mod_multilingual_translation_jobs WHERE id = :id');
-                    $jobState->execute(['id' => (int) $job['id']]);
-                    if ($jobState->fetchColumn() !== 'processing') continue;
-                    cms_multilingual_import_shared($pdo, $translatedShared, true);
-                }
-                $chromeResult = cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
-                if (is_array($chromeResult) && ($chromeResult['status'] ?? '') === 'needs_translation') {
-                    throw new RuntimeException('Shared header/footer still contains untranslated source text; the shared translation job remains incomplete.');
-                }
-                $localesToRefresh[(string) $job['locale']] = true;
-                $pdo->prepare(
-                    "UPDATE mod_multilingual_translation_jobs
-                     SET status = 'done', last_error = NULL WHERE id = :id AND status = 'processing'"
-                )->execute(['id' => (int) $job['id']]);
-                $pdo->prepare("DELETE FROM mod_multilingual_translation_jobs
-                    WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
-                      AND status = 'failed' AND id <> :id")->execute([
-                    'source_id' => $job['source_content_id'], 'locale' => $job['locale'],
-                    'source_hash' => $job['source_hash'], 'id' => (int) $job['id'],
-                ]);
-                $completed++;
-                continue;
-            }
-
-            $source = $pdo->prepare(
-                'SELECT status, source_hash FROM content_items WHERE public_id = :id LIMIT 1'
-            );
-            $source->execute(['id' => $job['source_content_id']]);
-            $current = $source->fetch(PDO::FETCH_ASSOC);
-            if (!is_array($current) || $current['status'] !== 'published'
-                || !is_string($current['source_hash'])
-                || !hash_equals((string) $job['source_hash'], $current['source_hash'])) {
-                $pdo->prepare(
-                    "UPDATE mod_multilingual_translation_jobs
-                     SET status = 'cancelled', last_error = 'Source changed or is not published'
-                     WHERE id = :id"
-                )->execute(['id' => (int) $job['id']]);
-                continue;
-            }
-
-            $package = cms_multilingual_export_package(
-                $pdo,
-                (string) $job['source_content_id'],
-                (string) $job['locale']
-            );
-            $translated = cms_multilingual_provider_translate($package);
-            if (($translated['target']['locale'] ?? null) !== $job['locale']
-                || ($translated['source']['content_id'] ?? null) !== $job['source_content_id']
-                || ($translated['source']['sha256'] ?? null) !== $job['source_hash']) {
-                throw new RuntimeException('پاسخ سرویس ترجمه متعلق به منبع یا زبان دیگری است.');
-            }
-            $jobState = $pdo->prepare('SELECT status FROM mod_multilingual_translation_jobs WHERE id = :id');
-            $jobState->execute(['id' => (int) $job['id']]);
-            if ($jobState->fetchColumn() !== 'processing') continue;
-            cms_multilingual_import_and_store($pdo, $translated);
-            $activeLocale->execute(['locale' => $job['locale']]);
-            if ($activeLocale->fetchColumn() === false) {
-                throw new RuntimeException('زبان مقصد هنگام انتشار غیرفعال شده است.');
-            }
-            cms_multilingual_publish_entry(
-                $pdo,
-                (string) $job['source_content_id'],
-                (string) $job['locale'],
-                0,
-                true
-            );
-            $localesToRefresh[(string) $job['locale']] = true;
-            $sourceIdsToRefresh[(string) $job['source_content_id']] = true;
-            $pdo->prepare(
-                "UPDATE mod_multilingual_translation_jobs
-                 SET status = 'done', last_error = NULL WHERE id = :id AND status = 'processing'"
-            )->execute(['id' => (int) $job['id']]);
-            $pdo->prepare("DELETE FROM mod_multilingual_translation_jobs
-                WHERE source_content_id = :source_id AND locale = :locale AND source_hash = :source_hash
-                  AND status = 'failed' AND id <> :id")->execute([
-                'source_id' => $job['source_content_id'], 'locale' => $job['locale'],
-                'source_hash' => $job['source_hash'], 'id' => (int) $job['id'],
-            ]);
-            $completed++;
-        } catch (Throwable $exception) {
-            error_log('Multilingual translation job failed: ' . $exception->getMessage());
-            $pendingDuplicate->execute([
-                'source_id' => $job['source_content_id'],
-                'locale' => $job['locale'],
-                'source_hash' => $job['source_hash'],
-            ]);
-            $hasPending = $pendingDuplicate->fetchColumn() !== false;
-            $pdo->prepare(
-                "UPDATE mod_multilingual_translation_jobs
-                 SET status = :status, last_error = :error, updated_at = CURRENT_TIMESTAMP
-                 WHERE id = :id AND status = 'processing'"
-            )->execute([
-                'status' => ((int) $job['attempts'] + 1 >= 5 || $hasPending) ? 'failed' : 'pending',
-                'error' => substr($exception->getMessage(), 0, 500),
-                'id' => (int) $job['id'],
-            ]);
-            $failed++;
-        }
-    }
-
-    foreach (array_keys($localesToRefresh) as $locale) {
-        try {
-            cms_multilingual_build_archive($pdo, (string) $locale);
-        } catch (Throwable $exception) {
-            error_log('Multilingual archive rebuild after automatic translation failed: ' . $exception->getMessage());
-            $pdo->prepare(
-                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-                 VALUES ('site', 'shared-chrome', :locale, 'translation-archive-retry', 'pending')
-                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
-            )->execute(['locale' => $locale]);
-        }
-    }
-    foreach (array_keys($sourceIdsToRefresh) as $sourceId) {
-        try {
-            cms_multilingual_build_source_entry($pdo, (string) $sourceId);
-            cms_multilingual_rebuild_source_equivalents($pdo, (string) $sourceId);
-        } catch (Throwable $exception) {
-            error_log('Multilingual alternate-link rebuild after automatic translation failed: ' . $exception->getMessage());
-            cms_multilingual_queue_source_change($pdo, (string) $sourceId, 'translation-switcher-retry');
-        }
-    }
-    if ($sourceIdsToRefresh !== []) {
-        try {
-            cms_multilingual_build_source_archive($pdo);
-        } catch (Throwable $exception) {
-            error_log('Persian archive rebuild after automatic translation failed: ' . $exception->getMessage());
-        }
-    }
-    if ($completed > 0) {
-        try {
-            cms_multilingual_build_sitemap($pdo);
-        } catch (Throwable $exception) {
-            error_log('Multilingual sitemap rebuild after automatic translation failed: ' . $exception->getMessage());
-        }
-    }
-
     return [
-        'processed' => $completed,
-        'failed' => $failed,
-        'remaining' => (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_translation_jobs WHERE status = 'pending'")->fetchColumn(),
-        'provider_configured' => true,
+        'processed' => 0,
+        'failed' => 0,
+        'remaining' => 0,
+        'provider_configured' => false,
+        'retired' => true,
     ];
 }
 
