@@ -52,7 +52,7 @@ $assert(str_contains($coreOrderSource, "'ignored_by_kind' => []")
     'translation synchronization returns bounded per-file reasons and recovery classifications from sync through import to the admin response');
 $assert(str_contains($githubAdminSource, '$downloadSummary = $downloadedCount > 0')
     && str_contains($githubAdminSource, 'در این نوبت تحویل تازه‌ای از GitHub ثبت نشده؛')
-    && str_contains($githubAdminSource, '\$openTranslationOrderCount')
+    && str_contains($githubAdminSource, "\\$openTranslationOrderCount")
     && !str_contains($githubAdminSource, 'فایل تحویل تازه‌ای برای دریافت وجود نداشت')
     && str_contains($githubAdminSource, '$revisionOrderCount > 0 || $returnedCount > 0')
     && str_contains($githubAdminSource, "'has_updates' => \$importedCount > 0"),
