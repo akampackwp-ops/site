@@ -289,10 +289,6 @@ function cms_order_chatgpt_json_write(string $path, array $data): void
     if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($directory, 0700) || ((@fileperms($directory) ?: 0) & 0777) !== 0700)) {
         throw new RuntimeException('مجوز پوشه فایل سفارش تأیید نشد.');
     }
-    // Enforce the private-field boundary for every order write, including lifecycle updates.\n    if (preg_match('#/orders/[^/]+\\.json\\z#D', $path) === 1) {\n        $data = cms_order_chatgpt_remote_order_payload($data);\n    }\n    // Enforce the private-field boundary for every order write, including lifecycle updates.
-    if (str_contains($path, '/orders/')) {
-        $data = cms_order_chatgpt_remote_order_payload($data);
-    }
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('حجم فایل سفارش از حد مجاز بیشتر است.');
@@ -421,6 +417,10 @@ function cms_order_chatgpt_github_write(string $path, array $data, string $messa
     $pathMatch = [];
     if (preg_match('#\\Asites/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})/order-chatgpt/([a-z][a-z0-9_]{1,47})/(?:orders|status|deliveries(?:/returned)?)/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\\.json\\z#D', $path, $pathMatch) !== 1 || !hash_equals(cms_order_chatgpt_site_id(), $pathMatch[1]) || ($data['site_id'] ?? null) !== cms_order_chatgpt_site_id() || ($data['module'] ?? null) !== $pathMatch[2]) {
         throw new InvalidArgumentException('ثبت فایل GitHub فقط با هویت و ماژول نصب جاری مجاز است.');
+    }
+    // Enforce the private-field boundary for every order write, including lifecycle updates.
+    if (str_contains($path, '/orders/')) {
+        $data = cms_order_chatgpt_remote_order_payload($data);
     }
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
