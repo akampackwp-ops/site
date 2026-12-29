@@ -652,6 +652,19 @@ $assert(str_contains($translationServiceSource, '#kaveh-language-switcher')
 $seoOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/seo/order-chatgpt.php');
 $centralOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
 $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
+$remotePayloadStart = strpos($centralOrderSource, 'function cms_order_chatgpt_remote_order_payload(');
+$remotePayloadEnd = $remotePayloadStart === false ? false : strpos($centralOrderSource, '\n}', $remotePayloadStart);
+$remotePayloadCode = $remotePayloadStart !== false && $remotePayloadEnd !== false
+    ? substr($centralOrderSource, $remotePayloadStart, $remotePayloadEnd - $remotePayloadStart)
+    : '';
+$assert($remotePayloadCode !== ''
+    && str_contains($remotePayloadCode, "\$package['local_outbox']")
+    && str_contains($remotePayloadCode, "\$package['send_attempts']")
+    && str_contains($remotePayloadCode, "\$package['send_error']")
+    && str_contains($remotePayloadCode, "\$package['remote_update_pending']")
+    && str_contains($remotePayloadCode, "\$package['outbox_cleanup_pending']")
+    && str_contains($centralOrderSource, '$package = cms_order_chatgpt_remote_order_payload($package);'),
+    'GitHub order payloads always strip every private local-outbox and retry bookkeeping field before publication');
 $assert(str_contains($centralOrderSource, "cms_order_chatgpt_github_read_if_exists((string) (\$package['expected_delivery_path'] ?? ''))")
     && str_contains($centralOrderSource, '$remoteDelivery !== null'),
     'a returned remote delivery is never overwritten by a newer source revision');
