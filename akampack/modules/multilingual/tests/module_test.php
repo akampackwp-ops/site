@@ -1091,6 +1091,14 @@ $assert(cms_multilingual_revision_order_links_replacement($multiLocaleReplacemen
     && !cms_multilingual_revision_order_links_replacement($multiLocaleReplacementOrder, 'ml-20261229-120002-abcdef14')
     && cms_multilingual_revision_order_links_replacement($legacyReplacementOrder, $enReplacement),
     'post-delivery recovery recognizes each locale-scoped replacement link as well as legacy scalar links, without matching unrelated orders');
+$revisionLocaleLoop = strpos($translationOrderSource, "foreach (($target['orders'] ?? []) as $oldOrderId => $oldOrder)");
+$revisionLocaleLoopCode = $revisionLocaleLoop === false ? '' : substr($translationOrderSource, $revisionLocaleLoop, 3600);
+$assert($revisionLocaleLoopCode !== ''
+    && str_contains($revisionLocaleLoopCode, "cms_order_chatgpt_local_orders('multilingual')")
+    && str_contains($revisionLocaleLoopCode, '$oldOrder = $latestOldOrder;')
+    && strpos($revisionLocaleLoopCode, '$oldOrder = $latestOldOrder;')
+        < strpos($revisionLocaleLoopCode, 'cms_multilingual_revision_replacement_changes($oldOrder'),
+    'each locale-specific replacement link is merged into the latest local order snapshot, preserving links already written for other locales');
 $assert(str_contains($translationOrderSource, 'cms_multilingual_revision_order_links_replacement($order, $completedReplacementId)'),
     'post-delivery reconciliation filters source orders by all recorded locale replacement links instead of only the legacy scalar');
 $assert(str_contains($translationOrderSource, 'revision_replacement_order_ids')
