@@ -449,6 +449,13 @@ try {
         'late needs_revision status and delivery files cannot revive a returned multilingual order');
     $assert(!in_array($translationId, $returnedSync['deliveries'] ?? [], true),
         'returned multilingual deliveries are terminal and excluded from subsequent imports');
+    $returnedIgnore = array_values(array_filter($returnedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
+        ($detail['kind'] ?? '') === 'deliveries' && ($detail['order_id'] ?? '') === $translationId
+    ));
+    $assert(count($returnedIgnore) === 1
+        && ($returnedIgnore[0]['reason_code'] ?? '') === 'terminal_order_status'
+        && ($returnedIgnore[0]['classification'] ?? '') === 'terminal',
+        'returned multilingual delivery reports its exact order ID, terminal reason code, and non-retryable classification');
 
     $googleFixture = $fixtures[2];
     $googleOrder = $remoteOrders['google_reports'];
@@ -460,6 +467,9 @@ try {
     $foreignSync = cms_order_chatgpt_sync_module('google_reports');
     $assert(count($foreignSync['ignored'] ?? []) === 1, 'a delivery owned by another site is rejected rather than imported');
     $assert(($foreignSync['errors'][0]['type'] ?? '') === 'IdentityMismatch', 'foreign-site rejection exposes an exact identity diagnostic');
+    $assert(($foreignSync['ignored_details'][0]['reason_code'] ?? '') === 'remote_identity_mismatch'
+        && ($foreignSync['ignored_details'][0]['classification'] ?? '') === 'recoverable',
+        'foreign-site delivery diagnostics distinguish identity mismatch from an ordinary duplicate');
     $remoteFiles[$googleDeliveryPath] = $originalGoogleDelivery;
 
     for ($slot = 1; $slot <= 5; $slot++) {
@@ -822,6 +832,13 @@ try {
     $assert(!is_file(cms_order_chatgpt_local_path('orders', 'seo', $deleteId))
         && count($ignoredDeletedStatuses) === 1 && count($ignoredDeletedDeliveries) === 1,
         'sync ignores reappearing status and delivery files for a tombstoned order without resurrecting it');
+    $deletedIgnore = array_values(array_filter($deletedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
+        ($detail['kind'] ?? '') === 'deliveries' && ($detail['file'] ?? '') === $deleteFilename
+    ));
+    $assert(count($deletedIgnore) === 1
+        && ($deletedIgnore[0]['reason_code'] ?? '') === 'tombstoned_order'
+        && ($deletedIgnore[0]['classification'] ?? '') === 'terminal',
+        'reappearing tombstoned deliveries expose an explicit terminal reason instead of an unexplained ignored count');
 
     // A mid-flight GitHub failure must leave the source order available so
     // the same deletion can be retried without losing its replacement payload.
