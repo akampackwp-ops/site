@@ -44,19 +44,25 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         'SELECT slug, html_path, status FROM mod_multilingual_entries
          WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
     );
-    $upsertEntry = $pdo->prepare(
+    $checkSlug = $pdo->prepare(
+        'SELECT source_content_id FROM mod_multilingual_entries
+         WHERE locale = :locale AND slug = :slug AND source_content_id <> :source_id LIMIT 1'
+    );
+    $insertEntry = $pdo->prepare(
         "INSERT INTO mod_multilingual_entries
             (source_content_id, content_type, locale, slug, title, status, html_path, source_revision, source_hash)
          VALUES
-            (:source_id, :content_type, :locale, :slug, :title, 'draft', :html_path, 1, :source_hash)
-         ON DUPLICATE KEY UPDATE
-            content_type = VALUES(content_type),
-            slug = IF(status = 'published', slug, VALUES(slug)),
-            title = IF(status = 'published', title, VALUES(title)),
-            html_path = IF(status = 'published' AND html_path IS NOT NULL, html_path, VALUES(html_path)),
-            source_hash = VALUES(source_hash),
-            source_revision = GREATEST(source_revision, 1),
-            status = IF(status = 'published', 'published', 'draft')"
+            (:source_id, :content_type, :locale, :slug, :title, 'draft', :html_path, 1, :source_hash)"
+    );
+    $updateEntry = $pdo->prepare(
+        "UPDATE mod_multilingual_entries
+         SET content_type = :content_type,
+             slug = IF(status = 'published', slug, :slug),
+             title = IF(status = 'published', title, :title),
+             html_path = IF(status = 'published' AND html_path IS NOT NULL, html_path, :html_path),
+             source_hash = :source_hash,
+             source_revision = GREATEST(source_revision, 1)
+         WHERE source_content_id = :source_id AND locale = :locale"
     );
     $targets = [];
     foreach (array_values(array_unique($locales)) as $locale) {
@@ -75,7 +81,12 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             && preg_match('/\Apublished\/' . preg_quote($locale, '/') . '\/' . preg_quote($type, '/') . '\/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\/index\.html\z/uD', $entry['html_path']) === 1) {
             $targetPath = (string) $entry['html_path'];
         }
-        $upsertEntry->execute([
+        $checkSlug->execute(['locale' => $locale, 'slug' => $targetSlug, 'source_id' => $contentId]);
+        $slugOwner = $checkSlug->fetchColumn();
+        if (is_string($slugOwner) && $slugOwner !== '') {
+            throw new RuntimeException('نامک زبان مقصد برای محتوای دیگری رزرو شده است؛ اعلان ترجمه بدون بازنویسی صفحه دیگر متوقف شد: ' . $locale . '/' . $targetSlug);
+        }
+        $entryValues = [
             'source_id' => $contentId,
             'content_type' => $type,
             'locale' => $locale,
@@ -83,7 +94,12 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             'title' => (string) $source['title'],
             'html_path' => $targetPath,
             'source_hash' => $sourceHash,
-        ]);
+        ];
+        if (is_array($entry)) {
+            $updateEntry->execute($entryValues);
+        } else {
+            $insertEntry->execute($entryValues);
+        }
         $targets[] = ['locale' => $locale, 'path' => $targetPath];
     }
 
