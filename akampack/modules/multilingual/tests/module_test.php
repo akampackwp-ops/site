@@ -104,9 +104,12 @@ foreach ([$rootBrand, $taskBrand] as $brand) {
 }
 $assert(($manifest['slug'] ?? null) === 'multilingual', 'module manifest slug matches its directory');
 $assert(($manifest['entry'] ?? null) === 'module.php', 'module manifest points to its installable entry');
-foreach (['translation.export_package', 'translation.import_package', 'translation.languages', 'translation.save_language', 'translation.delete_language', 'translation.process_queue', 'translation.export_bundle', 'translation.import_bundle'] as $service) {
+foreach (['translation.export_package', 'translation.import_package', 'translation.languages', 'translation.save_language', 'translation.delete_language', 'translation.process_queue'] as $service) {
     $assert(in_array($service, $manifest['services'] ?? [], true), 'manifest registers service ' . $service);
 }
+$assert(!in_array('translation.export_bundle', $manifest['services'] ?? [], true)
+    && !in_array('translation.import_bundle', $manifest['services'] ?? [], true),
+    'manifest retires legacy JSON bundle export and import services');
 $assert(in_array('mod_multilingual_translation_jobs', $manifest['tables'] ?? [], true), 'manifest registers translation job storage');
 $assert(in_array('mod_multilingual_source_outputs', $manifest['tables'] ?? [], true), 'manifest registers generated source output storage');
 $assert(in_array('mod_multilingual_segment_memory', $manifest['tables'] ?? [], true), 'manifest registers per-segment translation memory');
