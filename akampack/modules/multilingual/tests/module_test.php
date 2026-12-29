@@ -815,11 +815,12 @@ $assert(str_contains($moduleSource, 'cms_multilingual_queue_rebuild($pdo, true);
 $seoCommitPosition = strpos($seoOrderSource, '$pdo->commit();');
 $seoQueuePosition = strpos($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event($pdo, $contentId,');
 $assert($seoCommitPosition !== false && $seoQueuePosition !== false && $seoCommitPosition < $seoQueuePosition,
-    'SEO delivery commits all metadata before enqueueing the event that may create translation orders');
+    'SEO delivery commits all metadata before enqueueing the event that may publish a plain-text translation notice');
 $autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(');
-$autoTranslationPosition = strpos($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content(');
-$assert($autoSeoPosition !== false && $autoTranslationPosition !== false && $autoSeoPosition < $autoTranslationPosition,
-    'content automation completes the SEO-order step before checking translation readiness');
+$autoTranslationNoticePosition = strpos($automationSource, 'cms_multilingual_publish_translation_notices(');
+$assert($autoSeoPosition !== false && $autoTranslationNoticePosition !== false && $autoSeoPosition < $autoTranslationNoticePosition
+    && !str_contains($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content('),
+    'content automation handles SEO independently and publishes plain-text translation notices without an SEO prerequisite');
 $assert(str_contains($automationSource, '($seoResult[\'status\'] ?? \'\') === \'order-state-unverified\''),
     'an unverified legacy SEO order keeps its content event retryable instead of silently consuming the SEO prerequisite');
 $assert(str_contains($automationSource, "'seo_title' => trim")
