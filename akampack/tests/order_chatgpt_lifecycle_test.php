@@ -489,7 +489,7 @@ try {
         ($detail['kind'] ?? '') === 'deliveries' && ($detail['order_id'] ?? '') === $translationId
     ));
     $assert(count($returnedIgnore) === 1
-        && ($returnedIgnore[0]['reason_code'] ?? '') === 'unchanged_returned_delivery'
+        && ($returnedIgnore[0]['reason_code'] ?? '') === 'terminal_order_status'
         && ($returnedIgnore[0]['classification'] ?? '') === 'terminal',
         'returned multilingual delivery reports its exact order ID, terminal reason code, and non-retryable classification');
 
