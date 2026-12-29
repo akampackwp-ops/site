@@ -973,6 +973,9 @@ $assert($githubSyncCode !== ''
     && str_contains($githubSyncCode, "'is_pending' => (int) (\$row['is_pending'] ?? 0) === 1")
     && str_contains($githubSyncCode, "status IN ('draft', 'published')")
     && str_contains($githubSyncCode, 'HTML ترجمه‌شده باید عنوان اصلی h1 داشته باشد')
+    && str_contains($githubSyncCode, 'akampack-source-fingerprint')
+    && str_contains($githubSyncCode, 'sourceRevisionNeedsPromotion')
+    && str_contains($githubSyncCode, 'source_hash = IF(:current_source = 1, :source_hash, source_hash)')
     && str_contains($githubSyncCode, "if (!\$isSource && !empty(\$artifact['is_pending']))")
     && str_contains($githubSyncCode, 'Never upload an old local')
     && str_contains($githubSyncCode, "'pulled' => \$pulled")
@@ -999,6 +1002,8 @@ $assert($noticeFunctionCode !== ''
     && str_contains($noticeFunctionCode, '$sourceFingerprint')
     && str_contains($noticeFunctionCode, 'اثر انگشت نسخه محتوای فارسی')
     && str_contains($noticeFunctionCode, 'همین فایل اعلان متنی را حذف کن')
+    && str_contains($noticeFunctionCode, 'akampack-source-fingerprint')
+    && str_contains($noticeFunctionCode, "source_hash = IF(status = 'published', source_hash, :source_hash)")
     && !str_contains($noticeFunctionCode, 'order-chatgpt/multilingual'),
     'translation work is announced using one plain-text notice per locale outside the legacy order folder');
 $assert(str_contains($githubCoreSource, 'translation-notices/[a-z]{2,3}')
