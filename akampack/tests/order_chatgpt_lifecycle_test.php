@@ -102,6 +102,10 @@ $assert(str_contains($workerSource, "order-chatgpt-worker.log")
     && str_contains($workerSource, "cms_order_chatgpt_worker_log('error',")
     && str_contains($workerSource, '$workerDuration = round(microtime(true) - $workerStartedAt, 3)'),
     'the scheduled worker records start, duration, successful sync summaries and fatal errors in the private worker log');
+$seoAutoTry = strpos($workerSource, "try {\n            $" . "seoContentChanges = cms_seo_process_auto_content_changes");
+$seoAutoCatch = $seoAutoTry === false ? false : strpos($workerSource, 'catch (Throwable $seoAutoContentError)', $seoAutoTry);
+$assert($seoAutoTry !== false && $seoAutoCatch !== false,
+    'an auxiliary SEO auto-content failure after module imports cannot discard the worker sync result');
     $failedEvent = ['status' => 'failed', 'attempts' => 10, 'result' => 'persistent-error'];
     $assert(!cms_order_chatgpt_content_event_should_reactivate($failedEvent, false),
         'routine published-content reconciliation never resets a terminally failed event');
