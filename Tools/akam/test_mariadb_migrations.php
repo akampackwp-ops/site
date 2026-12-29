@@ -1711,8 +1711,8 @@ try {
         $assert(!empty($reenabledQueueStatus['en']['is_enabled'])
             && empty($reenabledQueueStatus['en']['is_public_ready'])
             && (int) $reenabledQueueStatus['en']['build_pending'] > 0
-            && (int) $reenabledQueueStatus['en']['translation_pending'] > 0,
-            'the language settings status reports current translation and output queues while a locale is being reactivated');
+            && !array_key_exists('translation_pending', $reenabledQueueStatus['en']),
+            'the language settings status reports only the active static-output queue while a locale is being reactivated');
         $sharedReadinessSources = cms_multilingual_shared_sources($pdo);
         $firstSharedSource = $sharedReadinessSources[0] ?? null;
         if (!is_array($firstSharedSource) || !isset($firstSharedSource['key'], $firstSharedSource['source'])) {
