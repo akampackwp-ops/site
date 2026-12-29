@@ -712,6 +712,21 @@ try {
         && ($verifiedRemoteReason['reason'] ?? null) === 'Simulated archive retry.'
         && empty($repairedCorruptArchives['archive_error']),
         'retry repairs corrupt archive payloads and reason records instead of trusting an existing GitHub path');
+    $verifiedArchiveRaw = (string) ($remoteFiles[$deletedRemoteArchivePath] ?? '');
+    $verifiedReasonRaw = (string) ($remoteFiles[$deletedRemoteReasonPath] ?? '');
+    $repairRetryAgain = cms_order_chatgpt_mark_delivery_returned(
+        'seo', $archiveRetryId, 'A repeated retry must remain idempotent.', 'TranslationValidationFailure',
+        $archiveRetryDelivery, 'seo-return-archive-retry-1.json', true, str_repeat('d', 40)
+    );
+    $assert(($remoteFiles[$deletedRemoteArchivePath] ?? null) === $verifiedArchiveRaw
+        && ($remoteFiles[$deletedRemoteReasonPath] ?? null) === $verifiedReasonRaw
+        && ($repairRetryAgain['delivery_path'] ?? '') === $deletedRemoteArchivePath
+        && ($repairRetryAgain['reason_path'] ?? '') === $deletedRemoteReasonPath
+        && count(array_filter(
+            cms_order_chatgpt_list_returned_deliveries('seo'),
+            static fn(array $record): bool => ($record['order_id'] ?? '') === $archiveRetryId
+        )) === 1,
+        'repeated retries after remote corruption repair preserve both exact immutable records and never create duplicates');
 
     // Payload-free returns (used by multilingual revision rebuilding) must also
     // recover by order identity if the local order-index update was interrupted.
