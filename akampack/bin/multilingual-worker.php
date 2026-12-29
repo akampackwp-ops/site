@@ -93,6 +93,13 @@ try {
              WHERE status = 'failed'"
         );
     }
+    // Reconcile missing/stale published HTML before processing. This backfills
+    // Persian pages on upgraded installations and repairs outputs after interrupted
+    // deployments without requiring a manual database operation.
+    if (!function_exists('cms_multilingual_queue_rebuild')) {
+        require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+    }
+    $reconciledJobs = cms_multilingual_queue_rebuild($pdo, false);
     $buildResult = $buildService($pdo, $limit);
     if (!function_exists('cms_multilingual_sync_published_html_to_github')) {
         require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
@@ -111,7 +118,8 @@ try {
     fwrite(
         STDOUT,
         sprintf(
-            "Multilingual build queue: processed=%d failed_this_run=%d failed_total=%d pending=%d; GitHub HTML synced=%d pulled=%d unchanged=%d deleted=%d. Translation notices are plain text.\n",
+            "Multilingual build queue: reconciled=%d processed=%d failed_this_run=%d failed_total=%d pending=%d; GitHub HTML synced=%d pulled=%d unchanged=%d deleted=%d. Translation notices are plain text.\n",
+            $reconciledJobs,
             (int) ($buildResult['processed'] ?? 0),
             (int) ($buildResult['failed'] ?? 0),
             $failedTotal,
