@@ -1292,13 +1292,15 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
     if (array_diff(array_keys($response), ['format', 'schema', 'source_bundle_sha256', 'content', 'shared']) !== []
         || ($response['format'] ?? null) !== 'kaveh-translation-response'
         || ($response['schema'] ?? null) !== 1
-        || !is_string($response['source_bundle_sha256'] ?? null)
-        || preg_match('/\\A[a-f0-9]{64}\\z/D', $bundleHash) !== 1
-        || !hash_equals($bundleHash, hash('sha256', json_encode($requested, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)))
-        || !hash_equals($bundleHash, (string) $response['source_bundle_sha256'])
         || !is_array($response['content'] ?? null) || !array_is_list($response['content'])
         || !is_array($response['shared'] ?? null) || !array_is_list($response['shared'])) {
-        throw new InvalidArgumentException('قالب پاسخ مستقل ترجمه یا اثرانگشت سفارش معتبر نیست.');
+        throw new CmsMultilingualResponseViolation('قالب پاسخ مستقل ترجمه کامل یا معتبر نیست.');
+    }
+    if (!is_string($response['source_bundle_sha256'] ?? null)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $bundleHash) !== 1
+        || !hash_equals($bundleHash, hash('sha256', json_encode($requested, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)))
+        || !hash_equals($bundleHash, (string) $response['source_bundle_sha256'])) {
+        throw new InvalidArgumentException('اثر انگشت پاسخ با سفارش immutable مطابقت ندارد.');
     }
 
     $bundle = $requested;
@@ -1330,7 +1332,7 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
     }
 
     if (count($response['content']) !== count($expectedContent)) {
-        throw new InvalidArgumentException('تعداد بسته‌های ترجمه پاسخ با سفارش اصلی برابر نیست.');
+        throw new CmsMultilingualResponseViolation('تعداد بسته‌های ترجمه پاسخ با سفارش اصلی برابر نیست.');
     }
     $seenContent = [];
     foreach ($response['content'] as $record) {
@@ -1339,12 +1341,12 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
             || !is_string($record['content_id'] ?? null)
             || !is_string($record['locale'] ?? null)
             || !is_array($record['translations'] ?? null) || !array_is_list($record['translations'])) {
-            throw new InvalidArgumentException('رکورد ترجمه محتوا در پاسخ مستقل معتبر نیست.');
+            throw new CmsMultilingualResponseViolation('رکورد ترجمه محتوا در پاسخ مستقل معتبر نیست.');
         }
         $key = $record['content_id'] . "\\0" . $record['locale'];
         $expectedPackage = $expectedContent[$key] ?? null;
         if (!is_array($expectedPackage) || isset($seenContent[$key])) {
-            throw new InvalidArgumentException('پاسخ شامل بسته محتوایی ناشناخته یا تکراری است.');
+            throw new CmsMultilingualResponseViolation('پاسخ شامل بسته محتوایی ناشناخته یا تکراری است.');
         }
         $seenContent[$key] = true;
         $expectedIds = $expectedPackage['ids'];
@@ -1357,7 +1359,7 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
                 || preg_match('//u', $translation['text']) !== 1
                 || !array_key_exists($translation['id'], $expectedIds)
                 || isset($seenIds[$translation['id']])) {
-                throw new InvalidArgumentException('پاسخ شامل ترجمه خالی، تکراری یا شناسه خارج از سفارش است.');
+                throw new CmsMultilingualResponseViolation('پاسخ شامل ترجمه خالی، تکراری یا شناسه خارج از سفارش است.');
             }
             $seenIds[$translation['id']] = true;
             $targetIndex = $expectedPackage['index'];
@@ -1375,7 +1377,7 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
             }
         }
         if (count($seenIds) !== count($expectedIds)) {
-            throw new InvalidArgumentException('یک یا چند قطعه ترجمه در پاسخ مستقل جا افتاده است.');
+            throw new CmsMultilingualResponseViolation('یک یا چند قطعه ترجمه در پاسخ مستقل جا افتاده است.');
         }
     }
 
@@ -1396,7 +1398,7 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
     $expectedSharedLocales = [];
     foreach ($expectedShared as $entry) $expectedSharedLocales[$entry['locale']] = true;
     if (count($response['shared']) !== count($expectedSharedLocales)) {
-        throw new InvalidArgumentException('تعداد بسته‌های رشته مشترک پاسخ با سفارش اصلی برابر نیست.');
+        throw new CmsMultilingualResponseViolation('تعداد بسته‌های رشته مشترک پاسخ با سفارش اصلی برابر نیست.');
     }
     $seenSharedLocales = [];
     $seenSharedKeys = [];
@@ -1406,7 +1408,7 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
             || !is_string($record['locale'] ?? null)
             || !is_array($record['translations'] ?? null) || !array_is_list($record['translations'])
             || !isset($expectedSharedLocales[$record['locale']]) || isset($seenSharedLocales[$record['locale']])) {
-            throw new InvalidArgumentException('بسته رشته‌های مشترک پاسخ ناشناخته یا تکراری است.');
+            throw new CmsMultilingualResponseViolation('بسته رشته‌های مشترک پاسخ ناشناخته یا تکراری است.');
         }
         $seenSharedLocales[$record['locale']] = true;
         foreach ($record['translations'] as $translation) {
@@ -1415,12 +1417,12 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
                 || !is_string($translation['key'] ?? null)
                 || !is_string($translation['id'] ?? null) || !is_string($translation['text'] ?? null)
                 || trim($translation['text']) === '' || preg_match('//u', $translation['text']) !== 1) {
-                throw new InvalidArgumentException('ترجمه رشته مشترک پاسخ ناقص یا نامعتبر است.');
+                throw new CmsMultilingualResponseViolation('ترجمه رشته مشترک پاسخ ناقص یا نامعتبر است.');
             }
             $key = $record['locale'] . "\\0" . $translation['key'];
             $expected = $expectedShared[$key] ?? null;
             if (!is_array($expected) || $expected['id'] !== $translation['id'] || isset($seenSharedKeys[$key])) {
-                throw new InvalidArgumentException('کلید یا شناسه رشته مشترک پاسخ با سفارش اصلی مطابقت ندارد.');
+                throw new CmsMultilingualResponseViolation('کلید یا شناسه رشته مشترک پاسخ با سفارش اصلی مطابقت ندارد.');
             }
             $seenSharedKeys[$key] = true;
             foreach ($bundle['shared_packages'] as &$package) {
@@ -1437,7 +1439,7 @@ function cms_multilingual_translation_response_to_bundle(array $requested, array
         }
     }
     if (count($seenSharedKeys) !== count($expectedShared)) {
-        throw new InvalidArgumentException('یک یا چند رشته مشترک در پاسخ مستقل جا افتاده است.');
+        throw new CmsMultilingualResponseViolation('یک یا چند رشته مشترک در پاسخ مستقل جا افتاده است.');
     }
     return $bundle;
 }
