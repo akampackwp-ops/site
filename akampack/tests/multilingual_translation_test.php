@@ -13,6 +13,23 @@ $worker = (string) file_get_contents($siteRoot . '/bin/multilingual-worker.php')
 $rootRewrite = (string) file_get_contents($siteRoot . '/.htaccess');
 $publishedRules = (string) file_get_contents($siteRoot . '/published/.htaccess');
 $module = (string) file_get_contents($siteRoot . '/modules/multilingual/module.php');
+$static = (string) file_get_contents($siteRoot . '/static.php');
+
+$documentBuilderStart = strpos($service, 'function cms_multilingual_build_document(');
+$documentBuilderEnd = strpos($service, '/** Persist a permanent redirect', $documentBuilderStart === false ? 0 : $documentBuilderStart);
+$documentBuilder = $documentBuilderStart !== false && $documentBuilderEnd !== false
+    ? substr($service, $documentBuilderStart, $documentBuilderEnd - $documentBuilderStart) : '';
+$assert(str_contains($documentBuilder, '<!--KAVEH_SHARED_HEADER-->')
+    && str_contains($documentBuilder, '<!--KAVEH_SHARED_FOOTER-->')
+    && str_contains($documentBuilder, '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->')
+    && !str_contains($documentBuilder, '$sharedHeader =')
+    && !str_contains($documentBuilder, 'header.html')
+    && !str_contains($documentBuilder, 'footer.html'),
+    'cached page documents retain only shared-chrome slots and never inline locale header/footer files');
+$assert(str_contains($static, '$sharedDirectory')
+    && str_contains($static, 'str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html)')
+    && str_contains($static, "header('Cache-Control: public, max-age=0, must-revalidate')"),
+    'static delivery composes the latest locale fragments for each request without caching stale combined chrome');
 
 $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool'),
     'the Persian source HTML builder remains available');
