@@ -8,6 +8,18 @@ declare(strict_types=1);
  */
 $root = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'order-chatgpt-lifecycle-' . bin2hex(random_bytes(8));
 if (!mkdir($root, 0700)) throw new RuntimeException('Cannot create lifecycle test root.');
+$remove = static function (string $directory) use (&$remove): void {
+    if (is_link($directory) || is_file($directory)) {
+        @unlink($directory);
+        return;
+    }
+    if (!is_dir($directory)) return;
+    foreach (scandir($directory) ?: [] as $entry) {
+        if ($entry === '.' || $entry === '..') continue;
+        $remove($directory . DIRECTORY_SEPARATOR . $entry);
+    }
+    @rmdir($directory);
+};
 define('CMS_PRIVATE_PATH', $root);
 define('CMS_BRAND_REFERENCE_FOLDER', 'akampack/docs-brand');
 define('CMS_SITE_ID', '7f4a2d91-3c6b-4e8a-9d12-6b5c4a3f2e10');
