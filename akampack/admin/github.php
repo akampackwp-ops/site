@@ -181,7 +181,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 . ($failedCount > 0 ? ' ارسال یک سفارش ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
             $notice .= $languageSyncSummary;
             if ($publishedCount === 0 && $failedCount === 0 && $remaining !== []) $notice = 'سفارش‌های باقی‌مانده در حال پردازش یا نیازمند بررسی هستند؛ کمی بعد دوباره تلاش کنید.';
-            elseif ($publishedCount === 0 && $failedCount === 0 && !$hasMore) $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
+            elseif ($publishedCount === 0 && $failedCount === 0 && !$hasMore && $languageSyncSummary === '') $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
         } elseif ($action === 'refresh_all_orders') {
             if (function_exists('set_time_limit')) @set_time_limit(300);
             $languageSyncSummary = '';
