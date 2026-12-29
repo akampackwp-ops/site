@@ -5867,12 +5867,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
             cms_multilingual_build_source_archive($pdo);
         } catch (Throwable $exception) {
             error_log('Persian source archive rebuild failed: ' . $exception->getMessage());
-            $queue = $pdo->prepare(
-                "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-                 VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')
-                 ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
-            );
-            $queue->execute();
+            cms_multilingual_queue_source_archive_retry($pdo);
             $failed++;
         }
     }
