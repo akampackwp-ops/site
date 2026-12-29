@@ -467,8 +467,11 @@ try {
     $foreignSync = cms_order_chatgpt_sync_module('google_reports');
     $assert(count($foreignSync['ignored'] ?? []) === 1, 'a delivery owned by another site is rejected rather than imported');
     $assert(($foreignSync['errors'][0]['type'] ?? '') === 'IdentityMismatch', 'foreign-site rejection exposes an exact identity diagnostic');
-    $assert(($foreignSync['ignored_details'][0]['reason_code'] ?? '') === 'remote_identity_mismatch'
-        && ($foreignSync['ignored_details'][0]['classification'] ?? '') === 'recoverable',
+    $foreignIgnore = array_values(array_filter($foreignSync['ignored_details'] ?? [], static fn(array $detail): bool =>
+        ($detail['kind'] ?? '') === 'deliveries'
+    ));
+    $assert(($foreignIgnore[0]['reason_code'] ?? '') === 'remote_identity_mismatch'
+        && ($foreignIgnore[0]['classification'] ?? '') === 'recoverable',
         'foreign-site delivery diagnostics distinguish identity mismatch from an ordinary duplicate');
     $remoteFiles[$googleDeliveryPath] = $originalGoogleDelivery;
 
