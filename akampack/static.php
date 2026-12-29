@@ -48,7 +48,7 @@ $moduleActive = $root !== false && !is_link($published) && !is_link($marker)
     && is_file($marker) && is_readable($marker)
     && trim((string) @file_get_contents($marker)) === 'active';
 
-$locale = $_GET['locale'] ?? 'fa-IR';
+$locale = $_GET['locale'] ?? 'fa';
 $localePrefixMap = [];
 $mapFile = $published . DIRECTORY_SEPARATOR . 'locale-map.html';
 if ($moduleActive && !is_link($mapFile) && is_file($mapFile)
@@ -115,7 +115,7 @@ if (isset($_GET['locale_prefix'])) {
         // A single-segment URL is also a valid Persian page slug. Only a
         // prefix present in the published locale map may claim it as a language.
         $unmappedLocalePrefix = $prefix;
-        $locale = 'fa-IR';
+        $locale = 'fa';
     }
 }
 $type = $_GET['type'] ?? 'home';
@@ -164,7 +164,7 @@ if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
     $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
     $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
     $prefix = '';
-    if ($locale !== 'fa-IR') {
+    if ($locale !== 'fa') {
         foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
             if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
         }
@@ -222,13 +222,13 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     exit;
 }
 
-if ($locale !== 'fa-IR'
+if ($locale !== 'fa'
     && (!$moduleActive || !in_array($locale, $localePrefixMap, true))) {
     http_response_code(404);
     exit('خروجی زبان مقصد فعال نیست.');
 }
 
-if ($moduleActive && $locale !== 'fa-IR' && ($legacyLocaleRoute || !isset($_GET['locale_prefix']))) {
+if ($moduleActive && $locale !== 'fa' && ($legacyLocaleRoute || !isset($_GET['locale_prefix']))) {
     $currentPrefix = '';
     foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
         if ($candidateLocale === $locale) { $currentPrefix = (string) $candidatePrefix; break; }
@@ -312,7 +312,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
             $basePath = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
             $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
             $prefix = '';
-            if ($locale !== 'fa-IR') {
+            if ($locale !== 'fa') {
                 foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
                     if ($candidateLocale === $locale) { $prefix = (string) $candidatePrefix; break; }
                 }
@@ -391,7 +391,7 @@ if ($type === 'home' && $moduleActive) {
             $basePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
             $basePath = $basePath === '/' || $basePath === '.' ? '' : rtrim($basePath, '/');
             $prefix = '';
-            if ($locale !== 'fa-IR') {
+            if ($locale !== 'fa') {
                 $mappedPrefix = array_search($locale, $localePrefixMap, true);
                 if (!is_string($mappedPrefix) || $mappedPrefix === '') {
                     http_response_code(404);
@@ -572,7 +572,7 @@ if ($canServe) {
     $quoteSet = '["' . chr(39) . ']';
     if ($canonicalBase !== '') {
         $localePrefix = '';
-        if ($locale !== 'fa-IR') {
+        if ($locale !== 'fa') {
             $mappedPrefix = array_search($locale, $localePrefixMap, true);
             $localePrefix = is_string($mappedPrefix) ? $mappedPrefix : $locale;
         }
@@ -684,7 +684,7 @@ if ($canServe) {
     }
     exit;
 }
-if ($locale !== 'fa-IR') {
+if ($locale !== 'fa') {
     http_response_code(404);
     exit('صفحه پیدا نشد.');
 }
