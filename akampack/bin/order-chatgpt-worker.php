@@ -203,10 +203,44 @@ function cms_order_chatgpt_worker_run(): string
     }
 }
 
+function cms_order_chatgpt_worker_log(string $level, string $message): void
+{
+    try {
+        $root = cms_order_chatgpt_private_root();
+        $logDirectory = $root . '/logs';
+        if (is_link($root) || is_link($logDirectory) || !is_dir($logDirectory)) return;
+        $path = $logDirectory . '/order-chatgpt-worker.log';
+        if (is_link($path)) return;
+        $handle = @fopen($path, 'c+b');
+        if (!is_resource($handle)) return;
+        try {
+            if (!flock($handle, LOCK_EX)) return;
+            $stat = fstat($handle);
+            if (is_array($stat) && (int)($stat['size'] ?? 0) > 1048576) {
+                ftruncate($handle, 0);
+            }
+            fseek($handle, 0, SEEK_END);
+            $line = gmdate(DATE_ATOM) . ' [' . strtoupper($level) . '] ' . str_replace(["\\r", "\\n"], ' ', $message) . PHP_EOL;
+            fwrite($handle, $line);
+            fflush($handle);
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+    } catch (Throwable $loggingError) {
+        error_log('Kaveh ChatGPT worker log write failed: ' . get_class($loggingError));
+    }
+}
+
 try {
-    fwrite(STDOUT, 'Kaveh ChatGPT order worker: ' . cms_order_chatgpt_worker_run() . PHP_EOL);
+    $workerResult = cms_order_chatgpt_worker_run();
+    $workerMessage = 'Kaveh ChatGPT order worker: ' . $workerResult;
+    cms_order_chatgpt_worker_log('info', $workerMessage);
+    fwrite(STDOUT, $workerMessage . PHP_EOL);
 } catch (Throwable $exception) {
-    error_log('Kaveh ChatGPT order worker failed: ' . get_class($exception) . ' / ' . $exception->getMessage());
-    fwrite(STDERR, 'Kaveh ChatGPT order worker failed. Check the server error log.\n');
+    $workerError = get_class($exception) . ' / ' . $exception->getMessage();
+    cms_order_chatgpt_worker_log('error', 'Kaveh ChatGPT order worker failed: ' . $workerError);
+    error_log('Kaveh ChatGPT order worker failed: ' . $workerError);
+    fwrite(STDERR, 'Kaveh ChatGPT order worker failed. Check the server error log.\\n');
     exit(1);
 }
