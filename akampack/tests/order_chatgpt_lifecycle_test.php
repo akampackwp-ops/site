@@ -873,6 +873,10 @@ try {
         && ($actorBJoinResult['order_id'] ?? '') === $actorBJoinId,
         'identical sent locale joins are matched only within their owning actor and cannot cross-link correction orders: '
         . json_encode(['actor_a' => $actorAJoinResult, 'actor_b' => $actorBJoinResult], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    $forcedActorJoinResult = cms_multilingual_queue_locale_join_bundle('ar', [$actorIsolationPackage], [], 73, true);
+    $assert(($forcedActorJoinResult['status'] ?? '') === 'already-queued'
+        && ($forcedActorJoinResult['order_id'] ?? '') === $actorAJoinId,
+        'a forced fresh correction join still excludes segments covered by another active immutable join owned by the same actor');
 
     $actorALocalOrder = cms_order_chatgpt_json_read(cms_order_chatgpt_local_path('orders', 'multilingual', $actorAJoinId));
     $assert(!array_key_exists('bundle', $actorALocalOrder)
