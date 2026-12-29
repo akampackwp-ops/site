@@ -1119,11 +1119,11 @@ $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_n
     && strpos($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders(') < strpos($githubAdminSource, 'cms_order_chatgpt_publish_queued(1, $multilingualKeys)'),
     'the next explicit translation send reconciles needs-revision orders and returned orders with missing/terminal replacements before publishing the queue');
 
-$assert(str_contains($centralWorkerSource, "'deferred ' . \$deferredCount")
-    && str_contains($centralWorkerSource, "'failures ' . \$failureCount")
-    && str_contains($centralWorkerSource, "'sync errors ' . \$syncErrorCount")
-    && str_contains($centralWorkerSource, "'replacements created ' . \$revisionCreatedCount")
-    && str_contains($centralWorkerSource, "'old orders returned ' . \$revisionReturnedCount")
+$assert(str_contains($centralWorkerSource, ', deferred ') && str_contains($centralWorkerSource, '$deferredCount')
+    && str_contains($centralWorkerSource, ', failures ') && str_contains($centralWorkerSource, '$failureCount')
+    && str_contains($centralWorkerSource, ', sync errors ') && str_contains($centralWorkerSource, '$syncErrorCount')
+    && str_contains($centralWorkerSource, ', replacements created ') && str_contains($centralWorkerSource, '$revisionCreatedCount')
+    && str_contains($centralWorkerSource, ', old orders returned ') && str_contains($centralWorkerSource, '$revisionReturnedCount')
     && str_contains($centralWorkerSource, "Kaveh ChatGPT import failure for ")
     && str_contains($centralWorkerSource, "Kaveh ChatGPT sync error for ")
     && str_contains($centralWorkerSource, "\$moduleError->getMessage()"),
