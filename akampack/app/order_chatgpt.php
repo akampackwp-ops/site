@@ -289,7 +289,7 @@ function cms_order_chatgpt_json_write(string $path, array $data): void
     if (PHP_OS_FAMILY !== 'Windows' && (!@chmod($directory, 0700) || ((@fileperms($directory) ?: 0) & 0777) !== 0700)) {
         throw new RuntimeException('مجوز پوشه فایل سفارش تأیید نشد.');
     }
-    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
+    // Enforce the private-field boundary for every order write, including lifecycle updates.\n    if (preg_match('#/orders/[^/]+\\.json\\z#D', $path) === 1) {\n        $data = cms_order_chatgpt_remote_order_payload($data);\n    }\n    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
     if (strlen($json) > CMS_ORDER_CHATGPT_MAX_BYTES) {
         throw new RuntimeException('حجم فایل سفارش از حد مجاز بیشتر است.');
     }
