@@ -680,10 +680,6 @@ foreach (cms_order_chatgpt_local_orders($promptActualModule) as $localPromptOrde
 foreach ($orders as $promptOrder) {
     if (($promptOrder['module'] ?? '') !== $promptActualModule) continue;
     $promptStatus = (string) ($promptOrder['status'] ?? 'pending');
-    if ($promptActualModule === 'multilingual' && $promptStatus === 'needs_revision') {
-        $revisionPromptOrders[] = $promptOrder;
-        continue;
-    }
     if ($promptStatus === 'returned' || in_array($promptStatus, ['completed', 'superseded', 'cancelled', 'rejected'], true)
         || ($promptOrder['queue_status'] ?? '') === 'completed'
         || (in_array($moduleSlug, ['content_studio', 'google_reports'], true) && $promptStatus === 'delivery_received')) continue;
