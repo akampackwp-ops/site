@@ -693,8 +693,8 @@ $joinQueueCode = $joinQueueStart !== false && $joinQueueEnd !== false
 $assert(str_contains($joinQueueCode, "if ((int) (\$candidate['actor_id'] ?? 0) !== \$actorId) continue;")
     && str_contains($joinQueueCode, 'if (cms_multilingual_order_delivery_exists($id))')
     && !str_contains($joinQueueCode, "queue_status'] ?? '') === 'completed'")
-    && str_contains($joinQueueCode, 'cms_multilingual_sent_order_covers_package')
-    && str_contains($joinQueueCode, 'cms_multilingual_filter_sent_order_coverage'),
+    && str_contains($joinQueueCode, 'cms_multilingual_filter_sent_order_coverage')
+    && str_contains($translationOrderSource, 'cms_multilingual_sent_order_covers_package'),
     'locale joins are actor-isolated while completed immutable joins remain eligible for full segment coverage checks');
 
 $assert(substr_count($translationOrderSource, '&& $outboxExists') === 2,
