@@ -591,7 +591,7 @@ $assert(!str_contains($translationNoticeSource, 'order.schema.json')
     && !str_contains($translationNoticeSource, 'delivery.schema.json')
     && !str_contains($translationNoticeSource, 'cms_multilingual_import_chatgpt_orders'),
     'the notice publisher has no dependency on legacy JSON translation order or delivery packages');
-$assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
+$assert(!str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade keeps only the active source metadata hash column');
 $assert(str_contains($multilingualModule, "WHERE status = 'published' AND id > :last_id"), 'Multilingual install, activation and upgrade backfill only published pages and articles for plain-text notices');
 $assert(str_contains($multilingualModule, '$installRevision')
     && str_contains($multilingualModule, '$upgradeRevision')
