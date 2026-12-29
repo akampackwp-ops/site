@@ -654,14 +654,20 @@ try {
             && (int) ($upgradedLanguage['is_enabled'] ?? 1) === 0,
             'real module upgrade preserves existing locale identity, prefix and enabled state while adding robots defaults');
         $upgradedEntry = $pdo->query(
-            "SELECT id, title, slug, status FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
+            "SELECT id, title, slug, status, html_hash, body_html_path, pending_body_html_path, published_at
+             FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
         )->fetch(PDO::FETCH_ASSOC);
         $assert(is_array($legacyEntryBefore) && is_array($upgradedEntry)
             && (int) $upgradedEntry['id'] === (int) $legacyEntryBefore['id']
             && $upgradedEntry['title'] === $legacyEntryBefore['title']
             && $upgradedEntry['slug'] === $legacyEntryBefore['slug']
-            && $upgradedEntry['status'] === $legacyEntryBefore['status'],
-            'real module upgrade preserves existing translated content rows and their identifiers');
+            && $upgradedEntry['status'] === 'draft'
+            && $upgradedEntry['html_hash'] === null
+            && $upgradedEntry['body_html_path'] === null
+            && $upgradedEntry['pending_body_html_path'] === null
+            && $upgradedEntry['published_at'] === null
+            && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_migrations WHERE migration_key = 'reset-ar-en-generated-html-v1'")->fetchColumn() === 1,
+            'real module upgrade preserves translated record identity and source metadata while resetting target HTML for fresh review');
         $upgradedCategory = $pdo->query(
             "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en' AND slug = 'legacy-category-en'"
         )->fetch(PDO::FETCH_ASSOC);
