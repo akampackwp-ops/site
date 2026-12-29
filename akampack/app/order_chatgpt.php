@@ -2952,6 +2952,10 @@ $recordIgnored = static function (
             ];
         }
     };
+    $isTerminalSyncStatus = static function (mixed $status) use ($module): bool {
+        if (in_array($status, ['completed', 'superseded', 'cancelled', 'rejected'], true)) return true;
+        return $module === 'multilingual' && in_array($status, ['received', 'returned'], true);
+    };
     $readableOrderIds = [];
     $ambiguousReadableNames = [];
     if (cms_order_chatgpt_module_valid($module)) {
@@ -3059,7 +3063,7 @@ $recordIgnored = static function (
                     && preg_match('/\A[a-f0-9]{40}\z/iD', $entry['sha']) === 1
                     ? strtolower($entry['sha']) : '';
                 if ($remoteBlobSha !== '') cms_order_chatgpt_resolve_returned_orphans_for_source($module, $directory . '/' . $name, $remoteBlobSha);
-                if ($kind === 'deliveries' && $remoteBlobSha !== '') {
+                if ($module !== 'multilingual' && $kind === 'deliveries' && $remoteBlobSha !== '') {
                     $preOrderPath = cms_order_chatgpt_local_path('orders', $module, $id);
                     if (is_file($preOrderPath) && !is_link($preOrderPath)) {
                         $preOrder = cms_order_chatgpt_json_read($preOrderPath);
@@ -3134,8 +3138,7 @@ $recordIgnored = static function (
                     // and must not be reported as rejected/duplicate files.
                     continue;
                 }
-                if (in_array(($currentOrder['status'] ?? ''), ['superseded', 'cancelled', 'rejected'], true)
-                    || ($module === 'multilingual' && ($currentOrder['status'] ?? '') === 'returned')) {
+                if ($isTerminalSyncStatus($currentOrder['status'] ?? '')) {
                     // A multilingual return is terminal: its immutable source order
                     // must never be revived by a late status or delivery file. A fresh
                     // replacement order carries every subsequent translation attempt.
@@ -3173,7 +3176,7 @@ $recordIgnored = static function (
                     }
                     try {
                         $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                        if (in_array(($currentOrder['status'] ?? ''), ['completed', 'superseded'], true)) {
+                        if ($isTerminalSyncStatus($currentOrder['status'] ?? '')) {
                             $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش تکمیل یا جایگزین شده است و نشانگر رد دیررس نمی‌تواند وضعیت آن را تغییر دهد.', $id, 'terminal');
                             continue;
                         }
@@ -3237,7 +3240,7 @@ $recordIgnored = static function (
                     }
                     try {
                         $currentOrder = cms_order_chatgpt_json_read($orderPath);
-                        if (($currentOrder['status'] ?? '') === 'superseded' || ($currentOrder['status'] ?? '') === 'completed') {
+                        if ($isTerminalSyncStatus($currentOrder['status'] ?? '')) {
                             $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش تکمیل یا جایگزین شده است و فایل وضعیت دیررس اجازه بازگرداندن آن را ندارد.', $id, 'terminal');
                             continue;
                         }
@@ -3290,7 +3293,7 @@ $recordIgnored = static function (
                         $authoritativeMultilingualRevision = $module === 'multilingual'
                             && $status === 'needs_revision'
                             && ($currentOrder['status'] ?? '') !== 'needs_revision'
-                            && !in_array(($currentOrder['status'] ?? ''), ['completed', 'superseded', 'cancelled', 'rejected', 'returned'], true);
+                            && !$isTerminalSyncStatus($currentOrder['status'] ?? '');
                         if (!$authoritativeCompletedDelivery && !$authoritativeMultilingualRevision
                             && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
