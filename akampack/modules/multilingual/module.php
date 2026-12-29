@@ -100,7 +100,6 @@ return [
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
             cms_multilingual_ensure_source_outputs_table($pdo);
-            cms_multilingual_ensure_segment_memory_table($pdo);
             $source = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
                     (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
@@ -247,6 +246,12 @@ return [
         },
         'update' => static function (array $context): void {
             $pdo = ($context['database'])();
+            // The former segment-memory table only supported JSON package/delivery imports.
+            // Direct HTML review no longer reads or writes it.
+            $legacySegmentMemory = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_segment_memory'")->fetchColumn();
+            if ($legacySegmentMemory !== false) {
+                $pdo->exec('DROP TABLE mod_multilingual_segment_memory');
+            }
             // Permanently retire the old provider-driven translation job queue.
             // No active worker consumes this table; pending work is represented by
             // plain-text GitHub notices and direct destination-HTML edits instead.
@@ -345,7 +350,6 @@ return [
                 }
             }
             cms_multilingual_ensure_source_outputs_table($pdo);
-            cms_multilingual_ensure_segment_memory_table($pdo);
             $pdo->exec(
                 "CREATE TABLE IF NOT EXISTS mod_multilingual_shared (
                     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
