@@ -334,6 +334,11 @@ $assert($metadataExportCode !== ''
     && str_contains($metadataExportCode, 'e.slug AS entry_slug')
     && !str_contains($metadataExportCode, '$existingEntryQuery'),
     'multilingual package export reads the existing route and category with one indexed entry lookup instead of repeating the same database query');
+$assert(str_contains($translationServiceSource, 'function cms_multilingual_ensure_segment_memory_lookup_index(PDO $pdo): void')
+    && str_contains($translationServiceSource, "index_name = 'mod_multilingual_segment_memory_lookup'")
+    && str_contains($metadataExportCode, 'cms_multilingual_ensure_segment_memory_lookup_index($pdo)')
+    && str_contains($translationServiceSource, 'ALTER TABLE mod_multilingual_segment_memory'),
+    'existing multilingual installations receive the composite translation-memory lookup index on first package export instead of relying on CREATE TABLE IF NOT EXISTS');
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies locale-aware source-copy checks consistently to body, metadata and shared strings');
 $promptSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
