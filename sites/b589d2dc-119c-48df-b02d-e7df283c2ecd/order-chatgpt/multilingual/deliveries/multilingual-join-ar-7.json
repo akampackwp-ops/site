@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261228-200552-8cf028c6",
+  "internal_order_id": "ml-20261228-200552-8cf028c6",
+  "request_id": "multilingual-join-ar-7",
+  "remote_order_filename": "multilingual-join-ar-7.json",
+  "package_type": "delivery",
+  "delivery_type": "multilingual_translation_response",
+  "status": "ready",
+  "source_bundle_sha256": "fa5cb07de922e4fc2c23f97f5aea00ef77da7a5eef61bba3c53b1cbc9df740c1",
+  "translation_response": {
+    "format": "kaveh-translation-response",
+    "schema": 1,
+    "source_bundle_sha256": "fa5cb07de922e4fc2c23f97f5aea00ef77da7a5eef61bba3c53b1cbc9df740c1",
+    "content": [
+      {
+        "content_id": "01MAT2J8D07WDZEHN0AVJTD3XG",
+        "locale": "ar",
+        "translations": [
+          {
+            "id": "s_a1c0da35adb3b4e176e8",
+            "text": "فيلم استرتش السيلاج من AkamPack"
+          },
+          {
+            "id": "s_7ddc34ff9fc96d99385c",
+            "text": "فيلم استرتش السيلاج للأعلاف"
+          },
+          {
+            "id": "s_019f876a78985d9d3158",
+            "text": "فيلم استرتش السيلاج لتغطية لفائف الأعلاف"
+          },
+          {
+            "id": "s_5bf25fc0a6ffb8f27600",
+            "text": "فيلم استرتش السيلاج لحفظ الأعلاف"
+          },
+          {
+            "id": "s_85294342e571e646a737",
+            "text": "الصورة الأولى"
+          },
+          {
+            "id": "s_3a24e3d7b350e98ec880",
+            "text": "الصورة الثانية"
+          },
+          {
+            "id": "s_bbbb563c8ead580dac9c",
+            "text": "الصورة الثالثة"
+          },
+          {
+            "id": "s_1de04eaba25c2ce79e81",
+            "text": "فيلم استرتش السيلاج للأعلاف"
+          },
+          {
+            "id": "s_5f3aceb1e900b48117a4",
+            "text": "فيلم استرتش السيلاج للزراعة"
+          },
+          {
+            "id": "s_80fe130e63537a274174",
+            "text": "فيلم استرتش السيلاج للأعلاف"
+          },
+          {
+            "id": "s_d8ddf5b49c9789ea234c",
+            "text": "۵ طبقات (5 Layer)"
+          },
+          {
+            "id": "s_233ad6153847d443e3c6",
+            "text": "أكثر من ۲۵۰٪، وفقًا للمواصفات المنشورة"
+          },
+          {
+            "id": "s_63abdb4d82d26d555dc1",
+            "text": "۲۵ ميكرون؛ سماكات أخرى بعد تأكيد الطلب"
+          },
+          {
+            "id": "s_c9da3a83fe62926ed2c1",
+            "text": "۵۰۰ مم؛ عروض أخرى حسب الجهاز"
+          },
+          {
+            "id": "s_f416ec723548ed47e90c",
+            "text": "السماكة القياسية المعلنة هي ۲۵ ميكرون والعرض القياسي ۵۰۰ مم. ويجب تأكيد الأبعاد الأخرى قبل الطلب وفقًا للجهاز وإمكانات الإنتاج."
+          },
+          {
+            "id": "meta_seo_description",
+            "text": "فيلم استرتش السيلاج من AkamPack مصنوع من مادة LLDPE وبنية من خمس طبقات؛ تعرّف على سماكة ۲۵ ميكرون وعرض ۵۰۰ مم واستخداماته في تغليف الأعلاف وإرشادات الطلب."
+          }
+        ]
+      }
+    ],
+    "shared": []
+  }
+}
