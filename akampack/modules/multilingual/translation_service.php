@@ -6235,7 +6235,6 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
     $completed = 0;
     $failed = 0;
     $sourceArchiveDirty = false;
-    $sourceNoticeIds = [];
     foreach ($jobs as $job) {
         $claim = $pdo->prepare(
             "UPDATE mod_multilingual_build_queue SET status = 'processing', attempts = attempts + 1
@@ -6335,9 +6334,6 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 'locale' => $job['locale'], 'id' => (int) $job['id'],
             ]);
             if ($entryTransaction) $pdo->commit();
-            if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR') {
-                $sourceNoticeIds[(string) $job['target_key']] = true;
-            }
             $completed++;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -6365,23 +6361,6 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
         } catch (Throwable $exception) {
             error_log('Persian source archive rebuild failed: ' . $exception->getMessage());
             cms_multilingual_queue_source_archive_retry($pdo);
-            $failed++;
-        }
-    }
-
-    // Publish notices only after the source HTML job has committed. This keeps
-    // GitHub network writes outside the content transaction and retries safely
-    // through the normal source-change queue when GitHub is temporarily unavailable.
-    foreach (array_keys($sourceNoticeIds) as $sourceId) {
-        try {
-            cms_multilingual_publish_translation_notices($pdo, $sourceId);
-        } catch (Throwable $exception) {
-            error_log('Multilingual translation notice publish failed for ' . $sourceId . ': ' . $exception->getMessage());
-            try {
-                cms_multilingual_queue_source_change($pdo, $sourceId, 'translation-notice-retry');
-            } catch (Throwable $queueException) {
-                error_log('Multilingual translation notice retry enqueue failed for ' . $sourceId . ': ' . $queueException->getMessage());
-            }
             $failed++;
         }
     }
