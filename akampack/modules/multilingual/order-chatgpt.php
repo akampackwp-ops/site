@@ -1935,7 +1935,7 @@ function cms_order_chatgpt_import_multilingual(): array
             $deliverySha = is_file($deliveryPath) ? hash_file('sha256', $deliveryPath) : false;
             $staleSourceSnapshot = $exception instanceof DomainException
                 && str_contains($note, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است');
-            $invalidTranslationContent = $exception instanceof CmsMultilingualTranslationContentViolation;
+            $invalidTranslationContent = $exception instanceof CmsMultilingualRecoverableTranslationViolation;
             $localeTemporarilyDisabled = str_contains($note, 'زبان مقصد فعال نیست')
                 || str_contains($note, 'زبان مقصد بسته ترجمه فعال نیست')
                 || str_contains($note, 'زبان مشترک بسته فعال نیست')
