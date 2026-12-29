@@ -742,18 +742,73 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
     );
     if (!is_string($visibleHtml)) throw new RuntimeException('استخراج متن HTML مقصد ناموفق بود.');
     $visibleText = html_entity_decode(strip_tags($visibleHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $textResult = cms_multilingual_html_text_transform($visibleHtml);
     $attributeResult = cms_multilingual_html_attribute_transform($visibleHtml);
     $attributeText = implode(' ', array_map(
         static fn (array $node): string => (string) ($node['source'] ?? ''),
         $attributeResult['nodes']
     ));
     $checkedText = $visibleText . ' ' . $attributeText;
-    if (($baseLocale === 'ar' && preg_match('/[پچژگکیۀ]/u', $checkedText) === 1)
-        || ($baseLocale !== 'ar' && preg_match('/\\p{Arabic}/u', $checkedText) === 1)) {
-        throw new DomainException('متن فارسی یا عربی در محتوای قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری زبان مقصد باقی مانده است؛ قطعه‌های ناقص را ترجمه و بسته تازه دریافت کنید.');
+    $describeOffender = static function (array $node, string $kind): string {
+        $snippet = preg_replace('/[\\s\\p{Z}]+/u', ' ', trim((string) ($node['source'] ?? ''))) ?? '';
+        if (preg_match('/^(.{0,120})/us', $snippet, $match) === 1 && strlen($match[1]) < strlen($snippet)) {
+            $snippet = $match[1] . '…';
+        }
+        $index = (string) ($node['index'] ?? '?');
+        if ($kind === 'attribute') {
+            $location = 'ویژگی ' . (string) ($node['attribute'] ?? 'متنی') . ' شماره ' . $index;
+        } else {
+            $location = 'متن قابل‌مشاهده شماره ' . $index;
+            if (is_string($node['context'] ?? null) && $node['context'] !== '') {
+                $location .= ' (' . $node['context'] . ')';
+            }
+        }
+        return $location . ': «' . $snippet . '»';
+    };
+    $localizedPattern = $baseLocale === 'ar' ? '/[پچژگکیۀ]/u' : '/\\p{Arabic}/u';
+    if (($baseLocale === 'ar' && preg_match($localizedPattern, $checkedText) === 1)
+        || ($baseLocale !== 'ar' && preg_match($localizedPattern, $checkedText) === 1)) {
+        $diagnostic = '';
+        foreach (($textResult['nodes'] ?? []) as $node) {
+            if (is_array($node) && preg_match($localizedPattern, (string) ($node['source'] ?? '')) === 1) {
+                $diagnostic = $describeOffender($node, 'text');
+                break;
+            }
+        }
+        if ($diagnostic === '') {
+            foreach (($attributeResult['nodes'] ?? []) as $node) {
+                if (is_array($node) && preg_match($localizedPattern, (string) ($node['source'] ?? '')) === 1) {
+                    $diagnostic = $describeOffender($node, 'attribute');
+                    break;
+                }
+            }
+        }
+        throw new DomainException(
+            'متن فارسی یا عربی در محتوای قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری زبان مقصد باقی مانده است؛ قطعه‌های ناقص را ترجمه و بسته تازه دریافت کنید.'
+            . ($diagnostic !== '' ? ' محل و نمونه: ' . $diagnostic : '')
+        );
     }
     if ($baseLocale === 'en' && preg_match('/[۰-۹٠-٩]/u', $checkedText) === 1) {
-        throw new DomainException('در خروجی انگلیسی رقم فارسی یا عربی باقی مانده است؛ همه اعداد باید با رقم لاتین نوشته شوند.');
+        $diagnostic = '';
+        $digitPattern = '/[۰-۹٠-٩]/u';
+        foreach (($textResult['nodes'] ?? []) as $node) {
+            if (is_array($node) && preg_match($digitPattern, (string) ($node['source'] ?? '')) === 1) {
+                $diagnostic = $describeOffender($node, 'text');
+                break;
+            }
+        }
+        if ($diagnostic === '') {
+            foreach (($attributeResult['nodes'] ?? []) as $node) {
+                if (is_array($node) && preg_match($digitPattern, (string) ($node['source'] ?? '')) === 1) {
+                    $diagnostic = $describeOffender($node, 'attribute');
+                    break;
+                }
+            }
+        }
+        throw new DomainException(
+            'در خروجی انگلیسی رقم فارسی یا عربی باقی مانده است؛ همه اعداد باید با رقم لاتین نوشته شوند.'
+            . ($diagnostic !== '' ? ' محل و نمونه: ' . $diagnostic : '')
+        );
     }
 }
 
@@ -818,7 +873,8 @@ function cms_multilingual_assert_complete_target_segments(
     array $sourceSegments,
     array $sourceContent,
     array $targetContent,
-    string $locale
+    string $locale,
+    string $contentId = ''
 ): void
 {
     cms_multilingual_assert_html_fields_preserve_protected_tokens($sourceContent, $targetContent, $locale);
@@ -833,12 +889,19 @@ function cms_multilingual_assert_complete_target_segments(
     }
     foreach ($targetSegments as $segment) {
         if (!is_array($segment) || !is_string($segment['id'] ?? null) || isset($targetById[$segment['id']])) {
-            throw new DomainException('ساختار قطعه‌های ترجمه‌شده تکراری یا نامعتبر است.');
+            throw new DomainException('ساختار قطعه‌های ترجمه‌شده تکراری یا نامعتبر است؛ content_id=' . $contentId . '؛ segment_id=' . (string) ($segment['id'] ?? 'نامعتبر') . '؛ path=' . (string) ($segment['path'] ?? 'نامشخص'));
         }
         $targetById[$segment['id']] = $segment;
     }
     if (count($sourceById) !== count($targetById)) {
-        throw new DomainException('یک یا چند قطعه از محتوای فارسی در خروجی زبان مقصد ترجمه نشده است؛ بسته کامل و تازه لازم است.');
+        $missingIds = array_values(array_diff(array_keys($sourceById), array_keys($targetById)));
+        $missingSegment = $missingIds !== [] ? ($sourceById[$missingIds[0]] ?? []) : [];
+        throw new DomainException(
+            'یک یا چند قطعه از محتوای فارسی در خروجی زبان مقصد ترجمه نشده است؛ بسته کامل و تازه لازم است.'
+            . ' content_id=' . $contentId
+            . '; segment_id=' . (string) ($missingIds[0] ?? 'unknown')
+            . '; path=' . (string) ($missingSegment['path'] ?? 'unknown')
+        );
     }
     foreach ($sourceById as $id => $sourceSegment) {
         $targetSegment = $targetById[$id] ?? null;
@@ -849,7 +912,7 @@ function cms_multilingual_assert_complete_target_segments(
             || cms_multilingual_translation_is_source_copy($sourceSegment['source'], $targetSegment['source'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($sourceSegment['source'], $targetSegment['source'], $locale)
             || !cms_multilingual_target_translation_is_valid($targetSegment['source'], $locale)) {
-            throw new DomainException('قطعه ترجمه‌شده ناقص است یا متن فارسی/عربی منبع در خروجی مقصد باقی مانده است: ' . $id);
+            throw new DomainException('قطعه ترجمه‌شده ناقص است یا متن فارسی/عربی منبع در خروجی مقصد باقی مانده است؛ content_id=' . $contentId . '; segment_id=' . $id . '; path=' . (string) ($sourceSegment['path'] ?? 'unknown'));
         }
     }
 }
@@ -1132,7 +1195,7 @@ function cms_multilingual_export_package(PDO $pdo, string $sourceContentId, stri
             'Use a concise hyphen-separated target.slug in the target language script (English in Latin letters, Arabic in Arabic letters) only when no existing target slug is supplied; if target.category is used, provide target.category_slug and source_category_id from source.categories.',
             'Do not remove placeholders, product codes, measurements, URLs, HTML entities or section order.',
             'Translate every listed segment exactly once: do not omit, duplicate, merge, split, reorder, or invent segment IDs. Before returning, compare the output IDs against the input and confirm a one-to-one match with no missing or duplicate IDs.',
-            'Preserve every numeric value, decimal value, range and sequence exactly, but use the target locale digit convention: English must use ASCII digits (30, 250, 1400), never Persian or Arabic-Indic digits; Arabic must preserve the exact source digit glyphs and never convert them between Persian, Arabic-Indic or Latin forms. Do not spell out numbers written as digits in the source; translate word-based ordinals/numbers in words. Never round, change values/order or convert Solar Hijri dates.',
+            'Preserve every numeric value, decimal value, range and sequence exactly, but use the target locale digit convention: English must use ASCII digits (30, 250, 1400), never Persian or Arabic-Indic digits; Arabic must preserve the exact source digit glyphs and never convert them between Persian, Arabic-Indic or Latin forms (if the source has 2, return 2—not ۲ or ٢; if the source has ۲, return ۲—not 2 or ٢). Do not spell out numbers written as digits in the source; translate word-based ordinals/numbers in words. Never round, change values/order or convert Solar Hijri dates.',
             'Translate measurement units and surrounding wording naturally for the target language while preserving each numeric value, physical dimension and scale. Never convert microns to millimeters, kilograms to grams, gauge to mil or otherwise change the measurement.',
             'Keep all protected Latin tokens as standalone exact strings, including polymer abbreviations, product codes, placeholders, URLs and technical terms. In RTL text, insert spaces around Latin tokens where needed; never attach native-script letters to them.',
             'Translate every human-readable segment naturally into the fixed target language. Do not leave Persian source copy in any non-Persian target language. For Arabic, use standard Arabic spellings and do not retain Persian-specific letters. Preserve source text only when it is already correctly in the target language or is a protected token.',
@@ -1352,10 +1415,10 @@ function cms_multilingual_import_package(PDO $pdo, array $package): array
         }
         $sourceText = (string) $expectedById[$segmentId]['source'];
         if (cms_multilingual_translation_is_source_copy($sourceText, $segment['translation'], $locale)) {
-            throw new InvalidArgumentException('متن فارسی بدون ترجمه در قطعه باقی مانده است: ' . $segmentId);
+            throw new InvalidArgumentException('متن فارسی بدون ترجمه در قطعه باقی مانده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         if (!cms_multilingual_translation_preserves_protected_tokens($sourceText, $segment['translation'], $locale)) {
-            throw new InvalidArgumentException('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است: ' . $segmentId);
+            throw new InvalidArgumentException('مقدار یا ترتیب عددی، کد فنی، ساختار HTML یا پیوند در قطعه تغییر کرده است؛ content_id=' . $id . '; segment_id=' . $segmentId . '; path=' . $segmentPath);
         }
         $seen[$segmentId] = true;
         cms_multilingual_pointer_set($translated, $segmentPath, $segment['translation']);
@@ -2986,7 +3049,8 @@ function cms_multilingual_import_and_store(PDO $pdo, array $package): array
         $currentSourceSegments,
         $sourceLoaded['document']['content'],
         $mergedContent,
-        $result['locale']
+        $result['locale'],
+        (string) $result['source_content_id']
     );
     $result['content'] = $mergedContent;
 
