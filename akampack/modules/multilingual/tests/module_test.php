@@ -1131,15 +1131,9 @@ $assert(str_contains($centralWorkerSource, ', deferred ') && str_contains($centr
     && str_contains($centralWorkerSource, "\$moduleError->getMessage()"),
     'central worker reports deferred imports, rebuild failures, replacement lifecycle counts and actionable sync errors in its summary and error log');
 
-$assert(str_contains($githubAdminSource, '$ignoredStatusDetail')
-    && str_contains($githubAdminSource, "['recoverable', 'unknown']")
-    && str_contains($githubAdminSource, 'Terminal and intentional stale markers are expected immutable history')
-    && str_contains($githubAdminSource, '$ignoredStatusFiles[$statusFile] = true;')
-    && str_contains($githubAdminSource, '$ignoredStatusFileCount = count($ignoredStatusFiles);')
-    && str_contains($githubAdminSource, "['recoverable', 'unknown'], true)) continue;")
-    && str_contains($githubAdminSource, 'Expected duplicates and terminal history remain excluded from warning counts.')
-    && str_contains($githubAdminSource, '$ignoredDeliveryCount++;')
-    && str_contains($githubAdminSource, '$ignoredCount = $ignoredDeliveryCount;'),
-    'the translation sync notice counts only actionable invalid status files, not expected terminal or stale history');
+$assert(str_contains($githubAdminSource, 'روند سفارش JSON ترجمه غیرفعال شده است')
+    && !str_contains($githubAdminSource, '$ignoredStatusDetail')
+    && !str_contains($githubAdminSource, 'همگام‌سازی سفارش‌های ترجمه انجام شد'),
+    'the GitHub admin no longer imports or reports legacy JSON translation delivery/status files');
 
 fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
