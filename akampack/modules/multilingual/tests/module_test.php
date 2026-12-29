@@ -1091,7 +1091,7 @@ $assert(cms_multilingual_revision_order_links_replacement($multiLocaleReplacemen
     && !cms_multilingual_revision_order_links_replacement($multiLocaleReplacementOrder, 'ml-20261229-120002-abcdef14')
     && cms_multilingual_revision_order_links_replacement($legacyReplacementOrder, $enReplacement),
     'post-delivery recovery recognizes each locale-scoped replacement link as well as legacy scalar links, without matching unrelated orders');
-$revisionLocaleLoop = strpos($translationOrderSource, "foreach (($target['orders'] ?? []) as $oldOrderId => $oldOrder)");
+$revisionLocaleLoop = strpos($translationOrderSource, "foreach ((\$target['orders'] ?? []) as \$oldOrderId => \$oldOrder)");
 $revisionLocaleLoopCode = $revisionLocaleLoop === false ? '' : substr($translationOrderSource, $revisionLocaleLoop, 3600);
 $assert($revisionLocaleLoopCode !== ''
     && str_contains($revisionLocaleLoopCode, "cms_order_chatgpt_local_orders('multilingual')")
