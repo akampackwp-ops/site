@@ -28,6 +28,22 @@ AddDefaultCharset UTF-8
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^fa/blog/index\.html$ ../static.php?locale=fa&type=archive [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/blog/category/([^/]+)/page/([2-9][0-9]*)/index\.html$ ../static.php?locale=$1&type=archive&category_slug=$2&archive_page=$3 [B,QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/blog/category/([^/]+)/index\.html$ ../static.php?locale=$1&type=archive&category_slug=$2 [B,QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/blog/page/([2-9][0-9]*)/index\.html$ ../static.php?locale=$1&type=archive&archive_page=$2 [QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/blog/index\.html$ ../static.php?locale=$1&type=archive [QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/blog/category/([^/]+)/page/([2-9][0-9]*)/index\.html$ ../static.php?locale_prefix=$1&type=archive&category_slug=$2&archive_page=$3 [B,QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/blog/category/([^/]+)/index\.html$ ../static.php?locale_prefix=$1&type=archive&category_slug=$2 [B,QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/blog/page/([2-9][0-9]*)/index\.html$ ../static.php?locale_prefix=$1&type=archive&archive_page=$2 [QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/blog/index\.html$ ../static.php?locale_prefix=$1&type=archive [QSA,END]
+    RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^fa/article/([^/]+)/index\.html$ ../static.php?locale=fa&type=article&slug=$1 [B,QSA,END]
 
     RewriteCond %{REQUEST_FILENAME} !-f
