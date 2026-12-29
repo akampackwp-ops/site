@@ -32,6 +32,11 @@ $assert(str_contains($coreOrderSource, "'ignored_details' => []")
     && str_contains($githubAdminSource, 'جزئیات فایل‌های کنارگذاشته‌شده:')
     && str_contains($githubAdminSource, 'قابل بازیابی'),
     'translation synchronization returns bounded per-file reasons and recovery classifications from sync through import to the admin response');
+$assert(str_contains($githubAdminSource, '$downloadedCount > 0 ?')
+    && str_contains($githubAdminSource, 'فایل تحویل تازه‌ای برای دریافت وجود نداشت')
+    && str_contains($githubAdminSource, '$revisionOrderCount > 0 || $returnedCount > 0')
+    && str_contains($githubAdminSource, "'has_updates' => \$importedCount > 0"),
+    'translation refresh distinguishes an empty inbox from a failed download and refreshes the order list when returned/replacement states change');
 $assert(str_contains($importerSource, "'revision_orders_returned' => array_values(array_unique(\$revisionOrdersReturned))")
     && str_contains($importerSource, "\$revisionResult['returned']")
     && str_contains($importerSource, "'RevisionOrderCreationFailure'")
