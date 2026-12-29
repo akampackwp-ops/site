@@ -239,7 +239,8 @@ $allModuleManifests = [
     'chatbot' => ['admin.php', 'frontend.php', 'lib.php', 'module.php', 'public.php'],
     'content_studio' => ['admin.php', 'lib.php', 'module.php', 'worker.php'],
     'google_reports' => ['admin.php', 'google.php', 'lib.php', 'module.php', 'worker.php'],
-    'multilingual' => ['module.php', 'translation_service.php', 'provider_adapter.php'],
+    'multilingual' => ['module.php', 'translation_service.php'],
+$assert(!is_file($root . '/modules/multilingual/provider_adapter.php'), 'multilingual: retired provider adapter is absent');
 ];
 foreach ($allModuleManifests as $slug => $requiredFiles) {
     $directory = $root . '/modules/' . $slug;
