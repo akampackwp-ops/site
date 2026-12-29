@@ -1189,12 +1189,11 @@ try {
         && str_contains($refreshCode, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 50, true)')
         && !str_contains($refreshCode, 'cms_order_chatgpt_publish_queued_orders'),
         'receive orders refreshes local automatic events without publishing their outbox');
-    $assert(str_contains($githubAdminSource, "'multilingual' => ['label' => 'ترجمه محتوا'")
-        && !str_contains($githubAdminSource, 'multilingual_shared')
-        && str_contains($githubAdminSource, "$" . "countModule = $" . "module")
-        && !str_contains($githubAdminSource, '$isSharedTranslationOrder')
-        && str_contains($githubAdminSource, "$" . "promptActualModule = $" . "moduleSlug"),
-        'GitHub order summary combines content and shared-site translations in one multilingual card');
+    $assert(!str_contains($githubAdminSource, "'multilingual' => ['label' => 'ترجمه محتوا'")
+        && !str_contains($githubAdminSource, 'name="action" value="publish_multilingual_orders"')
+        && !str_contains($githubAdminSource, 'name="action" value="refresh_multilingual_orders"')
+        && str_contains($githubAdminSource, "$" . "countModule = $" . "module"),
+        'GitHub order summary excludes legacy multilingual orders and their controls');
     $assert(str_contains($githubAdminSource, "$" . "hasPublishableOutbox = !empty($" . "order['local_outbox'])")
         && str_contains($githubAdminSource, "$" . "hasLegacyRetryPath = $" . "orderStatus === 'send_failed'")
         && !str_contains($githubAdminSource, "in_array($" . "orderStatus, ['pending', 'processing', 'needs_revision', 'delivery_received', 'failed'], true))"),
