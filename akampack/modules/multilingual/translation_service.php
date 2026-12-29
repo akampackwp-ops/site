@@ -3762,8 +3762,8 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         }
         $body .= '</section>';
         $canonicalPath = ($category !== null
-            ? $urlPrefix . '/articles/category/' . rawurlencode((string) $category['slug']) . ($page > 1 ? '/page/' . $page : '') . '/'
-            : $urlPrefix . '/articles/' . ($page > 1 ? 'page/' . $page . '/' : ''));
+            ? $urlPrefix . '/blog/category/' . rawurlencode((string) $category['slug']) . ($page > 1 ? '/page/' . $page : '') . '/'
+            : $urlPrefix . '/blog/' . ($page > 1 ? 'page/' . $page . '/' : ''));
         $document = cms_multilingual_build_document(
             $pdo, $locale, $direction,
             ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — ' . $pageNumberLabel . ' ' . $page : '') . ' — ' . $siteName,
@@ -3817,9 +3817,9 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
         $homeBody,
         $urlPrefix !== '' ? $urlPrefix . '/' : '', 'article', ''
     );
-    $localeDirectory = cms_multilingual_ensure_directory($root, ['published', $locale]);
-    cms_multilingual_write_html($localeDirectory, 'index.html', $homeDocument);
-    return 'published/' . $locale . '/articles/index.html';
+    $blogDirectory = cms_multilingual_ensure_directory($root, ['published', $locale, 'blog']);
+    cms_multilingual_write_html($blogDirectory, 'index.html', $homeDocument);
+    return 'published/' . $locale . '/blog/index.html';
 }
 
 /** Queue a retry for the Persian source archive after a deferred rebuild fails. */
