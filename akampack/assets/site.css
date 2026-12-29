@@ -1412,7 +1412,7 @@ main .cta{padding:34px 15px}
 .blueprint-stamp{font-size:10px;color:#28749b;border-inline-end:1px solid #9fb6c3;padding-inline-end:14px}
 .land-blueprint{background:#edf1f3;position:relative;overflow:hidden}
 .blueprint-images img:last-child{height:75%!important;align-self:end}
-.blueprint p{font:14px/1.95 DanaFaNum, DanaLatin,Tahoma,sans-serif!important}
+.blueprint p{font:14px/1.95 DanaFaNum,Tahoma,sans-serif!important}
 .cl-story.timeline .content{max-width:850px;border-inline-start:3px solid #28749b;padding:12px 25px}
 .cl-profile .visual img{width:100%;height:100%;object-fit:cover;display:block}
 .cl-profile .layout{margin:auto}
