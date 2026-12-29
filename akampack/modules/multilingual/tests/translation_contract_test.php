@@ -50,6 +50,20 @@ $assert(str_contains($importerSource, "'revision_orders_returned' => array_value
     && str_contains($importerSource, "'revision_order_links' => \$revisionOrderLinks"),
     'multilingual import exposes returned rejected orders, exact replacement links, and every correction-order failure to the status UI');
 
+$assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'زيارة رقم 2', 'ar'),
+    'Arabic translation preserves ASCII source digits exactly');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'زيارة رقم ۲', 'ar'),
+    'Arabic translation cannot silently replace an ASCII source digit with a Persian digit');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'زيارة رقم ٢', 'ar'),
+    'Arabic translation cannot silently replace an ASCII source digit with an Arabic-Indic digit');
+$assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره ۲', 'زيارة رقم ۲', 'ar'),
+    'Arabic translation preserves Persian digit glyphs when those exact glyphs are present in the source');
+$assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره ۲', 'Visit number 2', 'en'),
+    'English translation may normalize Persian source digits to ASCII without changing the numeric value');
+$assert(!cms_multilingual_target_translation_is_valid('This is فارسی text', 'en')
+    && !cms_multilingual_target_translation_is_valid('هذا نص فارسی', 'ar'),
+    'English and Arabic target validation rejects Persian text in visible content');
+ 
 $throws = static function (callable $callback, string $message) use ($assert): void {
     try {
         $callback();
