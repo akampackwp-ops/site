@@ -1899,7 +1899,7 @@ $queueWorkerCode = $queueWorkerStart !== false && $queueWorkerEnd !== false
     ? substr($serviceSource, $queueWorkerStart, $queueWorkerEnd - $queueWorkerStart)
     : '';
 $assert($queueWorkerCode !== ''
-    && str_contains($queueWorkerCode, "locale'] === 'fa-IR'")
+    && str_contains($queueWorkerCode, 'locale\'] === \'fa-IR\'')
     && str_contains($queueWorkerCode, 'cms_multilingual_build_source_entry('),
     'the multilingual build worker dispatches Persian source-output jobs to the canonical HTML builder');
 
