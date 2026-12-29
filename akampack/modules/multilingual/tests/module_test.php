@@ -1045,6 +1045,13 @@ $legacyReplacementOrder = ['revision_replacement_order_id' => $enReplacement];
 $assert(cms_multilingual_revision_replacement_for_locale($legacyReplacementOrder, 'en') === $enReplacement
     && cms_multilingual_revision_replacement_for_locale($legacyReplacementOrder, 'ar') === $enReplacement,
     'legacy scalar replacement links remain readable until exact immutable locale coverage is verified');
+$assert(cms_multilingual_revision_order_links_replacement($multiLocaleReplacementOrder, $enReplacement)
+    && cms_multilingual_revision_order_links_replacement($multiLocaleReplacementOrder, $arReplacement)
+    && !cms_multilingual_revision_order_links_replacement($multiLocaleReplacementOrder, 'ml-20261229-120002-abcdef14')
+    && cms_multilingual_revision_order_links_replacement($legacyReplacementOrder, $enReplacement),
+    'post-delivery recovery recognizes each locale-scoped replacement link as well as legacy scalar links, without matching unrelated orders');
+$assert(str_contains($translationOrderSource, 'cms_multilingual_revision_order_links_replacement($order, $completedReplacementId)'),
+    'post-delivery reconciliation filters source orders by all recorded locale replacement links instead of only the legacy scalar');
 $assert(str_contains($translationOrderSource, 'revision_replacement_order_ids')
     && str_contains($translationOrderSource, 'cms_multilingual_revision_replacement_for_locale($order, $locale)')
     && str_contains($translationOrderSource, 'cms_multilingual_revision_replacement_changes($oldOrder, (string) $locale, $replacementId)'),
