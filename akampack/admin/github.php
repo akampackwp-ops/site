@@ -319,7 +319,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $ignoredCode = trim((string) ($ignoredDetail['reason_code'] ?? 'unknown'));
                 $ignoredClass = (string) ($ignoredDetail['classification'] ?? 'unknown');
                 if ($ignoredFile === '' && $ignoredOrderId === '') continue;
-                $ignoredIdentity = $ignoredOrderId !== '' ? $ignoredOrderId : $ignoredFile;
+                $ignoredIdentity = $ignoredOrderId !== '' ? $ignoredOrderId . ' / ' . $ignoredFile : $ignoredFile;
+                $noticeReason = preg_replace('/[\\s\\p{Z}]+/u', ' ', $ignoredReason) ?? $ignoredReason;
+                if (preg_match('/^(.{0,180})/us', $noticeReason, $noticeMatch) === 1 && strlen($noticeMatch[1]) < strlen($noticeReason)) {
+                    $noticeReason = $noticeMatch[1] . '…';
+                }
                 $ignoredDetailPayload[] = [
                     'file' => $ignoredFile,
                     'order_id' => $ignoredOrderId,
@@ -332,7 +336,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         : ($ignoredClass === 'terminal' ? 'نهایی'
                         : ($ignoredClass === 'intentional' ? 'کنارگذاری مجاز' : 'نامشخص'));
                     $ignoredDetailLines[] = $ignoredIdentity . ' [' . $classLabel . '، ' . $ignoredCode . ']'
-                        . ($ignoredReason !== '' ? ': ' . $ignoredReason : '');
+                        . ($noticeReason !== '' ? ': ' . $noticeReason : '');
                 }
             }
             $ignoredDetailsSuffix = $ignoredDetailLines !== []
