@@ -67,44 +67,55 @@ function cms_order_chatgpt_worker_run(): string
         }
         // Local outbox publication is manual and only runs from /admin/github.php.
         $localQueue = ['published' => [], 'failed' => []];
-        $executionConfig = cms_github_config_read();
-        $executionMode = (string)($executionConfig['order_execution_mode'] ?? 'manual');
+        $executionMode = 'manual';
         $openaiSummary = ['processed' => 0, 'failed' => 0];
-        if ($executionMode === 'openai') {
-            $aiConfig = cms_openai_config_read();
-            if (!empty($aiConfig['enabled']) && !empty($aiConfig['tested_at'])) {
-                foreach (cms_order_chatgpt_local_orders() as $candidate) {
-                    if ($openaiSummary['processed'] + $openaiSummary['failed'] >= 10) break;
-                    if (!in_array(($candidate['status'] ?? ''), ['pending', 'queued'], true) || !empty($candidate['local_outbox'])) continue;
-                    $moduleName = (string)($candidate['module'] ?? '');
-                    $candidateId = (string)($candidate['order_id'] ?? '');
-                    if (!cms_order_chatgpt_module_valid($moduleName) || !cms_order_chatgpt_id_valid($candidateId)) continue;
-                    if (!in_array($moduleName, ['seo', 'multilingual', 'content_studio', 'google_reports'], true)) continue;
-                    if ($moduleName !== 'seo') {
-                        $states = cms_module_state_read();
-                        if (($states[$moduleName]['status'] ?? '') !== 'active') continue;
-                    }
-                    $retryAt = strtotime((string)($candidate['openai_retry_at'] ?? ''));
-                    if ($retryAt !== false && $retryAt > time()) continue;
-                    try {
-                        cms_order_chatgpt_openai_execute($moduleName, $candidateId);
-                        $openaiSummary['processed']++;
-                    } catch (Throwable $openaiError) {
-                        $attempts = max(1, (int)($candidate['openai_attempts'] ?? 0) + 1);
-                        $terminal = $attempts >= 5;
-                        cms_order_chatgpt_update_local_order($moduleName, $candidateId, [
-                            'status' => $terminal ? 'failed' : 'pending',
-                            'status_note' => 'OpenAI: ' . substr($openaiError->getMessage(), 0, 1200),
-                            'openai_attempts' => $attempts,
-                            'openai_retry_at' => $terminal ? null : gmdate(DATE_ATOM, time() + min(3600, 120 * (2 ** min(4, $attempts - 1)))),
-                        ]);
-                        $openaiSummary['failed']++;
-                        error_log('OpenAI order execution failed for ' . $moduleName . '/' . $candidateId . ': ' . get_class($openaiError));
+        try {
+            $executionConfig = cms_github_config_read();
+            $executionMode = (string)($executionConfig['order_execution_mode'] ?? 'manual');
+            if ($executionMode === 'openai') {
+                $aiConfig = cms_openai_config_read();
+                if (!empty($aiConfig['enabled']) && !empty($aiConfig['tested_at'])) {
+                    foreach (cms_order_chatgpt_local_orders() as $candidate) {
+                        if ($openaiSummary['processed'] + $openaiSummary['failed'] >= 10) break;
+                        if (!in_array(($candidate['status'] ?? ''), ['pending', 'queued'], true) || !empty($candidate['local_outbox'])) continue;
+                        $moduleName = (string)($candidate['module'] ?? '');
+                        $candidateId = (string)($candidate['order_id'] ?? '');
+                        if (!cms_order_chatgpt_module_valid($moduleName) || !cms_order_chatgpt_id_valid($candidateId)) continue;
+                        if (!in_array($moduleName, ['seo', 'multilingual', 'content_studio', 'google_reports'], true)) continue;
+                        if ($moduleName !== 'seo') {
+                            $states = cms_module_state_read();
+                            if (($states[$moduleName]['status'] ?? '') !== 'active') continue;
+                        }
+                        $retryAt = strtotime((string)($candidate['openai_retry_at'] ?? ''));
+                        if ($retryAt !== false && $retryAt > time()) continue;
+                        try {
+                            cms_order_chatgpt_openai_execute($moduleName, $candidateId);
+                            $openaiSummary['processed']++;
+                        } catch (Throwable $openaiError) {
+                            $attempts = max(1, (int)($candidate['openai_attempts'] ?? 0) + 1);
+                            $terminal = $attempts >= 5;
+                            cms_order_chatgpt_update_local_order($moduleName, $candidateId, [
+                                'status' => $terminal ? 'failed' : 'pending',
+                                'status_note' => 'OpenAI: ' . substr($openaiError->getMessage(), 0, 1200),
+                                'openai_attempts' => $attempts,
+                                'openai_retry_at' => $terminal ? null : gmdate(DATE_ATOM, time() + min(3600, 120 * (2 ** min(4, $attempts - 1)))),
+                            ]);
+                            $openaiSummary['failed']++;
+                            error_log('OpenAI order execution failed for ' . $moduleName . '/' . $candidateId . ': ' . get_class($openaiError));
+                        }
                     }
                 }
             }
+        } catch (Throwable $openaiQueueError) {
+            error_log('OpenAI queue preparation failed; continuing order sync: ' . get_class($openaiQueueError));
+            $openaiSummary['failed']++;
         }
-        $orders = cms_order_chatgpt_local_orders();
+        try {
+            $orders = cms_order_chatgpt_local_orders();
+        } catch (Throwable $localOrderIndexError) {
+            error_log('Local order index read failed; discovering installed adapters and continuing sync: ' . get_class($localOrderIndexError));
+            $orders = [];
+        }
         $modules = [];
         foreach ($orders as $order) {
             $module = (string) ($order['module'] ?? '');
