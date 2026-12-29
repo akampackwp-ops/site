@@ -112,3 +112,19 @@ html[lang^="en"] body.public-site,
 html[lang^="en"] body.public-site *:not(i):not(code):not(pre):not(svg):not(path):not([class*="icon"]):not([class*="fa-"]){
   font-family:DanaDigits,DanaFaNum,Tahoma,Arial,sans-serif;
 }
+
+/* Dana is reserved exclusively for ASCII digits; Latin letters use the normal system fallback. */
+@font-face{font-family:DanaDigits;src:url(fonts/dana-latin/dana-thin.ttf) format("truetype");font-style:normal;font-weight:100;font-display:swap;unicode-range:U+0030-0039;}
+@font-face{font-family:DanaDigits;src:url(fonts/dana-latin/dana-extralight.ttf) format("truetype");font-style:normal;font-weight:200;font-display:swap;unicode-range:U+0030-0039;}
+@font-face{font-family:DanaDigits;src:url(fonts/dana-latin/dana-light.ttf) format("truetype");font-style:normal;font-weight:300;font-display:swap;unicode-range:U+0030-0039;}
+@font-face{font-family:DanaDigits;src:url(fonts/dana-latin/dana-regular.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0030-0039;}
+@font-face{font-family:DanaDigits;src:url(fonts/dana-latin/dana-medium.ttf) format("truetype");font-style:normal;font-weight:500;font-display:swap;unicode-range:U+0030-0039;}
+@font-face{font-family:DanaDigits;src:url(fonts/dana-latin/dana-bold.ttf) format("truetype");font-style:normal;font-weight:700;font-display:swap;unicode-range:U+0030-0039;}
+@font-face{font-family:DanaDigits;src:url(fonts/dana-latin/dana-extrabold.ttf) format("truetype");font-style:normal;font-weight:800;font-display:swap;unicode-range:U+0030-0039;}
+@font-face{font-family:DanaDigits;src:url(fonts/dana-latin/dana-black.ttf) format("truetype");font-style:normal;font-weight:900;font-display:swap;unicode-range:U+0030-0039;}
+
+html:not([lang^="en"]) body.public-site,
+html:not([lang^="en"]) body.public-site :not(svg):not(i):not(code):not(pre):not(kbd):not(samp):not(.icon):not([class*="icon"]):not([class*="fa-"]){font-family:DanaFaNum,Tahoma,Arial,sans-serif!important;}
+
+html[lang^="en"] body.public-site,
+html[lang^="en"] body.public-site :not(svg):not(i):not(code):not(pre):not(kbd):not(samp):not(.icon):not([class*="icon"]):not([class*="fa-"]){font-family:DanaDigits,DanaFaNum,Tahoma,Arial,sans-serif!important;}

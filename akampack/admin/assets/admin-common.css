@@ -192,3 +192,7 @@ main{width:min(1420px,100%);margin:0 auto;padding:36px 30px 60px}button,input,se
 }
 .secret-input-wrap{display:block!important;width:100%!important;min-width:0!important}
 .secret-input-wrap>.password-control{width:100%!important;flex:1 1 auto!important}
+
+/* Admin typography contract: DanaFaNum only, including Persian digits. */
+body,
+body :not(svg):not(i):not(code):not(pre):not(kbd):not(samp):not(.icon):not([class*="icon"]):not([class*="fa-"]):not(.json-source):not(.code-editor):not(.monaco-editor){font-family:DanaFaNum,Tahoma,Arial,sans-serif!important;}
