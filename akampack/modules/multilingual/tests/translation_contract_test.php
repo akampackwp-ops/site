@@ -329,6 +329,11 @@ $assert($metadataExportCode !== ''
     && str_contains($metadataExportCode, "\$targetMetadata[\$field] = '';")
     && str_contains($metadataExportCode, "'metadata_segments' => \$metadataSegments"),
     'stale metadata memory that violates target-language or protected-token rules is re-requested as a fresh metadata delta instead of poisoning later imports');
+$assert($metadataExportCode !== ''
+    && substr_count($metadataExportCode, 'FROM mod_multilingual_entries e') === 1
+    && str_contains($metadataExportCode, 'e.slug AS entry_slug')
+    && !str_contains($metadataExportCode, '$existingEntryQuery'),
+    'multilingual package export reads the existing route and category with one indexed entry lookup instead of repeating the same database query');
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies locale-aware source-copy checks consistently to body, metadata and shared strings');
 $promptSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
