@@ -96,6 +96,10 @@ $assert($openaiQueueTry !== false && $openaiQueueCatch !== false && $moduleImpor
 $assert($localIndexTry !== false && $localIndexCatch !== false && $moduleImportLoop !== false
     && $localIndexCatch < $moduleImportLoop,
     'a damaged local order index cannot prevent installed module adapters from syncing remote deliveries');
+$assert(str_contains($workerSource, "order-chatgpt-worker.log")
+    && str_contains($workerSource, "cms_order_chatgpt_worker_log('info', $workerMessage)")
+    && str_contains($workerSource, "cms_order_chatgpt_worker_log('error',"),
+    'the scheduled worker persists successful sync summaries and fatal errors to the private worker log');
     $failedEvent = ['status' => 'failed', 'attempts' => 10, 'result' => 'persistent-error'];
     $assert(!cms_order_chatgpt_content_event_should_reactivate($failedEvent, false),
         'routine published-content reconciliation never resets a terminally failed event');
