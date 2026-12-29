@@ -167,7 +167,7 @@ $isSelectedHomepage = $type === 'page' && $homepagePageId > 0
 $viewUrl = $item['status'] === 'published'
     ? ($isSelectedHomepage
         ? CMS_BASE_PATH . '/'
-        : CMS_BASE_PATH . '/' . ($type === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/')
+        : CMS_BASE_PATH . '/' . rawurlencode((string) $item['slug']) . '/')
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode((string) $item['public_id']);
 $statusFormId = 'content-status-' . substr(hash('sha256', (string) $item['public_id']), 0, 20);
 $displayDate = $item['status'] === 'published'
