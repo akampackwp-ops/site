@@ -759,21 +759,21 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
 
 function cms_multilingual_normalize_base_path(string $basePath, ?string $applicationRoot = null, ?string $documentRoot = null): string
 {
-    $basePath = trim(str_replace('\\\\', '/', $basePath));
+    $basePath = trim(str_replace('\\', '/', $basePath));
     $isWindowsFilesystemPath = preg_match('/\\A[A-Za-z]:\\//', $basePath) === 1;
     if ($isWindowsFilesystemPath || str_starts_with($basePath, '//')) {
         $applicationRoot ??= realpath(dirname(__DIR__, 2)) ?: '';
         $documentRoot ??= isset($_SERVER['DOCUMENT_ROOT']) ? (realpath((string) $_SERVER['DOCUMENT_ROOT']) ?: '') : '';
         if ($applicationRoot === '' || $documentRoot === '') return '';
-        $applicationPath = rtrim(str_replace('\\\\', '/', $applicationRoot), '/');
-        $documentPath = rtrim(str_replace('\\\\', '/', $documentRoot), '/');
+        $applicationPath = rtrim(str_replace('\\', '/', $applicationRoot), '/');
+        $documentPath = rtrim(str_replace('\\', '/', $documentRoot), '/');
         $compareApplication = $isWindowsFilesystemPath ? strtolower($applicationPath) : $applicationPath;
         $compareDocument = $isWindowsFilesystemPath ? strtolower($documentPath) : $documentPath;
         if ($compareApplication === $compareDocument) return '';
         if (!str_starts_with($compareApplication, $compareDocument . '/')) return '';
         $basePath = substr($applicationPath, strlen($documentPath));
     }
-    $basePath = '/' . trim(str_replace('\\\\', '/', $basePath), '/');
+    $basePath = '/' . trim(str_replace('\\', '/', $basePath), '/');
     if ($basePath === '/') return '';
     if (preg_match('~\\A/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]+\\z~D', $basePath) !== 1
         || preg_match('~(?:^|/)\\.{1,2}(?:/|$)~', $basePath) === 1) return '';
