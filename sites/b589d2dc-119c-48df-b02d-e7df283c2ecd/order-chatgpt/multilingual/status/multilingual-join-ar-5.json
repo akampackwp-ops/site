@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261228-105229-f9a071d6",
+  "internal_order_id": "ml-20261228-105229-f9a071d6",
+  "request_id": "multilingual-join-ar-5",
+  "remote_order_filename": "multilingual-join-ar-5.json",
+  "status": "processing",
+  "updated_at": "2026-12-29T13:33:45.335Z",
+  "note": "Order accepted for processing. Preserve the source bundle and all segment identifiers; do not mark complete until a validated delivery is stored."
+}
