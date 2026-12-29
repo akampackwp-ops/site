@@ -46,6 +46,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // written as its own GitHub file/commit; this also works when browser
             // JavaScript is unavailable and the form falls back to normal POST.
             if (function_exists('set_time_limit')) @set_time_limit(90);
+            $languageSyncSummary = '';
+            try {
+                require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+                $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500);
+                $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
+                    . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت.';
+            } catch (Throwable $languageSyncError) {
+                $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
+                error_log('Manual multilingual HTML send failed: ' . get_class($languageSyncError));
+            }
             // In manual mode, the send button also advances the durable content
             // automation outbox. This keeps translation/SEO order creation usable
             // without a separately installed Windows CLI worker.
@@ -169,10 +179,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             ];
             $notice = $publishedCount . ' سفارش در این مرحله ثبت شد.'
                 . ($failedCount > 0 ? ' ارسال یک سفارش ناموفق بود؛ برای تلاش دوباره همین دکمه را بزنید.' : '');
+            $notice .= $languageSyncSummary;
             if ($publishedCount === 0 && $failedCount === 0 && $remaining !== []) $notice = 'سفارش‌های باقی‌مانده در حال پردازش یا نیازمند بررسی هستند؛ کمی بعد دوباره تلاش کنید.';
             elseif ($publishedCount === 0 && $failedCount === 0 && !$hasMore) $notice = 'سفارش آماده‌ای برای ارسال به GitHub وجود ندارد.';
         } elseif ($action === 'refresh_all_orders') {
             if (function_exists('set_time_limit')) @set_time_limit(300);
+            $languageSyncSummary = '';
+            try {
+                require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+                $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500);
+                $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
+                    . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت.';
+            } catch (Throwable $languageSyncError) {
+                $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
+                error_log('Manual multilingual HTML receive failed: ' . get_class($languageSyncError));
+            }
             cms_order_chatgpt_storage_bootstrap();
             $moduleState = cms_module_state_read();
             $modulesToSync = [];
@@ -307,7 +328,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 error_log('Manual GitHub refresh could not process local content automation events: ' . get_class($autoEventError));
             }
             cms_security_audit_log('github_all_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-            $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' مورد نادیده‌گرفته‌شده، ' . $totalDeferred . ' مورد معوق و ' . $totalReturned . ' مرجوعی ثبت شد. ' . implode('؛ ', $results);
+            $notice = 'دریافت سفارش‌ها انجام شد. ' . $totalDownloaded . ' فایل دانلود و ' . $totalImported . ' مورد وارد شد؛ ' . $totalIgnored . ' مورد نادیده‌گرفته‌شده، ' . $totalDeferred . ' مورد معوق و ' . $totalReturned . ' مرجوعی ثبت شد. ' . $languageSyncSummary . ' ' . implode('؛ ', $results);
             $partialProblems = array_slice(array_merge($failedModules, $moduleIssues), 0, 8);
             // Re-listed or re-downloaded files may already be known locally; only a newly imported order counts as a receive update.
             $hasReceiveFailures = $partialProblems !== [];
