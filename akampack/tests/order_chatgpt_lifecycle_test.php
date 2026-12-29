@@ -473,7 +473,7 @@ try {
     ));
     $assert(($foreignIgnore[0]['reason_code'] ?? '') === 'remote_identity_mismatch'
         && ($foreignIgnore[0]['classification'] ?? '') === 'recoverable',
-        'foreign-site delivery diagnostics distinguish identity mismatch from an ordinary duplicate');
+        'foreign-site delivery diagnostics distinguish identity mismatch from an ordinary duplicate: ' . json_encode($foreignIgnore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     $remoteFiles[$googleDeliveryPath] = $originalGoogleDelivery;
 
     for ($slot = 1; $slot <= 5; $slot++) {
@@ -842,7 +842,7 @@ try {
     $assert(count($deletedIgnore) === 1
         && ($deletedIgnore[0]['reason_code'] ?? '') === 'tombstoned_order'
         && ($deletedIgnore[0]['classification'] ?? '') === 'terminal',
-        'reappearing tombstoned deliveries expose an explicit terminal reason instead of an unexplained ignored count');
+        'reappearing tombstoned deliveries expose an explicit terminal reason instead of an unexplained ignored count: ' . json_encode($deletedIgnore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
     // A mid-flight GitHub failure must leave the source order available so
     // the same deletion can be retried without losing its replacement payload.
