@@ -337,6 +337,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             $ignoredCount = count($ignoredDetailPayload);
+            $ignoredOrderFileCount = count(array_unique(array_filter($syncResult['ignored_by_kind']['orders'] ?? [], 'is_string')));
+            $ignoredStatusFileCount = count(array_unique(array_filter($syncResult['ignored_by_kind']['status'] ?? [], 'is_string')));
             $ignoredDetailsSuffix = $ignoredDetailLines !== []
                 ? ' جزئیات فایل‌های کنارگذاشته‌شده: ' . implode(' | ', $ignoredDetailLines)
                     . (count($ignoredDetailPayload) > count($ignoredDetailLines)
@@ -347,8 +349,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ? $downloadedCount . ' فایل تحویل دریافت شد'
                 : 'فایل تحویل تازه‌ای برای دریافت وجود نداشت';
             $notice = 'همگام‌سازی سفارش‌های ترجمه انجام شد. ' . $downloadSummary . ' و '
-                . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' فایل با علت مشخص کنار گذاشته شد، '
-                . $deferredCount . ' مورد معوق و ' . $returnedCount . ' مرجوعی ثبت شد.'
+                . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل ترجمه با علت مشخص کنار گذاشته شد'
+                . ($ignoredOrderFileCount > 0 ? '، ' . $ignoredOrderFileCount . ' فایل سفارش در بررسی ساختاری کنار گذاشته شد' : '')
+                . ($ignoredStatusFileCount > 0 ? ' و ' . $ignoredStatusFileCount . ' فایل وضعیت قدیمی/نامعتبر کنار گذاشته شد' : '')
+                . '؛ ' . $deferredCount . ' مورد معوق و ' . $returnedCount . ' مرجوعی ثبت شد.'
                 . $ignoredDetailsSuffix
                 . ($revisionOrderCount > 0 ? ' ' . $revisionOrderCount . ' سفارش اصلاحی جدید نیز ساخته شد؛ اکنون آن‌ها را ارسال کنید.' : '')
                 . ($replacementLinks !== [] ? ' فهرست مرجوعی ← جایگزین: ' . implode(' | ', $replacementLinks) : '');
