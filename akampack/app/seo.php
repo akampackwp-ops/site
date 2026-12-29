@@ -165,7 +165,7 @@ function cms_seo_static_noindex_marker_sync(bool $enabled): void
     $handle = @fopen($temporary, 'x+b');
     if (!is_resource($handle)) throw new RuntimeException('نشانگر noindex خروجی ایستا ساخته نشد.');
     try {
-        $payload = "noindex,nofollow\\n";
+        $payload = "noindex,nofollow\n";
         if (fwrite($handle, $payload) !== strlen($payload) || !fflush($handle)) {
             throw new RuntimeException('نوشتن نشانگر noindex خروجی ایستا کامل نشد.');
         }
@@ -884,7 +884,7 @@ function cms_seo_robots_text(array $settings): string
     $url = (string) ($settings['site_url'] ?? '');
     $host = (string) (parse_url($url, PHP_URL_HOST) ?: '');
     if ($host !== '' && cms_seo_host_is_nonproduction($host)) {
-        return "User-agent: *\\nDisallow: /\\n";
+        return "User-agent: *\nDisallow: /\n";
     }
     $basePath = rtrim((string) (parse_url($url, PHP_URL_PATH) ?: ''), '/');
     $lines = ['User-agent: *'];
@@ -896,7 +896,7 @@ function cms_seo_robots_text(array $settings): string
     if (empty($settings['discourage_search_engines']) && $url !== '') {
         $lines[] = 'Sitemap: ' . rtrim($url, '/') . '/sitemap_index.xml';
     }
-    return implode("\\n", $lines) . "\\n";
+    return implode("\n", $lines) . "\n";
 }
 
 
