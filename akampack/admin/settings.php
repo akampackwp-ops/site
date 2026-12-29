@@ -105,12 +105,23 @@ $contactFormEmailReady = cms_settings_repository_contact_form_ready($pdo);
 $publishedPages = cms_settings_repository_published_pages($pdo);
 $faviconItem = null;
 $faviconPreviewUrl = '';
-if (is_string($settings['favicon_media_public_id'] ?? null) && $settings['favicon_media_public_id'] !== '') {
+$faviconPreviewFallbackUrl = '';
+$faviconPublicId = is_string($settings['favicon_media_public_id'] ?? null) ? trim($settings['favicon_media_public_id']) : '';
+if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
+    $faviconPreviewFallbackUrl = rtrim((string) CMS_BASE_PATH, '/') . '/media.php?id=' . rawurlencode($faviconPublicId);
+    $faviconPreviewUrl = $faviconPreviewFallbackUrl;
     try {
-        $faviconItem = cms_media_repository_find($pdo, $settings['favicon_media_public_id']);
-        if (is_array($faviconItem) && in_array((string) ($faviconItem['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) $faviconPreviewUrl = cms_media_public_url($faviconItem);
-        else $faviconItem = null;
-    } catch (Throwable $exception) { error_log('Site favicon preview could not be loaded: ' . get_class($exception)); }
+        $faviconItem = cms_media_repository_find($pdo, $faviconPublicId);
+        if (is_array($faviconItem) && in_array((string) ($faviconItem['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) {
+            $faviconPreviewUrl = cms_media_public_url($faviconItem);
+        } else {
+            $faviconItem = null;
+        }
+    } catch (Throwable $exception) {
+        // Keep the authenticated media endpoint as a fallback for legacy files
+        // that could not be moved to the public media directory yet.
+        error_log('Site favicon preview could not be loaded: ' . get_class($exception));
+    }
 }
 $error = is_string($_SESSION['github_connection_error'] ?? null) ? (string)$_SESSION['github_connection_error'] : '';
 $notice = is_string($_SESSION['google_reports_notice'] ?? null) ? (string)$_SESSION['google_reports_notice'] : '';
@@ -587,6 +598,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!cms_authorization_lock_permission($pdo, (int) $actor['id'], 'settings.manage')) throw new RuntimeException('Settings-management permission was revoked.');
             $settings = cms_settings_repository_update($pdo, $_POST, (int) $actor['id']);
             $pdo->commit();
+            try {
+                cms_media_repository_sync_favicon_manifest($pdo);
+            } catch (Throwable $faviconManifestException) {
+                error_log('Site favicon manifest refresh failed: ' . $faviconManifestException->getMessage());
+                $notice = 'تنظیمات ذخیره شد؛ بروزرسانی فایکون خروجی سایت نیازمند بررسی است.';
+            }
             if ($multilingualEnabled) {
                 try {
                     require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
@@ -857,7 +874,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <div class="favicon-settings-control">
 <div class="favicon-upload-wrap">
 <button type="button" class="favicon-dropzone" aria-label="انتخاب فایکون از کتابخانه رسانه">
-<?php if ($faviconPreviewUrl !== ''): ?><img class="favicon-dropzone-image" src="<?= cms_escape($faviconPreviewUrl) ?>" alt="فایکون فعلی سایت"><?php else: ?><span class="favicon-dropzone-plus" aria-hidden="true">+</span><?php endif; ?>
+<?php if ($faviconPreviewUrl !== ''): ?><img class="favicon-dropzone-image" src="<?= cms_escape($faviconPreviewUrl) ?>" data-fallback-src="<?= cms_escape($faviconPreviewFallbackUrl) ?>" alt="فایکون فعلی سایت"><?php else: ?><span class="favicon-dropzone-plus" aria-hidden="true">+</span><?php endif; ?>
 </button>
 <button type="button" class="favicon-delete-button" aria-label="حذف فایکون فعلی" title="حذف فایکون" <?= $faviconPreviewUrl === '' ? 'hidden' : '' ?>>×</button>
 </div>
