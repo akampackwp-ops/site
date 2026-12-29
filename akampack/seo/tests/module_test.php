@@ -28,6 +28,12 @@ $workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/order-cha
 foreach (['packageSource', 'orderSource', 'reviewSource', 'editorAuditSource', 'runtimeSeoSource', 'sitemapEndpointSource', 'rewriteSource', 'auditSource', 'automationSource', 'repositorySource', 'adminSource', 'contentEditorSource', 'editorScriptSource', 'workerSource'] as $sourceName) {
     if (is_string($$sourceName)) $$sourceName = str_replace("\r\n", "\n", $$sourceName);
 }
+$visibilityPanelPosition = strpos($adminSource, '<h2>حضور در موتورهای جست‌وجو</h2>');
+$mainClosePosition = strrpos($adminSource, '</main>');
+$assert($visibilityPanelPosition !== false && $mainClosePosition !== false && $visibilityPanelPosition < $mainClosePosition,
+    'search visibility settings are rendered at the bottom of the SEO page');
+$assert(!str_contains($adminSource, 'با فعال‌کردن این گزینه، صفحات عمومی سایت'),
+    'the long search visibility explanation is removed from the SEO page');
 $orderSchema = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $deliverySchema = json_decode((string) file_get_contents($root . '/delivery.schema.json'), true, 32, JSON_THROW_ON_ERROR);
 $assert(in_array('brand_reference', $orderSchema['required'] ?? [], true) && in_array('brand_reference', $orderSchema['properties']['task']['required'] ?? [], true) && isset($orderSchema['properties']['brand_reference']['properties']['entrypoint']) && isset($orderSchema['properties']['task']['properties']['brand_reference']['properties']['entrypoint']), 'SEO order schema requires the central brand reference at root and inside task');
