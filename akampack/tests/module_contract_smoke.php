@@ -550,6 +550,17 @@ $assert(str_contains($translationNoticeSource, 'INSERT INTO mod_multilingual_ent
 
 $multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
+$assert(!in_array('translation.export_bundle', $multilingualManifest['services'] ?? [], true)
+    && !in_array('translation.import_bundle', $multilingualManifest['services'] ?? [], true),
+    'the multilingual module no longer exposes legacy JSON bundle export/import services');
+$legacySiteOrderDirectories = glob(dirname($root) . '/sites/*/order-chatgpt/multilingual', GLOB_ONLYDIR) ?: [];
+$assert($legacySiteOrderDirectories === [],
+    'the repository contains no per-site multilingual JSON order, status or delivery directory');
+$legacyWorker = (string) file_get_contents($root . '/bin/order-chatgpt-worker.php');
+$assert(str_contains($legacyWorker, "$" . "module !== 'multilingual'")
+    && !str_contains($legacyWorker, "cms_order_chatgpt_process_module('multilingual'"),
+    'the generic order worker never dispatches the retired multilingual JSON pipeline');
+
 $assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
 $assert(str_contains($translationService, 'metadata_sha256'), 'Translation packages carry a source metadata fingerprint');
 $assert(str_contains($translationService, "'schema' => 3") && str_contains($translationService, "!in_array((\$package['schema'] ?? null), [1, 2, 3], true)"), 'Translation imports accept compatible package schemas only with metadata hash validation');
