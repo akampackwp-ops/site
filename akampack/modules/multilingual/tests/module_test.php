@@ -1045,6 +1045,14 @@ $assert(str_contains($translationOrderSource, 'No delta means every current body
     && str_contains($translationOrderSource, 'cms_multilingual_build_sitemap($pdo)'),
     'complete packages are reconstructed and published from approved memory while only remaining deltas enter the correction order');
 
+$sourceArchiveRecoveryCatch = strpos($translationOrderSource, "Persian archive rebuild after memory recovery failed");
+$sourceArchiveRecoveryQueue = $sourceArchiveRecoveryCatch === false
+    ? false
+    : strpos($translationOrderSource, "VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')", $sourceArchiveRecoveryCatch);
+$assert($sourceArchiveRecoveryCatch !== false && $sourceArchiveRecoveryQueue !== false
+    && strpos($translationOrderSource, "ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0", $sourceArchiveRecoveryCatch) !== false,
+    'a failed Persian archive refresh after memory-only recovery is durably queued and reactivated idempotently for the build worker');
+
 
 $multiLocaleReplacementOrder = [];
 $enReplacement = 'ml-20261229-120000-abcdef12';
