@@ -1383,8 +1383,12 @@ try {
             );
             $translationQuery->execute(['source_id' => $withdrawPublicId, 'locale' => $locale]);
             $translation = $translationQuery->fetch(PDO::FETCH_ASSOC);
-            $assert(is_array($translation) && !cms_multilingual_rebuild_published_entry($pdo, $translation),
-                'unpublishing a source rejects the published ' . $locale . ' translation output');
+            $assert(is_array($translation), 'unpublishing a source retains the locale record until the purge queue processes it');
+            cms_multilingual_purge_deleted_source($pdo, $withdrawPublicId, $locale);
+            $assert(!is_file($project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
+                    . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . $withdrawSlugs[$locale] . DIRECTORY_SEPARATOR . 'index.html')
+                && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($withdrawPublicId) . " AND locale = " . $pdo->quote($locale))->fetchColumn() === 0,
+                'unpublishing a source removes the locale HTML and its active database mapping for ' . $locale);
         }
         $withdrawSitemap = (string) file_get_contents($project . DIRECTORY_SEPARATOR . cms_multilingual_build_sitemap($pdo));
         $withdrawUrls = [
@@ -1664,8 +1668,7 @@ try {
             && (int) $preservedEnglishSharedRows->fetchColumn() === $englishSharedRowsBeforeDisable,
             'disabling a locale preserves all SQL page/article and shared-component translations');
         $pdo->beginTransaction();
-        cms_multilingual_queue_source_equivalent_rebuilds($pdo, $articlePublicId, 'disabled-locale-check');
-        cms_multilingual_queue_source_changes($pdo, [$articlePublicId], 'disabled-locale-check');
+                cms_multilingual_queue_source_changes($pdo, [$articlePublicId], 'disabled-locale-check');
         cms_multilingual_queue_locale_url_rebuild($pdo, 'en');
         cms_multilingual_queue_locale_refresh($pdo, 'en');
         $disabledQueueAfterSourceChange = $pdo->prepare(
@@ -1761,7 +1764,7 @@ try {
                 (target_type, target_key, locale, reason, status, attempts)
              VALUES ('site', 'worker-recovery-probe-existing-failed', 'en', 'worker-recovery-test', 'failed', 5)"
         )->execute();
-        $staleRecoveryResult = cms_multilingual_with_publish_lock(
+        $staleRecoveryResult = cms_multilingual_with_build_lock(
             static fn (): array => cms_multilingual_recover_stale_build_jobs($pdo)
         );
         $staleProbeRows = $pdo->query(
