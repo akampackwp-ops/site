@@ -554,7 +554,7 @@ $assert(!str_contains($translationNoticeSource, 'order.schema.json')
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
 $assert(str_contains($multilingualModule, "WHERE status = 'published' AND id > :last_id"), 'Multilingual install, activation and upgrade backfill only published pages and articles for plain-text notices');
 $assert(str_contains($multilingualModule, '$installRevision') && str_contains($multilingualModule, '$upgradeRevision'), 'Multilingual install and upgrade wake previously waiting automation events');
-$assert(($multilingualManifest['version'] ?? '') === '1.18.28', 'Multilingual source-route upgrade migration is versioned');
+$assert(($multilingualManifest['version'] ?? '') === '1.18.29', 'Multilingual source-route upgrade migration is versioned');
 $assert(!is_dir($root . '/order-chatgpt/multilingual'), 'the retired multilingual JSON order storage directory is absent from the application tree');
 $assert(str_contains($multilingualModule, 'if ($activeLocales === [])')
     && str_contains($multilingualModule, "'module-upgrade', 'pending'")
