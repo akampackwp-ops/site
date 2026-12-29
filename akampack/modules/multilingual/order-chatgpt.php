@@ -2194,6 +2194,19 @@ function cms_multilingual_revision_replacement_for_locale(array $order, string $
     return is_string($legacyId) && cms_order_chatgpt_id_valid($legacyId) ? $legacyId : null;
 }
 
+function cms_multilingual_revision_order_links_replacement(array $order, string $replacementId): bool
+{
+    if (!cms_order_chatgpt_id_valid($replacementId)) return false;
+    $byLocale = $order['revision_replacement_order_ids'] ?? null;
+    if (is_array($byLocale)) {
+        foreach ($byLocale as $linkedId) {
+            if (is_string($linkedId) && hash_equals($linkedId, $replacementId)) return true;
+        }
+    }
+    $legacyId = $order['revision_replacement_order_id'] ?? null;
+    return is_string($legacyId) && hash_equals($legacyId, $replacementId);
+}
+
 function cms_multilingual_revision_replacement_changes(array $order, string $locale, string $replacementId): array
 {
     if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
@@ -2253,7 +2266,7 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
             || !cms_multilingual_order_needs_revision_rebuild($order, $localOrdersById)) continue;
         if ($completedReplacementId !== null
             && (($order['status'] ?? '') !== 'returned'
-                || ($order['revision_replacement_order_id'] ?? null) !== $completedReplacementId)) continue;
+                || !cms_multilingual_revision_order_links_replacement($order, $completedReplacementId))) continue;
         $orderId = (string) ($order['order_id'] ?? '');
         if (!cms_order_chatgpt_id_valid($orderId)) continue;
         try {
