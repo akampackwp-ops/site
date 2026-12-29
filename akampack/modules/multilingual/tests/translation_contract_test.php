@@ -1021,6 +1021,7 @@ $assert($noticeFunctionCode !== ''
     && !str_contains($noticeFunctionCode, 'order-chatgpt/multilingual'),
     'translation work is announced using one plain-text notice per locale outside the legacy order folder');
 $assert(str_contains($githubCoreSource, 'translation-notices/[a-z]{2,3}')
+    && str_contains($githubCoreSource, '$ownedTranslationNoticeRoot')
     && str_contains($automationSource, 'cms_multilingual_publish_translation_notices(')
     && str_contains($automationSource, "['seo_delivery_applied', 'seo_score_updated']")
     && !str_contains($automationSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content('),
