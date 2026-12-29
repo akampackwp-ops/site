@@ -162,7 +162,7 @@ $assert(str_contains($runtimeSeoSource, '$homeRootCount')
     && str_contains($runtimeSeoSource, '$hasVerifiedHomepage')
     && str_contains($runtimeSeoSource, '$homeTranslation'),
     'locale homepage sitemap URLs are listed individually and only verified homepage translations share hreflang alternates');
-$assert(str_contains($runtimeSeoSource, '/articles/category/') && str_contains($runtimeSeoSource, 'mod_multilingual_categories'), 'translated article categories are included in the shared category sitemap');
+$assert(str_contains($runtimeSeoSource, '/blog/category/') && str_contains($runtimeSeoSource, 'mod_multilingual_categories'), 'translated article categories are included in the shared category sitemap');
 $assert(str_contains($runtimeSeoSource, '/sitemap_index.xml'), 'robots.txt advertises the standard sitemap index URL');
 $assert(str_contains($sitemapEndpointSource, "cms_seo_sitemap_xml(\$pdo, \$settings, \$map, \$page)") && str_contains($sitemapEndpointSource, "require_once __DIR__ . '/app/content_repository.php'"), 'the public sitemap endpoint loads content helpers and passes the validated sitemap page');
 $assert(str_contains($sitemapEndpointSource, "['index', 'post', 'page', 'category', 'xsl']") && str_contains($sitemapEndpointSource, "['GET', 'HEAD']"), 'the sitemap endpoint allowlists map types and supports GET and HEAD only');
