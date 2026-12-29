@@ -164,7 +164,9 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, 'translation-notices/')
     && str_contains($noticeSource, 'akampack-source-fingerprint')
     && str_contains($noticeSource, 'بدون وابستگی به سئو')
-    && str_contains($noticeSource, 'کل سکشن فعلی را از HTML فارسی بردار و جایگزین سکشن متناظر')
+    && str_contains($noticeSource, 'ابتدا کل سکشن متناظر در HTML مقصد را یک‌جا و به‌طور کامل')
+    && str_contains($noticeSource, 'patch کردن چند تگ')
+    && str_contains($noticeSource, 'پیش از ترجمه انجام شود')
     && str_contains($noticeSource, 'data-*')
     && str_contains($noticeSource, 'سکشن‌های بدون تغییر را دست‌نخورده نگه دار')
     && str_contains($noticeSource, 'گروه شرکت وطن گسترده ایرانیان پارسیان')
@@ -173,6 +175,17 @@ $assert($noticeSource !== ''
     && !str_contains($noticeSource, 'cms_github_workspace_request')
     && !str_contains($noticeSource, 'seo_'),
     'published content queues a plain-text complete-section translation notice locally without GitHub or SEO side effects');
+
+$assert(str_contains($githubPanelSource, 'grid-template-columns:repeat(4,minmax(0,1fr))')
+    && str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
+    && !str_contains($githubPanelSource, 'github-card-wide" aria-labelledby="github-language-reviews-title"')
+    && str_contains($githubPanelSource, 'صف ترجمه زبان‌ها'),
+    'translation is restored as the fourth compact summary card and its pending items are shown with the lower order list');
+$assert(str_contains($githubPanelSource, 'دریافت سفارش‌ها')
+    && str_contains($githubPanelSource, 'ارسال سفارش‌ها')
+    && !str_contains($githubPanelSource, 'دریافت سایر سفارش‌ها')
+    && !str_contains($githubPanelSource, 'ارسال سایر سفارش‌ها'),
+    'GitHub uses one shared receive action and one shared send action for translations and other modules');
 $queueStart = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(');
 $queueEnd = $queueStart === false ? false : strpos($serviceSource, "\nfunction ", $queueStart + 10);
 $queueSource = $queueStart === false ? '' : substr($serviceSource, $queueStart, $queueEnd === false ? null : $queueEnd - $queueStart);
