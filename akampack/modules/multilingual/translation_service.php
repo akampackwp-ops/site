@@ -2588,23 +2588,60 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
          WHERE content_type = 'article' AND status = 'published'
          ORDER BY published_at DESC, id DESC"
     )->fetchAll(PDO::FETCH_COLUMN);
-    $sourceArchiveHash = hash('sha256', implode('|', $sourceArticles));
-    $archiveOutputLookup = $pdo->prepare(
-        "SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs
-         WHERE output_key = 'site:home' LIMIT 1"
+    $sourceArchiveHash = hash('sha256', implode('|', array_map('strval', $sourceArticles)));
+    $homepageQuery = $pdo->query(
+        "SELECT c.id, c.source_hash
+         FROM site_settings s
+         INNER JOIN content_items c ON c.id = s.homepage_page_id
+         WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
+         LIMIT 1"
     );
-    $archiveOutputLookup->execute();
+    $homepage = $homepageQuery->fetch(PDO::FETCH_ASSOC);
+    $homepageHash = is_array($homepage)
+        ? hash('sha256', 'homepage:' . (int) $homepage['id'] . ':' . (string) $homepage['source_hash'])
+        : hash('sha256', 'archive:' . $sourceArchiveHash);
+
+    $archiveOutputLookup = $pdo->prepare(
+        'SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs WHERE output_key = :key LIMIT 1'
+    );
+    $archiveOutputLookup->execute(['key' => 'site:archive']);
     $storedArchive = $archiveOutputLookup->fetch(PDO::FETCH_ASSOC);
     $sourceArchiveRelative = 'published/fa/blog/index.html';
     $sourceArchiveFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceArchiveRelative);
-    $sourceArchiveFileHash = !is_link($sourceArchiveFile) && is_file($sourceArchiveFile)
-        ? hash_file('sha256', $sourceArchiveFile) : false;
+    $sourceArchiveContent = !is_link($sourceArchiveFile) && is_file($sourceArchiveFile)
+        ? file_get_contents($sourceArchiveFile) : false;
+    $sourceArchiveFileHash = is_string($sourceArchiveContent) ? hash('sha256', $sourceArchiveContent) : false;
     $sourceArchiveOutdated = !is_array($storedArchive)
-        || !hash_equals((string) $storedArchive['source_hash'], $sourceArchiveHash)
-        || !hash_equals((string) $storedArchive['html_path'], $sourceArchiveRelative)
+        || !is_string($storedArchive['source_hash'] ?? null)
+        || !hash_equals($sourceArchiveHash, (string) $storedArchive['source_hash'])
+        || !is_string($storedArchive['html_path'] ?? null)
+        || !hash_equals($sourceArchiveRelative, (string) $storedArchive['html_path'])
         || !is_string($sourceArchiveFileHash)
+        || cms_multilingual_html_has_filesystem_urls((string) $sourceArchiveContent)
+        || !is_string($storedArchive['html_hash'] ?? null)
         || !hash_equals((string) $storedArchive['html_hash'], $sourceArchiveFileHash);
-    if ($force || $sourceArchiveOutdated) {
+
+    $homeOutputLookup = $pdo->prepare(
+        'SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs WHERE output_key = :key LIMIT 1'
+    );
+    $homeOutputLookup->execute(['key' => 'site:home']);
+    $storedHome = $homeOutputLookup->fetch(PDO::FETCH_ASSOC);
+    $sourceHomeRelative = 'published/fa/index.html';
+    $sourceHomeFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceHomeRelative);
+    $sourceHomeContent = !is_link($sourceHomeFile) && is_file($sourceHomeFile)
+        ? file_get_contents($sourceHomeFile) : false;
+    $sourceHomeFileHash = is_string($sourceHomeContent) ? hash('sha256', $sourceHomeContent) : false;
+    $sourceHomeOutdated = !is_array($storedHome)
+        || !is_string($storedHome['source_hash'] ?? null)
+        || !hash_equals($homepageHash, (string) $storedHome['source_hash'])
+        || !is_string($storedHome['html_path'] ?? null)
+        || !hash_equals($sourceHomeRelative, (string) $storedHome['html_path'])
+        || !is_string($sourceHomeFileHash)
+        || cms_multilingual_html_has_filesystem_urls((string) $sourceHomeContent)
+        || !is_string($storedHome['html_hash'] ?? null)
+        || !hash_equals((string) $storedHome['html_hash'], $sourceHomeFileHash);
+
+    if ($force || $sourceArchiveOutdated || $sourceHomeOutdated) {
         $insert->execute([
             'target_type' => 'site',
             'target_key' => 'source-chrome',
