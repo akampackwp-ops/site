@@ -232,9 +232,12 @@ function cms_order_chatgpt_worker_log(string $level, string $message): void
     }
 }
 
+$workerStartedAt = microtime(true);
+cms_order_chatgpt_worker_log('start', 'Kaveh ChatGPT order worker started.');
 try {
     $workerResult = cms_order_chatgpt_worker_run();
-    $workerMessage = 'Kaveh ChatGPT order worker: ' . $workerResult;
+    $workerDuration = round(microtime(true) - $workerStartedAt, 3);
+    $workerMessage = 'Kaveh ChatGPT order worker finished in ' . $workerDuration . 's: ' . $workerResult;
     cms_order_chatgpt_worker_log('info', $workerMessage);
     fwrite(STDOUT, $workerMessage . PHP_EOL);
 } catch (Throwable $exception) {
