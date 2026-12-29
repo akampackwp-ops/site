@@ -89,7 +89,6 @@ $assert(str_contains($orderService, 'function cms_order_chatgpt_sync_completed_m
 foreach ([
     'content_studio' => 'content_studio/order.schema.json',
     'seo' => '../seo/order.schema.json',
-    'multilingual' => 'multilingual/order.schema.json',
     'google_reports' => 'google_reports/analysis-request.schema.json',
 ] as $module => $schemaFile) {
     $schema = json_decode((string) file_get_contents($root . '/modules/' . $schemaFile), true, 64, JSON_THROW_ON_ERROR);
@@ -126,7 +125,7 @@ foreach ($brandReferences as $reference) {
         : ($relativeBrandPath !== '' && str_contains($orderService, "\$brandPath('" . $relativeBrandPath . "')"));
     $assert($attached, "central order service attaches brand reference: {$reference}");
 }
-foreach (['content_studio', 'seo', 'multilingual', 'google_reports'] as $module) {
+foreach (['content_studio', 'seo', 'google_reports'] as $module) {
     $assert(str_contains($orderService, "'" . $module . "' => ["), "{$module}: central order service has a dedicated reference list");
 }
 
@@ -155,16 +154,6 @@ $moduleReferenceSets = [
         'docs-cms/website-development/php-managed-website/order-chatgpt/seo/README.md',
         'akampack/seo/order.schema.json',
         'akampack/seo/delivery.schema.json',
-        'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
-        'akampack/docs-brand/company-info/knowledge/README.md',
-        'akampack/docs-brand/company-info/knowledge/company-core/README.md',
-        'akampack/docs-brand/company-info/knowledge/products/README.md',
-    ],
-    'multilingual' => [
-        'docs-cms/website-development/php-managed-website/modules/multilingual/README.md',
-        'akampack/modules/multilingual/order.schema.json',
-        'akampack/modules/multilingual/delivery.schema.json',
-        'akampack/docs-brand/website-development/MULTILINGUAL.md',
         'akampack/docs-brand/company-info/COMPANY_KNOWLEDGE.md',
         'akampack/docs-brand/company-info/knowledge/README.md',
         'akampack/docs-brand/company-info/knowledge/company-core/README.md',
@@ -472,25 +461,26 @@ foreach ([$seoImport, $seoExport, $seoOrder] as $legacySeoEndpoint) {
 }
 $contentRepository = (string) file_get_contents($root . '/app/content_repository.php');
 $automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.php');
-$assert(str_contains($automation, "'waiting-for-seo'")
-    && str_contains($automation, "'waiting-for-seo-metadata'")
-    && str_contains($automation, "'waiting-for-seo-score-100'")
-    && str_contains($automation, "'no-enabled-target-languages'")
-    && str_contains($automation, "['multilingual-module-update-required-or-inactive']")
-    && str_contains($automation, "=== 'waiting'")
-    && str_contains($automation, "=== 'processed'"),
-    'Previously blocked content events can be retried after SEO prerequisites or multilingual module readiness is restored');
+$assert(str_contains($automation, 'cms_multilingual_publish_translation_notices')
+    && str_contains($automation, 'Translation notifications are independent of SEO readiness and scores')
+    && str_contains($automation, "['seo_delivery_applied', 'seo_score_updated']")
+    && str_contains($automation, "'translation-notices-published'"),
+    'published-content notices are generated independently from SEO state and never on SEO-only events');
 $seoOrders = (string) file_get_contents($root . '/seo/order-chatgpt.php');
 $githubOrders = (string) file_get_contents($root . '/admin/github.php');
 $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId, $publicationEvent)')
     && str_contains($contentRepository, "\$publicationEvent = \$existing['status'] !== 'published' && \$targetStatus === 'published'"),
-    'Publishing content automatically enqueues its SEO and translation workflow');
+    'Publishing content queues asynchronous independent SEO and translation-notice processing');
 $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $id, $publicationEvent)')
     && str_contains($contentRepository, "\$publicationEvent = \$targetStatus === 'published' ? 'publication:'"),
-    'Creating a draft automatically enqueues its SEO workflow');
+    'Creating a draft queues content automation without creating a public translation notice');
 $assert(str_contains($automation, "in_array((\$content['status'] ?? ''), ['draft', 'published'], true)"), 'Automatic SEO events accept saved drafts and published content');
-$assert(str_contains($automation, "'waiting-for-publication'"), 'Automatic translation waits until a draft is published');
-$assert(str_contains($automation, "'saved_content_changed'") && str_contains($automation, "in_array((\$event['result'] ?? ''), ['waiting-for-publication', 'waiting-for-seo-metadata', 'waiting-for-seo-score-100', 'multilingual-module-update-required-or-inactive'], true)"), 'Stable waiting events are not polled continuously');
+$assert(str_contains($automation, "if (($current['status'] ?? '') !== 'published')")
+    && str_contains($automation, "cms_multilingual_publish_translation_notices("),
+    'translation notices are emitted only after the source page or article is published');
+$assert(str_contains($automation, "'saved_content_changed'")
+    && str_contains($automation, "'translation-reconcile-per-locale-v3'"),
+    'content reconciliation events have a stable versioned identity independent from SEO audit state');
 $assert(str_contains($automation, "'automation_version' => 4"), 'Draft-aware automation uses a new event fingerprint version');
 $assert(str_contains($seoOrders, "unset(\$identityItem['status'])"), 'SEO order idempotency ignores draft-to-published status transitions');
 $assert(str_contains($seoOrders, "\$identityItems = \$package['items']") && !str_contains($seoOrders, "\$identityPackage = \$package"), 'SEO order idempotency excludes volatile package timestamps');
@@ -525,11 +515,19 @@ $assert(str_contains($githubOrders, 'cms_order_chatgpt_process_auto_events(cms_a
     && str_contains($githubOrders, 'order_chatgpt_automation.php'),
     'Manual GitHub send action processes a bounded content automation batch without requiring the CLI worker');
 $translationService = (string) file_get_contents($root . '/modules/multilingual/translation_service.php');
-$translationOrders = (string) file_get_contents($root . '/modules/multilingual/order-chatgpt.php');
-$assert(str_contains($translationOrders, '!cms_multilingual_content_seo_ready($source)')
-    && str_contains($translationService, 'function cms_multilingual_content_seo_ready(array $source): bool')
-    && str_contains($translationOrders, "return ['status' => 'waiting-for-seo', 'created' => [], 'failed' => []]"),
-    'Automatic translation orders for pages and articles wait until all three SEO fields are complete');
+$translationNoticeStart = strpos($translationService, 'function cms_multilingual_publish_translation_notices(');
+$translationNoticeEnd = $translationNoticeStart === false ? false : strpos($translationService, "\nfunction ", $translationNoticeStart + 10);
+$translationNoticeSource = $translationNoticeStart !== false && $translationNoticeEnd !== false
+    ? substr($translationService, $translationNoticeStart, $translationNoticeEnd - $translationNoticeStart) : '';
+$assert($translationNoticeSource !== ''
+    && str_contains($translationNoticeSource, "'published'")
+    && str_contains($translationNoticeSource, "'translation-notices'") === false
+    && str_contains($translationNoticeSource, "'translation-notices'") === false
+    && str_contains($translationNoticeSource, 'translation-notices/')
+    && !str_contains($translationNoticeSource, 'seo_')
+    && !str_contains($translationNoticeSource, 'order.schema.json')
+    && !str_contains($translationNoticeSource, 'delivery.schema.json'),
+    'translation notification generation writes plain-text notices from published content without SEO or JSON order dependencies');
 $multilingualManifest = json_decode((string) file_get_contents($root . '/modules/multilingual/module.json'), true, 32, JSON_THROW_ON_ERROR);
 $multilingualModule = (string) file_get_contents($root . '/modules/multilingual/module.php');
 $assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
