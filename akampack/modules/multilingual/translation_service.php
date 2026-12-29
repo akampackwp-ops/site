@@ -61,7 +61,10 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
              title = IF(status = 'published', title, :title),
              html_path = IF(status = 'published' AND html_path IS NOT NULL, html_path, :html_path),
              source_hash = :source_hash,
-             source_revision = GREATEST(source_revision, 1)
+             source_revision = GREATEST(source_revision, 1),
+             status = IF(status = 'published', 'published', 'draft'),
+             html_hash = IF(status = 'published', html_hash, NULL),
+             published_at = IF(status = 'published', published_at, NULL)
          WHERE source_content_id = :source_id AND locale = :locale"
     );
     $targets = [];
