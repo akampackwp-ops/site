@@ -326,8 +326,7 @@ return [
                 if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای مهاجرت مسیر فارسی در دسترس نیست.');
                 $legacyDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR';
                 $newDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa';
-                $moveDirectorySafely($legacyDirectory, $newDirectory);
-                foreach ([
+                $localeTables = [
                     'mod_multilingual_categories' => ['locale'],
                     'mod_multilingual_entries' => ['locale', 'html_path', 'body_html_path', 'pending_body_html_path'],
                     'mod_multilingual_shared' => ['locale'],
@@ -335,20 +334,59 @@ return [
                     'mod_multilingual_prefix_redirects' => ['locale'],
                     'mod_multilingual_source_outputs' => ['html_path'],
                     'mod_multilingual_github_artifacts' => ['html_path'],
-                ] as $table => $columnsToMigrate) {
+                ];
+                // Preflight every locale-bearing table before moving files or changing
+                // any rows. This prevents a partial migration if a stray fa row would
+                // collide with the legacy fa-IR row under a unique index.
+                $availableByTable = [];
+                foreach ($localeTables as $table => $columnsToMigrate) {
                     $exists = $pdo->query("SHOW TABLES LIKE " . $pdo->quote($table))->fetchColumn();
                     if ($exists === false) continue;
                     $availableColumns = $pdo->query("SHOW COLUMNS FROM `" . $table . "`")->fetchAll(PDO::FETCH_COLUMN);
-                    foreach ($columnsToMigrate as $column) {
-                        if (!in_array($column, $availableColumns, true)) continue;
-                        if ($column === 'locale') {
-                            $pdo->exec("UPDATE `" . $table . "` SET `locale` = 'fa' WHERE `locale` = 'fa-IR'");
-                        } else {
-                            $pdo->exec("UPDATE `" . $table . "` SET `" . $column . "` = REPLACE(`" . $column . "`, 'published/fa-IR/', 'published/fa/') WHERE `" . $column . "` LIKE 'published/fa-IR/%'");
+                    $availableByTable[$table] = $availableColumns;
+                    if (in_array('locale', $columnsToMigrate, true)
+                        && in_array('locale', $availableColumns, true)) {
+                        $targetRows = $pdo->query("SELECT COUNT(*) FROM `" . $table . "` WHERE `locale` = 'fa'")->fetchColumn();
+                        if ((int) $targetRows > 0) {
+                            throw new RuntimeException('ردیف‌های fa از قبل در جدول ' . $table . ' وجود دارند؛ برای جلوگیری از ادغام یا بازنویسی داده‌ها مهاجرت متوقف شد.');
                         }
                     }
                 }
-                $pdo->exec("UPDATE mod_multilingual_languages SET locale = 'fa' WHERE locale = 'fa-IR' AND is_source = 1");
+                if (isset($availableByTable['mod_multilingual_github_artifacts'])
+                    && in_array('html_path', $availableByTable['mod_multilingual_github_artifacts'], true)) {
+                    $pathCollision = $pdo->query(
+                        "SELECT COUNT(*) FROM mod_multilingual_github_artifacts legacy
+                         INNER JOIN mod_multilingual_github_artifacts current
+                           ON current.html_path = REPLACE(legacy.html_path, 'published/fa-IR/', 'published/fa/')
+                         WHERE legacy.html_path LIKE 'published/fa-IR/%'
+                           AND current.html_path LIKE 'published/fa/%'"
+                    )->fetchColumn();
+                    if ((int) $pathCollision > 0) {
+                        throw new RuntimeException('سوابق GitHub برای مسیرهای فارسی قدیمی و جدید هم‌زمان وجود دارند؛ مهاجرت بدون بررسی هش‌ها متوقف شد.');
+                    }
+                }
+                $moveDirectorySafely($legacyDirectory, $newDirectory);
+                $ownsTransaction = !$pdo->inTransaction();
+                if ($ownsTransaction) $pdo->beginTransaction();
+                try {
+                    foreach ($localeTables as $table => $columnsToMigrate) {
+                        if (!isset($availableByTable[$table])) continue;
+                        $availableColumns = $availableByTable[$table];
+                        foreach ($columnsToMigrate as $column) {
+                            if (!in_array($column, $availableColumns, true)) continue;
+                            if ($column === 'locale') {
+                                $pdo->exec("UPDATE `" . $table . "` SET `locale` = 'fa' WHERE `locale` = 'fa-IR'");
+                            } else {
+                                $pdo->exec("UPDATE `" . $table . "` SET `" . $column . "` = REPLACE(`" . $column . "`, 'published/fa-IR/', 'published/fa/') WHERE `" . $column . "` LIKE 'published/fa-IR/%'");
+                            }
+                        }
+                    }
+                    $pdo->exec("UPDATE mod_multilingual_languages SET locale = 'fa' WHERE locale = 'fa-IR' AND is_source = 1");
+                    if ($ownsTransaction) $pdo->commit();
+                } catch (Throwable $migrationException) {
+                    if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
+                    throw $migrationException;
+                }
             }
             // The former segment-memory table only supported JSON package/delivery imports.
             // Direct HTML review no longer reads or writes it.
