@@ -170,7 +170,7 @@ return [
             );
             cms_multilingual_seed_supported_languages($pdo);
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
-            $installRevision = 'multilingual-install-' . gmdate('YmdHis');
+            $installRevision = 'translation-reconcile-multilingual-install-' . gmdate('YmdHis');
             $lastId = 0;
             do {
                 $backfill = $pdo->prepare(
@@ -209,7 +209,7 @@ return [
                 error_log('Multilingual sitemap build during activation failed: ' . $exception->getMessage());
             }
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
-            $activationRevision = 'multilingual-activate-' . gmdate('YmdHis');
+            $activationRevision = 'translation-reconcile-multilingual-activate-' . gmdate('YmdHis');
             $lastId = 0;
             do {
                 $backfill = $pdo->prepare(
@@ -445,7 +445,7 @@ return [
             }
             // Re-evaluate every saved draft and published item once after the metadata-aware translation schema migration.
             require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
-            $upgradeRevision = 'multilingual-upgrade-' . hash('sha256',
+            $upgradeRevision = 'translation-reconcile-multilingual-upgrade-' . hash('sha256',
                 (string) ($context['from_version'] ?? 'unknown') . ':' . (string) ($context['manifest']['version'] ?? 'unknown')
             );
             $lastId = 0;
