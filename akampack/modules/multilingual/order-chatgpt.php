@@ -1935,7 +1935,7 @@ function cms_order_chatgpt_import_multilingual(): array
             $deliverySha = is_file($deliveryPath) ? hash_file('sha256', $deliveryPath) : false;
             $staleSourceSnapshot = $exception instanceof DomainException
                 && str_contains($note, 'منبع فارسی پس از تهیه فایل ترجمه تغییر کرده است');
-            $invalidProtectedTokens = $exception instanceof CmsMultilingualProtectedTokenViolation;
+            $invalidTranslationContent = $exception instanceof CmsMultilingualTranslationContentViolation;
             $localeTemporarilyDisabled = str_contains($note, 'زبان مقصد فعال نیست')
                 || str_contains($note, 'زبان مقصد بسته ترجمه فعال نیست')
                 || str_contains($note, 'زبان مشترک بسته فعال نیست')
@@ -2020,7 +2020,7 @@ function cms_order_chatgpt_import_multilingual(): array
                 // A permanent translation-content failure immediately creates a fresh
                 // delta order from the current source and approved memory. The rejected
                 // delivery and its immutable source order remain untouched.
-                if (($bundleReadyForImport || $invalidProtectedTokens)
+                if (($bundleReadyForImport || $invalidTranslationContent)
                     && is_array($remoteBundle)
                     && is_array($remoteBundle['content_packages'] ?? null)
                     && (int) ($localOrder['actor_id'] ?? 0) > 0) {
