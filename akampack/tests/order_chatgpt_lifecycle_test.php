@@ -431,6 +431,42 @@ try {
     $assert(!in_array($completedId, $completedSync['deliveries'] ?? [], true),
         'a completed multilingual order is terminal and its later delivery files are never returned for re-import');
 
+    // A remote needs_revision marker must not reopen an order already received
+    // and completed locally, even when the stale marker has a newer timestamp.
+    $completedStatusRaw = $remoteFiles[$completedStatusPath];
+    cms_order_chatgpt_update_local_order('multilingual', $completedId, [
+        'status' => 'received',
+        'status_updated_at' => gmdate(DATE_ATOM, time() - 7200),
+    ]);
+    cms_order_chatgpt_github_write($completedStatusPath, [
+        'schema_version' => 1,
+        'site_id' => CMS_SITE_ID,
+        'module' => 'multilingual',
+        'order_id' => $completedId,
+        'internal_order_id' => $completedId,
+        'request_id' => 'multilingual-en',
+        'remote_order_filename' => 'multilingual-en-1.json',
+        'status' => 'needs_revision',
+        'updated_at' => gmdate(DATE_ATOM, time() + 7200),
+        'note' => 'Stale rejection marker after completed receipt.',
+    ], 'Stale needs_revision marker for received multilingual order');
+    $receivedSync = cms_order_chatgpt_sync_module('multilingual');
+    $receivedOrder = cms_order_chatgpt_json_read($completedLocalOrderPath);
+    $receivedStatusIgnore = array_values(array_filter($receivedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
+        ($detail['kind'] ?? '') === 'status' && ($detail['order_id'] ?? '') === $completedId
+    ));
+    $receivedDeliveryIgnore = array_values(array_filter($receivedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
+        ($detail['kind'] ?? '') === 'deliveries' && ($detail['order_id'] ?? '') === $completedId
+    ));
+    $assert(($receivedOrder['status'] ?? '') === 'received'
+        && !in_array($completedId, $receivedSync['deliveries'] ?? [], true)
+        && count($receivedStatusIgnore) === 1
+        && count($receivedDeliveryIgnore) === 1
+        && ($receivedStatusIgnore[0]['reason_code'] ?? '') === 'terminal_order_status'
+        && ($receivedDeliveryIgnore[0]['reason_code'] ?? '') === 'terminal_order_status',
+        'a stale needs_revision marker cannot reopen a received multilingual order or re-import its delivery');
+    $remoteFiles[$completedStatusPath] = $completedStatusRaw;
+
     $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
         'multilingual',
         $translationId,
@@ -456,6 +492,24 @@ try {
         && ($returnedIgnore[0]['reason_code'] ?? '') === 'unchanged_returned_delivery'
         && ($returnedIgnore[0]['classification'] ?? '') === 'terminal',
         'returned multilingual delivery reports its exact order ID, terminal reason code, and non-retryable classification');
+
+    // Even a changed blob at the old delivery path cannot revive a returned
+    // multilingual order; only its separately identified replacement is valid.
+    $returnedDeliveryRaw = $remoteFiles[$sourceDeliveryPath];
+    $changedReturnedDelivery = json_decode($returnedDeliveryRaw, true, 64, JSON_THROW_ON_ERROR);
+    $changedReturnedDelivery['late_revision_probe'] = true;
+    cms_order_chatgpt_github_write($sourceDeliveryPath, $changedReturnedDelivery, 'Attempt changed returned multilingual delivery');
+    $changedReturnedSync = cms_order_chatgpt_sync_module('multilingual');
+    $translationAfterChangedReturn = cms_order_chatgpt_json_read($translationOrderPath);
+    $changedReturnedIgnore = array_values(array_filter($changedReturnedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
+        ($detail['kind'] ?? '') === 'deliveries' && ($detail['order_id'] ?? '') === $translationId
+    ));
+    $assert(($translationAfterChangedReturn['status'] ?? '') === 'returned'
+        && !in_array($translationId, $changedReturnedSync['deliveries'] ?? [], true)
+        && count($changedReturnedIgnore) === 1
+        && ($changedReturnedIgnore[0]['reason_code'] ?? '') === 'terminal_order_status',
+        'a changed remote blob cannot overwrite or reopen the immutable returned multilingual order');
+    $remoteFiles[$sourceDeliveryPath] = $returnedDeliveryRaw;
 
     $googleFixture = $fixtures[2];
     $googleOrder = $remoteOrders['google_reports'];
