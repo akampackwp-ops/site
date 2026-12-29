@@ -1938,7 +1938,7 @@ $assert(!str_contains($moduleSource, "'translation.export_package'")
     && !str_contains($moduleSource, "'translation.export_shared'")
     && !str_contains($moduleSource, "'translation.import_shared'"),
     'the production multilingual service registry exposes no legacy JSON package or shared-string import/export endpoints');
-$automationSource = (string) file_get_contents(dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php');
+$automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
 $assert(str_contains($queueProcessorCode, 'if (!cms_multilingual_build_source_entry($pdo, (string) $job[\'target_key\']))')
     && str_contains($automationSource, 'cms_multilingual_publish_translation_notices(')
     && str_contains($automationSource, 'Translation notifications are independent of SEO readiness and scores.')
