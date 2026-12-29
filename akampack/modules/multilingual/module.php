@@ -479,7 +479,6 @@ return [
         'translation.save_entry_robots' => 'cms_multilingual_save_entry_robots',
         'translation.delete_language' => 'cms_multilingual_delete_language',
         'translation.queue_rebuild' => 'cms_multilingual_queue_rebuild',
-        'translation.publish_entry' => 'cms_multilingual_publish_entry',
         'translation.process_queue' => 'cms_multilingual_process_queue',
     ],
 ];
