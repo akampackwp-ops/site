@@ -454,52 +454,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 cms_multilingual_queue_archive_rebuilds($pdo, 'language-list-saved');
             }
             $translationBackfill = [];
-            // Language selection queues plain-text translation notices through the
-            // central content-event worker; it never creates JSON translation orders.
+            // Queue a bounded repair scan. Each page event publishes notices for
+            // all enabled locales, without creating one JSON order per locale.
             if ($selected !== []) {
                 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-                $publishedIds = $pdo->query(
-                    "SELECT public_id FROM content_items
-                     WHERE status = 'published' AND content_type IN ('page', 'article')
-                     ORDER BY id ASC"
-                )->fetchAll(PDO::FETCH_COLUMN);
-                foreach (array_keys($selected) as $targetLocale) {
-                    $localeQueue = ['queued' => 0, 'duplicates' => 0, 'failed' => []];
-                    foreach ($publishedIds as $publishedId) {
-                        try {
-                            $queuedEvent = cms_order_chatgpt_enqueue_content_event(
-                                $pdo,
-                                (string) $publishedId,
-                                'language-enabled:' . $targetLocale,
-                                false
-                            );
-                            if (!empty($queuedEvent['duplicate'])) {
-                                $localeQueue['duplicates']++;
-                            } elseif (!empty($queuedEvent['queued'])) {
-                                $localeQueue['queued']++;
-                            }
-                        } catch (Throwable $queueError) {
-                            $localeQueue['failed'][] = [
-                                'content_id' => (string) $publishedId,
-                                'message' => substr($queueError->getMessage(), 0, 400),
-                            ];
-                        }
-                    }
-                    $translationBackfill[$targetLocale] = $localeQueue;
-                    if ($localeQueue['failed'] !== []) {
-                        error_log('Multilingual notice queue partially failed for ' . $targetLocale . ': ' . count($localeQueue['failed']));
-                    }
-                }
+                $translationBackfill = cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500);
             }
             $notice = 'زبان‌های انتخاب‌شده ذخیره شدند.';
             if ($translationBackfill !== []) {
-                $queuedCount = 0;
-                $failedCount = 0;
-                foreach ($translationBackfill as $backfill) {
-                    $queuedCount += (int) ($backfill['queued'] ?? 0);
-                    $failedCount += count($backfill['failed'] ?? []);
-                }
-                $notice .= ' برای محتوای منتشرشده، اعلان متنی ترجمه در صف قرار گرفت: ' . $queuedCount
+                $queuedCount = (int) ($translationBackfill['queued'] ?? 0);
+                $failedCount = count($translationBackfill['failed'] ?? []);
+                $notice .= ' بررسی اعلان‌های متنی محتوای منتشرشده آغاز شد؛ رویدادهای جدید: ' . $queuedCount
                     . ($failedCount > 0 ? '، خطا: ' . $failedCount : '') . '.';
             }
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
