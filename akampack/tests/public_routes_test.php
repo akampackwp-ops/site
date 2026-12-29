@@ -66,6 +66,11 @@ $assert(str_contains($rewrite, 'published/fa-IR/page/$1/index.html [B,PT,L]')
     && str_contains($rewrite, 'published/$1/$2/$3/index.html [B,PT,L]')
     && str_contains($rewrite, 'published/$1/page/$2/index.html [B,PT,L]'),
     'canonical Persian and translated page/article routes internally map to prebuilt HTML before PHP');
+$assert(str_contains($rewrite, '(?!articles?(?:/|$)|page(?:/|$)|article(?:/|$)')
+    && str_contains($rewrite, 'type=archive')
+    && str_contains($rewrite, 'RewriteCond %{REQUEST_FILENAME} !-f'),
+    'locale-prefixed article archive routes and real files/directories are not intercepted by translated page rewrites');
+
 $assert(str_contains($rewrite, '%{THE_REQUEST}')
     && str_contains($rewrite, 'RewriteRule ^published(/|$) - [F,END,NC]')
     && is_string($publishedRewrite)
