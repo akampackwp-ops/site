@@ -33,6 +33,21 @@ foreach (['translation.export_package', 'translation.import_package', 'translati
     'translation.import_shared', 'translation.export_bundle', 'translation.import_bundle', 'translation.publish_entry'] as $service) {
     $assert(!in_array($service, $manifest['services'] ?? [], true), 'legacy package/publish service is absent: ' . $service);
 }
+$entriesDdlStart = strpos($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingual_entries');
+$entriesDdlEnd = $entriesDdlStart === false ? false : strpos($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingual_shared', $entriesDdlStart + 10);
+$entriesDdl = $entriesDdlStart === false ? '' : substr($moduleSource, $entriesDdlStart, $entriesDdlEnd === false ? null : $entriesDdlEnd - $entriesDdlStart);
+$assert($entriesDdl !== ''
+    && !str_contains($entriesDdl, 'pending_title')
+    && !str_contains($entriesDdl, 'pending_seo_title')
+    && !str_contains($entriesDdl, 'pending_source_hash'),
+    'new multilingual installs do not create retired translation staging columns');
+$staleMigrationStart = strpos($moduleSource, '// source_meta_hash now tracks only the page title and slug.');
+$staleMigrationEnd = $staleMigrationStart === false ? false : strpos($moduleSource, 'cms_multilingual_queue_all_switcher_rebuilds', $staleMigrationStart + 10);
+$staleMigration = $staleMigrationStart === false ? '' : substr($moduleSource, $staleMigrationStart, $staleMigrationEnd === false ? null : $staleMigrationEnd - $staleMigrationStart);
+$assert($staleMigration !== '' && !str_contains($staleMigration, 'seo_')
+    && str_contains($staleMigration, 'COALESCE(c.title')
+    && str_contains($staleMigration, 'COALESCE(c.slug'),
+    'upgrade translation freshness migration ignores SEO metadata and uses only page title/slug');
 $assert(!str_contains($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingual_translation_jobs')
     && str_contains($moduleSource, 'DROP TABLE mod_multilingual_translation_jobs')
     && str_contains($moduleSource, 'DROP TABLE mod_multilingual_segment_memory'),
