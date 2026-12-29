@@ -309,6 +309,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (!is_array($ignoredDetail) || ($ignoredDetail['kind'] ?? '') !== 'deliveries') continue;
                 $ignoredFile = trim((string) ($ignoredDetail['file'] ?? ''));
                 $ignoredOrderId = trim((string) ($ignoredDetail['order_id'] ?? ''));
+                if (isset($returnedImportIssues['keys'][$ignoredOrderId])
+                    || isset($returnedImportIssues['keys'][$ignoredFile])
+                    || isset($returnedImportIssues['keys'][basename($ignoredFile)])) continue;
                 $ignoredReason = trim((string) ($ignoredDetail['reason'] ?? ''));
                 $ignoredCode = trim((string) ($ignoredDetail['reason_code'] ?? 'unknown'));
                 $ignoredClass = (string) ($ignoredDetail['classification'] ?? 'unknown');
@@ -337,7 +340,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             $ignoredCount = count($ignoredDetailPayload);
-            $ignoredOrderFileCount = count(array_unique(array_filter($syncResult['ignored_by_kind']['orders'] ?? [], 'is_string')));
             $ignoredStatusFileCount = count(array_unique(array_filter($syncResult['ignored_by_kind']['status'] ?? [], 'is_string')));
             $ignoredDetailsSuffix = $ignoredDetailLines !== []
                 ? ' جزئیات فایل‌های کنارگذاشته‌شده: ' . implode(' | ', $ignoredDetailLines)
@@ -350,7 +352,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 : 'فایل تحویل تازه‌ای برای دریافت وجود نداشت';
             $notice = 'همگام‌سازی سفارش‌های ترجمه انجام شد. ' . $downloadSummary . ' و '
                 . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل ترجمه با علت مشخص کنار گذاشته شد'
-                . ($ignoredOrderFileCount > 0 ? '، ' . $ignoredOrderFileCount . ' فایل سفارش در بررسی ساختاری کنار گذاشته شد' : '')
                 . ($ignoredStatusFileCount > 0 ? ' و ' . $ignoredStatusFileCount . ' فایل وضعیت قدیمی/نامعتبر کنار گذاشته شد' : '')
                 . '؛ ' . $deferredCount . ' مورد معوق و ' . $returnedCount . ' مرجوعی ثبت شد.'
                 . $ignoredDetailsSuffix
