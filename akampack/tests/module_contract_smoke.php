@@ -544,7 +544,7 @@ $assert(($deliverySchema['properties']['bundle']['properties']['schema']['enum']
 $assert(in_array('metadata_sha256', $orderSchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual order schema requires the source metadata fingerprint');
 $assert(in_array('metadata_sha256', $deliverySchema['properties']['bundle']['properties']['content_packages']['items']['properties']['source']['required'] ?? [], true), 'Multilingual delivery schema requires the source metadata fingerprint');
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
-$assert(str_contains($multilingualModule, "WHERE status IN ('draft', 'published') AND id > :last_id"), 'Multilingual upgrade backfills draft and published content into automatic SEO processing');
+$assert(str_contains($multilingualModule, "WHERE status = 'published' AND id > :last_id"), 'Multilingual install, activation and upgrade backfill only published pages and articles for plain-text notices');
 $assert(str_contains($multilingualModule, '$installRevision') && str_contains($multilingualModule, '$upgradeRevision'), 'Multilingual install and upgrade wake previously waiting automation events');
 $assert(($multilingualManifest['version'] ?? '') === '1.18.28', 'Multilingual source-route upgrade migration is versioned');
 $assert(str_contains($multilingualModule, 'if ($activeLocales === [])')
