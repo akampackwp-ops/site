@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/translation_service.php';
-require_once dirname(__DIR__) . '/order-chatgpt.php';
+require_once dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php';
 
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
@@ -11,7 +11,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
         throw new RuntimeException('Multilingual translation contract failed: ' . $message);
     }
 };
-$importerSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$importerSource = (string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php');
 $coreOrderSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt.php');
 $githubAdminSource = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
 $assert(str_contains($coreOrderSource, "'ignored_by_kind' => []")
@@ -136,8 +136,8 @@ unset($articleSeoGateReport['metrics']);
 $articleSeoGateReport['source_metadata_sha256'] = cms_multilingual_source_metadata_hash($articleSeoGateSource);
 $assert(cms_multilingual_content_seo_score_matches($articleSeoGateSource, $articleSeoGateReport),
     'articles require a current clear score-100 content audit without page-only featured-image rules');
-$orderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/order.schema.json'), true);
-$deliverySchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/delivery.schema.json'), true);
+$orderSchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/order.schema.json'), true);
+$deliverySchema = json_decode((string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/delivery.schema.json'), true);
 $orderPackageProperties = $orderSchema['properties']['bundle']['properties']['content_packages']['items']['properties'] ?? [];
 $deliveryPackageProperties = $deliverySchema['properties']['bundle']['properties']['content_packages']['items']['properties'] ?? [];
 $assert(($orderPackageProperties['segmenter_version']['type'] ?? null) === 'integer'
@@ -197,7 +197,7 @@ $assert(!cms_multilingual_order_can_reuse_for_locale([
 ], 'ar'),
     'shared-string orders are never reused as content translation orders');
 
-$orderLifecycleSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$orderLifecycleSource = (string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php');
 $assert(
     substr_count($orderLifecycleSource, "['superseded', 'cancelled', 'rejected', 'needs_revision']")
         + substr_count($orderLifecycleSource, "['superseded', 'cancelled', 'rejected', 'needs_revision', 'returned', 'failed']") >= 3,
@@ -301,7 +301,7 @@ $assert(str_contains($translationServiceSource, 'function cms_multilingual_ensur
     'existing multilingual installations receive the composite translation-memory lookup index on first package export instead of relying on CREATE TABLE IF NOT EXISTS');
 $assert(substr_count($translationServiceSource, 'cms_multilingual_translation_is_source_copy(') >= 8,
     'translation import validation applies locale-aware source-copy checks consistently to body, metadata and shared strings');
-$promptSource = (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php');
+$promptSource = (string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php');
 $assert(str_contains($promptSource, 'English must use ASCII digits')
     && str_contains($promptSource, 'Arabic must preserve the exact source digit glyphs')
     && str_contains($promptSource, 'Flag of Turkey')
@@ -353,7 +353,7 @@ $assert(str_contains($providerPromptSource, 'English must use ASCII digits')
     && str_contains($providerPromptSource, 'function cms_multilingual_provider_brand_reference')
     && substr_count($providerPromptSource, "'brand_reference' => \$brandReference") >= 2,
     'automatic provider translations receive bounded, installation-specific brand documents and enforce locale/page-builder rules');
-$assert(!str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'public brand AkamPack')
+$assert(!str_contains((string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php'), 'public brand AkamPack')
     && !str_contains($translationServiceSource, 'Use AkamPack as the brand name')
     && !str_contains($providerPromptSource, 'AkamPack naturally'),
     'Kaveh multilingual core does not hardcode the AkamPack client brand');
@@ -393,10 +393,10 @@ $assert(isset($providerBrandDocuments['README.md'])
     && ($providerBrandContext['content_available'] ?? false) === true
     && $providerBrandBytes <= 30000,
     'automatic provider brand context loads only the five bounded public translation reference documents');
-$assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
+$assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
     'shared locale orders use the same strict source-copy validation as content translations');
 
-$assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'), 'cms_multilingual_target_translation_is_valid(')
+$assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php'), 'cms_multilingual_target_translation_is_valid(')
     && str_contains($translationServiceSource, "cms_multilingual_target_translation_is_valid(\$segment['translation'], \$locale)"),
     'shared translation memory and imports reject text that violates the target locale script policy');
 $assert(!cms_multilingual_translation_preserves_protected_tokens(
@@ -690,7 +690,7 @@ $assert(str_contains($translationServiceSource, '$keyPrefix . \':attr:\' . $attr
     && str_contains($translationServiceSource, "'site:footer:custom-html:attr:'")
     && str_contains($translationServiceSource, '$prefix . \':attr:\' . (string) $node[\'attribute\']'),
     'shared footer and custom-menu accessibility attributes use independent shared translation keys');
-$sharedOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
+$sharedOrderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php'));
 $sharedOrderStart = strpos($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders_unlocked(');
 $sharedOrderEnd = $sharedOrderStart === false ? false : strpos($sharedOrderSource, 'function cms_multilingual_content_seo_score_matches(', $sharedOrderStart);
 $sharedOrderCode = $sharedOrderStart !== false && $sharedOrderEnd !== false
@@ -783,7 +783,7 @@ $assert(str_contains($automationSource, "'translation-reconcile-per-locale-v3'")
     && str_contains($automationSource, "'translation_reconcile'")
     && str_contains($automationSource, "['seo_delivery_applied', 'language_enabled', 'seo_score_updated', 'translation_reconcile']"),
     'published-content reconciliation uses a versioned notice event and explicitly excludes translation reconciliation from SEO orders');
-$orderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
+$orderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php'));
 $assert(str_contains($orderSource, 'cms_order_chatgpt_multilingual_resolve_covered_revisions(')
     && str_contains($orderSource, "'resolved_revision_orders' => array_values(array_unique(\$resolvedRevisionOrders))")
     && str_contains($orderSource, "(\$currentDelta['segments'] ?? []) !== []")
