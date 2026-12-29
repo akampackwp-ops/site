@@ -784,7 +784,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=5-20261223')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=site-favicon-1-20261226')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/favicon-picker.js?v=2-20261230')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/favicon-picker.js?v=3-20261230')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/maintenance.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.css?v=site-sync-api-keys-2-20261226')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.js?v=site-sync-versioned-api-ui-20261226')) ?>" defer></script>
