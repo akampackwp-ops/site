@@ -309,9 +309,42 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     . ' → ' . (string) $replacementLink['replacement_order_id'];
             }
             $replacementLinks = array_values(array_unique($replacementLinks));
-            $notice = 'دریافت سفارش‌های ترجمه انجام شد. ' . $downloadedCount . ' فایل دانلود و '
-                . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' تحویل نادیده‌گرفته‌شده، '
+            $ignoredDetailLines = [];
+            $ignoredDetailPayload = [];
+            foreach (($syncResult['ignored_details'] ?? []) as $ignoredDetail) {
+                if (!is_array($ignoredDetail)) continue;
+                $ignoredFile = trim((string) ($ignoredDetail['file'] ?? ''));
+                $ignoredOrderId = trim((string) ($ignoredDetail['order_id'] ?? ''));
+                $ignoredReason = trim((string) ($ignoredDetail['reason'] ?? ''));
+                $ignoredCode = trim((string) ($ignoredDetail['reason_code'] ?? 'unknown'));
+                $ignoredClass = (string) ($ignoredDetail['classification'] ?? 'unknown');
+                if ($ignoredFile === '' && $ignoredOrderId === '') continue;
+                $ignoredIdentity = $ignoredOrderId !== '' ? $ignoredOrderId : $ignoredFile;
+                $ignoredDetailPayload[] = [
+                    'file' => $ignoredFile,
+                    'order_id' => $ignoredOrderId,
+                    'reason_code' => $ignoredCode,
+                    'reason' => $ignoredReason,
+                    'classification' => in_array($ignoredClass, ['intentional', 'recoverable', 'terminal', 'unknown'], true) ? $ignoredClass : 'unknown',
+                ];
+                if (count($ignoredDetailLines) < 15) {
+                    $classLabel = $ignoredClass === 'recoverable' ? 'قابل بازیابی'
+                        : ($ignoredClass === 'terminal' ? 'نهایی'
+                        : ($ignoredClass === 'intentional' ? 'کنارگذاری مجاز' : 'نامشخص'));
+                    $ignoredDetailLines[] = $ignoredIdentity . ' [' . $classLabel . '، ' . $ignoredCode . ']'
+                        . ($ignoredReason !== '' ? ': ' . $ignoredReason : '');
+                }
+            }
+            $ignoredDetailsSuffix = $ignoredDetailLines !== []
+                ? ' جزئیات فایل‌های کنارگذاشته‌شده: ' . implode(' | ', $ignoredDetailLines)
+                    . (count($ignoredDetailPayload) > count($ignoredDetailLines)
+                        ? ' | و ' . (count($ignoredDetailPayload) - count($ignoredDetailLines)) . ' مورد دیگر؛ جزئیات کامل در پاسخ ساختاری همگام‌سازی موجود است.'
+                        : '')
+                : '';
+            $notice = 'همگام‌سازی سفارش‌های ترجمه انجام شد. ' . $downloadedCount . ' فایل دریافت و '
+                . $importedCount . ' سفارش وارد شد؛ ' . $ignoredCount . ' فایل با علت مشخص کنار گذاشته شد، '
                 . $deferredCount . ' مورد معوق و ' . $returnedCount . ' مرجوعی ثبت شد.'
+                . $ignoredDetailsSuffix
                 . ($revisionOrderCount > 0 ? ' ' . $revisionOrderCount . ' سفارش اصلاحی جدید نیز ساخته شد؛ اکنون آن‌ها را ارسال کنید.' : '')
                 . ($replacementLinks !== [] ? ' فهرست مرجوعی ← جایگزین: ' . implode(' | ', $replacementLinks) : '');
             // Keep the complete issue list visible; do not silently truncate status details.
@@ -319,6 +352,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ajaxExtra = [
                 'has_updates' => $importedCount > 0,
                 'has_failures' => $partialProblems !== [],
+                'ignored_details' => $ignoredDetailPayload,
             ];
             cms_security_audit_log('github_multilingual_orders_refreshed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
             if ($partialProblems !== []) {
