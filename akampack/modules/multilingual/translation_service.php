@@ -10,6 +10,9 @@ class CmsMultilingualTranslationContentViolation extends DomainException impleme
 /** Source-language text remains in a translation response that historically used InvalidArgumentException. */
 final class CmsMultilingualSourceCopyViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
 
+/** Malformed or incomplete translation output that can be corrected from the immutable request. */
+final class CmsMultilingualResponseViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
+
 /** Numeric, technical-code, HTML or URL token validation failures. */
 final class CmsMultilingualProtectedTokenViolation extends InvalidArgumentException implements CmsMultilingualRecoverableTranslationViolation {}
 
