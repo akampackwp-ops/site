@@ -2182,6 +2182,37 @@ function cms_multilingual_memory_recovery_can_close_orders(
         && !$memoryRecoveryFailed;
 }
 
+function cms_multilingual_revision_replacement_for_locale(array $order, string $locale): ?string
+{
+    $byLocale = $order['revision_replacement_order_ids'] ?? null;
+    $replacementId = is_array($byLocale) ? ($byLocale[$locale] ?? null) : null;
+    if (is_string($replacementId) && cms_order_chatgpt_id_valid($replacementId)) return $replacementId;
+
+    // Legacy single-locale orders used one scalar replacement ID. Keep reading it
+    // for compatibility; exact locale and immutable bundle checks still gate reuse.
+    $legacyId = $order['revision_replacement_order_id'] ?? null;
+    return is_string($legacyId) && cms_order_chatgpt_id_valid($legacyId) ? $legacyId : null;
+}
+
+function cms_multilingual_revision_replacement_changes(array $order, string $locale, string $replacementId): array
+{
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+        || !cms_order_chatgpt_id_valid($replacementId)) {
+        throw new InvalidArgumentException('زبان یا شناسه سفارش جایگزین برای پیوند مرجوعی معتبر نیست.');
+    }
+    $byLocale = is_array($order['revision_replacement_order_ids'] ?? null)
+        ? $order['revision_replacement_order_ids'] : [];
+    $byLocale[$locale] = $replacementId;
+    $legacyId = count($byLocale) === 1 ? reset($byLocale) : null;
+    return [
+        'revision_replacement_order_ids' => $byLocale,
+        // Preserve the old scalar only while the source order has one locale.
+        // A multi-locale order must never silently point every locale at one join.
+        'revision_replacement_order_id' => is_string($legacyId) ? $legacyId : null,
+        'revision_replacement_created_at' => gmdate(DATE_ATOM),
+    ];
+}
+
 function cms_multilingual_order_needs_revision_rebuild(array $order, array $localOrdersById): bool
 {
     $status = (string) ($order['status'] ?? '');
@@ -2224,7 +2255,6 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
                 || ($order['revision_replacement_order_id'] ?? null) !== $completedReplacementId)) continue;
         $orderId = (string) ($order['order_id'] ?? '');
         if (!cms_order_chatgpt_id_valid($orderId)) continue;
-        $replacementId = $order['revision_replacement_order_id'] ?? null;
         try {
             $bundle = cms_multilingual_order_immutable_bundle($order);
         } catch (Throwable $bundleError) {
@@ -2286,8 +2316,9 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
             $targets[$locale]['content'][$contentId] = true;
             $targets[$locale]['content_orders'][$contentId][$orderId] = true;
             $targets[$locale]['orders'][$orderId] = $order;
-            if (is_string($replacementId) && cms_order_chatgpt_id_valid($replacementId)) {
-                $targets[$locale]['existing_replacements'][$orderId] = $replacementId;
+            $localeReplacementId = cms_multilingual_revision_replacement_for_locale($order, $locale);
+            if ($localeReplacementId !== null) {
+                $targets[$locale]['existing_replacements'][$orderId] = $localeReplacementId;
             }
         }
         foreach (($bundle['shared_packages'] ?? []) as $package) {
@@ -2297,8 +2328,9 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
                 $targets[$locale]['shared'] = true;
                 $targets[$locale]['shared_orders'][$orderId] = true;
                 $targets[$locale]['orders'][$orderId] = $order;
-                if (is_string($replacementId) && cms_order_chatgpt_id_valid($replacementId)) {
-                    $targets[$locale]['existing_replacements'][$orderId] = $replacementId;
+                $localeReplacementId = cms_multilingual_revision_replacement_for_locale($order, $locale);
+                if ($localeReplacementId !== null) {
+                    $targets[$locale]['existing_replacements'][$orderId] = $localeReplacementId;
                 }
             }
         }
@@ -2642,12 +2674,13 @@ function cms_multilingual_requeue_needs_revision_orders(PDO $pdo, int $actorId, 
                 try {
                     // Persist the replacement identity first so a retry cannot
                     // create another correction if archiving the old delivery fails.
-                    $oldReplacementId = (string) ($oldOrder['revision_replacement_order_id'] ?? '');
+                    $oldReplacementId = cms_multilingual_revision_replacement_for_locale($oldOrder, (string) $locale);
                     if ($oldReplacementId !== $replacementId) {
-                        cms_order_chatgpt_update_local_order('multilingual', (string) $oldOrderId, [
-                            'revision_replacement_order_id' => $replacementId,
-                            'revision_replacement_created_at' => gmdate(DATE_ATOM),
-                        ]);
+                        cms_order_chatgpt_update_local_order(
+                            'multilingual',
+                            (string) $oldOrderId,
+                            cms_multilingual_revision_replacement_changes($oldOrder, (string) $locale, $replacementId)
+                        );
                     }
                     // Returned deliveries are immutable audit records. Only a
                     // needs_revision order is archived here for the first time.
