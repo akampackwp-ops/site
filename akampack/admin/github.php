@@ -312,7 +312,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ignoredDetailLines = [];
             $ignoredDetailPayload = [];
             foreach (($syncResult['ignored_details'] ?? []) as $ignoredDetail) {
-                if (!is_array($ignoredDetail)) continue;
+                if (!is_array($ignoredDetail) || ($ignoredDetail['kind'] ?? 'deliveries') !== 'deliveries') continue;
                 $ignoredFile = trim((string) ($ignoredDetail['file'] ?? ''));
                 $ignoredOrderId = trim((string) ($ignoredDetail['order_id'] ?? ''));
                 $ignoredReason = trim((string) ($ignoredDetail['reason'] ?? ''));
