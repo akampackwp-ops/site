@@ -4215,7 +4215,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     });
 }
 
-/** Recover jobs abandoned by a terminated worker; callers must hold the publication lock. */
+/** Recover jobs abandoned by a terminated worker; callers must hold the static HTML build lock. */
 function cms_multilingual_recover_stale_build_jobs(PDO $pdo): array
 {
     if ($pdo->inTransaction()) throw new RuntimeException('بازیابی صف چندزبانه به اتصال بدون تراکنش نیاز دارد.');
