@@ -190,7 +190,7 @@ $assert(str_contains($githubPanelSource, 'grid-template-columns:repeat(4,minmax(
     && str_contains($githubPanelSource, '$moduleSummaryIndex === 2')
     && str_contains($githubPanelSource, 'طول بصری متن ترجمه‌شده')
     && str_contains($githubPanelSource, 'رقم لاتین 0 تا 9')
-    && str_contains($githubPanelSource, "if ((\\$review['notice_status'] ?? 'pending') === 'sent') continue;"),
+    && str_contains($githubPanelSource, "if ((\$review['notice_status'] ?? 'pending') === 'sent') continue;"),
     'translation remains in the compact summary card and its pending items share the unified order list');
 $assert(str_contains($githubPanelSource, 'دریافت سفارش‌ها')
     && str_contains($githubPanelSource, 'ارسال سفارش‌ها')
