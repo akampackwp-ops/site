@@ -285,8 +285,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         $lookup->execute(['path' => $relativePath]);
         $stored = $lookup->fetch(PDO::FETCH_ASSOC);
         $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
-        if (is_link(dirname($file)) || is_link($file)
-            || !cms_multilingual_path_within(dirname($file), $root)) {
+        if (is_link($file)
+            || (file_exists(dirname($file)) && (is_link(dirname($file))
+                || !cms_multilingual_path_within(realpath(dirname($file)) ?: '', $root)))) {
             throw new RuntimeException('مسیر HTML عمومی برای همگام‌سازی امن نیست: ' . $relativePath);
         }
 
