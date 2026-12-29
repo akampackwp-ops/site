@@ -9,6 +9,12 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     if (!$condition) throw new RuntimeException('Multilingual HTML validation contract failed: ' . $message);
 };
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+$assert(cms_multilingual_normalize_base_path('C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs') === '/akampack',
+    'Windows absolute installation paths are converted to the URL path relative to the document root');
+$assert(cms_multilingual_normalize_base_path('C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs\\akampack') === '',
+    'Windows filesystem paths never appear in root-installed public URLs');
+$assert(cms_multilingual_normalize_base_path('/akampack') === '/akampack',
+    'valid URL base paths remain unchanged');
 $assert(cms_multilingual_language_display_name('en', 'fa', 'فارسی') === 'Persian'
     && cms_multilingual_language_display_name('en', 'ar', 'العربية') === 'Arabic',
     'English language switchers localize Persian and Arabic language names without leaking RTL text');
