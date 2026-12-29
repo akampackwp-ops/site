@@ -596,7 +596,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 }
                 cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
                 $sourceRelative = 'published/fa/' . ($artifact['type'] === 'article' ? 'article/' : '') . (string) ($artifact['source_slug'] ?? '') . '/index.html';
-                if (preg_match('/\\Apublished\\/fa\\/(page|article)\\/[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
+                if (preg_match('/\\Apublished\\/fa\\/(?:article\\/)?[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
                     throw new RuntimeException('مسیر HTML فارسی مبدأ برای اعتبارسنجی ترجمه معتبر نیست.');
                 }
                 $sourceFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceRelative);
@@ -2439,7 +2439,7 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
     );
     $queued = 0;
     foreach ($rows as $row) {
-        $relative = 'published/fa/' . $row['content_type'] . '/' . $row['slug'] . '/index.html';
+        $relative = 'published/fa/' . ($row['content_type'] === 'article' ? 'article/' : '') . $row['slug'] . '/index.html';
         $absolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
         $fileHash = !is_link($absolute) && is_file($absolute) ? hash_file('sha256', $absolute) : false;
         $valid = is_string($row['output_source_hash'] ?? null)
@@ -2516,7 +2516,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $key = 'entry:' . $sourceRow['public_id'];
         $sourceOutputLookup->execute(['key' => $key]);
         $stored = $sourceOutputLookup->fetch(PDO::FETCH_ASSOC);
-        $relative = 'published/fa/' . $sourceRow['content_type'] . '/' . $sourceRow['slug'] . '/index.html';
+        $relative = 'published/fa/' . ($sourceRow['content_type'] === 'article' ? 'article/' : '') . $sourceRow['slug'] . '/index.html';
         $output = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
         $outputHash = !is_link($output) && is_file($output) ? hash_file('sha256', $output) : false;
         $outdated = !is_array($stored)
@@ -2711,7 +2711,7 @@ function cms_multilingual_store_source_output(
     if (preg_match('/\\A[A-Za-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
-        || preg_match('/\\Apublished\\/fa\\/(?:page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
+        || preg_match('/\\Apublished\\/fa\\/(?:article\\/)?[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
             && $relativePath !== 'published/fa/index.html') {
         throw new InvalidArgumentException('فراداده خروجی فارسی معتبر نیست.');
     }
