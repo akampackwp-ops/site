@@ -1927,4 +1927,20 @@ $assert($queueWorkerCode !== ''
     && str_contains($queueWorkerCode, 'cms_multilingual_build_source_entry('),
     'the multilingual build worker dispatches Persian source-output jobs to the canonical HTML builder');
 
+$moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
+$queueProcessorStart = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10)');
+$queueProcessorEnd = $queueProcessorStart === false ? false : strpos($serviceSource, "\nfunction ", $queueProcessorStart + 10);
+$queueProcessorCode = $queueProcessorStart !== false && $queueProcessorEnd !== false
+    ? substr($serviceSource, $queueProcessorStart, $queueProcessorEnd - $queueProcessorStart)
+    : '';
+$assert(!str_contains($moduleSource, "'translation.export_package'")
+    && !str_contains($moduleSource, "'translation.import_package'")
+    && !str_contains($moduleSource, "'translation.export_shared'")
+    && !str_contains($moduleSource, "'translation.import_shared'"),
+    'the production multilingual service registry exposes no legacy JSON package or shared-string import/export endpoints');
+$assert(str_contains($queueProcessorCode, '$sourceNoticeIds[(string) $job[\'target_key\']] = true;')
+    && str_contains($queueProcessorCode, 'cms_multilingual_publish_translation_notices($pdo, $sourceId)')
+    && str_contains($queueProcessorCode, 'cms_multilingual_queue_source_change($pdo, $sourceId, \'translation-notice-retry\')'),
+    'successful Persian source HTML rebuilds publish one direct-HTML text notice after commit and retry safely when GitHub is unavailable');
+
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
