@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-require_once $root . '/order-chatgpt.php';
-$order = json_decode((string) file_get_contents($root . '/order.schema.json'), true, 64, JSON_THROW_ON_ERROR);
-$delivery = json_decode((string) file_get_contents($root . '/delivery.schema.json'), true, 64, JSON_THROW_ON_ERROR);
-$status = json_decode((string) file_get_contents($root . '/status.schema.json'), true, 64, JSON_THROW_ON_ERROR);
+require_once $root . '/tests/fixtures/legacy-order-chatgpt.php';
+$order = json_decode((string) file_get_contents($root . '/tests/fixtures/order.schema.json'), true, 64, JSON_THROW_ON_ERROR);
+$delivery = json_decode((string) file_get_contents($root . '/tests/fixtures/delivery.schema.json'), true, 64, JSON_THROW_ON_ERROR);
+$status = json_decode((string) file_get_contents($root . '/tests/fixtures/status.schema.json'), true, 64, JSON_THROW_ON_ERROR);
 $manifest = json_decode((string) file_get_contents($root . '/module.json'), true, 64, JSON_THROW_ON_ERROR);
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
@@ -115,7 +115,7 @@ $assert(in_array('mod_multilingual_source_outputs', $manifest['tables'] ?? [], t
 $assert(in_array('mod_multilingual_segment_memory', $manifest['tables'] ?? [], true), 'manifest registers per-segment translation memory');
 $moduleSource = (string) file_get_contents($root . '/module.php');
 $translationServiceSource = (string) file_get_contents($root . '/translation_service.php');
-$translationOrderSource = (string) file_get_contents($root . '/order-chatgpt.php');
+$translationOrderSource = (string) file_get_contents($root . '/tests/fixtures/legacy-order-chatgpt.php');
 $rtlCssSource = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/rtl.css');
 $staticSource = (string) file_get_contents(dirname(__DIR__, 3) . '/static.php');
 $publicIndexSource = (string) file_get_contents(dirname(__DIR__, 3) . '/index.php');
