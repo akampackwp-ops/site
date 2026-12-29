@@ -72,12 +72,17 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_queue_missing_so
     && str_contains($serviceSource, 'LEFT JOIN mod_multilingual_source_outputs'),
     'bounded source reconciliation finds missing or stale Persian static HTML');
 $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool')
-    && str_contains($serviceSource, "'fa-IR'")
+    && str_contains($serviceSource, "'fa'")
     && str_contains($serviceSource, 'cms_multilingual_store_source_output('),
     'Persian HTML is generated from canonical source JSON and its path/hash are recorded');
-$assert(str_contains($serviceSource, 'published/fa-IR/')
-    && str_contains($serviceSource, "['published', 'fa-IR',"),
+$assert(str_contains($serviceSource, 'published/fa/')
+    && str_contains($serviceSource, "['published', 'fa',"),
     'Persian page and article output paths use the public static tree');
+ $assert(str_contains($moduleSource, "locale = 'fa-IR'")
+    && str_contains($moduleSource, "locale = 'fa'")
+    && str_contains($moduleSource, "published/fa-IR/")
+    && str_contains($moduleSource, "published/fa/"),
+    'module upgrade migrates the legacy Persian locale and stored HTML paths without deleting source data');
 $assert(str_contains($serviceSource, 'function cms_multilingual_queue_source_changes(PDO $pdo')
     && str_contains($serviceSource, 'source-equivalent-changed'),
     'source edits enqueue HTML rebuilds for the Persian source and existing published locale pages');
@@ -134,7 +139,7 @@ $staticSource = (string) file_get_contents($siteRoot . '/static.php');
 $assert(str_contains($staticSource, 'KAVEH_SHARED_CHROME_INLINE')
     && str_contains($staticSource, 'if (!$sharedAlreadyInlined)'),
     'the PHP fallback skips shared-fragment injection for already-complete static HTML');
-$assert(str_contains($rootHtaccess, 'published/fa-IR/index.html')
+$assert(str_contains($rootHtaccess, 'published/fa/index.html')
     && str_contains($rootHtaccess, 'published/')
     && str_contains($rootHtaccess, 'static.php'),
     'public routing prefers generated HTML before PHP fallback');
