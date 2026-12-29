@@ -4036,21 +4036,66 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
         array_map(static fn (array $category): string => (string) $category['slug'], $categories)
     );
 
-    $homeDocument = cms_multilingual_build_document(
-        $pdo, 'fa', 'rtl', (string) $settings['site_name'],
-        (string) $settings['site_tagline'],
-        $homeBody,
-        '', 'article', ''
-    );
-    $homeDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa']);
-    cms_multilingual_write_html($homeDirectory, 'index.html', $homeDocument);
+    $archiveDocumentPath = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa'
+        . DIRECTORY_SEPARATOR . 'blog' . DIRECTORY_SEPARATOR . 'index.html';
+    $archiveDocument = !is_link($archiveDocumentPath) && is_file($archiveDocumentPath)
+        ? file_get_contents($archiveDocumentPath) : false;
+    if (!is_string($archiveDocument)) {
+        throw new RuntimeException('ساخت خروجی آرشیو فارسی تأیید نشد.');
+    }
     $sourceHashes = $pdo->query(
         "SELECT source_hash FROM content_items WHERE content_type = 'article' AND status = 'published' ORDER BY published_at DESC, id DESC"
     )->fetchAll(PDO::FETCH_COLUMN);
     $aggregateHash = hash('sha256', implode('|', array_map('strval', $sourceHashes)));
     cms_multilingual_store_source_output(
-        $pdo, 'site:home', null, $aggregateHash,
-        'published/fa/blog/index.html', hash('sha256', $homeDocument)
+        $pdo, 'site:archive', null, $aggregateHash,
+        'published/fa/blog/index.html', hash('sha256', $archiveDocument)
+    );
+
+    // The domain root is a distinct static output: it must render the page
+    // selected in Site Settings, not duplicate the article archive.
+    $homepageQuery = $pdo->query(
+        "SELECT c.id, c.public_id, c.title, c.slug, c.source_hash, c.seo_title, c.seo_description, c.robots
+         FROM site_settings s
+         INNER JOIN content_items c ON c.id = s.homepage_page_id
+         WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
+         LIMIT 1"
+    );
+    $homepage = $homepageQuery->fetch(PDO::FETCH_ASSOC);
+    if (is_array($homepage) && cms_content_json_id_is_valid((string) $homepage['public_id'])) {
+        $homepageSource = cms_content_json_load('page', (string) $homepage['public_id']);
+        $homepageBody = cms_content_render_document($homepageSource['document']['content']);
+        $homepageDocument = cms_multilingual_build_document(
+            $pdo,
+            'fa',
+            'rtl',
+            (string) (($homepage['seo_title'] ?? '') !== '' ? $homepage['seo_title'] : $homepage['title']),
+            (string) (($homepage['seo_description'] ?? '') !== '' ? $homepage['seo_description'] : $settings['site_tagline']),
+            $homepageBody,
+            '',
+            'page',
+            (string) $homepage['public_id'],
+            is_string($homepage['robots'] ?? null) ? (string) $homepage['robots'] : null
+        );
+        $homepageHash = hash('sha256', 'homepage:' . (int) $homepage['id'] . ':' . (string) $homepage['source_hash']);
+    } else {
+        // With no configured homepage, preserve the article archive as a
+        // deliberate fallback at the root while /blog/ remains its own URL.
+        $homepageDocument = cms_multilingual_build_document(
+            $pdo, 'fa', 'rtl', (string) $settings['site_name'],
+            (string) $settings['site_tagline'], $homeBody, '', 'article', ''
+        );
+        $homepageHash = hash('sha256', 'archive:' . $aggregateHash);
+    }
+    $homeDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa']);
+    cms_multilingual_write_html($homeDirectory, 'index.html', $homepageDocument);
+    cms_multilingual_store_source_output(
+        $pdo,
+        'site:home',
+        is_array($homepage) ? (string) $homepage['public_id'] : null,
+        $homepageHash,
+        'published/fa/index.html',
+        hash('sha256', $homepageDocument)
     );
     return 'published/fa/blog/index.html';
 }
