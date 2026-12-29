@@ -77,7 +77,7 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
 
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
-require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+require_once dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
 
 $checks = 0;
