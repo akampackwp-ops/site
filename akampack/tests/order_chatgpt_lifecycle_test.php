@@ -77,7 +77,6 @@ $GLOBALS['cms_github_test_transport'] = static function (string $method, string 
 
 require_once dirname(__DIR__) . '/app/github.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt.php';
-require_once dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php';
 require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
 
 $checks = 0;
@@ -149,7 +148,20 @@ $assert($seoAutoTry !== false && $seoAutoCatch !== false,
     $assert(cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'superseded-by-newer-content-revision'], false, true),
         'an explicit republish revives the matching unchanged publication event after an intervening unpublish');
 
-    $githubAdminSource = file_get_contents(dirname(__DIR__) . '/admin/github.php');
+    $translationServiceSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
+$noticeFunctionStart = strpos($translationServiceSource, 'function cms_multilingual_publish_translation_notices(');
+$noticeFunctionEnd = $noticeFunctionStart === false ? false : strpos($translationServiceSource, "\\nfunction ", $noticeFunctionStart + 10);
+$noticeFunctionSource = $noticeFunctionStart === false ? '' : substr($translationServiceSource, $noticeFunctionStart, $noticeFunctionEnd === false ? null : $noticeFunctionEnd - $noticeFunctionStart);
+$assert($noticeFunctionSource !== ''
+    && str_contains($noticeFunctionSource, 'translation-notices/')
+    && str_contains($noticeFunctionSource, 'akampack-source-fingerprint')
+    && str_contains($noticeFunctionSource, 'cms_multilingual_build_source_entry')
+    && !str_contains($noticeFunctionSource, 'seo_'),
+    'published content uses a plain-text HTML review notice whose fingerprint and processing do not depend on SEO');
+$assert(str_contains($translationServiceSource, 'cms_multilingual_assert_html_translation_structure')
+    && str_contains($translationServiceSource, 'equivalence_verified = IF(:current_source = 1, 1, equivalence_verified)'),
+    'the direct HTML receiver validates structure before promoting the locale page');
+$githubAdminSource = file_get_contents(dirname(__DIR__) . '/admin/github.php');
     if (!is_string($githubAdminSource)) throw new RuntimeException('Cannot read GitHub admin prompt builder.');
     $assert(!str_contains($githubAdminSource, 'if ($replacementIsRemote)')
         && !str_contains($githubAdminSource, '[BEGIN ORDER JSON]')
