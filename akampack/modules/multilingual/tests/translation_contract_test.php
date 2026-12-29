@@ -1254,7 +1254,7 @@ $assert(str_contains($moduleSource, 'cms_multilingual_assert_unique_url_prefixes
     && str_contains($moduleSource, 'cms_multilingual_assert_unique_source_categories($pdo);')
     && str_contains($moduleSource, 'cms_multilingual_assert_source_category_references($pdo);'),
     'module upgrade validates existing locale and category data before adding database constraints');
-$assert(str_contains($moduleSource, "'multilingual-upgrade-' . hash('sha256'")
+$assert(str_contains($moduleSource, "'translation-reconcile-multilingual-upgrade-' . hash('sha256'")
     && str_contains($moduleSource, "\$context['from_version']")
     && str_contains($moduleSource, "\$context['manifest']['version']"),
     'module upgrade backfill uses a deterministic source-to-target version key so retries do not duplicate content events');
