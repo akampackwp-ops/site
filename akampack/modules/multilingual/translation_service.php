@@ -457,10 +457,13 @@ function cms_multilingual_ensure_github_artifacts_table(PDO $pdo): void
  * transactions have committed. A matching local hash is never pushed again,
  * so direct assistant edits to the target HTML are not overwritten on later runs.
  */
-function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 100): array
+function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 100, string $direction = 'both'): array
 {
     cms_multilingual_ensure_translation_notices_table($pdo);
     if ($limit < 1 || $limit > 500) throw new InvalidArgumentException('محدوده همگام‌سازی HTML معتبر نیست.');
+    if (!in_array($direction, ['send', 'receive', 'both'], true)) {
+        throw new InvalidArgumentException('جهت همگام‌سازی HTML معتبر نیست.');
+    }
     cms_multilingual_ensure_github_artifacts_table($pdo);
     require_once dirname(__DIR__, 2) . '/app/github.php';
     $root = realpath(dirname(__DIR__, 2));
@@ -496,6 +499,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         $hash = (string) ($row['html_hash'] ?? '');
         if (preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) continue;
         $isSource = (int) ($row['is_source'] ?? 0) === 1;
+        if (($direction === 'send' && !$isSource) || ($direction === 'receive' && $isSource)) {
+            continue;
+        }
         $currentSourceHash = (string) ($row['current_source_hash'] ?? '');
         $sourceContentId = (string) ($row['source_content_id'] ?? '');
         $sourceFingerprint = '';
@@ -724,10 +730,11 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         $synced[] = $relativePath;
     }
 
-    $trackedRows = $pdo->query('SELECT html_path FROM mod_multilingual_github_artifacts ORDER BY html_path')
-        ->fetchAll(PDO::FETCH_COLUMN);
     $deleted = [];
-    foreach ($trackedRows as $trackedPath) {
+    if ($direction !== 'receive') {
+        $trackedRows = $pdo->query('SELECT html_path FROM mod_multilingual_github_artifacts ORDER BY html_path')
+            ->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($trackedRows as $trackedPath) {
         $trackedPath = (string) $trackedPath;
         if (isset($active[$trackedPath])) continue;
         if (count($deleted) >= $limit) break;
@@ -743,8 +750,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
             ->execute(['path' => $trackedPath]);
         $deleted[] = $trackedPath;
+        }
     }
-    return ['synced' => $synced, 'pulled' => $pulled, 'unchanged' => $unchanged, 'deleted' => $deleted];
+    return ['direction' => $direction, 'synced' => $synced, 'pulled' => $pulled, 'unchanged' => $unchanged, 'deleted' => $deleted];
 }
 
 function cms_multilingual_base_path(): string
