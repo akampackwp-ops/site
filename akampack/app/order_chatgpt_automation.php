@@ -555,18 +555,6 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 $event['status'] = 'processed';
             }
             $event['updated_at'] = gmdate(DATE_ATOM);
-                    cms_order_chatgpt_json_write($path, $event);
-                    $waiting++;
-                    return;
-                }
-                if (!empty($result['failed'])) {
-                    throw new RuntimeException('ارسال سفارش ترجمه ناموفق بود؛ جزئیات: ' . substr((string) json_encode($result['failed'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 3000));
-                }
-                $event['result'] = (string) ($result['status'] ?? 'translation-checked');
-                $event['order_ids'] = $result['created'] ?? [];
-                $event['status'] = 'processed';
-            }
-            $event['updated_at'] = gmdate(DATE_ATOM);
             cms_order_chatgpt_json_write($path, $event);
             $processed++;
         } catch (Throwable $exception) {
