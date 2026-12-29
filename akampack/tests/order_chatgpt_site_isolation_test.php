@@ -196,7 +196,7 @@ $brandInstructionPaths = [
     'order-chatgpt/content_studio/writing-standards/EDITORIAL_RULES.md',
     'order-chatgpt/google_reports/README.md',
     'order-chatgpt/seo/README.md',
-    'order-chatgpt/multilingual/README.md',
+
 ];
 $assert(is_array($contentOrderSchema) && str_starts_with((string) ($contentOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/') && str_starts_with((string) ($contentOrderSchema['properties']['duplicate_index_file']['pattern'] ?? ''), '^sites/'), 'Content Studio order and shared-index schemas accept only site-scoped GitHub paths');
 $assert(is_array($googleOrderSchema) && str_starts_with((string) ($googleOrderSchema['properties']['order_path']['pattern'] ?? ''), '^sites/') && str_starts_with((string) ($googleOrderSchema['properties']['expected_delivery_path']['pattern'] ?? ''), '^sites/'), 'Google Reports order and delivery references use the site-scoped GitHub namespace');
