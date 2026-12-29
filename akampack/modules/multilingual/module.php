@@ -234,6 +234,70 @@ return [
         },
         'update' => static function (array $context): void {
             $pdo = ($context['database'])();
+            // Merge old generated directories into their canonical paths without overwriting
+            // a differing file. Identical tracked copies are safely deduplicated.
+            $moveDirectorySafely = static function (string $oldDirectory, string $newDirectory): void {
+                if (is_link($oldDirectory) || is_link($newDirectory)) {
+                    throw new RuntimeException('مسیر پوشه خروجی شامل پیوند نمادین است و مهاجرت متوقف شد.');
+                }
+                if (!is_dir($oldDirectory)) return;
+                if (!is_dir($newDirectory)) {
+                    if (!@rename($oldDirectory, $newDirectory)) {
+                        throw new RuntimeException('انتقال امن پوشه خروجی به مسیر جدید انجام نشد.');
+                    }
+                    return;
+                }
+                $oldRoot = realpath($oldDirectory);
+                if ($oldRoot === false) throw new RuntimeException('پوشه قدیمی خروجی قابل شناسایی نیست.');
+                $iterator = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($oldDirectory, FilesystemIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::SELF_FIRST
+                );
+                foreach ($iterator as $item) {
+                    $sourcePath = $item->getPathname();
+                    if (is_link($sourcePath)) throw new RuntimeException('پیوند نمادین در خروجی قدیمی شناسایی شد.');
+                    $realSource = realpath($sourcePath);
+                    if ($realSource === false || !str_starts_with($realSource, $oldRoot . DIRECTORY_SEPARATOR)) {
+                        throw new RuntimeException('فایل خروجی قدیمی خارج از پوشه مجاز قرار دارد.');
+                    }
+                    $relativePath = substr($sourcePath, strlen($oldDirectory) + 1);
+                    $targetPath = $newDirectory . DIRECTORY_SEPARATOR . $relativePath;
+                    if ($item->isDir()) {
+                        if (file_exists($targetPath) && !is_dir($targetPath)) {
+                            throw new RuntimeException('تعارض فایل و پوشه در مهاجرت خروجی شناسایی شد.');
+                        }
+                        if (!is_dir($targetPath) && !@mkdir($targetPath, 0755, true) && !is_dir($targetPath)) {
+                            throw new RuntimeException('ساخت پوشه مقصد در مهاجرت خروجی انجام نشد.');
+                        }
+                        continue;
+                    }
+                    if (!$item->isFile()) throw new RuntimeException('نوع فایل ناشناخته در خروجی قدیمی شناسایی شد.');
+                    if (is_file($targetPath)) {
+                        if (!hash_equals((string) @hash_file('sha256', $sourcePath), (string) @hash_file('sha256', $targetPath))) {
+                            throw new RuntimeException('دو فایل متفاوت در مسیر خروجی جدید و قدیمی وجود دارند؛ برای جلوگیری از حذف محتوا مهاجرت متوقف شد.');
+                        }
+                        if (!@unlink($sourcePath)) throw new RuntimeException('حذف نسخه تکراری فایل خروجی انجام نشد.');
+                        continue;
+                    }
+                    $targetParent = dirname($targetPath);
+                    if (!is_dir($targetParent) && !@mkdir($targetParent, 0755, true) && !is_dir($targetParent)) {
+                        throw new RuntimeException('ساخت مسیر فایل مقصد در مهاجرت خروجی انجام نشد.');
+                    }
+                    if (!@rename($sourcePath, $targetPath)) throw new RuntimeException('انتقال فایل خروجی به مسیر جدید انجام نشد.');
+                }
+                $directories = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($oldDirectory, FilesystemIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::CHILD_FIRST
+                );
+                foreach ($directories as $directory) {
+                    if ($directory->isDir() && !@rmdir($directory->getPathname())) {
+                        throw new RuntimeException('پاک‌سازی پوشه قدیمی پس از انتقال کامل نشد.');
+                    }
+                }
+                if (is_dir($oldDirectory) && !@rmdir($oldDirectory)) {
+                    throw new RuntimeException('حذف پوشه قدیمی پس از انتقال کامل نشد.');
+                }
+            };
             // Migrate the Persian source locale from fa-IR to fa without dropping
             // source content, translations, queue records, or tracked HTML artifacts.
             $legacySource = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1")->fetchColumn();
@@ -246,12 +310,7 @@ return [
                 if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای مهاجرت مسیر فارسی در دسترس نیست.');
                 $legacyDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR';
                 $newDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa';
-                if (is_dir($legacyDirectory) && is_dir($newDirectory)) {
-                    throw new RuntimeException('هر دو پوشه published/fa-IR و published/fa وجود دارند؛ برای جلوگیری از بازنویسی خروجی‌ها مهاجرت متوقف شد.');
-                }
-                if (is_dir($legacyDirectory) && !@rename($legacyDirectory, $newDirectory)) {
-                    throw new RuntimeException('انتقال امن خروجی‌های فارسی از fa-IR به fa انجام نشد.');
-                }
+                $moveDirectorySafely($legacyDirectory, $newDirectory);
                 foreach ([
                     'mod_multilingual_categories' => ['locale'],
                     'mod_multilingual_entries' => ['locale', 'html_path', 'body_html_path', 'pending_body_html_path'],
@@ -319,12 +378,7 @@ return [
                 if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای تغییر نامک عربی در دسترس نیست.');
                 $oldArabicDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . 'akam-pack';
                 $newArabicDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . 'أکام-باك';
-                if (is_dir($oldArabicDirectory) && is_dir($newArabicDirectory)) {
-                    throw new RuntimeException('پوشه قدیمی و جدید صفحه عربی هم‌زمان وجود دارند؛ تغییر نام برای جلوگیری از بازنویسی متوقف شد.');
-                }
-                if (is_dir($oldArabicDirectory) && !@rename($oldArabicDirectory, $newArabicDirectory)) {
-                    throw new RuntimeException('تغییر نام امن صفحه عربی به نامک عربی انجام نشد.');
-                }
+                $moveDirectorySafely($oldArabicDirectory, $newArabicDirectory);
                 $renameArabicSlug = $pdo->prepare(
                     "UPDATE mod_multilingual_entries
                      SET slug = 'أكام-باك',
@@ -336,11 +390,24 @@ return [
                 $renameArabicSlug->execute(['source_id' => $arabicHomeSourceId]);
                 $artifactTable = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_github_artifacts'")->fetchColumn();
                 if ($artifactTable !== false) {
-                    $pdo->exec(
-                        "UPDATE mod_multilingual_github_artifacts
-                         SET html_path = REPLACE(html_path, 'akam-pack', 'أكام-باك')
-                         WHERE html_path LIKE 'published/ar/page/akam-pack/%'"
-                    );
+                    $oldArtifactPath = 'published/ar/page/akam-pack/index.html';
+                    $newArtifactPath = 'published/ar/page/أكام-باك/index.html';
+                    $findArtifact = $pdo->prepare('SELECT html_hash, github_sha FROM mod_multilingual_github_artifacts WHERE html_path = :path LIMIT 1');
+                    $findArtifact->execute(['path' => $oldArtifactPath]);
+                    $oldArtifact = $findArtifact->fetch(PDO::FETCH_ASSOC);
+                    $findArtifact->execute(['path' => $newArtifactPath]);
+                    $newArtifact = $findArtifact->fetch(PDO::FETCH_ASSOC);
+                    if (is_array($oldArtifact) && is_array($newArtifact)) {
+                        if (!hash_equals((string) $oldArtifact['html_hash'], (string) $newArtifact['html_hash'])
+                            || !hash_equals((string) $oldArtifact['github_sha'], (string) $newArtifact['github_sha'])) {
+                            throw new RuntimeException('سوابق متفاوت GitHub برای نامک قدیمی و جدید صفحه عربی وجود دارند.');
+                        }
+                        $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
+                            ->execute(['path' => $oldArtifactPath]);
+                    } elseif (is_array($oldArtifact)) {
+                        $pdo->prepare('UPDATE mod_multilingual_github_artifacts SET html_path = :new_path WHERE html_path = :old_path')
+                            ->execute(['new_path' => $newArtifactPath, 'old_path' => $oldArtifactPath]);
+                    }
                 }
             }
             $languageColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN);
