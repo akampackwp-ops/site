@@ -11,11 +11,11 @@ AddDefaultCharset UTF-8
     # Missing artifacts retain the existing safe PHP fallback; existing HTML is
     # returned by Apache as a file, with no bootstrap, database or module runtime.
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/index\.html$ ../static.php?locale=fa-IR&type=home [QSA,END]
+    RewriteRule ^fa/index\.html$ ../static.php?locale=fa&type=home [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/page/([^/]+)/index\.html$ ../static.php?locale=fa-IR&type=page&slug=$1 [B,QSA,END]
+    RewriteRule ^fa/page/([^/]+)/index\.html$ ../static.php?locale=fa&type=page&slug=$1 [B,QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/article/([^/]+)/index\.html$ ../static.php?locale=fa-IR&type=article&slug=$1 [B,QSA,END]
+    RewriteRule ^fa/article/([^/]+)/index\.html$ ../static.php?locale=fa&type=article&slug=$1 [B,QSA,END]
 
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/index\.html$ ../static.php?locale=$1&type=home [QSA,END]
