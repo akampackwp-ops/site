@@ -215,7 +215,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
         $target = $basePath . '/' . $prefixRedirectTarget . '/' . $archiveRouteSuffix;
     } else {
         $target = $basePath . '/' . $prefixRedirectTarget . '/'
-            . ($type === 'article' ? 'article/' : '') . rawurlencode($slug) . '/';
+            . rawurlencode($slug) . '/';
     }
     $target = $appendRequestQuery($target);
     header('Location: ' . $target, true, $prefixRedirectStatus);
@@ -263,7 +263,7 @@ if ($moduleActive && $locale !== 'fa' && ($legacyLocaleRoute || !isset($_GET['lo
             $target = $basePath . '/' . $currentPrefix . '/' . $archiveRouteSuffix;
         } else {
             $target = $basePath . '/' . $currentPrefix . '/'
-                . ($type === 'article' ? 'article/' : '') . rawurlencode($slug) . '/';
+                . rawurlencode($slug) . '/';
         }
         $target = $appendRequestQuery($target);
         header('Location: ' . $target, true, $redirectStatus);
@@ -325,7 +325,7 @@ if ($moduleActive && ($type === 'page' || $type === 'article')
             $target = $prefix === ''
                 ? ($type === 'page'
                     ? $basePath . '/' . $encodedRedirectSlug . '/'
-                    : $basePath . '/article/' . $encodedRedirectSlug . '/')
+                    : $basePath . '/' . $encodedRedirectSlug . '/')
                 : $basePath . '/' . $prefix . '/'
                     . ($type === 'article' ? 'article/' : '') . $encodedRedirectSlug . '/';
             $target = $appendRequestQuery($target);
