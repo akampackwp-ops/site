@@ -542,7 +542,7 @@ $assert($sourceBuildPosition !== false && $sourceSyncPosition !== false && $noti
     && $sourceBuildPosition < $sourceSyncPosition && $sourceSyncPosition < $noticeWritePosition,
     'the Persian source HTML is built and confirmed in GitHub before its plain-text translation notice is created');
 $assert(str_contains($translationNoticeSource, 'INSERT INTO mod_multilingual_entries')
-    && str_contains($translationNoticeSource, "status = 'draft'")
+    && str_contains($translationNoticeSource, "'draft', :html_path")
     && str_contains($translationNoticeSource, 'html_path')
     && str_contains($translationNoticeSource, 'WHERE source_content_id = :source_id AND locale = :locale')
     && str_contains($translationNoticeSource, 'نامک زبان مقصد برای محتوای دیگری رزرو شده است'),
