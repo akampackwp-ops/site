@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
-require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+require_once dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php';
 require_once dirname(__DIR__) . '/app/content_renderer.php';
 
 $sharedChromeSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/translation_service.php');
@@ -716,7 +716,7 @@ $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repositor
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
 $moduleManifestSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.json');
-$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
 $canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 $publishWrapperOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
@@ -999,7 +999,7 @@ $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repositor
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
 $moduleManifestSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.json');
-$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
 $canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 $publishWrapperOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
@@ -1227,7 +1227,7 @@ $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repositor
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
 $moduleManifestSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.json');
-$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
 $canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 $publishWrapperOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
@@ -1455,7 +1455,7 @@ $repositorySource = file_get_contents(dirname(__DIR__) . '/app/content_repositor
 $settingsRepoSource = file_get_contents(dirname(__DIR__) . '/app/settings_repository.php');
 $moduleSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.php');
 $moduleManifestSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/module.json');
-$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
+$orderSource = file_get_contents(dirname(__DIR__) . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php');
 $legacyWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual.php');
 $canonicalWorkerSource = file_get_contents(dirname(__DIR__) . '/bin/multilingual-worker.php');
 $publishWrapperOffset = is_string($serviceSource) ? strpos($serviceSource, 'function cms_multilingual_publish_entry(') : false;
