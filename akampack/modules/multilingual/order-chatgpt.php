@@ -1552,6 +1552,7 @@ function cms_order_chatgpt_import_multilingual(): array
     $sync = cms_order_chatgpt_sync_module('multilingual');
     $imported = [];
     $ignored = $sync['ignored'] ?? [];
+    $ignoredDetails = is_array($sync['ignored_details'] ?? null) ? $sync['ignored_details'] : [];
     $failures = [];
     $deferred = [];
     $resolvedRevisionOrders = [];
@@ -1647,6 +1648,7 @@ function cms_order_chatgpt_import_multilingual(): array
                 // Never re-import its original delivery in the same pass, even when
                 // replacement creation must be retried on the next refresh.
                 $ignored[] = $orderId;
+                $ignoredDetails[] = ['module' => 'multilingual', 'kind' => 'deliveries', 'file' => (string) ($localOrder['remote_order_filename'] ?? $orderId), 'order_id' => (string) $orderId, 'reason_code' => 'terminal_order_status', 'reason' => 'این سفارش مرجوعی، تکمیل‌شده یا جایگزین‌شده است؛ تحویل قدیمی آن دوباره وارد نمی‌شود.', 'classification' => 'terminal'];
                 continue;
             }
             $deliverySha = is_file($deliveryPath) ? hash_file('sha256', $deliveryPath) : false;
@@ -1654,6 +1656,7 @@ function cms_order_chatgpt_import_multilingual(): array
                 && is_string($deliverySha)
                 && hash_equals($localOrder['failed_delivery_sha256'], $deliverySha)) {
                 $ignored[] = $orderId;
+                $ignoredDetails[] = ['module' => 'multilingual', 'kind' => 'deliveries', 'file' => (string) ($localOrder['remote_order_filename'] ?? $orderId), 'order_id' => (string) $orderId, 'reason_code' => 'unchanged_failed_delivery', 'reason' => 'این اثر انگشت تحویل قبلاً با خطای دائمی ثبت شده است؛ برای جلوگیری از تکرار بی‌پایان همان فایل دوباره وارد نشد.', 'classification' => 'terminal'];
                 continue;
             }
             $delivery = cms_order_chatgpt_local_delivery('multilingual', (string) $orderId);
@@ -1832,6 +1835,7 @@ function cms_order_chatgpt_import_multilingual(): array
                     error_log('Stale multilingual order could not be superseded remotely: ' . get_class($statusError));
                 }
                 $ignored[] = $orderId;
+                $ignoredDetails[] = ['module' => 'multilingual', 'kind' => 'deliveries', 'file' => (string) ($localOrder['remote_order_filename'] ?? $orderId), 'order_id' => (string) $orderId, 'reason_code' => 'stale_source_snapshot', 'reason' => 'منبع فارسی پس از ساخت سفارش تغییر کرده است؛ سفارش قدیمی کنار گذاشته شد و باید فقط نسخه جایگزین بر پایه منبع تازه پردازش شود.', 'classification' => 'terminal'];
                 continue;
             }
             $failures[] = ['order_id' => (string) $orderId, 'type' => get_class($exception), 'message' => $note];
@@ -1926,7 +1930,7 @@ function cms_order_chatgpt_import_multilingual(): array
             }
         }
     }
-    return ['imported' => $imported, 'ignored' => $ignored, 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'revision_orders_returned' => array_values(array_unique($revisionOrdersReturned)), 'revision_order_links' => $revisionOrderLinks, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
+    return ['imported' => $imported, 'ignored' => $ignored, 'ignored_details' => array_slice($ignoredDetails, 0, 200), 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'revision_orders_returned' => array_values(array_unique($revisionOrdersReturned)), 'revision_order_links' => $revisionOrderLinks, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
 
 /**
