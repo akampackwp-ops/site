@@ -1891,8 +1891,16 @@ $assert($sourceBuilderCode !== ''
     && str_contains($sourceBuilderCode, '\'published/fa-IR/\' . $item[\'content_type\'] . \'/\' . $item[\'slug\'] . \'/index.html\'')
     && str_contains($sourceBuilderCode, 'cms_multilingual_store_source_output('),
     'Persian HTML is built from canonical content JSON and records its source revision and generated artifact hash');
-$assert(str_contains($serviceSource, 'if ($job[\'locale\'] === \'fa-IR\') {')
-    && str_contains($serviceSource, 'cms_multilingual_build_source_entry($pdo, $job[\'target_key\'])'),
+$queueWorkerStart = strpos($serviceSource, 'function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10)');
+$queueWorkerEnd = $queueWorkerStart === false
+    ? false
+    : strpos($serviceSource, "\nfunction ", $queueWorkerStart + 10);
+$queueWorkerCode = $queueWorkerStart !== false && $queueWorkerEnd !== false
+    ? substr($serviceSource, $queueWorkerStart, $queueWorkerEnd - $queueWorkerStart)
+    : '';
+$assert($queueWorkerCode !== ''
+    && str_contains($queueWorkerCode, "if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR')")
+    && str_contains($queueWorkerCode, "cms_multilingual_build_source_entry($pdo, (string) $job['target_key'])"),
     'the multilingual build worker dispatches Persian source-output jobs to the canonical HTML builder');
 
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
