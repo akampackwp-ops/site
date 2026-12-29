@@ -79,6 +79,10 @@ $autoQueueTry = strpos($workerSource, "try {\n            $" . "autoQueue = cms_
 $autoQueueCatch = $autoQueueTry === false ? false : strpos($workerSource, 'catch (Throwable $autoQueueError)', $autoQueueTry);
 $seoQueueTry = strpos($workerSource, "try {\n            $" . "seoReviewQueue = cms_seo_process_review_queue");
 $seoQueueCatch = $seoQueueTry === false ? false : strpos($workerSource, 'catch (Throwable $seoReviewQueueError)', $seoQueueTry);
+$openaiQueueTry = strpos($workerSource, "try {\n            $" . "executionConfig = cms_github_config_read()");
+$openaiQueueCatch = $openaiQueueTry === false ? false : strpos($workerSource, 'catch (Throwable $openaiQueueError)', $openaiQueueTry);
+$localIndexTry = strpos($workerSource, "try {\n            $" . "orders = cms_order_chatgpt_local_orders()");
+$localIndexCatch = $localIndexTry === false ? false : strpos($workerSource, 'catch (Throwable $localOrderIndexError)', $localIndexTry);
 $moduleImportLoop = strpos($workerSource, 'foreach (array_keys($modules) as $module)');
 $assert($autoQueueTry !== false && $autoQueueCatch !== false && $moduleImportLoop !== false
     && $autoQueueCatch < $moduleImportLoop,
@@ -86,6 +90,12 @@ $assert($autoQueueTry !== false && $autoQueueCatch !== false && $moduleImportLoo
 $assert($seoQueueTry !== false && $seoQueueCatch !== false && $moduleImportLoop !== false
     && $seoQueueCatch < $moduleImportLoop,
     'an auxiliary SEO review queue exception cannot block translation and delivery synchronization');
+$assert($openaiQueueTry !== false && $openaiQueueCatch !== false && $moduleImportLoop !== false
+    && $openaiQueueCatch < $moduleImportLoop,
+    'an OpenAI queue/configuration exception cannot block translation and delivery synchronization');
+$assert($localIndexTry !== false && $localIndexCatch !== false && $moduleImportLoop !== false
+    && $localIndexCatch < $moduleImportLoop,
+    'a damaged local order index cannot prevent installed module adapters from syncing remote deliveries');
     $failedEvent = ['status' => 'failed', 'attempts' => 10, 'result' => 'persistent-error'];
     $assert(!cms_order_chatgpt_content_event_should_reactivate($failedEvent, false),
         'routine published-content reconciliation never resets a terminally failed event');
