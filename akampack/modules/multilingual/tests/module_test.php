@@ -21,7 +21,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.45', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.46', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -83,6 +83,10 @@ $assert(str_contains($serviceSource, 'published/fa/')
     && str_contains($moduleSource, "published/fa-IR/")
     && str_contains($moduleSource, "published/fa/"),
     'module upgrade migrates the legacy Persian locale and stored HTML paths without deleting source data');
+ $assert(str_contains($moduleSource, "slug = 'أكام-باك'")
+    && str_contains($moduleSource, "slug = 'akam-pack'")
+    && str_contains($moduleSource, "published/ar/page/akam-pack"),
+    'Arabic AkamPack page receives an Arabic slug with a guarded file and database path migration');
 $assert(str_contains($serviceSource, 'function cms_multilingual_queue_source_changes(PDO $pdo')
     && str_contains($serviceSource, 'source-equivalent-changed'),
     'source edits enqueue HTML rebuilds for the Persian source and existing published locale pages');
