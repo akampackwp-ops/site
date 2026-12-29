@@ -1115,10 +1115,11 @@ $assert(str_contains($translationOrderSource, 'count($existingReplacementIds) ==
     && !str_contains($translationOrderSource, 'برای سفارش‌های مرجوعی این زبان چند شناسه جایگزین متفاوت ثبت شده است'),
     'multiple terminal replacement IDs are consolidated into one verified current locale join instead of blocking all returned orders');
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_order_needs_revision_rebuild(')
-    && str_contains($translationOrderSource, 'cms_multilingual_order_needs_revision_rebuild($candidateOrder, $localRevisionOrdersById)')
     && str_contains($translationOrderSource, 'cms_multilingual_requeue_needs_revision_orders(')
-    && strpos($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders(') < strpos($githubAdminSource, 'cms_order_chatgpt_publish_queued(1, $multilingualKeys)'),
-    'the next explicit translation send reconciles needs-revision orders and returned orders with missing/terminal replacements before publishing the queue');
+    && str_contains($githubAdminSource, 'روند سفارش JSON ترجمه غیرفعال شده است')
+    && !str_contains($githubAdminSource, 'cms_multilingual_requeue_needs_revision_orders(')
+    && !str_contains($githubAdminSource, 'cms_order_chatgpt_publish_queued(1, $multilingualKeys)'),
+    'legacy returned-order repair remains archived in code but the GitHub admin no longer sends or reconciles JSON translation orders');
 
 $assert(str_contains($centralWorkerSource, ', deferred ') && str_contains($centralWorkerSource, '$deferredCount')
     && str_contains($centralWorkerSource, ', failures ') && str_contains($centralWorkerSource, '$failureCount')
