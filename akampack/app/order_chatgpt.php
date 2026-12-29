@@ -2132,8 +2132,34 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
         $remoteReasonPath = (string) ($record['returned_reason_path'] ?? '');
         $remoteRoot = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/returned/';
         $hasPayload = !empty($record['delivery_available']);
-        $hasRemoteArchive = $hasPayload && str_starts_with($remoteArchivePath, $remoteRoot);
-        $hasRemoteReason = str_starts_with($remoteReasonPath, $remoteRoot);
+        $hasRemoteArchive = false;
+        if ($hasPayload && str_starts_with($remoteArchivePath, $remoteRoot)) {
+            try {
+                $remoteArchive = cms_order_chatgpt_github_read_if_exists($remoteArchivePath);
+                $hasRemoteArchive = is_array($remoteArchive)
+                    && is_string($record['delivery_sha256'] ?? null)
+                    && hash_equals(
+                        (string) $record['delivery_sha256'],
+                        cms_order_chatgpt_delivery_payload_sha256($remoteArchive)
+                    );
+            } catch (Throwable $remoteArchiveReadError) {
+                $hasRemoteArchive = false;
+            }
+        }
+        $hasRemoteReason = false;
+        if (str_starts_with($remoteReasonPath, $remoteRoot)) {
+            try {
+                $remoteReason = cms_order_chatgpt_github_read_if_exists($remoteReasonPath);
+                $hasRemoteReason = is_array($remoteReason)
+                    && ($remoteReason['site_id'] ?? null) === cms_order_chatgpt_site_id()
+                    && ($remoteReason['module'] ?? null) === $module
+                    && ($remoteReason['order_id'] ?? null) === $orderId
+                    && ($remoteReason['delivery_sha256'] ?? null) === ($record['delivery_sha256'] ?? null)
+                    && ($remoteReason['reason'] ?? null) === ($record['reason'] ?? null);
+            } catch (Throwable $remoteReasonReadError) {
+                $hasRemoteReason = false;
+            }
+        }
         $needsArchiveRetry = $hasPayload && (!empty($record['archive_error']) || !$hasRemoteArchive);
         $needsReasonRetry = !$hasRemoteReason;
         if (!$publishRemote || (!$needsArchiveRetry && !$needsReasonRetry)) {
