@@ -114,8 +114,9 @@ $assert($seoAutoTry !== false && $seoAutoCatch !== false,
         'routine published-content reconciliation never resets a terminally failed event');
     $assert(cms_order_chatgpt_content_event_should_reactivate($failedEvent, true),
         'an explicit enqueue may deliberately retry a failed event');
-    $assert(cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'waiting-for-seo-score-100'], false),
-        'a processed event waiting for a fresh SEO score remains eligible for automatic reactivation');
+    $assert(!cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'waiting-for-seo-score-100'], false)
+        && !cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'waiting-for-seo-metadata'], false),
+        'SEO score and metadata waits no longer reactivate or gate translation notice events');
     $assert(cms_order_chatgpt_content_event_should_reactivate(['status' => 'waiting', 'result' => 'multilingual-module-update-required-or-inactive'], false),
         'an event waiting for a module update remains eligible after the module becomes available');
     $assert(!cms_order_chatgpt_content_event_should_reactivate(['status' => 'processed', 'result' => 'superseded-by-newer-content-revision'], false),
