@@ -469,6 +469,7 @@ try {
     $assert(($foreignSync['errors'][0]['type'] ?? '') === 'IdentityMismatch', 'foreign-site rejection exposes an exact identity diagnostic');
     $foreignIgnore = array_values(array_filter($foreignSync['ignored_details'] ?? [], static fn(array $detail): bool =>
         ($detail['kind'] ?? '') === 'deliveries'
+        && ($detail['order_id'] ?? '') === (string) $googleFixture['id']
     ));
     $assert(($foreignIgnore[0]['reason_code'] ?? '') === 'remote_identity_mismatch'
         && ($foreignIgnore[0]['classification'] ?? '') === 'recoverable',
