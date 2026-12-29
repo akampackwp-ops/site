@@ -91,7 +91,7 @@ return [
             $source = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
                     (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
-                 VALUES ('fa-IR', '', 'فارسی', 'Persian', 'rtl', 1, 1)
+                 VALUES ('fa', '', 'فارسی', 'Persian', 'rtl', 1, 1)
                  ON DUPLICATE KEY UPDATE native_name = VALUES(native_name),
                     english_name = VALUES(english_name), direction = VALUES(direction),
                     is_source = VALUES(is_source), is_enabled = VALUES(is_enabled)"
@@ -167,7 +167,7 @@ return [
             $pdo = ($context['database'])();
             cms_multilingual_queue_rebuild($pdo, false);
             cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-activated');
-            cms_multilingual_build_shared_chrome($pdo, 'fa-IR');
+            cms_multilingual_build_shared_chrome($pdo, 'fa');
             $locales = $pdo->query(
                 'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
             )->fetchAll(PDO::FETCH_COLUMN);
@@ -234,6 +234,47 @@ return [
         },
         'update' => static function (array $context): void {
             $pdo = ($context['database'])();
+            // Migrate the Persian source locale from fa-IR to fa without dropping
+            // source content, translations, queue records, or tracked HTML artifacts.
+            $legacySource = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1")->fetchColumn();
+            $newSource = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'fa' LIMIT 1")->fetchColumn();
+            if ($legacySource !== false && $newSource !== false) {
+                throw new RuntimeException('هر دو شناسه زبان مبدأ fa-IR و fa وجود دارند؛ مهاجرت خودکار برای جلوگیری از ادغام ناامن متوقف شد.');
+            }
+            if ($legacySource !== false) {
+                $siteRoot = realpath(dirname(__DIR__, 2));
+                if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای مهاجرت مسیر فارسی در دسترس نیست.');
+                $legacyDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR';
+                $newDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa';
+                if (is_dir($legacyDirectory) && is_dir($newDirectory)) {
+                    throw new RuntimeException('هر دو پوشه published/fa-IR و published/fa وجود دارند؛ برای جلوگیری از بازنویسی خروجی‌ها مهاجرت متوقف شد.');
+                }
+                if (is_dir($legacyDirectory) && !@rename($legacyDirectory, $newDirectory)) {
+                    throw new RuntimeException('انتقال امن خروجی‌های فارسی از fa-IR به fa انجام نشد.');
+                }
+                foreach ([
+                    'mod_multilingual_categories' => ['locale'],
+                    'mod_multilingual_entries' => ['locale', 'html_path', 'body_html_path', 'pending_body_html_path'],
+                    'mod_multilingual_shared' => ['locale'],
+                    'mod_multilingual_build_queue' => ['locale'],
+                    'mod_multilingual_prefix_redirects' => ['locale'],
+                    'mod_multilingual_source_outputs' => ['html_path'],
+                    'mod_multilingual_github_artifacts' => ['html_path'],
+                ] as $table => $columnsToMigrate) {
+                    $exists = $pdo->query("SHOW TABLES LIKE " . $pdo->quote($table))->fetchColumn();
+                    if ($exists === false) continue;
+                    $availableColumns = $pdo->query("SHOW COLUMNS FROM `" . $table . "`")->fetchAll(PDO::FETCH_COLUMN);
+                    foreach ($columnsToMigrate as $column) {
+                        if (!in_array($column, $availableColumns, true)) continue;
+                        if ($column === 'locale') {
+                            $pdo->exec("UPDATE `" . $table . "` SET `locale` = 'fa' WHERE `locale` = 'fa-IR'");
+                        } else {
+                            $pdo->exec("UPDATE `" . $table . "` SET `" . $column . "` = REPLACE(`" . $column . "`, 'published/fa-IR/', 'published/fa/') WHERE `" . $column . "` LIKE 'published/fa-IR/%'");
+                        }
+                    }
+                }
+                $pdo->exec("UPDATE mod_multilingual_languages SET locale = 'fa' WHERE locale = 'fa-IR' AND is_source = 1");
+            }
             // The former segment-memory table only supported JSON package/delivery imports.
             // Direct HTML review no longer reads or writes it.
             $legacySegmentMemory = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_segment_memory'")->fetchColumn();
@@ -410,14 +451,14 @@ return [
                 // Source pages also need their new root-page canonical URLs when no target locale is enabled yet.
                 $sourceQueue = $pdo->prepare(
                     "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-                     SELECT 'entry', public_id, 'fa-IR', 'module-upgrade', 'pending'
+                     SELECT 'entry', public_id, 'fa', 'module-upgrade', 'pending'
                      FROM content_items WHERE status = 'published'
                      ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
                 );
                 $sourceQueue->execute();
                 $sourceChromeQueue = $pdo->prepare(
                     "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-                     VALUES ('site', 'source-chrome', 'fa-IR', 'module-upgrade', 'pending')
+                     VALUES ('site', 'source-chrome', 'fa', 'module-upgrade', 'pending')
                      ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
                 );
                 $sourceChromeQueue->execute();
