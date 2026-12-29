@@ -609,10 +609,17 @@ if ($canServe) {
         }
         $html = str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html);
     } elseif (is_string($sharedHeader) && is_string($sharedFooter)) {
-        // Compatibility for pages generated before shared-fragment delivery was introduced.
-        if (preg_match('/<header\\b[^>]*>.*?<\\/header>/s', $html, $oldHeader) === 1) {
+        // Upgrade legacy cached pages without rewriting their files. Replace the
+        // complete page-builder wrapper when it matches the shared component shape;
+        // fall back to the first semantic header for older theme-specific markup.
+        $legacyHeaderPattern = '/<div\\s+data-cms-builder=["\\x27]1["\\x27]>\\s*<div>\\s*<div>\\s*<header\\b.*?<\\/header>\\s*<\\/div>\\s*<\\/div>\\s*<\\/div>/is';
+        if (preg_match($legacyHeaderPattern, $html, $oldHeader) !== 1) {
+            $legacyHeaderPattern = '/<header\\b[^>]*>.*?<\\/header>/is';
+            preg_match($legacyHeaderPattern, $html, $oldHeader);
+        }
+        if (isset($oldHeader[0])) {
             $languageSwitcher = '';
-            if (preg_match('/<nav class="public-language-switcher"[^>]*>.*?<\/nav>/s', $oldHeader[0], $switcher) === 1) {
+            if (preg_match('/<nav class="public-language-switcher"[^>]*>.*?<\\/nav>/is', $oldHeader[0], $switcher) === 1) {
                 $languageSwitcher = $switcher[0];
             }
             $replacementHeader = $sharedHeader;
@@ -622,14 +629,23 @@ if ($canServe) {
                     : (strripos($replacementHeader, '</header>') !== false
                         ? substr_replace($replacementHeader, $languageSwitcher, strripos($replacementHeader, '</header>'), 0)
                         : $replacementHeader . $languageSwitcher);
+            } else {
+                $replacementHeader = str_replace('<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->', '', $replacementHeader);
             }
-            $html = preg_replace('/<header\\b[^>]*>.*?<\\/header>/s', $replacementHeader, $html, 1) ?? $html;
+            $html = preg_replace($legacyHeaderPattern, $replacementHeader, $html, 1) ?? $html;
         }
-        $nestedFooterPattern = '/<footer\\b[^>]*>\\s*(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>/s';
-        if (preg_match($nestedFooterPattern, $html) === 1) {
-            $html = preg_replace($nestedFooterPattern, (string) $sharedFooter, $html, 1) ?? $html;
+        // Legacy builder output wraps its footer in a single builder container.
+        // Replace that container too, avoiding nested duplicate builder wrappers.
+        $legacyFooterPattern = '/<div\\s+data-cms-builder=["\\x27]1["\\x27]>\\s*<footer\\b.*?<\\/footer>\\s*<\\/div>/is';
+        if (preg_match($legacyFooterPattern, $html) === 1) {
+            $html = preg_replace($legacyFooterPattern, (string) $sharedFooter, $html, 1) ?? $html;
         } else {
-            $html = preg_replace('/<footer\\b(?=[^>]*\\bclass=["\\x27][^"\\x27]*\\bfooter\\b)[^>]*>.*?<\\/footer>/s', (string) $sharedFooter, $html, 1) ?? $html;
+            $nestedFooterPattern = '/<footer\\b[^>]*>\\s*(<footer\\b[^>]*>.*?<\\/footer>)\\s*<\\/footer>/s';
+            if (preg_match($nestedFooterPattern, $html) === 1) {
+                $html = preg_replace($nestedFooterPattern, (string) $sharedFooter, $html, 1) ?? $html;
+            } else {
+                $html = preg_replace('/<footer\\b(?=[^>]*\\bclass=["\\x27][^"\\x27]*\\bfooter\\b)[^>]*>.*?<\\/footer>/s', (string) $sharedFooter, $html, 1) ?? $html;
+            }
         }
     }
     $canonicalBase = rtrim((string) ($seoSettings['site_url'] ?? ''), '/');
