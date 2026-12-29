@@ -14,6 +14,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 $manifest = json_decode((string) file_get_contents($moduleRoot . '/module.json'), true, 64, JSON_THROW_ON_ERROR);
 $moduleSource = (string) file_get_contents($moduleRoot . '/module.php');
 $serviceSource = (string) file_get_contents($moduleRoot . '/translation_service.php');
+$settingsSource = (string) file_get_contents($siteRoot . '/admin/settings.php');
 $workerSource = (string) file_get_contents($siteRoot . '/bin/multilingual-worker.php');
 $rootHtaccess = (string) file_get_contents($siteRoot . '/.htaccess');
 $publishedHtaccess = (string) file_get_contents($siteRoot . '/published/.htaccess');
@@ -21,7 +22,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.47', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.48', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -71,6 +72,11 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_queue_missing_so
     && str_contains($serviceSource, 'source-html-backfill')
     && str_contains($serviceSource, 'LEFT JOIN mod_multilingual_source_outputs'),
     'bounded source reconciliation finds missing or stale Persian static HTML');
+$assert(str_contains($serviceSource, 'function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOutputs = true): void')
+    && str_contains($serviceSource, 'if ($rebuildOutputs)')
+    && str_contains($settingsSource, 'cms_multilingual_save_language($pdo, $input, false)')
+    && !str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)'),
+    'language settings save persists preferences without generating HTML, queues or translation notices');
 $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool')
     && str_contains($serviceSource, "'fa'")
     && str_contains($serviceSource, 'cms_multilingual_store_source_output('),
