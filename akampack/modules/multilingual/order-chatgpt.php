@@ -1809,7 +1809,7 @@ function cms_order_chatgpt_import_multilingual(): array
                 $deferred[] = $orderId;
                 continue;
             }
-            if ($staleSourceSnapshot || $invalidProtectedTokens) {
+            if ($staleSourceSnapshot) {
                 try {
                     cms_order_chatgpt_update_local_order('multilingual', (string) $orderId, [
                         'status' => 'superseded',
@@ -1869,7 +1869,7 @@ function cms_order_chatgpt_import_multilingual(): array
                 // A permanent translation-content failure immediately creates a fresh
                 // delta order from the current source and approved memory. The rejected
                 // delivery and its immutable source order remain untouched.
-                if ($bundleReadyForImport
+                if (($bundleReadyForImport || $invalidProtectedTokens)
                     && is_array($remoteBundle)
                     && is_array($remoteBundle['content_packages'] ?? null)
                     && (int) ($localOrder['actor_id'] ?? 0) > 0) {
