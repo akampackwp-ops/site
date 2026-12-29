@@ -52,6 +52,15 @@ function cms_order_chatgpt_worker_run(): string
             error_log('Content automation queue failed; continuing order sync: ' . get_class($autoQueueError));
             $autoQueue = ['processed' => 0, 'failed' => 1];
         }
+        // SEO reconciliation runs only after translation notices have been published.
+        // Its failures are isolated and cannot hold the content-notice queue.
+        require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
+        try {
+            $seoOrderReconciliation = cms_seo_reconcile_unsent_page_orders($workerPdo);
+        } catch (Throwable $seoOrderReconciliationError) {
+            error_log('SEO order reconciliation failed independently: ' . get_class($seoOrderReconciliationError));
+            $seoOrderReconciliation = ['checked' => 0, 'superseded' => [], 'error' => 'failed'];
+        }
         require_once dirname(__DIR__) . '/seo/review_service.php';
         try {
             $seoPeriodicReview = cms_seo_review_schedule_periodic(14);
