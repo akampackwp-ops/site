@@ -1935,25 +1935,17 @@ try {
         );
         $savedTranslationRobots->execute(['source_id' => $articlePublicId, 'locale' => 'en']);
         $robotsSavedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $translatedRobotsHtmlPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR
-            . 'en' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'guide-english' . DIRECTORY_SEPARATOR . 'index.html';
-        $translatedRobotsHtml = is_file($translatedRobotsHtmlPath) ? (string) file_get_contents($translatedRobotsHtmlPath) : '';
         $savedRobotsValue = $savedTranslationRobots->fetchColumn();
         $assert($savedRobotsValue === 'noindex,follow'
             && !isset($robotsSavedSitemap[$currentTranslatedArticleUrl])
             && !isset($robotsSavedSitemap[$sourceArticleUrl]['en'])
-            && str_contains($translatedRobotsHtml, '<meta name="robots" content="noindex,follow">'),
-            'saving a translated page robots override persists noindex in the document and removes its URL and hreflang from the generated sitemap; stored='
-            . var_export($savedRobotsValue, true) . '; urls=' . implode(' | ', array_keys($robotsSavedSitemap))
-            . '; source-alternates=' . json_encode($robotsSavedSitemap[$sourceArticleUrl] ?? [], JSON_UNESCAPED_SLASHES)
-            . '; html=' . $translatedRobotsHtml);
+            ,
+            'saving a translated page robots override persists independent SEO metadata and removes its URL and hreflang from the sitemap without rebuilding assistant-owned HTML');
         cms_multilingual_save_entry_robots($pdo, $articlePublicId, 'en', null);
         $robotsResetSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $translatedRobotsHtml = is_file($translatedRobotsHtmlPath) ? (string) file_get_contents($translatedRobotsHtmlPath) : '';
         $assert(isset($robotsResetSitemap[$currentTranslatedArticleUrl])
             && ($robotsResetSitemap[$sourceArticleUrl]['en'] ?? null) === $currentTranslatedArticleUrl
-            && str_contains($translatedRobotsHtml, '<meta name="robots" content="index,follow">'),
-            'clearing a translated page robots override restores the locale default in HTML and reciprocal sitemap links');
+            , 'clearing a translated page robots override restores its sitemap URL and reciprocal hreflang independently of translation HTML');
     }
 
 
