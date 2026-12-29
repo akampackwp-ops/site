@@ -454,30 +454,53 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 cms_multilingual_queue_archive_rebuilds($pdo, 'language-list-saved');
             }
             $translationBackfill = [];
-            // Saving the language selection also rechecks already-enabled locales.
-            // This repairs older published entries whose locale row exists but whose
-            // body translation was never included in the original order.
+            // Language selection queues plain-text translation notices through the
+            // central content-event worker; it never creates JSON translation orders.
             if ($selected !== []) {
-                require_once dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
+                require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
+                $publishedIds = $pdo->query(
+                    "SELECT public_id FROM content_items
+                     WHERE status = 'published' AND content_type IN ('page', 'article')
+                     ORDER BY id ASC"
+                )->fetchAll(PDO::FETCH_COLUMN);
                 foreach (array_keys($selected) as $targetLocale) {
-                    $backfill = cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $targetLocale, (int)$actor['id']);
-                    $backfill['shared'] = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor['id'], [$targetLocale]);
-                    $translationBackfill[$targetLocale] = $backfill;
-                    $backfillFailed = count($backfill['failed'] ?? []) + count($backfill['shared']['failed'] ?? []);
-                    if ($backfillFailed > 0) {
-                        error_log('Multilingual locale backfill partially failed for ' . $targetLocale . ': ' . $backfillFailed);
+                    $localeQueue = ['queued' => 0, 'duplicates' => 0, 'failed' => []];
+                    foreach ($publishedIds as $publishedId) {
+                        try {
+                            $queuedEvent = cms_order_chatgpt_enqueue_content_event(
+                                $pdo,
+                                (string) $publishedId,
+                                'language-enabled:' . $targetLocale,
+                                false
+                            );
+                            if (!empty($queuedEvent['duplicate'])) {
+                                $localeQueue['duplicates']++;
+                            } elseif (!empty($queuedEvent['queued'])) {
+                                $localeQueue['queued']++;
+                            }
+                        } catch (Throwable $queueError) {
+                            $localeQueue['failed'][] = [
+                                'content_id' => (string) $publishedId,
+                                'message' => substr($queueError->getMessage(), 0, 400),
+                            ];
+                        }
+                    }
+                    $translationBackfill[$targetLocale] = $localeQueue;
+                    if ($localeQueue['failed'] !== []) {
+                        error_log('Multilingual notice queue partially failed for ' . $targetLocale . ': ' . count($localeQueue['failed']));
                     }
                 }
             }
             $notice = 'زبان‌های انتخاب‌شده ذخیره شدند.';
             if ($translationBackfill !== []) {
-                $createdCount = 0;
+                $queuedCount = 0;
                 $failedCount = 0;
                 foreach ($translationBackfill as $backfill) {
-                    $createdCount += count($backfill['created'] ?? []) + count($backfill['shared']['created'] ?? []);
-                    $failedCount += count($backfill['failed'] ?? []) + count($backfill['shared']['failed'] ?? []);
+                    $queuedCount += (int) ($backfill['queued'] ?? 0);
+                    $failedCount += count($backfill['failed'] ?? []);
                 }
-                $notice .= ' ترجمه‌های ناقص زبان‌های انتخاب‌شده برای محتوای منتشرشده با سئوی ۱۰۰٪ بررسی شدند؛ سفارش جدید: ' . $createdCount . ($failedCount > 0 ? '، خطا: ' . $failedCount : '') . '.';
+                $notice .= ' برای محتوای منتشرشده، اعلان متنی ترجمه در صف قرار گرفت: ' . $queuedCount
+                    . ($failedCount > 0 ? '، خطا: ' . $failedCount : '') . '.';
             }
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (InvalidArgumentException $exception) {
