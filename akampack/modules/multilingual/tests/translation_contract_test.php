@@ -970,10 +970,10 @@ $assert($githubSyncCode !== ''
     && str_contains($githubSyncCode, 'cms_multilingual_write_html($directory, \'index.html\', $remoteHtml)')
     && str_contains($githubSyncCode, 'cms_multilingual_assert_target_html_localized($remoteHtml, $artifact[\'locale\'])')
     && str_contains($githubSyncCode, 'SET html_hash = :hash')
-    && str_contains($githubSyncCode, "'is_pending' => (int) ($row['is_pending'] ?? 0) === 1")
+    && str_contains($githubSyncCode, "'is_pending' => (int) (\$row['is_pending'] ?? 0) === 1")
     && str_contains($githubSyncCode, "status IN ('draft', 'published')")
     && str_contains($githubSyncCode, 'HTML ترجمه‌شده باید عنوان اصلی h1 داشته باشد')
-    && str_contains($githubSyncCode, "'pulled' => $pulled")
+    && str_contains($githubSyncCode, "'pulled' => \$pulled")
     && str_contains($githubSyncCode, "cms_github_workspace_request('DELETE', \$trackedPath")
     && str_contains($workerSource, 'cms_multilingual_sync_published_html_to_github($pdo'),
     'the CLI worker pushes Persian HTML and pulls validated assistant-edited target HTML from GitHub without overwriting remote edits');
