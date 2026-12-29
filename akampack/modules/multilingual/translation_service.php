@@ -220,6 +220,95 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     return ['status' => 'queued', 'queued' => $queued, 'unchanged' => $unchanged];
 }
 
+/**
+ * Publish queued plain-text translation notices. This function is called only
+ * from the GitHub dashboard's explicit Send action.
+ */
+function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limit = 500): array
+{
+    if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
+        || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) !== 1) {
+        throw new RuntimeException('هویت سایت برای ارسال اعلان‌های ترجمه معتبر نیست.');
+    }
+    cms_multilingual_ensure_translation_notices_table($pdo);
+    $limit = max(1, min(500, $limit));
+    $statement = $pdo->prepare(
+        "SELECT notice_path, locale, source_content_id, source_fingerprint, body
+         FROM mod_multilingual_translation_notices
+         WHERE status = 'pending'
+         ORDER BY updated_at ASC, notice_path ASC
+         LIMIT :limit"
+    );
+    $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $statement->execute();
+    $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+    $markSent = $pdo->prepare(
+        "UPDATE mod_multilingual_translation_notices
+         SET status = 'sent', github_sha = :github_sha, sent_at = CURRENT_TIMESTAMP
+         WHERE notice_path = :notice_path AND source_fingerprint = :source_fingerprint AND status = 'pending'"
+    );
+    $published = [];
+    $unchanged = [];
+    $failed = [];
+    foreach ($rows as $row) {
+        $noticePath = (string) ($row['notice_path'] ?? '');
+        $locale = (string) ($row['locale'] ?? '');
+        $contentId = (string) ($row['source_content_id'] ?? '');
+        $fingerprint = (string) ($row['source_fingerprint'] ?? '');
+        $body = (string) ($row['body'] ?? '');
+        $expectedPath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
+        if (!hash_equals($expectedPath, $noticePath)
+            || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
+            || $locale === 'fa'
+            || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $contentId) !== 1
+            || preg_match('/\A[a-f0-9]{64}\z/D', $fingerprint) !== 1
+            || $body === '') {
+            $failed[] = $locale !== '' ? $locale : $noticePath;
+            continue;
+        }
+        try {
+            $existing = cms_github_workspace_request('GET', $noticePath);
+            $existingContent = is_string($existing['content'] ?? null)
+                ? base64_decode((string) $existing['content'], true) : false;
+            $existingSha = is_string($existing['sha'] ?? null) ? (string) $existing['sha'] : '';
+            if (is_string($existingContent) && hash_equals($body, $existingContent)
+                && preg_match('/\A[a-f0-9]{40}\z/iD', $existingSha) === 1) {
+                $markSent->execute([
+                    'github_sha' => $existingSha,
+                    'notice_path' => $noticePath,
+                    'source_fingerprint' => $fingerprint,
+                ]);
+                $unchanged[] = $locale;
+                continue;
+            }
+            $payload = [
+                'message' => 'Update plain-text translation notice for ' . $locale . ' ' . $contentId,
+                'content' => base64_encode($body),
+                'branch' => 'main',
+            ];
+            if (preg_match('/\A[a-f0-9]{40}\z/iD', $existingSha) === 1) $payload['sha'] = $existingSha;
+            $written = cms_github_workspace_request('PUT', $noticePath, $payload);
+            $writtenSha = $written['content']['sha'] ?? null;
+            if (($written['content']['path'] ?? null) !== $noticePath
+                || !is_string($writtenSha) || preg_match('/\A[a-f0-9]{40}\z/iD', $writtenSha) !== 1) {
+                throw new RuntimeException('ثبت اعلان متنی ترجمه در GitHub تأیید نشد: ' . $locale);
+            }
+            $markSent->execute([
+                'github_sha' => $writtenSha,
+                'notice_path' => $noticePath,
+                'source_fingerprint' => $fingerprint,
+            ]);
+            $published[] = $locale;
+        } catch (Throwable $exception) {
+            $failed[] = $locale;
+            error_log('Multilingual translation notice send failed for ' . $locale . ': ' . get_class($exception));
+        }
+    }
+    return ['published' => $published, 'unchanged' => $unchanged, 'failed' => $failed, 'remaining' => (int) $pdo->query(
+        "SELECT COUNT(*) FROM mod_multilingual_translation_notices WHERE status = 'pending'"
+    )->fetchColumn()];
+}
+
 /** Marker interface for permanent translation failures that require a correction order. */
 interface CmsMultilingualRecoverableTranslationViolation {}
 
@@ -356,6 +445,7 @@ function cms_multilingual_ensure_github_artifacts_table(PDO $pdo): void
  */
 function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 100): array
 {
+    cms_multilingual_ensure_translation_notices_table($pdo);
     if ($limit < 1 || $limit > 500) throw new InvalidArgumentException('محدوده همگام‌سازی HTML معتبر نیست.');
     cms_multilingual_ensure_github_artifacts_table($pdo);
     require_once dirname(__DIR__, 2) . '/app/github.php';
@@ -554,6 +644,15 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             'message' => 'Close verified translation notice ' . $artifact['locale'] . ' ' . $artifact['source_content_id'],
                             'sha' => $noticeSha,
                             'branch' => 'main',
+                        ]);
+                        $closeLocalNotice = $pdo->prepare(
+                            "UPDATE mod_multilingual_translation_notices
+                             SET status = 'closed', github_sha = NULL, sent_at = COALESCE(sent_at, CURRENT_TIMESTAMP)
+                             WHERE notice_path = :notice_path AND source_fingerprint = :source_fingerprint"
+                        );
+                        $closeLocalNotice->execute([
+                            'notice_path' => $noticePath,
+                            'source_fingerprint' => $artifact['source_fingerprint'],
                         ]);
                     }
                 }
