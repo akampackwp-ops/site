@@ -28,7 +28,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.54', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.55', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -74,6 +74,10 @@ $assert(!str_contains($serviceSource, 'mod_multilingual_translation_jobs')
 $assert(!str_contains($serviceSource, 'cms_multilingual_content_seo_ready')
     && !str_contains($serviceSource, 'cms_multilingual_site_seo_ready'),
     'SEO readiness is not part of multilingual processing');
+$assert(str_contains($serviceSource, 'SEO metadata is rendered only as page metadata')
+    && !str_contains($serviceSource, 'SEO metadata is a prerequisite for translating')
+    && str_contains($serviceSource, 'function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null): array'),
+    'direct HTML translation has no SEO gate and exposes only the current notice queue inputs');
 $assert(str_contains($serviceSource, 'function cms_multilingual_queue_missing_source_html(PDO $pdo): int')
     && str_contains($serviceSource, 'source-html-backfill')
     && str_contains($serviceSource, 'LEFT JOIN mod_multilingual_source_outputs'),
