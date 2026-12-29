@@ -338,63 +338,13 @@ $assert(str_contains($brandReferenceSource, "'documents' => [")
     && str_contains($brandReferenceSource, 'company-name-translation-variants.md')
     && str_contains($brandReferenceSource, 'company-product-portfolio-overview.md'),
     'multilingual brand context references the active installation identity and product documents');
-$providerPromptSource = (string) file_get_contents(dirname(__DIR__) . '/provider_adapter.php');
-$assert(str_contains($providerPromptSource, 'English must use ASCII digits')
-    && str_contains($providerPromptSource, 'Arabic must preserve the exact source digit glyphs')
-    && str_contains($providerPromptSource, 'Türkiye becomes Turkey')
-    && str_contains($providerPromptSource, 'image alt')
-    && str_contains($providerPromptSource, 'role=button')
-    && str_contains($providerPromptSource, 'physical dimension')
-    && str_contains($providerPromptSource, 'Use the actual text in brand_reference.document_contents')
-    && str_contains($providerPromptSource, 'website-development/MULTILINGUAL.md')
-    && str_contains($providerPromptSource, 'company-name-translation-variants.md')
-    && str_contains($providerPromptSource, 'Only send the public, translation-relevant documents explicitly listed by the core')
-    && str_contains($providerPromptSource, "\$reference['documents']")
-    && str_contains($providerPromptSource, 'function cms_multilingual_provider_brand_reference')
-    && substr_count($providerPromptSource, "'brand_reference' => \$brandReference") >= 2,
-    'automatic provider translations receive bounded, installation-specific brand documents and enforce locale/page-builder rules');
-$assert(!str_contains((string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php'), 'public brand AkamPack')
-    && !str_contains($translationServiceSource, 'Use AkamPack as the brand name')
-    && !str_contains($providerPromptSource, 'AkamPack naturally'),
-    'Kaveh multilingual core does not hardcode the AkamPack client brand');
+$assert(!str_contains($translationServiceSource, "require_once __DIR__ . '/provider_adapter.php'")
+    && str_contains($translationServiceSource, "'retired' => true")
+    && str_contains($translationServiceSource, 'Legacy provider translation retired; use direct HTML review'),
+    'automatic provider and JSON translation jobs are retired in favor of direct destination HTML review');
+$assert(!is_file(dirname(__DIR__) . '/provider_adapter.php'),
+    'the multilingual module no longer ships an automatic translation provider adapter');
 
-if (!defined('CMS_BRAND_REFERENCE_PATH')) {
-    define('CMS_BRAND_REFERENCE_PATH', dirname(__DIR__, 3) . '/docs-brand');
-}
-if (!defined('CMS_BRAND_REFERENCE_FOLDER')) {
-    define('CMS_BRAND_REFERENCE_FOLDER', 'akampack/docs-brand');
-}
-if (!function_exists('cms_order_chatgpt_brand_reference')) {
-    function cms_order_chatgpt_brand_reference(): array
-    {
-        return [
-            'folder' => 'akampack/docs-brand',
-            'entrypoint' => 'README.md',
-            'documents' => [
-                'akampack/docs-brand/README.md',
-                'akampack/docs-brand/website-development/MULTILINGUAL.md',
-                'akampack/docs-brand/company-info/knowledge/company-core/company-name-translation-variants.md',
-                'akampack/docs-brand/company-info/knowledge/company-core/company-identity-and-name-forms.md',
-                'akampack/docs-brand/company-info/knowledge/company-core/company-product-portfolio-overview.md',
-            ],
-            'instructions' => [],
-        ];
-    }
-}
-require_once dirname(__DIR__) . '/provider_adapter.php';
-$providerBrandContext = cms_multilingual_provider_brand_reference();
-$providerBrandDocuments = $providerBrandContext['document_contents'] ?? [];
-$providerBrandBytes = array_sum(array_map('strlen', $providerBrandDocuments));
-$assert(isset($providerBrandDocuments['README.md'])
-    && isset($providerBrandDocuments['website-development/MULTILINGUAL.md'])
-    && isset($providerBrandDocuments['company-info/knowledge/company-core/company-name-translation-variants.md'])
-    && isset($providerBrandDocuments['company-info/knowledge/company-core/company-identity-and-name-forms.md'])
-    && isset($providerBrandDocuments['company-info/knowledge/company-core/company-product-portfolio-overview.md'])
-    && ($providerBrandContext['content_available'] ?? false) === true
-    && $providerBrandBytes <= 30000,
-    'automatic provider brand context loads only the five bounded public translation reference documents');
-$assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php'), 'cms_multilingual_translation_is_source_copy('),
-    'shared locale orders use the same strict source-copy validation as content translations');
 
 $assert(str_contains((string) file_get_contents(dirname(__DIR__) . '/tests/fixtures/legacy-order-chatgpt.php'), 'cms_multilingual_target_translation_is_valid(')
     && str_contains($translationServiceSource, "cms_multilingual_target_translation_is_valid(\$segment['translation'], \$locale)"),
