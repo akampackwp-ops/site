@@ -245,7 +245,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
          WHERE status = 'published' AND html_path IS NOT NULL
            AND (html_path LIKE 'published/%/page/%/index.html'
              OR html_path LIKE 'published/%/article/%/index.html')
-         ORDER BY html_path"
+         ORDER BY is_source DESC, html_path"
     )->fetchAll(PDO::FETCH_ASSOC);
     $active = [];
     foreach ($rows as $row) {
