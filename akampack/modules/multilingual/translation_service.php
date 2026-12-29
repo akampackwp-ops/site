@@ -2459,7 +2459,7 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
          WHERE c.status = 'published'
          ORDER BY c.public_id"
     )->fetchAll(PDO::FETCH_ASSOC);
-    $insert = $pdo->prepare(
+    $insertEntry = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('entry', :target_key, 'fa', 'source-html-backfill', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
@@ -2481,8 +2481,8 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
             && is_string($fileHash)
             && hash_equals((string) $row['html_hash'], $fileHash);
         if ($valid) continue;
-        $insert->execute(['target_key' => (string) $row['public_id']]);
-        $queued += $insert->rowCount() > 0 ? 1 : 0;
+        $insertEntry->execute(['target_key' => (string) $row['public_id']]);
+        $queued += $insertEntry->rowCount() > 0 ? 1 : 0;
     }
 
     $articleHashes = $pdo->query(
@@ -2490,34 +2490,51 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
          WHERE content_type = 'article' AND status = 'published'
          ORDER BY published_at DESC, id DESC"
     )->fetchAll(PDO::FETCH_COLUMN);
-    $archiveHash = hash('sha256', implode('|', $articleHashes));
-    $archiveQuery = $pdo->prepare(
-        "SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs
-         WHERE output_key = 'site:home' LIMIT 1"
+    $archiveHash = hash('sha256', implode('|', array_map('strval', $articleHashes)));
+
+    $homepageQuery = $pdo->query(
+        "SELECT c.id, c.source_hash
+         FROM site_settings s
+         INNER JOIN content_items c ON c.id = s.homepage_page_id
+         WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
+         LIMIT 1"
     );
-    $archiveQuery->execute();
-    $archive = $archiveQuery->fetch(PDO::FETCH_ASSOC);
-    $archiveRelative = 'published/fa/blog/index.html';
-    $archiveAbsolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $archiveRelative);
-    $archiveFileHash = !is_link($archiveAbsolute) && is_file($archiveAbsolute)
-        ? hash_file('sha256', $archiveAbsolute) : false;
-    $archiveValid = is_array($archive)
-        && is_string($archive['source_hash'] ?? null)
-        && hash_equals($archiveHash, (string) $archive['source_hash'])
-        && is_string($archive['html_path'] ?? null)
-        && hash_equals($archiveRelative, (string) $archive['html_path'])
-        && is_string($archive['html_hash'] ?? null)
-        && is_string($archiveFileHash)
-        && hash_equals((string) $archive['html_hash'], $archiveFileHash);
-    if (!$archiveValid) {
-        $queueArchive = $pdo->prepare(
+    $homepage = $homepageQuery->fetch(PDO::FETCH_ASSOC);
+    $homepageHash = is_array($homepage)
+        ? hash('sha256', 'homepage:' . (int) $homepage['id'] . ':' . (string) $homepage['source_hash'])
+        : hash('sha256', 'archive:' . $archiveHash);
+
+    $outputs = $pdo->prepare(
+        'SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs WHERE output_key = :key LIMIT 1'
+    );
+    $checkOutput = static function (string $key, string $relative, string $expectedSourceHash) use ($outputs, $root): bool {
+        $outputs->execute(['key' => $key]);
+        $stored = $outputs->fetch(PDO::FETCH_ASSOC);
+        $absolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        $content = !is_link($absolute) && is_file($absolute) ? file_get_contents($absolute) : false;
+        $fileHash = is_string($content) ? hash('sha256', $content) : false;
+        return is_array($stored)
+            && is_string($stored['source_hash'] ?? null)
+            && hash_equals($expectedSourceHash, (string) $stored['source_hash'])
+            && is_string($stored['html_path'] ?? null)
+            && hash_equals($relative, (string) $stored['html_path'])
+            && is_string($stored['html_hash'] ?? null)
+            && is_string($fileHash)
+            && !cms_multilingual_html_has_filesystem_urls((string) $content)
+            && hash_equals((string) $stored['html_hash'], $fileHash);
+    };
+
+    $archiveValid = $checkOutput('site:archive', 'published/fa/blog/index.html', $archiveHash);
+    $homepageValid = $checkOutput('site:home', 'published/fa/index.html', $homepageHash);
+    if (!$archiveValid || !$homepageValid) {
+        $queueSite = $pdo->prepare(
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
              VALUES ('site', 'source-chrome', 'fa', 'source-html-backfill', 'pending')
              ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
                  attempts = 0, updated_at = CURRENT_TIMESTAMP"
         );
-        $queueArchive->execute();
-        $queued += $queueArchive->rowCount() > 0 ? 1 : 0;
+        $queueSite->execute();
+        $queued += $queueSite->rowCount() > 0 ? 1 : 0;
     }
     return $queued;
 }
