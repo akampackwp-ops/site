@@ -4108,6 +4108,15 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         cms_multilingual_purge_deleted_source($pdo, $sourceId, 'fa');
         return true;
     }
+    $slugCollision = $pdo->prepare(
+        "SELECT public_id FROM content_items
+         WHERE slug = :slug AND status = 'published' AND content_type <> :content_type
+         LIMIT 1"
+    );
+    $slugCollision->execute(['slug' => (string) $item['slug'], 'content_type' => (string) $item['content_type']]);
+    if ($slugCollision->fetchColumn() !== false) {
+        throw new RuntimeException('نامک برگه و مقاله منتشرشده یکسان است؛ ساخت HTML ریشه‌ای بدون بازنویسی محتوای دیگر متوقف شد.');
+    }
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $oldOutputQuery = $pdo->prepare(
