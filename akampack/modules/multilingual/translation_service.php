@@ -785,6 +785,12 @@ function cms_multilingual_base_path(): string
     return cms_multilingual_normalize_base_path(defined('CMS_BASE_PATH') ? (string) CMS_BASE_PATH : '');
 }
 
+/** Detect Windows filesystem paths accidentally persisted as public HTML URLs. */
+function cms_multilingual_html_has_filesystem_urls(string $html): bool
+{
+    return preg_match('~(?:href|src|action)\\s*=\\s*(["\\x27])[A-Za-z]:[\\\\/]~i', $html) === 1;
+}
+
 require_once dirname(__DIR__, 2) . '/app/content_json.php';
 require_once dirname(__DIR__, 2) . '/app/content_renderer.php';
 require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
@@ -2463,8 +2469,11 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
     foreach ($rows as $row) {
         $relative = 'published/fa/' . $row['slug'] . '/index.html';
         $absolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-        $fileHash = !is_link($absolute) && is_file($absolute) ? hash_file('sha256', $absolute) : false;
-        $valid = is_string($row['output_source_hash'] ?? null)
+        $fileContent = !is_link($absolute) && is_file($absolute) ? file_get_contents($absolute) : false;
+        $fileHash = is_string($fileContent) ? hash('sha256', $fileContent) : false;
+        $hasFilesystemUrls = is_string($fileContent) && cms_multilingual_html_has_filesystem_urls($fileContent);
+        $valid = !$hasFilesystemUrls
+            && is_string($row['output_source_hash'] ?? null)
             && hash_equals((string) $row['source_hash'], (string) $row['output_source_hash'])
             && is_string($row['html_path'] ?? null)
             && hash_equals($relative, (string) $row['html_path'])
