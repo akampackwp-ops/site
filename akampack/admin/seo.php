@@ -372,14 +372,14 @@ $redirectRules = cms_redirect_rules_read();
 .seo-settings-form .check input{width:auto}
 .seo-settings-form button{grid-column:1/-1;justify-self:start;min-height:38px;padding:8px 14px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;cursor:pointer}
 .seo-error{margin:12px 0;padding:11px 14px;border-radius:8px;background:#fff0ef;color:#9b3530;font-size:12px}
-.seo-order-action{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding-top:15px;border-top:1px solid #edf0f2}
+.seo-order-action{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:15px;border-top:1px solid #edf0f2}.seo-order-action form{margin:0}
 .seo-order-action p{margin:0;color:#71808a;font-size:11px;line-height:1.8}
 .seo-order-button{flex:none;min-height:40px;padding:9px 18px;border:0;border-radius:8px;background:#24566d;color:#fff;font:inherit;font-size:12px;cursor:pointer}
 .seo-order-button:disabled{background:#aab8bf;border:1px solid #d5dde1;color:#e8edef;cursor:not-allowed;opacity:.65}
 .seo-audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.seo-audit-stats>div{display:grid;gap:6px;padding:13px;border:1px solid #e5ecef;border-radius:9px;background:#f8fbfc}.seo-audit-stats strong{font-size:22px;color:#24566d}.seo-audit-stats span{font-size:11px;color:#71808a}.seo-panel h3{margin:18px 0 8px;font-size:13px}.seo-panel ul{margin:8px 0;padding-right:20px;font-size:12px;line-height:2}.seo-panel li{overflow-wrap:anywhere}.seo-proposal-list{padding-right:18px;margin:0}.seo-proposal-list li{margin:0 0 8px}.seo-proposal-value{max-width:360px;max-height:90px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#657780}
 .seo-google-keywords{margin-top:22px}.seo-google-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 14px;color:#687780;font-size:11px}.seo-google-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:12px 0}.seo-google-stats>div{padding:12px;border:1px solid #e4eaed;border-radius:8px;background:#f8fafb;display:grid;gap:5px}.seo-google-stats strong{font-size:20px;color:#24566d}.seo-google-stats span{font-size:11px;color:#71808a}.seo-keyword-groups{display:grid;gap:15px;margin-top:16px}.seo-keyword-group{border:1px solid #e5ecef;border-radius:9px;padding:13px;background:#fff}.seo-keyword-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.seo-keyword-group-head h3{margin:0;font-size:13px;color:#34434c}.seo-keyword-group-head span{font-size:11px;color:#7a8790}.seo-keyword-list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.seo-keyword-list li{display:flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border:1px solid #e7ecef;border-radius:7px;background:#fafcfd;font-size:12px}.seo-keyword-list li>span:first-child{overflow-wrap:anywhere}.seo-keyword-status{flex:none;padding:2px 7px;border-radius:20px;font-size:10px;background:#edf1f3;color:#52636d}.seo-keyword-status.opportunity{background:#fff0e8;color:#9a4c20}.seo-keyword-status.improve{background:#fff7df;color:#80621b}.seo-keyword-status.good{background:#eaf5ee;color:#326847}.seo-keyword-status.monitor{background:#edf1f3;color:#65737c}.seo-google-empty{padding:14px;border:1px solid #e5ecef;border-radius:8px;background:#f8fafb;color:#687780;font-size:12px}
 @media(max-width:900px){.seo-score-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-score-cards{gap:8px}.seo-score-card{padding:11px}.seo-score-card strong{font-size:21px}.seo-order-action{align-items:stretch;flex-direction:column}.seo-order-button{width:100%}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}.seo-redirect-form{grid-template-columns:1fr}.seo-redirect-form button{grid-column:auto}}
+@media(max-width:760px){.seo-page{padding:22px 16px 38px}.seo-head{align-items:flex-start;flex-direction:column}.seo-section-head{align-items:flex-start;flex-wrap:wrap}.seo-score-cards{gap:8px}.seo-score-card{padding:11px}.seo-score-card strong{font-size:21px}.seo-order-action{align-items:center;flex-direction:row}.seo-order-button{width:auto}.seo-settings-form{grid-template-columns:1fr}.seo-settings-form .wide{grid-column:auto}.seo-redirect-form{grid-template-columns:1fr}.seo-redirect-form button{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -427,23 +427,17 @@ $redirectRules = cms_redirect_rules_read();
 </tbody>
 </table>
 </div>
-<div class="seo-order-action">
-<div>
-<p>مقاله‌ها با ارزیابی کامل محتوا بررسی می‌شوند؛ برگه‌ها فقط از نظر متادیتای سئو، تصویر شاخص و Alt تصاویر ارزیابی می‌شوند و محتوای صفحه‌ساز در امتیاز آن‌ها دخالت ندارد. تعداد مقاله‌های دارای ایراد آماده سفارش: <?= number_format($seoPendingOrderCount) ?></p>
+<div class="seo-order-action" aria-label="ساخت سفارش‌های سئو">
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="enqueue_editor_audits">
 <button class="seo-order-button" type="submit"<?= $seoPendingOrderCount < 1 ? ' disabled' : '' ?>>ارسال سفارش سئوی مقاله‌ها</button>
 </form>
-</div>
-<div>
-<p>برگه‌های منتشرشده‌ای که کلمه کلیدی، عنوان سئو یا توضیحات متا ندارند، با سفارش مستقل و بدون دست‌کاری محتوای صفحه‌ساز به ChatGPT ارسال می‌شوند.</p>
 <form method="post">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="enqueue_page_seo_orders">
 <button class="seo-order-button" type="submit"<?= $seoPendingPageCount < 1 ? ' disabled' : '' ?>>ساخت سفارش سئوی برگه‌ها</button>
 </form>
-</div>
 </div>
 </section>
 <section class="seo-panel seo-google-keywords">
