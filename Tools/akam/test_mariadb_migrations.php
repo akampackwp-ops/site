@@ -884,14 +884,15 @@ try {
             && is_file($runtimeOutputFile),
             'the Persian source builder creates a real static page from canonical JSON with no JSON delivery workflow');
         $runtimeHtml = (string) file_get_contents($runtimeOutputFile);
-        $assert(str_contains($runtimeHtml, '<header')
-            && str_contains($runtimeHtml, '<footer')
+        $assert(str_contains($runtimeHtml, '<!--KAVEH_SHARED_HEADER-->')
+            && str_contains($runtimeHtml, '<!--KAVEH_SHARED_FOOTER-->')
+            && str_contains($runtimeHtml, '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->')
+            && str_contains($runtimeHtml, '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->')
             && str_contains($runtimeHtml, '<main')
-            && str_contains($runtimeHtml, '<!--KAVEH_SHARED_CHROME_INLINE-->')
-            && !str_contains($runtimeHtml, 'KAVEH_SHARED_HEADER')
-            && !str_contains($runtimeHtml, 'KAVEH_SHARED_FOOTER')
-            && !str_contains($runtimeHtml, 'KAVEH_LANGUAGE_SWITCHER_PAYLOAD'),
-            'Persian static HTML contains complete inline header, language switcher, main and footer without PHP fragment placeholders');
+            && !str_contains($runtimeHtml, '<!--KAVEH_SHARED_CHROME_INLINE-->')
+            && !str_contains($runtimeHtml, '<header')
+            && !str_contains($runtimeHtml, '<footer'),
+            'Persian static HTML stores only page content and shared header/footer slots; delivery composes the latest fragments');
         $runtimeOutputRecord = $pdo->prepare(
             "SELECT source_hash, html_path, html_hash FROM mod_multilingual_source_outputs
              WHERE output_key = :key LIMIT 1"
