@@ -1158,7 +1158,7 @@ try {
         && str_contains($githubTransportSource, 'CURLOPT_TIMEOUT => 30')
         && str_contains($githubTransportSource, 'CURLOPT_LOW_SPEED_TIME => 20'),
         'GitHub publishing allows a bounded network window suitable for slow HTTPS routes');
-    $assert(str_contains($githubAdminSource, "in_array($action, ['publish_multilingual_orders', 'refresh_multilingual_orders'], true)")
+    $assert(str_contains($githubAdminSource, 'in_array($action, [\'publish_multilingual_orders\', \'refresh_multilingual_orders\'], true)')
         && str_contains($githubAdminSource, 'روند سفارش JSON ترجمه غیرفعال شده است')
         && !str_contains($githubAdminSource, 'name="action" value="publish_multilingual_orders"'),
         'legacy multilingual JSON order publishing and refresh actions are disabled in the GitHub admin');
