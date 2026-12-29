@@ -452,7 +452,7 @@ try {
         require_once $multilingualService;
         try {
             $reviewQuery = cms_auth_db()->query(
-                "SELECT entry.locale, entry.content_type, entry.slug, entry.status, entry.html_path,
+                "SELECT entry.source_content_id, entry.locale, entry.content_type, entry.slug, entry.status, entry.html_path,
                         source.title, entry.source_hash, source.source_hash AS current_source_hash
                  FROM mod_multilingual_entries entry
                  INNER JOIN content_items source ON source.public_id = entry.source_content_id
@@ -469,6 +469,31 @@ try {
     error_log('CMS ChatGPT order list unavailable: ' . get_class($exception) . ' / ' . $exception->getMessage());
     $error = $error !== '' ? $error : 'فهرست سفارش‌ها قابل خواندن نیست.';
 }
+
+$languageReviewCount = count($languageReviews);
+$languageChangedCount = count(array_filter($languageReviews, static fn(array $review): bool =>
+    !hash_equals((string) ($review['source_hash'] ?? ''), (string) ($review['current_source_hash'] ?? ''))
+));
+$languageWaitingCount = max(0, $languageReviewCount - $languageChangedCount);
+$languageReviewPromptLines = [
+    '# دستورکار ترجمه HTML آکام‌پک',
+    'مخزن akampackwp-ops/site، شاخه main.',
+    'اعلان‌های ترجمه را از مسیر sites/' . (defined('CMS_SITE_ID') ? CMS_SITE_ID : '[site-id]') . '/translation-notices/ بخوان و فقط موارد معوق همین سایت و زبان‌های فعال را پردازش کن.',
+    'برای هر مورد، HTML کامل و فعلی فارسی و HTML مقصد را از مسیرهای دقیق اعلان باز کن. اگر هر بخشی از یک سکشن مانند hero تغییر کرده است، ابتدا کل سکشن متناظر در HTML مقصد را با نسخه کامل همان سکشن از HTML فارسی فعلی جایگزین کن؛ اصلاح چند متن یا patch کردن چند تگ کافی نیست. تمام تگ‌ها، ترتیب عناصر، id، class، data-*، ویژگی‌ها، لینک‌ها، منابع رسانه‌ای و ساختار جدید سکشن باید از منبع فارسی تازه منتقل شوند. فقط پس از جایگزینی کامل، متن قابل‌مشاهده و ویژگی‌های متنی دسترس‌پذیری همان سکشن را ترجمه کن. سکشن‌های بدون تغییر را دست‌نخورده نگه دار.',
+    'هیچ ساختار، کلاس، شناسه، لینک یا منبع رسانه‌ای جدیدی از خودت نساز. متن فارسی نباید در متن قابل‌مشاهده یا ویژگی‌های متنی مقصد باقی بماند. نام رسمی شرکت «گروه شرکت وطن گسترده ایرانیان پارسیان» و «وطن گسترده ایرانیان» است؛ «وطن گستر» غلط است. کدهای PE، LDPE، LLDPE و HDPE و مقادیر فنی را دقیق حفظ کن؛ در انگلیسی ارقام لاتین استفاده کن. سئو خارج از این فرایند است.',
+    '',
+    '## موارد منتظر بررسی'
+];
+foreach ($languageReviews as $review) {
+    $languageReviewPromptLines[] = '- ' . (string) ($review['title'] ?? 'محتوای بدون عنوان')
+        . ' | ' . strtoupper((string) ($review['locale'] ?? ''))
+        . ' | ' . (($review['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه')
+        . ' | source_content_id=' . (string) ($review['source_content_id'] ?? '')
+        . ' | مقصد=' . (string) ($review['html_path'] ?? '')
+        . ' | وضعیت=' . (($review['status'] ?? '') === 'draft' ? 'در انتظار ترجمه' : 'منبع تغییر کرده؛ نیازمند بازبینی');
+}
+$languageReviewPrompt = implode("\n", $languageReviewPromptLines);
+
 $labels = [
     'queued' => 'ارسال نشده',
     'pending' => 'ارسال شده',
@@ -624,7 +649,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-actions label{display:flex;align-items:center;gap:8px}
 .github-status{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:20px;background:#eaf7ef;color:#16743a;font-size:12px}
 .github-status.off{background:#fff1f0;color:#a52a22}
-.github-module-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 22px}
+.github-module-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px}
 .github-module-summary>span{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;border:1px solid #e3eaec;border-radius:12px;background:#fbfdfd;color:#21434e}
 .github-module-summary>span>strong{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;color:#21434e;font-size:14px;font-weight:700}
 .github-module-summary-card>strong>span{min-width:0}
@@ -644,7 +669,7 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 .github-module-summary>span>span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:8px;font-size:11px;font-weight:600}
 .github-module-summary>span>span:nth-child(2){background:#f1f2f3;color:#555b62}
 .github-module-summary>span>span:nth-child(3){background:#eaf7ee;color:#18713a}
-@media(max-width:520px){.github-module-summary{grid-template-columns:1fr}}
+@media(max-width:900px){.github-module-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:520px){.github-module-summary{grid-template-columns:1fr}}
 .github-order{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;border-top:1px solid #edf1f2;color:inherit;transition:background .15s ease,padding .15s ease}
 .github-order:hover{padding-inline:10px;background:#f8fbfb}
 .github-order-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf5f4;color:#34716c;font-size:17px}
@@ -696,30 +721,12 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 </nav>
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
-<section class="github-card github-card-wide" aria-labelledby="github-language-reviews-title">
-<div class="github-order-heading"><div class="github-order-title"><h2 id="github-language-reviews-title">بررسی ترجمه زبان‌ها</h2><span class="github-status">HTML مستقیم</span></div></div>
-<p class="github-muted">این فهرست از وضعیت محلی صفحات ترجمه‌نشده یا تغییرکرده خوانده می‌شود؛ بازکردن پنل هیچ درخواستی به GitHub نمی‌فرستد.</p>
-<?php if ($languageReviews === []): ?>
-<p class="github-empty">درخواست ترجمه معوقی در فهرست محلی وجود ندارد.</p>
-<?php else: ?>
-<div class="github-order-list">
-<?php foreach ($languageReviews as $languageReview): ?>
-<article class="github-order-item">
-<div class="github-order-item-main">
-<strong><?= cms_escape((string) ($languageReview['title'] ?? 'محتوای بدون عنوان')) ?></strong>
-<span><?= cms_escape(strtoupper((string) ($languageReview['locale'] ?? ''))) ?> · <?= ($languageReview['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه' ?> · <?= ($languageReview['status'] ?? '') === 'draft' ? 'در انتظار ترجمه' : 'منبع تغییر کرده؛ نیازمند بازبینی' ?></span>
-<code><?= cms_escape((string) ($languageReview['html_path'] ?? 'مسیر HTML هنوز تعیین نشده')) ?></code>
-</div>
-</article>
-<?php endforeach; ?>
-</div>
-<?php endif; ?>
-</section>
 <section class="github-card github-card-wide">
 <div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 
 <?php if (count($moduleCounts) > 0): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
+<span class="github-module-summary-card"><strong><span>ترجمه محتوا</span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($languageReviewPrompt) ?>" aria-label="کپی دستورکار و موارد ترجمه" title="کپی دستورکار و موارد ترجمه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>در انتظار ترجمه: <?= $languageWaitingCount ?></span><span>نیازمند بازبینی: <?= $languageChangedCount ?></span></span>
 <?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
 <?php
 $promptOrders = [];
@@ -931,7 +938,15 @@ foreach (array_keys($moduleDefinitions) as $returnedModule) {
     }
 }
 ?>
-<?php if (!$visibleOrders): ?><div class="github-empty">سفارش باز یا ناموفقی برای نمایش وجود ندارد.</div><?php else: ?>
+<?php if (!$visibleOrders && $languageReviews === []): ?><div class="github-empty">سفارش باز یا ناموفقی برای نمایش وجود ندارد.</div><?php else: ?>
+<?php if ($languageReviews !== []): ?>
+<div class="github-language-review-list">
+<div class="github-order-heading"><div class="github-order-title"><h3>صف ترجمه زبان‌ها</h3></div></div>
+<?php foreach ($languageReviews as $languageReview): $languageChanged = !hash_equals((string) ($languageReview['source_hash'] ?? ''), (string) ($languageReview['current_source_hash'] ?? '')); ?>
+<article class="github-order"><span class="github-order-icon" aria-hidden="true">文</span><div class="github-order-copy"><strong><?= cms_escape((string) ($languageReview['title'] ?? 'محتوای بدون عنوان')) ?></strong><small><?= cms_escape(strtoupper((string) ($languageReview['locale'] ?? ''))) ?> · <?= ($languageReview['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه' ?> · <?= $languageChanged ? 'منبع تغییر کرده؛ نیازمند بازبینی' : 'در انتظار ترجمه' ?></small><small dir="ltr"><?= cms_escape((string) ($languageReview['html_path'] ?? 'مسیر HTML هنوز تعیین نشده')) ?></small></div><div class="github-order-side"><span class="github-order-state <?= $languageChanged ? 'needs_revision' : 'queued' ?>"><?= $languageChanged ? 'نیازمند بازبینی' : 'در انتظار ترجمه' ?></span></div></article>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
 <?php foreach ($visibleOrders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = ($state === 'pending' && !cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) ? 'ارسال تأییدنشده' : ($labels[$state] ?? $state); $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(empty($order['is_returned_orphan'])&&!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''&&$orderPath!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=$state!=='returned'&&(!empty($order['local_outbox'])||in_array($state,['queued','send_failed'],true)); $canViewOrder=empty($order['is_returned_orphan'])&&$orderUrl!==''&&!$contentQueued&&!in_array($state,['failed'],true); ?>
 <?php $slotFilename=$order['remote_order_filename']??null;$slotRequestId=is_string($order['request_id']??null)?$order['request_id']:null;$slotPrefix=cms_order_chatgpt_readable_order_prefix($module,$slotRequestId);$slotNumberPattern=in_array($module,['content_studio','google_reports'],true)?'[1-5]':'[1-9][0-9]{0,8}';if(is_string($slotFilename)&&preg_match('/\\A'.preg_quote($slotPrefix,'/').'-'.$slotNumberPattern.'\\.json\\z/D',$slotFilename)===1){$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$slotFilename;$orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):'';$displayOrderId=substr($slotFilename,0,-5);}else{$displayOrderId=!empty($order['is_returned_orphan'])&&is_string($order['returned_source_file']??null)&&$order['returned_source_file']!==''?(string)$order['returned_source_file']:$orderId;}$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=!empty($order['is_returned_orphan'])?(($moduleLabels[$module]??$module).' · فایل مرجوعی بدون سفارش'):($module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT')))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
 <?php
