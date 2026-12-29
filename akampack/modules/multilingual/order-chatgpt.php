@@ -851,11 +851,41 @@ function cms_multilingual_filter_sent_order_coverage(
     array $sentOrders,
     string $locale
 ): array {
+    $sentContentCoverage = [];
     $sharedCoverage = [];
     foreach ($sentOrders as $sentOrder) {
         $bundle = $sentOrder['bundle'] ?? null;
         if (!is_array($bundle)) continue;
         $orderId = (string) ($sentOrder['order_id'] ?? '');
+        foreach (($bundle['content_packages'] ?? []) as $sentPackage) {
+            if (!is_array($sentPackage)) continue;
+            $source = is_array($sentPackage['source'] ?? null) ? $sentPackage['source'] : [];
+            $targetLocale = (string) ($sentPackage['target']['locale'] ?? '');
+            if ($targetLocale !== $locale) continue;
+            $packageKey = implode("\0", [
+                (string) ($source['content_id'] ?? ''),
+                $targetLocale,
+                (string) ($source['revision'] ?? ''),
+                (string) ($source['sha256'] ?? ''),
+                (string) ($source['metadata_sha256'] ?? ''),
+            ]);
+            foreach (($sentPackage['segments'] ?? []) as $segment) {
+                if (!is_array($segment) || !is_string($segment['id'] ?? null)) continue;
+                $sentContentCoverage[$packageKey]['segments'][$segment['id']] = [
+                    'path' => $segment['path'] ?? null,
+                    'source' => $segment['source'] ?? null,
+                    'order_id' => $orderId,
+                ];
+            }
+            foreach (($sentPackage['metadata_segments'] ?? []) as $segment) {
+                if (!is_array($segment) || !is_string($segment['field'] ?? null)) continue;
+                $sentContentCoverage[$packageKey]['metadata'][$segment['field']] = [
+                    'source' => $segment['source'] ?? null,
+                    'source_hash' => $segment['source_hash'] ?? null,
+                    'order_id' => $orderId,
+                ];
+            }
+        }
         foreach (($bundle['shared_packages'] ?? []) as $sharedPackage) {
             if (!is_array($sharedPackage) || ($sharedPackage['target_locale'] ?? null) !== $locale) continue;
             foreach (($sharedPackage['segments'] ?? []) as $segment) {
@@ -869,18 +899,53 @@ function cms_multilingual_filter_sent_order_coverage(
     $remainingContent = [];
     $coveredOrderIds = [];
     foreach ($contentPackages as $package) {
-        $coveredBy = '';
-        foreach ($sentOrders as $sentOrder) {
-            if (cms_multilingual_sent_order_covers_package($sentOrder, $package)) {
-                $coveredBy = (string) ($sentOrder['order_id'] ?? '');
-                break;
-            }
-        }
-        if ($coveredBy !== '') {
-            $coveredOrderIds[$coveredBy] = true;
+        if (!is_array($package) || !is_array($package['source'] ?? null)) {
+            $remainingContent[] = $package;
             continue;
         }
-        $remainingContent[] = $package;
+        $source = $package['source'];
+        $targetLocale = (string) ($package['target']['locale'] ?? '');
+        $packageKey = implode("\0", [
+            (string) ($source['content_id'] ?? ''),
+            $targetLocale,
+            (string) ($source['revision'] ?? ''),
+            (string) ($source['sha256'] ?? ''),
+            (string) ($source['metadata_sha256'] ?? ''),
+        ]);
+        $coveredPackage = $sentContentCoverage[$packageKey] ?? [];
+        $remainingSegments = [];
+        foreach (($package['segments'] ?? []) as $segment) {
+            $sentSegment = is_array($segment) && is_string($segment['id'] ?? null)
+                ? ($coveredPackage['segments'][$segment['id']] ?? null)
+                : null;
+            if (is_array($sentSegment)
+                && ($sentSegment['path'] ?? null) === ($segment['path'] ?? null)
+                && ($sentSegment['source'] ?? null) === ($segment['source'] ?? null)) {
+                $coveredOrderId = (string) ($sentSegment['order_id'] ?? '');
+                if ($coveredOrderId !== '') $coveredOrderIds[$coveredOrderId] = true;
+                continue;
+            }
+            $remainingSegments[] = $segment;
+        }
+        $remainingMetadata = [];
+        foreach (($package['metadata_segments'] ?? []) as $segment) {
+            $sentMetadata = is_array($segment) && is_string($segment['field'] ?? null)
+                ? ($coveredPackage['metadata'][$segment['field']] ?? null)
+                : null;
+            if (is_array($sentMetadata)
+                && ($sentMetadata['source'] ?? null) === ($segment['source'] ?? null)
+                && ($sentMetadata['source_hash'] ?? null) === ($segment['source_hash'] ?? null)) {
+                $coveredOrderId = (string) ($sentMetadata['order_id'] ?? '');
+                if ($coveredOrderId !== '') $coveredOrderIds[$coveredOrderId] = true;
+                continue;
+            }
+            $remainingMetadata[] = $segment;
+        }
+        if ($remainingSegments !== [] || $remainingMetadata !== []) {
+            $package['segments'] = $remainingSegments;
+            $package['metadata_segments'] = $remainingMetadata;
+            $remainingContent[] = $package;
+        }
     }
 
     $remainingShared = [];
