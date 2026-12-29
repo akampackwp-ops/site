@@ -77,7 +77,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     foreach (array_values(array_unique($locales)) as $locale) {
         if (!is_string($locale)
             || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
-            || $locale === 'fa-IR') {
+            || $locale === 'fa') {
             throw new InvalidArgumentException('زبان مقصد اعلان ترجمه معتبر نیست.');
         }
         $findEntry->execute(['source_id' => $contentId, 'locale' => $locale]);
@@ -125,7 +125,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $targets[] = ['locale' => $locale, 'path' => $targetPath];
     }
 
-    $sourcePath = 'published/fa-IR/' . $type . '/' . $sourceSlug . '/index.html';
+    $sourcePath = 'published/fa/' . $type . '/' . $sourceSlug . '/index.html';
     // The worker normally builds and syncs all source HTML in one batch, then
     // passes the confirmed paths here. Standalone callers retain a safe fallback.
     if ($confirmedSourcePaths === null) {
@@ -469,8 +469,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     continue;
                 }
                 cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
-                $sourceRelative = 'published/fa-IR/' . $artifact['type'] . '/' . (string) ($artifact['source_slug'] ?? '') . '/index.html';
-                if (preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
+                $sourceRelative = 'published/fa/' . $artifact['type'] . '/' . (string) ($artifact['source_slug'] ?? '') . '/index.html';
+                if (preg_match('/\\Apublished\\/fa\\/(page|article)\\/[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
                     throw new RuntimeException('مسیر HTML فارسی مبدأ برای اعتبارسنجی ترجمه معتبر نیست.');
                 }
                 $sourceFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceRelative);
@@ -862,7 +862,7 @@ function cms_multilingual_menu_html_key_prefix(string $menuSlug): string
 /** Translate only visible text nodes in reusable custom HTML; markup and destinations remain byte-stable. */
 function cms_multilingual_translate_shared_html(PDO $pdo, string $locale, string $html, string $keyPrefix): string
 {
-    if ($locale === 'fa-IR' || $html === '') return $html;
+    if ($locale === 'fa' || $html === '') return $html;
     $result = cms_multilingual_html_text_transform(
         $html,
         static fn (int $index, string $source): string =>
@@ -1318,7 +1318,7 @@ function cms_multilingual_languages(PDO $pdo): array
 /** Resolve the public URL prefix independently from the locale identifier. */
 function cms_multilingual_language_prefix(PDO $pdo, string $locale): string
 {
-    if ($locale === 'fa-IR') return '';
+    if ($locale === 'fa') return '';
     static $cache = [];
     $cacheKey = spl_object_id($pdo) . ':' . $locale;
     if (array_key_exists($cacheKey, $cache)) return $cache[$cacheKey];
@@ -1377,7 +1377,7 @@ function cms_multilingual_content_url_path(string $prefix, string $contentType, 
 /** Verify every currently registered shared string has a valid approved translation. */
 function cms_multilingual_shared_translations_complete(PDO $pdo, string $locale): bool
 {
-    if ($locale === 'fa-IR') return true;
+    if ($locale === 'fa') return true;
     $sources = cms_multilingual_shared_sources($pdo);
     if ($sources === []) return true;
     $statement = $pdo->prepare(
@@ -1616,14 +1616,14 @@ function cms_multilingual_homepage_map_locales(?array $source, array $translatio
         && cms_content_json_id_is_valid((string) ($source['public_id'] ?? ''))
         && cms_multilingual_slug_is_valid((string) ($source['slug'] ?? ''));
     if (!$selected) return $locales;
-    $locales['fa-IR'] = (string) $source['slug'];
+    $locales['fa'] = (string) $source['slug'];
     foreach ($translations as $translation) {
         if (!is_array($translation)) continue;
         $locale = $translation['locale'] ?? null;
         $slug = $translation['slug'] ?? null;
         if (!is_string($locale)
             || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
-            || $locale === 'fa-IR'
+            || $locale === 'fa'
             || !is_string($slug)
             || !cms_multilingual_slug_is_valid($slug)) {
             throw new RuntimeException('فراداده ترجمه‌شده ' . $label . ' معتبر نیست.');
@@ -1817,7 +1817,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
 {
     if (!$confirmed) throw new InvalidArgumentException('برای حذف زبان، تأیید صریح لازم است.');
     if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
-        || $locale === 'fa-IR') {
+        || $locale === 'fa') {
         throw new InvalidArgumentException('زبان مبدأ یا کد زبان نامعتبر است.');
     }
     $language = $pdo->prepare(
@@ -1932,7 +1932,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
 function cms_multilingual_remove_locale_outputs(string $locale, array $entries = []): void
 {
     if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
-        || $locale === 'fa-IR') {
+        || $locale === 'fa') {
         throw new InvalidArgumentException('زبان مقصد برای پاک‌سازی خروجی معتبر نیست.');
     }
     $root = realpath(dirname(__DIR__, 2));
@@ -1958,7 +1958,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input): void
     $robots = $input['robots'] ?? 'index,follow';
     if (!is_string($locale)
         || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
-        || $locale === 'fa-IR' || strtolower($locale) === 'api'
+        || $locale === 'fa' || strtolower($locale) === 'api'
         || !is_string($urlPrefix)
         || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $urlPrefix) !== 1
         || strlen($urlPrefix) > 35
@@ -2075,17 +2075,17 @@ function cms_multilingual_save_source_robots(PDO $pdo, string $robots): void
         throw new InvalidArgumentException('تنظیم robots زبان فارسی معتبر نیست.');
     }
     $update = $pdo->prepare(
-        "UPDATE mod_multilingual_languages SET robots = :robots WHERE locale = 'fa-IR' AND is_source = 1"
+        "UPDATE mod_multilingual_languages SET robots = :robots WHERE locale = 'fa' AND is_source = 1"
     );
     $update->execute(['robots' => $robots]);
     if ($update->rowCount() === 0) {
-        $current = $pdo->query("SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1")->fetchColumn();
+        $current = $pdo->query("SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa' AND is_source = 1")->fetchColumn();
         if (!is_string($current)) throw new RuntimeException('تنظیم زبان مبدأ پیدا نشد.');
         if ($current !== $robots) throw new RuntimeException('تنظیم robots زبان مبدأ ذخیره نشد.');
     }
     $sourceQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', public_id, 'fa-IR', 'robots-changed', 'pending'
+         SELECT 'entry', public_id, 'fa', 'robots-changed', 'pending'
          FROM content_items WHERE status = 'published'
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
@@ -2295,13 +2295,13 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
     )->fetchAll(PDO::FETCH_ASSOC);
     $insert = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('entry', :target_key, 'fa-IR', 'source-html-backfill', 'pending')
+         VALUES ('entry', :target_key, 'fa', 'source-html-backfill', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
              attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $queued = 0;
     foreach ($rows as $row) {
-        $relative = 'published/fa-IR/' . $row['content_type'] . '/' . $row['slug'] . '/index.html';
+        $relative = 'published/fa/' . $row['content_type'] . '/' . $row['slug'] . '/index.html';
         $absolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
         $fileHash = !is_link($absolute) && is_file($absolute) ? hash_file('sha256', $absolute) : false;
         $valid = is_string($row['output_source_hash'] ?? null)
@@ -2328,7 +2328,7 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
     );
     $archiveQuery->execute();
     $archive = $archiveQuery->fetch(PDO::FETCH_ASSOC);
-    $archiveRelative = 'published/fa-IR/index.html';
+    $archiveRelative = 'published/fa/index.html';
     $archiveAbsolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $archiveRelative);
     $archiveFileHash = !is_link($archiveAbsolute) && is_file($archiveAbsolute)
         ? hash_file('sha256', $archiveAbsolute) : false;
@@ -2343,7 +2343,7 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
     if (!$archiveValid) {
         $queueArchive = $pdo->prepare(
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-             VALUES ('site', 'source-chrome', 'fa-IR', 'source-html-backfill', 'pending')
+             VALUES ('site', 'source-chrome', 'fa', 'source-html-backfill', 'pending')
              ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
                  attempts = 0, updated_at = CURRENT_TIMESTAMP"
         );
@@ -2378,7 +2378,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $key = 'entry:' . $sourceRow['public_id'];
         $sourceOutputLookup->execute(['key' => $key]);
         $stored = $sourceOutputLookup->fetch(PDO::FETCH_ASSOC);
-        $relative = 'published/fa-IR/' . $sourceRow['content_type'] . '/' . $sourceRow['slug'] . '/index.html';
+        $relative = 'published/fa/' . $sourceRow['content_type'] . '/' . $sourceRow['slug'] . '/index.html';
         $output = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
         $outputHash = !is_link($output) && is_file($output) ? hash_file('sha256', $output) : false;
         $outdated = !is_array($stored)
@@ -2390,7 +2390,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
             $insert->execute([
                 'target_type' => 'entry',
                 'target_key' => $sourceRow['public_id'],
-                'locale' => 'fa-IR',
+                'locale' => 'fa',
                 'reason' => $force ? 'forced-rebuild' : 'source-html-outdated',
             ]);
             $count += $insert->rowCount() > 0 ? 1 : 0;
@@ -2409,7 +2409,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
     );
     $archiveOutputLookup->execute();
     $storedArchive = $archiveOutputLookup->fetch(PDO::FETCH_ASSOC);
-    $sourceArchiveRelative = 'published/fa-IR/index.html';
+    $sourceArchiveRelative = 'published/fa/index.html';
     $sourceArchiveFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceArchiveRelative);
     $sourceArchiveFileHash = !is_link($sourceArchiveFile) && is_file($sourceArchiveFile)
         ? hash_file('sha256', $sourceArchiveFile) : false;
@@ -2422,7 +2422,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $insert->execute([
             'target_type' => 'site',
             'target_key' => 'source-chrome',
-            'locale' => 'fa-IR',
+            'locale' => 'fa',
             'reason' => $force ? 'forced-rebuild' : 'source-archive-outdated',
         ]);
         $count += $insert->rowCount() > 0 ? 1 : 0;
@@ -2573,8 +2573,8 @@ function cms_multilingual_store_source_output(
     if (preg_match('/\\A[A-Za-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
-        || preg_match('/\\Apublished\\/fa-IR\\/(?:page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
-            && $relativePath !== 'published/fa-IR/index.html') {
+        || preg_match('/\\Apublished\\/fa\\/(?:page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
+            && $relativePath !== 'published/fa/index.html') {
         throw new InvalidArgumentException('فراداده خروجی فارسی معتبر نیست.');
     }
     $statement = $pdo->prepare(
@@ -2596,7 +2596,7 @@ function cms_multilingual_store_source_output(
 /** Save a validated translation as an HTML fragment and index only its metadata in SQL. */
 function cms_multilingual_shared_value(PDO $pdo, string $locale, string $key, string $source): string
 {
-    if ($locale === 'fa-IR') return $source;
+    if ($locale === 'fa') return $source;
     $statement = $pdo->prepare(
         "SELECT translation FROM mod_multilingual_shared
          WHERE locale = :locale AND component_key = :component_key
@@ -2884,23 +2884,23 @@ function cms_multilingual_language_display_name(string $pageLocale, string $lang
 {
     $labels = [
         'en' => [
-            'fa-IR' => 'Persian', 'ar' => 'Arabic', 'en' => 'English',
+            'fa' => 'Persian', 'ar' => 'Arabic', 'en' => 'English',
             'fr-FR' => 'French', 'ru-RU' => 'Russian',
         ],
         'ar' => [
-            'fa-IR' => 'الفارسية', 'ar' => 'العربية', 'en' => 'الإنجليزية',
+            'fa' => 'الفارسية', 'ar' => 'العربية', 'en' => 'الإنجليزية',
             'fr-FR' => 'الفرنسية', 'ru-RU' => 'الروسية',
         ],
         'fa' => [
-            'fa-IR' => 'فارسی', 'ar' => 'عربی', 'en' => 'انگلیسی',
+            'fa' => 'فارسی', 'ar' => 'عربی', 'en' => 'انگلیسی',
             'fr-FR' => 'فرانسوی', 'ru-RU' => 'روسی',
         ],
         'fr' => [
-            'fa-IR' => 'persan', 'ar' => 'arabe', 'en' => 'anglais',
+            'fa' => 'persan', 'ar' => 'arabe', 'en' => 'anglais',
             'fr-FR' => 'français', 'ru-RU' => 'russe',
         ],
         'ru' => [
-            'fa-IR' => 'персидский', 'ar' => 'арабский', 'en' => 'английский',
+            'fa' => 'персидский', 'ar' => 'арабский', 'en' => 'английский',
             'fr-FR' => 'французский', 'ru-RU' => 'русский',
         ],
     ];
@@ -2911,7 +2911,7 @@ function cms_multilingual_language_display_name(string $pageLocale, string $lang
     // Unknown language names fall back to English identifiers rather than
     // leaking a source-language label into a translated public page.
     return match ($languageLocale) {
-        'fa-IR' => 'Persian',
+        'fa' => 'Persian',
         'ar' => 'Arabic',
         'en' => 'English',
         'fr-FR' => 'French',
@@ -2961,7 +2961,7 @@ function cms_multilingual_build_document(
              WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published' LIMIT 1"
         )->fetchColumn();
         $isSelectedHomepage = is_string($homepageSource) && hash_equals($homepageSource, $sourceId);
-        if ($isSelectedHomepage && $locale !== 'fa-IR') {
+        if ($isSelectedHomepage && $locale !== 'fa') {
             $verifiedHomepage = $pdo->prepare(
                 "SELECT 1 FROM mod_multilingual_entries
                  WHERE source_content_id = :source_id AND locale = :locale
@@ -3005,7 +3005,7 @@ function cms_multilingual_build_document(
     $languageLinks = [];
     $sourceRow = null;
     $sourceLanguage = $pdo->query(
-        "SELECT native_name, robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' LIMIT 1"
+        "SELECT native_name, robots FROM mod_multilingual_languages WHERE locale = 'fa' LIMIT 1"
     )->fetch(PDO::FETCH_ASSOC);
     $sourceLocaleIndexable = is_array($sourceLanguage)
         && str_starts_with((string) ($sourceLanguage['robots'] ?? ''), 'index,');
@@ -3019,7 +3019,7 @@ function cms_multilingual_build_document(
             ? rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
             : rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
                 . cms_multilingual_content_url_path('', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
-        $sourceName = cms_multilingual_language_display_name($locale, 'fa-IR', is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی');
+        $sourceName = cms_multilingual_language_display_name($locale, 'fa', is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی');
         $sourceLinkPath = $isSelectedHomepage
             ? rtrim($basePath, '/') . '/'
             : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
@@ -3040,8 +3040,8 @@ function cms_multilingual_build_document(
         );
         $alternates->execute(['source_id' => $sourceId, 'content_type' => (string) $sourceRow['content_type']]);
         $alternateRows = $alternates->fetchAll(PDO::FETCH_ASSOC);
-        $currentLocaleFound = $locale === 'fa-IR';
-        $currentLocaleVerified = $locale === 'fa-IR';
+        $currentLocaleFound = $locale === 'fa';
+        $currentLocaleVerified = $locale === 'fa';
         foreach ($alternateRows as $alternate) {
             if ((string) $alternate['locale'] === $locale) {
                 $currentLocaleFound = true;
@@ -3052,11 +3052,11 @@ function cms_multilingual_build_document(
         // Keep verified destinations in the user switcher, but advertise only indexable
         // equivalents to search engines. A noindex current page emits no hreflang set.
         if ($currentLocaleFound) {
-            $languageLinks[] = '<a href="' . cms_content_render_escape($sourceLinkPath) . '" hreflang="fa-IR"'
-                . ($locale === 'fa-IR' ? ' aria-current="page"' : '') . '>'
+            $languageLinks[] = '<a href="' . cms_content_render_escape($sourceLinkPath) . '" hreflang="fa"'
+                . ($locale === 'fa' ? ' aria-current="page"' : '') . '>'
                 . cms_content_render_escape($sourceName) . '</a>';
             if ($currentLocaleVerified && $currentLocaleIndexable && $sourceLocaleIndexable) {
-                $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
+                $alternateLinks .= '<link rel="alternate" hreflang="fa" href="' . cms_content_render_escape($sourcePath) . '">'
                     . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
             }
             foreach ($alternateRows as $alternate) {
@@ -3141,12 +3141,12 @@ function cms_multilingual_build_document(
             $sourcePath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . $sourceArchivePath;
             $currentLocaleIndexable = str_starts_with($robots, 'index,');
             if ($currentLocaleIndexable && $sourceLocaleIndexable) {
-                $alternateLinks .= '<link rel="alternate" hreflang="fa-IR" href="' . cms_content_render_escape($sourcePath) . '">'
+                $alternateLinks .= '<link rel="alternate" hreflang="fa" href="' . cms_content_render_escape($sourcePath) . '">'
                     . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
             }
-            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa-IR"'
-                . ($locale === 'fa-IR' ? ' aria-current="page"' : '') . '>'
-                . cms_content_render_escape(cms_multilingual_language_display_name($locale, 'fa-IR', is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی')) . '</a>';
+            $languageLinks[] = '<a href="' . cms_content_render_escape($sourcePath) . '" hreflang="fa"'
+                . ($locale === 'fa' ? ' aria-current="page"' : '') . '>'
+                . cms_content_render_escape(cms_multilingual_language_display_name($locale, 'fa', is_string($sourceLanguage['native_name'] ?? null) ? $sourceLanguage['native_name'] : 'فارسی')) . '</a>';
             $alternates = $pdo->query(
                 "SELECT locale, native_name, url_prefix, robots FROM mod_multilingual_languages
                  WHERE is_enabled = 1 AND is_source = 0 ORDER BY native_name"
@@ -3690,7 +3690,7 @@ function cms_multilingual_queue_source_archive_retry(PDO $pdo): void
 {
     $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('site', 'source-chrome', 'fa-IR', 'source-archive-retry', 'pending')
+         VALUES ('site', 'source-chrome', 'fa', 'source-archive-retry', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     )->execute();
 }
@@ -3768,12 +3768,12 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
             ? '/blog/category/' . rawurlencode((string) $category['slug']) . ($page > 1 ? '/page/' . $page : '')
             : '/blog' . ($page > 1 ? '/page/' . $page : '');
         $document = cms_multilingual_build_document(
-            $pdo, 'fa-IR', 'rtl',
+            $pdo, 'fa', 'rtl',
             ($category !== null ? (string) $category['name'] : $heading) . ($page > 1 ? ' — صفحه ' . $page : '') . ' — ' . (string) $settings['site_name'],
             (string) $settings['site_tagline'], $body, $canonicalPath, 'article', '', null,
             ['page' => $page, 'source_category_id' => $category !== null ? (int) ($category['source_category_id'] ?? $category['id'] ?? 0) : 0]
         );
-        $segments = ['published', 'fa-IR', 'articles'];
+        $segments = ['published', 'fa', 'articles'];
         if ($category !== null) {
             $segments[] = 'category';
             $segments[] = (string) $category['slug'];
@@ -3791,7 +3791,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     $countQuery = $pdo->query("SELECT COUNT(*) FROM content_items WHERE content_type = 'article' AND status = 'published'");
     $totalPages = max(1, (int) ceil((int) $countQuery->fetchColumn() / $pageSize));
     for ($page = 2; $page <= $totalPages; $page++) $buildOne(null, $page);
-    $articlesDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa-IR' . DIRECTORY_SEPARATOR . 'articles';
+    $articlesDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa' . DIRECTORY_SEPARATOR . 'articles';
     cms_multilingual_archive_prune_pages($root, $articlesDirectory, $totalPages);
     foreach ($categories as $category) {
         $buildOne($category, 1);
@@ -3813,12 +3813,12 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     );
 
     $homeDocument = cms_multilingual_build_document(
-        $pdo, 'fa-IR', 'rtl', (string) $settings['site_name'],
+        $pdo, 'fa', 'rtl', (string) $settings['site_name'],
         (string) $settings['site_tagline'],
         $homeBody,
         '', 'article', ''
     );
-    $homeDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa-IR']);
+    $homeDirectory = cms_multilingual_ensure_directory($root, ['published', 'fa']);
     cms_multilingual_write_html($homeDirectory, 'index.html', $homeDocument);
     $sourceHashes = $pdo->query(
         "SELECT source_hash FROM content_items WHERE content_type = 'article' AND status = 'published' ORDER BY published_at DESC, id DESC"
@@ -3826,9 +3826,9 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     $aggregateHash = hash('sha256', implode('|', array_map('strval', $sourceHashes)));
     cms_multilingual_store_source_output(
         $pdo, 'site:home', null, $aggregateHash,
-        'published/fa-IR/index.html', hash('sha256', $homeDocument)
+        'published/fa/index.html', hash('sha256', $homeDocument)
     );
-    return 'published/fa-IR/articles/index.html';
+    return 'published/fa/articles/index.html';
 }
 
 /**
@@ -3871,21 +3871,21 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
 
-    if ($locale === 'fa-IR') {
+    if ($locale === 'fa') {
         $output = $pdo->prepare(
             "SELECT html_path FROM mod_multilingual_source_outputs WHERE output_key = :output_key LIMIT 1"
         );
         $output->execute(['output_key' => 'entry:' . $sourceId]);
         $relative = $output->fetchColumn();
         if (is_string($relative)) {
-            if (preg_match('/\Apublished\/fa-IR\/(page|article)\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
+            if (preg_match('/\Apublished\/fa\/(page|article)\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
-            cms_multilingual_record_slug_redirect($root, 'fa-IR', $match[1], $match[2], null, 410);
+            cms_multilingual_record_slug_redirect($root, 'fa', $match[1], $match[2], null, 410);
             cms_multilingual_purge_generated_file(
                 $root,
                 $relative,
-                '/\Apublished\/fa-IR\/(?:page|article)\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\/index\.html\z/uD'
+                '/\Apublished\/fa\/(?:page|article)\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\/index\.html\z/uD'
             );
         }
         $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :output_key')
@@ -3936,7 +3936,7 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
     }
     $source = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('entry', :source_id, 'fa-IR', 'source-deleted', 'pending')
+         VALUES ('entry', :source_id, 'fa', 'source-deleted', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
              attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
@@ -3968,7 +3968,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $query->execute(['id' => $sourceId]);
     $item = $query->fetch(PDO::FETCH_ASSOC);
     if (!is_array($item)) {
-        cms_multilingual_purge_deleted_source($pdo, $sourceId, 'fa-IR');
+        cms_multilingual_purge_deleted_source($pdo, $sourceId, 'fa');
         return true;
     }
     $root = realpath(dirname(__DIR__, 2));
@@ -3980,14 +3980,14 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $oldOutputPath = $oldOutputQuery->fetchColumn();
     $oldSlug = null;
     if (is_string($oldOutputPath)
-        && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1
+        && preg_match('/\\Apublished\\/fa\\/(page|article)\\/([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1
         && $oldMatch[1] === $item['content_type']) {
         $oldSlug = $oldMatch[2];
     }
     if ($item['status'] === 'published') {
         cms_multilingual_clear_slug_redirect(
             $root,
-            'fa-IR',
+            'fa',
             (string) $item['content_type'],
             (string) $item['slug']
         );
@@ -3997,7 +3997,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         $redirectStatus = $item['status'] === 'published' ? 301 : 410;
         cms_multilingual_record_slug_redirect(
             $root,
-            'fa-IR',
+            'fa',
             (string) $item['content_type'],
             $oldSlug,
             $redirectStatus === 301 ? (string) $item['slug'] : null,
@@ -4006,12 +4006,12 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     }
     $directory = cms_multilingual_ensure_directory(
         $root,
-        ['published', 'fa-IR', $item['content_type'], $item['slug']]
+        ['published', 'fa', $item['content_type'], $item['slug']]
     );
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
         if (is_string($oldOutputPath)
-            && preg_match('/\\Apublished\\/fa-IR\\/(page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1) {
+            && preg_match('/\\Apublished\\/fa\\/(page|article)\\/[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1) {
             $oldFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldOutputPath);
             if (!is_link($oldFile) && is_file($oldFile)
                 && cms_multilingual_path_within(realpath($oldFile) ?: '', $root)) @unlink($oldFile);
@@ -4027,7 +4027,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $settings = cms_settings_repository_get($pdo);
     $document = cms_multilingual_build_document(
         $pdo,
-        'fa-IR',
+        'fa',
         'rtl',
         (string) (($item['seo_title'] ?? '') !== '' ? $item['seo_title'] : $item['title']),
         (string) (($item['seo_description'] ?? '') !== '' ? $item['seo_description'] : ($item['excerpt'] ?? $settings['site_tagline'])),
@@ -4043,7 +4043,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         'entry:' . $sourceId,
         $sourceId,
         (string) $item['source_hash'],
-        'published/fa-IR/' . $item['content_type'] . '/' . $item['slug'] . '/index.html',
+        'published/fa/' . $item['content_type'] . '/' . $item['slug'] . '/index.html',
         hash('sha256', $document)
     );
     return true;
@@ -4057,7 +4057,7 @@ function cms_multilingual_queue_all_switcher_rebuilds(PDO $pdo, string $reason =
     }
     $source = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', public_id, 'fa-IR', :reason, 'pending'
+         SELECT 'entry', public_id, 'fa', :reason, 'pending'
          FROM content_items WHERE status = 'published'
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
@@ -4096,7 +4096,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
         }
     }
     $sourceRobots = $pdo->query(
-        "SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa-IR' AND is_source = 1 LIMIT 1"
+        "SELECT robots FROM mod_multilingual_languages WHERE locale = 'fa' AND is_source = 1 LIMIT 1"
     )->fetchColumn();
     $sourceDefaultRobots = is_string($sourceRobots) ? $sourceRobots : 'index,follow';
     $includeSource = str_starts_with($sourceDefaultRobots, 'index,');
@@ -4136,8 +4136,8 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
         if (is_string($homepageOverride)) $homepageSourceRobots = $homepageOverride;
     }
     if (str_starts_with($homepageSourceRobots, 'index,')) {
-        $homeRootUrls['fa-IR'] = $origin . $basePath . '/';
-        $homeAlternateUrls['fa-IR'] = $homeRootUrls['fa-IR'];
+        $homeRootUrls['fa'] = $origin . $basePath . '/';
+        $homeAlternateUrls['fa'] = $homeRootUrls['fa'];
     }
     $homepageTranslation = $pdo->prepare(
         "SELECT 1 FROM mod_multilingual_entries
@@ -4163,7 +4163,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
             }
         }
     }
-    $homeDefault = $homeAlternateUrls['fa-IR'] ?? (reset($homeAlternateUrls) ?: '');
+    $homeDefault = $homeAlternateUrls['fa'] ?? (reset($homeAlternateUrls) ?: '');
     foreach ($homeRootUrls as $locale => $url) {
         $xml .= '<url><loc>' . $escape($url) . '</loc>';
         if (isset($homeAlternateUrls[$locale])) {
@@ -4178,13 +4178,13 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
         $xml .= '</url>';
     }
     $archiveUrls = [];
-    if ($includeSource) $archiveUrls['fa-IR'] = $origin . $basePath . '/blog/';
+    if ($includeSource) $archiveUrls['fa'] = $origin . $basePath . '/blog/';
     foreach ($languages as $language) {
         if (!str_starts_with((string) ($language['robots'] ?? 'index,follow'), 'index,')) continue;
         $archiveUrls[(string) $language['locale']] = $origin . $basePath . '/'
             . $language['url_prefix'] . '/articles/';
     }
-    $archiveDefault = $archiveUrls['fa-IR'] ?? (reset($archiveUrls) ?: '');
+    $archiveDefault = $archiveUrls['fa'] ?? (reset($archiveUrls) ?: '');
     foreach ($archiveUrls as $locale => $archiveUrl) {
         $xml .= '<url><loc>' . $escape($archiveUrl) . '</loc>';
         foreach ($archiveUrls as $alternateLocale => $alternateUrl) {
@@ -4205,7 +4205,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
         $versions = [];
         $sourceRobotsForEntry = is_string($source['robots'] ?? null) ? (string) $source['robots'] : $sourceDefaultRobots;
         if (str_starts_with($sourceRobotsForEntry, 'index,')) {
-            $versions['fa-IR'] = $origin . $basePath . '/'
+            $versions['fa'] = $origin . $basePath . '/'
                 . cms_multilingual_content_url_path('', $type, (string) $source['slug']);
         }
         foreach ($translationsBySource[(string) $source['public_id']] ?? [] as $translation) {
@@ -4214,7 +4214,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
                 . cms_multilingual_content_url_path((string) $translation['url_prefix'], $type, (string) $translation['slug']);
         }
         if ($versions === []) continue;
-        $versionDefault = $versions['fa-IR'] ?? (reset($versions) ?: '');
+        $versionDefault = $versions['fa'] ?? (reset($versions) ?: '');
         foreach ($versions as $url) {
             $xml .= '<url><loc>' . $escape($url) . '</loc>';
             foreach ($versions as $alternateLocale => $alternateUrl) {
@@ -4340,7 +4340,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 $sourceRow = $sourceExists->fetch(PDO::FETCH_ASSOC);
                 if (!is_array($sourceRow)) {
                     cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
-                    if ($job['locale'] === 'fa-IR') $sourceArchiveDirty = true;
+                    if ($job['locale'] === 'fa') $sourceArchiveDirty = true;
                     // A deleted source may have been the selected homepage or blog landing page.
                     // Refresh the DB-free route map before committing the purge and completing the job.
                     cms_multilingual_build_homepage_map($pdo);
@@ -4360,7 +4360,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                     // Unpublishing a source removes its Persian and destination HTML.
                     // The artifact ledger later removes the corresponding GitHub files.
                     cms_multilingual_purge_deleted_source($pdo, (string) $job['target_key'], (string) $job['locale']);
-                    if ($job['locale'] === 'fa-IR') $sourceArchiveDirty = true;
+                    if ($job['locale'] === 'fa') $sourceArchiveDirty = true;
                     cms_multilingual_build_homepage_map($pdo);
                     $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                         ->execute(['id' => (int) $job['id']]);
@@ -4381,7 +4381,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 'SELECT is_enabled FROM mod_multilingual_languages WHERE locale = :locale LIMIT 1 FOR UPDATE'
             );
             $localeEnabled->execute(['locale' => $job['locale']]);
-            if ($job['locale'] !== 'fa-IR' && (int) $localeEnabled->fetchColumn() !== 1) {
+            if ($job['locale'] !== 'fa' && (int) $localeEnabled->fetchColumn() !== 1) {
                 $pdo->prepare("UPDATE mod_multilingual_build_queue SET status = 'done' WHERE id = :id")
                     ->execute(['id' => (int) $job['id']]);
                 if ($entryTransaction) $pdo->commit();
@@ -4389,7 +4389,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 continue;
             }
 
-            if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR') {
+            if ($job['target_type'] === 'entry' && $job['locale'] === 'fa') {
                 if (!cms_multilingual_build_source_entry($pdo, (string) $job['target_key'])) {
                     throw new RuntimeException('ساخت HTML فارسی برای صفحه منتشرشده تأیید نشد.');
                 }
@@ -4398,14 +4398,14 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 // Destination page HTML is edited in GitHub and pulled by
                 // cms_multilingual_sync_published_html_to_github(). Never rebuild it
                 // from an obsolete private JSON/body delivery cache.
-            } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa-IR') {
+            } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa') {
                 $sharedBuildResult = cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
                 if (($sharedBuildResult['status'] ?? '') === 'needs_translation') {
                     throw new DomainException('اجزای مشترک این زبان هنوز ترجمه کامل ندارند؛ بازسازی پس از دریافت ترجمه دوباره تلاش می‌شود.');
                 }
                 cms_multilingual_build_archive($pdo, (string) $job['locale']);
-            } elseif ($job['target_type'] === 'site' && $job['locale'] === 'fa-IR') {
-                cms_multilingual_build_shared_chrome($pdo, 'fa-IR', true);
+            } elseif ($job['target_type'] === 'site' && $job['locale'] === 'fa') {
+                cms_multilingual_build_shared_chrome($pdo, 'fa', true);
                 cms_multilingual_build_source_archive($pdo);
                 $sourceArchiveDirty = false;
             } elseif ($job['target_type'] === 'site') {
@@ -4428,7 +4428,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
 
             // Defer GitHub notice writes until the worker has synchronized the
             // whole HTML batch once; this avoids one network sync per changed page.
-            if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR') {
+            if ($job['target_type'] === 'entry' && $job['locale'] === 'fa') {
                 $noticeSourceIds[] = (string) $job['target_key'];
             }
             $completed++;
@@ -4487,7 +4487,7 @@ function cms_multilingual_queue_source_chrome(PDO $pdo): void
 {
     $statement = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('site', 'source-chrome', 'fa-IR', 'language-list-changed', 'pending')
+         VALUES ('site', 'source-chrome', 'fa', 'language-list-changed', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $statement->execute();
@@ -4534,7 +4534,7 @@ function cms_multilingual_queue_locale_url_rebuild(PDO $pdo, string $locale): in
     $count = $queue->rowCount();
     $sourceQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         SELECT 'entry', public_id, 'fa-IR', 'locale-prefix-changed', 'pending'
+         SELECT 'entry', public_id, 'fa', 'locale-prefix-changed', 'pending'
          FROM content_items WHERE status = 'published'
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
@@ -4543,7 +4543,7 @@ function cms_multilingual_queue_locale_url_rebuild(PDO $pdo, string $locale): in
     $siteQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('site', 'shared-chrome', :locale, 'locale-prefix-changed', 'pending'),
-                ('site', 'source-chrome', 'fa-IR', 'locale-prefix-changed', 'pending')
+                ('site', 'source-chrome', 'fa', 'locale-prefix-changed', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $siteQueue->execute(['locale' => $locale]);
@@ -4554,7 +4554,7 @@ function cms_multilingual_queue_shared_refresh(PDO $pdo): void
 {
     $sourceArchive = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('site', 'source-chrome', 'fa-IR', 'shared-source-changed', 'pending')
+         VALUES ('site', 'source-chrome', 'fa', 'shared-source-changed', 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $sourceArchive->execute();
@@ -4580,7 +4580,7 @@ function cms_multilingual_queue_archive_rebuilds(PDO $pdo, string $reason = 'cat
     }
     $source = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('site', 'source-chrome', 'fa-IR', :reason, 'pending')
+         VALUES ('site', 'source-chrome', 'fa', :reason, 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $source->execute(['reason' => $reason]);
@@ -4610,7 +4610,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
 
     $archiveQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-         VALUES ('site', 'source-chrome', 'fa-IR', :reason, 'pending')
+         VALUES ('site', 'source-chrome', 'fa', :reason, 'pending')
          ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $archiveQueue->execute(['reason' => $reason]);
@@ -4628,7 +4628,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
 
         $sourceQueue = $pdo->prepare(
             "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-             SELECT 'entry', c.public_id, 'fa-IR', :reason, 'pending'
+             SELECT 'entry', c.public_id, 'fa', :reason, 'pending'
              FROM content_items c WHERE c.public_id IN ($in)
              ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
         );
