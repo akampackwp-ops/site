@@ -1022,27 +1022,34 @@ function cms_multilingual_translation_is_source_copy(string $source, string $tra
  * GitHub HTML edit. This protects layout, links, visible-node completeness,
  * accessibility attributes, numbers, units and technical tokens without JSON segments.
  */
-function cms_multilingual_assert_html_translation_structure(string $sourceHtml, string $targetHtml, string $locale): void
-{
-    if (preg_match('~<main\\b[^>]*>(.*?)</main\\s*>~is', $sourceHtml, $sourceMatch) !== 1
-        || preg_match('~<main\\b[^>]*>(.*?)</main\\s*>~is', $targetHtml, $targetMatch) !== 1) {
-        throw new DomainException('HTML مبدأ و مقصد باید هر دو یک بخش main معتبر داشته باشند.');
-    }
-    $sourceMain = (string) $sourceMatch[1];
-    $targetMain = (string) $targetMatch[1];
-    $sourceSignature = cms_multilingual_html_protected_signature($sourceMain, $locale);
-    $targetSignature = cms_multilingual_html_protected_signature($targetMain, $locale);
+function cms_multilingual_assert_html_fragment_translation_structure(
+    string $sourceFragment,
+    string $targetFragment,
+    string $locale,
+    string $label,
+    bool $allowLocalizedLinks = false
+): void {
+    $sourceSignature = cms_multilingual_html_protected_signature($sourceFragment, $locale, $allowLocalizedLinks);
+    $targetSignature = cms_multilingual_html_protected_signature($targetFragment, $locale, $allowLocalizedLinks);
     if ($sourceSignature !== $targetSignature) {
-        throw new DomainException('ساختار تگ‌ها، کلاس‌ها، پیوندها، منابع تصویر یا ترتیب مقادیر محافظت‌شده در HTML مقصد با مبدأ یکسان نیست.');
+        throw new DomainException('ساختار تگ‌ها، کلاس‌ها، پیوندها یا مقادیر محافظت‌شده در بخش ' . $label . ' مقصد با مبدأ یکسان نیست.');
+    }
+    if ($allowLocalizedLinks && preg_match_all('/\\bhref\\s*=\\s*(["\\x27])(.*?)\\1/is', $targetFragment, $targetLinks)) {
+        foreach ($targetLinks[2] as $targetLink) {
+            if (trim((string) $targetLink) === ''
+                || preg_match('/\\A\\s*(?:javascript|data|vbscript):/i', (string) $targetLink) === 1) {
+                throw new DomainException('پیوند نامعتبر در بخش ' . $label . ' مقصد شناسایی شد.');
+            }
+        }
     }
 
-    $sourceText = cms_multilingual_html_text_transform($sourceMain);
-    $targetText = cms_multilingual_html_text_transform($targetMain);
-    $sourceAttributes = cms_multilingual_html_attribute_transform($sourceMain);
-    $targetAttributes = cms_multilingual_html_attribute_transform($targetMain);
+    $sourceText = cms_multilingual_html_text_transform($sourceFragment);
+    $targetText = cms_multilingual_html_text_transform($targetFragment);
+    $sourceAttributes = cms_multilingual_html_attribute_transform($sourceFragment);
+    $targetAttributes = cms_multilingual_html_attribute_transform($targetFragment);
     if (count($sourceText['nodes'] ?? []) !== count($targetText['nodes'] ?? [])
         || count($sourceAttributes['nodes'] ?? []) !== count($targetAttributes['nodes'] ?? [])) {
-        throw new DomainException('تعداد متن‌های قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری در HTML مقصد با مبدأ یکسان نیست.');
+        throw new DomainException('تعداد متن‌های قابل‌مشاهده یا ویژگی‌های دسترس‌پذیری در بخش ' . $label . ' مقصد با مبدأ یکسان نیست.');
     }
 
     foreach ($sourceText['nodes'] as $index => $sourceNode) {
@@ -1051,7 +1058,7 @@ function cms_multilingual_assert_html_translation_structure(string $sourceHtml, 
         if (cms_multilingual_translation_is_source_copy($sourceValue, $targetValue, $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)
             || !cms_multilingual_target_translation_is_valid($targetValue, $locale)) {
-            throw new DomainException('یکی از متن‌های قابل‌مشاهده مقصد ترجمه نشده یا مقدار محافظت‌شده آن تغییر کرده است؛ شماره قطعه: ' . ($index + 1));
+            throw new DomainException('یکی از متن‌های قابل‌مشاهده بخش ' . $label . ' مقصد ترجمه نشده یا مقدار محافظت‌شده آن تغییر کرده است؛ شماره قطعه: ' . ($index + 1));
         }
     }
     foreach ($sourceAttributes['nodes'] as $index => $sourceNode) {
@@ -1064,15 +1071,35 @@ function cms_multilingual_assert_html_translation_structure(string $sourceHtml, 
             || cms_multilingual_translation_is_source_copy($sourceValue, $targetValue, $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($sourceValue, $targetValue, $locale)
             || !cms_multilingual_target_translation_is_valid($targetValue, $locale)) {
-            throw new DomainException('یکی از ویژگی‌های دسترس‌پذیری مقصد ترجمه نشده یا ساختار آن تغییر کرده است؛ شماره ویژگی: ' . ($index + 1));
+            throw new DomainException('یکی از ویژگی‌های دسترس‌پذیری بخش ' . $label . ' مقصد ترجمه نشده یا ساختار آن تغییر کرده است؛ شماره ویژگی: ' . ($index + 1));
         }
     }
 }
 
-/**
- * Reject incomplete target HTML before it can become a publishable translation.
- * Language names in the public switcher are not page content and are excluded.
- */
+function cms_multilingual_assert_html_translation_structure(string $sourceHtml, string $targetHtml, string $locale): void
+{
+    foreach (['header', 'main', 'footer'] as $tag) {
+        if (preg_match('~<' . $tag . '\\b[^>]*>.*?</' . $tag . '\\s*>~is', $sourceHtml, $sourceMatch) !== 1
+            || preg_match('~<' . $tag . '\\b[^>]*>.*?</' . $tag . '\\s*>~is', $targetHtml, $targetMatch) !== 1) {
+            throw new DomainException('HTML مبدأ و مقصد باید هر دو بخش ' . $tag . ' معتبر داشته باشند.');
+        }
+        $sourceFragment = (string) $sourceMatch[0];
+        $targetFragment = (string) $targetMatch[0];
+        if ($tag === 'header') {
+            $switcherPattern = '~<ul\\b(?=[^>]*\\bclass=["\\x27][^"\\x27]*public-language-switcher[^"\\x27]*["\\x27])[^>]*>.*?</ul\\s*>~is';
+            $sourceFragment = preg_replace($switcherPattern, '', $sourceFragment) ?? $sourceFragment;
+            $targetFragment = preg_replace($switcherPattern, '', $targetFragment) ?? $targetFragment;
+        }
+        cms_multilingual_assert_html_fragment_translation_structure(
+            $sourceFragment,
+            $targetFragment,
+            $locale,
+            $tag,
+            $tag !== 'main'
+        );
+    }
+}
+
 function cms_multilingual_assert_target_html_localized(string $html, string $locale): void
 {
     $baseLocale = strtolower(explode('-', $locale)[0]);
@@ -1172,8 +1199,12 @@ function cms_multilingual_target_translation_is_valid(string $translation, strin
     }
 }
 
-function cms_multilingual_html_protected_signature(string $html, string $locale): array
+function cms_multilingual_html_protected_signature(string $html, string $locale, bool $allowLocalizedLinks = false): array
 {
+    if ($allowLocalizedLinks) {
+        $html = preg_replace('/\\b(?:dir|lang)\\s*=\\s*(["\\x27]).*?\\1/is', '$1=""', $html) ?? $html;
+        $html = preg_replace('/\\bhref\\s*=\\s*(["\\x27]).*?\\1/is', 'href="__LOCALIZED_LINK__"', $html) ?? $html;
+    }
     $tokens = cms_multilingual_protected_translation_tokens($html, $locale);
     $structure = [];
     foreach ($tokens['structure'] as $item) {
