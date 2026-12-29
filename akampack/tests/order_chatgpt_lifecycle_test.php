@@ -158,21 +158,12 @@ $assert($seoAutoTry !== false && $seoAutoCatch !== false,
         && str_contains($githubAdminSource, "$" . "canPublishOrders = ($" . "publishableOrderCount + $" . "legacyRetryableCount) > 0"),
         'GitHub send button and unsent summary use the same two supported queue paths');
 
-    $multilingualOrderSource = (string) file_get_contents(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php');
-    $assert(str_contains($multilingualOrderSource, "['completed', 'received', 'superseded', 'cancelled', 'rejected', 'returned', 'needs_revision']"),
-        'multilingual importer never re-imports rejected or returned source deliveries');
-    $assert(str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
-        && str_contains($githubAdminSource, 'expected_delivery_path قبلی آن را اصلاح/بازنویسی'),
-        'generated translation prompt rechecks authoritative remote status and forbids rewriting rejected orders');
-    $assert(str_contains($githubAdminSource, 'needs_revision و returned هر دو در یک چرخه مرجوعی/اصلاح قرار دارند')
-        && str_contains($githubAdminSource, 'وضعیت داخلی سفارش قدیمی را returned می‌کند'),
-        'generated translation prompt treats needs_revision as the remote rejection marker for the same returned/correction workflow');
-    $assert(str_contains($githubAdminSource, '$hasRejectedOrders')
-        && str_contains($githubAdminSource, "in_array($" . "orderStatus, ['returned', 'needs_revision'], true)"),
-        'needs_revision remains visible and is counted with returned orders in the GitHub summary');
-    $assert(str_contains($githubAdminSource, 'سفارش جایگزین مستقل با')
-        && str_contains($githubAdminSource, 'سفارش جایگزین: '),
-        'generated translation prompt explains the immutable replacement-order lifecycle');
+    $assert(!str_contains($githubAdminSource, 'status_path همان سفارش را مستقیماً از GitHub دوباره بخوان')
+        && !str_contains($githubAdminSource, 'expected_delivery_path قبلی آن را اصلاح/بازنویسی')
+        && !str_contains($githubAdminSource, 'needs_revision و returned هر دو در یک چرخه مرجوعی/اصلاح قرار دارند')
+        && !str_contains($githubAdminSource, 'سفارش جایگزین مستقل با')
+        && !str_contains($githubAdminSource, 'name="action" value="publish_multilingual_orders"'),
+        'the GitHub admin no longer generates prompts or actions for legacy multilingual JSON orders');
 
     fwrite(STDOUT, 'Order lifecycle integration tests passed (' . $checks . " assertions).\n");
 unset($GLOBALS['cms_github_test_transport']);
