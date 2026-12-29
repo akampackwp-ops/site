@@ -842,7 +842,7 @@ try {
     $assert(count($deletedIgnore) === 1
         && ($deletedIgnore[0]['reason_code'] ?? '') === 'tombstoned_order'
         && ($deletedIgnore[0]['classification'] ?? '') === 'terminal',
-        'reappearing tombstoned deliveries expose an explicit terminal reason instead of an unexplained ignored count: ' . json_encode($deletedIgnore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        'reappearing tombstoned deliveries expose an explicit terminal reason instead of an unexplained ignored count: ' . json_encode(['ignored' => $deletedSync['ignored'] ?? [], 'details' => $deletedSync['ignored_details'] ?? []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
     // A mid-flight GitHub failure must leave the source order available so
     // the same deletion can be retried without losing its replacement payload.
