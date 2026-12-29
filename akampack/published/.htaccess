@@ -20,7 +20,7 @@ AddDefaultCharset UTF-8
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/index\.html$ ../static.php?locale=$1&type=home [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/article/([^/]+)/index\.html$ ../static.php?locale=$1&type=article&slug=$2
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/article/([^/]+)/index\.html$ ../static.php?locale=$1&type=article&slug=$2 [B,QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/([^/]+)/index\.html$ ../static.php?locale=$1&type=page&slug=$2 [B,QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
