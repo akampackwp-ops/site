@@ -767,6 +767,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=5-20261223')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=site-favicon-1-20261226')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/favicon-picker.js?v=2-20261230')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/maintenance.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.css?v=site-sync-api-keys-2-20261226')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.js?v=site-sync-versioned-api-ui-20261226')) ?>" defer></script>
@@ -1227,90 +1228,7 @@ if (!is_link($syncHistoryPath) && is_file($syncHistoryPath)) {
 </div>
 <?php endif; ?></section>
 </section>
-<script>
-(() => {
-  const form = document.querySelector('.settings-tab-panel[data-settings-panel="general"] .settings-form');
-  const zone = form?.querySelector('.favicon-dropzone');
-  if (!zone) return;
-  const mediaId = form.querySelector('input[name="favicon_media_public_id"]');
-  const remove = form.querySelector('input[name="remove_favicon"]');
-  const deleteButton = form.querySelector('.favicon-delete-button');
-  const dialog = form.querySelector('.favicon-picker-dialog');
-  const search = dialog.querySelector('.favicon-picker-search');
-  const status = dialog.querySelector('.favicon-picker-status');
-  const grid = dialog.querySelector('.favicon-picker-grid');
-  const more = dialog.querySelector('.favicon-picker-more');
-  let page = 1, totalPages = 1, term = '', loading = false;
-  const render = (src) => {
-    let img = zone.querySelector('.favicon-dropzone-image');
-    let plus = zone.querySelector('.favicon-dropzone-plus');
-    if (src) {
-      if (!img) { img = document.createElement('img'); img.className = 'favicon-dropzone-image'; img.alt = 'پیش‌نمایش فایکون'; zone.appendChild(img); }
-      img.src = src;
-      if (plus) plus.remove();
-      deleteButton.hidden = false;
-    } else {
-      if (img) img.remove();
-      if (!plus) { plus = document.createElement('span'); plus.className = 'favicon-dropzone-plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+'; zone.appendChild(plus); }
-      deleteButton.hidden = true;
-    }
-  };
-  const safeUrl = value => {
-    if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') || value.startsWith('//')) return '';
-    try { const url = new URL(value, location.href); return url.origin === location.origin ? url.href : ''; } catch (_) { return ''; }
-  };
-  const load = async reset => {
-    if (loading) return;
-    loading = true;
-    if (reset) { page = 1; grid.replaceChildren(); }
-    status.textContent = 'در حال دریافت تصاویر…';
-    try {
-      const url = new URL('media-picker.php', location.href);
-      url.searchParams.set('mime_type', 'image');
-      url.searchParams.set('page', String(page));
-      if (term) url.searchParams.set('search', term);
-      const response = await fetch(url.href, {credentials: 'same-origin', headers: {Accept: 'application/json'}});
-      if (!response.ok) throw new Error('دریافت کتابخانه رسانه انجام نشد.');
-      const result = await response.json();
-      if (!Array.isArray(result.items)) throw new Error('پاسخ کتابخانه رسانه معتبر نیست.');
-      totalPages = Number(result.total_pages) || 1;
-      result.items.forEach(item => {
-        const src = safeUrl(item.media_url);
-        if (!src || !['image/png', 'image/jpeg', 'image/webp'].includes(String(item.mime_type || ''))) return;
-        const button = document.createElement('button');
-        button.type = 'button'; button.className = 'favicon-picker-item';
-        const image = document.createElement('img'); image.src = src; image.alt = ''; image.loading = 'lazy';
-        const label = document.createElement('span'); label.textContent = String(item.name || 'تصویر');
-        button.append(image, label);
-        button.addEventListener('click', () => {
-          mediaId.value = String(item.id);
-          remove.checked = false;
-          render(src);
-          dialog.hidden = true;
-        });
-        grid.append(button);
-      });
-      status.textContent = result.total ? String(result.total) + ' تصویر در کتابخانه موجود است.' : 'تصویری پیدا نشد.';
-      more.hidden = page >= totalPages;
-    } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'خطا در دریافت تصاویر.';
-      more.hidden = true;
-    } finally { loading = false; }
-  };
-  zone.addEventListener('click', () => { dialog.hidden = false; load(true); search.focus(); });
-  dialog.querySelector('.favicon-picker-close').addEventListener('click', () => { dialog.hidden = true; });
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.hidden = true; });
-  search.addEventListener('keydown', event => {
-    if (event.key === 'Enter') { event.preventDefault(); term = search.value.trim(); load(true); }
-  });
-  more.addEventListener('click', () => { if (page < totalPages) { page++; load(false); } });
-  deleteButton.addEventListener('click', () => {
-    mediaId.value = '';
-    remove.checked = true;
-    render('');
-  });
-})();
-</script>
+
 </main>
 <?php require __DIR__ . '/layout-end.php'; ?>
 
