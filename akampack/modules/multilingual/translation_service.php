@@ -433,6 +433,12 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
                 $translationMatchesCurrentSource = $artifact['source_fingerprint'] !== ''
                     && str_contains($remoteHtml, $sourceMarker);
+                if (!$translationMatchesCurrentSource) {
+                    // GitHub may contain an older translation revision. Keep it as-is
+                    // and leave the notice open until the assistant updates the marker.
+                    $unchanged[] = $relativePath;
+                    continue;
+                }
                 $localHash = is_file($file) ? (string) @hash_file('sha256', $file) : '';
                 $storedSha = is_array($stored) ? (string) ($stored['github_sha'] ?? '') : '';
                 $storedHash = is_array($stored) ? (string) ($stored['html_hash'] ?? '') : '';
