@@ -98,6 +98,11 @@ try {
         require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     }
     $githubSyncResult = cms_multilingual_sync_published_html_to_github($pdo, min(500, max(100, $limit * 5)));
+    // A newly received assistant-edited page becomes a published locale entry;
+    // refresh the sitemap after the pull so it is discoverable immediately.
+    if (function_exists('cms_multilingual_build_sitemap')) {
+        cms_multilingual_build_sitemap($pdo);
+    }
     // The service's failed count is limited to this batch; expose persisted failures too,
     // otherwise a queue with only failed rows can misleadingly look empty.
     $failedTotal = (int) $pdo->query(
@@ -106,12 +111,13 @@ try {
     fwrite(
         STDOUT,
         sprintf(
-            "Multilingual build queue: processed=%d failed_this_run=%d failed_total=%d pending=%d; GitHub HTML synced=%d unchanged=%d deleted=%d. Translation notices are plain text.\n",
+            "Multilingual build queue: processed=%d failed_this_run=%d failed_total=%d pending=%d; GitHub HTML synced=%d pulled=%d unchanged=%d deleted=%d. Translation notices are plain text.\n",
             (int) ($buildResult['processed'] ?? 0),
             (int) ($buildResult['failed'] ?? 0),
             $failedTotal,
             (int) ($buildResult['remaining'] ?? 0),
             count($githubSyncResult['synced'] ?? []),
+            count($githubSyncResult['pulled'] ?? []),
             count($githubSyncResult['unchanged'] ?? []),
             count($githubSyncResult['deleted'] ?? [])
         )
