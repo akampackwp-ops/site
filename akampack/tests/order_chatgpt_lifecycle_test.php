@@ -703,7 +703,7 @@ try {
     $verifiedRemoteReason = json_decode((string) ($remoteFiles[$deletedRemoteReasonPath] ?? ''), true);
     $assert(is_array($verifiedRemoteArchive)
         && hash_equals(
-            (string) ($archiveRetryOrderAfter['delivery_sha256'] ?? ''),
+            (string) ($archiveRetryOrderAfter['returned_delivery_sha256'] ?? ''),
             cms_order_chatgpt_delivery_payload_sha256($verifiedRemoteArchive)
         )
         && ($verifiedRemoteReason['site_id'] ?? null) === CMS_SITE_ID
