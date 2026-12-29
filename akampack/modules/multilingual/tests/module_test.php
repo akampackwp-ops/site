@@ -114,7 +114,7 @@ foreach (['translation-order.php', 'translation-export.php', 'translation-import
     'translation-shared-export.php', 'translation-shared-import.php', 'translation-publish.php'] as $endpoint) {
     $path = $siteRoot . '/admin/' . $endpoint;
     $body = is_file($path) ? (string) file_get_contents($path) : '';
-    $assert($body !== '' && str_contains($body, '410') && str_contains($body, 'روند JSON ترجمه'),
+    $assert($body !== '' && str_contains($body, '410') && str_contains($body, 'JSON ترجمه') && str_contains($body, 'HTML منتشرشده'),
         'legacy admin endpoint is permanently retired: ' . $endpoint);
 }
 $assert(!str_contains($moduleSource, "'translation.publish_entry' =>")
