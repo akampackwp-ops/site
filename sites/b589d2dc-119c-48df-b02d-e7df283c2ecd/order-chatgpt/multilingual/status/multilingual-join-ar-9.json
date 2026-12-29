@@ -1,0 +1,12 @@
+{
+    "schema_version": 1,
+    "module": "multilingual",
+    "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+    "order_id": "ml-20261229-143839-fca5a31e",
+    "internal_order_id": "ml-20261229-143839-fca5a31e",
+    "request_id": "multilingual-join-ar-9",
+    "remote_order_filename": "multilingual-join-ar-9.json",
+    "status": "processing",
+    "updated_at": "2026-12-29T14:45:06+00:00",
+    "note": "سفارش دریافت شد و برای ترجمه در حال پردازش است."
+}
