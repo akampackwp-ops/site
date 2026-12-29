@@ -9,6 +9,17 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     if (!$condition) throw new RuntimeException('Multilingual HTML validation contract failed: ' . $message);
 };
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+$adminContent = (string) file_get_contents(dirname(__DIR__, 2) . '/admin/content.php');
+$assert(str_contains($adminContent, "CMS_BASE_PATH . '/' . rawurlencode((string) $item['slug']) . '/'")
+    && !str_contains($adminContent, "($type === 'page' ? 'page/' : 'article/')"),
+    'published content list links use the root-level canonical slug without legacy page/article prefixes');
+$assert(str_contains($service, "'site:archive'") && str_contains($service, "'published/fa/blog/index.html'")
+    && str_contains($service, "'site:home'") && str_contains($service, "'published/fa/index.html'"),
+    'Persian blog archive and configured homepage have independent static outputs and artifact records');
+$assert(str_contains($service, "INNER JOIN content_items c ON c.id = s.homepage_page_id")
+    && str_contains($service, "cms_content_json_load('page', (string) $homepage['public_id'])"),
+    'the Persian root HTML is rendered from the page selected in Site Settings');
+
 $assert(cms_multilingual_normalize_base_path('C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs') === '/akampack',
     'Windows absolute installation paths are converted to the URL path relative to the document root');
 $assert(cms_multilingual_normalize_base_path('C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs\\akampack', 'C:\\xampp\\htdocs\\akampack') === '',
