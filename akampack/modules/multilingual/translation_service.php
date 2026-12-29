@@ -222,11 +222,11 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
 
     $rows = $pdo->query(
-        "SELECT html_path, html_hash FROM mod_multilingual_source_outputs
+        "SELECT html_path, html_hash, 1 AS is_source FROM mod_multilingual_source_outputs
          WHERE html_path LIKE 'published/%/page/%/index.html'
             OR html_path LIKE 'published/%/article/%/index.html'
-         UNION
-         SELECT html_path, html_hash FROM mod_multilingual_entries
+         UNION ALL
+         SELECT html_path, html_hash, 0 AS is_source FROM mod_multilingual_entries
          WHERE status = 'published' AND html_path IS NOT NULL
            AND (html_path LIKE 'published/%/page/%/index.html'
              OR html_path LIKE 'published/%/article/%/index.html')
@@ -240,7 +240,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         }
         $hash = (string) ($row['html_hash'] ?? '');
         if (preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) continue;
-        $active[$path] = $hash;
+        $active[$path] = ['hash' => $hash, 'is_source' => (int) ($row['is_source'] ?? 0) === 1];
     }
 
     $lookup = $pdo->prepare(
@@ -253,12 +253,16 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     );
     $synced = [];
     $unchanged = [];
-    foreach ($active as $relativePath => $expectedHash) {
+    foreach ($active as $relativePath => $artifact) {
+        $expectedHash = $artifact['hash'];
+        $isSource = $artifact['is_source'];
         $lookup->execute(['path' => $relativePath]);
         $stored = $lookup->fetch(PDO::FETCH_ASSOC);
         if (is_array($stored)
-            && hash_equals((string) $stored['html_hash'], $expectedHash)
-            && preg_match('/\A[a-f0-9]{40}\z/iD', (string) $stored['github_sha']) === 1) {
+            && preg_match('/\A[a-f0-9]{40}\z/iD', (string) $stored['github_sha']) === 1
+            && (!$isSource || hash_equals((string) $stored['html_hash'], $expectedHash))) {
+            // Target HTML is assistant-owned after its first appearance in GitHub.
+            // Never replace it from the local legacy translation cache.
             $unchanged[] = $relativePath;
             continue;
         }
@@ -272,6 +276,14 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             throw new RuntimeException('هش فایل HTML عمومی با خروجی ثبت‌شده مطابقت ندارد: ' . $relativePath);
         }
         $existing = cms_github_workspace_request('GET', $relativePath);
+        if (!$isSource && !is_array($stored)
+            && is_string($existing['sha'] ?? null)
+            && preg_match('/\A[a-f0-9]{40}\z/iD', $existing['sha']) === 1) {
+            // Adopt an existing target file without replacing potentially newer assistant edits.
+            $upsert->execute(['path' => $relativePath, 'hash' => $expectedHash, 'sha' => $existing['sha']]);
+            $unchanged[] = $relativePath;
+            continue;
+        }
         $payload = [
             'message' => 'Sync generated public HTML ' . $relativePath,
             'content' => base64_encode($html),
@@ -314,7 +326,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     return ['synced' => $synced, 'unchanged' => $unchanged, 'deleted' => $deleted];
 }
 
-/** Create durable per-locale translation memory for individual source segments. */
 function cms_multilingual_ensure_segment_memory_table(PDO $pdo): void
 {
     $pdo->exec(
