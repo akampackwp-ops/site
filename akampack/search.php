@@ -181,7 +181,7 @@ try {
         $heading . ' — ' . $siteName,
         '',
         $body,
-        $urlPrefix . '/articles/',
+        $urlPrefix . '/blog/',
         'article',
         ''
     );
