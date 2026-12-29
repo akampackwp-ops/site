@@ -2928,11 +2928,29 @@ function cms_order_chatgpt_sync_module(string $module): array
 {
     cms_order_chatgpt_storage_bootstrap();
     if (!cms_order_chatgpt_module_valid($module)) throw new InvalidArgumentException('شناسه ماژول معتبر نیست.');
-    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'errors' => [], 'completion_markers' => []];
+    $result = ['statuses' => [], 'deliveries' => [], 'ignored' => [], 'ignored_statuses' => [], 'ignored_details' => [], 'errors' => [], 'completion_markers' => []];
     $result['completion_markers'] = cms_order_chatgpt_sync_completed_markers($module);
-    $recordIgnored = static function (string $kind, string $name) use (&$result): void {
+$recordIgnored = static function (
+        string $kind,
+        string $name,
+        string $reasonCode = 'not_eligible',
+        string $reason = 'این فایل در این نوبت شرایط اعمال روی سفارش محلی را نداشت.',
+        ?string $orderId = null,
+        string $classification = 'intentional'
+    ) use (&$result, $module): void {
         if ($kind === 'status') $result['ignored_statuses'][] = $name;
         else $result['ignored'][] = $name;
+        if (count($result['ignored_details']) < 200) {
+            $result['ignored_details'][] = [
+                'module' => $module,
+                'kind' => $kind,
+                'file' => $name,
+                'order_id' => $orderId,
+                'reason_code' => $reasonCode,
+                'reason' => $reason,
+                'classification' => in_array($classification, ['intentional', 'recoverable', 'terminal', 'unknown'], true) ? $classification : 'unknown',
+            ];
+        }
     };
     $readableOrderIds = [];
     $ambiguousReadableNames = [];
@@ -2975,7 +2993,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 continue;
             }
             if (!is_array($entry)) {
-                $recordIgnored($kind, '[invalid-entry]');
+                $recordIgnored($kind, '[invalid-entry]', 'malformed_directory_entry', 'ورودی پوشه GitHub ساختار آرایه‌ای معتبر ندارد؛ ساختار مخزن یا پاسخ API باید بررسی شود.', null, 'recoverable');
                 $result['errors'][] = ['file' => '[invalid-entry]', 'remote_path' => '', 'remote_blob_sha' => '', 'type' => 'MalformedDirectoryEntry', 'message' => 'یکی از ورودی‌های پوشه GitHub ساختار معتبری ندارد.'];
                 error_log('ChatGPT order synchronization ignored a malformed GitHub directory entry for ' . $module . '/' . $kind);
                 continue;
@@ -2985,13 +3003,13 @@ function cms_order_chatgpt_sync_module(string $module): array
             if (!is_string($type) || !in_array($type, ['file', 'dir'], true)
                 || !is_string($name) || (preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9-]{5,95}\\.json\\z/D', $name) !== 1 && preg_match($readableFilenamePattern, $name) !== 1)
                 || !is_string($entry['path'] ?? null) || $entry['path'] !== $directory . '/' . $name) {
-                $recordIgnored($kind, is_string($name) ? $name : '[invalid-name]');
+                $recordIgnored($kind, is_string($name) ? $name : '[invalid-name]', 'invalid_directory_entry', 'نام، نوع یا مسیر فایل با قرارداد پوشه سفارش‌ها سازگار نیست؛ مسیر و نام فایل باید اصلاح شود.', null, 'recoverable');
                 $result['errors'][] = ['file' => is_string($name) ? $name : '[invalid-name]', 'remote_path' => is_string($entry['path'] ?? null) ? $entry['path'] : '', 'remote_blob_sha' => is_string($entry['sha'] ?? null) ? $entry['sha'] : '', 'type' => 'InvalidDirectoryEntry', 'message' => 'نام یا مسیر فایل GitHub با قرارداد همگام‌سازی سازگار نیست.'];
                 error_log('ChatGPT order synchronization ignored an invalid GitHub directory entry for ' . $module . '/' . $kind);
                 continue;
             }
             if ($type === 'dir') {
-                $recordIgnored($kind, $name);
+                $recordIgnored($kind, $name, 'unexpected_directory', 'این ورودی پوشه است، نه فایل وضعیت یا تحویل؛ پوشه اضافی وارد چرخه سفارش نمی‌شود.', null, 'intentional');
                 continue;
             }
             $id = substr($name, 0, -5);
@@ -2999,7 +3017,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 $id = $readableOrderIds[$name] ?? '';
                 if (!cms_order_chatgpt_id_valid($id)) {
                     if (cms_order_chatgpt_order_is_tombstoned($module, '', $name)) {
-                        $recordIgnored($kind, $name);
+                        $recordIgnored($kind, $name, 'tombstoned_order', 'این سفارش قبلاً در فهرست حذف یا بایگانی قطعی ثبت شده و عمداً دوباره دریافت نمی‌شود.', null, 'terminal');
                         continue;
                     }
                     try {
@@ -3027,13 +3045,13 @@ function cms_order_chatgpt_sync_module(string $module): array
                     }
                 }
                 if (!cms_order_chatgpt_id_valid($id)) {
-                    $recordIgnored($kind, $name);
+                    $recordIgnored($kind, $name, 'local_order_mapping_missing', 'شناسه داخلی سفارش از نگاشت محلی یا بسته اصلی GitHub بازیابی نشد؛ اتصال امن فایل به سفارش هنوز اثبات نشده است.', null, 'recoverable');
                     $result['errors'][] = ['file' => $name, 'type' => 'LocalOrderMappingMissing', 'message' => 'شناسه داخلی سفارش از روی چرخه محلی و نام فایل نمایشی قابل بازیابی نیست.'];
                     continue;
                 }
             }
             if (cms_order_chatgpt_order_is_tombstoned($module, $id, $name)) {
-                $recordIgnored($kind, $name);
+                $recordIgnored($kind, $name, 'tombstoned_order', 'این سفارش در فهرست tombstone قرار دارد و دریافت دوباره فایل آن ممنوع است.', $id, 'terminal');
                 continue;
             }
             try {
@@ -3046,7 +3064,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     if (is_file($preOrderPath) && !is_link($preOrderPath)) {
                         $preOrder = cms_order_chatgpt_json_read($preOrderPath);
                         if (cms_order_chatgpt_returned_blob_is_unchanged($preOrder, $remoteBlobSha)) {
-                            $recordIgnored($kind, $name);
+                            $recordIgnored($kind, $name, 'unchanged_returned_delivery', 'اثر انگشت این تحویل قبلاً مرجوع شده است؛ نسخه تکراری آرشیو یا وارد نمی‌شود.', $id, 'terminal');
                             continue;
                         }
                         if (($preOrder['status'] ?? '') === 'returned'
@@ -3082,20 +3100,20 @@ function cms_order_chatgpt_sync_module(string $module): array
                 $remoteId = array_key_exists('internal_order_id', $remote) ? $remote['internal_order_id'] : (array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null));
                 $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if (!cms_order_chatgpt_remote_record_belongs_to_site($remote)
                     || !is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
-                    $recordIgnored($kind, $name);
+                    $recordIgnored($kind, $name, 'remote_identity_mismatch', 'شناسه داخلی، ماژول یا تعلق فایل به سایت با سفارش مورد انتظار تطبیق ندارد؛ برای جلوگیری از ورود بین‌سایتی متوقف شد.', $id, 'recoverable');
                     $result['errors'][] = ['file' => $name, 'type' => 'IdentityMismatch', 'message' => 'شناسه داخلی فایل وضعیت/تحویل با نام فایل یا ماژول تطبیق ندارد.'];
                     continue;
                 }
                 $orderPath = cms_order_chatgpt_local_path('orders', $module, $id);
                 if (!is_file($orderPath) || is_link($orderPath)) {
-                    $recordIgnored($kind, $name);
+                    $recordIgnored($kind, $name, 'local_order_missing', 'فایل GitHub سفارش متناظر در فضای خصوصی این نصب پیدا نشد؛ بازیابی نگاشت یا همگام‌سازی سفارش لازم است.', $id, 'recoverable');
                     $result['errors'][] = ['file' => $name, 'type' => 'LocalOrderMissing', 'message' => 'سفارش متناظر در فضای خصوصی CMS پیدا نشد.'];
                     continue;
                 }
                 $currentOrder = cms_order_chatgpt_json_read($orderPath);
                 if (cms_order_chatgpt_readable_filename_matches($module, $name)) {
                     $knownFilename=$currentOrder['remote_order_filename']??null;
-                    if (is_string($knownFilename) && $knownFilename !== $name) { $recordIgnored($kind, $name); $result['errors'][] = ['file' => $name, 'type' => 'RemoteFilenameMismatch', 'message' => 'نام فایل GitHub با نام فایل ثبت‌شده برای سفارش محلی یکسان نیست.']; continue; }
+                    if (is_string($knownFilename) && $knownFilename !== $name) { $recordIgnored($kind, $name, 'remote_filename_mismatch', 'نام فایل با نام مرجع ثبت‌شده برای سفارش محلی متفاوت است؛ فایل به سفارش دیگری متصل نمی‌شود.', $id, 'recoverable'); $result['errors'][] = ['file' => $name, 'type' => 'RemoteFilenameMismatch', 'message' => 'نام فایل GitHub با نام فایل ثبت‌شده برای سفارش محلی یکسان نیست.']; continue; }
                     if ($knownFilename === null) {
                         $expectedOrderPath = cms_order_chatgpt_remote_directory($module, 'orders') . '/' . $name;
                         $expectedDeliveryPath = cms_order_chatgpt_remote_directory($module, 'deliveries') . '/' . $name;
@@ -3121,11 +3139,11 @@ function cms_order_chatgpt_sync_module(string $module): array
                     // A multilingual return is terminal: its immutable source order
                     // must never be revived by a late status or delivery file. A fresh
                     // replacement order carries every subsequent translation attempt.
-                    $recordIgnored($kind, $name);
+                    $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش مرجوعی، ردشده، لغوشده یا جایگزین‌شده است؛ فایل دیررس نباید سفارش اصلی را زنده کند.', $id, 'terminal');
                     continue;
                 }
                 if ($kind === 'deliveries' && cms_order_chatgpt_returned_delivery_is_unchanged($currentOrder, $remote)) {
-                    $recordIgnored($kind, $name);
+                    $recordIgnored($kind, $name, 'unchanged_returned_delivery', 'محتوای تحویل با نسخه مرجوع‌شده یکسان است؛ فقط تحویل اصلاح‌شده با محتوای تازه قابل بررسی است.', $id, 'terminal');
                     continue;
                 }
                 if ($kind === 'deliveries' && ($currentOrder['status'] ?? '') === 'returned') {
@@ -3156,19 +3174,19 @@ function cms_order_chatgpt_sync_module(string $module): array
                     try {
                         $currentOrder = cms_order_chatgpt_json_read($orderPath);
                         if (in_array(($currentOrder['status'] ?? ''), ['completed', 'superseded'], true)) {
-                            $recordIgnored($kind, $name);
+                            $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش تکمیل یا جایگزین شده است و نشانگر رد دیررس نمی‌تواند وضعیت آن را تغییر دهد.', $id, 'terminal');
                             continue;
                         }
                         $remoteUpdatedAt = $remote['updated_at'] ?? null;
                         if (!is_string($remoteUpdatedAt) || !cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)) {
-                            $recordIgnored($kind, $name);
+                            $recordIgnored($kind, $name, 'invalid_remote_timestamp', 'زمان فایل رد تحویل معتبر نیست؛ برای جلوگیری از تغییر اشتباه وضعیت، نشانگر اعمال نشد.', $id, 'recoverable');
                             error_log('ChatGPT duplicate-rejection delivery ignored: invalid remote timestamp for ' . $module . '/' . $id);
                             continue;
                         }
                         $localUpdatedAt = $currentOrder['status_updated_at'] ?? null;
                         if (is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
-                            $recordIgnored($kind, $name);
+                            $recordIgnored($kind, $name, 'stale_remote_timestamp', 'زمان نشانگر رد از آخرین وضعیت محلی قدیمی‌تر یا مساوی است؛ به‌روزرسانی کهنه اعمال نشد.', $id, 'intentional');
                             continue;
                         }
                         cms_order_chatgpt_update_local_order_unlocked($module, $id, [
@@ -3195,19 +3213,19 @@ function cms_order_chatgpt_sync_module(string $module): array
                     } catch (Throwable $returnError) {
                         $result['errors'][] = ['file' => $name, 'type' => 'ReturnArchiveFailure', 'message' => substr($returnError->getMessage(), 0, 500)];
                     }
-                    $recordIgnored($kind, $name);
+                    $recordIgnored($kind, $name, 'duplicate_rejection_processed', 'نشانگر رد تکراری پردازش شد؛ تحویل اصلی برای اصلاح به چرخه مرجوعی منتقل شد.', $id, 'terminal');
                     continue;
                 }
                 if ($kind === 'status' && ($currentOrder['status'] ?? '') === 'returned') {
                     // A stale remote status must not revive an unchanged returned delivery.
                     // The return is cleared only when a different delivery payload arrives.
-                    $recordIgnored($kind, $name);
+                    $recordIgnored($kind, $name, 'returned_order_status_ignored', 'سفارش مرجوعی با فایل وضعیت قدیمی دوباره فعال نمی‌شود؛ فقط سفارش جایگزین معتبر است.', $id, 'terminal');
                     continue;
                 }
                 if ($kind === 'status') {
                     $status = $remote['status'] ?? null;
                     if (!is_string($status) || !in_array($status, ['processing', 'delivery_received', 'needs_revision', 'failed'], true)) {
-                        $recordIgnored($kind, $name);
+                        $recordIgnored($kind, $name, 'invalid_remote_status', 'مقدار وضعیت در فایل GitHub جزو وضعیت‌های مجاز نیست؛ فایل باید با قرارداد وضعیت هماهنگ شود.', $id, 'recoverable');
                         $result['errors'][] = ['file' => $name, 'type' => 'InvalidRemoteStatus', 'message' => 'وضعیت فایل GitHub برای همگام‌سازی معتبر نیست.'];
                         continue;
                     }
@@ -3220,12 +3238,12 @@ function cms_order_chatgpt_sync_module(string $module): array
                     try {
                         $currentOrder = cms_order_chatgpt_json_read($orderPath);
                         if (($currentOrder['status'] ?? '') === 'superseded' || ($currentOrder['status'] ?? '') === 'completed') {
-                            $recordIgnored($kind, $name);
+                            $recordIgnored($kind, $name, 'terminal_order_status', 'سفارش تکمیل یا جایگزین شده است و فایل وضعیت دیررس اجازه بازگرداندن آن را ندارد.', $id, 'terminal');
                             continue;
                         }
                         $remoteUpdatedAt = $remote['updated_at'] ?? null;
                         if (!is_string($remoteUpdatedAt) || !cms_order_chatgpt_timestamp_valid($remoteUpdatedAt)) {
-                            $recordIgnored($kind, $name);
+                            $recordIgnored($kind, $name, 'invalid_status_timestamp', 'زمان به‌روزرسانی فایل وضعیت معتبر نیست؛ وضعیت محلی بدون تغییر باقی ماند.', $id, 'recoverable');
                             $result['errors'][] = ['file' => $name, 'type' => 'InvalidStatusTimestamp', 'message' => 'زمان به‌روزرسانی فایل وضعیت GitHub معتبر نیست.'];
                             error_log('ChatGPT remote status ignored: invalid timestamp for ' . $module . '/' . $id);
                             continue;
@@ -3276,7 +3294,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                         if (!$authoritativeCompletedDelivery && !$authoritativeMultilingualRevision
                             && is_string($localUpdatedAt) && cms_order_chatgpt_timestamp_valid($localUpdatedAt)
                             && strtotime($remoteUpdatedAt) <= strtotime($localUpdatedAt)) {
-                            $recordIgnored($kind, $name);
+                            $recordIgnored($kind, $name, 'stale_status_timestamp', 'فایل وضعیت از آخرین وضعیت محلی قدیمی‌تر است و برای جلوگیری از عقب‌گرد وضعیت نادیده گرفته شد.', $id, 'intentional');
                             continue;
                         }
                         $statusChanges = [
@@ -3298,7 +3316,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 } else {
                     $packageType = $remote['package_type'] ?? null;
                     if ($packageType !== null && (!is_string($packageType) || !in_array($packageType, ['analysis_delivery', 'delivery'], true))) {
-                        $recordIgnored($kind, $name);
+                        $recordIgnored($kind, $name, 'invalid_delivery_package_type', 'نوع بسته تحویل با نوع‌های مجاز قرارداد سفارش سازگار نیست.', $id, 'recoverable');
                         $result['errors'][] = ['file' => $name, 'type' => 'InvalidDeliveryPackageType', 'message' => 'نوع بسته تحویل در فایل GitHub معتبر نیست.'];
                         continue;
                     }
@@ -3379,7 +3397,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                     }
                 }
             } catch (Throwable $exception) {
-                $recordIgnored($kind, $name);
+                $recordIgnored($kind, $name, 'sync_exception', 'هنگام اعتبارسنجی یا ذخیره فایل استثنا رخ داد؛ متن خطا در فهرست خطاهای همگام‌سازی ثبت شده است.', isset($id) && cms_order_chatgpt_id_valid((string) $id) ? (string) $id : null, 'recoverable');
                 $result['errors'][] = ['file' => $name, 'type' => get_class($exception), 'message' => substr($exception->getMessage(), 0, 500), 'remote_blob_sha' => $remoteBlobSha ?? ''];
                 error_log('ChatGPT order synchronization skipped ' . $module . '/' . $name . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
             }
