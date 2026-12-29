@@ -2203,12 +2203,13 @@ function cms_multilingual_revision_replacement_changes(array $order, string $loc
     $byLocale = is_array($order['revision_replacement_order_ids'] ?? null)
         ? $order['revision_replacement_order_ids'] : [];
     $byLocale[$locale] = $replacementId;
-    $legacyId = count($byLocale) === 1 ? reset($byLocale) : null;
+    $legacyId = $order['revision_replacement_order_id'] ?? null;
+    if (!is_string($legacyId) && count($byLocale) === 1) $legacyId = reset($byLocale);
     return [
         'revision_replacement_order_ids' => $byLocale,
-        // Preserve the old scalar only while the source order has one locale.
-        // A multi-locale order must never silently point every locale at one join.
-        'revision_replacement_order_id' => is_string($legacyId) ? $legacyId : null,
+        // Keep the legacy scalar as a compatibility hint; the locale map is
+        // authoritative whenever a locale-specific entry exists.
+        'revision_replacement_order_id' => is_string($legacyId) && cms_order_chatgpt_id_valid($legacyId) ? $legacyId : null,
         'revision_replacement_created_at' => gmdate(DATE_ATOM),
     ];
 }
