@@ -816,10 +816,9 @@ $assert(($manifest['version'] ?? '') === '1.18.28'
     'module upgrade backfills every existing draft and published content item into the durable automation queue');
 $assert(str_contains($moduleSource, 'cms_multilingual_queue_rebuild($pdo, true);'),
     'module upgrade queues a bounded audit of every published translation so incomplete legacy HTML is removed from the index until repaired');
-$seoCommitPosition = strpos($seoOrderSource, '$pdo->commit();');
-$seoQueuePosition = strpos($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event($pdo, $contentId,');
-$assert($seoCommitPosition !== false && $seoQueuePosition !== false && $seoCommitPosition < $seoQueuePosition,
-    'SEO delivery commits all metadata before enqueueing the event that may publish a plain-text translation notice');
+$assert(!str_contains($seoOrderSource, 'cms_order_chatgpt_enqueue_content_event(')
+    && !str_contains($seoOrderSource, 'app/order_chatgpt_automation.php'),
+    'SEO delivery imports do not enqueue or trigger translation notices');
 $autoSeoPosition = strpos($automationSource, 'cms_seo_create_auto_chatgpt_order(');
 $autoTranslationNoticePosition = strpos($automationSource, 'cms_multilingual_publish_translation_notices(');
 $assert($autoSeoPosition !== false && $autoTranslationNoticePosition !== false && $autoTranslationNoticePosition < $autoSeoPosition
