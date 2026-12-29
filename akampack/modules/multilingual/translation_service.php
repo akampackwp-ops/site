@@ -1476,7 +1476,7 @@ function cms_multilingual_record_category_slug_change(PDO $pdo, string $locale, 
         || !cms_multilingual_slug_is_valid($oldSlug) || !cms_multilingual_slug_is_valid($newSlug)) return;
     $prefix = cms_multilingual_language_prefix($pdo, $locale);
     if ($prefix === '') throw new InvalidArgumentException('پیشوند زبان مقصد برای دسته ترجمه‌شده معتبر نیست.');
-    $oldBase = '/' . $prefix . '/articles/category/' . $oldSlug;
+    $oldBase = '/' . $prefix . '/blog/category/' . $oldSlug;
     $newBase = '/' . $prefix . '/articles/category/' . $newSlug;
     $count = $pdo->prepare(
         "SELECT COUNT(*) FROM mod_multilingual_entries
@@ -3224,7 +3224,7 @@ function cms_multilingual_build_document(
         }
     } elseif ($sourceId === '') {
         $isArticleArchive = str_starts_with($canonicalPath, '/blog')
-            || str_contains($canonicalPath, '/articles/');
+            || str_contains($canonicalPath, '/blog/');
         $archivePage = max(1, (int) ($archiveContext['page'] ?? 1));
         $archiveCategoryId = isset($archiveContext['source_category_id'])
             ? (int) $archiveContext['source_category_id'] : 0;
@@ -3314,7 +3314,7 @@ function cms_multilingual_build_document(
                         if ($targetCategoryTotal < 1
                             || $archivePage > (int) ceil($targetCategoryTotal / 12)) continue;
                         $targetPath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                            . (string) $alternate['url_prefix'] . '/articles/category/'
+                            . (string) $alternate['url_prefix'] . '/blog/category/'
                             . rawurlencode((string) $targetCategoryRow['slug'])
                             . ($archivePage > 1 ? '/page/' . $archivePage : '') . '/';
                     } else {
@@ -3325,7 +3325,7 @@ function cms_multilingual_build_document(
                         $targetCount->execute(['locale' => (string) $alternate['locale']]);
                         if ($archivePage > max(1, (int) ceil((int) $targetCount->fetchColumn() / 12))) continue;
                         $targetPath = rtrim(cms_multilingual_site_origin(), '/') . rtrim($basePath, '/') . '/'
-                            . (string) $alternate['url_prefix'] . '/articles/'
+                            . (string) $alternate['url_prefix'] . '/blog/'
                             . ($archivePage > 1 ? 'page/' . $archivePage . '/' : '');
                     }
                 } else {
