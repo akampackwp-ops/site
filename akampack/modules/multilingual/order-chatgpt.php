@@ -2079,7 +2079,7 @@ function cms_order_chatgpt_import_multilingual(): array
             }
         }
     }
-    return ['imported' => $imported, 'downloaded_deliveries' => array_values(array_unique($sync['deliveries'] ?? [])), 'deliveries' => array_values(array_unique($sync['deliveries'] ?? [])), 'ignored' => $ignored, 'ignored_details' => array_slice($ignoredDetails, 0, 5000), 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'revision_orders_returned' => array_values(array_unique($revisionOrdersReturned)), 'revision_order_links' => $revisionOrderLinks, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
+    return ['imported' => $imported, 'downloaded_deliveries' => array_values(array_unique($sync['deliveries'] ?? [])), 'deliveries' => array_values(array_unique($sync['deliveries'] ?? [])), 'ignored' => $ignored, 'ignored_details' => array_slice($ignoredDetails, 0, 5000), 'deferred' => $deferred, 'resolved_revision_orders' => array_values(array_unique($resolvedRevisionOrders)), 'revision_orders_created' => array_values(array_unique($revisionOrdersCreated)), 'revision_orders_returned' => array_values(array_unique($revisionOrdersReturned)), 'revision_order_links' => $revisionOrderLinks, 'ignored_statuses' => $sync['ignored_statuses'] ?? [], 'ignored_by_kind' => $sync['ignored_by_kind'] ?? [], 'statuses' => $sync['statuses'] ?? [], 'sync_errors' => $sync['errors'] ?? [], 'failures' => $failures];
 }
 
 /**
