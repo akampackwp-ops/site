@@ -231,13 +231,15 @@ $assert(str_contains($workerSource, 'cms_multilingual_queue_missing_source_html(
     && strpos($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)') < strpos($workerSource, '$buildService($pdo, $limit)'),
     'worker reconciles Persian HTML before processing the durable static-output queue');
 $staticSource = (string) file_get_contents($siteRoot . '/static.php');
-$assert(str_contains($staticSource, 'KAVEH_SHARED_CHROME_INLINE')
-    && str_contains($staticSource, 'if (!$sharedAlreadyInlined)'),
-    'the PHP fallback skips shared-fragment injection for already-complete static HTML');
-$assert(str_contains($rootHtaccess, 'published/fa/index.html')
-    && str_contains($rootHtaccess, 'published/')
-    && str_contains($rootHtaccess, 'static.php'),
-    'public routing prefers generated HTML before PHP fallback');
+$assert(str_contains($staticSource, '$sharedDirectory')
+    && str_contains($staticSource, 'str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html)')
+    && str_contains($staticSource, "header('Cache-Control: public, max-age=0, must-revalidate')")
+    && !str_contains($staticSource, 'if (!$sharedAlreadyInlined)'),
+    'the PHP fallback composes the latest locale fragments for old and newly generated cached HTML on every request');
+$assert(str_contains($rootHtaccess, 'RewriteRule ^$ static.php?locale=fa&type=home')
+    && str_contains($rootHtaccess, 'static.php?locale=fa&type=page')
+    && str_contains($rootHtaccess, 'Public HTML routes go through static.php'),
+    'public routing uses the shared-fragment composer without exposing internal cache paths');
 $assert(str_contains($publishedHtaccess, 'Cache-Control "public, max-age=300')
     && str_contains($publishedHtaccess, 'Cache-Control "no-store"'),
     'published HTML is cacheable while PHP fallback and error responses are not stored');
