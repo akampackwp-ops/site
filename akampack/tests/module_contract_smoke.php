@@ -562,9 +562,10 @@ $assert(!is_file($root . '/modules/multilingual/order-chatgpt.php')
     && !is_file($root . '/modules/multilingual/order.schema.json')
     && !is_file($root . '/modules/multilingual/delivery.schema.json')
     && !is_file($root . '/modules/multilingual/status.schema.json')
-    && is_file($root . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php'),
-    'the retired multilingual order adapter and schemas exist only as isolated test fixtures, never in the runtime module');
-
+    && !is_file($root . '/modules/multilingual/tests/fixtures/legacy-order-chatgpt.php'),
+    'the retired multilingual order adapter, schemas and test fixture are absent');
+$assert(!is_dir($root . '/order-chatgpt/multilingual'),
+    'the application contains no multilingual JSON order storage directory');
 $legacySiteOrderDirectories = glob(dirname($root) . '/sites/*/order-chatgpt/multilingual', GLOB_ONLYDIR) ?: [];
 $assert($legacySiteOrderDirectories === [],
     'the repository contains no per-site multilingual JSON order, status or delivery directory');
@@ -573,10 +574,19 @@ $assert(str_contains($legacyWorker, "$" . "module !== 'multilingual'")
     && !str_contains($legacyWorker, "cms_order_chatgpt_process_module('multilingual'"),
     'the generic order worker never dispatches the retired multilingual JSON pipeline');
 
-$assert(str_contains($translationService, 'function cms_multilingual_source_metadata_hash'), 'Multilingual translations fingerprint all source metadata independently');
-$assert(str_contains($translationService, 'metadata_sha256'), 'Translation packages carry a source metadata fingerprint');
-$assert(str_contains($translationService, "'schema' => 3") && str_contains($translationService, "!in_array((\$package['schema'] ?? null), [1, 2, 3], true)"), 'Translation imports accept compatible package schemas only with metadata hash validation');
-$assert(str_contains($translationService, "!in_array((\$bundle['schema'] ?? null), [1, 2], true)"), 'Translation bundle imports accept only compatible schema versions');
+$assert(!str_contains($translationService, 'function cms_multilingual_source_metadata_hash')
+    && !str_contains($translationService, 'function cms_multilingual_export_bundle')
+    && !str_contains($translationService, 'function cms_multilingual_import_bundle')
+    && !str_contains($translationService, 'function cms_multilingual_process_translation_jobs')
+    && !str_contains($translationService, 'function cms_multilingual_publish_entry')
+    && !str_contains($translationService, 'function cms_multilingual_rebuild_published_entry'),
+    'legacy JSON package, provider and private-body publisher functions are absent from runtime');
+$assert(str_contains($translationNoticeSource, 'function cms_multilingual_publish_translation_notices')
+    && str_contains($translationNoticeSource, 'translation-notices/')
+    && str_contains($translationNoticeSource, 'akampack-source-fingerprint')
+    && !str_contains($translationNoticeSource, 'seo_'),
+    'published content uses plain-text source-fingerprinted notices independent of SEO');
+
 $assert(!str_contains($translationNoticeSource, 'order.schema.json')
     && !str_contains($translationNoticeSource, 'delivery.schema.json')
     && !str_contains($translationNoticeSource, 'cms_multilingual_import_chatgpt_orders'),
