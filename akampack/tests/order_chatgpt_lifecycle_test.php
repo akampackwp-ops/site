@@ -473,6 +473,9 @@ try {
     $remoteReceivedBeforeCmsValidation = cms_order_chatgpt_github_read($returnedRemoteOrderPath);
     $remoteReceivedBeforeCmsValidation['status'] = 'received';
     $remoteReceivedBeforeCmsValidation['queue_status'] = 'pending';
+    $remoteReceivedBeforeCmsValidation['local_outbox'] = true;
+    $remoteReceivedBeforeCmsValidation['send_error'] = 'stale transport timeout';
+    $remoteReceivedBeforeCmsValidation['remote_update_pending'] = true;
     cms_order_chatgpt_github_write($returnedRemoteOrderPath, $remoteReceivedBeforeCmsValidation, 'Simulate uploaded delivery before CMS validation');
     $returnedRecord = cms_order_chatgpt_mark_delivery_returned(
         'multilingual',
@@ -495,6 +498,12 @@ try {
         && ($returnedRemoteOrder['queue_status'] ?? '') === 'failed'
         && !empty($translationAfterReturnSync['remote_return_marker_synced'])
         && empty($translationAfterReturnSync['remote_return_pending'])
+        && empty($translationAfterReturnSync['local_outbox'])
+        && ($translationAfterReturnSync['send_error'] ?? null) === ''
+        && empty($translationAfterReturnSync['remote_update_pending'])
+        && !array_key_exists('local_outbox', $returnedRemoteOrder)
+        && !array_key_exists('send_error', $returnedRemoteOrder)
+        && !array_key_exists('remote_update_pending', $returnedRemoteOrder)
         && ($remoteFiles[$returnedStatusPath] ?? null) === $returnedStatusRawBefore,
         'returned multilingual orders are removed from the remote pending queue while the immutable needs_revision status file remains unchanged');
     $assert(!in_array($translationId, $returnedSync['deliveries'] ?? [], true),
