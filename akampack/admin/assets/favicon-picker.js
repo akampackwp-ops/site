@@ -16,6 +16,17 @@
     const close = dialog.querySelector('.favicon-picker-close');
     if (!search || !status || !grid || !more || !close) return;
 
+    const savedPreview = zone.querySelector('.favicon-dropzone-image');
+    if (savedPreview) {
+      savedPreview.addEventListener('error', () => {
+        const fallback = savedPreview.dataset.fallbackSrc || '';
+        if (fallback && savedPreview.src !== fallback) {
+          savedPreview.dataset.fallbackSrc = '';
+          savedPreview.src = fallback;
+        }
+      });
+    }
+
     let page = 1, totalPages = 1, term = '', loading = false;
     const render = (src) => {
       let img = zone.querySelector('.favicon-dropzone-image');
