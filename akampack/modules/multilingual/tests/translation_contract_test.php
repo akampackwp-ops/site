@@ -31,6 +31,8 @@ $sourceSignature = cms_multilingual_html_protected_signature($sourceHtml, 'en');
 $targetSignature = cms_multilingual_html_protected_signature($targetHtml, 'en');
 $assert($sourceSignature['structure'] === $targetSignature['structure'],
     'direct HTML translation preserves tag hierarchy, classes, asset sources and element structure');
+cms_multilingual_assert_html_translation_structure($sourceHtml, $targetHtml, 'en');
+$assert(true, 'direct HTML structure validator accepts translated text while preserving markup and protected values');
 $assert($sourceSignature['tokens'] === $targetSignature['tokens'],
     'direct HTML translation preserves protected numeric and technical tokens');
 $assert(cms_multilingual_custom_html_has_root_tag('<header class="site"><nav>Menu</nav></header>', 'header'),
