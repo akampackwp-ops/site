@@ -6,6 +6,31 @@ declare(strict_types=1);
  * outside order-chatgpt: no JSON order, delivery, status or private outbox is created.
  * Repeated source changes update the same notice file until the translation is handled.
  */
+function cms_multilingual_ensure_translation_notices_table(PDO $pdo): void
+{
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS mod_multilingual_translation_notices (
+            notice_path VARCHAR(512) NOT NULL,
+            source_content_id CHAR(26) NOT NULL,
+            locale VARCHAR(35) NOT NULL,
+            source_fingerprint CHAR(64) NOT NULL,
+            body MEDIUMTEXT NOT NULL,
+            status ENUM('pending','sent','closed') NOT NULL DEFAULT 'pending',
+            github_sha CHAR(40) NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            sent_at TIMESTAMP NULL DEFAULT NULL,
+            PRIMARY KEY (notice_path),
+            UNIQUE KEY mod_multilingual_translation_notices_source_locale_unique (source_content_id, locale),
+            KEY mod_multilingual_translation_notices_status_updated_index (status, updated_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+}
+
+/**
+ * Queue one local plain-text notice per target locale. No GitHub API calls are
+ * made here; the dashboard's explicit Send action publishes queued notices.
+ */
 function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null, ?array $confirmedSourcePaths = null): array
 {
     if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
@@ -13,6 +38,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $contentId) !== 1) {
         throw new InvalidArgumentException('هویت سایت یا محتوای اعلان ترجمه معتبر نیست.');
     }
+    cms_multilingual_ensure_translation_notices_table($pdo);
     $sourceQuery = $pdo->prepare(
         "SELECT public_id, content_type, title, slug, source_hash
          FROM content_items WHERE public_id = :id AND status = 'published' LIMIT 1"
@@ -20,7 +46,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     $sourceQuery->execute(['id' => $contentId]);
     $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
     if (!is_array($source) || !in_array($source['content_type'] ?? '', ['page', 'article'], true)) {
-        return ['status' => 'not-published', 'published' => [], 'unchanged' => []];
+        return ['status' => 'not-published', 'queued' => [], 'unchanged' => []];
     }
     $sourceHash = (string) ($source['source_hash'] ?? '');
     if (preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
@@ -106,7 +132,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $checkSlug->execute(['locale' => $locale, 'slug' => $targetSlug, 'source_id' => $contentId]);
         $slugOwner = $checkSlug->fetchColumn();
         if (is_string($slugOwner) && $slugOwner !== '') {
-            throw new RuntimeException('نامک زبان مقصد برای محتوای دیگری رزرو شده است؛ اعلان ترجمه بدون بازنویسی صفحه دیگر متوقف شد: ' . $locale . '/' . $targetSlug);
+            throw new RuntimeException('نامک زبان مقصد برای محتوای دیگری رزرو شده است؛ اعلان ترجمه بدون بازنویسی صفحه دیگر متوقف شد: ' . $locale);
         }
         $entryValues = [
             'source_id' => $contentId,
@@ -126,25 +152,8 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     }
 
     $sourcePath = 'published/fa/' . $type . '/' . $sourceSlug . '/index.html';
-    // The worker normally builds and syncs all source HTML in one batch, then
-    // passes the confirmed paths here. Standalone callers retain a safe fallback.
-    if ($confirmedSourcePaths === null) {
-        if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
-            throw new RuntimeException('ساخت HTML فارسی پیش از اعلان ترجمه تأیید نشد.');
-        }
-        $syncResult = cms_multilingual_sync_published_html_to_github($pdo, 500);
-        $availableSourcePaths = array_merge(
-            is_array($syncResult['synced'] ?? null) ? $syncResult['synced'] : [],
-            is_array($syncResult['unchanged'] ?? null) ? $syncResult['unchanged'] : []
-        );
-    } else {
-        $availableSourcePaths = array_values(array_filter(
-            $confirmedSourcePaths,
-            static fn ($path): bool => is_string($path)
-        ));
-    }
-    if (!in_array($sourcePath, $availableSourcePaths, true)) {
-        throw new RuntimeException('ثبت HTML فارسی در GitHub پیش از اعلان ترجمه تأیید نشد.');
+    if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
+        throw new RuntimeException('ساخت HTML فارسی پیش از صف‌کردن اعلان ترجمه تأیید نشد.');
     }
     $sourceOutputQuery = $pdo->prepare(
         'SELECT source_hash, html_hash FROM mod_multilingual_source_outputs
@@ -152,20 +161,33 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     );
     $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
     $sourceOutput = $sourceOutputQuery->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($sourceOutput)
-        || !hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))) {
-        throw new RuntimeException('HTML فارسی ثبت‌شده با نسخه فعلی منبع یکسان نیست؛ اعلان ترجمه به تعویق افتاد.');
-    }
     $siteRoot = realpath(dirname(__DIR__, 2));
     $sourceFile = $siteRoot !== false
         ? $siteRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourcePath) : '';
-    if ($siteRoot === false || $sourceFile === '' || is_link($sourceFile) || !is_file($sourceFile)
+    if (!is_array($sourceOutput)
+        || !hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))
+        || $siteRoot === false || $sourceFile === '' || is_link($sourceFile) || !is_file($sourceFile)
         || !cms_multilingual_path_within(realpath($sourceFile) ?: '', $siteRoot)
         || !hash_equals((string) ($sourceOutput['html_hash'] ?? ''), (string) @hash_file('sha256', $sourceFile))) {
         throw new RuntimeException('فایل HTML فارسی ثبت‌شده با اثر انگشت خروجی یکسان نیست؛ اعلان ترجمه به تعویق افتاد.');
     }
 
-    $published = [];
+    $findNotice = $pdo->prepare(
+        'SELECT body, status FROM mod_multilingual_translation_notices WHERE notice_path = :notice_path LIMIT 1'
+    );
+    $saveNotice = $pdo->prepare(
+        "INSERT INTO mod_multilingual_translation_notices
+            (notice_path, source_content_id, locale, source_fingerprint, body, status)
+         VALUES (:notice_path, :source_content_id, :locale, :source_fingerprint, :body, 'pending')
+         ON DUPLICATE KEY UPDATE
+            source_fingerprint = VALUES(source_fingerprint),
+            body = VALUES(body),
+            status = 'pending',
+            github_sha = NULL,
+            sent_at = NULL,
+            updated_at = CURRENT_TIMESTAMP"
+    );
+    $queued = [];
     $unchanged = [];
     foreach ($targets as $target) {
         $locale = $target['locale'];
@@ -179,31 +201,23 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
             . "اقدام: HTML فارسی را با HTML مقصد مقایسه کن. برای هر سکشن تغییرکرده (برای نمونه hero)، کل سکشن فعلی را از HTML فارسی بردار و جایگزین سکشن متناظر در HTML مقصد کن؛ همه عناصر، تگ‌ها، ترتیب، id، class، data-*، ویژگی‌ها، لینک‌ها، منابع رسانه‌ای و ساختار ظاهری سکشن باید از نسخه فارسی جدید هماهنگ شوند. سپس متن‌های قابل‌مشاهده و ویژگی‌های متنی دسترس‌پذیری همان سکشن را به زبان مقصد ترجمه کن؛ هیچ متن فارسی در خروجی باقی نماند. سکشن‌های بدون تغییر را دست‌نخورده نگه دار. اطلاعات و امتیاز سئو خارج از این فرایند است و نباید تغییر کند. نشانگر بالا را دقیقاً در ابتدای HTML مقصد نگه دار/به‌روز کن تا CMS نسخه ترجمه را تشخیص دهد. فایل اعلان را حذف نکن؛ Worker پس از دریافت HTML و تأیید نشانگر نسخه، آن را خودکار می‌بندد.\n";
         $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
-        $existing = cms_github_workspace_request('GET', $noticePath);
-        $existingContent = is_string($existing['content'] ?? null)
-            ? base64_decode((string) $existing['content'], true) : false;
-        if (is_string($existingContent) && hash_equals($body, $existingContent)) {
+        $findNotice->execute(['notice_path' => $noticePath]);
+        $existing = $findNotice->fetch(PDO::FETCH_ASSOC);
+        if (is_array($existing) && is_string($existing['body'] ?? null)
+            && hash_equals($body, $existing['body'])) {
             $unchanged[] = $locale;
             continue;
         }
-        $payload = [
-            'message' => 'Update plain-text translation notice for ' . $locale . ' ' . $contentId,
-            'content' => base64_encode($body),
-            'branch' => 'main',
-        ];
-        if (is_string($existing['sha'] ?? null)
-            && preg_match('/\A[a-f0-9]{40}\z/iD', $existing['sha']) === 1) {
-            $payload['sha'] = $existing['sha'];
-        }
-        $written = cms_github_workspace_request('PUT', $noticePath, $payload);
-        if (($written['content']['path'] ?? null) !== $noticePath
-            || !is_string($written['content']['sha'] ?? null)
-            || preg_match('/\A[a-f0-9]{40}\z/iD', $written['content']['sha']) !== 1) {
-            throw new RuntimeException('ثبت اعلان متنی ترجمه در GitHub تأیید نشد: ' . $locale);
-        }
-        $published[] = $locale;
+        $saveNotice->execute([
+            'notice_path' => $noticePath,
+            'source_content_id' => $contentId,
+            'locale' => $locale,
+            'source_fingerprint' => $sourceFingerprint,
+            'body' => $body,
+        ]);
+        $queued[] = $locale;
     }
-    return ['status' => 'published', 'published' => $published, 'unchanged' => $unchanged];
+    return ['status' => 'queued', 'queued' => $queued, 'unchanged' => $unchanged];
 }
 
 /** Marker interface for permanent translation failures that require a correction order. */
