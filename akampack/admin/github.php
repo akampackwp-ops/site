@@ -49,7 +49,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $languageSyncSummary = '';
             try {
                 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
-                $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500);
+                $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'send');
                 $languageNotices = cms_multilingual_publish_queued_translation_notices(cms_auth_db(), 500);
                 $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
                     . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت؛ اعلان ترجمه: '
@@ -191,7 +191,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $languageSyncSummary = '';
             try {
                 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
-                $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500);
+                $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'receive');
                 $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
                     . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت.';
             } catch (Throwable $languageSyncError) {
