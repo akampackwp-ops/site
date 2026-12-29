@@ -2100,6 +2100,17 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
         $needsArchiveRetry = $hasPayload && (!empty($record['archive_error']) || !$hasRemoteArchive);
         $needsReasonRetry = !$hasRemoteReason;
         if (!$publishRemote || (!$needsArchiveRetry && !$needsReasonRetry)) {
+            $remoteMarkerSynced = false;
+            $remoteMarkerError = '';
+            if ($publishRemote) {
+                try {
+                    $marker = cms_order_chatgpt_publish_returned_order_marker($module, $orderId, $order, $record);
+                    $remoteMarkerSynced = ($marker['synced'] ?? false) === true;
+                    $remoteMarkerError = (string) ($marker['error'] ?? '');
+                } catch (Throwable $markerError) {
+                    $remoteMarkerError = substr($markerError->getMessage(), 0, 500);
+                }
+            }
             cms_order_chatgpt_update_local_order($module, $orderId, [
                 'status' => 'returned',
                 'status_note' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
@@ -2112,6 +2123,9 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
                 'returned_delivery_local_path' => (string) ($record['local_delivery_path'] ?? ''),
                 'returned_remote_blob_sha' => (string) ($record['source_blob_sha'] ?? ''),
                 'return_archive_error' => (string) ($record['archive_error'] ?? ''),
+                'remote_return_pending' => !$remoteMarkerSynced,
+                'remote_return_marker_synced' => $remoteMarkerSynced,
+                'remote_return_error' => $remoteMarkerError,
             ]);
             return [
                 'module' => $module,
@@ -2122,6 +2136,8 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
                 'delivery_sha256' => (string) ($record['delivery_sha256'] ?? ''),
                 'delivery_available' => $hasPayload,
                 'archive_error' => (string) ($record['archive_error'] ?? ''),
+                'remote_return_pending' => !$remoteMarkerSynced,
+                'remote_return_error' => $remoteMarkerError,
                 'already_returned' => true,
             ];
         }
@@ -2158,6 +2174,17 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
             }
             cms_order_chatgpt_json_write($localReasonPath, $record);
         }
+        $remoteMarkerSynced = false;
+        $remoteMarkerError = '';
+        if ($publishRemote) {
+            try {
+                $marker = cms_order_chatgpt_publish_returned_order_marker($module, $orderId, $order, $record);
+                $remoteMarkerSynced = ($marker['synced'] ?? false) === true;
+                $remoteMarkerError = (string) ($marker['error'] ?? '');
+            } catch (Throwable $markerError) {
+                $remoteMarkerError = substr($markerError->getMessage(), 0, 500);
+            }
+        }
         cms_order_chatgpt_update_local_order($module, $orderId, [
             'status' => 'returned',
             'status_note' => (string) ($record['reason'] ?? ($order['return_reason'] ?? '')),
@@ -2170,6 +2197,9 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
             'returned_delivery_local_path' => (string) ($record['local_delivery_path'] ?? ''),
             'returned_remote_blob_sha' => (string) ($record['source_blob_sha'] ?? ''),
             'return_archive_error' => (string) ($record['archive_error'] ?? ''),
+            'remote_return_pending' => !$remoteMarkerSynced,
+            'remote_return_marker_synced' => $remoteMarkerSynced,
+            'remote_return_error' => $remoteMarkerError,
         ]);
         return [
             'module' => $module,
@@ -2180,6 +2210,8 @@ function cms_order_chatgpt_retry_returned_archive_unlocked(string $module, strin
             'delivery_sha256' => (string) ($record['delivery_sha256'] ?? ''),
             'delivery_available' => !empty($record['delivery_available']),
             'archive_error' => $archiveError !== '' ? $archiveError : (string) ($record['archive_error'] ?? ''),
+            'remote_return_pending' => !$remoteMarkerSynced,
+            'remote_return_error' => $remoteMarkerError,
             'already_returned' => true,
         ];
     }
