@@ -3277,51 +3277,21 @@ function cms_multilingual_record_equivalent_slug_aliases(
 }
 
 /** Return the private directory used for crash-safe publication journals. */
-function cms_multilingual_copy_publish_backup(string $source, string $destination): void
+/** Serialize source HTML builds and GitHub reconciliation with one private worker lock. */
+function cms_multilingual_with_build_lock(callable $callback): mixed
 {
-    if (is_link($source) || !is_file($source) || is_link($destination) || file_exists($destination)) {
-        throw new RuntimeException('مسیر نسخه پشتیبان انتشار معتبر نیست.');
-    }
-    $input = @fopen($source, 'rb');
-    if ($input === false) throw new RuntimeException('فایل خروجی قبلی برای پشتیبان‌گیری باز نشد.');
-    $output = @fopen($destination, 'x+b');
-    if ($output === false) {
-        fclose($input);
-        throw new RuntimeException('فایل نسخه پشتیبان انتشار ساخته نشد.');
-    }
-    try {
-        $copied = stream_copy_to_stream($input, $output);
-        if (!is_int($copied) || !fflush($output)
-            || (function_exists('fsync') && !fsync($output))) {
-            throw new RuntimeException('ثبت پایدار نسخه پشتیبان انتشار ناموفق بود.');
-        }
-    } catch (Throwable $exception) {
-        fclose($input);
-        fclose($output);
-        @unlink($destination);
-        throw $exception;
-    }
-    fclose($input);
-    fclose($output);
-    if (PHP_OS_FAMILY !== 'Windows' && !@chmod($destination, 0600)) {
-        @unlink($destination);
-        throw new RuntimeException('مجوز نسخه پشتیبان انتشار امن نشد.');
-    }
-}
-
-/** Atomically persist one publication journal before changing a public file. */
-function cms_multilingual_with_publish_lock(callable $callback): mixed
-{
-    $directory = cms_multilingual_publish_journal_directory();
-    $lockPath = $directory . DIRECTORY_SEPARATOR . 'publish.lock';
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    if ($privateRoot === false) throw new RuntimeException('فضای خصوصی برای قفل بازسازی در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory($privateRoot, ['modules', 'multilingual', 'locks']);
+    $lockPath = $directory . DIRECTORY_SEPARATOR . 'build.lock';
     if (is_link($lockPath) || (file_exists($lockPath) && !is_file($lockPath))) {
-        throw new RuntimeException('قفل انتشار ترجمه معتبر نیست.');
+        throw new RuntimeException('قفل بازسازی چندزبانه معتبر نیست.');
     }
     $lock = @fopen($lockPath, 'c+b');
-    if ($lock === false) throw new RuntimeException('قفل انتشار ترجمه در دسترس نیست.');
+    if ($lock === false) throw new RuntimeException('قفل بازسازی چندزبانه در دسترس نیست.');
     try {
         if (PHP_OS_FAMILY !== 'Windows') @chmod($lockPath, 0600);
-        if (!flock($lock, LOCK_EX)) throw new RuntimeException('دریافت قفل انتشار ترجمه ناموفق بود.');
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException('دریافت قفل بازسازی چندزبانه ناموفق بود.');
         return $callback();
     } finally {
         @flock($lock, LOCK_UN);
@@ -3329,7 +3299,7 @@ function cms_multilingual_with_publish_lock(callable $callback): mixed
     }
 }
 
-/** Publish a reviewed translation only after reconciling every interrupted publication. */
+/** Remove obsolete archive pages beyond the current pagination range. */
 function cms_multilingual_archive_prune_pages(string $root, string $directory, int $maxPage): void
 {
     if (is_link($directory) || !is_dir($directory)) return;
@@ -4100,7 +4070,7 @@ function cms_multilingual_process_queue(PDO $pdo, int $limit = 10): array
     if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
         throw new InvalidArgumentException('اندازه دسته بازسازی یا وضعیت تراکنش معتبر نیست.');
     }
-    return cms_multilingual_with_publish_lock(static function () use ($pdo, $limit): array {
+    return cms_multilingual_with_build_lock(static function () use ($pdo, $limit): array {
             return cms_multilingual_process_queue_unlocked($pdo, $limit);
     });
 }
