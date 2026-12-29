@@ -973,6 +973,8 @@ $assert($githubSyncCode !== ''
     && str_contains($githubSyncCode, "'is_pending' => (int) (\$row['is_pending'] ?? 0) === 1")
     && str_contains($githubSyncCode, "status IN ('draft', 'published')")
     && str_contains($githubSyncCode, 'HTML ترجمه‌شده باید عنوان اصلی h1 داشته باشد')
+    && str_contains($githubSyncCode, "if (!\$isSource && !empty(\$artifact['is_pending']))")
+    && str_contains($githubSyncCode, 'Never upload an old local')
     && str_contains($githubSyncCode, "'pulled' => \$pulled")
     && str_contains($githubSyncCode, "cms_github_workspace_request('DELETE', \$trackedPath")
     && str_contains($workerSource, 'cms_multilingual_sync_published_html_to_github($pdo'),
@@ -994,6 +996,9 @@ $assert($noticeFunctionCode !== ''
     && str_contains($noticeFunctionCode, 'published/fa-IR/')
     && str_contains($noticeFunctionCode, 'published/\' . $locale . \'/')
     && str_contains($noticeFunctionCode, 'base64_encode($body)')
+    && str_contains($noticeFunctionCode, '$sourceFingerprint')
+    && str_contains($noticeFunctionCode, 'اثر انگشت نسخه محتوای فارسی')
+    && str_contains($noticeFunctionCode, 'همین فایل اعلان متنی را حذف کن')
     && !str_contains($noticeFunctionCode, 'order-chatgpt/multilingual'),
     'translation work is announced using one plain-text notice per locale outside the legacy order folder');
 $assert(str_contains($githubCoreSource, 'translation-notices/[a-z]{2,3}')
