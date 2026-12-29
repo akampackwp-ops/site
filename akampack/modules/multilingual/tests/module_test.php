@@ -111,9 +111,10 @@ $assert(str_contains($serviceSource, 'published/fa/')
     'Persian page and article output paths use the public static tree');
 $homeLocaleMap = json_decode((string) file_get_contents($siteRoot . '/published/locale-home-map.html'), true, 32, JSON_THROW_ON_ERROR);
 $assert(($homeLocaleMap['locales']['fa'] ?? '') === 'آکام-پک'
-    && ($homeLocaleMap['locales']['ar'] ?? '') === 'أكام-باك'
-    && !array_key_exists('fa-IR', $homeLocaleMap['locales'] ?? []),
-    'published homepage routing uses fa and the Arabic homepage slug rather than fa-IR or a Latin Arabic slug');
+    && !array_key_exists('fa-IR', $homeLocaleMap['locales'] ?? [])
+    && !array_key_exists('ar', $homeLocaleMap['locales'] ?? [])
+    && !array_key_exists('en', $homeLocaleMap['locales'] ?? []),
+    'published homepage routing advertises only the available Persian homepage until target HTML is translated and published');
  $assert(str_contains($moduleSource, "locale = 'fa-IR'")
     && str_contains($moduleSource, "locale = 'fa'")
     && str_contains($moduleSource, "published/fa-IR/")
