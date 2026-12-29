@@ -1148,4 +1148,7 @@ $assert(str_contains($githubAdminSource, 'روند سفارش JSON ترجمه غ
 $moduleSource = (string) file_get_contents(dirname(__DIR__) . '/module.php');
 $assert(!str_contains($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingual_translation_jobs'),
     'new multilingual installs and upgrades no longer create the retired automatic translation-job table');
+$assert(str_contains($moduleSource, "DROP TABLE mod_multilingual_translation_jobs")
+    && str_contains($moduleSource, "SET status = 'cancelled', last_error = 'Retired in favor of direct HTML review'"),
+    'module upgrade cancels and removes the retired provider translation-job queue');
 fwrite(STDOUT, 'Multilingual schema contract tests passed (' . $assertions . " assertions).\n");
