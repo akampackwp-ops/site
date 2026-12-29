@@ -466,6 +466,12 @@ if ($canServe) {
         http_response_code(503);
         exit('خروجی سایت در دسترس نیست.');
     }
+    $sharedInlineMarker = '<!--KAVEH_SHARED_CHROME_INLINE-->';
+    $sharedAlreadyInlined = str_contains($html, $sharedInlineMarker);
+    if ($sharedAlreadyInlined) {
+        $html = str_replace($sharedInlineMarker, '', $html);
+    }
+    if (!$sharedAlreadyInlined) {
     $headerMarker = '<!--KAVEH_SHARED_HEADER-->';
     $footerMarker = '<!--KAVEH_SHARED_FOOTER-->';
     $localeDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
@@ -560,6 +566,7 @@ if ($canServe) {
         } else {
             $html = preg_replace('/<footer\\b(?=[^>]*\\bclass=["\\x27][^"\\x27]*\\bfooter\\b)[^>]*>.*?<\\/footer>/s', (string) $sharedFooter, $html, 1) ?? $html;
         }
+    }
     }
     $canonicalBase = rtrim((string) ($seoSettings['site_url'] ?? ''), '/');
     $quoteSet = '["' . chr(39) . ']';
