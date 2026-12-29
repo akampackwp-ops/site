@@ -763,26 +763,24 @@ $assert(str_contains($brandLanguageRules, 'LDPE') && str_contains($brandLanguage
 $automationSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php'));
 $settingsSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php'));
 $seoAuditSaveSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__, 3) . '/admin/seo-audit-save.php'));
-$assert(str_contains($settingsSource, 'foreach (array_keys($selected) as $targetLocale)')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $targetLocale')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders($pdo') && str_contains($settingsSource, '[$targetLocale]')
-    && str_contains($settingsSource, 'rechecks already-enabled locales')
-    && str_contains($sharedOrderSource, 'function cms_multilingual_create_auto_shared_chatgpt_orders(PDO $pdo, int $actorId, ?array $targetLocales = null)'),
-    'saving language settings rechecks every selected locale for incomplete published pages and shared strings');
+$assert(str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)')
+    && !str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale(')
+    && !str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders('),
+    'saving language settings queues a bounded scan for plain-text notices instead of JSON translation orders');
 $assert(str_contains($automationSource, "'language_enabled'")
     && str_contains($automationSource, "'seo_score_updated'")
     && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_exists')
-    && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_store'),
-    'explicit publication and saved-language reconciliation can authorize initial order creation while existing orders remain protected from duplication');
+    && str_contains($automationSource, 'cms_order_chatgpt_publication_marker_store')
+    && str_contains($automationSource, 'cms_multilingual_publish_translation_notices('),
+    'publication and language reconciliation create text notices without generating translation order files');
 $assert(str_contains($seoAuditSaveSource, 'seo-score-updated:')
-    && str_contains($automationSource, 'waiting-for-seo-score-100'),
-    'a current 100-point audit can retry a previously authorized publication after SEO completion');
+    && !str_contains($automationSource, 'waiting-for-seo-score-100')
+    && !str_contains($automationSource, 'waiting-for-seo-metadata'),
+    'SEO audit updates remain independent and never gate or reactivate translation notice work');
 $assert(str_contains($automationSource, "'translation-reconcile-per-locale-v3'")
     && str_contains($automationSource, "'translation_reconcile'")
-    && str_contains($automationSource, "translation_reconcile' ||")
-    && str_contains($automationSource, "content_type'] ?? '') === 'page'")
-    && str_contains($automationSource, "cms_seo_create_auto_chatgpt_order"),
-    'published-content reconciliation replays translation logic with a versioned event and avoids duplicate article SEO reviews');
+    && str_contains($automationSource, "['seo_delivery_applied', 'language_enabled', 'seo_score_updated', 'translation_reconcile']"),
+    'published-content reconciliation uses a versioned notice event and explicitly excludes translation reconciliation from SEO orders');
 $orderSource = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(dirname(__DIR__) . '/order-chatgpt.php'));
 $assert(str_contains($orderSource, 'cms_order_chatgpt_multilingual_resolve_covered_revisions(')
     && str_contains($orderSource, "'resolved_revision_orders' => array_values(array_unique(\$resolvedRevisionOrders))")
