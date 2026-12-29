@@ -571,7 +571,13 @@ $assert(!str_contains($translationNoticeSource, 'order.schema.json')
     'the notice publisher has no dependency on legacy JSON translation order or delivery packages');
 $assert(str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade adds source and pending metadata hash columns');
 $assert(str_contains($multilingualModule, "WHERE status = 'published' AND id > :last_id"), 'Multilingual install, activation and upgrade backfill only published pages and articles for plain-text notices');
-$assert(str_contains($multilingualModule, '$installRevision') && str_contains($multilingualModule, '$upgradeRevision'), 'Multilingual install and upgrade wake previously waiting automation events');
+$assert(str_contains($multilingualModule, '$installRevision')
+    && str_contains($multilingualModule, '$upgradeRevision')
+    && str_contains($multilingualModule, 'translation-reconcile-multilingual-install-')
+    && str_contains($multilingualModule, 'translation-reconcile-multilingual-activate-')
+    && str_contains($multilingualModule, 'translation-reconcile-multilingual-upgrade-')
+    && str_contains($automation, "'translation_reconcile'"),
+    'Multilingual install, activation and upgrade enqueue translation-only reconciliation events, never SEO orders');
 $assert(($multilingualManifest['version'] ?? '') === '1.18.30', 'Multilingual source-route upgrade migration is versioned');
 $assert(!is_dir($root . '/order-chatgpt/multilingual'), 'the retired multilingual JSON order storage directory is absent from the application tree');
 $assert(str_contains($multilingualModule, 'if ($activeLocales === [])')
