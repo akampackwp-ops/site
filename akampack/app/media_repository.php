@@ -730,7 +730,14 @@ function cms_media_repository_favicon_link(PDO $pdo): string
     $settings = cms_settings_repository_get($pdo);
     $publicId = $settings['favicon_media_public_id'] ?? null;
     if (!is_string($publicId) || preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $publicId) !== 1) return '';
-    $item = cms_media_repository_find($pdo, $publicId);
+    // Read only the public metadata here. Do not trigger legacy-media migration
+    // while a multilingual worker may already hold a transaction.
+    $lookup = $pdo->prepare(
+        "SELECT public_id, stored_name, mime_type FROM media_items
+         WHERE public_id = :public_id LIMIT 1"
+    );
+    $lookup->execute(['public_id' => $publicId]);
+    $item = $lookup->fetch(PDO::FETCH_ASSOC);
     if (!is_array($item)
         || !in_array((string) ($item['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) return '';
     $url = cms_media_public_url($item);
