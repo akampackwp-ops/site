@@ -5,26 +5,26 @@ AddDefaultCharset UTF-8
 # Direct requests whose original HTTP request names /published are forbidden.
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteCond %{THE_REQUEST} \\s/+[^?\\s]*published(?:/|\\s) [NC]
+    RewriteCond %{THE_REQUEST} \s/+[^?\s]*published(?:/|\s) [NC]
     RewriteRule ^ - [F,END,NC]
 
     # Missing artifacts retain the existing safe PHP fallback; existing HTML is
     # returned by Apache as a file, with no bootstrap, database or module runtime.
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/index\\.html$ ../static.php?locale=fa-IR&type=home [QSA,END]
+    RewriteRule ^fa-IR/index\.html$ ../static.php?locale=fa-IR&type=home [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/page/([^/]+)/index\\.html$ ../static.php?locale=fa-IR&type=page&slug=$1 [B,QSA,END]
+    RewriteRule ^fa-IR/page/([^/]+)/index\.html$ ../static.php?locale=fa-IR&type=page&slug=$1 [B,QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^fa-IR/article/([^/]+)/index\\.html$ ../static.php?locale=fa-IR&type=article&slug=$1 [B,QSA,END]
+    RewriteRule ^fa-IR/article/([^/]+)/index\.html$ ../static.php?locale=fa-IR&type=article&slug=$1 [B,QSA,END]
 
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/index\\.html$ ../static.php?locale=$1&type=home [QSA,END]
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/index\.html$ ../static.php?locale=$1&type=home [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/(page|article)/([^/]+)/index\\.html$ ../static.php?locale=$1&type=$2&slug=$3 [B,QSA,END]
+    RewriteRule ^([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/(page|article)/([^/]+)/index\.html$ ../static.php?locale=$1&type=$2&slug=$3 [B,QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/index\\.html$ ../static.php?locale_prefix=$1&type=home [QSA,END]
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/index\.html$ ../static.php?locale_prefix=$1&type=home [QSA,END]
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/page/([^/]+)/index\\.html$ ../static.php?locale_prefix=$1&type=page&slug=$2 [B,QSA,END]
+    RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/page/([^/]+)/index\.html$ ../static.php?locale_prefix=$1&type=page&slug=$2 [B,QSA,END]
 </IfModule>
 
 <IfModule mod_headers.c>
