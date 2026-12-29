@@ -775,7 +775,7 @@ function cms_multilingual_normalize_base_path(string $basePath, ?string $applica
     }
     $basePath = '/' . trim(str_replace('\\', '/', $basePath), '/');
     if ($basePath === '/') return '';
-    if (preg_match('~\\A/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]+\\z~D', $basePath) !== 1
+    if (preg_match('#\\A/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]+\\z#D', $basePath) !== 1
         || preg_match('~(?:^|/)\\.{1,2}(?:/|$)~', $basePath) === 1) return '';
     return $basePath;
 }
