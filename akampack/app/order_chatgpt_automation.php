@@ -25,7 +25,7 @@ function cms_order_chatgpt_content_event_fingerprint(
     ?string $revisionKey = null
 ): array {
     $fingerprintInput = [
-        'automation_version' => 4,
+        'automation_version' => 5,
         'content_id' => (string) ($content['public_id'] ?? ''),
         'content_type' => (string) ($content['content_type'] ?? ''),
         'status' => (string) ($content['status'] ?? ''),
@@ -33,9 +33,6 @@ function cms_order_chatgpt_content_event_fingerprint(
         'slug' => (string) ($content['slug'] ?? ''),
         'excerpt' => (string) ($content['excerpt'] ?? ''),
         'source_hash' => (string) ($content['source_hash'] ?? ''),
-        'seo_title' => trim((string) ($content['seo_title'] ?? '')),
-        'seo_description' => trim((string) ($content['seo_description'] ?? '')),
-        'seo_keyword' => trim((string) ($content['seo_keyword'] ?? '')),
         'target_locales' => array_values(array_map('strval', $targetLocales)),
     ];
     if (is_string($revisionKey) && $revisionKey !== '') {
@@ -140,12 +137,7 @@ function cms_order_chatgpt_content_event_should_reactivate(array $existingEvent,
     if ($status === 'processed') {
         $result = (string) ($existingEvent['result'] ?? '');
         if ($allowSupersededPublicationRetry && $result === 'superseded-by-newer-content-revision') return true;
-        return in_array($result, [
-            'waiting-for-seo',
-            'waiting-for-seo-metadata',
-            'waiting-for-seo-score-100',
-            'no-enabled-target-languages',
-        ], true);
+        return $result === 'no-enabled-target-languages';
     }
     if ($status === 'waiting') {
         return in_array((string) ($existingEvent['result'] ?? ''), ['multilingual-module-update-required-or-inactive'], true);
@@ -382,31 +374,6 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
     if (is_link($directory) || !is_dir($directory)) {
         return ['processed' => 0, 'waiting' => 0, 'failed' => count($reconciliation['failed']), 'reconciliation' => $reconciliation, 'seo_order_reconciliation' => $seoOrderReconciliation];
     }
-    require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
-    $multilingualAdapter = dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php';
-    if (is_file($multilingualAdapter) && !is_link($multilingualAdapter)) {
-        require_once $multilingualAdapter;
-    }
-    $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
-    $multilingualManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
-    $multilingualReady = ($moduleState['multilingual']['status'] ?? '') === 'active'
-        && is_string($moduleState['multilingual']['version'] ?? null)
-        && is_string($multilingualManifest['version'] ?? null)
-        && hash_equals((string) $multilingualManifest['version'], (string) $moduleState['multilingual']['version']);
-    if ($multilingualReady && function_exists('cms_multilingual_create_auto_shared_chatgpt_orders')) {
-        try {
-            $actorQuery = $pdo->query("SELECT author_id FROM content_items WHERE status = 'published' ORDER BY id LIMIT 1");
-            $sharedActorId = max(0, (int) $actorQuery->fetchColumn());
-            if ($sharedActorId > 0) {
-                $sharedOrders = cms_multilingual_create_auto_shared_chatgpt_orders($pdo, $sharedActorId);
-                if (!empty($sharedOrders['failed'])) {
-                    error_log('Some automatic multilingual shared-string orders could not be sent: ' . substr((string) json_encode($sharedOrders['failed'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 4000));
-                }
-            }
-        } catch (Throwable $sharedOrderError) {
-            error_log('Automatic multilingual shared-string order check failed: ' . get_class($sharedOrderError));
-        }
-    }
     $processed = 0;
     $waiting = 0;
     $failed = 0;
@@ -439,7 +406,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 return;
             }
             $stableWait = ($event['status'] ?? '') === 'waiting'
-                && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'waiting-for-seo-metadata', 'waiting-for-seo-score-100', 'multilingual-module-update-required-or-inactive'], true);
+                && in_array(($event['result'] ?? ''), ['waiting-for-publication', 'multilingual-module-update-required-or-inactive'], true);
             if ($stableWait) {
                 $lastWait = strtotime((string) ($event['updated_at'] ?? ''));
                 if ($lastWait !== false && time() < $lastWait + 600) {
