@@ -191,8 +191,13 @@ function cms_order_chatgpt_worker_run(): string
                 $summary[$module] = 'failed: ' . get_class($moduleError) . ' / ' . $moduleErrorMessage;
             }
         }
-        $seoContentChanges = cms_seo_process_auto_content_changes($workerPdo, 20);
-        return 'mode ' . $executionMode . '; SEO auto-fixes ' . (int) ($seoContentChanges['applied'] ?? 0) . ' applied / ' . (int) ($seoContentChanges['needs_review'] ?? 0) . ' moved to review; SEO reviews ' . (int) ($seoReviewQueue['processed'] ?? 0) . ' queued / ' . (int) ($seoReviewQueue['failed'] ?? 0) . ' failed; OpenAI ' . (int)$openaiSummary['processed'] . ' delivered / ' . (int)$openaiSummary['failed'] . ' failed; auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
+        try {
+            $seoContentChanges = cms_seo_process_auto_content_changes($workerPdo, 20);
+        } catch (Throwable $seoAutoContentError) {
+            error_log('SEO automatic content changes failed after order sync: ' . get_class($seoAutoContentError));
+            $seoContentChanges = ['applied' => 0, 'needs_review' => 0, 'failed' => 1];
+        }
+        return 'mode ' . $executionMode . '; SEO auto-fixes ' . (int) ($seoContentChanges['applied'] ?? 0) . ' applied / ' . (int) ($seoContentChanges['needs_review'] ?? 0) . ' moved to review / ' . (int) ($seoContentChanges['failed'] ?? 0) . ' failed; SEO reviews ' . (int) ($seoReviewQueue['processed'] ?? 0) . ' queued / ' . (int) ($seoReviewQueue['failed'] ?? 0) . ' failed; OpenAI ' . (int)$openaiSummary['processed'] . ' delivered / ' . (int)$openaiSummary['failed'] . ' failed; auto events ' . (int) ($autoQueue['processed'] ?? 0) . ' processed, ' . (int) ($autoQueue['failed'] ?? 0) . ' failed; queued orders ' . count($localQueue['published'] ?? []) . ' published, ' . count($localQueue['failed'] ?? []) . ' failed; ' . ($summary === [] ? 'no local orders' : implode('; ', array_map(
             static fn(string $module, string $message): string => $module . ': ' . $message,
             array_keys($summary),
             array_values($summary)
@@ -233,8 +238,10 @@ function cms_order_chatgpt_worker_log(string $level, string $message): void
 }
 
 $workerStartedAt = microtime(true);
-cms_order_chatgpt_worker_log('start', 'Kaveh ChatGPT order worker started.');
 try {
+    // Bootstrap the private log directory before writing the first-run heartbeat.
+    cms_order_chatgpt_storage_bootstrap();
+    cms_order_chatgpt_worker_log('start', 'Kaveh ChatGPT order worker started.');
     $workerResult = cms_order_chatgpt_worker_run();
     $workerDuration = round(microtime(true) - $workerStartedAt, 3);
     $workerMessage = 'Kaveh ChatGPT order worker finished in ' . $workerDuration . 's: ' . $workerResult;
