@@ -387,6 +387,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             'UTF-8'
                         ));
                     }
+                    if (!empty($artifact['is_pending']) && $translatedTitle === '') {
+                        throw new RuntimeException('HTML ترجمه‌شده باید عنوان اصلی h1 داشته باشد: ' . $relativePath);
+                    }
                     $updateTargetHash->execute(['hash' => $remoteHash, 'title' => $translatedTitle, 'path' => $relativePath]);
                     $upsert->execute(['path' => $relativePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
                     $pulled[] = $relativePath;
