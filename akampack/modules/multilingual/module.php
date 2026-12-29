@@ -88,6 +88,7 @@ return [
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
             cms_multilingual_ensure_source_outputs_table($pdo);
+            cms_multilingual_ensure_translation_notices_table($pdo);
             $source = $pdo->prepare(
                 "INSERT INTO mod_multilingual_languages
                     (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
@@ -241,6 +242,7 @@ return [
         },
         'update' => static function (array $context): void {
             $pdo = ($context['database'])();
+            cms_multilingual_ensure_translation_notices_table($pdo);
             $pdo->exec(
                 "CREATE TABLE IF NOT EXISTS mod_multilingual_migrations (
                     migration_key VARCHAR(120) NOT NULL,
