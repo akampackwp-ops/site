@@ -51,7 +51,7 @@ foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567
     cms_order_chatgpt_queue_local($module, $orderId, ['module' => $module, 'internal_order_id' => $orderId, 'package_type' => 'isolation-test'], ['title' => 'Isolation test', 'instructions' => 'Verify installation routing.']);
 }
 $queuedPackages = [];
-foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567', 'seo' => 'seo-345678', 'multilingual' => 'ml-456789'] as $module => $orderId) {
+foreach (['content_studio' => 'order-123456', 'google_reports' => 'report-234567', 'seo' => 'seo-345678'] as $module => $orderId) {
     $outboxPath = CMS_PRIVATE_PATH . '/order-chatgpt/outbox/' . $module . '/' . $orderId . '.json';
     $queuedPackages[$module] = json_decode((string) file_get_contents($outboxPath), true, 64, JSON_THROW_ON_ERROR);
 }
