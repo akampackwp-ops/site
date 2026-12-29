@@ -100,7 +100,7 @@ $queueEnd = $queueStart === false ? false : strpos($serviceSource, "\nfunction "
 $queueSource = $queueStart === false ? '' : substr($serviceSource, $queueStart, $queueEnd === false ? null : $queueEnd - $queueStart);
 $assert($queueSource !== '' && str_contains($queueSource, '$noticeSourceIds[] = (string) $job[\'target_key\']'),
     'successful Persian source builds are collected for deferred translation notice publication');
-$assert(str_contains($queueSource, "'notice_source_ids' => array_values(array_unique($noticeSourceIds))")
+$assert(str_contains($queueSource, '\'notice_source_ids\' => array_values(array_unique($noticeSourceIds))')
     && str_contains($queueSource, 'if ($entryTransaction) $pdo->commit();'),
     'the queue result returns deduplicated source IDs only after its build transaction commits');
 $assert(str_contains($workerSource, 'cms_multilingual_publish_translation_notices(')
