@@ -837,12 +837,12 @@ try {
         && count($ignoredDeletedStatuses) === 1 && count($ignoredDeletedDeliveries) === 1,
         'sync ignores reappearing status and delivery files for a tombstoned order without resurrecting it');
     $deletedIgnore = array_values(array_filter($deletedSync['ignored_details'] ?? [], static fn(array $detail): bool =>
-        ($detail['kind'] ?? '') === 'deliveries' && ($detail['file'] ?? '') === $deleteFilename
+        ($detail['kind'] ?? '') === 'deliveries' && ($detail['file'] ?? '') === $deletedFilename
     ));
     $assert(count($deletedIgnore) === 1
         && ($deletedIgnore[0]['reason_code'] ?? '') === 'tombstoned_order'
         && ($deletedIgnore[0]['classification'] ?? '') === 'terminal',
-        'reappearing tombstoned deliveries expose an explicit terminal reason instead of an unexplained ignored count: ' . json_encode(['ignored' => $deletedSync['ignored'] ?? [], 'details' => $deletedSync['ignored_details'] ?? []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        'reappearing tombstoned deliveries expose an explicit terminal reason instead of an unexplained ignored count');
 
     // A mid-flight GitHub failure must leave the source order available so
     // the same deletion can be retried without losing its replacement payload.
