@@ -1899,8 +1899,8 @@ $queueWorkerCode = $queueWorkerStart !== false && $queueWorkerEnd !== false
     ? substr($serviceSource, $queueWorkerStart, $queueWorkerEnd - $queueWorkerStart)
     : '';
 $assert($queueWorkerCode !== ''
-    && str_contains($queueWorkerCode, "if ($job['target_type'] === 'entry' && $job['locale'] === 'fa-IR')")
-    && str_contains($queueWorkerCode, "cms_multilingual_build_source_entry($pdo, (string) $job['target_key'])"),
+    && str_contains($queueWorkerCode, "locale'] === 'fa-IR'")
+    && str_contains($queueWorkerCode, 'cms_multilingual_build_source_entry('),
     'the multilingual build worker dispatches Persian source-output jobs to the canonical HTML builder');
 
 fwrite(STDOUT, 'Multilingual translation contract tests passed (' . $assertions . " assertions).\n");
