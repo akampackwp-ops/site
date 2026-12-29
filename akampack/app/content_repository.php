@@ -353,6 +353,27 @@ function cms_content_category_ids_for_item(PDO $pdo, int $contentItemId): array
  * Create a draft and its private Persian source under one SQL transaction.
  * Publishing is intentionally not supported by this repository yet.
  */
+/** Prevent page/article slug collisions because both content types share one public URL root. */
+function cms_content_repository_assert_public_slug_available(PDO $pdo, string $contentType, string $slug, ?string $excludePublicId = null): void
+{
+    if (!in_array($contentType, ['page', 'article'], true) || !cms_content_slug_is_valid($slug)) {
+        throw new InvalidArgumentException('A valid public content type and slug are required.');
+    }
+    $sql = "SELECT content_type FROM content_items
+            WHERE slug = :slug AND status = 'published' AND content_type <> :content_type";
+    $params = ['slug' => $slug, 'content_type' => $contentType];
+    if ($excludePublicId !== null) {
+        if (!cms_content_json_id_is_valid($excludePublicId)) throw new InvalidArgumentException('Invalid content identifier.');
+        $sql .= ' AND public_id <> :public_id';
+        $params['public_id'] = $excludePublicId;
+    }
+    $statement = $pdo->prepare($sql . ' LIMIT 1');
+    $statement->execute($params);
+    if ($statement->fetchColumn() !== false) {
+        throw new DomainException('این نامک قبلاً برای نوع دیگری از محتوای منتشرشده استفاده شده است؛ برگه و مقاله نمی‌توانند یک نشانی عمومی مشترک داشته باشند.');
+    }
+}
+
 function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata, array $content, string $targetStatus = 'draft', string $publishedAtUtc = ''): array
 {
     // The repository owns the transaction boundary; nested transactions are rejected.
@@ -385,6 +406,7 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
             throw new RuntimeException('Content-management permission was revoked.');
         }
         cms_media_repository_lock_content_references($pdo, $content);
+        if ($targetStatus === 'published') cms_content_repository_assert_public_slug_available($pdo, $metadata['content_type'], $metadata['slug']);
         $source = cms_content_json_save($metadata['content_type'], $id, $content);
         $statement = $pdo->prepare(
             "INSERT INTO content_items
@@ -685,6 +707,7 @@ function cms_content_repository_update(
             || !cms_authorization_lock_permission($pdo, $actorId, 'content.manage')) {
             throw new RuntimeException('Content-management permission was revoked.');
         }
+        if ($targetStatus === 'published') cms_content_repository_assert_public_slug_available($pdo, $metadata['content_type'], $metadata['slug'], $publicId);
         cms_media_repository_lock_content_references($pdo, [
             'previous_source' => $existing['source_document'],
             'next_source' => $content,
