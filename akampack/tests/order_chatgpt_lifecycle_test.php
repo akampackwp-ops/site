@@ -175,9 +175,15 @@ try {
         if ($fixture['module'] === 'multilingual') {
             $assert(($local['actor_id'] ?? 0) === 73,
                 'multilingual actor ownership is persisted atomically with the initial local order');
-            $outbox = cms_order_chatgpt_json_read(cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $fixture['id'] . '.json');
+            $outboxPath = cms_order_chatgpt_private_root() . '/outbox/multilingual/' . $fixture['id'] . '.json';
+            $outbox = cms_order_chatgpt_json_read($outboxPath);
             $assert(!array_key_exists('_kaveh_local_actor_id', $outbox),
                 'private actor reference is stripped before the order enters the GitHub-bound outbox');
+            $outbox['local_outbox'] = true;
+            $outbox['send_error'] = 'stale transport timeout';
+            $outbox['remote_update_pending'] = true;
+            $outbox['outbox_cleanup_pending'] = true;
+            cms_order_chatgpt_json_write($outboxPath, $outbox);
         }
     }
 
