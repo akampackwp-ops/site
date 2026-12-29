@@ -111,7 +111,7 @@ foreach (['translation.export_package', 'translation.import_package', 'translati
     'translation.export_bundle', 'translation.import_bundle'] as $service) {
     $assert(!in_array($service, $manifest['services'] ?? [], true), 'manifest does not expose retired JSON translation service ' . $service);
 }
-$assert(in_array('mod_multilingual_translation_jobs', $manifest['tables'] ?? [], true), 'manifest registers translation job storage');
+$assert(!in_array('mod_multilingual_translation_jobs', $manifest['tables'] ?? [], true), 'manifest excludes retired provider translation job storage');
 $assert(in_array('mod_multilingual_source_outputs', $manifest['tables'] ?? [], true), 'manifest registers generated source output storage');
 $assert(in_array('mod_multilingual_segment_memory', $manifest['tables'] ?? [], true), 'manifest registers per-segment translation memory');
 $moduleSource = (string) file_get_contents($root . '/module.php');
