@@ -585,7 +585,7 @@ try {
         && ($detail['order_id'] ?? '') === (string) $googleFixture['id']
     ));
     $assert(($foreignIgnore[0]['reason_code'] ?? '') === 'remote_identity_mismatch'
-        && ($foreignIgnore[0]['classification'] ?? '') === 'recoverable',
+        && ($foreignIgnore[0]['classification'] ?? '') === 'terminal',
         'foreign-site delivery diagnostics distinguish identity mismatch from an ordinary duplicate: ' . json_encode($foreignIgnore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     $remoteFiles[$googleDeliveryPath] = $originalGoogleDelivery;
 
