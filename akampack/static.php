@@ -534,12 +534,9 @@ if ($canServe) {
             ) ?? $html;
         }
     }
-    $sharedInlineMarker = '<!--KAVEH_SHARED_CHROME_INLINE-->';
-    $sharedAlreadyInlined = str_contains($html, $sharedInlineMarker);
-    if ($sharedAlreadyInlined) {
-        $html = str_replace($sharedInlineMarker, '', $html);
-    }
-    if (!$sharedAlreadyInlined) {
+    // Existing cached documents contain an older snapshot of shared chrome.
+    // Always replace that snapshot at delivery time from the locale's shared fragments.
+    $html = str_replace('<!--KAVEH_SHARED_CHROME_INLINE-->', '', $html);
     $headerMarker = '<!--KAVEH_SHARED_HEADER-->';
     $footerMarker = '<!--KAVEH_SHARED_FOOTER-->';
     $localeDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
@@ -634,7 +631,6 @@ if ($canServe) {
         } else {
             $html = preg_replace('/<footer\\b(?=[^>]*\\bclass=["\\x27][^"\\x27]*\\bfooter\\b)[^>]*>.*?<\\/footer>/s', (string) $sharedFooter, $html, 1) ?? $html;
         }
-    }
     }
     $canonicalBase = rtrim((string) ($seoSettings['site_url'] ?? ''), '/');
     $quoteSet = '["' . chr(39) . ']';
