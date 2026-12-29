@@ -666,6 +666,16 @@ $assert($remotePayloadCode !== ''
     && str_contains($centralOrderSource, '$package = cms_order_chatgpt_remote_order_payload($package);')
     && str_contains($centralOrderSource, '$data = cms_order_chatgpt_remote_order_payload($data);'),
     'every GitHub order write, including lifecycle updates, strips all private local-outbox and retry bookkeeping fields');
+$jsonWriterStart = strpos($centralOrderSource, 'function cms_order_chatgpt_json_write(');
+$jsonWriterEnd = $jsonWriterStart === false ? false : strpos($centralOrderSource, "\nfunction ", $jsonWriterStart + 10);
+$jsonWriterCode = $jsonWriterStart !== false
+    ? substr($centralOrderSource, $jsonWriterStart, ($jsonWriterEnd === false ? strlen($centralOrderSource) : $jsonWriterEnd) - $jsonWriterStart)
+    : '';
+$jsonEncodePosition = strpos($jsonWriterCode, '$json = json_encode($data');
+$jsonLengthPosition = strpos($jsonWriterCode, 'strlen($json)');
+$assert($jsonWriterCode !== '' && $jsonEncodePosition !== false
+    && $jsonLengthPosition !== false && $jsonEncodePosition < $jsonLengthPosition,
+    'local JSON writer encodes the payload before measuring its byte length');
 $assert(str_contains($centralOrderSource, "cms_order_chatgpt_github_read_if_exists((string) (\$package['expected_delivery_path'] ?? ''))")
     && str_contains($centralOrderSource, '$remoteDelivery !== null'),
     'a returned remote delivery is never overwritten by a newer source revision');
