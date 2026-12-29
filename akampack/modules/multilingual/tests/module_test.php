@@ -174,30 +174,34 @@ $extraFieldTranslationResponse['unexpected'] = true;
 $invalidResponseCases[] = $extraFieldTranslationResponse;
 foreach ($invalidResponseCases as $invalidResponse) {
     $rejected = false;
+    $recoverable = false;
     try {
         cms_multilingual_translation_response_to_bundle(
             $translationResponseFixture,
             $invalidResponse,
             $translationResponseHash
         );
-    } catch (InvalidArgumentException) {
+    } catch (InvalidArgumentException $exception) {
         $rejected = true;
+        $recoverable = $exception instanceof CmsMultilingualRecoverableTranslationViolation;
     }
-    $assert($rejected, 'isolated translation response rejects missing, unknown, duplicate or extra response data');
+    $assert($rejected && $recoverable, 'isolated translation response rejects missing, unknown, duplicate or extra output and marks it for safe correction recovery');
 }
 $wrongFingerprintResponse = $translationResponsePayload;
 $wrongFingerprintResponse['source_bundle_sha256'] = str_repeat('0', 64);
 $fingerprintRejected = false;
+$fingerprintRecoverable = false;
 try {
     cms_multilingual_translation_response_to_bundle(
         $translationResponseFixture,
         $wrongFingerprintResponse,
         $translationResponseHash
     );
-} catch (InvalidArgumentException) {
+} catch (InvalidArgumentException $exception) {
     $fingerprintRejected = true;
+    $fingerprintRecoverable = $exception instanceof CmsMultilingualRecoverableTranslationViolation;
 }
-$assert($fingerprintRejected, 'isolated translation response rejects a mismatched immutable source fingerprint');
+$assert($fingerprintRejected && !$fingerprintRecoverable, 'isolated translation response rejects a mismatched immutable source fingerprint without treating an identity failure as an ordinary translation correction');
 
 foreach (['zh-CN', 'ar', 'fr-FR', 'en', 'ru-RU', 'tr-TR'] as $locale) {
     $assert(str_contains($translationServiceSource, "'locale' => '" . $locale . "'")
