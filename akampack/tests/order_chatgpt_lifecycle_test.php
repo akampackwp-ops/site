@@ -85,6 +85,19 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
     $checks++;
     if (!$condition) throw new RuntimeException('Order lifecycle test failed: ' . $message);
 };
+$remove = static function (string $directory): void {
+    if (!is_dir($directory) || is_link($directory)) return;
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($iterator as $entry) {
+        $path = $entry->getPathname();
+        if ($entry->isDir() && !$entry->isLink()) @rmdir($path);
+        else @unlink($path);
+    }
+    @rmdir($directory);
+};
 $workerSource = (string) file_get_contents(dirname(__DIR__) . '/bin/order-chatgpt-worker.php');
 $workerSource = str_replace(["\r\n", "\r"], "\n", $workerSource);
 $autoQueueTry = strpos($workerSource, "try {\n            $" . "autoQueue = cms_order_chatgpt_process_auto_events");
