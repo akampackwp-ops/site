@@ -1,7 +1,7 @@
 {
     "slug": "multilingual",
     "name": "مدیریت چندزبانه",
-    "version": "1.18.31",
+    "version": "1.18.32",
     "api": 1,
     "entry": "module.php",
     "public_entry": "public.php",
@@ -13,7 +13,6 @@
         "translation.save_entry_robots",
         "translation.delete_language",
         "translation.queue_rebuild",
-        "translation.publish_entry",
         "translation.process_queue"
     ],
     "permissions": [
