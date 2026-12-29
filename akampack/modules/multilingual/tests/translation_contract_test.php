@@ -1005,6 +1005,26 @@ $serviceSource = (string) file_get_contents(dirname(__DIR__) . '/translation_ser
 
 $automationSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/order_chatgpt_automation.php');
 $githubCoreSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/github.php');
+
+$workerSource = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/multilingual-worker.php');
+$githubSyncStart = strpos($serviceSource, 'function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 100)');
+$githubSyncEnd = $githubSyncStart === false
+    ? false
+    : strpos($serviceSource, "\nfunction ", $githubSyncStart + 10);
+$githubSyncCode = $githubSyncStart !== false && $githubSyncEnd !== false
+    ? substr($serviceSource, $githubSyncStart, $githubSyncEnd - $githubSyncStart)
+    : '';
+$assert($githubSyncCode !== ''
+    && str_contains($githubSyncCode, 'mod_multilingual_github_artifacts')
+    && str_contains($githubSyncCode, 'hash_equals((string) $stored[\'html_hash\'], $expectedHash)')
+    && str_contains($githubSyncCode, "cms_github_workspace_request('PUT', $relativePath, $payload)")
+    && str_contains($githubSyncCode, "cms_github_workspace_request('DELETE', $trackedPath")
+    && str_contains($workerSource, 'cms_multilingual_sync_published_html_to_github($pdo'),
+    'the CLI worker commits generated Persian and translated page/article HTML to GitHub after builds, without overwriting unchanged target files');
+$assert(str_contains($githubCoreSource, 'published/[a-z]{2,3}')
+    && str_contains($githubCoreSource, 'index\\\\.html)\\\\z#uD'),
+    'GitHub transport accepts only validated public page/article HTML artifact paths');
+
 $noticeFunctionStart = strpos($serviceSource, 'function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentId, ?array $targetLocales = null)');
 $noticeFunctionEnd = $noticeFunctionStart === false
     ? false
