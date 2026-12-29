@@ -99,10 +99,16 @@ $queueStart = strpos($serviceSource, 'function cms_multilingual_process_queue_un
 $queueEnd = $queueStart === false ? false : strpos($serviceSource, "\nfunction ", $queueStart + 10);
 $queueSource = $queueStart === false ? '' : substr($serviceSource, $queueStart, $queueEnd === false ? null : $queueEnd - $queueStart);
 $assert($queueSource !== ''
-    && str_contains($queueSource, 'cms_multilingual_publish_translation_notices($pdo')
-    && str_contains($queueSource, 'translation-notice-retry')
-    && str_contains($queueSource, 'if ($entryTransaction) $pdo->commit();'),
-    'a successful Persian HTML build automatically publishes its text notice, and transient GitHub failures requeue the source');
+    && str_contains($queueSource, '$noticeSourceIds[] = (string) $job[\'target_key\']')
+    && str_contains($queueSource, "'notice_source_ids' => array_values(array_unique($noticeSourceIds))")
+    && str_contains($queueSource, 'if ($entryTransaction) $pdo->commit();')
+    && str_contains($workerSource, 'cms_multilingual_publish_translation_notices(')
+    && str_contains($workerSource, 'translation-notice-retry')
+    && strpos($workerSource, 'cms_multilingual_sync_published_html_to_github') < strpos($workerSource, 'cms_multilingual_publish_translation_notices('),
+    'the worker batches GitHub HTML sync before publishing notices and requeues transient notice failures');
+$assert(str_contains($noticeSource, '$confirmedSourcePaths === null')
+    && str_contains($noticeSource, '$availableSourcePaths = array_values(array_filter('),
+    'notice publication accepts the worker batch confirmation and avoids a redundant GitHub sync per page');
 $assert(str_contains($queueSource, 'if (($sourceRow[\'status\'] ?? \'\') !== \'published\')')
     && str_contains($queueSource, 'cms_multilingual_purge_deleted_source($pdo'),
     'unpublishing a source purges Persian and destination HTML instead of generating translation notices');
