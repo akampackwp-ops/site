@@ -59,6 +59,8 @@ Options -Indexes
   # published/.htaccess falls back to static.php only when an artifact is missing.
   RewriteRule ^$ published/fa/index.html [PT,L,E=CMS_STATIC_INTERNAL:1]
   RewriteRule ^article/([^/]+)/?$ $1/ [R=301,L,NE]
+  # Preserve older page permalinks while canonical page URLs use root-level slugs.
+  RewriteRule ^page/([^/]+)/?$ $1/ [R=301,L,NE]
   RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/article/([^/]+)/?$ $1/$2/ [R=301,L,NE]
   RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/([^/]+)/?$ published/$1/$2/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]
   RewriteCond %{REQUEST_FILENAME} !-f
