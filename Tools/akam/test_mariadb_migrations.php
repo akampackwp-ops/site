@@ -955,7 +955,7 @@ try {
         );
         $arabicDocument = cms_multilingual_build_document(
             $pdo, 'ar', 'rtl', 'دليل عربي', '', '<p>نص عربي</p>',
-            '/ar/article/dalil-arabi/', 'article', $articlePublicId
+            '/ar/dalil-arabi/', 'article', $articlePublicId
         );
         $assert(str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/article/source-guide/">')
             && str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
@@ -1193,14 +1193,14 @@ try {
         $assert(str_contains($archivePageOne, '>Persian</a>')
             && !str_contains($archivePageOne, '>فارسی</a>'),
             'English public language switcher renders the Persian language name in English without leaking Persian script');
-        $assert(str_contains($archivePageOne, 'rel="next" href="/en/articles/page/2/"')
-            && str_contains($archivePageTwo, 'rel="prev" href="/en/articles/"')
-            && str_contains($archivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/articles/page/2/"'),
+        $assert(str_contains($archivePageOne, 'rel="next" href="/en/blog/page/2/"')
+            && str_contains($archivePageTwo, 'rel="prev" href="/en/blog/"')
+            && str_contains($archivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/blog/page/2/"'),
             'translated article archive pagination renders page-two canonical and reciprocal previous/next links');
         $categoryArchiveRoot = $archiveRoot . DIRECTORY_SEPARATOR . 'category' . DIRECTORY_SEPARATOR . 'legacy-category-en';
         $categoryArchivePageTwo = (string) file_get_contents($categoryArchiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html');
-        $assert(str_contains($categoryArchivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/articles/category/legacy-category-en/page/2/"')
-            && str_contains($categoryArchivePageTwo, 'rel="prev" href="/en/articles/category/legacy-category-en/"'),
+        $assert(str_contains($categoryArchivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/blog/category/legacy-category-en/page/2/"')
+            && str_contains($categoryArchivePageTwo, 'rel="prev" href="/en/blog/category/legacy-category-en/"'),
             'translated category archive pagination renders locale-specific page-two canonical and previous link');
         $assert(str_contains($archivePageTwo, 'href="http://migration-test.example.test/blog/page/2/"'),
             'translated general archive page two links directly to the existing Persian page two');
@@ -1291,7 +1291,7 @@ try {
             '/en/blog/', 'article', '', 'noindex,follow', ['page' => 1]
         );
         $assert(!str_contains($noindexEnglishArchive, '<link rel="alternate" hreflang="en"')
-            && str_contains($noindexEnglishArchive, 'href="http://migration-test.example.test/en/articles/"')
+            && str_contains($noindexEnglishArchive, 'href="http://migration-test.example.test/en/blog/"')
             && !str_contains($noindexCurrentArchive, '<link rel="alternate" hreflang=')
             && str_contains($noindexCurrentArchive, 'public-language-switcher'),
             'noindex archive locales stay in navigation but never enter archive hreflang sets');
@@ -1900,7 +1900,7 @@ try {
         );
         $updatedEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/eng/article/guide-english-updated/', 'article', $articlePublicId
+            '/eng/guide-english-updated/', 'article', $articlePublicId
         );
         $assert(isset($slugEditedSitemap[$updatedArticleUrl])
             && !isset($slugEditedSitemap[$oldPrefixArticleUrl])
