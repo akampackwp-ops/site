@@ -1034,8 +1034,10 @@ $assert(str_contains($translationServiceSource, 'interface CmsMultilingualRecove
     && str_contains($translationServiceSource, 'class CmsMultilingualTranslationContentViolation extends DomainException')
     && str_contains($translationServiceSource, 'class CmsMultilingualProtectedTokenViolation extends InvalidArgumentException')
     && str_contains($translationServiceSource, 'class CmsMultilingualSourceCopyViolation extends InvalidArgumentException')
+    && str_contains($translationServiceSource, 'class CmsMultilingualResponseViolation extends InvalidArgumentException')
     && str_contains($translationServiceSource, 'throw new CmsMultilingualTranslationContentViolation')
-    && str_contains($translationServiceSource, 'throw new CmsMultilingualProtectedTokenViolation'),
+    && str_contains($translationServiceSource, 'throw new CmsMultilingualProtectedTokenViolation')
+    && str_contains($orderSource, 'throw new CmsMultilingualResponseViolation'),
     'body, metadata, shared-string, HTML and protected-token validation use stable recoverable exception classes');
 
 $assert(str_contains($orderSource, '$revisionOrdersCreated = [];')
