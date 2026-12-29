@@ -720,6 +720,57 @@ function cms_media_repository_backfill_content_sha256(PDO $pdo, int $actorId, in
 }
 
 /** Return a direct, readable URL for public media, retaining the legacy route until migrated. */
+/**
+ * Return the canonical browser favicon link from the saved site setting.
+ * The selected image remains owned by the media library; this only resolves its public URL.
+ */
+function cms_media_repository_favicon_link(PDO $pdo): string
+{
+    require_once __DIR__ . '/settings_repository.php';
+    $settings = cms_settings_repository_get($pdo);
+    $publicId = $settings['favicon_media_public_id'] ?? null;
+    if (!is_string($publicId) || preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $publicId) !== 1) return '';
+    $item = cms_media_repository_find($pdo, $publicId);
+    if (!is_array($item)
+        || !in_array((string) ($item['mime_type'] ?? ''), ['image/png', 'image/jpeg', 'image/webp'], true)) return '';
+    $url = cms_media_public_url($item);
+    if ($url === '' || !str_starts_with($url, '/') || str_starts_with($url, '//')) return '';
+    return '<link rel="icon" href="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+        . '" type="' . htmlspecialchars((string) $item['mime_type'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
+}
+
+/**
+ * Publish the favicon link separately so database-free static delivery can apply
+ * the current setting to every existing language/page without rewriting translations.
+ */
+function cms_media_repository_sync_favicon_manifest(PDO $pdo): void
+{
+    $root = dirname(__DIR__);
+    $published = $root . DIRECTORY_SEPARATOR . 'published';
+    if (is_link($published)) throw new RuntimeException('پوشه خروجی عمومی برای فایکون معتبر نیست.');
+    if (!is_dir($published) && !@mkdir($published, 0755, true) && !is_dir($published)) {
+        throw new RuntimeException('پوشه خروجی عمومی برای فایکون ساخته نشد.');
+    }
+    $target = $published . DIRECTORY_SEPARATOR . 'site-favicon.html';
+    if (is_link($target)) throw new RuntimeException('فایل تنظیم فایکون عمومی معتبر نیست.');
+    $fragment = cms_media_repository_favicon_link($pdo);
+    if ($fragment === '') {
+        if (is_file($target) && !@unlink($target)) throw new RuntimeException('فایکون قبلی از خروجی عمومی حذف نشد.');
+        return;
+    }
+    $temporary = $published . DIRECTORY_SEPARATOR . '.site-favicon-' . bin2hex(random_bytes(12)) . '.tmp';
+    try {
+        if (file_put_contents($temporary, $fragment, LOCK_EX) !== strlen($fragment)) {
+            throw new RuntimeException('فایل موقت فایکون کامل نوشته نشد.');
+        }
+        if (is_link($target)) throw new RuntimeException('فایل تنظیم فایکون عمومی معتبر نیست.');
+        if (is_file($target) && !@unlink($target)) throw new RuntimeException('فایل فایکون قبلی جایگزین نشد.');
+        if (!@rename($temporary, $target)) throw new RuntimeException('فایل تنظیم فایکون عمومی منتشر نشد.');
+    } finally {
+        if (is_file($temporary) && !is_link($temporary)) @unlink($temporary);
+    }
+}
+
 function cms_media_public_url(array $item): string
 {
     $storedName = (string) ($item['stored_name'] ?? '');
