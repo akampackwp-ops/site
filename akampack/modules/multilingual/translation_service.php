@@ -2903,7 +2903,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         throw new InvalidArgumentException('زبان اجزای مشترک معتبر نیست.');
     }
     $settings = cms_settings_repository_get($pdo);
-    $basePath = cms_multilingual_base_path();
+    $basePath = ''; // Published HTML and sitemap URLs are always rooted at the domain, never the installation folder.
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $siteName = cms_multilingual_shared_value($pdo, $locale, 'site:footer:site_name', (string) ($settings['site_name'] ?? ''));
     $taglineSource = (string) ($settings['site_tagline'] ?? '');
@@ -3185,7 +3185,7 @@ function cms_multilingual_build_document(
     require_once dirname(__DIR__, 2) . '/app/assets.php';
     require_once dirname(__DIR__, 2) . '/app/media_repository.php';
     $faviconLink = cms_media_repository_favicon_link($pdo);
-    $basePath = cms_multilingual_base_path();
+    $basePath = ''; // Published HTML and sitemap URLs are always rooted at the domain, never the installation folder.
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $isSelectedHomepage = false;
     if ($sourceId !== '' && $contentType === 'page') {
@@ -3762,7 +3762,7 @@ function cms_multilingual_build_archive(PDO $pdo, string $locale): string
     if (!is_string($direction)) throw new InvalidArgumentException('زبان آرشیو فعال نیست.');
 
     $pageSize = 12;
-    $basePath = cms_multilingual_base_path();
+    $basePath = ''; // Published HTML and sitemap URLs are always rooted at the domain, never the installation folder.
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $archiveBase = $basePath . '/' . $urlPrefix . '/blog/';
     $heading = cms_multilingual_shared_value($pdo, $locale, 'blog:published_heading', 'مطالب منتشرشده');
@@ -3934,7 +3934,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
 {
     $settings = cms_settings_repository_get($pdo);
     $pageSize = 12;
-    $basePath = cms_multilingual_base_path();
+    $basePath = ''; // Published HTML and sitemap URLs are always rooted at the domain, never the installation folder.
     $archiveBase = $basePath . '/blog/';
     $heading = 'مطالب منتشرشده';
     $categories = $pdo->query(
@@ -4367,7 +4367,7 @@ function cms_multilingual_build_sitemap(PDO $pdo, bool $includeTargets = true): 
 {
     $origin = cms_multilingual_site_origin();
     if ($origin === '') throw new RuntimeException('دامنه اصلی سایت برای ساخت sitemap تنظیم نشده است.');
-    $basePath = cms_multilingual_base_path();
+    $basePath = ''; // Published HTML and sitemap URLs are always rooted at the domain, never the installation folder.
     require_once dirname(__DIR__, 2) . '/app/settings_repository.php';
     $homepageSettings = cms_settings_repository_get($pdo);
     $homepageId = (int) ($homepageSettings['homepage_page_id'] ?? 0);
