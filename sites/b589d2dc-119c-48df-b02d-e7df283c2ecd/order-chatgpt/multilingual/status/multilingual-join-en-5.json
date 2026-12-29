@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "module": "multilingual",
+  "site_id": "b589d2dc-119c-48df-b02d-e7df283c2ecd",
+  "order_id": "ml-20261228-200603-90bab077",
+  "internal_order_id": "ml-20261228-200603-90bab077",
+  "request_id": "multilingual-join-en-5",
+  "remote_order_filename": "multilingual-join-en-5.json",
+  "status": "processing",
+  "updated_at": "2026-12-29T13:31:03.045Z",
+  "note": "English translation of the AkamPack page is being processed with exact segment coverage."
+}
