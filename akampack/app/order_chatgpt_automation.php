@@ -496,8 +496,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                     $event['result'] = 'seo-event-only; translation-notice-skipped';
                 }
 
-                $shouldCreateSeoOrder = !in_array($eventType, ['seo_delivery_applied', 'language_enabled', 'seo_score_updated'], true)
-                    && ($eventType !== 'translation_reconcile' || ($current['content_type'] ?? '') === 'page');
+                $shouldCreateSeoOrder = !in_array($eventType, ['seo_delivery_applied', 'language_enabled', 'seo_score_updated', 'translation_reconcile'], true);
                 if ($shouldCreateSeoOrder) {
                     $seoResult = cms_seo_create_auto_chatgpt_order(
                         $pdo,
