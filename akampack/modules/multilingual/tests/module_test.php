@@ -755,22 +755,26 @@ $splitBundleCode = $splitBundleStart !== false && $splitBundleEnd !== false
 $assert(str_contains($splitBundleCode, 'count($segmentChunk)')
     && !str_contains($splitBundleCode, '$contentPendingCount'),
     'shared-segment chunk sizing uses its own segment count and never references an undefined content counter');
-$assert(str_contains($settingsSource, 'foreach (array_keys($selected) as $targetLocale)')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale($pdo, $targetLocale')
-    && str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders($pdo, (int)$actor[\'id\'], [$targetLocale])')
-    && str_contains($settingsSource, 'rechecks already-enabled locales'),
-    'saving language settings rechecks every selected locale for missing page, article and shared-string translations');
+$assert(str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)')
+    && !str_contains($settingsSource, 'cms_multilingual_create_auto_chatgpt_orders_for_locale(')
+    && !str_contains($settingsSource, 'cms_multilingual_create_auto_shared_chatgpt_orders('),
+    'saving language settings queues one bounded content-event scan for plain-text notices instead of JSON translation orders');
 $assert(str_contains($settingsSource, "cms_multilingual_queue_source_chrome(\$pdo)")
     && str_contains($settingsSource, "cms_multilingual_queue_all_switcher_rebuilds(\$pdo, 'language-list-saved')")
     && str_contains($settingsSource, "cms_multilingual_queue_archive_rebuilds(\$pdo, 'language-list-saved')"),
     'every non-empty language save queues static source pages, translated page shells and archive outputs even when selections are unchanged');
 
-$assert(str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_matches(')
-    && str_contains($translationOrderSource, "['score'] ?? null")
-    && str_contains($translationOrderSource, 'source_metadata_sha256')
-    && str_contains($translationOrderSource, 'function cms_multilingual_content_seo_score_is_perfect(')
-    && str_contains($translationOrderSource, 'waiting-for-seo-score-100'),
-    'translation creation requires a current editor SEO audit score of exactly 100 for the current body and metadata');
+$fingerprintStart = strpos($automationSource, 'function cms_order_chatgpt_content_event_fingerprint(');
+$fingerprintEnd = $fingerprintStart === false ? false : strpos($automationSource, "\nfunction ", $fingerprintStart + 10);
+$fingerprintCode = $fingerprintStart !== false && $fingerprintEnd !== false
+    ? substr($automationSource, $fingerprintStart, $fingerprintEnd - $fingerprintStart)
+    : '';
+$assert($fingerprintCode !== ''
+    && !str_contains($fingerprintCode, 'seo_title')
+    && !str_contains($fingerprintCode, 'seo_description')
+    && !str_contains($fingerprintCode, 'seo_keyword')
+    && str_contains($automationSource, "['seo_delivery_applied', 'language_enabled', 'seo_score_updated', 'translation_reconcile']"),
+    'translation event identity and notice creation do not depend on SEO metadata, score or delivery');
 
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_locale(')
     && str_contains($translationOrderSource, 'cms_multilingual_create_auto_chatgpt_orders_for_content($pdo, (string)$contentId, $actorId, [$locale], true)'),
@@ -823,12 +827,12 @@ $assert($autoSeoPosition !== false && $autoTranslationNoticePosition !== false &
     'translation notice publication happens before independent SEO work and does not wait for SEO readiness or delivery');
 $assert(str_contains($automationSource, '($seoResult[\'status\'] ?? \'\') === \'order-state-unverified\''),
     'an unverified legacy SEO order keeps its content event retryable instead of silently consuming the SEO prerequisite');
-$assert(str_contains($automationSource, "'seo_title' => trim")
-    && str_contains($automationSource, "'seo_description' => trim")
-    && str_contains($automationSource, "'seo_keyword' => trim"),
-    'content event fingerprints include all three SEO fields so SEO completion creates a distinct retryable event');
-$assert(str_contains($automationSource, "'waiting-for-seo'") && str_contains($automationSource, 'seo_delivery_applied'),
-    'SEO-waiting events and post-delivery events remain distinguishable for safe retry and sequencing');
+$assert(!str_contains($automationSource, "'seo_title' => trim")
+    && !str_contains($automationSource, "'seo_description' => trim")
+    && !str_contains($automationSource, "'seo_keyword' => trim")
+    && !str_contains($automationSource, 'waiting-for-seo-score-100')
+    && str_contains($automationSource, 'seo_delivery_applied'),
+    'SEO-only changes and score waits cannot create or delay translation notices');
 $assert(str_contains($translationOrderSource, 'function cms_multilingual_with_automation_order_lock(callable $callback)')
     && str_contains($translationOrderSource, "DIRECTORY_SEPARATOR . 'multilingual-automation.lock'")
     && str_contains($translationOrderSource, 'flock($handle, LOCK_EX)')
