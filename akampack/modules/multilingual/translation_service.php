@@ -737,21 +737,21 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         $trackedRows = $pdo->query('SELECT html_path FROM mod_multilingual_github_artifacts ORDER BY html_path')
             ->fetchAll(PDO::FETCH_COLUMN);
         foreach ($trackedRows as $trackedPath) {
-        $trackedPath = (string) $trackedPath;
-        if (isset($knownPaths[$trackedPath])) continue;
-        if (count($deleted) >= $limit) break;
-        $existing = cms_github_workspace_request('GET', $trackedPath);
-        if (is_string($existing['sha'] ?? null)
-            && preg_match('/\A[a-f0-9]{40}\z/iD', $existing['sha']) === 1) {
-            cms_github_workspace_request('DELETE', $trackedPath, [
-                'message' => 'Remove unpublished public HTML ' . $trackedPath,
-                'sha' => $existing['sha'],
-                'branch' => 'main',
-            ]);
-        }
-        $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
-            ->execute(['path' => $trackedPath]);
-        $deleted[] = $trackedPath;
+            $trackedPath = (string) $trackedPath;
+            if (isset($knownPaths[$trackedPath])) continue;
+            if (count($deleted) >= $limit) break;
+            $existing = cms_github_workspace_request('GET', $trackedPath);
+            if (is_string($existing['sha'] ?? null)
+                && preg_match('/\A[a-f0-9]{40}\z/iD', $existing['sha']) === 1) {
+                cms_github_workspace_request('DELETE', $trackedPath, [
+                    'message' => 'Remove unpublished public HTML ' . $trackedPath,
+                    'sha' => $existing['sha'],
+                    'branch' => 'main',
+                ]);
+            }
+            $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
+                ->execute(['path' => $trackedPath]);
+            $deleted[] = $trackedPath;
         }
     }
     return ['direction' => $direction, 'synced' => $synced, 'pulled' => $pulled, 'unchanged' => $unchanged, 'deleted' => $deleted];
