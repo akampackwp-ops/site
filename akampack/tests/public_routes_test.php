@@ -61,11 +61,11 @@ $assert(is_string($seo)
 $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && str_contains($index, "primary_menu_slug"), 'public shell loads the published primary menu');
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
-$assert(str_contains($rewrite, '^page/') && str_contains($rewrite, '^article/'), 'Apache rewrites canonical page and article paths');
-$assert(str_contains($rewrite, 'published/fa/page/$1/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]')
-    && str_contains($rewrite, 'published/$1/$2/$3/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]')
-    && str_contains($rewrite, 'published/$1/page/$2/index.html [B,PT,L,E=CMS_STATIC_INTERNAL:1]'),
-    'canonical Persian and translated page/article routes internally map to prebuilt HTML before PHP');
+$assert(!str_contains($rewrite, 'published/fa/page/') && !str_contains($rewrite, 'published/$1/page/'), 'published page artifacts never use a page directory');
+$assert(str_contains($rewrite, 'published/fa/$1/index.html')
+    && str_contains($rewrite, 'published/$1/$2/index.html')
+    && str_contains($rewrite, 'published/$1/article/$2/index.html'),
+    'Persian and translated pages are served from locale roots while articles retain /article/');
 $assert(str_contains($rewrite, '(?!articles?(?:/|$)|page(?:/|$)|article(?:/|$)')
     && str_contains($rewrite, 'type=archive')
     && str_contains($rewrite, 'RewriteCond %{REQUEST_FILENAME} !-f'),
