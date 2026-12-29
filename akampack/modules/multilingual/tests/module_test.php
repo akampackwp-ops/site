@@ -112,6 +112,10 @@ $assert(str_contains($serviceSource, 'cms_multilingual_assert_html_translation_s
 $assert(str_contains($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)')
     && strpos($workerSource, 'cms_multilingual_queue_missing_source_html($pdo)') < strpos($workerSource, '$buildService($pdo, $limit)'),
     'worker reconciles Persian HTML before processing the durable static-output queue');
+$staticSource = (string) file_get_contents($siteRoot . '/static.php');
+$assert(str_contains($staticSource, 'KAVEH_SHARED_CHROME_INLINE')
+    && str_contains($staticSource, 'if (!$sharedAlreadyInlined)'),
+    'the PHP fallback skips shared-fragment injection for already-complete static HTML');
 $assert(str_contains($rootHtaccess, 'published/fa-IR/index.html')
     && str_contains($rootHtaccess, 'published/')
     && str_contains($rootHtaccess, 'static.php'),
