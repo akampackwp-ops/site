@@ -23,6 +23,13 @@ $assert(str_starts_with($noindexRobotsText, "User-agent: *\n")
     && !str_contains($noindexRobotsText, 'Sitemap:'),
     'global noindex keeps public pages crawlable, blocks private routes only, and omits the sitemap');
 
+$publishedHtaccess = (string) file_get_contents(dirname(__DIR__, 2) . '/published/.htaccess');
+$assert(str_contains($publishedHtaccess, 'RewriteCond %1/.seo-noindex -f')
+    && str_contains($publishedHtaccess, 'Header always set X-Robots-Tag "noindex, nofollow" env=CMS_SEO_NOINDEX'),
+    'Apache adds noindex headers to prebuilt HTML while the global visibility marker exists');
+$assert(str_contains((string) file_get_contents(dirname(__DIR__, 2) . '/app/seo.php'), 'cms_seo_static_noindex_marker_sync(!empty($settings[\'discourage_search_engines\']))'),
+    'saving and reading SEO settings synchronize the static-output noindex marker');
+
 if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     echo "Sitemap runtime tests skipped: PDO SQLite is unavailable.\n";
     exit(0);
