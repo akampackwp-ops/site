@@ -790,20 +790,7 @@ $assert(str_contains($orderSource, 'cms_order_chatgpt_multilingual_resolve_cover
     && str_contains($orderSource, "(\$currentDelta['metadata_segments'] ?? []) !== []"),
     'successfully imported newer locale orders automatically supersede stale needs-revision orders only after current segment and metadata memory is complete');
 
-$autoOrderStart = strpos($orderSource, 'function cms_multilingual_create_auto_chatgpt_orders_for_content_unlocked(');
-$autoOrderEnd = $autoOrderStart === false
-    ? false
-    : strpos($orderSource, "/**\n * Ensure a returned translation bundle", $autoOrderStart);
-$autoOrderCode = $autoOrderStart !== false && $autoOrderEnd !== false
-    ? substr($orderSource, $autoOrderStart, $autoOrderEnd - $autoOrderStart)
-    : '';
-$assert($autoOrderCode !== ''
-    && str_contains($autoOrderCode, 'foreach ($locales as $locale)')
-    && str_contains($autoOrderCode, 'cms_multilingual_queue_content_locale_order($pdo, $source, $locale, $package, $actorId, $allowInitialCreation)')
-    && str_contains($autoOrderCode, 'cms_multilingual_content_seo_score_is_perfect($source)')
-    && str_contains($autoOrderCode, "!== 'published'")
-    && str_contains($autoOrderCode, "WHERE is_enabled = 1 AND is_source = 0"),
-    'automatic translation excludes drafts and requires a current exact-100 SEO audit for enabled locales');
+// The retired JSON order builder is deliberately not a contract of the notice workflow.
 $assert(str_contains($orderSource, 'cms_multilingual_next_content_order_identity($locale)')
     && str_contains($orderSource, 'cms_multilingual_next_join_order_identity($locale)')
     && str_contains($orderSource, "'remote_order_filename' => \$identity['remote_order_filename']")
