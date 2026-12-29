@@ -87,11 +87,11 @@ $assert(str_contains($blogSelectedXml, '<loc>https://example.test/other-persian/
     && str_contains($blogSelectedXml, '<loc>https://example.test/en/other-english/</loc>'),
     'selected blog landing page is listed as a normal page with its verified translated slug');
 $assert(!str_contains($blogSelectedXml, '<loc>https://example.test/blog/</loc>')
-    && !str_contains($blogSelectedXml, '<loc>https://example.test/en/articles/</loc>'),
+    && !str_contains($blogSelectedXml, '<loc>https://example.test/en/blog/</loc>'),
     'archive aliases that redirect to a selected blog landing page are not listed as canonical sitemap URLs');
-$assert(str_contains($blogSelectedXml, '<loc>https://example.test/ar/articles/</loc>'),
+$assert(str_contains($blogSelectedXml, '<loc>https://example.test/ar/blog/</loc>'),
     'an untranslated locale keeps its own article archive URL when the selected blog page has no verified translation');
-$assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/articles/</loc>(.*?)</url>~s', $blogSelectedXml, $untranslatedArchive) === 1
+$assert(preg_match('~<url>\\s*<loc>https://example\\.test/ar/blog/</loc>(.*?)</url>~s', $blogSelectedXml, $untranslatedArchive) === 1
     && !str_contains($untranslatedArchive[1], 'hreflang='),
     'an untranslated locale archive is not falsely marked as equivalent to the selected blog landing page');
 $GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 0];
