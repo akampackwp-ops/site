@@ -327,6 +327,7 @@ return [
                      ON UPDATE RESTRICT ON DELETE SET NULL'
                 );
             }
+            $columns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_entries')->fetchAll(PDO::FETCH_COLUMN);
             $entryColumns = [
                 'pending_body_html_path' => 'VARCHAR(255) NULL',
                 'source_meta_hash' => 'CHAR(64) NULL',
