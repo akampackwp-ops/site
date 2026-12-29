@@ -590,7 +590,7 @@ $assert(str_contains($multilingualModule, '$installRevision')
     && str_contains($multilingualModule, 'translation-reconcile-multilingual-upgrade-')
     && str_contains($automation, "'translation_reconcile'"),
     'Multilingual install, activation and upgrade enqueue translation-only reconciliation events, never SEO orders');
-$assert(($multilingualManifest['version'] ?? '') === '1.18.34', 'Multilingual source-route upgrade migration is versioned');
+$assert(($multilingualManifest['version'] ?? '') === '1.18.35', 'Multilingual source-route upgrade migration is versioned');
 $assert(!is_dir($root . '/order-chatgpt/multilingual'), 'the retired multilingual JSON order storage directory is absent from the application tree');
 $assert(str_contains($multilingualModule, 'if ($activeLocales === [])')
     && str_contains($multilingualModule, "'module-upgrade', 'pending'")
