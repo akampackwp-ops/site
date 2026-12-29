@@ -3238,7 +3238,7 @@ function cms_order_chatgpt_sync_module(string $module): array
                 $remoteId = array_key_exists('internal_order_id', $remote) ? $remote['internal_order_id'] : (array_key_exists('order_id', $remote) ? $remote['order_id'] : ($remote['request_id'] ?? null));
                 $readableStem=substr($name,0,-5);$identityMatches=$remoteId===$id;if($module==='google_reports'&&$kind==='deliveries')$identityMatches=(($remote['request_id']??null)===$readableStem);if (!cms_order_chatgpt_remote_record_belongs_to_site($remote)
                     || !is_string($remoteModule) || !is_string($remoteId) || $remoteModule !== $module || !$identityMatches) {
-                    $recordIgnored($kind, $name, 'remote_identity_mismatch', 'شناسه داخلی، ماژول یا تعلق فایل به سایت با سفارش مورد انتظار تطبیق ندارد؛ برای جلوگیری از ورود بین‌سایتی متوقف شد.', $id, 'recoverable');
+                    $recordIgnored($kind, $name, 'remote_identity_mismatch', 'شناسه داخلی، ماژول یا تعلق فایل به سایت با سفارش مورد انتظار تطبیق ندارد؛ برای جلوگیری از ورود بین‌سایتی متوقف شد.', $id, 'terminal');
                     $result['errors'][] = ['file' => $name, 'type' => 'IdentityMismatch', 'message' => 'شناسه داخلی فایل وضعیت/تحویل با نام فایل یا ماژول تطبیق ندارد.'];
                     continue;
                 }
