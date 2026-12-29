@@ -1178,6 +1178,9 @@ try {
         $archiveRoot = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'akampack' . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'articles';
         $archivePageOne = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'index.html');
         $archivePageTwo = (string) file_get_contents($archiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html');
+        $assert(str_contains($archivePageOne, '>Persian</a>')
+            && !str_contains($archivePageOne, '>فارسی</a>'),
+            'English public language switcher renders the Persian language name in English without leaking Persian script');
         $assert(str_contains($archivePageOne, 'rel="next" href="/en/articles/page/2/"')
             && str_contains($archivePageTwo, 'rel="prev" href="/en/articles/"')
             && str_contains($archivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/articles/page/2/"'),
