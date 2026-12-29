@@ -54,8 +54,8 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_ent
     && str_contains($serviceSource, 'cms_multilingual_store_source_output('),
     'Persian HTML is generated from canonical source JSON and its path/hash are recorded');
 $assert(str_contains($serviceSource, "'published/fa-IR'")
-    && str_contains($serviceSource, 'published/fa-IR/page/')
-    && str_contains($serviceSource, 'published/fa-IR/article/'),
+    && str_contains($serviceSource, "'page', $item['slug']")
+    && str_contains($serviceSource, "'article', $item['slug']"),
     'Persian page and article output paths use the public static tree');
 $assert(str_contains($serviceSource, 'function cms_multilingual_queue_source_changes(PDO $pdo')
     && str_contains($serviceSource, 'source-equivalent-changed'),
