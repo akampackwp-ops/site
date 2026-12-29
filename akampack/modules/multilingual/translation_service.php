@@ -6800,14 +6800,8 @@ function cms_multilingual_process_translation_jobs(PDO $pdo, int $limit = 5): ar
 /** Cancel a queued or failed automatic translation without deleting its history. */
 function cms_multilingual_cancel_translation_job(PDO $pdo, int $jobId): bool
 {
-    if ($jobId < 1) throw new InvalidArgumentException('شناسه کار ترجمه معتبر نیست.');
-    $statement = $pdo->prepare(
-        "UPDATE mod_multilingual_translation_jobs
-         SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP
-         WHERE id = :id AND status IN ('pending','failed')"
-    );
-    $statement->execute(['id' => $jobId]);
-    return $statement->rowCount() === 1;
+    // Compatibility shim only. The provider job table is dropped during module upgrade.
+    return false;
 }
 
 function cms_multilingual_export_bundle(PDO $pdo): array
