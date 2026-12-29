@@ -110,10 +110,11 @@ $assert(str_contains($serviceSource, "string \$direction = 'both'")
     && str_contains($githubPanelSource, "cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'send')")
     && str_contains($githubPanelSource, "cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'receive')"),
     'GitHub Send uploads source HTML and notices while Receive only pulls reviewed destination HTML');
-$assert(str_contains($githubPanelSource, 'بررسی ترجمه زبان‌ها')
+$assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
+    && str_contains($githubPanelSource, 'صف ترجمه زبان‌ها')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageReviews !== [];')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
-    'GitHub panel restores local translation review and enables sending it without a remote request on page load');
+    'GitHub panel restores translation review in the summary grid and enables sending it without a remote request on page load');
 $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool')
     && str_contains($serviceSource, "'fa'")
     && str_contains($serviceSource, 'cms_multilingual_store_source_output('),
