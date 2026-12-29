@@ -23,13 +23,18 @@ if (PHP_VERSION_ID < 80500) {
 
 $limit = 20;
 $retryFailed = false;
+$rebuildAllHtml = false;
 foreach (array_slice($argv, 1) as $argument) {
     if ($argument === '--retry-failed') {
         $retryFailed = true;
         continue;
     }
+    if ($argument === '--rebuild-all-html') {
+        $rebuildAllHtml = true;
+        continue;
+    }
     if (preg_match('/\\A--limit=([0-9]{1,3})\\z/D', $argument, $match) !== 1) {
-        fwrite(STDERR, "Usage: php bin/multilingual-worker.php [--limit=1..100] [--retry-failed]\n");
+        fwrite(STDERR, "Usage: php bin/multilingual-worker.php [--limit=1..100] [--retry-failed] [--rebuild-all-html]\n");
         exit(2);
     }
     $limit = (int) $match[1];
@@ -92,6 +97,16 @@ try {
              SET status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP
              WHERE status = 'failed'"
         );
+    }
+    // Explicit full rebuild is used after changing the deployment URL prefix.
+    // It refreshes every published source/translation document and the site chrome.
+    if ($rebuildAllHtml) {
+        cms_multilingual_queue_all_switcher_rebuilds($pdo, 'base-path-rebuild');
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+             VALUES ('site', 'source-chrome', 'fa', 'base-path-rebuild', 'pending')
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending', attempts = 0, updated_at = CURRENT_TIMESTAMP"
+        )->execute();
     }
     // Reconcile missing/stale published HTML before processing. This backfills
     // Persian pages on upgraded installations and repairs outputs after interrupted
