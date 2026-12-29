@@ -355,14 +355,6 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
     // Bootstrap storage before checking the event directory: an installation
     // with no prior content events must still be able to backfill its published pages.
     cms_order_chatgpt_storage_bootstrap();
-    require_once dirname(__DIR__) . '/seo/order-chatgpt.php';
-    $seoOrderReconciliation = ['superseded' => [], 'checked' => 0];
-    try {
-        $seoOrderReconciliation = cms_seo_reconcile_unsent_page_orders($pdo);
-    } catch (Throwable $seoOrderError) {
-        $seoOrderReconciliation['error'] = substr($seoOrderError->getMessage(), 0, 500);
-        error_log('Unsent complete-page SEO orders could not be reconciled: ' . get_class($seoOrderError));
-    }
     $reconciliation = ['scanned' => 0, 'queued' => 0, 'duplicates' => 0, 'failed' => []];
     try {
         $reconciliation = cms_order_chatgpt_reconcile_published_content_events($pdo, $forceReconcile);
@@ -372,7 +364,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
     }
     $directory = cms_order_chatgpt_private_root() . '/events/content';
     if (is_link($directory) || !is_dir($directory)) {
-        return ['processed' => 0, 'waiting' => 0, 'failed' => count($reconciliation['failed']), 'reconciliation' => $reconciliation, 'seo_order_reconciliation' => $seoOrderReconciliation];
+        return ['processed' => 0, 'waiting' => 0, 'failed' => count($reconciliation['failed']), 'reconciliation' => $reconciliation];
     }
     $processed = 0;
     $waiting = 0;
@@ -543,5 +535,5 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
             error_log('ChatGPT content automation event lock failed: ' . get_class($lockException));
         }
     }
-    return ['processed' => $processed, 'waiting' => $waiting, 'failed' => $failed + count($reconciliation['failed']), 'reconciliation' => $reconciliation, 'seo_order_reconciliation' => $seoOrderReconciliation];
+    return ['processed' => $processed, 'waiting' => $waiting, 'failed' => $failed + count($reconciliation['failed']), 'reconciliation' => $reconciliation];
 }
