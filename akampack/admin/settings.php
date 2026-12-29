@@ -445,28 +445,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'enabled' => false,
                 ]);
             }
-            // Rebuild the static source and translated shells on every non-empty
-            // language save, even when the checkbox state itself did not change.
-            // This refreshes page-specific switcher payloads in already-published HTML.
-            if ($selected !== []) {
-                cms_multilingual_queue_source_chrome($pdo);
-                cms_multilingual_queue_all_switcher_rebuilds($pdo, 'language-list-saved');
-                cms_multilingual_queue_archive_rebuilds($pdo, 'language-list-saved');
-            }
-            $translationBackfill = [];
-            // Queue a bounded repair scan. Each page event publishes notices for
-            // all enabled locales, without creating one JSON order per locale.
-            if ($selected !== []) {
-                require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
-                $translationBackfill = cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500);
-            }
+            // Saving language preferences is deliberately settings-only.
+            // Static HTML, switchers and translation notices are rebuilt only by
+            // their explicit background/send workflows, never by this button.
             $notice = 'زبان‌های انتخاب‌شده ذخیره شدند.';
-            if ($translationBackfill !== []) {
-                $queuedCount = (int) ($translationBackfill['queued'] ?? 0);
-                $failedCount = count($translationBackfill['failed'] ?? []);
-                $notice .= ' بررسی اعلان‌های متنی محتوای منتشرشده آغاز شد؛ رویدادهای جدید: ' . $queuedCount
-                    . ($failedCount > 0 ? '، خطا: ' . $failedCount : '') . '.';
-            }
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (InvalidArgumentException $exception) {
             $error = $exception->getMessage();
