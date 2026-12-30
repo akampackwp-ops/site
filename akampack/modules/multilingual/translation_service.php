@@ -2111,7 +2111,9 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             if (!is_string($sourceBytes) || strlen($sourceBytes) > 33554432) {
                 throw new RuntimeException('خواندن فایل فارسی برای همسان‌سازی ناموفق بود.');
             }
-            $identity = strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION)) === 'html'
+            $topLevelDirectory = explode('/', $relative, 2)[0];
+            $isSharedStructure = in_array($topLevelDirectory, ['blog', 'articles', '_shared', 'assets', 'media'], true);
+            $identity = !$isSharedStructure && strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION)) === 'html'
                 ? cms_multilingual_html_source_identity($sourceBytes) : null;
             $destinationRelative = cms_multilingual_mirror_destination_relative_path(
                 $relative,
