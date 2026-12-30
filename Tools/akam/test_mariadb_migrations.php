@@ -668,6 +668,19 @@ try {
             . '<section data-page-section-id="sec-change"><h2>متن جدید فارسی</h2></section>'
             . '</main><footer>پاورقی</footer></body></html>';
         file_put_contents($draftDirectory . DIRECTORY_SEPARATOR . 'index.html', $oldPublishedHtml);
+        $draftAuthorId = (int) $pdo->query('SELECT id FROM users ORDER BY id LIMIT 1')->fetchColumn();
+        if ($draftAuthorId < 1) throw new RuntimeException('A user fixture is required for the translation draft source row.');
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, status, source_json_path, source_hash, author_id)
+             VALUES (:public_id, 'page', :slug, 'عنوان فارسی', 'published', :source_json_path, :source_hash, :author_id)"
+        )->execute([
+            'public_id' => $draftContentId,
+            'slug' => $draftSlug,
+            'source_json_path' => 'content/pages/' . $draftContentId . '.json',
+            'source_hash' => hash('sha256', $sourceDraftHtml),
+            'author_id' => $draftAuthorId,
+        ]);
         $sourceDraftSections = cms_multilingual_extract_section_records($sourceDraftHtml);
         $pdo->beginTransaction();
         cms_multilingual_section_memory_approve(
