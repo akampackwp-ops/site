@@ -196,7 +196,7 @@ $draftFreshnessSource = [
 $draftFreshnessEntry = [
     'status' => 'published',
     'source_hash' => $draftFreshnessSource['source_hash'],
-    'source_meta_hash' => hash('sha256', 'عنوان صفحه' . "\\x1f" . 'page-slug'),
+    'source_meta_hash' => hash('sha256', 'عنوان صفحه' . "\x1f" . 'page-slug'),
     'equivalence_verified' => 1,
     'pending_body_html_path' => null,
 ];
