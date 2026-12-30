@@ -14,7 +14,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 };
 
 $sharedPosition = strpos($static, '$html = str_replace($headerMarker');
-$etagPosition = strpos($static, "$etag = 'W/");
+$etagPosition = strpos($static, '$etag = \'W/');
 $assert(is_int($sharedPosition) && is_int($etagPosition) && $sharedPosition < $etagPosition,
     'static page ETag is calculated only after the current shared header/footer have been composed');
 $assert(str_contains($static, 'Cache-Control: private, no-store, max-age=0, must-revalidate')
