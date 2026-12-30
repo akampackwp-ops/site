@@ -245,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($formStatus === 'published' && function_exists('cms_multilingual_build_source_entry')) {
                     try {
                         cms_multilingual_build_source_entry($pdo, (string) $saved['public_id']);
-                        if ($item['content_type'] === 'article' && function_exists('cms_multilingual_build_source_archive')) {
+                        if (function_exists('cms_multilingual_build_source_archive')) {
                             cms_multilingual_build_source_archive($pdo);
                         }
                     } catch (Throwable $syncException) {
@@ -272,7 +272,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($formStatus === 'published' && function_exists('cms_multilingual_build_source_entry')) {
                 try {
                     cms_multilingual_build_source_entry($pdo, $id);
-                    if ($item['content_type'] === 'article' && function_exists('cms_multilingual_build_source_archive')) {
+                    if (function_exists('cms_multilingual_build_source_archive')) {
                         cms_multilingual_build_source_archive($pdo);
                     }
                 } catch (Throwable $syncException) {
