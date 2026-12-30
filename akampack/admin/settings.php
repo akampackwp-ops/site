@@ -739,6 +739,29 @@ if ($multilingualEnabled) {
         error_log('Multilingual language queue status could not be read: ' . get_class($exception));
     }
 }
+$translationDrafts = [];
+if ($multilingualEnabled) {
+    try {
+        $translationDrafts = $pdo->query(
+            "SELECT e.source_content_id, e.locale, e.slug,
+                    COALESCE(c.title, e.title) AS source_title,
+                    (SELECT GROUP_CONCAT(m.section_id ORDER BY m.section_id SEPARATOR ', ')
+                     FROM mod_multilingual_section_memory m
+                     WHERE m.source_content_id = e.source_content_id
+                       AND m.locale = e.locale AND m.status = 'pending') AS pending_section_ids
+             FROM mod_multilingual_entries e
+             LEFT JOIN content_items c ON c.public_id = e.source_content_id
+             WHERE e.content_type = 'page'
+               AND e.pending_body_html_path IS NOT NULL
+               AND e.pending_body_html_path <> ''
+             ORDER BY e.updated_at DESC
+             LIMIT 30"
+        )->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $exception) {
+        error_log('Multilingual private draft list could not be loaded: ' . get_class($exception));
+        $translationDrafts = [];
+    }
+}
 $activeLanguageCount = count(array_filter(
     array_keys($languageCatalog),
     static fn (string $locale): bool => !empty($languageOptions[$locale]['is_enabled'])
@@ -953,6 +976,28 @@ if (empty($saved['is_enabled'])) {
 <footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit" data-save-indicator>ذخیره زبان‌ها</button></footer>
 </form>
 </div>
+<?php if ($translationDrafts !== []): ?>
+<section class="panel language-drafts-panel">
+<header><h3>پیش‌نویس‌های ترجمهٔ آمادهٔ بازبینی</h3><span><?= count($translationDrafts) ?> مورد</span></header>
+<p class="hint">این فایل‌ها در فضای خصوصی ساخته شده‌اند و تا تأیید و همگام‌سازی، جایگزین نسخهٔ منتشرشده نمی‌شوند.</p>
+<ul>
+<?php foreach ($translationDrafts as $draft): ?>
+<li>
+<div>
+<strong><?= cms_escape((string) ($draft['source_title'] ?? $draft['slug'] ?? 'برگه')) ?></strong>
+<small dir="ltr"><?= cms_escape((string) $draft['locale']) ?></small>
+<?php if (is_string($draft['pending_section_ids'] ?? null) && $draft['pending_section_ids'] !== ''): ?>
+<small>سکشن‌های نیازمند ترجمه: <code dir="ltr"><?= cms_escape((string) $draft['pending_section_ids']) ?></code></small>
+<?php else: ?>
+<small>سکشن‌ها از حافظهٔ تأییدشده آماده‌اند؛ متادیتا و خروجی نهایی نیازمند بازبینی است.</small>
+<?php endif; ?>
+</div>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/multilingual-draft.php?source_id=' . rawurlencode((string) $draft['source_content_id']) . '&locale=' . rawurlencode((string) $draft['locale'])) ?>">دریافت HTML پیش‌نویس</a>
+</li>
+<?php endforeach; ?>
+</ul>
+</section>
+<?php endif; ?>
 
 </section>
 <?php endif; ?>
