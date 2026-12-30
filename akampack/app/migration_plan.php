@@ -1658,8 +1658,10 @@ function cms_migration_menu_slug_collation_schema_state(PDO $pdo): string
             || strtoupper((string) ($column['IS_NULLABLE'] ?? '')) !== $expected[$key][1]) {
             return 'inconsistent';
         }
-        if (strtolower((string) ($column['CHARACTER_SET_NAME'] ?? '')) !== 'utf8mb4'
-            || strtolower((string) ($column['COLLATION_NAME'] ?? '')) !== 'utf8mb4_unicode_ci') {
+        if (strtolower((string) ($column['CHARACTER_SET_NAME'] ?? '')) !== 'utf8mb4') {
+            return 'inconsistent';
+        }
+        if (strtolower((string) ($column['COLLATION_NAME'] ?? '')) !== 'utf8mb4_unicode_ci') {
             return 'needs_repair';
         }
     }
