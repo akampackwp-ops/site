@@ -68,6 +68,16 @@ $assert(str_contains($service, 'Create source-derived translation HTML draft')
     && str_contains($service, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
     && str_contains($service, 'pending_body_html_path'),
     'the GitHub send path uploads only the validated private full-HTML draft for a pending target');
+
+$assert(str_contains($service, 'catch (DomainException $sectionIdentityError)')
+    && str_contains($service, ': $sourceHtml;')
+    && str_contains($service, 'cms_multilingual_prepare_translation_draft_html($draftHtml, $locale, $sourceFingerprint)'),
+    'legacy pages without stable section IDs still receive a complete fingerprinted HTML draft');
+$assert(str_contains($service, "empty(\$artifact['is_pending']) && is_array(\$stored)")
+    && str_contains($service, "if (\$direction === 'receive')"),
+    'pending target drafts are sent once, preserved on repeated sends and never uploaded during receive-only actions');
+$assert(str_contains($service, "(?:page|article)\\\\/[A-Za-z0-9_-]+\\\\.html"),
+    'approved article drafts are cleaned up using the same private path policy as page drafts');
 $assert(str_contains($adminContent, "(\$type === 'article' ? 'article/' : '')")
     && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
     'published content list links keep pages at the locale root and articles under /article/');
