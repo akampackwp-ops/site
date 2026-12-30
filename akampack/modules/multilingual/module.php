@@ -593,12 +593,12 @@ return [
                     KEY mod_multilingual_prefix_redirect_locale_index (locale)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
-            // source_meta_hash now tracks only the page title and slug. SEO fields
-            // never participate in translation freshness or public readiness.
+            // source_meta_hash tracks the translated title, slug and article excerpt.
+            // SEO fields never participate in translation freshness or public readiness.
             $pdo->exec(
                 "UPDATE mod_multilingual_entries e
                  INNER JOIN content_items c ON c.public_id = e.source_content_id
-                 SET e.source_meta_hash = SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256)
+                 SET e.source_meta_hash = SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256)
                  WHERE e.status = 'published' AND e.equivalence_verified = 1 AND e.source_hash = c.source_hash"
             );
             $pdo->exec(
@@ -608,7 +608,7 @@ return [
                  WHERE e.status = 'published'
                    AND (c.public_id IS NULL OR c.status <> 'published' OR e.source_hash <> c.source_hash
                         OR e.source_meta_hash IS NULL
-                        OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256))"
+                        OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
             );
             // Preserve all existing Arabic/English HTML and publication records during upgrades.
             // Reconciliation must stage and validate a replacement before any published artifact
