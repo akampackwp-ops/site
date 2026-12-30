@@ -466,23 +466,23 @@ foreach ([$seoImport, $seoExport, $seoOrder] as $legacySeoEndpoint) {
 }
 $contentRepository = (string) file_get_contents($root . '/app/content_repository.php');
 $automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.php');
-$assert(str_contains($automation, 'cms_multilingual_publish_translation_notices')
-    && str_contains($automation, 'Translation notifications are independent of SEO readiness and scores')
+$assert(!str_contains($automation, 'cms_multilingual_publish_translation_notices(')
     && str_contains($automation, "['seo_delivery_applied', 'seo_score_updated']")
-    && str_contains($automation, "'translation-notices-published'"),
-    'published-content notices are generated independently from SEO state and never on SEO-only events');
+    && str_contains($automation, 'translation-notice-skipped-manual-request-only'),
+    'automatic content events preserve SEO processing but leave translation notices for explicit manual requests');
 $seoOrders = (string) file_get_contents($root . '/seo/order-chatgpt.php');
 $githubOrders = (string) file_get_contents($root . '/admin/github.php');
 $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $publicId, $publicationEvent)')
     && str_contains($contentRepository, "\$publicationEvent = \$existing['status'] !== 'published' && \$targetStatus === 'published'"),
-    'Publishing content queues asynchronous independent SEO and translation-notice processing');
+    'Publishing content queues SEO automation independently from manual-only translation requests');
 $assert(str_contains($contentRepository, 'cms_order_chatgpt_enqueue_content_event($pdo, $id, $publicationEvent)')
     && str_contains($contentRepository, "\$publicationEvent = \$targetStatus === 'published' ? 'publication:'"),
     'Creating a draft queues content automation without creating a public translation notice');
 $assert(str_contains($automation, "in_array((\$content['status'] ?? ''), ['draft', 'published'], true)"), 'Automatic SEO events accept saved drafts and published content');
 $assert(str_contains($automation, "if ((\$current['status'] ?? '') !== 'published')")
-    && str_contains($automation, "cms_multilingual_publish_translation_notices("),
-    'translation notices are emitted only after the source page or article is published');
+    && !str_contains($automation, "cms_multilingual_publish_translation_notices(")
+    && str_contains($automation, 'translation-notice-skipped-manual-request-only'),
+    'automatic event processing never creates translation notices; those remain manual-only');
 $assert(str_contains($automation, "'saved_content_changed'")
     && str_contains($automation, "'translation-reconcile-per-locale-v3'"),
     'content reconciliation events have a stable versioned identity independent from SEO audit state');
@@ -512,7 +512,7 @@ $assert(!str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event')
     && !str_contains($seoOrders, 'translation_notice')
     && !str_contains($seoPackageService, 'cms_multilingual_publish_translation_notices')
     && str_contains($automation, "['seo_delivery_applied', 'seo_score_updated']")
-    && str_contains($automation, 'seo-event-only; translation-notice-skipped'),
+    && str_contains($automation, 'translation-notice-skipped-manual-request-only'),
     'SEO delivery processing has no translation-notice calls or cross-module enqueue dependency');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
 $bootstrapSource = (string) file_get_contents($root . '/app/bootstrap.php');
@@ -520,7 +520,7 @@ $assert(str_contains($bootstrapSource, 'CMS_ORDER_CHATGPT_REQUEST_AUTOMATION_REG
     && str_contains($bootstrapSource, 'register_shutdown_function(static function () use ($config)')
     && str_contains($bootstrapSource, 'cms_order_chatgpt_process_auto_events(cms_db($config), 5)')
     && str_contains($bootstrapSource, 'fastcgi_finish_request'),
-    'multilingual content events advance automatically after normal CMS responses in a bounded batch without a CLI worker or manual GitHub action');
+    'SEO content events advance automatically after normal CMS responses while translation notices remain manual-only');
 $assert(str_contains($githubOrders, 'cms_order_chatgpt_process_auto_events(cms_auth_db(), 50, true)')
     && str_contains($githubOrders, 'order_chatgpt_automation.php'),
     'Manual GitHub send action processes a bounded content automation batch without requiring the CLI worker');
@@ -594,19 +594,22 @@ $assert(!str_contains($translationNoticeSource, 'order.schema.json')
     && !str_contains($translationNoticeSource, 'cms_multilingual_import_chatgpt_orders'),
     'the notice publisher has no dependency on legacy JSON translation order or delivery packages');
 $assert(!str_contains($multilingualModule, "'pending_source_meta_hash' => 'CHAR(64) NULL'") && str_contains($multilingualModule, "'source_meta_hash' => 'CHAR(64) NULL'"), 'Multilingual upgrade keeps only the active source metadata hash column');
-$assert(str_contains($multilingualModule, "WHERE status = 'published' AND id > :last_id"), 'Multilingual install, activation and upgrade backfill only published pages and articles for plain-text notices');
-$assert(str_contains($multilingualModule, '$installRevision')
-    && str_contains($multilingualModule, '$upgradeRevision')
-    && str_contains($multilingualModule, 'translation-reconcile-multilingual-install-')
-    && str_contains($multilingualModule, 'translation-reconcile-multilingual-activate-')
-    && str_contains($multilingualModule, 'translation-reconcile-multilingual-upgrade-')
-    && str_contains($automation, "'translation_reconcile'"),
-    'Multilingual install, activation and upgrade enqueue translation-only reconciliation events, never SEO orders');
-$assert(($multilingualManifest['version'] ?? '') === '1.18.62', 'Multilingual fa source-locale migration is versioned');
+$assert(str_contains($multilingualModule, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo)')
+    && !str_contains($multilingualModule, 'cms_order_chatgpt_enqueue_content_event')
+    && !str_contains($multilingualModule, 'cms_multilingual_queue_rebuild($pdo'),
+    'Multilingual install, activation and upgrade only mirror Persian published HTML without translation queue generation');
+$assert(!str_contains($multilingualModule, '$installRevision')
+    && !str_contains($multilingualModule, '$activationRevision')
+    && !str_contains($multilingualModule, '$upgradeRevision')
+    && !str_contains($multilingualModule, 'translation-reconcile-multilingual-install-')
+    && !str_contains($multilingualModule, 'translation-reconcile-multilingual-activate-')
+    && !str_contains($multilingualModule, 'translation-reconcile-multilingual-upgrade-'),
+    'Multilingual lifecycle callbacks do not enqueue automatic translation reconciliation events');
+$assert(($multilingualManifest['version'] ?? '') === '1.18.65', 'Persian HTML mirroring lifecycle is versioned');
 $assert(!is_dir($root . '/order-chatgpt/multilingual'), 'the retired multilingual JSON order storage directory is absent from the application tree');
-$assert(str_contains($multilingualModule, 'if ($activeLocales === [])')
-    && str_contains($multilingualModule, "'module-upgrade', 'pending'")
-    && str_contains($multilingualModule, "SELECT 'entry', public_id, 'fa'"),
-    'Multilingual upgrade queues Persian page and source chrome rebuilds even with no enabled target locales');
+$assert(str_contains($multilingualModule, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo)')
+    && !str_contains($multilingualModule, "'module-upgrade', 'pending'")
+    && !str_contains($multilingualModule, "SELECT 'entry', public_id, 'fa'"),
+    'Multilingual upgrade backfills enabled locale folders by copying the Persian published tree only');
 
 echo "Module contract smoke checks passed: {$assertions} assertions.\n";
