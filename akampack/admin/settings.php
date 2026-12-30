@@ -762,6 +762,24 @@ if ($multilingualEnabled) {
         $translationDrafts = [];
     }
 }
+$sharedTranslationSources = [];
+$sharedTranslationValues = [];
+if ($multilingualEnabled) {
+    try {
+        $sharedTranslationSources = cms_multilingual_shared_sources($pdo);
+        $sharedRows = $pdo->query(
+            "SELECT component_key, locale, source_hash, translation, status
+             FROM mod_multilingual_shared WHERE locale IN ('ar', 'en')"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($sharedRows as $sharedRow) {
+            $sharedTranslationValues[(string) $sharedRow['locale']][(string) $sharedRow['component_key']] = $sharedRow;
+        }
+    } catch (Throwable $exception) {
+        error_log('Multilingual shared translation editor could not be loaded: ' . get_class($exception));
+        $sharedTranslationSources = [];
+        $sharedTranslationValues = [];
+    }
+}
 $activeLanguageCount = count(array_filter(
     array_keys($languageCatalog),
     static fn (string $locale): bool => !empty($languageOptions[$locale]['is_enabled'])
