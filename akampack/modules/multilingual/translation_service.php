@@ -4886,6 +4886,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $directory = cms_multilingual_ensure_directory($root, $sourceSegments);
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
+        cms_multilingual_remove_mirrored_source_file($pdo, $sourcePath);
         if (is_string($oldOutputPath)
             && preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1) {
             $oldFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $oldOutputPath);
