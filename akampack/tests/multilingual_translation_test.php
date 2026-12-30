@@ -77,7 +77,7 @@ $assert(str_contains($service, 'function cms_multilingual_build_route_type_map(P
     && str_contains($service, 'cms_multilingual_build_route_type_map($pdo);'),
     'the build worker generates a published page/article route manifest alongside locale homepage metadata');
 $assert(str_contains($routeResolution, 'locale-route-map.html')
-    && str_contains($routeResolution, "$routeMap['routes'][$locale]")
+    && str_contains($routeResolution, '$routeMap[\'routes\'][$locale]')
     && !str_contains($routeResolution, 'cms_db($config)'),
     'normal public page/article routing resolves its content type from the local manifest without opening SQL');
 $assert(str_contains($routeResolution, 'cms_db($config)')
