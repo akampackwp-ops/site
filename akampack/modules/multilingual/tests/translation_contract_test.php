@@ -182,6 +182,12 @@ $assert(str_contains($service, 'Complete the picker on archive, category and oth
     && str_contains($service, '$languageLinks !== []'),
     'language picker includes every ready locale on content and archive pages with homepage fallback and hides the active locale');
 
+$assert(str_contains($service, '$translationNeedsDraft')
+    && str_contains($service, 'maintenance-only queue reasons')
+    && str_contains($service, 'source_meta_hash')
+    && str_contains($service, 'pending_body_html_path'),
+    'maintenance-only queue rebuilds do not create duplicate drafts for current verified translations');
+
 $assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2 و LDPE', 'Visit number 2 and LDPE', 'en'),
     'English output preserves technical codes and uses ASCII digits');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'Visit number ۲', 'en'),
