@@ -2201,8 +2201,10 @@ try {
              WHERE locale = 'en' AND target_type = 'entry' AND status = 'pending'"
         );
         $reactivatedBuilds->execute();
-        $assert((int) $reactivatedBuilds->fetchColumn() >= $publishedEnglishRowsBeforeDisable,
-            're-enabling a locale queues every retained published translation for a fresh HTML rebuild');
+        $assert((int) $reactivatedBuilds->fetchColumn() === 0
+            && is_file($persianHomeHtml) && is_file($englishHomeHtml)
+            && hash_file('sha256', $persianHomeHtml) === hash_file('sha256', $englishHomeHtml),
+            're-enabling a locale copies the complete Persian HTML tree directly without queuing translated rebuild jobs');
         // Subsequent sitemap and slug-edit fixtures exercise an already-ready locale;
         // the production readiness transition is covered by the assertions above.
         $pdo->prepare("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale = 'en'")->execute();
