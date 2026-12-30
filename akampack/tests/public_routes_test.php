@@ -44,6 +44,11 @@ $assert(str_contains($static, 'Merge missing enabled locales into old and partia
     && str_contains($static, '$existingLanguageLocales')
     && str_contains($static, '$languageLabels[$locale]'),
     'cached partial language switchers are completed with missing enabled locale home links');
+
+$assert(str_contains($static, 'Legacy pages without a per-page switcher payload still receive the enabled locale options.')
+    && str_contains($static, '$fallbackAnchors')
+    && str_contains($static, '$legacyLanguageSwitcher'),
+    'legacy pages without language payloads receive the locale menu without overwriting existing menu markup');
 $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
