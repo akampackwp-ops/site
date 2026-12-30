@@ -543,6 +543,13 @@ try {
         $assert(($loadedMemory['approved_source_hashes']['sec-memory'] ?? '') === $memorySection['source_hash']
             && ($loadedMemory['target_sections'][0]['html'] ?? '') === $memoryTargetHtml,
             'approved section translation is loaded only for the exact source fingerprint');
+        $reconciledMemory = cms_multilingual_section_memory_reconcile(
+            $pdo, $memoryContentId, 'en', [$memorySection]
+        );
+        $assert(($reconciledMemory['sections'][0]['html'] ?? '') === $memoryTargetHtml
+            && ($reconciledMemory['sections'][0]['status'] ?? '') === 'approved'
+            && ($reconciledMemory['pending_section_ids'] ?? []) === [],
+            'database-backed reconciliation preserves a reviewed section only for its exact source revision');
         $tamperMemory = $pdo->prepare(
             "UPDATE mod_multilingual_section_memory
              SET translation_html = :translation_html, translation_hash = :translation_hash
@@ -570,12 +577,14 @@ try {
         $assert(($changedLoadedMemory['approved_source_hashes'] ?? []) === []
             && ($changedLoadedMemory['target_sections'] ?? []) === [],
             'a changed Persian section cannot reuse the previous approved translation');
-        $recordedChangedMemory = cms_multilingual_section_memory_record_source_sections(
+        $changedReconciliation = cms_multilingual_section_memory_reconcile(
             $pdo, $memoryContentId, 'en', [$changedMemorySection]
         );
-        $assert($recordedChangedMemory === 1
+        $assert(($changedReconciliation['sections'][0]['html'] ?? '') === $changedMemorySource
+            && ($changedReconciliation['sections'][0]['status'] ?? '') === 'pending'
+            && ($changedReconciliation['pending_section_ids'] ?? []) === ['sec-memory']
             && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_section_memory WHERE source_content_id = '01JGFJJ0000000000000000000' AND locale = 'en' AND section_id = 'sec-memory'")->fetchColumn() === 2,
-            'changed source section creates a new pending revision while retaining the approved history');
+            'changed source section becomes pending while the previous approved revision remains in history');
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
