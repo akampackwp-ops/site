@@ -213,7 +213,10 @@ $noticeSource = $noticeStart === false ? '' : substr($serviceSource, $noticeStar
 $assert($noticeSource !== ''
     && str_contains($noticeSource, 'translation-notices/')
     && str_contains($noticeSource, 'akampack-source-fingerprint')
-    && str_contains($noticeSource, 'بدون وابستگی به سئو')
+    && str_contains($noticeSource, 'همراه با تمام فیلدهای سئو')
+    && str_contains($noticeSource, 'عنوان سئو برای ترجمه')
+    && str_contains($noticeSource, 'کلیدواژه سئو برای ترجمه')
+    && str_contains($noticeSource, 'توضیحات سئو برای ترجمه')
     && str_contains($noticeSource, 'ابتدا کل سکشن متناظر در HTML مقصد را یک‌جا و به‌طور کامل')
     && str_contains($noticeSource, 'patch کردن چند تگ')
     && str_contains($noticeSource, 'پیش از ترجمه انجام شود')
@@ -223,8 +226,8 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, 'کدهای فنی PE، LDPE، LLDPE و HDPE')
     && str_contains($noticeSource, 'INSERT INTO mod_multilingual_translation_notices')
     && !str_contains($noticeSource, 'cms_github_workspace_request')
-    && !str_contains($noticeSource, 'seo_'),
-    'published content queues a plain-text complete-section translation notice locally without GitHub or SEO side effects');
+    && str_contains($noticeSource, 'seo_keyword'),
+    'published content queues a plain-text complete-section translation notice locally with SEO metadata included and no GitHub side effects');
 
 $assert(str_contains($githubPanelSource, 'grid-template-columns:repeat(4,minmax(0,1fr))')
     && str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
