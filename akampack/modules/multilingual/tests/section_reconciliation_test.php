@@ -81,12 +81,13 @@ $draftHtml = cms_multilingual_replace_main_sections_for_draft(
     $result['sections'],
     'en'
 );
+$decodedDraftHtml = html_entity_decode($draftHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 $assert(str_contains($draftHtml, '<header>Shared header</header>')
     && str_contains($draftHtml, '<footer>Shared footer</footer>')
     && str_contains($draftHtml, 'lang="en"')
     && str_contains($draftHtml, 'dir="ltr"')
     && str_contains($draftHtml, 'Translated hero')
-    && str_contains($draftHtml, 'متن جدید فارسی')
+    && str_contains($decodedDraftHtml, 'متن جدید فارسی')
     && !str_contains($draftHtml, 'Old section'),
     'private draft replaces only main sections, keeps the shell, and marks changed sections with Persian source');
 $draftSections = cms_multilingual_extract_section_records($draftHtml);
