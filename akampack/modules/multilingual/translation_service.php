@@ -3683,6 +3683,33 @@ function cms_multilingual_build_document(
                     . cms_content_render_escape($alternate['locale']) . '"'
                     . ($isCurrentLocale ? ' aria-current="page"' : '') . '>' . cms_content_render_escape(cms_multilingual_language_display_name($locale, (string) $alternate['locale'], (string) $alternate['native_name'])) . '</a>';
             }
+            // Always expose every enabled, public-ready language in the picker.
+            // If this exact page has not been translated yet, send the visitor to
+            // that language's root instead of silently removing the language option.
+            $knownSwitcherLocales = ['fa' => true];
+            foreach ($alternateRows as $alternate) {
+                $knownSwitcherLocales[(string) $alternate['locale']] = true;
+            }
+            $enabledSwitcherLocales = $pdo->query(
+                "SELECT locale, native_name, url_prefix FROM mod_multilingual_languages
+                 WHERE is_enabled = 1 AND is_public_ready = 1
+                   AND (is_source = 1 OR is_source = 0)
+                 ORDER BY is_source DESC, locale"
+            )->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($enabledSwitcherLocales as $switcherLocale) {
+                $switcherLocaleCode = (string) $switcherLocale['locale'];
+                if (isset($knownSwitcherLocales[$switcherLocaleCode])) continue;
+                $fallbackPrefix = trim((string) ($switcherLocale['url_prefix'] ?? ''), '/');
+                if ($fallbackPrefix === '') continue;
+                $fallbackHref = rtrim($basePath, '/') . '/' . $fallbackPrefix . '/';
+                $languageLinks[] = '<a href="' . cms_content_render_escape($fallbackHref) . '" hreflang="'
+                    . cms_content_render_escape($switcherLocaleCode) . '">'
+                    . cms_content_render_escape(cms_multilingual_language_display_name(
+                        $locale,
+                        $switcherLocaleCode,
+                        (string) $switcherLocale['native_name']
+                    )) . '</a>';
+            }
         }
     } elseif ($sourceId === '') {
         $isArticleArchive = $archiveContext !== null
@@ -3805,7 +3832,15 @@ function cms_multilingual_build_document(
             }
         }
     }
-    $languageSwitcher = count($languageLinks) > 1
+    // The active locale is intentionally hidden from its own language menu.
+    $languageLinks = array_values(array_filter(
+        $languageLinks,
+        static fn (string $link): bool => preg_match(
+            '~\\bhreflang="' . preg_quote($locale, '~') . '"~',
+            $link
+        ) !== 1
+    ));
+    $languageSwitcher = $languageLinks !== []
         ? '<ul class="public-language-switcher" aria-label="Language">'
             . implode('', array_map(static fn (string $link): string => '<li>' . $link . '</li>', $languageLinks))
             . '</ul>'
