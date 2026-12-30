@@ -864,7 +864,7 @@ if ($canServe) {
             exit;
         }
     }
-    if (!$hasPublicModuleEntrypoints) header('Content-Length: ' . (string) strlen($html));
+    // Let the web server frame the response; a PHP-computed length can be wrong if zlib/mod_deflate compresses it.
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
         echo $html;
     }
