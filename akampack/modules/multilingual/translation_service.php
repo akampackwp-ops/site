@@ -1960,7 +1960,7 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
            AND (e.id IS NULL OR e.status <> 'published' OR COALESCE(e.equivalence_verified, 0) <> 1
                 OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
                 OR e.source_meta_hash IS NULL
-                OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256))"
+                OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
     );
     $outstandingBuilds = $pdo->prepare(
         "SELECT COUNT(*) FROM mod_multilingual_build_queue
@@ -5071,6 +5071,7 @@ function cms_multilingual_translation_entry_needs_draft(?array $entry, array $so
     $expectedMetaHash = hash(
         'sha256',
         (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
+            . "\x1f" . (string) ($source['excerpt'] ?? '')
     );
     return ($entry['status'] ?? '') !== 'published'
         || !is_string($entry['source_meta_hash'] ?? null)
@@ -5117,7 +5118,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 $pdo->beginTransaction();
                 $entryTransaction = true;
                 $sourceExists = $pdo->prepare(
-                    'SELECT public_id, status, content_type, slug, title, source_hash FROM content_items WHERE public_id = :source_id FOR UPDATE'
+                    'SELECT public_id, status, content_type, slug, title, excerpt, source_hash FROM content_items WHERE public_id = :source_id FOR UPDATE'
                 );
                 $sourceExists->execute(['source_id' => $job['target_key']]);
                 $sourceRow = $sourceExists->fetch(PDO::FETCH_ASSOC);
@@ -5544,7 +5545,7 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
              SET e.equivalence_verified = 0, e.verified_by = NULL, e.verified_at = NULL
              WHERE c.public_id IN ($in) AND e.status = 'published'
                AND (c.status <> 'published' OR e.source_hash <> c.source_hash
-                    OR COALESCE(e.source_meta_hash, '') <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256))"
+                    OR COALESCE(e.source_meta_hash, '') <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
         );
         $markStale->execute($params);
         $affected += $markStale->rowCount();
