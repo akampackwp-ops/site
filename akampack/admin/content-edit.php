@@ -137,7 +137,7 @@ $isSelectedHomepage = $item['content_type'] === 'page'
 $viewUrl = $isNew ? null : ($item['status'] === 'published'
     ? ($isSelectedHomepage
         ? CMS_BASE_PATH . '/'
-        : CMS_BASE_PATH . '/' . ($item['content_type'] === 'page' ? '' : 'article/') . rawurlencode((string) $item['slug']) . '/')
+        : CMS_BASE_PATH . '/' . ($item['content_type'] === 'article' ? 'article/' : '') . rawurlencode((string) $item['slug']) . '/')
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
