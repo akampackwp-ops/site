@@ -534,7 +534,7 @@ $assert($translationNoticeSource !== ''
     && !str_contains($translationNoticeSource, 'seo_')
     && !str_contains($translationNoticeSource, 'order.schema.json')
     && !str_contains($translationNoticeSource, 'delivery.schema.json'),
-    'translation notification generation writes plain-text notices from published content without SEO or JSON order dependencies');
+    'translation notification generation writes plain-text notices with translatable SEO metadata and without JSON order dependencies');
 $sourceBuildPosition = strpos($translationNoticeSource, 'cms_multilingual_build_source_entry($pdo, $contentId)');
 $sourceVerifyPosition = strpos($translationNoticeSource, '$sourceOutputQuery =');
 $noticeWritePosition = strpos($translationNoticeSource, "$" . "noticePath = 'sites/'");
@@ -585,8 +585,9 @@ $assert(!str_contains($translationService, 'function cms_multilingual_source_met
 $assert(str_contains($translationNoticeSource, 'function cms_multilingual_publish_translation_notices')
     && str_contains($translationNoticeSource, 'translation-notices/')
     && str_contains($translationNoticeSource, 'akampack-source-fingerprint')
-    && !str_contains($translationNoticeSource, 'seo_'),
-    'published content uses plain-text source-fingerprinted notices independent of SEO');
+    && str_contains($translationNoticeSource, 'seo_keyword')
+    && str_contains($translationNoticeSource, 'featured image'),
+    'published content uses plain-text source-fingerprinted notices that include SEO and featured-image translation instructions');
 
 $assert(!str_contains($translationNoticeSource, 'order.schema.json')
     && !str_contains($translationNoticeSource, 'delivery.schema.json')
