@@ -5096,10 +5096,15 @@ function cms_multilingual_translation_entry_needs_draft(?array $entry, array $so
         (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
             . "\x1f" . (string) ($source['excerpt'] ?? '')
     );
+    $sourceExcerpt = trim((string) ($source['excerpt'] ?? ''));
+    $entryExcerpt = trim((string) ($entry['excerpt'] ?? ''));
+    $excerptNeedsTranslation = $sourceExcerpt !== ''
+        && ($entryExcerpt === '' || cms_multilingual_translation_is_source_copy($sourceExcerpt, $entryExcerpt, $locale));
     return ($entry['status'] ?? '') !== 'published'
         || !is_string($entry['source_meta_hash'] ?? null)
         || !hash_equals($expectedMetaHash, (string) $entry['source_meta_hash'])
-        || (int) ($entry['equivalence_verified'] ?? 0) !== 1;
+        || (int) ($entry['equivalence_verified'] ?? 0) !== 1
+        || $excerptNeedsTranslation;
 }
 
 function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): array
@@ -5230,7 +5235,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 $sourceArchiveDirty = true;
             } elseif ($job['target_type'] === 'entry') {
                 $targetStateQuery = $pdo->prepare(
-                    "SELECT status, source_hash, source_meta_hash, equivalence_verified, pending_body_html_path
+                    "SELECT status, source_hash, source_meta_hash, excerpt, equivalence_verified, pending_body_html_path
                      FROM mod_multilingual_entries
                      WHERE source_content_id = :source_id AND locale = :locale LIMIT 1"
                 );
