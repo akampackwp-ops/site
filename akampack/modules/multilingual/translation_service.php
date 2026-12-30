@@ -1916,6 +1916,7 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
         if (!is_string($targetReal) || !cms_multilingual_path_within($targetReal, $root)) {
             throw new RuntimeException('مسیر مقصد زبان خارج از ریشه سایت است.');
         }
+        $sourceEntries = [];
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
             RecursiveIteratorIterator::SELF_FIRST
@@ -1925,6 +1926,7 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             if (is_link($sourcePath)) continue;
             $relative = substr($sourcePath, strlen($source) + 1);
             if (!is_string($relative) || $relative === '') continue;
+            $sourceEntries[$relative] = true;
             $destination = $targetReal . DIRECTORY_SEPARATOR . $relative;
             if (is_link($destination)) throw new RuntimeException('مسیر مقصد همسان‌سازی دارای symlink است.');
             if ($entry->isDir()) {
@@ -1950,6 +1952,28 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             if ($written !== strlen($bytes) || !@rename($temporary, $destination)) {
                 @unlink($temporary);
                 throw new RuntimeException('کپی اتمیک فایل فارسی به زبان مقصد ناموفق بود.');
+            }
+        }
+
+        // Remove stale files and directories so every enabled locale is an exact
+        // mirror of the current Persian published tree (including renames/removals).
+        $targetIterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($targetReal, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($targetIterator as $targetEntry) {
+            $targetPath = $targetEntry->getPathname();
+            if (is_link($targetPath)) {
+                throw new RuntimeException('مسیر مقصد زبان دارای symlink است و پاک‌سازی همسان‌سازی متوقف شد.');
+            }
+            $relative = substr($targetPath, strlen($targetReal) + 1);
+            if (!is_string($relative) || $relative === '' || isset($sourceEntries[$relative])) continue;
+            if ($targetEntry->isDir()) {
+                if (!@rmdir($targetPath) && is_dir($targetPath)) {
+                    throw new RuntimeException('پاک‌سازی پوشه اضافی زبان ناموفق بود.');
+                }
+            } elseif ($targetEntry->isFile() && !@unlink($targetPath)) {
+                throw new RuntimeException('حذف فایل قدیمی زبان ناموفق بود.');
             }
         }
         $synced[] = $locale;
