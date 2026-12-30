@@ -171,8 +171,10 @@ if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}
     if ($routeMapExists) {
         $routeMapRaw = file_get_contents($routeMapFile);
         $routeMap = is_string($routeMapRaw) ? json_decode($routeMapRaw, true) : null;
-        if (!is_array($routeMap) || ($routeMap['schema'] ?? null) !== 1
-            || !is_array($routeMap['routes'] ?? null)) {
+        $routeMapSchema = is_array($routeMap) ? ($routeMap['schema'] ?? null) : null;
+        if (!is_array($routeMap) || !in_array($routeMapSchema, [1, 2], true)
+            || !is_array($routeMap['routes'] ?? null)
+            || ($routeMapSchema === 2 && !is_array($routeMap['legacy_articles'] ?? null))) {
             http_response_code(503);
             header('Cache-Control: no-store, max-age=0, must-revalidate');
             exit('نقشه نوع مسیرها معتبر نیست؛ بازسازی خروجی لازم است.');
@@ -184,21 +186,46 @@ if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}
             exit('نقشه نوع مسیر زبان معتبر نیست.');
         }
         $mappedType = $localeRoutes[$slug] ?? null;
-        if ($mappedType === null) {
-            // A generated manifest is authoritative: an absent slug is not a
-            // published page and must never fall through to a stale HTML file.
-            http_response_code(404);
-            header('Cache-Control: no-store, max-age=0, must-revalidate');
-            exit('صفحه منتشرشده‌ای با این نشانی پیدا نشد.');
-        }
-        if (!is_string($mappedType) || !in_array($mappedType, ['page', 'article'], true)) {
-            http_response_code(503);
-            header('Cache-Control: no-store, max-age=0, must-revalidate');
-            exit('نوع مسیر ثبت‌شده معتبر نیست.');
-        }
-        if ($mappedType === 'article') {
-            $legacyRootArticleRequest = true;
-            $type = 'article';
+        if ($routeMapSchema === 1) {
+            // Older manifests mixed pages and articles in one root namespace.
+            // Keep them readable during deployment and redirect legacy articles.
+            if ($mappedType === null) {
+                http_response_code(404);
+                header('Cache-Control: no-store, max-age=0, must-revalidate');
+                exit('صفحه منتشرشده‌ای با این نشانی پیدا نشد.');
+            }
+            if (!is_string($mappedType) || !in_array($mappedType, ['page', 'article'], true)) {
+                http_response_code(503);
+                header('Cache-Control: no-store, max-age=0, must-revalidate');
+                exit('نوع مسیر ثبت‌شده معتبر نیست.');
+            }
+            if ($mappedType === 'article') {
+                $legacyRootArticleRequest = true;
+                $type = 'article';
+            }
+        } else {
+            $localeLegacyArticles = $routeMap['legacy_articles'][$locale] ?? [];
+            if (!is_array($localeLegacyArticles)) {
+                http_response_code(503);
+                header('Cache-Control: no-store, max-age=0, must-revalidate');
+                exit('نقشه مقاله‌های قدیمی زبان معتبر نیست.');
+            }
+            if ($mappedType === 'page') {
+                $type = 'page';
+            } elseif ($mappedType !== null) {
+                http_response_code(503);
+                header('Cache-Control: no-store, max-age=0, must-revalidate');
+                exit('نوع مسیر برگه ثبت‌شده معتبر نیست.');
+            } elseif (($localeLegacyArticles[$slug] ?? null) === true) {
+                $legacyRootArticleRequest = true;
+                $type = 'article';
+            } else {
+                // A generated manifest is authoritative: an absent slug is not a
+                // published page and must never fall through to a stale HTML file.
+                http_response_code(404);
+                header('Cache-Control: no-store, max-age=0, must-revalidate');
+                exit('صفحه منتشرشده‌ای با این نشانی پیدا نشد.');
+            }
         }
     } else {
         require_once __DIR__ . '/app/content_repository.php';
