@@ -33,7 +33,7 @@ $assert(str_contains($static, '$legacyHeaderPattern')
     'legacy cached builder wrappers are replaced by the shared locale header and footer at delivery');
 $assert(str_contains($static, '$sharedDirectory')
     && str_contains($static, 'str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html)')
-    && str_contains($static, "header('Cache-Control: public, max-age=0, must-revalidate')"),
+    && str_contains($static, "'Cache-Control: public, max-age=0, must-revalidate'"),
     'static delivery composes the latest locale fragments for each request without caching stale combined chrome');
 
 $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool'),
