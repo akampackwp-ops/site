@@ -731,10 +731,14 @@ if ($canServe) {
                     return '';
                 }
                 $language = strtolower(substr($languageTag, 0, 2));
-                $labels = ['fa' => 'فارسی', 'en' => 'English', 'ar' => 'العربية'];
+                // The page builder has already localized this language name
+                // into the current page language; preserve it beside the flag.
                 $flags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
-                $labelText = isset($labels[$language]) ? $labels[$language] : trim(strip_tags($item[2]));
-                if ($labelText === '') return '';
+                $labelText = trim(strip_tags($item[2]));
+                if ($labelText === '') {
+                    $fallbackNames = ['fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic'];
+                    $labelText = $fallbackNames[$language] ?? strtoupper($languageTag);
+                }
                 $safeHref = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 $safeLanguage = htmlspecialchars($languageTag, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 $flag = isset($flags[$language])
