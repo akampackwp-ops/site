@@ -38,6 +38,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '024_default_article_category',
         '025_site_sync_bridge',
         '026_contact_form_email',
+        '027_normalize_menu_slug_collations',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
