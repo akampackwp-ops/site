@@ -52,6 +52,35 @@ $assert(cms_multilingual_content_html_path('fa', 'article', 'article-slug') === 
     && cms_multilingual_content_html_path('en', 'article', 'article-slug') === 'published/en/article/article-slug/index.html',
     'article HTML artifacts use the same explicit article directory as their public routes');
 
+$assert(cms_multilingual_content_translation_file_path('fa', 'page', 'film-shiring') === 'published/fa/film-shiring.html'
+    && cms_multilingual_content_translation_file_path('en', 'page', 'film-shiring') === 'published/en/film-shiring.html'
+    && cms_multilingual_content_translation_file_path('ar', 'article', 'film-shiring') === 'published/ar/article/film-shiring.html',
+    'same-name HTML translation files are stored in the matching locale folder without changing public routes');
+
+require_once dirname(__DIR__, 3) . '/app/github.php';
+if (!defined('CMS_GITHUB_TEST_TRANSPORT')) define('CMS_GITHUB_TEST_TRANSPORT', true);
+$GLOBALS['cms_github_test_transport'] = static fn (string $method, string $path, array $payload): array => [
+    'method' => $method, 'path' => $path, 'payload' => $payload,
+];
+$githubAllowedPaths = [
+    'published/fa/film-shiring/index.html',
+    'published/en/article/film-shiring/index.html',
+    'published/fa/film-shiring.html',
+    'published/en/article/film-shiring.html',
+];
+$githubPathChecks = [];
+foreach ($githubAllowedPaths as $githubPath) {
+    try {
+        $githubResult = cms_github_api_request('akampackwp-ops/site', 'main', 'GET', $githubPath);
+        $githubPathChecks[] = ($githubResult['path'] ?? '') === $githubPath;
+    } catch (Throwable) {
+        $githubPathChecks[] = false;
+    }
+}
+unset($GLOBALS['cms_github_test_transport']);
+$assert(!in_array(false, $githubPathChecks, true),
+    'GitHub API path allowlist accepts page, article and same-name locale HTML artifacts');
+
 $draftFingerprint = str_repeat('a', 64);
 $englishDraft = cms_multilingual_prepare_translation_draft_html(
     '<!doctype html><html lang="fa" dir="rtl"><body><main><h1>عنوان</h1></main></body></html>',
