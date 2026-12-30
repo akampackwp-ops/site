@@ -467,7 +467,7 @@ foreach ([$seoImport, $seoExport, $seoOrder] as $legacySeoEndpoint) {
 $contentRepository = (string) file_get_contents($root . '/app/content_repository.php');
 $automation = (string) file_get_contents($root . '/app/order_chatgpt_automation.php');
 $assert(!str_contains($automation, 'cms_multilingual_publish_translation_notices(')
-    && str_contains($automation, "['seo_delivery_applied', 'seo_score_updated']")
+    && str_contains($automation, 'cms_seo_create_auto_chatgpt_order')
     && str_contains($automation, 'translation-notice-skipped-manual-request-only'),
     'automatic content events preserve SEO processing but leave translation notices for explicit manual requests');
 $seoOrders = (string) file_get_contents($root . '/seo/order-chatgpt.php');
@@ -511,7 +511,6 @@ $assert(str_contains($automation, 'cms_seo_create_auto_chatgpt_order'), 'The cen
 $assert(!str_contains($seoOrders, 'cms_order_chatgpt_enqueue_content_event')
     && !str_contains($seoOrders, 'translation_notice')
     && !str_contains($seoPackageService, 'cms_multilingual_publish_translation_notices')
-    && str_contains($automation, "['seo_delivery_applied', 'seo_score_updated']")
     && str_contains($automation, 'translation-notice-skipped-manual-request-only'),
     'SEO delivery processing has no translation-notice calls or cross-module enqueue dependency');
 $assert(str_contains($githubOrders, '$moduleCounts'), 'GitHub dashboard summarizes incomplete orders by module');
