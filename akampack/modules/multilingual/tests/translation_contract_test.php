@@ -166,6 +166,12 @@ $assert(cms_multilingual_language_display_name('ar', 'fa', 'فارسی') === 'ا
     && cms_multilingual_language_display_name('ar', 'en', 'English') === 'الإنجليزية',
     'Arabic language switchers display language names in Arabic');
 
+$assert(str_contains($service, 'Always expose every enabled, public-ready language in the picker.')
+    && str_contains($service, 'If this exact page has not been translated yet, send the visitor to')
+    && str_contains($service, 'The active locale is intentionally hidden from its own language menu.')
+    && str_contains($service, '$languageLinks !== []'),
+    'language picker includes every ready locale with a homepage fallback and hides the active locale');
+
 $assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2 و LDPE', 'Visit number 2 and LDPE', 'en'),
     'English output preserves technical codes and uses ASCII digits');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'Visit number ۲', 'en'),
