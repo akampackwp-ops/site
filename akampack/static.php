@@ -2,11 +2,11 @@
 declare(strict_types=1);
 
 /*
- * Serve prebuilt HTML using the validated core installation context,
- * without loading module runtime code or connecting to the database; only explicitly
- * declared public entrypoints are allowed to add their public UI.
- * If multilingual output is not active or a Persian source page has not been
- * built yet, fall back to the dynamic public renderer.
+ * Serve prebuilt HTML using the validated core installation context without
+ * loading the general module runtime. Existing page/article artifacts are resolved
+ * from the published tree and served without a database connection. A database-backed
+ * compatibility lookup is retained only when an expected artifact is missing.
+ * Explicit public module entrypoints may add their declared public UI.
  */
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
