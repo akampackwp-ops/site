@@ -8,6 +8,16 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     $assertions++;
     if (!$condition) throw new RuntimeException('Multilingual HTML validation contract failed: ' . $message);
 };
+$assert(cms_multilingual_locale_is_valid_target('ru-RU')
+    && cms_multilingual_locale_is_valid_target('zh-CN')
+    && cms_multilingual_locale_is_valid_target('fr-FR')
+    && !cms_multilingual_locale_is_valid_target('fa'),
+    'configured non-source locales are accepted by the shared HTML translation pipeline');
+$assert(cms_multilingual_locale_direction('ar') === 'rtl'
+    && cms_multilingual_locale_direction('ru-RU') === 'ltr'
+    && cms_multilingual_locale_direction('zh-CN') === 'ltr'
+    && cms_multilingual_locale_direction('fa') === 'rtl',
+    'target HTML direction is selected from the locale language subtag');
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
@@ -27,8 +37,10 @@ $assert($workerSource !== ''
 
 $assert(str_contains($settingsContent, 'SELECT e.source_content_id, e.locale, e.content_type')
     && str_contains($settingsContent, "e.status = 'draft' OR e.source_hash <> c.source_hash")
+    && str_contains($settingsContent, '$enabledTargetLocales')
+    && str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
     && str_contains($settingsContent, '$translationContentCounts'),
-    'the combined language counter includes every draft or source-stale page and article even before a notice is sent');
+    'the combined language counter and activation backfill include every enabled locale, including missing notices and drafts');
 
 $syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github');
 $syncEnd = is_int($syncStart) ? strpos($service, "\nfunction ", $syncStart + 10) : false;
