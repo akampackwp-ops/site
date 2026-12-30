@@ -865,7 +865,9 @@ if ($multilingualEnabled) {
                 && is_string($row['source_hash'] ?? null)
                 && hash_equals(hash('sha256', $source), (string) $row['source_hash'])
                 && is_string($row['translation'] ?? null)
-                && trim((string) $row['translation']) !== '';
+                && trim((string) $row['translation']) !== ''
+                && !cms_multilingual_translation_is_source_copy($source, (string) $row['translation'], $sharedLocale)
+                && cms_multilingual_translation_preserves_protected_tokens($source, (string) $row['translation'], $sharedLocale);
             if (!$approved) $translationContentCounts['shared']++;
         }
     }
