@@ -95,6 +95,10 @@ $assert(str_contains($routeResolution, 'locale-route-map.html')
 $assert(str_contains($routeResolution, 'cms_db($config)')
     && str_contains($routeResolution, 'if ($routeMapExists)'),
     'legacy installations retain a database fallback only until the route manifest is generated');
+$assert(str_contains($routeResolution, "if (\$mappedType === null)")
+    && str_contains($routeResolution, "http_response_code(404)")
+    && str_contains($routeResolution, 'must never fall through to a stale HTML file'),
+    'a missing slug in an existing route manifest returns 404 instead of serving stale unpublished HTML');
 
 $assert(!str_contains($service, 'mod_multilingual_translation_jobs')
     && !str_contains($service, 'mod_multilingual_segment_memory')
