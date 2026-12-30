@@ -1713,6 +1713,19 @@ function cms_multilingual_content_html_path(string $locale, string $contentType,
         . $slug . '/index.html';
 }
 
+/** Stable same-name HTML file used as the editable translation artifact in each locale folder. */
+function cms_multilingual_content_translation_file_path(string $locale, string $contentType, string $slug): string
+{
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+        || !in_array($contentType, ['page', 'article'], true)
+        || !cms_multilingual_slug_is_valid($slug)) {
+        throw new InvalidArgumentException('مسیر فایل ترجمهٔ چندزبانه معتبر نیست.');
+    }
+    return 'published/' . $locale . '/'
+        . ($contentType === 'article' ? 'article/' : '')
+        . $slug . '.html';
+}
+
 /** Verify every currently registered shared string has a valid approved translation. */
 function cms_multilingual_shared_translations_complete(PDO $pdo, string $locale): bool
 {
