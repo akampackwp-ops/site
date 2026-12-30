@@ -4216,8 +4216,9 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
     $oldOutputPath = $oldOutputQuery->fetchColumn();
     $oldSlug = null;
     if (is_string($oldOutputPath)
-        && preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1
-        && (($oldMatch[1] ?? '') === 'article' ? 'article' : 'page') === $item['content_type']) {
+        && preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*)\\/index\\.html\\z/uD', $oldOutputPath, $oldMatch) === 1) {
+        // Root-level public slugs no longer encode whether an item is a page or article.
+        // The current source row is authoritative for the redirect type on withdrawal.
         $oldSlug = $oldMatch[2];
     }
     if ($item['status'] === 'published') {
