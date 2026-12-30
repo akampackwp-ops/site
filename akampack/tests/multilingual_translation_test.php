@@ -41,8 +41,9 @@ $assert(str_contains($static, '$sharedDirectory')
 $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool'),
     'the Persian source HTML builder remains available');
 $assert(str_contains($service, "'published', 'fa'")
-    && str_contains($service, "'published/fa/blog/index.html'") && str_contains($service, "'published/fa/' . \$row['slug'] . '/index.html'"),
-    'source pages and the Persian archive are generated into their static output paths');
+    && str_contains($service, "'published/fa/blog/index.html'")
+    && str_contains($service, "cms_multilingual_content_html_path('fa', (string) \$row['content_type'], (string) \$row['slug'])"),
+    'source pages and articles use their canonical static output paths while the Persian archive keeps its own path');
 $assert(str_contains($service, 'function cms_multilingual_queue_missing_source_html(PDO $pdo): int')
     && str_contains($service, 'source-html-backfill')
     && str_contains($service, 'LEFT JOIN mod_multilingual_source_outputs'),
