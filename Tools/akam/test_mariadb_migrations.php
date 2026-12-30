@@ -628,6 +628,78 @@ try {
         );
         $assert($legacyCapture === 0,
             'legacy pages without stable section identities skip memory capture without breaking existing HTML sync');
+        $draftContentId = '01JGFJJ0000000000000000010';
+        $draftSlug = 'audit-section-memory-' . bin2hex(random_bytes(4));
+        $draftDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . $draftSlug;
+        if (!mkdir($draftDirectory, 0755, true)) {
+            throw new RuntimeException('Could not create public target fixture directory.');
+        }
+        $oldPublishedHtml = '<!doctype html><html lang="en"><head><title>Old translated title</title></head><body>'
+            . '<header>Old translated header</header><main><section data-page-section-id="old">Old live section</section></main>'
+            . '<footer>Old translated footer</footer></body></html>';
+        $sourceDraftHtml = '<!doctype html><html lang="fa"><head><title>عنوان فارسی</title></head><body>'
+            . '<header>سرصفحه</header><main>'
+            . '<section data-page-section-id="sec-keep"><h2>عنوان ثابت</h2></section>'
+            . '<section data-page-section-id="sec-change"><h2>متن جدید فارسی</h2></section>'
+            . '</main><footer>پاورقی</footer></body></html>';
+        file_put_contents($draftDirectory . DIRECTORY_SEPARATOR . 'index.html', $oldPublishedHtml);
+        $sourceDraftSections = cms_multilingual_extract_section_records($sourceDraftHtml);
+        $pdo->beginTransaction();
+        cms_multilingual_section_memory_approve(
+            $pdo,
+            $draftContentId,
+            'en',
+            $sourceDraftSections[0]['id'],
+            $sourceDraftSections[0]['source_hash'],
+            $sourceDraftSections[0]['html'],
+            '<section data-page-section-id="sec-keep"><h2>Stable heading</h2></section>'
+        );
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, html_path,
+                 source_revision, source_hash, html_hash, published_at)
+             VALUES (:source_id, 'page', 'en', :slug, 'Old translated title', 'published',
+                     :html_path, 1, :source_hash, :html_hash, CURRENT_TIMESTAMP)"
+        )->execute([
+            'source_id' => $draftContentId,
+            'slug' => $draftSlug,
+            'html_path' => 'published/en/' . $draftSlug . '/index.html',
+            'source_hash' => hash('sha256', $sourceDraftHtml),
+            'html_hash' => hash('sha256', $oldPublishedHtml),
+        ]);
+        $draftBuild = cms_multilingual_build_section_translation_draft(
+            $pdo,
+            $draftContentId,
+            'en',
+            $sourceDraftHtml
+        );
+        $pdo->commit();
+        $privateDraftFile = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR
+            . str_replace('/', DIRECTORY_SEPARATOR, $draftBuild['path']);
+        $privateDraftHtml = is_file($privateDraftFile) ? file_get_contents($privateDraftFile) : false;
+        $liveHtmlAfterDraft = file_get_contents($draftDirectory . DIRECTORY_SEPARATOR . 'index.html');
+        $draftEntry = $pdo->prepare(
+            'SELECT status, html_hash, pending_body_html_path FROM mod_multilingual_entries
+             WHERE source_content_id = :source_id AND locale = "en" LIMIT 1'
+        );
+        $draftEntry->execute(['source_id' => $draftContentId]);
+        $draftEntryRow = $draftEntry->fetch(PDO::FETCH_ASSOC);
+        $assert($draftBuild['pending_section_ids'] === ['sec-change']
+            && $draftBuild['preserved_section_ids'] === ['sec-keep']
+            && is_string($privateDraftHtml)
+            && str_contains($privateDraftHtml, 'Stable heading')
+            && str_contains($privateDraftHtml, 'متن جدید فارسی')
+            && str_contains($privateDraftHtml, 'lang="en"')
+            && str_contains($privateDraftHtml, 'dir="ltr"')
+            && is_string($liveHtmlAfterDraft)
+            && hash_equals($oldPublishedHtml, $liveHtmlAfterDraft)
+            && is_array($draftEntryRow)
+            && $draftEntryRow['status'] === 'published'
+            && hash_equals(hash('sha256', $oldPublishedHtml), (string) $draftEntryRow['html_hash'])
+            && $draftEntryRow['pending_body_html_path'] === $draftBuild['path'],
+            'worker draft builder preserves approved sections and stores changed Persian sections privately without touching the live target');
+        $removeTree($draftDirectory);
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
