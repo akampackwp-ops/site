@@ -13,7 +13,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     if (!$condition) throw new RuntimeException('Cache contract failed: ' . $message);
 };
 
-$sharedPosition = strpos($static, '$html = str_replace($headerMarker');
+$sharedPosition = strpos($static, '$html = str_replace([$headerMarker, $footerMarker]');
 $etagPosition = strpos($static, '$etag = \'W/');
 $assert(is_int($sharedPosition) && is_int($etagPosition) && $sharedPosition < $etagPosition,
     'static page ETag is calculated only after the current shared header/footer have been composed');
