@@ -4665,6 +4665,40 @@ function cms_multilingual_purge_generated_file(string $root, string $relativePat
  * SQL row has been deleted. Queue rows retain the source ID, so no source lookup
  * is required to complete cleanup after a retry.
  */
+/**
+ * Remove only the mirrored copy of one retired Persian page/article path.
+ * Locale-owned routing files (for example _redirects.html) are never touched.
+ */
+function cms_multilingual_remove_mirrored_source_file(PDO $pdo, string $sourceRelativePath): void
+{
+    if (preg_match('/\\Apublished\\/fa\\/(?:(?:article)\\/)?[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*\\/index\\.html\\z/uD', $sourceRelativePath) !== 1) {
+        throw new InvalidArgumentException('مسیر فایل فارسی برای پاک‌سازی همسان معتبر نیست.');
+    }
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $locales = $pdo->query(
+        "SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $locales = array_values(array_unique(array_merge(['fa'], array_map('strval', $locales))));
+    foreach ($locales as $locale) {
+        if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) continue;
+        $relative = preg_replace('/\\Apublished\\/fa\\//', 'published/' . $locale . '/', $sourceRelativePath, 1);
+        if (!is_string($relative)) continue;
+        $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        $localeRoot = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
+        if (is_link($localeRoot)) throw new RuntimeException('پوشه زبان برای پاک‌سازی فایل همسان symlink است.');
+        $parent = dirname($path);
+        if (is_link($parent) || is_link($path)) throw new RuntimeException('مسیر فایل همسان برای پاک‌سازی symlink است.');
+        if (is_file($path)) {
+            $real = realpath($path);
+            if (!is_string($real) || !cms_multilingual_path_within($real, $root) || !@unlink($real)) {
+                throw new RuntimeException('حذف فایل قدیمی HTML از یکی از زبان‌ها ناموفق بود.');
+            }
+            if (is_dir($parent) && !is_link($parent)) @rmdir($parent);
+        }
+    }
+}
+
 function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, string $locale): void
 {
     if (!cms_content_json_id_is_valid($sourceId)
