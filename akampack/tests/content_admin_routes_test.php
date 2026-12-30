@@ -28,6 +28,7 @@ $builder = $read('admin/assets/builder.js');
 $builderCss = $read('admin/assets/builder.css');
 $create = $read('admin/content-edit.php');
 $edit = $read('admin/content-edit.php');
+$editBack = $read('admin/content-edit-back.php');
 $auditWriter = $read('app/security_audit.php');
 $auditPage = $read('admin/audit.php');
 $dashboard = $read('admin/layout-start.php');
@@ -45,6 +46,10 @@ $ui = $read('app/ui.php');
 $contentCss = $read('admin/assets/content.css');
 $icons = $read('assets/icons.svg');
 
+$assert(str_contains($list, "\$type === 'article' ? 'article/' : ''")
+    && str_contains($edit, "\$item['content_type'] === 'article' ? 'article/' : ''")
+    && str_contains($editBack, "\$item['content_type'] === 'article' ? 'article/' : ''"),
+    'content lists and both editor implementations use root-level page URLs and /article/ URLs for articles');
 $assert(str_contains($statusRoute, "'publish'") && str_contains($statusRoute, "'unpublish'"), 'content status route supports guarded publishing and unpublishing');
 $assert(str_contains($statusRoute, "!== 'POST'") && str_contains($statusRoute, "header('Allow: POST')"), 'content status endpoint rejects non-POST requests');
 $assert(str_contains($statusRoute, "\$allowedFields = ['csrf', 'public_id', 'content_type', 'expected_hash', 'action']") && str_contains($statusRoute, "array_diff(array_keys(\$_POST), \$allowedFields) !== []"), 'content status endpoint rejects unexpected form fields');
