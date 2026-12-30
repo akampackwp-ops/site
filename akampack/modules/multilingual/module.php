@@ -663,8 +663,6 @@ return [
             foreach ($publishedSourceIds as $publishedSourceId) {
                 cms_multilingual_build_source_entry($pdo, (string) $publishedSourceId, false);
             }
-            cms_multilingual_build_source_archive($pdo);
-            cms_multilingual_build_shared_chrome($pdo, 'fa', true);
             // This stage only mirrors Persian published files into enabled locale folders.
             // Translation queues and automatic ChatGPT order generation are intentionally not run here.
             cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
