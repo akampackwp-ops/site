@@ -112,7 +112,9 @@ $assert(!str_contains($workerSource, 'cms_multilingual_sync_published_html_to_gi
     && str_contains($githubPanelSource, 'cms_multilingual_publish_queued_translation_notices'),
     'background worker queues notices locally while only the explicit GitHub Send action publishes them');
 $assert(str_contains($serviceSource, "string \$direction = 'both'")
-    && str_contains($serviceSource, "if ((\$direction === 'send' && !\$isSource) || (\$direction === 'receive' && \$isSource))")
+    && str_contains($serviceSource, "if ((\$direction === 'send' && !\$isSource && empty(\$artifact['is_pending']))")
+    && str_contains($serviceSource, 'Create source-derived translation HTML draft')
+    && str_contains($serviceSource, 'cms_multilingual_prepare_translation_draft_html')
     && str_contains($serviceSource, '$knownPaths[$path] = true;')
     && str_contains($serviceSource, 'isset($knownPaths[$trackedPath])')
     && str_contains($serviceSource, "if (\$direction !== 'receive')")
