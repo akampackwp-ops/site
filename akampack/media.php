@@ -51,7 +51,24 @@ try {
 
 @ini_set('zlib.output_compression', '0');
 $size = (int) $item['file_size'];
-$etag = '"' . hash('sha256', $id . ':' . (string) $item['stored_name'] . ':' . $size) . '"';
+$contentHash = (string) ($item['content_sha256'] ?? '');
+if (preg_match('/\\A[a-f0-9]{64}\\z/D', $contentHash) !== 1) {
+    // Older media rows may predate the persisted content digest; calculate it once
+    // for the response rather than issuing a validator unrelated to file contents.
+    $legacyContentHash = @hash_file('sha256', $path);
+    if (!is_string($legacyContentHash) || preg_match('/\\A[a-f0-9]{64}\\z/D', $legacyContentHash) !== 1) {
+        http_response_code(404);
+        exit;
+    }
+    $item['content_sha256'] = $legacyContentHash;
+}
+try {
+    $etag = cms_media_http_etag($item, $info);
+} catch (Throwable) {
+    http_response_code(404);
+    exit;
+}
+$lastModified = (int) ($info['mtime'] ?? 0);
 $extension = match ($item['mime_type']) {
     'image/jpeg' => 'jpg',
     'image/png' => 'png',
@@ -65,20 +82,21 @@ header('Accept-Ranges: bytes');
 header('Content-Disposition: inline; filename="media-' . $id . '.' . $extension . '"');
 header('Cache-Control: public, max-age=0, must-revalidate');
 header('ETag: ' . $etag);
+if ($lastModified > 0) header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $lastModified) . ' GMT');
 header('X-Content-Type-Options: nosniff');
 header('Cross-Origin-Resource-Policy: same-site');
 
 $ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
 $notModified = false;
-if (is_string($ifNoneMatch)) {
+$hasIfNoneMatch = is_string($ifNoneMatch) && trim($ifNoneMatch) !== '';
+if ($hasIfNoneMatch) {
     $ifNoneMatch = trim($ifNoneMatch);
     if ($ifNoneMatch === '*') {
         $notModified = true;
-    } elseif ($ifNoneMatch !== ''
-        && preg_match(
-            '/\\A(?:W\\/)?("[^"]*")(?:\\s*,\\s*(?:W\\/)?("[^"]*"))*\\z/D',
-            $ifNoneMatch
-        ) === 1) {
+    } elseif (preg_match(
+        '/\\A(?:W\\/)?("[^"]*")(?:\\s*,\\s*(?:W\\/)?("[^"]*"))*\\z/D',
+        $ifNoneMatch
+    ) === 1) {
         preg_match_all('/(?:W\\/)?("[^"]*")/', $ifNoneMatch, $etagMatches);
         foreach ($etagMatches[1] as $candidate) {
             // If-None-Match uses weak comparison for GET and HEAD requests.
@@ -88,9 +106,15 @@ if (is_string($ifNoneMatch)) {
             }
         }
     }
+} elseif ($lastModified > 0 && is_string($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? null)) {
+    $modifiedSince = strtotime((string) $_SERVER['HTTP_IF_MODIFIED_SINCE']);
+    $notModified = $modifiedSince !== false && $lastModified <= $modifiedSince;
 }
 if ($notModified) {
     http_response_code(304);
+    header_remove('Content-Type');
+    header_remove('Content-Disposition');
+    header_remove('Content-Length');
     exit;
 }
 
