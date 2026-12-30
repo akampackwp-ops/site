@@ -4658,7 +4658,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 $pdo->beginTransaction();
                 $entryTransaction = true;
                 $sourceExists = $pdo->prepare(
-                    'SELECT public_id, status FROM content_items WHERE public_id = :source_id FOR UPDATE'
+                    'SELECT public_id, status, content_type, slug, source_hash FROM content_items WHERE public_id = :source_id FOR UPDATE'
                 );
                 $sourceExists->execute(['source_id' => $job['target_key']]);
                 $sourceRow = $sourceExists->fetch(PDO::FETCH_ASSOC);
@@ -4746,9 +4746,51 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 }
                 $sourceArchiveDirty = true;
             } elseif ($job['target_type'] === 'entry') {
-                // Destination page HTML is edited in GitHub and pulled by
-                // cms_multilingual_sync_published_html_to_github(). Never rebuild it
-                // from an obsolete private JSON/body delivery cache.
+                // Record current section revisions for page translations. This does
+                // not touch the published target HTML; GitHub remains the review source.
+                if (($sourceRow['content_type'] ?? '') === 'page') {
+                    $sourceSlug = (string) ($sourceRow['slug'] ?? '');
+                    $sourceRelative = 'published/fa/' . $sourceSlug . '/index.html';
+                    $sourceOutputQuery = $pdo->prepare(
+                        'SELECT html_hash FROM mod_multilingual_source_outputs
+                         WHERE output_key = :output_key AND html_path = :html_path AND source_hash = :source_hash LIMIT 1'
+                    );
+                    $sourceOutputQuery->execute([
+                        'output_key' => 'entry:' . (string) $job['target_key'],
+                        'html_path' => $sourceRelative,
+                        'source_hash' => (string) ($sourceRow['source_hash'] ?? ''),
+                    ]);
+                    $sourceOutputHash = $sourceOutputQuery->fetchColumn();
+                    $sourceRoot = realpath(dirname(__DIR__, 2));
+                    $sourceFile = $sourceRoot !== false
+                        ? $sourceRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceRelative) : '';
+                    if (!is_string($sourceOutputHash) || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceOutputHash) !== 1
+                        || $sourceRoot === false || $sourceFile === '' || is_link($sourceFile)
+                        || !is_file($sourceFile) || !cms_multilingual_path_within(realpath($sourceFile) ?: '', $sourceRoot)
+                        || !hash_equals($sourceOutputHash, (string) @hash_file('sha256', $sourceFile))) {
+                        throw new RuntimeException('HTML فارسی جاری پیش از ثبت revisionهای سکشن مقصد آماده یا معتبر نیست.');
+                    }
+                    $sourceHtml = file_get_contents($sourceFile);
+                    if (!is_string($sourceHtml) || $sourceHtml === '') {
+                        throw new RuntimeException('خواندن HTML فارسی برای حافظه سکشن ناموفق بود.');
+                    }
+                    try {
+                        $sourceSections = cms_multilingual_extract_section_records($sourceHtml);
+                        cms_multilingual_section_memory_reconcile(
+                            $pdo,
+                            (string) $job['target_key'],
+                            (string) $job['locale'],
+                            $sourceSections
+                        );
+                        $noticeSourceIds[] = (string) $job['target_key'];
+                    } catch (DomainException | InvalidArgumentException $legacySectionError) {
+                        // A legacy page without complete section IDs stays on the
+                        // existing full-page manual translation workflow.
+                        error_log('Section memory skipped for legacy page ' . (string) $job['target_key'] . ': ' . $legacySectionError->getMessage());
+                    }
+                }
+                // Destination page HTML is never overwritten by the queue. A later
+                // private-draft/review path will promote only fully approved revisions.
             } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa') {
                 $sharedBuildResult = cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
                 if (($sharedBuildResult['status'] ?? '') === 'needs_translation') {
