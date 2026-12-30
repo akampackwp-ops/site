@@ -79,7 +79,7 @@ PR: #18 (Draft)
 45. **invalidate کردن نسخه کش پس از تغییر فایل صفحه** — اصلاح شد در سطح HTTP: ETag از بایت‌های HTML نهایی محاسبه می‌شود؛ تغییر صفحه hash/ETag را عوض می‌کند و Cache-Control عمومی revalidation را اجباری می‌کند. رفتار CDN آنلاین هنوز بازِ هاست است.
 46. **invalidate کردن shared fragments بدون rebuild انبوه** — اصلاح شد در سطح HTTP: چون ETag پس از composition header/footer محاسبه می‌شود، تغییر shared fragment بدون بازسازی هزاران صفحه ETag را عوض می‌کند؛ CDN واقعی هنوز بازِ هاست است.
 47. **عدم انتشار مقصد دارای متن فارسی pending یا segment ناقص** — ممیزی تمام شد: sync مقصد فقط با marker fingerprint جاری و پس از localization/structure validation draft را promote می‌کند؛ الگوریتم segment pending هنوز وجود ندارد.
-48. **تست regression حفظ ترجمه‌های فعلی با fixture چند سکشنی** — باز؛ تا ساخت حافظه و reconciliation، چنین تست end-to-end معناداری وجود ندارد.
+48. **تست regression حفظ ترجمه‌های فعلی با fixture چند سکشنی** — در حال تکمیل: primitive خالص `cms_multilingual_reconcile_section_records()` و تست چندسکشن اضافه شده؛ تست‌های PHP در CI push در حال اجرا هستند. هنوز به جدول حافظه و Worker متصل نشده و بنابراین پذیرش end-to-end کامل نیست.
 49. **تست نصب/ارتقا و concurrency روی MariaDB و Windows** — باز برای schema/worker جدید؛ CI موجود این معماری پیاده‌نشده را پوشش نمی‌دهد.
 50. **پذیرش نهایی روی staging همسان هاست، سپس انتشار قابل بازگشت** — باز؛ staging همسان هاست و دسترسی cPanel از این محیط وجود ندارد.
 
@@ -121,3 +121,6 @@ PR: #18 (Draft)
 - کلید HTMLهای shared برای متن و attribute از index ترتیبی DOM ساخته می‌شود (مثل `:0`, `:1`)، نه ID پایدار node. اضافه/حذف متن پیش از یک node می‌تواند indexهای بعدی را جابه‌جا کند؛ source_hash جلوی استفاده از ترجمه با متن متفاوت را می‌گیرد، اما contextهای یکسان و هم‌متن هنوز ممکن است mapping اشتباه داشته باشند. پیش از تغییر کلیدها باید migration سازگار با داده‌های قدیمی طراحی شود.
 - ETag helper و پاسخ 304 در commitهای `c342664`, `8dbfeab`, `dc11935`, `06643e0`, `e2f3f11` افزوده شدند. PHP tests، PHP module، Windows، builder JS، SEO editor، public UI و site sync برای SHA `e2f3f11239608b88564d40be0461ff85d8b96813` موفق گزارش شدند. اجرای MariaDB و browser در تلاش مجدد هنگام مشاهده در حال اجرا بود؛ برخی jobهای قبلی cancelled شدند، بنابراین ماتریس نهایی هنوز سبز کامل اعلام نمی‌شود.
 - شاخهٔ PR هنوز Draft است. ETag پاسخ عمومی weak است، `Vary: Accept-Encoding` دارد و پس از composition کامل محاسبه می‌شود؛ پاسخ دارای ابزار مدیریت از این مسیر عبور نمی‌کند و `private, no-store` باقی می‌ماند.
+
+- **شروع مرحلهٔ ۴۸:** helper خالص reconciliation اضافه شد. فقط سکشنی حفظ می‌شود که شناسه و fingerprint منبع آن دقیقاً با حافظهٔ تأییدشده برابر باشد؛ سکشن تغییرکرده/جدید با HTML فارسی و وضعیت pending برمی‌گردد؛ سکشن حذف‌شده از منبع از خروجی حذف می‌شود. هیچ فایل منتشرشده یا ردیف دیتابیسی را تغییر نمی‌دهد.
+- commit helper/test: `8e8c84087be28739d1b7d3f9247d7f04bec6a02d`, `056e374b4d39548f9fc7f927229279bb9a33cfcc`, `972387d30c94f15ee4e3d774177897ff76140a00`.
