@@ -685,13 +685,13 @@ try {
             && (int) $upgradedEntry['id'] === (int) $legacyEntryBefore['id']
             && $upgradedEntry['title'] === $legacyEntryBefore['title']
             && $upgradedEntry['slug'] === $legacyEntryBefore['slug']
-            && $upgradedEntry['status'] === 'draft'
+            && $upgradedEntry['status'] === $legacyEntryBefore['status']
             && $upgradedEntry['html_hash'] === null
             && $upgradedEntry['body_html_path'] === null
             && $upgradedEntry['pending_body_html_path'] === null
             && $upgradedEntry['published_at'] === null
-            && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_migrations WHERE migration_key = 'reset-ar-en-generated-html-v1'")->fetchColumn() === 1,
-            'real module upgrade preserves translated record identity and source metadata while resetting target HTML for fresh review');
+            && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_migrations WHERE migration_key = 'reset-ar-en-generated-html-v1'")->fetchColumn() === 0,
+            'real module upgrade preserves translated record identity, publication state and target HTML metadata without running a destructive reset');
         $upgradedCategory = $pdo->query(
             "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en' AND slug = 'legacy-category-en'"
         )->fetch(PDO::FETCH_ASSOC);
