@@ -108,7 +108,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     }
 
     $findEntry = $pdo->prepare(
-        'SELECT slug, html_path, status, source_hash, pending_body_html_path FROM mod_multilingual_entries
+        'SELECT slug, html_path, status, source_hash, equivalence_verified, pending_body_html_path FROM mod_multilingual_entries
          WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
     );
     $checkSlug = $pdo->prepare(
@@ -165,13 +165,16 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         if (is_string($slugOwner) && $slugOwner !== '') {
             throw new RuntimeException('نامک زبان مقصد برای محتوای دیگری رزرو شده است؛ اعلان ترجمه بدون بازنویسی صفحه دیگر متوقف شد: ' . $locale);
         }
+        $entrySourceIsCurrent = is_array($entry)
+            && is_string($entry['source_hash'] ?? null)
+            && hash_equals($sourceHash, (string) $entry['source_hash']);
+        $hasPendingDraftPath = is_array($entry)
+            && is_string($entry['pending_body_html_path'] ?? null)
+            && trim((string) $entry['pending_body_html_path']) !== '';
         $needsDraftBuild = !is_array($entry)
-            || (($entry['status'] ?? '') !== 'published'
-                && (!is_string($entry['pending_body_html_path'] ?? null)
-                    || trim((string) $entry['pending_body_html_path']) === ''))
-            || (($entry['status'] ?? '') === 'published'
-                && (!is_string($entry['source_hash'] ?? null)
-                    || !hash_equals($sourceHash, (string) $entry['source_hash'])));
+            || !$entrySourceIsCurrent
+            || (!$hasPendingDraftPath && (($entry['status'] ?? '') !== 'published'
+                || (int) ($entry['equivalence_verified'] ?? 0) !== 1));
         $entryValues = [
             'source_id' => $contentId,
             'content_type' => $type,
@@ -5029,24 +5032,45 @@ function cms_multilingual_recover_stale_build_jobs(PDO $pdo): array
 }
 
 /** Process a bounded queue batch while the caller holds the shared publication lock. */
-function cms_multilingual_translation_entry_needs_draft(?array $entry, array $source): bool
+function cms_multilingual_translation_entry_needs_draft(?array $entry, array $source, string $locale): bool
 {
-    if (!is_array($entry) || ($entry['status'] ?? '') !== 'published') return true;
+    if (!is_array($entry)) return true;
     $sourceHash = $source['source_hash'] ?? null;
     $entrySourceHash = $entry['source_hash'] ?? null;
-    $entryMetaHash = $entry['source_meta_hash'] ?? null;
+    if (!is_string($sourceHash) || !is_string($entrySourceHash)
+        || !hash_equals($sourceHash, $entrySourceHash)) return true;
+
+    $pendingPath = is_string($entry['pending_body_html_path'] ?? null)
+        ? trim((string) $entry['pending_body_html_path']) : '';
+    if ($pendingPath !== '') {
+        $sourceId = (string) ($source['public_id'] ?? '');
+        $contentType = (string) ($source['content_type'] ?? '');
+        $expectedPath = 'modules/multilingual/translations/' . $locale . '/' . $contentType . '/' . $sourceId . '.html';
+        if (!hash_equals($expectedPath, $pendingPath)
+            || !defined('CMS_PRIVATE_PATH') || !is_string(CMS_PRIVATE_PATH)
+            || is_link(CMS_PRIVATE_PATH) || !is_dir(CMS_PRIVATE_PATH)) return true;
+        $privateRoot = realpath(CMS_PRIVATE_PATH);
+        if ($privateRoot === false) return true;
+        $draftFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $pendingPath);
+        if (is_link($draftFile) || !is_file($draftFile)
+            || !cms_multilingual_path_within(realpath($draftFile) ?: '', $privateRoot)) return true;
+        $draftHtml = file_get_contents($draftFile);
+        $fingerprint = hash(
+            'sha256',
+            $sourceHash . "\x1f" . (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
+        );
+        return !is_string($draftHtml)
+            || !str_contains($draftHtml, '<!-- akampack-source-fingerprint: ' . $fingerprint . ' -->');
+    }
+
     $expectedMetaHash = hash(
         'sha256',
         (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
     );
-    return !is_string($sourceHash)
-        || !is_string($entrySourceHash)
-        || !hash_equals($sourceHash, $entrySourceHash)
-        || !is_string($entryMetaHash)
-        || !hash_equals($expectedMetaHash, $entryMetaHash)
-        || (int) ($entry['equivalence_verified'] ?? 0) !== 1
-        || (is_string($entry['pending_body_html_path'] ?? null)
-            && trim((string) $entry['pending_body_html_path']) !== '');
+    return ($entry['status'] ?? '') !== 'published'
+        || !is_string($entry['source_meta_hash'] ?? null)
+        || !hash_equals($expectedMetaHash, (string) $entry['source_meta_hash'])
+        || (int) ($entry['equivalence_verified'] ?? 0) !== 1;
 }
 
 function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): array
@@ -5188,7 +5212,8 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 $targetState = $targetStateQuery->fetch(PDO::FETCH_ASSOC);
                 $translationNeedsDraft = cms_multilingual_translation_entry_needs_draft(
                     is_array($targetState) ? $targetState : null,
-                    $sourceRow
+                    $sourceRow,
+                    (string) $job['locale']
                 );
                 // A queue item may only refresh routes, switchers or cached shells.
                 // Do not turn those maintenance jobs into duplicate translation work.
@@ -5740,11 +5765,15 @@ function cms_multilingual_build_section_translation_draft(
     $relativePrivatePath = 'modules/multilingual/translations/' . $locale . '/' . $contentType . '/' . $filename;
     $update = $pdo->prepare(
         "UPDATE mod_multilingual_entries
-         SET pending_body_html_path = :path
+         SET pending_body_html_path = :path,
+             source_hash = :source_hash,
+             source_meta_hash = :source_meta_hash
          WHERE source_content_id = :source_id AND locale = :locale"
     );
     $update->execute([
         'path' => $relativePrivatePath,
+        'source_hash' => (string) $sourceMeta['source_hash'],
+        'source_meta_hash' => hash('sha256', (string) ($sourceMeta['title'] ?? '') . "\x1f" . (string) $sourceMeta['slug']),
         'source_id' => $sourceContentId,
         'locale' => $locale,
     ]);
