@@ -76,6 +76,9 @@ $assert(str_contains($service, 'function cms_multilingual_build_route_type_map(P
     && str_contains($service, 'locale-route-map.html')
     && str_contains($service, 'cms_multilingual_build_route_type_map($pdo);'),
     'the build worker generates a published page/article route manifest alongside locale homepage metadata');
+$assert(str_contains($service, 'cms_multilingual_invalidate_route_type_map();')
+    && str_contains($service, 'A failed job may have changed publication state'),
+    'a failed rebuild invalidates route metadata so stale page/article classifications are never trusted');
 $routeFastPathEnd = strpos($routeResolution, "\n    } else {");
 $routeFastPath = $routeFastPathEnd !== false ? substr($routeResolution, 0, $routeFastPathEnd) : '';
 $assert(str_contains($routeResolution, 'locale-route-map.html')
