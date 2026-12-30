@@ -780,6 +780,62 @@ if ($multilingualEnabled) {
         $sharedTranslationValues = [];
     }
 }
+$translationContentCounts = ['pages' => 0, 'articles' => 0, 'shared' => 0];
+if ($multilingualEnabled) {
+    $openTranslationItems = [];
+    try {
+        $openNoticeRows = $pdo->query(
+            "SELECT n.source_content_id, n.locale, c.content_type
+             FROM mod_multilingual_translation_notices n
+             INNER JOIN mod_multilingual_languages l
+               ON l.locale = n.locale AND l.is_source = 0 AND l.is_enabled = 1
+             INNER JOIN content_items c ON c.public_id = n.source_content_id
+             WHERE n.status IN ('pending', 'sent')
+               AND c.content_type IN ('page', 'article')
+             ORDER BY n.locale, n.source_content_id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($openNoticeRows as $noticeRow) {
+            $locale = (string) ($noticeRow['locale'] ?? '');
+            $sourceId = (string) ($noticeRow['source_content_id'] ?? '');
+            $type = (string) ($noticeRow['content_type'] ?? '');
+            if (!in_array($type, ['page', 'article'], true) || $sourceId === '') continue;
+            $openTranslationItems[$locale . ':' . $sourceId] = $type;
+        }
+    } catch (Throwable $exception) {
+        error_log('Multilingual open translation count could not be loaded: ' . get_class($exception));
+    }
+    // A private page draft remains an open review item even if its notice was
+    // already acknowledged; deduplicate it against the page/locale notice.
+    foreach ($translationDrafts as $draftRow) {
+        $locale = (string) ($draftRow['locale'] ?? '');
+        $sourceId = (string) ($draftRow['source_content_id'] ?? '');
+        if ($sourceId !== '' && in_array($locale, ['ar', 'en'], true)
+            && !empty($languageOptions[$locale]['is_enabled'])) {
+            $openTranslationItems[$locale . ':' . $sourceId] = 'page';
+        }
+    }
+    foreach ($openTranslationItems as $type) {
+        if ($type === 'page') $translationContentCounts['pages']++;
+        elseif ($type === 'article') $translationContentCounts['articles']++;
+    }
+    foreach (['ar', 'en'] as $sharedLocale) {
+        if (empty($languageOptions[$sharedLocale]['is_enabled'])) continue;
+        foreach ($sharedTranslationSources as $sharedSource) {
+            $key = (string) ($sharedSource['key'] ?? '');
+            $source = (string) ($sharedSource['source'] ?? '');
+            if ($key === '' || $source === '') continue;
+            $row = $sharedTranslationValues[$sharedLocale][$key] ?? null;
+            $approved = is_array($row)
+                && ($row['status'] ?? '') === 'approved'
+                && is_string($row['source_hash'] ?? null)
+                && hash_equals(hash('sha256', $source), (string) $row['source_hash'])
+                && is_string($row['translation'] ?? null)
+                && trim((string) $row['translation']) !== '';
+            if (!$approved) $translationContentCounts['shared']++;
+        }
+    }
+}
+$translationContentTotal = array_sum($translationContentCounts);
 $activeLanguageCount = count(array_filter(
     array_keys($languageCatalog),
     static fn (string $locale): bool => !empty($languageOptions[$locale]['is_enabled'])
