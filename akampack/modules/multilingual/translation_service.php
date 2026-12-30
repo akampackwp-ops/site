@@ -2037,7 +2037,7 @@ function cms_multilingual_build_route_type_map(PDO $pdo): string
         $slug = (string) ($row['slug'] ?? '');
         if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
             || $locale === 'fa' || !in_array($type, ['page', 'article'], true)
-            || preg_match('/\\A[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\N}\\x{200C}]+)*\\z/uD', $slug) !== 1
+            || preg_match('/\\A[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*\\z/uD', $slug) !== 1
             || strlen($slug) > 190) {
             throw new RuntimeException('مسیر محتوای ترجمه‌شده برای نقشه نوع محتوا معتبر نیست.');
         }
