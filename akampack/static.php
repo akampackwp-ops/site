@@ -569,7 +569,16 @@ if ($canServe) {
         $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
         $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
         if (str_contains($sharedHeader, $switcherSlot)) {
-            $sharedHeader = str_replace($switcherSlot, $languageSwitcher, $sharedHeader);
+            if ($languageSwitcher !== '') {
+                $sharedHeader = str_replace($switcherSlot, $languageSwitcher, $sharedHeader);
+            } else {
+                // Do not show an empty language control when no alternate is published.
+                $sharedHeader = preg_replace(
+                    '~<details\\s+class=["\\x27]public-language-dropdown["\\x27]>.*?</details>~is',
+                    '',
+                    $sharedHeader
+                ) ?? $sharedHeader;
+            }
         } else {
             // Complete shared headers own their closing tag; inject the per-page links before it.
             $legacyHeaderClose = strripos($sharedHeader, '</header>');
