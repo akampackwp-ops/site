@@ -5079,6 +5079,7 @@ function cms_multilingual_translation_entry_needs_draft(?array $entry, array $so
         $fingerprint = hash(
             'sha256',
             $sourceHash . "\x1f" . (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
+                . "\x1f" . (string) ($source['excerpt'] ?? '')
         );
         return !is_string($draftHtml)
             || !str_contains($draftHtml, '<!-- akampack-source-fingerprint: ' . $fingerprint . ' -->');
@@ -5087,6 +5088,7 @@ function cms_multilingual_translation_entry_needs_draft(?array $entry, array $so
     $expectedMetaHash = hash(
         'sha256',
         (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
+            . "\x1f" . (string) ($source['excerpt'] ?? '')
     );
     return ($entry['status'] ?? '') !== 'published'
         || !is_string($entry['source_meta_hash'] ?? null)
