@@ -493,6 +493,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                  ORDER BY content_type, slug"
             )->fetchAll(PDO::FETCH_COLUMN);
             foreach (array_keys($selected) as $locale) {
+                // Repair locales that were already marked enabled but never completed
+                // their first shared-shell or route build in an earlier broken save.
+                if (empty($languageOptions[$locale]['is_public_ready'])) {
+                    cms_multilingual_queue_locale_refresh($pdo, $locale);
+                    cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
+                }
                 foreach ($publishedSources as $sourceId) {
                     if (!is_string($sourceId) || $sourceId === '') continue;
                     cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale]);
