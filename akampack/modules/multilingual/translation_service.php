@@ -4791,22 +4791,21 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                         throw new RuntimeException('خواندن HTML فارسی برای حافظه سکشن ناموفق بود.');
                     }
                     try {
-                        $sourceSections = cms_multilingual_extract_section_records($sourceHtml);
-                        cms_multilingual_section_memory_reconcile(
+                        cms_multilingual_build_section_translation_draft(
                             $pdo,
                             (string) $job['target_key'],
                             (string) $job['locale'],
-                            $sourceSections
+                            $sourceHtml
                         );
                         $noticeSourceIds[] = (string) $job['target_key'];
                     } catch (DomainException | InvalidArgumentException $legacySectionError) {
                         // A legacy page without complete section IDs stays on the
                         // existing full-page manual translation workflow.
-                        error_log('Section memory skipped for legacy page ' . (string) $job['target_key'] . ': ' . $legacySectionError->getMessage());
+                        error_log('Section draft skipped for legacy page ' . (string) $job['target_key'] . ': ' . $legacySectionError->getMessage());
                     }
                 }
-                // Destination page HTML is never overwritten by the queue. A later
-                // private-draft/review path will promote only fully approved revisions.
+                // Only a private draft is rebuilt here. The published target file,
+                // entry status and html_hash remain untouched until GitHub review passes.
             } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa') {
                 $sharedBuildResult = cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
                 if (($sharedBuildResult['status'] ?? '') === 'needs_translation') {
