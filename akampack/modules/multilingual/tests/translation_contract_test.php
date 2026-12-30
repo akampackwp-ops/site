@@ -27,6 +27,7 @@ $noticeSource = is_int($noticeStart) && is_int($noticeEnd)
 $assert($noticeSource !== ''
     && str_contains($noticeSource, "'translation-requested'")
     && str_contains($noticeSource, '$queueDraftBuild->execute')
+    && str_contains($noticeSource, "'draft_builds_queued'")
     && str_contains($noticeSource, 'cms_multilingual_content_translation_file_path'),
     'each locale notice also queues generation of the matching private HTML translation draft');
 
@@ -55,6 +56,7 @@ $assert(str_contains($settingsContent, 'SELECT e.source_content_id, e.locale, e.
     && str_contains($settingsContent, '$enabledTargetLocales')
     && str_contains($settingsContent, 'e.source_meta_hash <> SHA2')
     && str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
+    && str_contains($settingsContent, '$queuedDraftBuildCount')
     && str_contains($settingsContent, '$translationContentCounts'),
     'the combined language counter and activation backfill include every enabled locale, including missing notices and drafts');
 
