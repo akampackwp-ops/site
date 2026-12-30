@@ -119,8 +119,10 @@ try {
     $assert($noticeSource !== ''
         && str_contains($noticeSource, 'translation-notices/')
         && str_contains($noticeSource, 'akampack-source-fingerprint')
-        && str_contains($noticeSource, 'مبدأ:')
-        && str_contains($noticeSource, 'مقصد:')
+        && str_contains($noticeSource, 'مبدأ انتشار:')
+        && str_contains($noticeSource, 'فایل HTML فارسی هم‌نام:')
+        && str_contains($noticeSource, 'مسیر انتشار مقصد پس از تأیید:')
+        && str_contains($noticeSource, 'فایل HTML مقصد برای ترجمه:')
         && !str_contains($noticeSource, 'seo_'),
         'the multilingual workflow publishes plain-text source-to-destination HTML notices without SEO gating');
     $assert(!is_file(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php')
