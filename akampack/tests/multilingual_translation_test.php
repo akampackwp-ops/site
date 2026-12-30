@@ -86,6 +86,17 @@ $assert(str_contains($routeMapBuilder, '\\\\x{200C}')
 $assert(str_contains($service, 'cms_multilingual_invalidate_route_type_map();')
     && str_contains($service, 'A failed job may have changed publication state'),
     'a failed rebuild invalidates route metadata so stale page/article classifications are never trusted');
+$sourceChangeStart = strpos($service, 'function cms_multilingual_queue_source_changes');
+$sourceChangeEnd = strpos($service, "\nfunction cms_multilingual_queue_source_change", $sourceChangeStart === false ? 0 : $sourceChangeStart);
+$sourceChangeBody = $sourceChangeStart !== false && $sourceChangeEnd !== false
+    ? substr($service, $sourceChangeStart, $sourceChangeEnd - $sourceChangeStart) : '';
+$deletedSourceStart = strpos($service, 'function cms_multilingual_queue_deleted_source');
+$deletedSourceEnd = strpos($service, "\nfunction cms_multilingual_build_source_entry", $deletedSourceStart === false ? 0 : $deletedSourceStart);
+$deletedSourceBody = $deletedSourceStart !== false && $deletedSourceEnd !== false
+    ? substr($service, $deletedSourceStart, $deletedSourceEnd - $deletedSourceStart) : '';
+$assert(str_contains($sourceChangeBody, 'cms_multilingual_invalidate_route_type_map();')
+    && str_contains($deletedSourceBody, 'cms_multilingual_invalidate_route_type_map();'),
+    'source publish, unpublish, slug changes and deletion invalidate route metadata synchronously before worker refresh');
 $routeFastPathEnd = strpos($routeResolution, "\n    } else {");
 $routeFastPath = $routeFastPathEnd !== false ? substr($routeResolution, 0, $routeFastPathEnd) : '';
 $assert(str_contains($routeResolution, 'locale-route-map.html')
