@@ -3854,6 +3854,36 @@ function cms_multilingual_build_document(
             }
         }
     }
+    // Complete the picker on archive, category and other non-entry pages too.
+    // Missing equivalents fall back to the enabled locale homepage.
+    $knownSwitcherLocales = [];
+    foreach ($languageLinks as $existingLanguageLink) {
+        if (preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $existingLanguageLink, $knownMatch) === 1) {
+            $knownSwitcherLocales[(string) $knownMatch[1]] = true;
+        }
+    }
+    $enabledSwitcherLocales = $pdo->query(
+        "SELECT locale, native_name, url_prefix FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_public_ready = 1 ORDER BY is_source DESC, locale"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($enabledSwitcherLocales as $switcherLocale) {
+        $switcherLocaleCode = (string) $switcherLocale['locale'];
+        if ($switcherLocaleCode === $locale || isset($knownSwitcherLocales[$switcherLocaleCode])) continue;
+        $fallbackPrefix = trim((string) ($switcherLocale['url_prefix'] ?? ''), '/');
+        $fallbackHref = $switcherLocaleCode === 'fa'
+            ? rtrim($basePath, '/') . '/'
+            : ($fallbackPrefix !== '' ? rtrim($basePath, '/') . '/' . $fallbackPrefix . '/' : '');
+        if ($fallbackHref === '') continue;
+        $languageLinks[] = '<a href="' . cms_content_render_escape($fallbackHref) . '" hreflang="'
+            . cms_content_render_escape($switcherLocaleCode) . '">'
+            . cms_content_render_escape(cms_multilingual_language_display_name(
+                $locale,
+                $switcherLocaleCode,
+                (string) $switcherLocale['native_name']
+            )) . '</a>';
+        $knownSwitcherLocales[$switcherLocaleCode] = true;
+    }
+
     // The active locale is intentionally hidden from its own language menu.
     $languageLinks = array_values(array_filter(
         $languageLinks,
