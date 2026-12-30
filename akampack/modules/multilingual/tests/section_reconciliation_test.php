@@ -34,15 +34,19 @@ try {
     $duplicateIdentityRejected = true;
 }
 $assert($duplicateIdentityRejected, 'duplicate section identities are rejected');
-$oldHash = hash('sha256', 'unchanged source section');
-$changedOldHash = hash('sha256', 'old source text');
-$changedNewHash = hash('sha256', 'new source text');
-$newHash = hash('sha256', 'new section');
+$heroSourceHtml = '<section id="hero" data-page-section-id="sec-hero">منبع ثابت</section>';
+$aboutOldSourceHtml = '<section id="about" data-page-section-id="sec-about">متن قدیمی</section>';
+$aboutNewSourceHtml = '<section id="about" data-page-section-id="sec-about">متن جدید فارسی</section>';
+$contactSourceHtml = '<section id="contact" data-page-section-id="sec-contact">بخش تازه</section>';
+$oldHash = hash('sha256', $heroSourceHtml);
+$changedOldHash = hash('sha256', $aboutOldSourceHtml);
+$changedNewHash = hash('sha256', $aboutNewSourceHtml);
+$newHash = hash('sha256', $contactSourceHtml);
 $result = cms_multilingual_reconcile_section_records(
     [
-        ['id' => 'sec-hero', 'html' => '<section id="hero">منبع ثابت</section>', 'source_hash' => $oldHash],
-        ['id' => 'sec-about', 'html' => '<section id="about">متن جدید فارسی</section>', 'source_hash' => $changedNewHash],
-        ['id' => 'sec-contact', 'html' => '<section id="contact">بخش تازه</section>', 'source_hash' => $newHash],
+        ['id' => 'sec-hero', 'html' => $heroSourceHtml, 'source_hash' => $oldHash],
+        ['id' => 'sec-about', 'html' => $aboutNewSourceHtml, 'source_hash' => $changedNewHash],
+        ['id' => 'sec-contact', 'html' => $contactSourceHtml, 'source_hash' => $newHash],
     ],
     [
         ['id' => 'sec-hero', 'html' => '<section id="hero" data-page-section-id="sec-hero">Translated hero</section>'],
@@ -55,13 +59,13 @@ $result = cms_multilingual_reconcile_section_records(
         'sec-deleted' => hash('sha256', 'deleted source'),
     ]
 );
-$assert($result['sections'][0]['html'] === '<section id="hero">Translated hero</section>'
+$assert($result['sections'][0]['html'] === '<section id="hero" data-page-section-id="sec-hero">Translated hero</section>'
     && $result['sections'][0]['status'] === 'approved',
     'unchanged source section preserves its approved target translation');
-$assert($result['sections'][1]['html'] === '<section id="about">متن جدید فارسی</section>'
+$assert($result['sections'][1]['html'] === $aboutNewSourceHtml
     && $result['sections'][1]['status'] === 'pending',
     'changed source section is regenerated from Persian instead of retaining stale translation');
-$assert($result['sections'][2]['html'] === '<section id="contact">بخش تازه</section>'
+$assert($result['sections'][2]['html'] === $contactSourceHtml
     && $result['sections'][2]['status'] === 'pending',
     'new section is added as pending Persian source');
 $assert($result['pending_section_ids'] === ['sec-about', 'sec-contact'],
