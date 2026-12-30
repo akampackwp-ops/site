@@ -4,6 +4,31 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/section_reconciliation.php';
 
 $assertions = 0;
+$extracted = cms_multilingual_extract_section_records(
+    '<!doctype html><html lang="fa"><body><main>'
+    . '<section data-page-section-id="sec-one"><h2>بخش اول</h2></section>'
+    . '<div data-page-section-id="sec-two" class="custom"><p>بخش دوم</p></div>'
+    . '</main></body></html>'
+);
+$assert(count($extracted) === 2
+    && $extracted[0]['id'] === 'sec-one'
+    && $extracted[1]['id'] === 'sec-two'
+    && hash_equals(hash('sha256', $extracted[0]['html']), $extracted[0]['source_hash']),
+    'rendered Persian HTML extracts stable top-level section IDs and exact fingerprints');
+$missingIdentityRejected = false;
+try {
+    cms_multilingual_extract_section_records('<html><body><main><section>بدون شناسه</section></main></body></html>');
+} catch (DomainException) {
+    $missingIdentityRejected = true;
+}
+$assert($missingIdentityRejected, 'pages with missing section identities are rejected instead of guessed');
+$duplicateIdentityRejected = false;
+try {
+    cms_multilingual_extract_section_records('<html><body><main><section data-page-section-id="same">A</section><div data-page-section-id="same">B</div></main></body></html>');
+} catch (DomainException) {
+    $duplicateIdentityRejected = true;
+}
+$assert($duplicateIdentityRejected, 'duplicate section identities are rejected');
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
     $assertions++;
     if (!$condition) throw new RuntimeException('Section reconciliation test failed: ' . $message);
