@@ -64,7 +64,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                      INNER JOIN mod_multilingual_languages language
                        ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
                      WHERE source.status = 'published'
-                       AND (entry.status = 'draft' OR entry.source_hash <> source.source_hash)
+                       AND (entry.status = 'draft'
+                            OR entry.source_hash <> source.source_hash
+                            OR entry.source_meta_hash IS NULL
+                            OR entry.source_meta_hash <> SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
+                                 COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)
+                            OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> ''))
                      ORDER BY entry.source_content_id, entry.locale"
                 )->fetchAll(PDO::FETCH_ASSOC);
                 $reviewLocalesBySource = [];
@@ -485,9 +490,11 @@ try {
             cms_multilingual_ensure_translation_notices_table($reviewDb);
             $reviewQuery = $reviewDb->query(
                 "SELECT entry.source_content_id, entry.locale, entry.content_type, entry.slug, entry.status, entry.html_path,
-                        source.title, entry.source_hash, source.source_hash AS current_source_hash,
+                        source.title, source.slug AS source_slug, source.excerpt AS source_excerpt,
+                        entry.source_hash, entry.source_meta_hash, source.source_hash AS current_source_hash,
                         CASE WHEN notice.source_fingerprint = SHA2(CONCAT(source.source_hash, CHAR(31),
-                                  COALESCE(source.title, ''), CHAR(31), COALESCE(source.slug, '')), 256)
+                                  COALESCE(source.title, ''), CHAR(31), COALESCE(source.slug, ''), CHAR(31),
+                                  COALESCE(source.excerpt, '')), 256)
                              THEN COALESCE(notice.status, 'pending') ELSE 'pending' END AS notice_status
                  FROM mod_multilingual_entries entry
                  INNER JOIN content_items source ON source.public_id = entry.source_content_id
@@ -496,7 +503,12 @@ try {
                  LEFT JOIN mod_multilingual_translation_notices notice
                    ON notice.source_content_id = entry.source_content_id AND notice.locale = entry.locale
                  WHERE source.status = 'published'
-                   AND (entry.status = 'draft' OR entry.source_hash <> source.source_hash)
+                   AND (entry.status = 'draft'
+                        OR entry.source_hash <> source.source_hash
+                        OR entry.source_meta_hash IS NULL
+                        OR entry.source_meta_hash <> SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
+                             COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)
+                        OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> ''))
                  ORDER BY entry.locale, source.title"
             );
             $languageReviews = $reviewQuery->fetchAll(PDO::FETCH_ASSOC);
@@ -509,9 +521,16 @@ try {
     $error = $error !== '' ? $error : 'فهرست سفارش‌ها قابل خواندن نیست.';
 }
 
-$languageChangedCount = count(array_filter($languageReviews, static fn(array $review): bool =>
-    !hash_equals((string) ($review['source_hash'] ?? ''), (string) ($review['current_source_hash'] ?? ''))
-));
+$languageChangedCount = count(array_filter($languageReviews, static function (array $review): bool {
+    $sourceMetaHash = hash(
+        'sha256',
+        (string) ($review['title'] ?? '') . "\x1f" . (string) ($review['source_slug'] ?? '')
+            . "\x1f" . (string) ($review['source_excerpt'] ?? '')
+    );
+    return !hash_equals((string) ($review['source_hash'] ?? ''), (string) ($review['current_source_hash'] ?? ''))
+        || !is_string($review['source_meta_hash'] ?? null)
+        || !hash_equals($sourceMetaHash, (string) $review['source_meta_hash']);
+}));
 $languageReviewCount = count($languageReviews);
 $languageWaitingCount = count(array_filter($languageReviews, static fn(array $review): bool => ($review['notice_status'] ?? 'pending') !== 'sent'));
 $languageReviewPromptLines = [
