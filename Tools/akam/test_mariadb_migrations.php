@@ -145,7 +145,7 @@ try {
     [$planExit, $planOut, $planErr] = $runMigration();
     $assert($planExit === 0, 'read-only upgrade plan succeeds against the installed 001-005 base schema: ' . $planErr);
     $assert(str_contains($planOut, 'Applied migrations: 5')
-        && str_contains($planOut, 'Pending migrations: 21'),
+        && str_contains($planOut, 'Pending migrations: 22'),
         'upgrade plan distinguishes the five installer-owned migrations from 21 supported upgrades');
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 5,
         'read-only upgrade plan does not change the five existing history rows');
@@ -162,15 +162,29 @@ try {
         ];
         $applyDiagnostic = ' Schema diagnostics: ' . json_encode($diagnostic, JSON_UNESCAPED_SLASHES);
     }
-    $assert($applyExit === 0, 'all 26 migrations apply on MariaDB: ' . $applyErr . $applyDiagnostic);
+    $assert($applyExit === 0, 'all 27 migrations apply on MariaDB: ' . $applyErr . $applyDiagnostic);
     $assert(str_contains($applyOut, 'Migration run completed.'), 'runner confirms successful schema application');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
-        'all 25 migrations are recorded exactly once');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 27,
+        'all 27 migrations are recorded exactly once');
     $assert(cms_migration_settings_schema_state($pdo) === 'present',
         'the complete site_settings schema guard recognizes all nine later columns, including migration 026 contact_form_email');
+    $assert(cms_migration_menu_slug_collation_schema_state($pdo) === 'present',
+        'migration 027 aligns the menu slug parent and both settings references to utf8mb4_unicode_ci');
+
+    // Reproduce the online MySQL 8 dump mismatch with a MariaDB-supported
+    // alternate utf8mb4 collation, then verify the guarded repair path.
+    $pdo->exec('ALTER TABLE site_settings DROP FOREIGN KEY site_settings_primary_menu_fk, DROP FOREIGN KEY site_settings_footer_menu_fk');
+    $pdo->exec('ALTER TABLE site_menus MODIFY slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL');
+    $pdo->exec('ALTER TABLE site_settings MODIFY primary_menu_slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL, MODIFY footer_menu_slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL');
+    $assert(cms_migration_menu_slug_collation_schema_state($pdo) === 'needs_repair',
+        'schema guard detects the same-family collation mismatch before recreating menu foreign keys');
+    cms_migration_repair_menu_slug_collations($pdo);
+    $assert(cms_migration_menu_slug_collation_schema_state($pdo) === 'present',
+        'guarded repair restores both foreign keys without changing menu slug values');
+
 
     $history = $pdo->query('SELECT version, checksum FROM schema_migrations ORDER BY version')->fetchAll(PDO::FETCH_ASSOC);
-    $assert(count($manifest) === 26 && count($history) === 26, 'code manifest and MariaDB history have matching lengths');
+    $assert(count($manifest) === 27 && count($history) === 27, 'code manifest and MariaDB history have matching lengths');
     foreach ($manifest as $index => $migration) {
         $assert(($history[$index]['version'] ?? null) === $migration['version']
             && hash_equals($migration['checksum'], (string) ($history[$index]['checksum'] ?? '')),
