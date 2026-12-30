@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 /*
  * Serve prebuilt HTML using the validated core installation context without
- * loading the general module runtime. Existing page/article artifacts are resolved
- * from the published tree and served without a database connection. A database-backed
- * compatibility lookup is retained only when an expected artifact is missing.
+ * loading the general module runtime. Root-level page/article URLs still require
+ * canonical metadata lookup because both content types share the same URL shape;
+ * the HTML itself and shared chrome are read from the published cache.
  * Explicit public module entrypoints may add their declared public UI.
  */
 
@@ -159,56 +159,28 @@ if (!is_string($locale)
 // Resolve the route from the prebuilt HTML tree first. A normal published page
 // or article must not open a database connection just to distinguish its type.
 // The DB lookup remains a compatibility fallback only while an artifact is missing.
-$findPublishedArtifactType = static function (string $routeLocale, string $routeSlug) use ($published): ?string {
-    $publishedRoot = realpath($published);
-    $localeDirectory = $published . DIRECTORY_SEPARATOR . $routeLocale;
-    if ($publishedRoot === false || is_link($published) || is_link($localeDirectory) || !is_dir($localeDirectory)) {
-        return null;
-    }
-    $rootPrefix = rtrim(str_replace('\\', '/', $publishedRoot), '/') . '/';
-    foreach (['page', 'article'] as $candidateType) {
-        $typeDirectory = $localeDirectory . DIRECTORY_SEPARATOR . $candidateType;
-        $slugDirectory = $typeDirectory . DIRECTORY_SEPARATOR . $routeSlug;
-        $candidateFile = $slugDirectory . DIRECTORY_SEPARATOR . 'index.html';
-        if (is_link($typeDirectory) || is_link($slugDirectory) || is_link($candidateFile)
-            || !is_file($candidateFile) || !is_readable($candidateFile)) {
-            continue;
-        }
-        $realFile = realpath($candidateFile);
-        if ($realFile === false) continue;
-        $normalizedFile = str_replace('\\', '/', $realFile);
-        $contained = PHP_OS_FAMILY === 'Windows'
-            ? str_starts_with(strtolower($normalizedFile), strtolower($rootPrefix))
-            : str_starts_with($normalizedFile, $rootPrefix);
-        if ($contained) return $candidateType;
-    }
-    return null;
-};
+// Root-level page and article slugs share the same public URL shape.
+// Resolve the content type from canonical SQL metadata before selecting the HTML path.
 if ($type === 'page' && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) === 1) {
-    $artifactType = $findPublishedArtifactType($locale, $slug);
-    if ($artifactType !== null) {
-        $type = $artifactType;
-    } else {
-        require_once __DIR__ . '/app/content_repository.php';
-        $routePdo = cms_db($config);
-        if ($locale === 'fa') {
-            $publishedPage = cms_content_repository_find_published_by_slug($routePdo, 'page', $slug);
-            if ($publishedPage === null
-                && cms_content_repository_find_published_by_slug($routePdo, 'article', $slug) !== null) {
-                $type = 'article';
-            }
-        } elseif ($moduleActive) {
-            $publishedPage = $routePdo->prepare(
-                "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'page' AND slug = :slug AND status = 'published' LIMIT 1"
+    require_once __DIR__ . '/app/content_repository.php';
+    $routePdo = cms_db($config);
+    if ($locale === 'fa') {
+        $publishedPage = cms_content_repository_find_published_by_slug($routePdo, 'page', $slug);
+        if ($publishedPage === null
+            && cms_content_repository_find_published_by_slug($routePdo, 'article', $slug) !== null) {
+            $type = 'article';
+        }
+    } elseif ($moduleActive) {
+        $publishedPage = $routePdo->prepare(
+            "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'page' AND slug = :slug AND status = 'published' LIMIT 1"
+        );
+        $publishedPage->execute(['locale' => $locale, 'slug' => $slug]);
+        if ($publishedPage->fetchColumn() === false) {
+            $publishedArticle = $routePdo->prepare(
+                "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND slug = :slug AND status = 'published' LIMIT 1"
             );
-            $publishedPage->execute(['locale' => $locale, 'slug' => $slug]);
-            if ($publishedPage->fetchColumn() === false) {
-                $publishedArticle = $routePdo->prepare(
-                    "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND slug = :slug AND status = 'published' LIMIT 1"
-                );
-                $publishedArticle->execute(['locale' => $locale, 'slug' => $slug]);
-                if ($publishedArticle->fetchColumn() !== false) $type = 'article';
-            }
+            $publishedArticle->execute(['locale' => $locale, 'slug' => $slug]);
+            if ($publishedArticle->fetchColumn() !== false) $type = 'article';
         }
     }
 }
