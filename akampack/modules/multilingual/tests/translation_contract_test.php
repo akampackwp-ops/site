@@ -98,10 +98,14 @@ $arabicDraft = cms_multilingual_prepare_translation_draft_html(
 );
 $assert(str_contains($arabicDraft, '<html lang="ar" dir="rtl">'),
     'the complete Arabic HTML draft retains RTL direction');
-$assert(str_contains($service, 'Create source-derived translation HTML draft')
-    && str_contains($service, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
-    && str_contains($service, 'pending_body_html_path'),
-    'the GitHub send path uploads only the validated private full-HTML draft for a pending target');
+$assert(str_contains($syncSource, 'Create source-derived translation HTML draft')
+    && str_contains($syncSource, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
+    && str_contains($syncSource, 'pending_body_html_path')
+    && str_contains($syncSource, 'cms_multilingual_content_translation_file_path')
+    && str_contains($syncSource, 'Sync same-name Persian translation source HTML')
+    && str_contains($syncSource, 'Publish reviewed locale HTML')
+    && str_contains($service, 'فایل HTML مقصد برای ترجمه:'),
+    'GitHub Send creates the same-name HTML files and Receive promotes the reviewed file to the canonical published route');
 
 $assert(str_contains($service, 'catch (DomainException $sectionIdentityError)')
     && str_contains($service, ': $sourceHtml;')
