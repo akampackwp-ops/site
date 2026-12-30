@@ -226,6 +226,16 @@ foreach (array_keys($uniqueIds) as $id) {
                 'draft',
                 'published'
             );
+            if (function_exists('cms_multilingual_build_source_entry')) {
+                try {
+                    cms_multilingual_build_source_entry($pdo, $id);
+                    if (function_exists('cms_multilingual_build_source_archive')) {
+                        cms_multilingual_build_source_archive($pdo);
+                    }
+                } catch (Throwable $exception) {
+                    error_log('CMS multilingual HTML build after bulk publication failed: ' . $exception->getMessage());
+                }
+            }
             cms_security_audit_log('content_bulk_action', (string) $actor['username'], $remoteIp);
         } elseif ($action === 'archive' || $action === 'restore') {
             $expectedStatus = $action === 'archive' ? 'draft' : 'archived';
