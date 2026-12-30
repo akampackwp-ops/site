@@ -148,22 +148,8 @@ return [
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
             cms_multilingual_seed_supported_languages($pdo);
-            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
-            $installRevision = 'translation-reconcile-multilingual-install-' . gmdate('YmdHis');
-            $lastId = 0;
-            do {
-                $backfill = $pdo->prepare(
-                    "SELECT id, public_id FROM content_items
-                     WHERE status = 'published' AND id > :last_id
-                     ORDER BY id ASC LIMIT 200"
-                );
-                $backfill->execute(['last_id' => $lastId]);
-                $rows = $backfill->fetchAll(PDO::FETCH_ASSOC);
-                foreach ($rows as $row) {
-                    $lastId = max($lastId, (int) $row['id']);
-                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id'], $installRevision);
-                }
-            } while (count($rows) === 200);
+            // Installation creates the language tables only; published HTML mirroring is handled by activation/update.
+
         },
         'activate' => static function (array $context): void {
             $root = realpath(dirname(__DIR__, 2));
@@ -174,35 +160,16 @@ return [
                 throw new RuntimeException('پوشه خروجی چندزبانه ساخته نشد.');
             }
             $pdo = ($context['database'])();
-            cms_multilingual_queue_rebuild($pdo, false);
-            cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-activated');
+            // Activation only mirrors the Persian public tree. It must not enqueue
+            // translation jobs or generate translated locale HTML automatically.
             cms_multilingual_build_shared_chrome($pdo, 'fa');
-            $locales = $pdo->query(
-                'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
-            )->fetchAll(PDO::FETCH_COLUMN);
-            foreach ($locales as $locale) cms_multilingual_build_shared_chrome($pdo, (string) $locale);
+            cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
             cms_multilingual_build_locale_map($pdo);
             try {
-                cms_multilingual_build_sitemap($pdo);
+                cms_multilingual_build_sitemap($pdo, false);
             } catch (Throwable $exception) {
-                error_log('Multilingual sitemap build during activation failed: ' . $exception->getMessage());
+                error_log('Source-only sitemap build during multilingual activation failed: ' . $exception->getMessage());
             }
-            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
-            $activationRevision = 'translation-reconcile-multilingual-activate-' . gmdate('YmdHis');
-            $lastId = 0;
-            do {
-                $backfill = $pdo->prepare(
-                    "SELECT id, public_id FROM content_items
-                     WHERE status = 'published' AND id > :last_id
-                     ORDER BY id ASC LIMIT 200"
-                );
-                $backfill->execute(['last_id' => $lastId]);
-                $rows = $backfill->fetchAll(PDO::FETCH_ASSOC);
-                foreach ($rows as $row) {
-                    $lastId = max($lastId, (int) $row['id']);
-                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id'], $activationRevision);
-                }
-            } while (count($rows) === 200);
             $marker = $directory . DIRECTORY_SEPARATOR . '.multilingual-active';
             if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
                 throw new RuntimeException('نشانگر فعال‌بودن ماژول معتبر نیست.');
