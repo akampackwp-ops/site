@@ -251,6 +251,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'زبان مقصد: ' . $locale . "\n"
             . 'مبدأ: ' . $sourcePath . "\n"
             . 'مقصد: ' . $targetPath . "\n"
+            . "فایل HTML مقصد به‌صورت کامل از HTML فارسی ساخته شده است؛ همان فایل مقصد را ترجمه و ویرایش کن و فایل جایگزین نساز.\\n"
             . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
             . $pendingSectionLine
             . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
