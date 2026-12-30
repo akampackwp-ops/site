@@ -1417,11 +1417,37 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
 }
 
 /** Validate numeric values, physical measurement dimensions, placeholders, HTML, URLs and technical codes while accepting localized unit spellings. */
+function cms_multilingual_arabic_technical_codes_are_spaced(string $text): bool
+{
+    $pattern = '/(?<![\\p{L}\\p{N}])(?:LLDPE|LDPE|HDPE|BOPP|BOPA|PVDC|PVDF|POF|PVC|PET|CPP|OPP|EVA|TPU|TPE|PE|PP|PA|PS|ISO|MPa)(?![\\p{L}\\p{N}])/u';
+    $count = preg_match_all($pattern, $text, $matches, PREG_OFFSET_CAPTURE);
+    if ($count === false) return false;
+    foreach ($matches[0] as [$code, $offset]) {
+        $before = substr($text, 0, (int) $offset);
+        $after = substr($text, (int) $offset + strlen((string) $code));
+        $leftCharacter = '';
+        $rightCharacter = '';
+        if ($before !== '' && preg_match('/(.)$/us', $before, $leftMatch) === 1) {
+            $leftCharacter = (string) $leftMatch[1];
+        }
+        if ($after !== '' && preg_match('/^(.)/us', $after, $rightMatch) === 1) {
+            $rightCharacter = (string) $rightMatch[1];
+        }
+        if ($leftCharacter !== '' && preg_match('/\\p{Arabic}/u', $leftCharacter) === 1
+            && preg_match('/\\s$/u', $before) !== 1) return false;
+        if ($rightCharacter !== '' && preg_match('/\\p{Arabic}/u', $rightCharacter) === 1
+            && preg_match('/^\\s/u', $after) !== 1) return false;
+    }
+    return true;
+}
+
 function cms_multilingual_translation_preserves_protected_tokens(string $source, string $translation, string $locale = ''): bool
 {
     if (preg_match('//u', $source) !== 1 || preg_match('//u', $translation) !== 1) return false;
     if (strtolower(explode('-', $locale)[0]) === 'en'
         && preg_match('/[۰-۹٠-٩]/u', $translation) === 1) return false;
+    if (strtolower(explode('-', $locale)[0]) === 'ar'
+        && !cms_multilingual_arabic_technical_codes_are_spaced($translation)) return false;
     return cms_multilingual_protected_translation_tokens($source, $locale)
         === cms_multilingual_protected_translation_tokens($translation, $locale);
 }
