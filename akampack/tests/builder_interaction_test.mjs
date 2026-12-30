@@ -19,6 +19,9 @@ assert.ok(builder.includes('[data-builder-tool][data-action=remove]>span{transfo
 
 for (const marker of [
   'const sectionIdPattern=/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/',
+  'const addSectionIdentityToMarkup=',
+  "const savedId=node.getAttribute('data-page-section-id')||'';",
+  "if(section.type==='html')return addSectionIdentityToMarkup(section.html,section.section_id);",
   "const newSectionId=()=>{const bytes=new Uint8Array(16);",
   'section_id:sectionId',
   'duplicate.section_id=newSectionId()',
