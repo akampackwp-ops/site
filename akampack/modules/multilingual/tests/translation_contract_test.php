@@ -24,6 +24,12 @@ $assert($workerSource !== ''
     && str_contains($service, 'سکشن‌های دارای revision جدید و نیازمند ترجمه:')
     && str_contains($sectionMemory, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
+$assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
+    && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
+    'Persian and translated pages use the locale root without a /page/ segment');
+$assert(cms_multilingual_content_url_path('', 'article', 'article-slug') === 'article/article-slug/'
+    && cms_multilingual_content_url_path('en', 'article', 'article-slug') === 'en/article/article-slug/',
+    'Persian and translated articles retain their explicit /article/ segment');
 $assert(str_contains($adminContent, "(\$type === 'article' ? 'article/' : '')")
     && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
     'published content list links keep pages at the locale root and articles under /article/');
