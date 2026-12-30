@@ -14,9 +14,6 @@ $name = getenv('MARIADB_DATABASE') ?: 'kaveh_migration_test';
 $user = getenv('MARIADB_USER') ?: 'root';
 $password = getenv('MARIADB_PASSWORD') ?: 'root';
 $private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-mariadb-migration-' . bin2hex(random_bytes(8));
-if (!is_dir($private) && !mkdir($private, 0770, true)) {
-    throw new RuntimeException('Cannot create private MariaDB integration root.');
-}
 if (!defined('CMS_PRIVATE_PATH')) define('CMS_PRIVATE_PATH', $private);
 if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '');
 if (!defined('CMS_JSON_PATH')) define('CMS_JSON_PATH', $private . DIRECTORY_SEPARATOR . 'json');
@@ -78,9 +75,9 @@ $runMigration = static function (array $arguments = []) use ($project, $private)
 if (!extension_loaded('pdo_mysql')) {
     throw new RuntimeException('pdo_mysql is required for MariaDB integration tests.');
 }
-if (!mkdir($private, 0700, true)
-    || !mkdir($private . DIRECTORY_SEPARATOR . 'json', 0700)
-    || !mkdir($private . DIRECTORY_SEPARATOR . 'security', 0700)) {
+if ((!is_dir($private) && !mkdir($private, 0700, true))
+    || (!is_dir($private . DIRECTORY_SEPARATOR . 'json') && !mkdir($private . DIRECTORY_SEPARATOR . 'json', 0700))
+    || (!is_dir($private . DIRECTORY_SEPARATOR . 'security') && !mkdir($private . DIRECTORY_SEPARATOR . 'security', 0700))) {
     throw new RuntimeException('Could not create private migration test storage.');
 }
 
