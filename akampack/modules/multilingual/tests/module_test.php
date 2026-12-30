@@ -55,6 +55,10 @@ $assert($staleMigration !== '' && !str_contains($staleMigration, 'seo_')
     && str_contains($staleMigration, 'COALESCE(c.title')
     && str_contains($staleMigration, 'COALESCE(c.slug'),
     'upgrade translation freshness migration ignores SEO metadata and uses only page title/slug');
+$assert(!str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
+    && !str_contains($moduleSource, "DELETE FROM mod_multilingual_github_artifacts")
+    && !str_contains($moduleSource, "SET status = 'draft', html_hash = NULL"),
+    'module upgrades never delete published Arabic/English HTML, GitHub artifact records or publication state');
 $assert(!str_contains($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingual_translation_jobs')
     && str_contains($moduleSource, 'DROP TABLE mod_multilingual_translation_jobs')
     && str_contains($moduleSource, 'DROP TABLE mod_multilingual_segment_memory'),
