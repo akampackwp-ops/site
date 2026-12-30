@@ -45,6 +45,22 @@ $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO
     && cms_multilingual_html_source_identity('<html data-cms-source-id="01MASTFVG6F7CN3VKF72N2H3XY" lang="en">') === '01MASTFVG6F7CN3VKF72N2H3XY'
     && cms_multilingual_html_source_identity('<html lang="en">') === null,
     'every page and article has a stable HTML identity independent of its translated filename');
+$metadataSource = '<!doctype html><html lang="fa" dir="rtl"><head><meta property="og:url" content="https://example.com/fa/تست/"><meta property="og:locale" content="fa"><link rel="canonical" href="https://example.com/fa/تست/"></head><body></body></html>';
+$englishMetadata = cms_multilingual_rewrite_mirrored_document_locale(
+    $metadataSource, 'en', 'test.html', 'en', 'https://example.com'
+);
+$arabicMetadata = cms_multilingual_rewrite_mirrored_document_locale(
+    $metadataSource, 'ar', 'blog/index.html', 'ar', 'https://example.com'
+);
+$assert(str_contains($englishMetadata, '<html lang="en" dir="ltr">')
+    && str_contains($englishMetadata, 'rel="canonical" href="https://example.com/en/test.html"')
+    && str_contains($englishMetadata, 'property="og:url" content="https://example.com/en/test.html"')
+    && str_contains($englishMetadata, 'property="og:locale" content="en"'),
+    'mirrored English HTML receives LTR language metadata and a canonical URL based on its translated filename');
+$assert(str_contains($arabicMetadata, '<html lang="ar" dir="rtl">')
+    && str_contains($arabicMetadata, 'rel="canonical" href="https://example.com/ar/blog/"')
+    && str_contains($arabicMetadata, 'property="og:url" content="https://example.com/ar/blog/"'),
+    'mirrored Arabic HTML receives RTL language metadata and preserves the Persian source directory name in its canonical URL');
 $sourceIdentity = '01MASTFVG6F7CN3VKF72N2H3XY';
 $assert(cms_multilingual_mirror_destination_relative_path(
         'تست.html',
