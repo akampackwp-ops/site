@@ -45,8 +45,8 @@ $result = cms_multilingual_reconcile_section_records(
         ['id' => 'sec-contact', 'html' => '<section id="contact">بخش تازه</section>', 'source_hash' => $newHash],
     ],
     [
-        ['id' => 'sec-hero', 'html' => '<section id="hero">Translated hero</section>'],
-        ['id' => 'sec-about', 'html' => '<section id="about">Old translation</section>'],
+        ['id' => 'sec-hero', 'html' => '<section id="hero" data-page-section-id="sec-hero">Translated hero</section>'],
+        ['id' => 'sec-about', 'html' => '<section id="about" data-page-section-id="sec-about">Old translation</section>'],
         ['id' => 'sec-deleted', 'html' => '<section id="deleted">Old removed section</section>'],
     ],
     [
