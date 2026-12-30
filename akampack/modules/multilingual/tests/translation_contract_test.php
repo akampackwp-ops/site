@@ -11,6 +11,8 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
+$settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
+$draftDownload = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/multilingual-draft.php');
 $workerStart = strpos($service, 'function cms_multilingual_process_queue_unlocked');
 $workerEnd = is_int($workerStart) ? strpos($service, "\nfunction ", $workerStart + 10) : false;
 $workerSource = is_int($workerStart) && is_int($workerEnd)
@@ -23,6 +25,15 @@ $assert($workerSource !== ''
 $assert(str_contains($adminContent, "CMS_BASE_PATH . '/' . rawurlencode((string) \$item['slug']) . '/'")
     && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
     'published content list links use the root-level canonical slug without legacy page/article prefixes');
+$assert(str_contains($settingsContent, 'pending_body_html_path')
+    && str_contains($settingsContent, 'admin/multilingual-draft.php?source_id=')
+    && str_contains($settingsContent, 'پیش‌نویس‌های ترجمهٔ آمادهٔ بازبینی')
+    && str_contains($draftDownload, "cms_require_permission('settings.manage')")
+    && str_contains($draftDownload, 'Content-Disposition: attachment')
+    && str_contains($draftDownload, 'is_link($current)')
+    && str_contains($draftDownload, 'Cache-Control: private, no-store'),
+    'private section drafts are listed in language settings and downloadable only as authenticated no-store attachments');
+
 $assert(str_contains($service, "'site:archive'") && str_contains($service, "'published/fa/blog/index.html'")
     && str_contains($service, "'site:home'") && str_contains($service, "'published/fa/index.html'"),
     'Persian blog archive and configured homepage have independent static outputs and artifact records');
