@@ -9,10 +9,47 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     if (!$condition) throw new RuntimeException('Multilingual HTML validation contract failed: ' . $message);
 };
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+$sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
+$settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
+$draftDownload = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/multilingual-draft.php');
+$translationsLanding = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/translations.php');
+$sharedTranslationSave = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/shared-translation-save.php');
+$workerStart = strpos($service, 'function cms_multilingual_process_queue_unlocked');
+$workerEnd = is_int($workerStart) ? strpos($service, "\nfunction ", $workerStart + 10) : false;
+$workerSource = is_int($workerStart) && is_int($workerEnd)
+    ? substr($service, $workerStart, $workerEnd - $workerStart) : '';
+$assert($workerSource !== ''
+    && str_contains($workerSource, 'cms_multilingual_build_section_translation_draft(')
+    && str_contains($service, 'سکشن‌های دارای revision جدید و نیازمند ترجمه:')
+    && str_contains($sectionMemory, "status = 'superseded'"),
+    'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
 $assert(str_contains($adminContent, "CMS_BASE_PATH . '/' . rawurlencode((string) \$item['slug']) . '/'")
-    && !str_contains($adminContent, "($type === 'page' ? 'page/' : 'article/')"),
+    && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
     'published content list links use the root-level canonical slug without legacy page/article prefixes');
+$assert(str_contains($settingsContent, 'pending_body_html_path')
+    && str_contains($settingsContent, 'admin/multilingual-draft.php?source_id=')
+    && str_contains($settingsContent, 'پیش‌نویس‌های ترجمهٔ آمادهٔ بازبینی')
+    && str_contains($draftDownload, "cms_require_permission('settings.manage')")
+    && str_contains($draftDownload, 'Content-Disposition: attachment')
+    && str_contains($draftDownload, 'is_link($current)')
+    && str_contains($draftDownload, 'Cache-Control: private, no-store'),
+    'private section drafts are listed in language settings and downloadable only as authenticated no-store attachments');
+$assert(str_contains($translationsLanding, "/admin/settings.php?tab=languages")
+    && str_contains($service, "pending_body_html_path = IF(:current_source = 1, NULL, pending_body_html_path)")
+    && str_contains($service, 'cms_multilingual_purge_generated_file('),
+    'translations menu opens the correct language tab and verified promotion clears and retires the private draft');
+$assert(str_contains($settingsContent, 'shared-translation-panel')
+    && str_contains($settingsContent, 'shared-translation-save.php')
+    && str_contains($sharedTranslationSave, "cms_require_permission('settings.manage')")
+    && str_contains($sharedTranslationSave, 'cms_csrf_valid')
+    && str_contains($sharedTranslationSave, 'source_hash')
+    && str_contains($service, 'function cms_multilingual_shared_translation_approve')
+    && str_contains($service, 'cms_multilingual_queue_locale_refresh($pdo, $locale)'),
+    'shared header/footer/menu strings have a permission-checked, CSRF-protected save path tied to current source fingerprints');
+
+
+
 $assert(str_contains($service, "'site:archive'") && str_contains($service, "'published/fa/blog/index.html'")
     && str_contains($service, "'site:home'") && str_contains($service, "'published/fa/index.html'"),
     'Persian blog archive and configured homepage have independent static outputs and artifact records');

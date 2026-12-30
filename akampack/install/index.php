@@ -379,6 +379,7 @@ try {
         ['024_default_article_category', 'site_settings', 'createdSiteSettingsTable'],
         ['025_site_sync_bridge', 'site_sync_api_keys', 'createdSiteSyncApiKeysTable'],
         ['026_contact_form_email', 'site_settings', 'createdSiteSettingsTable'],
+        ['027_normalize_menu_slug_collations', 'site_settings', 'createdSiteSettingsTable'],
     ];
     foreach ($additionalMigrations as [$version, $tableName, $createdFlag]) {
         $migrationPath = dirname(__DIR__) . '/database/migrations/' . $version . '.sql';

@@ -20,6 +20,11 @@ $throws = static function (callable $callback): bool {
     }
 };
 
+$assert(cms_media_ini_size_bytes('8M') === 8 * 1024 * 1024, 'PHP INI megabyte upload limits are converted exactly');
+$assert(cms_media_ini_size_bytes('128M') === 128 * 1024 * 1024, 'larger PHP INI megabyte limits are converted exactly');
+$assert(cms_media_ini_size_bytes('1G') === 1024 * 1024 * 1024, 'gigabyte PHP INI limits are not misread as megabytes');
+$assert(cms_media_ini_size_bytes('4096') === 4096, 'byte-valued PHP INI limits remain byte-valued');
+$assert(cms_media_ini_size_bytes('0') === PHP_INT_MAX && cms_media_ini_size_bytes('-1') === PHP_INT_MAX, 'unlimited PHP INI upload limits remain unlimited');
 $assert(cms_media_original_name('folder\\photo.png') === 'photo.png', 'Windows path components are removed from display names');
 $assert(cms_media_original_name('../photo.png') === 'photo.png', 'Unix path components are removed from display names');
 $assert($throws(static fn () => cms_media_original_name('')), 'empty client filenames are rejected');
@@ -27,6 +32,17 @@ $assert($throws(static fn () => cms_media_original_name("bad\0name.png")), 'NUL 
 $assert($throws(static fn () => cms_media_original_name("bad\nname.png")), 'control characters are rejected in client filenames');
 $assert(cms_media_public_id_is_valid('01J8Z8G4H2Q7M5R6S9T0V1W2X3'), '26-character Crockford ULIDs are accepted');
 $assert(!cms_media_public_id_is_valid('../file'), 'path strings are rejected as media identifiers');
+$mediaStat = ['mtime' => 1000, 'ctime' => 1001, 'ino' => 12345, 'dev' => 99];
+$mediaItem = ['content_sha256' => str_repeat('a', 64), 'file_size' => 4096];
+$mediaEtag = cms_media_http_etag($mediaItem, $mediaStat);
+$assert(preg_match('/\\A"[a-f0-9]{64}"\\z/D', $mediaEtag) === 1,
+    'media ETag is a strong SHA-256 validator');
+$assert(cms_media_http_etag(['content_sha256' => str_repeat('b', 64), 'file_size' => 4096], $mediaStat) !== $mediaEtag,
+    'media content digest changes the HTTP validator even when filename and size stay the same');
+$assert(cms_media_http_etag($mediaItem, ['mtime' => 1002, 'ctime' => 1001, 'ino' => 12345, 'dev' => 99]) !== $mediaEtag,
+    'filesystem replacement metadata also invalidates the media validator');
+$assert($throws(static fn () => cms_media_http_etag(['content_sha256' => 'bad', 'file_size' => 4096], $mediaStat)),
+    'invalid stored media digests cannot produce cache validators');
 $assert(strlen(cms_media_new_public_id()) === 26, 'media identifier generator returns 26 characters');
 $assert(preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', cms_media_new_public_id()) === 1, 'generated identifier uses the canonical alphabet');
 
@@ -205,7 +221,9 @@ $assert(str_contains($repository, 'A content source is being edited; retry media
 $assert(str_contains($repository, '$currentRevisionMatches !== 1') && str_contains($repository, 'The current immutable content revision cannot be verified'), 'media deletion must refuse to proceed when the current immutable revision cannot be matched to the live source');
 $assert(str_contains($page, 'class="media-filters"') && str_contains($page, 'name="q"') && str_contains($page, 'name="type"') && str_contains($page, 'cms_media_repository_filters($searchInput, $mimeTypeInput)'), 'media gallery exposes validated filename/alt search and image/video filters');
 $assert(str_contains($page, 'cms_media_repository_list($pdo, $page, 48, $filters)') && str_contains($page, 'class="pagination"') && str_contains($page, '$pageUrl') && str_contains($page, '$query[\'q\']') && str_contains($page, '$query[\'type\']'), 'media gallery applies active filters to results and preserves them across pagination');
-$assert(str_contains($page, 'post_max_size') && str_contains($page, 'UPLOAD_ERR_INI_SIZE') && str_contains($page, 'UPLOAD_ERR_NO_TMP_DIR'), 'upload page explains PHP request-size and individual upload errors');
+$assert(str_contains($page, 'post_max_size') && str_contains($page, "cms_media_ini_size_bytes(ini_get('post_max_size'))") && str_contains($page, 'UPLOAD_ERR_INI_SIZE') && str_contains($page, 'UPLOAD_ERR_NO_TMP_DIR'), 'upload page parses the exact PHP request-size unit and explains individual upload errors');
+$assert(str_contains($page, '$effectiveFileCount > 0') && str_contains($page, 'بارگذاری فایل در PHP روی این هاست غیرفعال است.')
+    && str_contains($page, '$publicMediaExists') && str_contains($page, 'is_writable(dirname($publicMediaDirectory))'), 'media upload UI reflects the host file count and distinguishes an absent-but-creatable public folder from a blocked folder');
 $assert(str_contains($mediaJs, 'extensionTypes[extension]'), 'client upload validation accepts known file extensions when the browser omits MIME type');
 $assert(substr_count($mediaJs, "replace(/\\s+/g") === 3 && !str_contains($mediaJs, 'replace(/\\\\s+/g'), 'media save diagnostics normalize actual whitespace rather than literal backslash-s text');
 $assert(str_contains($page, '$totalPages') && str_contains($page, '$pageUrl') && str_contains($page, '$totalItems = cms_media_repository_count($pdo, $filters)'), 'media gallery page count is calculated from filtered results');
@@ -224,7 +242,8 @@ $assert(str_contains($publicRoute, "if (!is_array(\$info)") && str_contains($pub
 
 $assert(!str_contains($publicRoute, 'visibility'), 'public media route does not check visibility state');
 $assert(str_contains($publicRoute, 'X-Content-Type-Options: nosniff'), 'public image response disables MIME sniffing');
-$assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
+$assert(str_contains($pickerRoute, "cms_user_has_permission((int) \$pickerActor['id'], 'content.manage')")
+    && str_contains($pickerRoute, "cms_user_has_permission((int) \$pickerActor['id'], 'media.manage')"), 'media picker is available to content managers and media managers without granting either role the other permission');
 $assert(str_contains($pickerRoute, "array_diff(\$queryKeys, ['page', 'mime_type', 'search'])") && str_contains($pickerRoute, "preg_match('//u', \$searchInput) !== 1"), 'media picker rejects unknown query parameters and malformed UTF-8 search input');
 $assert(str_contains($pickerRoute, "!is_string(\$mimeTypeInput)") && str_contains($pickerRoute, "['', 'image', 'video']"), 'media picker accepts only scalar empty, image or video MIME filters');
 $assert(str_contains($pickerRoute, "!is_string(\$searchInput)") && str_contains($pickerRoute, "!is_string(\$pageInput) && !is_int(\$pageInput)"), 'media picker rejects array-shaped search and page parameters');
@@ -271,8 +290,8 @@ $assert(str_contains($builderCss, '.builder-media-item.is-selected') && str_cont
 
 $assert(str_contains($mediaCss, '.media-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));') && str_contains($mediaCss, '.media-preview{position:relative;width:100%;aspect-ratio:4/3;') && str_contains($mediaCss, '@media(max-width:760px){.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'), 'media library uses its responsive four-column desktop and two-column mobile grid with consistent 4:3 previews');
 $assert(str_contains($mediaCss, 'border:2px dashed'), 'upload target keeps its dashed outline');
-$assert(str_contains($mediaJs, 'media_files[]') && str_contains($mediaJs, 'files.length > 20'), 'batch upload validates the selected image count');
-$assert(str_contains($mediaJs, 'navigateAfterUpload(result)') && str_contains($mediaJs, "url.searchParams.set('uploaded'") && str_contains($page, 'media.js?v=media-scan-20261227-2'), 'successful uploads automatically reload the current media library with a fresh first-page view and scan script cache is versioned');
+$assert(str_contains($mediaJs, "readLimit('maxImageBytes'") && str_contains($mediaJs, "readLimit('maxBatchBytes'") && str_contains($page, 'data-max-image-bytes=') && str_contains($page, 'data-max-batch-bytes='), 'client upload validation uses actual PHP host limits instead of assuming local defaults');
+$assert(str_contains($mediaJs, 'navigateAfterUpload(result)') && str_contains($mediaJs, "url.searchParams.set('uploaded'") && str_contains($page, 'media.js?v=media-upload-20261230-2'), 'successful uploads automatically reload the current media library with a fresh first-page view and scan script cache is versioned');
 $assert(str_contains($mediaJs, 'do {') && str_contains($mediaJs, 'batches < 50') && str_contains($mediaJs, "url.searchParams.set('imported'") && str_contains($mediaJs, "url.searchParams.set('cursor'"), 'media scan automatically processes successive bounded batches and preserves a safe continuation cursor');
 $assert(str_contains($mediaJs, "let cursorField = scanForm.querySelector('input[name=\"cursor\"]')") && str_contains($mediaJs, 'cursorField = document.createElement(\'input\')'), 'automatic media scan updates one cursor field across every batch without accumulating duplicate form inputs');
 $assert(str_contains($page, '[0-9]{0,5}') && str_contains($page, '> 100000'), 'media scan summary accepts aggregate counts across automatic batches');
@@ -294,13 +313,15 @@ $assert($resolveSource !== '' && str_contains($resolveSource, "lstat(\$path)") &
 $assert(str_contains($storage, 'foreach ([$privateMedia, $files, $temporary, $import] as $directory)') && str_contains($storage, 'if (is_link($directory))') && str_contains($storage, '$info = @lstat($directory)') && str_contains($storage, '$resolved = realpath($directory)'), 'private media directory setup refuses symlinked storage directories');
 $assert(str_contains($storage, "is_link(\$public)") && str_contains($storage, '$sameAppRoot') && str_contains($storage, "PHP_OS_FAMILY === 'Windows'") && str_contains($storage, "is_link(\$protection)"), 'public media directory containment is case-insensitive on Windows and neither directory nor protection file may be symlinked');
 $assert(str_contains($storage, 'Options -Indexes') && str_contains($storage, 'RemoveHandler .php .phtml') && str_contains($storage, 'Require all denied') && str_contains($storage, 'AddType video/mp4 .mp4'), 'public media directory disables listing, blocks executable handlers and defines safe image/video MIME types');
-$assert(str_contains($storage, "if (\$existingRules !== \$rules)")
+$assert(str_contains($storage, '$canonicalRules = static function (string $value): string')
+    && str_contains($storage, "str_replace([\"\\r\\n\", \"\\r\"], \"\\n\", \$existingRules)")
+    && str_contains($storage, "str_starts_with(\$line, '#')")
+    && str_contains($storage, 'if ($canonicalRules($existingRules) !== $canonicalRules($rules))')
     && str_contains($storage, '$legacyRules = "Options -Indexes')
-    && str_contains($storage, 'if ($existingRules !== $legacyRules)')
+    && str_contains($storage, 'if ($canonicalRules($existingRules) !== $canonicalRules($legacyRules))')
     && str_contains($storage, 'rename($protection, $backupProtection)')
-    && str_contains($storage, 'rename($temporaryProtection, $protection)')
-    && str_contains($storage, "str_replace([\"\\r\\n\", \"\\r\"], \"\\n\", \$existingRules)"),
-    'media storage safely migrates only its exact previous protection rules and preserves unknown custom rules');
+    && str_contains($storage, 'rename($temporaryProtection, $protection)'),
+    'media storage canonicalizes comments, blank lines and whitespace, migrates only exact legacy directives, and preserves unknown custom rules');
 
 $assert(str_contains($repository, 'function cms_media_repository_import_public_directory') && str_contains($repository, '$limit > 20'), 'public directory scan is bounded to batches of at most twenty');
 $assert(str_contains($repository, "['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm']") && str_contains($repository, "video/webm"), 'public directory scan accepts only the supported image and video formats');
@@ -318,6 +339,13 @@ $assert(str_contains($mediaJs, 'response.redirected') && str_contains($mediaJs, 
     'media AJAX reports redirects and a bounded response excerpt instead of hiding invalid JSON diagnostics');
 $assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_public_directory(\$pdo"), 'authenticated media page exposes the public media directory scanner');
 $assert(str_contains($page, 'akampack/media') && str_contains($page, 'اسکن پوشه مدیا'), 'media page identifies the public media folder and provides a scan action');
+$assert(str_contains($page, 'نوشتن قوانین حفاظت رسانه ناموفق بود.')
+    && str_contains($page, 'کپی امن فایل به پوشه عمومی رسانه ناموفق بود.')
+    && str_contains($page, 'تنظیم مجوز فایل عمومی رسانه ناممکن است.')
+    && str_contains($page, 'تنظیم مجوز فایل عمومی رسانه ناموفق است.')
+    && str_contains($page, 'نوشتن قوانین حفاظت رسانه ناموفق بود.')
+    && str_contains($page, 'ثبت امن فایل در پوشه عمومی رسانه ناموفق بود.')
+    && str_contains($page, 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد.'), 'manual upload reports actionable public directory, copy, chmod and protection-file write failures');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
 $assert(str_contains($page, '$target = (int) $_GET[$key]') && str_contains($page, '$hasImportMore') && str_contains($page, 'name="cursor"') && str_contains($page, "cms_media_repository_import_public_directory(\$pdo, (int) \$actor['id'], 20, \$scanCursor)"), 'media import result and continuation cursor are wired through the authenticated form');
 $publicImportStart = strpos($repository, 'function cms_media_repository_import_public_directory');
@@ -415,6 +443,8 @@ $bootstrap = file_get_contents($root . '/app/bootstrap.php');
 $githubClient = file_get_contents($root . '/app/github.php');
 $assert(str_contains($storage, 'function cms_media_storage_directories(bool $requirePublicWrite = true)')
     && str_contains($storage, '($requirePublicWrite && !is_writable($public))'), 'read-only public media scans do not require write permission on the source directory');
+$assert(str_contains($page, 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد.')
+    && str_contains($page, 'مسیر عمومی رسانه معتبر نیست.'), 'manual media upload reports a clear public-directory write permission error through its validation exception path');
 $assert(str_contains($repository, "cms_media_storage_directories(false)")
     && str_contains($repository, 'function cms_media_repository_import_public_directory'), 'public media import uses read-only access to the source directory');
 $assert(str_contains($bootstrap, "strtoupper((string) (\$_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET'")

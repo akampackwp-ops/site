@@ -2,11 +2,11 @@
 declare(strict_types=1);
 
 /*
- * Serve prebuilt HTML using the validated core installation context,
- * without loading module runtime code or connecting to the database; only explicitly
- * declared public entrypoints are allowed to add their public UI.
- * If multilingual output is not active or a Persian source page has not been
- * built yet, fall back to the dynamic public renderer.
+ * Serve prebuilt HTML using the validated core installation context without
+ * loading the general module runtime. Root-level page/article URLs still require
+ * canonical metadata lookup because both content types share the same URL shape;
+ * the HTML itself and shared chrome are read from the published cache.
+ * Explicit public module entrypoints may add their declared public UI.
  */
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
@@ -17,6 +17,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD
 
 if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once __DIR__ . '/app/bootstrap.php';
+require_once __DIR__ . '/app/http_cache.php';
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     http_response_code(503);
     exit('سامانه نصب نشده یا فضای خصوصی آن در دسترس نیست.');
@@ -155,34 +156,74 @@ if (!is_string($locale)
     http_response_code(400);
     exit('مسیر خروجی معتبر نیست.');
 }
-// If a root-level article HTML artifact is missing, resolve its real content type
-// before falling back to the dynamic renderer; pages keep priority on a valid page slug.
-if ($type === 'page' && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) === 1) {
-    require_once __DIR__ . '/app/content_repository.php';
-    $routePdo = cms_db($config);
-    if ($locale === 'fa') {
-        $publishedPage = cms_content_repository_find_published_by_slug($routePdo, 'page', $slug);
-        if ($publishedPage === null
-            && cms_content_repository_find_published_by_slug($routePdo, 'article', $slug) !== null) {
-            $type = 'article';
+// Root-level page and article slugs share one public URL shape. Resolve the
+// type from a generated manifest so normal page requests avoid extra SQL lookups.
+// Retain the SQL fallback only for installations that have not built the manifest.
+if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) === 1) {
+    $routeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-route-map.html';
+    $routeMapExists = $moduleActive && file_exists($routeMapFile);
+    if (is_link($routeMapFile) || ($routeMapExists && !is_file($routeMapFile))
+        || ($routeMapExists && (filesize($routeMapFile) > 8_388_608 || !is_readable($routeMapFile)))) {
+        http_response_code(503);
+        header('Cache-Control: no-store, max-age=0, must-revalidate');
+        exit('نقشه نوع مسیرها امن یا قابل خواندن نیست.');
+    }
+    if ($routeMapExists) {
+        $routeMapRaw = file_get_contents($routeMapFile);
+        $routeMap = is_string($routeMapRaw) ? json_decode($routeMapRaw, true) : null;
+        if (!is_array($routeMap) || ($routeMap['schema'] ?? null) !== 1
+            || !is_array($routeMap['routes'] ?? null)) {
+            http_response_code(503);
+            header('Cache-Control: no-store, max-age=0, must-revalidate');
+            exit('نقشه نوع مسیرها معتبر نیست؛ بازسازی خروجی لازم است.');
         }
-    } elseif ($moduleActive) {
-        $publishedPage = $routePdo->prepare(
-            "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'page' AND slug = :slug AND status = 'published' LIMIT 1"
-        );
-        $publishedPage->execute(['locale' => $locale, 'slug' => $slug]);
-        if ($publishedPage->fetchColumn() === false) {
-            $publishedArticle = $routePdo->prepare(
-                "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND slug = :slug AND status = 'published' LIMIT 1"
+        $localeRoutes = $routeMap['routes'][$locale] ?? [];
+        if (!is_array($localeRoutes)) {
+            http_response_code(503);
+            header('Cache-Control: no-store, max-age=0, must-revalidate');
+            exit('نقشه نوع مسیر زبان معتبر نیست.');
+        }
+        $mappedType = $localeRoutes[$slug] ?? null;
+        if ($mappedType === null) {
+            // A generated manifest is authoritative: an absent slug is not a
+            // published page and must never fall through to a stale HTML file.
+            http_response_code(404);
+            header('Cache-Control: no-store, max-age=0, must-revalidate');
+            exit('صفحه منتشرشده‌ای با این نشانی پیدا نشد.');
+        }
+        if (!is_string($mappedType) || !in_array($mappedType, ['page', 'article'], true)) {
+            http_response_code(503);
+            header('Cache-Control: no-store, max-age=0, must-revalidate');
+            exit('نوع مسیر ثبت‌شده معتبر نیست.');
+        }
+        $type = $mappedType;
+    } else {
+        require_once __DIR__ . '/app/content_repository.php';
+        $routePdo = cms_db($config);
+        if ($locale === 'fa') {
+            $publishedPage = cms_content_repository_find_published_by_slug($routePdo, 'page', $slug);
+            if ($publishedPage === null
+                && cms_content_repository_find_published_by_slug($routePdo, 'article', $slug) !== null) {
+                $type = 'article';
+            }
+        } elseif ($moduleActive) {
+            $publishedPage = $routePdo->prepare(
+                "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'page' AND slug = :slug AND status = 'published' LIMIT 1"
             );
-            $publishedArticle->execute(['locale' => $locale, 'slug' => $slug]);
-            if ($publishedArticle->fetchColumn() !== false) $type = 'article';
+            $publishedPage->execute(['locale' => $locale, 'slug' => $slug]);
+            if ($publishedPage->fetchColumn() === false) {
+                $publishedArticle = $routePdo->prepare(
+                    "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND slug = :slug AND status = 'published' LIMIT 1"
+                );
+                $publishedArticle->execute(['locale' => $locale, 'slug' => $slug]);
+                if ($publishedArticle->fetchColumn() !== false) $type = 'article';
+            }
         }
     }
 }
 
 if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
-    if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
+    if (preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
@@ -206,7 +247,7 @@ if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
 
 if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     if (($type === 'page' || $type === 'article')
-        && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
+        && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
@@ -226,7 +267,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
             }
             if (is_array($slugRedirect) && in_array($slugRedirect['status'] ?? null, [301, 302], true)
                 && is_string($slugRedirect['slug'] ?? null)
-                && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slugRedirect['slug']) === 1) {
+                && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slugRedirect['slug']) === 1) {
                 $slug = $slugRedirect['slug'];
                 $prefixRedirectStatus = (int) $slugRedirect['status'];
             }
@@ -379,7 +420,7 @@ if ($type === 'home' && $moduleActive) {
     if ($homeMap['selected']) {
         $landingSlug = $homeMap['locales'][$locale] ?? null;
         if (!is_string($landingSlug)
-            || preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $landingSlug) !== 1
+            || preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $landingSlug) !== 1
             || strlen($landingSlug) > 190) {
             http_response_code(404);
             exit('برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد.');
@@ -839,8 +880,31 @@ if ($canServe) {
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
     header('Content-Type: text/html; charset=utf-8');
-    header('Cache-Control: public, max-age=0, must-revalidate');
-    if (!$hasPublicModuleEntrypoints) header('Content-Length: ' . (string) strlen($html));
+    // Authenticated admin tooling must never be stored by a shared cache.
+    header($showStaticAdminTools
+        ? 'Cache-Control: private, no-store, max-age=0, must-revalidate'
+        : 'Cache-Control: public, max-age=0, must-revalidate');
+    // Validate public revalidation only after page HTML and shared fragments
+    // have been composed. This makes the validator cover the actual response,
+    // including the current shared header/footer and locale switcher.
+    if (!$showStaticAdminTools) {
+        // A weak validator remains correct if Apache/PHP applies gzip or Brotli
+        // after this script has generated the representation.
+        $etag = 'W/"' . hash('sha256', $html) . '"';
+        header('ETag: ' . $etag, true);
+        header('Vary: Accept-Encoding', false);
+        $requestMethod = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
+        if (in_array($requestMethod, ['GET', 'HEAD'], true)
+            && is_string($ifNoneMatch)
+            && cms_http_etag_matches_if_none_match($ifNoneMatch, $etag)) {
+            http_response_code(304);
+            header_remove('Content-Length');
+            header_remove('Content-Type');
+            exit;
+        }
+    }
+    // Let the web server frame the response; a PHP-computed length can be wrong if zlib/mod_deflate compresses it.
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
         echo $html;
     }

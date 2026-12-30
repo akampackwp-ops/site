@@ -24,6 +24,10 @@ if (class_exists(DOMDocument::class)) {
     $sharedClean = cms_content_render_sanitize_html($builderHtml, true);
     $assert(!str_contains($defaultClean, 'data-cms-builder'), 'default HTML sanitization strips reserved builder markers');
     $assert(str_contains($sharedClean, '<div data-cms-builder="1">'), 'shared chrome sanitization preserves the trusted top-level builder wrapper');
+    $stableSectionHtml = cms_content_render_sanitize_html('<section data-page-section-id="home-hero" class="hero"><h1>عنوان</h1></section>');
+    $assert(str_contains($stableSectionHtml, 'data-page-section-id="home-hero"'), 'validated stable section identity survives public HTML sanitization');
+    $invalidSectionIdentity = cms_content_render_sanitize_html('<section data-page-section-id="../escape" class="hero">عنوان</section>');
+    $assert(!str_contains($invalidSectionIdentity, 'data-page-section-id'), 'unsafe section identity values are removed during HTML sanitization');
     $nestedMarkerClean = cms_content_render_sanitize_html('<div><section data-cms-builder="1">Nested</section></div>', true);
     $assert(!str_contains($nestedMarkerClean, 'data-cms-builder'), 'shared chrome sanitization still strips nested or non-wrapper builder markers');
     $nestedDivMarkerClean = cms_content_render_sanitize_html('<div><div data-cms-builder="1">Nested</div></div>', true);
@@ -71,6 +75,20 @@ $assert(str_contains($rendered, 'content-section--hero content-section--dark'), 
 $assert(str_contains($rendered, '<h1 class="content-section__heading">سلام</h1>'), 'hero heading uses h1');
 $assert(str_contains($rendered, 'content-section--image-left'), 'image position is reflected in shared markup');
 $assert(str_contains($rendered, 'loading="lazy" decoding="async"'), 'section images are lazy decoded');
+
+$stableStructuredSection = cms_content_render_sections(['sections' => [['type' => 'hero', 'section_id' => 'sec-home-hero', 'heading' => 'معرفی']]]);
+$assert(str_contains($stableStructuredSection, 'data-page-section-id="sec-home-hero"'), 'structured page sections publish their persisted stable identity');
+$stableCustomHtmlSection = cms_content_render_sections(['sections' => [[
+    'type' => 'html',
+    'section_id' => 'sec-custom-contact',
+    'html' => '<div class="custom-contact"><section><h2>تماس</h2></section></div>',
+]]]);
+$assert(str_contains($stableCustomHtmlSection, 'data-page-section-id="sec-custom-contact"')
+    && str_contains($stableCustomHtmlSection, 'class="custom-contact"'),
+    'custom HTML sections publish their persisted identity on the stable root without replacing the custom markup');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'section_id' => '../invalid']]]), 'renderer rejects unsafe section identities');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'section_id' => 'same-id'], ['type' => 'text', 'section_id' => 'same-id']]]), 'renderer rejects duplicate section identities within one content document');
+
 $heroImage = cms_content_render_sections(['sections' => [['type' => 'hero', 'heading' => 'معرفی', 'image_url' => '/media/hero.webp', 'image_alt' => 'تصویر معرفی']]]);
 $assert(str_contains($heroImage, '<img src="/media/hero.webp" alt="تصویر معرفی"'), 'hero sections render their selected image');
 $altRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'عنوان', 'image_url' => '/media/a.webp', 'image_alt' => 'نمای نزدیک محصول']]]);
@@ -141,10 +159,14 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'cards', 'items' => [['title' => 'عنوان']]]]]), 'renderer rejects incomplete card item objects');
 
 if (class_exists(DOMDocument::class)) {
+    
+    $stableHtmlSection = cms_content_render_sections(['sections' => [['type' => 'html', 'section_id' => 'sec-custom-html', 'html' => '<style>.hero{color:red}</style><section class="hero"><h2>عنوان</h2></section>']]]);
+    $assert(str_contains($stableHtmlSection, '<section class="hero" data-page-section-id="sec-custom-html">'), 'HTML section identity is attached to its section root without adding a layout wrapper');
+
     $safeHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><h2>عنوان</h2><script>alert(1)</script><img src="javascript:alert(1)" onerror="alert(1)"></section>']]]);
     $assert(str_contains($safeHtml, 'class="hero"') && str_contains($safeHtml, '<h2>عنوان</h2>'), 'HTML section preserves safe structure and classes');
     $sectionMarkerHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section data-page-section-id="home-hero" data-custom="keep"><div data-page-section-id="nested-hero"><h2>عنوان</h2></div></section>']]]);
-    $assert(!str_contains($sectionMarkerHtml, 'data-page-section-id') && str_contains($sectionMarkerHtml, 'data-custom="keep"'), 'public HTML renderer strips editor-only page section identifiers while preserving other data attributes');
+    $assert(str_contains($sectionMarkerHtml, 'data-page-section-id="home-hero"') && str_contains($sectionMarkerHtml, 'data-page-section-id="nested-hero"') && str_contains($sectionMarkerHtml, 'data-custom="keep"'), 'public HTML renderer preserves validated section identities and other safe data attributes');
     $spoofedBuilderMarker = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<div data-cms-builder="1" data-custom="keep"><p>مقاله</p></div>']]]);
     $assert(!str_contains($spoofedBuilderMarker, 'data-cms-builder') && str_contains($spoofedBuilderMarker, 'data-custom="keep"'), 'user HTML cannot forge the trusted page builder asset marker');
     $assert(!cms_content_render_html_has_builder_marker($spoofedBuilderMarker), 'sanitized article HTML cannot activate page builder assets');

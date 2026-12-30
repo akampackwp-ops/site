@@ -12,5 +12,5 @@ if (($state['multilingual']['status'] ?? '') !== 'active') {
     http_response_code(404);
     exit('ماژول چندزبانه فعال نیست.');
 }
-header('Location: ' . CMS_BASE_PATH . '/admin/settings.php#multilingual', true, 303);
+header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=languages', true, 303);
 exit;

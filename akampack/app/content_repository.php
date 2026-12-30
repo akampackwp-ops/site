@@ -23,6 +23,56 @@ function cms_content_slug_from_title(string $title): string
     return trim($slug, '-');
 }
 
+/**
+ * Persist stable IDs for every page-builder section when canonical Persian JSON is saved.
+ * Existing IDs are preserved; legacy sections without IDs inherit the prior same-index
+ * section ID when its type matches, otherwise a new random ID is assigned once.
+ */
+function cms_content_repository_ensure_section_ids(array $content, ?array $previousContent = null): array
+{
+    $sections = $content['sections'] ?? null;
+    if (!is_array($sections) || !array_is_list($sections)) return $content;
+    if (count($sections) > 50) throw new InvalidArgumentException('Content sections exceed the supported limit.');
+
+    $previousSections = is_array($previousContent['sections'] ?? null)
+        && array_is_list($previousContent['sections'])
+        ? $previousContent['sections'] : [];
+    $seen = [];
+    foreach ($sections as $index => $section) {
+        if (!is_array($section) || array_is_list($section)) continue;
+        $sectionId = $section['section_id'] ?? '';
+        if (!is_string($sectionId)) {
+            throw new InvalidArgumentException('Content section identity must be a string.');
+        }
+        if ($sectionId !== '' && preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\\z/D', $sectionId) !== 1) {
+            throw new InvalidArgumentException('Content section identity is invalid.');
+        }
+        if ($sectionId === '') {
+            $previous = $previousSections[$index] ?? null;
+            $previousId = is_array($previous) ? ($previous['section_id'] ?? '') : '';
+            $sameType = is_array($previous)
+                && is_string($previous['type'] ?? null)
+                && is_string($section['type'] ?? null)
+                && $previous['type'] === $section['type'];
+            if ($sameType && is_string($previousId)
+                && preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\\z/D', $previousId) === 1
+                && !isset($seen[$previousId])) {
+                $sectionId = $previousId;
+            } else {
+                $sectionId = 'sec-' . bin2hex(random_bytes(8));
+            }
+        }
+        if (isset($seen[$sectionId])) {
+            throw new InvalidArgumentException('Content section identities must be unique.');
+        }
+        $seen[$sectionId] = true;
+        $section['section_id'] = $sectionId;
+        $sections[$index] = $section;
+    }
+    $content['sections'] = $sections;
+    return $content;
+}
+
 function cms_content_metadata_validate(array $input): array
 {
     $allowedKeys = ['content_type', 'title', 'slug', 'excerpt', 'seo_keyword', 'seo_title', 'seo_description', 'robots', 'category_ids'];
@@ -394,6 +444,7 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
         $publishedAtValue = $publishedAtUtc;
     }
     $metadata = cms_content_metadata_validate($metadata);
+    $content = cms_content_repository_ensure_section_ids($content);
     $metadata['category_ids'] = cms_content_category_validate_ids($pdo, $metadata['content_type'], $metadata['category_ids']);
     $id = cms_content_json_new_id();
     $source = null;
@@ -670,6 +721,7 @@ function cms_content_repository_update(
     }
     $metadata['content_type'] = $existing['content_type'];
     $metadata = cms_content_metadata_validate($metadata);
+    $content = cms_content_repository_ensure_section_ids($content, is_array($existing['source_document']['content'] ?? null) ? $existing['source_document']['content'] : null);
     $metadata['category_ids'] = cms_content_category_validate_ids($pdo, $metadata['content_type'], $metadata['category_ids']);
 
     // Drafts must never carry a publication timestamp. When an already-published

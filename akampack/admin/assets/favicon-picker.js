@@ -16,16 +16,34 @@
     const close = dialog.querySelector('.favicon-picker-close');
     if (!search || !status || !grid || !more || !close) return;
 
-    const savedPreview = zone.querySelector('.favicon-dropzone-image');
-    if (savedPreview) {
-      savedPreview.addEventListener('error', () => {
-        const fallback = savedPreview.dataset.fallbackSrc || '';
-        if (fallback && savedPreview.src !== fallback) {
-          savedPreview.dataset.fallbackSrc = '';
-          savedPreview.src = fallback;
+    const setPreviewStatus = (message) => {
+      let node = form.querySelector('.favicon-settings-status');
+      if (!node) {
+        node = document.createElement('p');
+        node.className = 'hint favicon-settings-status';
+        node.setAttribute('role', 'status');
+        node.dataset.dynamic = '1';
+        form.querySelector('.favicon-settings-control')?.append(node);
+      }
+      node.textContent = message;
+    };
+    const bindPreview = (image) => {
+      image.addEventListener('error', () => {
+        const fallback = image.dataset.fallbackSrc || '';
+        if (fallback && image.src !== fallback) {
+          image.dataset.fallbackSrc = '';
+          image.src = fallback;
+          return;
         }
+        setPreviewStatus('تصویر فایکون از مسیر رسانه قابل‌خواندن نیست؛ وجود فایل عمومی و مجوز خواندن پوشه مدیا را بررسی کنید.');
       });
-    }
+      image.addEventListener('load', () => {
+        const node = form.querySelector('.favicon-settings-status[data-dynamic="1"]');
+        if (node) node.remove();
+      });
+    };
+    const savedPreview = zone.querySelector('.favicon-dropzone-image');
+    if (savedPreview) bindPreview(savedPreview);
 
     let page = 1, totalPages = 1, term = '', loading = false;
     const render = (src) => {
@@ -36,6 +54,7 @@
           img = document.createElement('img');
           img.className = 'favicon-dropzone-image';
           img.alt = 'پیش‌نمایش فایکون';
+          bindPreview(img);
           zone.appendChild(img);
         }
         img.src = src;

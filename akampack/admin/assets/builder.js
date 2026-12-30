@@ -9,9 +9,10 @@ const utf8Bytes=value=>new TextEncoder().encode(value).length,maxSourceBytes=524
 const featuredMediaUrl=id=>(root.dataset.cmsBase||'').replace(/\/$/,'')+'/media.php?id='+encodeURIComponent(id);
 const utf8Prefix=(value,maxBytes)=>{let result='',bytes=0;for(const character of value){const size=utf8Bytes(character);if(bytes+size>maxBytes)break;result+=character;bytes+=size;}return result;};
 let data={},selected=-1,importedStyles='';
-const sectionKeys=new WeakMap();let sectionKeySequence=0;
+const sectionIdPattern=/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
+const newSectionId=()=>{const bytes=new Uint8Array(16);if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);return 'sec-'+Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');};
 const sectionRegistry=window.CMSVisualPreview.createSectionRegistry();
-const sectionKey=section=>{if(!section||typeof section!=='object')return '';let key=sectionKeys.get(section);if(!key){key='section-'+(++sectionKeySequence);sectionKeys.set(section,key);}return key;};
+const sectionKey=section=>{if(!section||typeof section!=='object')return '';if(!sectionIdPattern.test(section.section_id||''))section.section_id=newSectionId();return section.section_id;};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const confirmInBuilder=(message,onConfirm)=>{
  const layer=el('div','builder-confirm-layer'),panel=el('section','builder-confirm-panel'),textNode=el('p','',message),actions=el('div','builder-confirm-actions'),cancel=el('button','builder-confirm-cancel','انصراف'),accept=el('button','builder-confirm-accept','تأیید');
@@ -54,9 +55,17 @@ const previewMarkup=raw=>{
  parsed.querySelectorAll('a[target]').forEach(node=>{const target=(node.getAttribute('target')||'').trim().toLowerCase();if(!['_blank','_self','_parent','_top'].includes(target)){node.removeAttribute('target');return;}node.setAttribute('target',target);if(target==='_blank')node.setAttribute('rel','noopener noreferrer');});
  return parsed.body.innerHTML;
 };
+const addSectionIdentityToMarkup=(markup,sectionId)=>{
+ if(typeof markup!=='string'||!sectionIdPattern.test(sectionId))return markup;
+ const parsed=new DOMParser().parseFromString('<!doctype html><html><body>'+markup+'</body></html>','text/html');
+ const roots=Array.from(parsed.body.children).filter(node=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(node.tagName));
+ const target=roots.find(node=>node.tagName==='SECTION')||roots[0];
+ if(target)target.setAttribute('data-page-section-id',sectionId);
+ return parsed.body.innerHTML;
+};
 const parsePageSections=raw=>{
  if(typeof raw!=='string'||utf8Bytes(raw)>maxSourceBytes)throw new Error('حجم HTML از پنج مگابایت بیشتر است.');
- if(root.hasAttribute('data-builder-raw-html'))return raw.trim()?[{type:'html',html:raw}]:[];
+ if(root.hasAttribute('data-builder-raw-html'))return raw.trim()?[{type:'html',section_id:(()=>{const doc=new DOMParser().parseFromString(raw,'text/html'),node=Array.from(doc.body.children).find(item=>!['STYLE','LINK','META','TITLE','SCRIPT'].includes(item.tagName));const id=node?.getAttribute('data-page-section-id')||'';return sectionIdPattern.test(id)?id:newSectionId();})(),html:raw}]:[];
  const parsed=new DOMParser().parseFromString(raw,'text/html');
  if(parsed.querySelector('parsererror'))throw new Error('ساختار HTML قابل‌خواندن نیست.');
  const bodyStyles=Array.from(parsed.body.children).filter(node=>['style','link'].includes(node.tagName.toLowerCase())&&(node.tagName.toLowerCase()==='style'||node.getAttribute('rel')==='stylesheet')).map(node=>node.outerHTML).join('\n');
@@ -75,8 +84,8 @@ const parsePageSections=raw=>{
  }
  if(!roots.length)return [];
  /* Keep large hand-written HTML documents intact as one editable section. */
- if(roots.length>50)return [{type:'html',html:raw}];
- return roots.map((node,index)=>({type:'html',html:(index===0&&styles?styles+'\n':'')+node.outerHTML}));
+ if(roots.length>50)return [{type:'html',section_id:newSectionId(),html:raw}];
+ return roots.map((node,index)=>{const savedId=node.getAttribute('data-page-section-id')||'';return {type:'html',section_id:sectionIdPattern.test(savedId)?savedId:newSectionId(),html:(index===0&&styles?styles+'\n':'')+node.outerHTML};});
 };
 const validImage=value=>{
  if(typeof value!=='string'||value.length>2048||/[\u0000-\u0020\u007f\\]/.test(value))return '';
@@ -101,11 +110,15 @@ const normalize=value=>{
  const sections=Object.prototype.hasOwnProperty.call(value,'sections')?value.sections:[];
  if(!Array.isArray(sections))throw new Error('فهرست سکشن‌ها باید آرایه باشد.');
  if(sections.length>50)throw new Error('حداکثر ۵۰ سکشن مجاز است.');
- const keys=new Set(['type','eyebrow','heading','body','image_url','image_alt','image_caption','video_url','video_poster','image_position','palette','items','columns','html']);
+ const keys=new Set(['type','section_id','eyebrow','heading','body','image_url','image_alt','image_caption','video_url','video_poster','image_position','palette','items','columns','html']);
+ const seenSectionIds=new Set();
  const normalized=sections.map(s=>{
   if(!s||typeof s!=='object'||Array.isArray(s)||!allowed.has(s.type))throw new Error('نوع یا ساختار یکی از سکشن‌ها معتبر نیست.');
   if(Object.keys(s).some(k=>!keys.has(k)))throw new Error('یکی از سکشن‌ها دارای فیلد پشتیبانی‌نشده است.');
-  if(s.type==='html'){if(Object.keys(s).some(k=>!['type','html'].includes(k))||typeof s.html!=='string'||!s.html.trim()||utf8Bytes(s.html)>maxSourceBytes)throw new Error('کد HTML سکشن نامعتبر یا بیش از پنج مگابایت است.');return {type:'html',html:s.html};}
+  let sectionId=typeof s.section_id==='string'&&sectionIdPattern.test(s.section_id)?s.section_id:'';
+  if(!sectionId||seenSectionIds.has(sectionId)){do{sectionId=newSectionId();}while(seenSectionIds.has(sectionId));}
+  seenSectionIds.add(sectionId);
+  if(s.type==='html'){if(Object.keys(s).some(k=>!['type','section_id','html'].includes(k))||typeof s.html!=='string'||!s.html.trim()||utf8Bytes(s.html)>maxSourceBytes)throw new Error('کد HTML سکشن نامعتبر یا بیش از پنج مگابایت است.');return {type:'html',section_id:sectionId,html:s.html};}
   if(Object.prototype.hasOwnProperty.call(s,'html'))throw new Error('فیلد HTML فقط برای سکشن HTML مجاز است.');
   for(const [key,limit] of [['eyebrow',120],['heading',360],['body',20000],['image_url',2048],['image_alt',500],['image_caption',1000],['video_url',2048],['video_poster',2048]]){
    if(Object.prototype.hasOwnProperty.call(s,key)&&(typeof s[key]!=='string'||utf8Bytes(s[key])>limit))throw new Error('یکی از فیلدهای متنی سکشن نامعتبر یا بیش از حد طولانی است.');
@@ -128,7 +141,7 @@ const normalize=value=>{
    if(!Array.isArray(s.items)||s.items.length<1||s.items.length>6)throw new Error('بخش کارت‌ها باید بین یک تا شش کارت داشته باشد.');
    items=s.items.map(item=>{if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).some(k=>!['title','body'].includes(k))||typeof item.title!=='string'||typeof item.body!=='string'||utf8Bytes(item.title)>240||utf8Bytes(item.body)>3000)throw new Error('متن یکی از کارت‌ها معتبر یا در محدوده مجاز نیست.');return {title:item.title,body:item.body};});
   }else if(Object.prototype.hasOwnProperty.call(s,'items')||Object.prototype.hasOwnProperty.call(s,'columns'))throw new Error('تنظیمات کارت فقط برای سکشن کارت‌ها مجاز است.');
-  return {type:s.type,eyebrow:s.eyebrow||'',heading:s.heading??'عنوان بخش',body:s.body||'',image_url:image,image_alt:Object.prototype.hasOwnProperty.call(s,'image_alt')?s.image_alt:(s.heading||''),image_caption:caption,video_url:video,video_poster:poster,image_position:s.image_position||'right',palette:s.palette||'light',...(s.type==='cards'?{items,columns}: {})};
+  return {type:s.type,section_id:sectionId,eyebrow:s.eyebrow||'',heading:s.heading??'عنوان بخش',body:s.body||'',image_url:image,image_alt:Object.prototype.hasOwnProperty.call(s,'image_alt')?s.image_alt:(s.heading||''),image_caption:caption,video_url:video,video_poster:poster,image_position:s.image_position||'right',palette:s.palette||'light',...(s.type==='cards'?{items,columns}: {})};
  });
   if(normalized.length===0&&typeof value.body==='string'&&value.body.trim()!=='')normalized.push(...parsePageSections(value.body));
  return Object.assign({},value,{title:typeof value.title==='string'?value.title:(titleInput?.value||'عنوان محتوا'),featured_image:featuredImage,sections:normalized});
@@ -458,7 +471,7 @@ const openContextMenu=(index,x,y)=>{
  closeContextMenu(false);contextInvoker=canvas.querySelector('[data-section-index="'+index+'"]');selected=index;renderOutline();
  const menu=el('div','builder-context-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label','عملیات سکشن');
  const actions=[
-  ['تکثیر سکشن',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن مجاز است.';return;}data.sections.splice(index+1,0,JSON.parse(JSON.stringify(data.sections[index])));selected=index+1;sync();render();canvas.querySelector('[data-section-index="'+selected+'"]')?.focus();}],
+  ['تکثیر سکشن',()=>{if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن مجاز است.';return;}const duplicate=JSON.parse(JSON.stringify(data.sections[index]));duplicate.section_id=newSectionId();data.sections.splice(index+1,0,duplicate);selected=index+1;sync();render();canvas.querySelector('[data-section-index="'+selected+'"]')?.focus();}],
   ['حذف سکشن',()=>confirmInBuilder('این سکشن حذف شود؟',()=>{data.sections.splice(index,1);selected=Math.min(index,data.sections.length-1);sync();render();const next=canvas.querySelector('[data-section-index="'+selected+'"]');if(next)next.focus();else buttons[0]?.focus();})]
  ];
  actions.forEach(([label,action],i)=>{const button=el('button',i===3?'is-danger':'',label);button.type='button';button.setAttribute('role','menuitem');button.disabled=(i===1&&data.sections.length===0);button.addEventListener('click',()=>{closeContextMenu();action();});menu.append(button);});
@@ -709,6 +722,7 @@ unifiedDuplicateButton?.addEventListener('click',()=>{
  const owner=unifiedOwner();if(!owner)return;
  const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',owner.index);
  if(!result.changed)return;
+ data.sections[result.index].section_id=newSectionId();
  selected=result.index;sync();render();status.textContent='یک نسخه از سکشن انتخاب‌شده ساخته شد.';
 });
 unifiedRemoveButton?.addEventListener('click',()=>{
@@ -721,7 +735,7 @@ unifiedRemoveButton?.addEventListener('click',()=>{
  });
 });
 const makeUnifiedSection=type=>{
- const section={type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را ویرایش کنید.',image_url:'',image_alt:'',video_url:'',video_poster:'',image_position:'right',palette:'light'};
+ const section={type,section_id:newSectionId(),eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را ویرایش کنید.',image_url:'',image_alt:'',video_url:'',video_poster:'',image_position:'right',palette:'light'};
  if(type==='cards'){section.columns=3;section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'},{title:'عنوان دوم',body:'توضیح کارت دوم.'},{title:'عنوان سوم',body:'توضیح کارت سوم.'}];}
  return section;
 };
@@ -844,7 +858,7 @@ const installUnifiedSectionTools=doc=>{
    }
   });
   
-  duplicate.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||data.sections.length>=50)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',current.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن تکثیر شد.';});
+  duplicate.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current||data.sections.length>=50)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'duplicate',current.index);if(!result.changed)return;data.sections[result.index].section_id=newSectionId();selected=result.index;sync();render();status.textContent='سکشن تکثیر شد.';});
   remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const current=sectionRegistry.get(key,data.sections);if(!current)return;confirmInBuilder('سکشن انتخاب‌شده حذف شود؟',()=>{const latest=sectionRegistry.get(key,data.sections);if(!latest)return;const result=window.CMSVisualPreview.sectionOperation(data.sections,'remove',latest.index);if(!result.changed)return;selected=result.index;sync();render();status.textContent='سکشن حذف شد.';});});
   let dragging=false,dragIndex=-1,dragPointerId=null,dragGhost=null,dragOffsetX=0,dragOffsetY=0,dropIndex=-1;
   const clearDropTarget=()=>doc.querySelectorAll('[data-builder-tools-root][data-builder-drop-position]').forEach(node=>node.removeAttribute('data-builder-drop-position'));
@@ -965,7 +979,7 @@ featuredRemove?.addEventListener('click',event=>{event.preventDefault();event.st
 renderFeaturedImage();
 if(!sourceInvalid){const firstHtml=data.sections.find(section=>section.type==='html');if(firstHtml){const styleDoc=new DOMParser().parseFromString(firstHtml.html,'text/html');importedStyles=collectHeadStyles(styleDoc);}}
 titleInput?.addEventListener('input',()=>{if(sourceInvalid)return;data.title=titleInput.value;scheduleSync();});
-buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;const section={type,eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_alt:'',video_url:'',video_poster:'',image_position:'right',palette:'light'};if(type==='cards'){section.columns=3;section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'},{title:'عنوان دوم',body:'توضیح کارت دوم.'},{title:'عنوان سوم',body:'توضیح کارت سوم.'}];}data.sections.push(section);selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
+buttons.forEach(b=>b.addEventListener('click',()=>{if(sourceInvalid){status.textContent='ابتدا ساختار JSON نامعتبر را اصلاح کنید.';return;}if(data.sections.length>=50){status.textContent='حداکثر ۵۰ سکشن در هر محتوا مجاز است.';return;}const type=b.dataset.addSection;if(!allowed.has(type))return;const section={type,section_id:newSectionId(),eyebrow:type==='hero'?'معرفی':'',heading:type==='hero'?'عنوان اصلی صفحه':'عنوان بخش',body:'متن این بخش را انتخاب کنید و همین‌جا ویرایش کنید.',image_url:'',image_alt:'',video_url:'',video_poster:'',image_position:'right',palette:'light'};if(type==='cards'){section.columns=3;section.items=[{title:'عنوان اول',body:'توضیح کارت اول.'},{title:'عنوان دوم',body:'توضیح کارت دوم.'},{title:'عنوان سوم',body:'توضیح کارت سوم.'}];}data.sections.push(section);selected=data.sections.length-1;sync();render();canvas.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});}));
 source.addEventListener('change',()=>{try{if(utf8Bytes(source.value)>maxSourceBytes)throw new Error('حجم محتوای JSON از پنج مگابایت بیشتر است.');data=normalize(JSON.parse(source.value));sourceInvalid=false;status.classList.remove('is-error');status.textContent='ساختار پیشرفته بارگذاری شد.';sync();render();}catch(error){sourceInvalid=true;status.textContent=error instanceof Error?error.message:'ساختار JSON معتبر نیست؛ قبل از ذخیره آن را اصلاح کنید.';}});
 source.form.addEventListener('submit',event=>{
  if(formSubmitting){event.preventDefault();return;}
@@ -1015,11 +1029,11 @@ window.addEventListener('beforeunload',event=>{
 const htmlFromSections=()=>{
  let hasPrimaryHeading=false;
  return data.sections.map(section=>{
-  if(section.type==='html')return section.html;
+  if(section.type==='html')return addSectionIdentityToMarkup(section.html,section.section_id);
   const hasHeading=typeof section.heading==='string'&&section.heading.trim()!=='';
   const markup=window.CMSVisualPreview.renderStructuredSection(section,hasHeading&&!hasPrimaryHeading);
   if(hasHeading)hasPrimaryHeading=true;
-  return markup;
+  return addSectionIdentityToMarkup(markup,section.section_id);
  }).filter(Boolean).join('\\n\\n');
 };
 const setMode=mode=>{

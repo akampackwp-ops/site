@@ -7,6 +7,12 @@ if (!is_string($rateLimitSource) || !is_string($loginSource)) {
     throw new RuntimeException('Unable to read login rate-limit implementation.');
 }
 
+$existingKeyRepairStart = strpos($rateLimitSource, '// Older deployments or restored backups');
+$existingKeyRepairChmod = is_int($existingKeyRepairStart)
+    ? strpos($rateLimitSource, '@chmod($file, 0600)', $existingKeyRepairStart)
+    : false;
+$exclusiveKeyLock = strpos($rateLimitSource, 'flock($lock, LOCK_EX)');
+
 $checks = [
     'account-specific threshold remains five attempts' => strpos($rateLimitSource, 'const CMS_LOGIN_RATE_LIMIT_MAX = 5;') !== false,
     'IP-wide threshold remains twenty attempts' => strpos($rateLimitSource, 'const CMS_LOGIN_IP_RATE_LIMIT_MAX = 20;') !== false,
@@ -16,6 +22,10 @@ $checks = [
     'record JSON decoding throws on malformed data' => strpos($rateLimitSource, 'json_decode($raw, false, 16, JSON_THROW_ON_ERROR)') !== false,
     'malformed record roots are rejected' => strpos($rateLimitSource, '!$decoded instanceof stdClass') !== false,
     'record symlinks are rejected' => strpos($rateLimitSource, 'if (is_link($file))') !== false,
+
+    'existing rate-limit key permissions are tightened under the exclusive lock' => is_int($exclusiveKeyLock) && is_int($existingKeyRepairStart) && is_int($existingKeyRepairChmod) && $exclusiveKeyLock < $existingKeyRepairStart && $existingKeyRepairStart < $existingKeyRepairChmod,
+    'key file identity is revalidated after permission repair' => strpos($rateLimitSource, 'محدودکردن مجوز فایل کلید محدودسازی به 0600 ناموفق بود.') !== false && strpos($rateLimitSource, 'هویت فایل کلید پس از محدودسازی مجوز معتبر نیست.') !== false,
+
     'IP-wide counter has a separate status check' => strpos($loginSource, 'cms_login_ip_rate_limit_status($ip)') !== false,
     'failed credentials increment the IP-wide counter' => strpos($loginSource, 'cms_login_ip_rate_limit_fail($ip)') !== false,
     'successful login only clears the account-specific counter' => strpos($loginSource, 'cms_login_rate_limit_clear($username, $ip)') !== false

@@ -19,6 +19,7 @@ $currentPageKey = match (true) {
 };
 $adminNavigation = [
     ['key' => 'settings', 'label' => 'تنظیمات', 'icon' => 'settings', 'permission' => 'settings.manage', 'url' => '/admin/settings.php'],
+    ['key' => 'integrity', 'label' => 'سلامت محتوا', 'icon' => 'shield-check', 'permission' => 'settings.manage', 'url' => '/admin/content-integrity.php'],
     ['key' => 'pages', 'label' => 'برگه‌ها', 'icon' => 'files', 'permission' => 'content.manage', 'url' => '/admin/pages.php'],
     ['key' => 'articles', 'label' => 'مقالات', 'icon' => 'newspaper', 'permission' => 'content.manage', 'url' => '/admin/articles.php'],
     ['key' => 'social', 'label' => 'سوشال', 'icon' => 'share-2', 'permission' => 'content.manage', 'url' => '/admin/social.php'],

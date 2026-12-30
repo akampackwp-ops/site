@@ -33,9 +33,8 @@ $notice = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $contentLength = filter_var($_SERVER['CONTENT_LENGTH'] ?? 0, FILTER_VALIDATE_INT);
-    $postLimit = (int) (ini_get('post_max_size') ?: 0);
-    $postLimitBytes = $postLimit > 0 ? $postLimit * 1024 * 1024 : 0;
-    if (is_int($contentLength) && $contentLength > 0 && $postLimitBytes > 0
+    $postLimitBytes = cms_media_ini_size_bytes(ini_get('post_max_size'));
+    if (is_int($contentLength) && $contentLength > 0 && $postLimitBytes !== PHP_INT_MAX
         && $contentLength > $postLimitBytes && $_POST === [] && $_FILES === []) {
         $error = 'حجم فایل‌ها از محدودیت post_max_size سرور بیشتر است؛ مقدار آن را در php.ini افزایش دهید.';
         if ($isAjax) cms_admin_json_response(false, $error, 413);
@@ -235,6 +234,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->rollBack();
         }
         $error = $exception->getMessage();
+        if (($action ?? null) === 'upload' && in_array($error, [
+            'مسیر عمومی رسانه معتبر نیست.',
+            'ساخت پوشه عمومی رسانه ممکن نیست.',
+            'ایجاد حفاظت پوشه عمومی رسانه ممکن نیست.',
+            'نوشتن قوانین حفاظت پوشه عمومی رسانه ناموفق بود.',
+            'نوشتن قوانین حفاظت رسانه ناموفق بود.',
+            'کپی امن فایل به پوشه عمومی رسانه ناموفق بود.',
+            'تنظیم مجوز فایل عمومی رسانه ناممکن است.',
+            'تنظیم مجوز فایل عمومی رسانه ناموفق است.',
+            'ثبت امن فایل در پوشه عمومی رسانه ناموفق بود.',
+            'ساخت فایل موقت به‌روزرسانی حفاظت رسانه ممکن نیست.',
+            'آماده‌سازی به‌روزرسانی امن قوانین حفاظت رسانه ناموفق بود.',
+            'جایگزینی امن قوانین حفاظت رسانه ناموفق بود.',
+        ], true)) {
+            $error = 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد. مالکیت پوشه و مجوز آن را با کاربر PHP هاست بررسی کنید؛ اسکن پوشه به این مجوز نیاز ندارد.';
+        }
         if ($isAjax) cms_admin_json_response(false, $error, 422);
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
@@ -248,9 +263,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             . ' [message=' . $exception->getMessage() . ']'
             . ' [file=' . $exception->getFile() . ':' . $exception->getLine() . ']'
         );
+        $message = $exception->getMessage();
+        $publicMediaWriteFailure = in_array($message, [
+            'مسیر عمومی رسانه معتبر نیست.',
+            'ساخت پوشه عمومی رسانه ممکن نیست.',
+            'ایجاد حفاظت پوشه عمومی رسانه ممکن نیست.',
+            'نوشتن قوانین حفاظت پوشه عمومی رسانه ناموفق بود.',
+            'نوشتن قوانین حفاظت رسانه ناموفق بود.',
+            'کپی امن فایل به پوشه عمومی رسانه ناموفق بود.',
+            'تنظیم مجوز فایل عمومی رسانه ناممکن است.',
+            'تنظیم مجوز فایل عمومی رسانه ناموفق است.',
+            'ثبت امن فایل در پوشه عمومی رسانه ناموفق بود.',
+            'ساخت فایل موقت به‌روزرسانی حفاظت رسانه ممکن نیست.',
+            'آماده‌سازی به‌روزرسانی امن قوانین حفاظت رسانه ناموفق بود.',
+            'جایگزینی امن قوانین حفاظت رسانه ناموفق بود.',
+        ], true);
         $error = ($action ?? null) === 'scan_import'
             ? 'اسکن پوشه رسانه عمومی انجام نشد. جزئیات خطا در گزارش خطای PHP ثبت شد؛ پوشه akampack/media و مجوز دسترسی آن را بررسی کنید.'
-            : 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی و محدودیت‌های آپلود سرور را بررسی کنید.';
+            : ($publicMediaWriteFailure
+                ? 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد. مالکیت پوشه و مجوز آن را با کاربر PHP هاست بررسی کنید؛ اسکن پوشه به این مجوز نیاز ندارد.'
+                : 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی، مجوز پوشه مدیا و محدودیت‌های آپلود سرور را بررسی کنید.');
         if ($isAjax) cms_admin_json_response(false, $error, 500);
     }
 }
@@ -366,6 +398,22 @@ $videoCount = (int) ($typeCounts['videos'] ?? 0);
 $totalPages = max(1, (int) ceil($totalItems / 48));
 $page = min($page, $totalPages);
 $items = cms_media_repository_list($pdo, $page, 48, $filters);
+$uploadIniBytes = cms_media_ini_size_bytes(ini_get('upload_max_filesize'));
+$postIniBytes = cms_media_ini_size_bytes(ini_get('post_max_size'));
+$maxUploadFiles = max(0, (int) ini_get('max_file_uploads'));
+$uploadEnabled = filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN);
+$effectiveImageBytes = min(CMS_MEDIA_MAX_BYTES, $uploadIniBytes);
+$effectiveVideoBytes = min(CMS_MEDIA_MAX_VIDEO_BYTES, $uploadIniBytes);
+$effectiveBatchBytes = min(CMS_MEDIA_MAX_BATCH_BYTES, $postIniBytes === PHP_INT_MAX ? PHP_INT_MAX : max(0, $postIniBytes - 1_048_576));
+$effectiveFileCount = $uploadEnabled ? min(20, $maxUploadFiles) : 0;
+$uploadTempDirectory = trim((string) ini_get('upload_tmp_dir'));
+if ($uploadTempDirectory === '') $uploadTempDirectory = sys_get_temp_dir();
+$uploadTempReady = is_dir($uploadTempDirectory) && is_writable($uploadTempDirectory);
+$publicMediaDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'media';
+$publicMediaExists = is_dir($publicMediaDirectory) && !is_link($publicMediaDirectory);
+$publicMediaWritable = $publicMediaExists
+    ? is_writable($publicMediaDirectory)
+    : is_writable(dirname($publicMediaDirectory));
 $pageUrl = static function (int $targetPage) use ($filters): string {
     $query = ['page' => $targetPage];
     if ($filters['search'] !== '') {
@@ -387,7 +435,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-8')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-scan-20261227-2')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-upload-20261230-2')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
 </head>
 <body>
@@ -410,17 +458,21 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
 <section class="panel media-upload-panel">
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" enctype="multipart/form-data" class="media-upload" data-media-upload>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" enctype="multipart/form-data" class="media-upload" data-media-upload data-max-image-bytes="<?= $effectiveImageBytes ?>" data-max-video-bytes="<?= $effectiveVideoBytes ?>" data-max-batch-bytes="<?= $effectiveBatchBytes ?>" data-max-files="<?= $effectiveFileCount ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="upload">
 <label class="media-dropzone" tabindex="0" aria-label="انتخاب یا رهاکردن تصویر و ویدئو برای بارگذاری">
 <span aria-hidden="true">+</span>
 <input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required>
 </label>
-<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
+<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ <?= $effectiveFileCount > 0 ? 'حداکثر ' . number_format($effectiveFileCount) . ' فایل در هر نوبت.' : 'بارگذاری فایل در PHP روی این هاست غیرفعال است.' ?></p>
 <button type="submit" class="media-upload-submit">بارگذاری</button>
 </form>
-
+<p class="hint media-upload-environment" role="status">
+محدودیت واقعی PHP این هاست: تصویر <?= cms_escape(ini_get('upload_max_filesize') ?: 'نامحدود') ?>، درخواست <?= cms_escape(ini_get('post_max_size') ?: 'نامحدود') ?>، تعداد فایل <?= $maxUploadFiles ?>، زمان دریافت <?= cms_escape(ini_get('max_input_time') ?: 'نامشخص') ?> ثانیه، زمان پردازش <?= cms_escape(ini_get('max_execution_time') ?: 'نامشخص') ?> ثانیه، حافظه <?= cms_escape(ini_get('memory_limit') ?: 'نامشخص') ?>.
+حداکثر قابل‌استفاده در این فرم: تصویر <?= cms_escape(number_format($effectiveImageBytes / 1_048_576, 1)) ?> مگابایت، ویدئو <?= cms_escape(number_format($effectiveVideoBytes / 1_048_576, 1)) ?> مگابایت، مجموع <?= cms_escape(number_format($effectiveBatchBytes / 1_048_576, 1)) ?> مگابایت.
+<?= !$uploadEnabled ? 'بارگذاری PHP خاموش است. ' : '' ?><?= !$uploadTempReady ? 'پوشه موقت آپلود PHP قابل‌نوشتن نیست. ' : '' ?><?= !$publicMediaWritable ? 'پوشه عمومی akampack/media نه قابل‌نوشتن است و نه قابل‌ساخت؛ اسکن ممکن است همچنان کار کند.' : ($publicMediaExists ? 'پوشه عمومی مدیا قابل‌نوشتن است.' : 'پوشه عمومی مدیا هنوز ساخته نشده، اما کاربر PHP اجازه ساخت آن را دارد.') ?>
+</p>
 </section>
 <section class="media-library">
 <div class="media-library-heading"><h2>فایل‌های بارگذاری‌شده</h2><span class="media-total-count"><?= number_format($totalItems) ?> فایل مطابق فیلتر</span><div class="media-type-counts" aria-label="تعداد فایل‌ها"><div class="media-count-images"><strong><?= number_format($imageCount) ?></strong><span>تصویر</span></div><div class="media-count-videos"><strong><?= number_format($videoCount) ?></strong><span>ویدئو</span></div></div></div>

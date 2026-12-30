@@ -18,8 +18,16 @@ assert.ok(builder.includes("[data-builder-tool][data-action=code]>span{font-size
 assert.ok(builder.includes('[data-builder-tool][data-action=remove]>span{transform:translateY(-2px)}') && !builder.includes('[data-builder-tool][data-action=remove]{transform:'), 'only the remove glyph is raised; its square button stays in place');
 
 for (const marker of [
-  'const sectionKeys=new WeakMap()',
+  'const sectionIdPattern=/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/',
+  'const addSectionIdentityToMarkup=',
+  "const savedId=node.getAttribute('data-page-section-id')||'';",
+  "if(section.type==='html')return addSectionIdentityToMarkup(section.html,section.section_id);",
+  "const newSectionId=()=>{const bytes=new Uint8Array(16);",
+  'section_id:sectionId',
+  'duplicate.section_id=newSectionId()',
+  'data.sections[result.index].section_id=newSectionId()',
   'const sectionRegistry=window.CMSVisualPreview.createSectionRegistry()',
+  'const sectionKey=section=>{if(!section||typeof section!==\'object\')return \'\';if(!sectionIdPattern.test(section.section_id||\'\'))section.section_id=newSectionId();return section.section_id;}',
   'sectionRegistry.clear()',
   'sectionRegistry.register(sectionKey(section),section,index)',
   'const updateUnifiedPreview=()=>',

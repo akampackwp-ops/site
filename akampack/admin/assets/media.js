@@ -5,6 +5,14 @@
     const input = form?.querySelector('input[type="file"][name="media_files[]"]');
     const dropzone = form?.querySelector('.media-dropzone');
     const status = form?.querySelector('[data-upload-status]');
+    const readLimit = (key, fallback) => {
+        const value = Number(form?.dataset[key]);
+        return Number.isFinite(value) && value >= 0 ? Math.min(value, Number.MAX_SAFE_INTEGER) : fallback;
+    };
+    const maxImageBytes = readLimit('maxImageBytes', 10485760);
+    const maxVideoBytes = readLimit('maxVideoBytes', 104857600);
+    const maxBatchBytes = readLimit('maxBatchBytes', 524288000);
+    const maxFiles = readLimit('maxFiles', 20);
     const sendAjax = async (targetForm, button) => {
         const response = await fetch(targetForm.getAttribute('action') || window.location.pathname, {
             method: 'POST', body: new FormData(targetForm), credentials: 'same-origin', cache: 'no-store',
@@ -35,14 +43,14 @@
     const validateFiles = async files => {
         const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
         if (!files.length) return 'هنوز فایلی انتخاب نشده است.';
-        if (files.length > 20) return 'در هر بار حداکثر ۲۰ فایل انتخاب کن.';
-        if (files.reduce((total, file) => total + file.size, 0) > 524288000) return 'حجم مجموع فایل‌های هر نوبت نباید از ۵۰۰ مگابایت بیشتر باشد.';
+        if (files.length > maxFiles) return 'در هر بار حداکثر ' + maxFiles + ' فایل با توجه به محدودیت هاست انتخاب کن.';
+        if (files.reduce((total, file) => total + file.size, 0) > maxBatchBytes) return 'حجم مجموع فایل‌ها از محدودیت واقعی درخواست PHP این هاست بیشتر است.';
         for (const file of files) {
             const extension = (file.name.split('.').pop() || '').toLowerCase();
             const extensionTypes = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm' };
             const mime = allowed.includes(file.type) ? file.type : (extensionTypes[extension] || '');
             if (!allowed.includes(mime)) return 'فقط JPEG، PNG، WebP، MP4 و WebM پذیرفته می‌شوند.';
-            if (file.size < 1 || file.size > (mime.startsWith('video/') ? 104857600 : 10485760)) return mime.startsWith('video/') ? 'حجم هر ویدئو باید حداکثر ۱۰۰ مگابایت باشد.' : 'حجم هر تصویر باید حداکثر ۱۰ مگابایت باشد.';
+            if (file.size < 1 || file.size > (mime.startsWith('video/') ? maxVideoBytes : maxImageBytes)) return mime.startsWith('video/') ? 'حجم هر ویدئو از محدودیت واقعی upload_max_filesize هاست بیشتر است.' : 'حجم هر تصویر از محدودیت واقعی upload_max_filesize هاست بیشتر است.';
             if (mime.startsWith('video/')) {
                 if (!['video/mp4', 'video/webm'].includes(mime)) return 'فقط ویدئوی MP4 یا WebM پذیرفته می‌شود.';
                 continue;
@@ -91,8 +99,8 @@
         dropzone.addEventListener('drop', event => {
             const files = Array.from(event.dataTransfer?.files || []);
             if (!files.length) return;
-            if (files.length > 20) {
-                status.textContent = 'در هر بار حداکثر ۲۰ فایل انتخاب کن.';
+            if (files.length > maxFiles) {
+                status.textContent = 'در هر بار حداکثر ' + maxFiles + ' فایل با توجه به محدودیت هاست انتخاب کن.';
                 return;
             }
             const transfer = new DataTransfer();

@@ -306,6 +306,32 @@ function cms_rate_limit_secret(): string
                 && ((($openedKey['mode'] & 0077) !== 0)
                     || (($pathKey['mode'] & 0077) !== 0)
                     || (($resolvedKey['mode'] & 0077) !== 0))) {
+                // Older deployments or restored backups may leave this file
+                // at 0644. Restrict it while the exclusive key lock is held,
+                // then re-check the opened handle and every path identity.
+                if (!@chmod($file, 0600)) {
+                    throw new RuntimeException('محدودکردن مجوز فایل کلید محدودسازی به 0600 ناموفق بود.');
+                }
+                clearstatcache(true, $file);
+                $openedKey = fstat($keyHandle);
+                $pathKey = @lstat($file);
+                $resolvedKey = @stat($file);
+                if (!is_array($openedKey) || !is_array($pathKey) || !is_array($resolvedKey)
+                    || (($openedKey['mode'] & 0170000) !== 0100000)
+                    || (($pathKey['mode'] & 0170000) !== 0100000)
+                    || (($resolvedKey['mode'] & 0170000) !== 0100000)
+                    || $openedKey['dev'] !== $pathKey['dev']
+                    || $openedKey['ino'] !== $pathKey['ino']
+                    || $openedKey['dev'] !== $resolvedKey['dev']
+                    || $openedKey['ino'] !== $resolvedKey['ino']) {
+                    throw new RuntimeException('هویت فایل کلید پس از محدودسازی مجوز معتبر نیست.');
+                }
+                error_log('CMS rate-limit key permissions were restricted to owner-only mode.');
+            }
+            if (PHP_OS_FAMILY !== 'Windows'
+                && ((($openedKey['mode'] & 0077) !== 0)
+                    || (($pathKey['mode'] & 0077) !== 0)
+                    || (($resolvedKey['mode'] & 0077) !== 0))) {
                 throw new RuntimeException('مجوز فایل کلید محدودسازی بیش از حد باز است.');
             }
 

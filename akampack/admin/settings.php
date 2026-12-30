@@ -106,8 +106,15 @@ $publishedPages = cms_settings_repository_published_pages($pdo);
 $faviconItem = null;
 $faviconPreviewUrl = '';
 $faviconPreviewFallbackUrl = '';
+$faviconStatus = '';
+$faviconSchemaReady = cms_settings_repository_favicon_ready($pdo);
 $faviconPublicId = is_string($settings['favicon_media_public_id'] ?? null) ? trim($settings['favicon_media_public_id']) : '';
-if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
+if (!$faviconSchemaReady) {
+    $faviconStatus = 'پیش‌نمایش فایکون در این نسخه از پایگاه داده فعال نیست؛ مهاجرت 023_add_site_favicon اجرا نشده است.';
+} elseif ($faviconPublicId !== '' && preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) !== 1) {
+    $faviconStatus = 'شناسه فایکون ذخیره‌شده معتبر نیست؛ دوباره از کتابخانه رسانه انتخاب و ذخیره کنید.';
+}
+if ($faviconSchemaReady && preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
     // Resolve only the saved metadata here. The full media lookup may attempt
     // legacy-file migration and return no preview even though the media row exists.
     $faviconPreviewFallbackUrl = rtrim((string) CMS_BASE_PATH, '/') . '/media.php?id=' . rawurlencode($faviconPublicId);
@@ -129,6 +136,9 @@ if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
     } catch (Throwable $exception) {
         // Keep the media endpoint fallback if metadata URL resolution fails.
         error_log('Site favicon preview could not be loaded: ' . get_class($exception));
+    }
+    if ($faviconStatus === '' && $faviconItem === null) {
+        $faviconStatus = 'فایکون ذخیره‌شده در کتابخانه رسانه پیدا نشد؛ تصویر را دوباره انتخاب کنید.';
     }
 }
 $error = is_string($_SESSION['github_connection_error'] ?? null) ? (string)$_SESSION['github_connection_error'] : '';
@@ -729,6 +739,114 @@ if ($multilingualEnabled) {
         error_log('Multilingual language queue status could not be read: ' . get_class($exception));
     }
 }
+$translationDrafts = [];
+if ($multilingualEnabled) {
+    try {
+        $translationDrafts = $pdo->query(
+            "SELECT e.source_content_id, e.locale, e.content_type, e.slug,
+                    COALESCE(c.title, e.title) AS source_title,
+                    (SELECT GROUP_CONCAT(m.section_id ORDER BY m.section_id SEPARATOR ', ')
+                     FROM mod_multilingual_section_memory m
+                     WHERE m.source_content_id = e.source_content_id
+                       AND m.locale = e.locale AND m.status = 'pending') AS pending_section_ids
+             FROM mod_multilingual_entries e
+             LEFT JOIN content_items c ON c.public_id = e.source_content_id
+             WHERE e.content_type IN ('page', 'article')
+               AND c.status = 'published'
+               AND EXISTS (
+                   SELECT 1 FROM mod_multilingual_languages active_locale
+                   WHERE active_locale.locale = e.locale
+                     AND active_locale.is_source = 0 AND active_locale.is_enabled = 1
+               )
+               AND e.pending_body_html_path IS NOT NULL
+               AND e.pending_body_html_path <> ''
+             ORDER BY e.updated_at DESC
+             LIMIT 30"
+        )->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $exception) {
+        error_log('Multilingual private draft list could not be loaded: ' . get_class($exception));
+        $translationDrafts = [];
+    }
+}
+$sharedTranslationSources = [];
+$sharedTranslationValues = [];
+if ($multilingualEnabled) {
+    try {
+        $sharedTranslationSources = cms_multilingual_shared_sources($pdo);
+        $sharedRows = $pdo->query(
+            "SELECT component_key, locale, source_hash, translation, status
+             FROM mod_multilingual_shared WHERE locale IN ('ar', 'en')"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($sharedRows as $sharedRow) {
+            $sharedTranslationValues[(string) $sharedRow['locale']][(string) $sharedRow['component_key']] = $sharedRow;
+        }
+    } catch (Throwable $exception) {
+        error_log('Multilingual shared translation editor could not be loaded: ' . get_class($exception));
+        $sharedTranslationSources = [];
+        $sharedTranslationValues = [];
+    }
+}
+$translationContentCounts = ['pages' => 0, 'articles' => 0, 'shared' => 0];
+if ($multilingualEnabled) {
+    $openTranslationItems = [];
+    try {
+        $openNoticeRows = $pdo->query(
+            "SELECT n.source_content_id, n.locale, c.content_type
+             FROM mod_multilingual_translation_notices n
+             INNER JOIN mod_multilingual_languages l
+               ON l.locale = n.locale AND l.is_source = 0 AND l.is_enabled = 1
+             INNER JOIN content_items c ON c.public_id = n.source_content_id
+             WHERE n.status IN ('pending', 'sent')
+               AND c.status = 'published'
+               AND c.content_type IN ('page', 'article')
+             ORDER BY n.locale, n.source_content_id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($openNoticeRows as $noticeRow) {
+            $locale = (string) ($noticeRow['locale'] ?? '');
+            $sourceId = (string) ($noticeRow['source_content_id'] ?? '');
+            $type = (string) ($noticeRow['content_type'] ?? '');
+            if (!in_array($type, ['page', 'article'], true) || $sourceId === '') continue;
+            $openTranslationItems[$locale . ':' . $sourceId] = $type;
+        }
+    } catch (Throwable $exception) {
+        error_log('Multilingual open translation count could not be loaded: ' . get_class($exception));
+    }
+    // A private page draft remains an open review item even if its notice was
+    // already acknowledged; deduplicate it against the page/locale notice.
+    foreach ($translationDrafts as $draftRow) {
+        $locale = (string) ($draftRow['locale'] ?? '');
+        $sourceId = (string) ($draftRow['source_content_id'] ?? '');
+        if ($sourceId !== '' && in_array($locale, ['ar', 'en'], true)
+            && !empty($languageOptions[$locale]['is_enabled'])) {
+            $draftType = (string) ($draftRow['content_type'] ?? 'page');
+            if (in_array($draftType, ['page', 'article'], true)) {
+                $openTranslationItems[$locale . ':' . $sourceId] = $draftType;
+            }
+        }
+    }
+    foreach ($openTranslationItems as $type) {
+        if ($type === 'page') $translationContentCounts['pages']++;
+        elseif ($type === 'article') $translationContentCounts['articles']++;
+    }
+    foreach (['ar', 'en'] as $sharedLocale) {
+        if (empty($languageOptions[$sharedLocale]['is_enabled'])) continue;
+        foreach ($sharedTranslationSources as $sharedSource) {
+            $key = (string) ($sharedSource['key'] ?? '');
+            $source = (string) ($sharedSource['source'] ?? '');
+            if ($key === '' || $source === '') continue;
+            $row = $sharedTranslationValues[$sharedLocale][$key] ?? null;
+            $approved = is_array($row)
+                && ($row['status'] ?? '') === 'approved'
+                && is_string($row['source_hash'] ?? null)
+                && hash_equals(hash('sha256', $source), (string) $row['source_hash'])
+                && is_string($row['translation'] ?? null)
+                && trim((string) $row['translation']) !== '';
+            if (!$approved) $translationContentCounts['shared']++;
+        }
+    }
+}
+$translationContentTotal = array_sum($translationContentCounts);
+$formatTranslationCount = static fn (int $count): string => strtr((string) $count, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
 $activeLanguageCount = count(array_filter(
     array_keys($languageCatalog),
     static fn (string $locale): bool => !empty($languageOptions[$locale]['is_enabled'])
@@ -788,11 +906,11 @@ if (($settings['updated_at'] ?? null) === null) {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
-<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css?v=favicon-media-picker-20261230')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/settings.css?v=shared-translations-20261230')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=5-20261223')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js?v=3-20261223')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/settings-save.js?v=site-favicon-1-20261226')) ?>" defer></script>
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/favicon-picker.js?v=3-20261230')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/favicon-picker.js?v=4-20261230')) ?>" defer></script>
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/maintenance.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.css?v=site-sync-api-keys-2-20261226')) ?>">
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/site-sync.js?v=site-sync-versioned-api-ui-20261226')) ?>" defer></script>
@@ -886,6 +1004,7 @@ if (($settings['updated_at'] ?? null) === null) {
 </button>
 <button type="button" class="favicon-delete-button" aria-label="حذف فایکون فعلی" title="حذف فایکون" <?= $faviconPreviewUrl === '' ? 'hidden' : '' ?>>×</button>
 </div>
+<?php if ($faviconStatus !== ''): ?><p class="hint favicon-settings-status" role="status"><?= cms_escape($faviconStatus) ?></p><?php endif; ?>
 <div class="favicon-picker-dialog" hidden role="dialog" aria-modal="true" aria-label="انتخاب فایکون از کتابخانه رسانه">
 <div class="favicon-picker-panel">
 <header><strong>انتخاب فایکون از کتابخانه رسانه</strong><button type="button" class="favicon-picker-close" aria-label="بستن">×</button></header>
@@ -907,6 +1026,10 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="languages" <?= $activeSettingsTab === 'languages' ? '' : 'hidden' ?>>
 <div class="language-settings-panel">
 <header><div><h2>زبان‌های سایت</h2><p class="hint">فارسی زبان اصلی است. زبان‌های موردنیاز را انتخاب کن؛ ترجمه محتواهای منتشرشده به‌صورت خودکار در صف قرار می‌گیرد.</p></div><span class="language-count"><?= cms_escape($activeLanguageCountFa) ?> زبان فعال</span></header>
+<section class="panel language-translation-summary" aria-label="ترجمه محتوا">
+<header><h3>ترجمه محتوا</h3><strong><?= cms_escape($formatTranslationCount($translationContentTotal)) ?> مورد</strong></header>
+<p class="hint">برگه‌ها: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['pages'])) ?> · مقاله‌ها: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['articles'])) ?> · اجزای مشترک هدر، فوتر و منو: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['shared'])) ?></p>
+</section>
 <form method="post" class="language-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_languages">
@@ -942,6 +1065,75 @@ if (empty($saved['is_enabled'])) {
 <footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit" data-save-indicator>ذخیره زبان‌ها</button></footer>
 </form>
 </div>
+<?php if ($translationDrafts !== []): ?>
+<section class="panel language-drafts-panel">
+<header><h3>پیش‌نویس‌های ترجمهٔ آمادهٔ بازبینی</h3><span><?= count($translationDrafts) ?> مورد</span></header>
+<p class="hint">این فایل‌ها در فضای خصوصی ساخته شده‌اند و تا تأیید و همگام‌سازی، جایگزین نسخهٔ منتشرشده نمی‌شوند.</p>
+<ul>
+<?php foreach ($translationDrafts as $draft): ?>
+<li>
+<div>
+<strong><?= cms_escape((string) ($draft['source_title'] ?? $draft['slug'] ?? 'محتوا')) ?></strong>
+<small><?= ($draft['content_type'] ?? 'page') === 'article' ? 'مقاله' : 'برگه' ?></small>
+<small dir="ltr"><?= cms_escape((string) $draft['locale']) ?></small>
+<?php if (is_string($draft['pending_section_ids'] ?? null) && $draft['pending_section_ids'] !== ''): ?>
+<small>سکشن‌های نیازمند ترجمه: <code dir="ltr"><?= cms_escape((string) $draft['pending_section_ids']) ?></code></small>
+<?php else: ?>
+<small>سکشن‌ها از حافظهٔ تأییدشده آماده‌اند؛ متادیتا و خروجی نهایی نیازمند بازبینی است.</small>
+<?php endif; ?>
+</div>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/multilingual-draft.php?source_id=' . rawurlencode((string) $draft['source_content_id']) . '&locale=' . rawurlencode((string) $draft['locale'])) ?>">دریافت HTML پیش‌نویس</a>
+</li>
+<?php endforeach; ?>
+</ul>
+</section>
+<?php endif; ?>
+<?php if ($sharedTranslationSources !== []): ?>
+<section class="panel shared-translation-panel">
+<header><h3>ترجمهٔ هدر، فوتر، منو و متن‌های مشترک</h3><span><?= count($sharedTranslationSources) ?> عبارت</span></header>
+<p class="hint">ترجمه‌ها بر اساس متن فارسی جاری ذخیره می‌شوند و پس از ذخیره، فقط کش مشترک همان زبان برای بازسازی در صف قرار می‌گیرد.</p>
+<?php if (($_GET['shared_saved'] ?? '') === '1'): ?><p class="success-message">ترجمه ذخیره شد و بازسازی زبان در صف قرار گرفت.</p><?php endif; ?>
+<?php if (in_array((string) ($_GET['shared_error'] ?? ''), ['stale', 'invalid'], true)): ?><p class="error-message">ترجمه ذخیره نشد؛ متن فارسی یا اعتبار ترجمه تغییر کرده است. صفحه را تازه‌سازی و دوباره بررسی کنید.</p><?php endif; ?>
+<?php foreach (['ar' => 'عربی', 'en' => 'انگلیسی'] as $sharedLocale => $sharedLocaleLabel): ?>
+<details class="shared-translation-locale">
+<summary><?= cms_escape($sharedLocaleLabel) ?> · <?= count($sharedTranslationSources) ?> عبارت</summary>
+<div class="shared-translation-list">
+<?php foreach ($sharedTranslationSources as $sharedSource): ?>
+<?php
+$sharedKey = (string) ($sharedSource['key'] ?? '');
+$sharedText = (string) ($sharedSource['source'] ?? '');
+$sharedHash = hash('sha256', $sharedText);
+$sharedRow = $sharedTranslationValues[$sharedLocale][$sharedKey] ?? null;
+$sharedValue = is_array($sharedRow)
+    && ($sharedRow['status'] ?? '') === 'approved'
+    && is_string($sharedRow['source_hash'] ?? null)
+    && hash_equals($sharedHash, (string) $sharedRow['source_hash'])
+    ? (string) ($sharedRow['translation'] ?? '') : '';
+?>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/shared-translation-save.php') ?>" class="shared-translation-row">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="locale" value="<?= cms_escape($sharedLocale) ?>">
+<input type="hidden" name="component_key" value="<?= cms_escape($sharedKey) ?>">
+<input type="hidden" name="source_hash" value="<?= cms_escape($sharedHash) ?>">
+<div class="shared-source-copy">
+<small dir="ltr"><?= cms_escape($sharedKey) ?></small>
+<p><?= cms_escape($sharedText) ?></p>
+</div>
+<label>ترجمهٔ <?= cms_escape($sharedLocaleLabel) ?>
+<textarea name="translation" rows="2" maxlength="65535" required dir="<?= $sharedLocale === 'ar' ? 'rtl' : 'ltr' ?>" placeholder="ترجمه را وارد کنید"><?= cms_escape($sharedValue) ?></textarea>
+</label>
+<div class="shared-translation-actions">
+<small><?= $sharedValue !== '' ? 'ترجمهٔ تأییدشده' : 'نیازمند ترجمه' ?></small>
+<button type="submit" class="secondary-button">ذخیره و بازسازی</button>
+</div>
+</form>
+<?php endforeach; ?>
+</div>
+</details>
+<?php endforeach; ?>
+<p class="hint">در HTML سفارشی هدر و فوتر، شناسهٔ فعلی عبارت‌ها بر اساس ترتیب متن‌هاست؛ تغییر ساختار HTML ممکن است بعضی ترجمه‌های قدیمی را نیازمند ثبت دوباره کند.</p>
+</section>
+<?php endif; ?>
 
 </section>
 <?php endif; ?>

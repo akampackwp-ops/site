@@ -771,8 +771,22 @@ function cms_media_repository_sync_favicon_manifest(PDO $pdo): void
             throw new RuntimeException('فایل موقت فایکون کامل نوشته نشد.');
         }
         if (is_link($target)) throw new RuntimeException('فایل تنظیم فایکون عمومی معتبر نیست.');
-        if (is_file($target) && !@unlink($target)) throw new RuntimeException('فایل فایکون قبلی جایگزین نشد.');
-        if (!@rename($temporary, $target)) throw new RuntimeException('فایل تنظیم فایکون عمومی منتشر نشد.');
+        // POSIX rename atomically replaces an existing regular file. Some
+        // Windows filesystems do not; use a recoverable backup only as fallback.
+        if (!@rename($temporary, $target)) {
+            if (!is_file($target) || is_link($target)) {
+                throw new RuntimeException('فایل تنظیم فایکون عمومی منتشر نشد.');
+            }
+            $backup = $published . DIRECTORY_SEPARATOR . '.site-favicon-' . bin2hex(random_bytes(12)) . '.bak';
+            if (!@rename($target, $backup)) {
+                throw new RuntimeException('فایل فایکون قبلی برای جایگزینی امن پشتیبان‌گیری نشد.');
+            }
+            if (!@rename($temporary, $target)) {
+                @rename($backup, $target);
+                throw new RuntimeException('فایل تنظیم فایکون عمومی منتشر نشد؛ نسخه قبلی بازیابی شد.');
+            }
+            if (is_file($backup) && !is_link($backup)) @unlink($backup);
+        }
     } finally {
         if (is_file($temporary) && !is_link($temporary)) @unlink($temporary);
     }
@@ -1149,13 +1163,40 @@ function cms_media_repository_export_transfer_media_from_url(
 }
 
 /** Fetch one media record using its public identifier. */
+/** Build a strong media ETag from the persisted content digest and immutable file metadata. */
+function cms_media_http_etag(array $item, array $stat): string
+{
+    $contentHash = (string) ($item['content_sha256'] ?? '');
+    $size = filter_var($item['file_size'] ?? null, FILTER_VALIDATE_INT);
+    $mtime = filter_var($stat['mtime'] ?? null, FILTER_VALIDATE_INT);
+    $ctime = filter_var($stat['ctime'] ?? null, FILTER_VALIDATE_INT);
+    $inode = filter_var($stat['ino'] ?? null, FILTER_VALIDATE_INT);
+    $device = filter_var($stat['dev'] ?? null, FILTER_VALIDATE_INT);
+    if (preg_match('/\\A[a-f0-9]{64}\\z/D', $contentHash) !== 1
+        || $size === false || $size < 1
+        || $mtime === false || $mtime < 0
+        || $ctime === false || $ctime < 0
+        || $inode === false || $inode < 0
+        || $device === false || $device < 0) {
+        throw new InvalidArgumentException('اطلاعات ETag رسانه معتبر نیست.');
+    }
+    return '"' . hash('sha256', implode(':', [
+        $contentHash,
+        (string) $size,
+        (string) $mtime,
+        (string) $ctime,
+        (string) $device,
+        (string) $inode,
+    ])) . '"';
+}
+
 function cms_media_repository_find(PDO $pdo, string $publicId): ?array
 {
     if (!cms_media_public_id_is_valid($publicId)) {
         return null;
     }
     $statement = $pdo->prepare(
-        'SELECT id, public_id, stored_name, original_name, mime_type, file_size,
+        'SELECT id, public_id, stored_name, content_sha256, original_name, mime_type, file_size,
                 width, height, alt_text, created_by, created_at
          FROM media_items WHERE public_id = :public_id LIMIT 1'
     );

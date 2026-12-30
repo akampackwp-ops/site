@@ -145,7 +145,7 @@ try {
     [$planExit, $planOut, $planErr] = $runMigration();
     $assert($planExit === 0, 'read-only upgrade plan succeeds against the installed 001-005 base schema: ' . $planErr);
     $assert(str_contains($planOut, 'Applied migrations: 5')
-        && str_contains($planOut, 'Pending migrations: 21'),
+        && str_contains($planOut, 'Pending migrations: 22'),
         'upgrade plan distinguishes the five installer-owned migrations from 21 supported upgrades');
     $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 5,
         'read-only upgrade plan does not change the five existing history rows');
@@ -162,15 +162,35 @@ try {
         ];
         $applyDiagnostic = ' Schema diagnostics: ' . json_encode($diagnostic, JSON_UNESCAPED_SLASHES);
     }
-    $assert($applyExit === 0, 'all 26 migrations apply on MariaDB: ' . $applyErr . $applyDiagnostic);
+    $assert($applyExit === 0, 'all 27 migrations apply on MariaDB: ' . $applyErr . $applyDiagnostic);
     $assert(str_contains($applyOut, 'Migration run completed.'), 'runner confirms successful schema application');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
-        'all 25 migrations are recorded exactly once');
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 27,
+        'all 27 migrations are recorded exactly once');
     $assert(cms_migration_settings_schema_state($pdo) === 'present',
         'the complete site_settings schema guard recognizes all nine later columns, including migration 026 contact_form_email');
+    $assert(cms_migration_menu_slug_collation_schema_state($pdo) === 'present',
+        'migration 027 aligns the menu slug parent and both settings references to utf8mb4_unicode_ci');
+
+    // Reproduce the online MySQL 8 dump mismatch with a MariaDB-supported
+    // alternate utf8mb4 collation and missing FKs. Run the real migration
+    // runner with 027 pending: older 012/019 preflight must defer to 027.
+    $pdo->exec('ALTER TABLE site_settings DROP FOREIGN KEY site_settings_primary_menu_fk, DROP FOREIGN KEY site_settings_footer_menu_fk');
+    $pdo->exec('ALTER TABLE site_menus MODIFY slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL');
+    $pdo->exec('ALTER TABLE site_settings MODIFY primary_menu_slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL, MODIFY footer_menu_slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL');
+    $pdo->exec("DELETE FROM schema_migrations WHERE version = '027_normalize_menu_slug_collations'");
+    $assert(cms_migration_menu_slug_collation_schema_state($pdo) === 'needs_repair',
+        'schema guard detects same-family collation mismatch and missing menu foreign keys');
+    [$menuRepairExit, $menuRepairOut, $menuRepairErr] = $runMigration(['--apply']);
+    $assert($menuRepairExit === 0,
+        'migration runner defers the recorded 012/019 menu-FK preflight to pending migration 027: ' . $menuRepairErr);
+    $assert(cms_migration_menu_slug_collation_schema_state($pdo) === 'present',
+        'migration 027 restores both menu foreign keys and canonical collations through the runner');
+    $assert((int) $pdo->query("SELECT COUNT(*) FROM schema_migrations WHERE version = '027_normalize_menu_slug_collations'")->fetchColumn() === 1,
+        'migration runner records 027 exactly once after the guarded menu repair');
+
 
     $history = $pdo->query('SELECT version, checksum FROM schema_migrations ORDER BY version')->fetchAll(PDO::FETCH_ASSOC);
-    $assert(count($manifest) === 26 && count($history) === 26, 'code manifest and MariaDB history have matching lengths');
+    $assert(count($manifest) === 27 && count($history) === 27, 'code manifest and MariaDB history have matching lengths');
     foreach ($manifest as $index => $migration) {
         $assert(($history[$index]['version'] ?? null) === $migration['version']
             && hash_equals($migration['checksum'], (string) ($history[$index]['checksum'] ?? '')),
@@ -487,6 +507,230 @@ try {
         $freshLegacyMemory = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_segment_memory'")->fetchColumn();
         $assert($freshLegacyJobs === false && $freshLegacyMemory === false,
             'fresh multilingual installation does not create retired JSON provider or segment-memory tables');
+        $sectionMemoryColumns = $pdo->query(
+            "SELECT COLUMN_NAME FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_section_memory'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        $assert(in_array('source_content_id', $sectionMemoryColumns, true)
+            && in_array('locale', $sectionMemoryColumns, true)
+            && in_array('section_id', $sectionMemoryColumns, true)
+            && in_array('source_hash', $sectionMemoryColumns, true)
+            && in_array('translation_html', $sectionMemoryColumns, true)
+            && in_array('translation_hash', $sectionMemoryColumns, true)
+            && in_array('status', $sectionMemoryColumns, true),
+            'fresh install creates the versioned locale-specific section memory schema');
+        $memoryContentId = '01JGFJJ0000000000000000000';
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
+        $pdo->beginTransaction();
+        cms_multilingual_shared_translation_approve($pdo, 'en', 'nav:menu_toggle', 'فهرست سایت', 'Site menu');
+        $sharedValue = cms_multilingual_shared_value($pdo, 'en', 'nav:menu_toggle', 'فهرست سایت');
+        $sharedRow = $pdo->query(
+            "SELECT source_hash, status FROM mod_multilingual_shared
+             WHERE component_key = 'nav:menu_toggle' AND locale = 'en' LIMIT 1"
+        )->fetch(PDO::FETCH_ASSOC);
+        $sharedQueueCount = (int) $pdo->query(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue
+             WHERE target_type = 'site' AND target_key = 'shared-chrome' AND locale = 'en'
+               AND reason = 'shared-source-changed' AND status = 'pending'"
+        )->fetchColumn();
+        $staleSharedRejected = false;
+        try {
+            cms_multilingual_shared_translation_approve($pdo, 'en', 'nav:menu_toggle', 'متن فارسی قدیمی', 'Old source');
+        } catch (DomainException) {
+            $staleSharedRejected = true;
+        }
+        $assert($sharedValue === 'Site menu' && is_array($sharedRow)
+            && hash_equals(hash('sha256', 'فهرست سایت'), (string) $sharedRow['source_hash'])
+            && $sharedRow['status'] === 'approved'
+            && $sharedQueueCount === 1 && $staleSharedRejected,
+            'shared translation approval validates the current source, stores the exact fingerprint and queues shared chrome refresh');
+        $pdo->rollBack();
+        $memorySourceHtml = '<section data-page-section-id="sec-memory"><h2>راهکارهای بسته‌بندی</h2><p>فیلم استرچ صنعتی</p></section>';
+        $memoryTargetHtml = '<section data-page-section-id="sec-memory"><h2>Packaging solutions</h2><p>Industrial stretch film</p></section>';
+        $memorySection = [
+            'id' => 'sec-memory',
+            'html' => $memorySourceHtml,
+            'source_hash' => hash('sha256', $memorySourceHtml),
+        ];
+        $recordedMemory = cms_multilingual_section_memory_record_source_sections(
+            $pdo, $memoryContentId, 'en', [$memorySection]
+        );
+        $assert($recordedMemory === 1,
+            'new Persian section revision is recorded as pending in the new memory table');
+        cms_multilingual_section_memory_approve(
+            $pdo, $memoryContentId, 'en', 'sec-memory', $memorySection['source_hash'],
+            $memorySourceHtml, $memoryTargetHtml
+        );
+        $loadedMemory = cms_multilingual_section_memory_load_approved(
+            $pdo, $memoryContentId, 'en', [$memorySection]
+        );
+        $assert(($loadedMemory['approved_source_hashes']['sec-memory'] ?? '') === $memorySection['source_hash']
+            && ($loadedMemory['target_sections'][0]['html'] ?? '') === $memoryTargetHtml,
+            'approved section translation is loaded only for the exact source fingerprint');
+        $reconciledMemory = cms_multilingual_section_memory_reconcile(
+            $pdo, $memoryContentId, 'en', [$memorySection]
+        );
+        $assert(($reconciledMemory['sections'][0]['html'] ?? '') === $memoryTargetHtml
+            && ($reconciledMemory['sections'][0]['status'] ?? '') === 'approved'
+            && ($reconciledMemory['pending_section_ids'] ?? []) === [],
+            'database-backed reconciliation preserves a reviewed section only for its exact source revision');
+        $tamperMemory = $pdo->prepare(
+            "UPDATE mod_multilingual_section_memory
+             SET translation_html = :translation_html, translation_hash = :translation_hash
+             WHERE source_content_id = :source_id AND locale = 'en' AND section_id = 'sec-memory'"
+        );
+        $tamperMemory->execute([
+            'translation_html' => $memorySourceHtml,
+            'translation_hash' => hash('sha256', $memorySourceHtml),
+            'source_id' => $memoryContentId,
+        ]);
+        $tamperedMemory = cms_multilingual_section_memory_load_approved(
+            $pdo, $memoryContentId, 'en', [$memorySection]
+        );
+        $assert(($tamperedMemory['approved_source_hashes'] ?? []) === [],
+            'stored memory is revalidated and source-copy translations are never reused');
+        $changedMemorySource = '<section data-page-section-id="sec-memory"><h2>راهکارهای نوین بسته‌بندی</h2><p>فیلم استرچ صنعتی</p></section>';
+        $changedMemorySection = [
+            'id' => 'sec-memory',
+            'html' => $changedMemorySource,
+            'source_hash' => hash('sha256', $changedMemorySource),
+        ];
+        $changedLoadedMemory = cms_multilingual_section_memory_load_approved(
+            $pdo, $memoryContentId, 'en', [$changedMemorySection]
+        );
+        $assert(($changedLoadedMemory['approved_source_hashes'] ?? []) === []
+            && ($changedLoadedMemory['target_sections'] ?? []) === [],
+            'a changed Persian section cannot reuse the previous approved translation');
+        $changedReconciliation = cms_multilingual_section_memory_reconcile(
+            $pdo, $memoryContentId, 'en', [$changedMemorySection]
+        );
+        $assert(($changedReconciliation['sections'][0]['html'] ?? '') === $changedMemorySource
+            && ($changedReconciliation['sections'][0]['status'] ?? '') === 'pending'
+            && ($changedReconciliation['pending_section_ids'] ?? []) === ['sec-memory']
+            && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_section_memory WHERE source_content_id = '01JGFJJ0000000000000000000' AND locale = 'en' AND section_id = 'sec-memory'")->fetchColumn() === 2,
+            'changed source section becomes pending while the previous approved revision remains in history');
+        $changedMemorySourceAgain = '<section data-page-section-id="sec-memory"><h2>راهکارهای پیشرفته بسته‌بندی</h2><p>فیلم استرچ صنعتی</p></section>';
+        $changedMemorySectionAgain = [
+            'id' => 'sec-memory',
+            'html' => $changedMemorySourceAgain,
+            'source_hash' => hash('sha256', $changedMemorySourceAgain),
+        ];
+        cms_multilingual_section_memory_reconcile(
+            $pdo, $memoryContentId, 'en', [$changedMemorySectionAgain]
+        );
+        $memoryStatuses = $pdo->query(
+            "SELECT status, COUNT(*) AS total FROM mod_multilingual_section_memory
+             WHERE source_content_id = '01JGFJJ0000000000000000000' AND locale = 'en' AND section_id = 'sec-memory'
+             GROUP BY status"
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+        $assert((int) ($memoryStatuses['approved'] ?? 0) === 1
+            && (int) ($memoryStatuses['superseded'] ?? 0) === 1
+            && (int) ($memoryStatuses['pending'] ?? 0) === 1,
+            'older pending source revisions are superseded while approved history remains immutable');
+        $capturedSourceHtml = '<!doctype html><html lang="fa"><body><main><section data-page-section-id="sec-capture"><h2>راهکارهای بسته‌بندی</h2></section></main></body></html>';
+        $capturedTargetHtml = '<!doctype html><html lang="en"><body><main><section data-page-section-id="sec-capture"><h2>Packaging solutions</h2></section></main></body></html>';
+        $capturedCount = cms_multilingual_section_memory_capture_validated_page(
+            $pdo,
+            '01JGFJJ0000000000000000001',
+            'en',
+            $capturedSourceHtml,
+            $capturedTargetHtml
+        );
+        $capturedStatus = $pdo->query(
+            "SELECT status FROM mod_multilingual_section_memory
+             WHERE source_content_id = '01JGFJJ0000000000000000001'
+               AND locale = 'en' AND section_id = 'sec-capture'"
+        )->fetchColumn();
+        $assert($capturedCount === 1 && $capturedStatus === 'approved',
+            'a fully validated GitHub page translation is captured atomically as approved section memory');
+        $legacyCapture = cms_multilingual_section_memory_capture_validated_page(
+            $pdo,
+            '01JGFJJ0000000000000000002',
+            'en',
+            '<!doctype html><html><body><main><section>Legacy without ID</section></main></body></html>',
+            '<!doctype html><html><body><main><section>Legacy translation</section></main></body></html>'
+        );
+        $assert($legacyCapture === 0,
+            'legacy pages without stable section identities skip memory capture without breaking existing HTML sync');
+        $draftContentId = '01JGFJJ0000000000000000010';
+        $draftSlug = 'audit-section-memory-' . bin2hex(random_bytes(4));
+        $draftDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . $draftSlug;
+        if (!mkdir($draftDirectory, 0755, true)) {
+            throw new RuntimeException('Could not create public target fixture directory.');
+        }
+        $oldPublishedHtml = '<!doctype html><html lang="en"><head><title>Old translated title</title></head><body>'
+            . '<header>Old translated header</header><main><section data-page-section-id="old">Old live section</section></main>'
+            . '<footer>Old translated footer</footer></body></html>';
+        $sourceDraftHtml = '<!doctype html><html lang="fa"><head><title>عنوان فارسی</title></head><body>'
+            . '<header>سرصفحه</header><main>'
+            . '<section data-page-section-id="sec-keep"><h2>عنوان ثابت</h2></section>'
+            . '<section data-page-section-id="sec-change"><h2>متن جدید فارسی</h2></section>'
+            . '</main><footer>پاورقی</footer></body></html>';
+        file_put_contents($draftDirectory . DIRECTORY_SEPARATOR . 'index.html', $oldPublishedHtml);
+        $sourceDraftSections = cms_multilingual_extract_section_records($sourceDraftHtml);
+        $pdo->beginTransaction();
+        cms_multilingual_section_memory_approve(
+            $pdo,
+            $draftContentId,
+            'en',
+            $sourceDraftSections[0]['id'],
+            $sourceDraftSections[0]['source_hash'],
+            $sourceDraftSections[0]['html'],
+            '<section data-page-section-id="sec-keep"><h2>Stable heading</h2></section>'
+        );
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, html_path,
+                 source_revision, source_hash, html_hash, published_at)
+             VALUES (:source_id, 'page', 'en', :slug, 'Old translated title', 'published',
+                     :html_path, 1, :source_hash, :html_hash, CURRENT_TIMESTAMP)"
+        )->execute([
+            'source_id' => $draftContentId,
+            'slug' => $draftSlug,
+            'html_path' => 'published/en/' . $draftSlug . '/index.html',
+            'source_hash' => hash('sha256', $sourceDraftHtml),
+            'html_hash' => hash('sha256', $oldPublishedHtml),
+        ]);
+        $draftBuild = cms_multilingual_build_section_translation_draft(
+            $pdo,
+            $draftContentId,
+            'en',
+            $sourceDraftHtml
+        );
+        $pdo->commit();
+        $privateDraftFile = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR
+            . str_replace('/', DIRECTORY_SEPARATOR, $draftBuild['path']);
+        $privateDraftHtml = is_file($privateDraftFile) ? file_get_contents($privateDraftFile) : false;
+        $liveHtmlAfterDraft = file_get_contents($draftDirectory . DIRECTORY_SEPARATOR . 'index.html');
+        $draftEntry = $pdo->prepare(
+            'SELECT status, html_hash, pending_body_html_path FROM mod_multilingual_entries
+             WHERE source_content_id = :source_id AND locale = "en" LIMIT 1'
+        );
+        $draftEntry->execute(['source_id' => $draftContentId]);
+        $draftEntryRow = $draftEntry->fetch(PDO::FETCH_ASSOC);
+        $assert($draftBuild['pending_section_ids'] === ['sec-change']
+            && $draftBuild['preserved_section_ids'] === ['sec-keep'],
+            'draft builder reconciles approved and pending section IDs in source order');
+        $assert(is_string($privateDraftHtml),
+            'draft builder writes the private HTML file at the stored private path: ' . $draftBuild['path']);
+        $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'Stable heading'),
+            'private draft includes the previously approved section translation');
+        $decodedPrivateDraftHtml = is_string($privateDraftHtml)
+            ? html_entity_decode($privateDraftHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
+        $assert(is_string($privateDraftHtml) && str_contains($decodedPrivateDraftHtml, 'متن جدید فارسی'),
+            'private draft includes the changed Persian source section as pending translation');
+        $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'lang="en"')
+            && str_contains($privateDraftHtml, 'dir="ltr"'),
+            'private draft shell is marked with the target locale and direction');
+        $assert(is_string($liveHtmlAfterDraft) && hash_equals($oldPublishedHtml, $liveHtmlAfterDraft),
+            'building a private draft never changes the currently published target HTML');
+        $assert(is_array($draftEntryRow)
+            && $draftEntryRow['status'] === 'published'
+            && hash_equals(hash('sha256', $oldPublishedHtml), (string) $draftEntryRow['html_hash'])
+            && $draftEntryRow['pending_body_html_path'] === $draftBuild['path'],
+            'draft path is stored while published status and live HTML hash remain unchanged');
+        $removeTree($draftDirectory);
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -571,16 +815,21 @@ try {
                 (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
              VALUES ('en-GB', 'en', 'English (UK)', 'English (UK)', 'ltr', 0, 0)"
         );
+        $pdo->exec('DROP TABLE mod_multilingual_section_memory'); // Simulate an installation predating the section-memory schema.
         $upgradeContext = $lifecycleContext + [
             'from_version' => '1.17.0',
             'manifest' => ['version' => '1.18.10'],
         ];
         $interruptedUpgrade = false;
+        $interruptedUpgradeMessage = '';
+        $interruptedUpgradeLocation = '';
         try {
             $upgradeMultilingual($upgradeContext);
         } catch (RuntimeException $upgradeError) {
-            $interruptedUpgrade = str_contains($upgradeError->getMessage(), 'پیشوند')
-                || str_contains($upgradeError->getMessage(), 'prefix');
+            $interruptedUpgradeMessage = $upgradeError->getMessage();
+            $interruptedUpgradeLocation = $upgradeError->getFile() . ':' . $upgradeError->getLine();
+            $interruptedUpgrade = str_contains($interruptedUpgradeMessage, 'پیشوند')
+                || str_contains($interruptedUpgradeMessage, 'prefix');
         }
         $partialColumns = $pdo->query(
             "SELECT COLUMN_NAME FROM information_schema.COLUMNS
@@ -589,7 +838,7 @@ try {
         $assert($interruptedUpgrade
             && in_array('body_html_path', $partialColumns, true)
             && in_array('body_html_hash', $partialColumns, true),
-            'a real legacy upgrade can stop after committed DDL while retaining a detectable partial schema');
+            'a real legacy upgrade can stop after committed DDL while retaining a detectable partial schema; actual exception: ' . $interruptedUpgradeMessage . ' at ' . $interruptedUpgradeLocation);
         $assert((int) $pdo->query(
             "SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
         )->fetchColumn() === 1,
@@ -653,6 +902,12 @@ try {
             && ($upgradedLanguage['robots'] ?? null) === 'index,follow'
             && (int) ($upgradedLanguage['is_enabled'] ?? 1) === 0,
             'real module upgrade preserves existing locale identity, prefix and enabled state while adding robots defaults');
+        $sectionMemoryAfterUpgrade = (int) $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_section_memory'"
+        )->fetchColumn();
+        $assert($sectionMemoryAfterUpgrade === 1,
+            'module upgrade creates the new section memory schema on existing installations');
         $upgradedEntry = $pdo->query(
             "SELECT id, title, slug, status, html_hash, body_html_path, pending_body_html_path, published_at
              FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
@@ -661,13 +916,13 @@ try {
             && (int) $upgradedEntry['id'] === (int) $legacyEntryBefore['id']
             && $upgradedEntry['title'] === $legacyEntryBefore['title']
             && $upgradedEntry['slug'] === $legacyEntryBefore['slug']
-            && $upgradedEntry['status'] === 'draft'
+            && $upgradedEntry['status'] === $legacyEntryBefore['status']
             && $upgradedEntry['html_hash'] === null
             && $upgradedEntry['body_html_path'] === null
             && $upgradedEntry['pending_body_html_path'] === null
             && $upgradedEntry['published_at'] === null
-            && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_migrations WHERE migration_key = 'reset-ar-en-generated-html-v1'")->fetchColumn() === 1,
-            'real module upgrade preserves translated record identity and source metadata while resetting target HTML for fresh review');
+            && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_migrations WHERE migration_key = 'reset-ar-en-generated-html-v1'")->fetchColumn() === 0,
+            'real module upgrade preserves translated record identity, publication state and target HTML metadata without running a destructive reset');
         $upgradedCategory = $pdo->query(
             "SELECT id, source_category_id, name, slug FROM mod_multilingual_categories WHERE locale = 'en' AND slug = 'legacy-category-en'"
         )->fetch(PDO::FETCH_ASSOC);
@@ -1390,8 +1645,8 @@ try {
         ]);
         $pdo->prepare(
             "INSERT INTO mod_multilingual_source_outputs
-                (output_key, source_content_id, source_hash, html_path, html_hash)
-             VALUES (:output_key, :source_id, :source_hash, :html_path, :html_hash)"
+                (output_key, source_content_id, content_type, source_hash, html_path, html_hash)
+             VALUES (:output_key, :source_id, 'article', :source_hash, :html_path, :html_hash)"
         )->execute([
             'output_key' => 'entry:' . $withdrawPublicId,
             'source_id' => $withdrawPublicId,
@@ -1573,12 +1828,18 @@ try {
             $deleteRedirects[$locale] = is_array($redirectData)
                 && (int) ($redirectData['article:' . $slug]['status'] ?? 0) === 410;
         }
-        $assert(!is_file($deleteSourceFile) && !is_file($deleteEnglishFile)
-            && !is_file($deleteBodyFile) && !is_file($deletePendingBodyFile)
-            && (int) $deletedTranslationCount->fetchColumn() === 0
-            && (int) $deletedSourceOutputCount->fetchColumn() === 0
-            && $deleteRedirects['fa'] && $deleteRedirects['en'],
-            'deleting a source purges Persian and disabled-locale public/private files, removes translation rows and records terminal 410 redirects');
+        $deleteCleanupChecks = [
+            'fa_public_removed' => !is_file($deleteSourceFile),
+            'en_public_removed' => !is_file($deleteEnglishFile),
+            'en_body_removed' => !is_file($deleteBodyFile),
+            'en_pending_body_removed' => !is_file($deletePendingBodyFile),
+            'translation_rows_removed' => (int) $deletedTranslationCount->fetchColumn() === 0,
+            'source_output_removed' => (int) $deletedSourceOutputCount->fetchColumn() === 0,
+            'fa_410_written' => $deleteRedirects['fa'],
+            'en_410_written' => $deleteRedirects['en'],
+        ];
+        $assert(!in_array(false, $deleteCleanupChecks, true),
+            'deleting a source cleanup results: ' . json_encode($deleteCleanupChecks, JSON_UNESCAPED_SLASHES));
         $pdo->prepare(
             "DELETE FROM mod_multilingual_build_queue
              WHERE (target_type = 'entry' AND target_key = :source_id)
@@ -2030,16 +2291,16 @@ try {
 
     [$repeatExit, $repeatOut, $repeatErr] = $runMigration(['--apply']);
     $assert($repeatExit === 0, 'reapplying an up-to-date migration set is idempotent: ' . $repeatErr);
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 27,
         'idempotent reapplication creates no duplicate history');
 
     // Simulate a process crash after the final DDL changes committed but before
     // their history rows were inserted. The runner must recognize exact schemas.
-    $pdo->exec("DELETE FROM schema_migrations WHERE version IN ('023_site_favicon', '024_default_article_category', '025_site_sync_bridge', '026_contact_form_email')");
+    $pdo->exec("DELETE FROM schema_migrations WHERE version IN ('023_add_site_favicon', '024_default_article_category', '025_site_sync_bridge', '026_contact_form_email', '027_normalize_menu_slug_collations')");
     [$recoveryExit, $recoveryOut, $recoveryErr] = $runMigration(['--apply']);
-    $assert($recoveryExit === 0, 'runner recovers exact pre-existing 023/024/025/026 schemas after interrupted history writes: ' . $recoveryErr);
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
-        'crash-recovery run restores the four missing final history rows');
+    $assert($recoveryExit === 0, 'runner recovers exact pre-existing 023/024/025/026/027 schemas after interrupted history writes: ' . $recoveryErr);
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 27,
+        'crash-recovery run restores the five missing final history rows');
 
     $validChecksum = (string) $pdo->query(
         "SELECT checksum FROM schema_migrations WHERE version = '020_media_original_filenames'"
@@ -2051,7 +2312,7 @@ try {
     [$tamperExit, $tamperOut, $tamperErr] = $runMigration(['--apply']);
     $assert($tamperExit !== 0 && str_contains($tamperErr, 'checksum does not match'),
         'edited historical migration checksum is rejected before schema changes');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 27,
         'checksum rejection leaves migration history untouched');
     $restore = $pdo->prepare(
         "UPDATE schema_migrations SET checksum = :checksum WHERE version = '020_media_original_filenames'"

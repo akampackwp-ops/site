@@ -36,6 +36,9 @@ $dashboard = file_get_contents($root . '/admin/index.php');
 $navigation = file_get_contents($root . '/admin/layout-start.php');
 $audit = file_get_contents($root . '/app/security_audit.php');
 $repository = file_get_contents($root . '/app/settings_repository.php');
+$mediaRepository = file_get_contents($root . '/app/media_repository.php');
+$faviconPicker = file_get_contents($root . '/admin/assets/favicon-picker.js');
+$staticDelivery = file_get_contents($root . '/static.php');
 $assert(is_string($page) && str_contains($page, "cms_require_permission('settings.manage')"), 'settings page enforces settings permission');
 $assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, "cms_settings_repository_update(\$pdo, \$_POST, (int) \$actor['id'])") && str_contains($repository, 'site_name = VALUES(site_name)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)') && !str_contains($repository, 'language = VALUES(language)'), 'general settings update is CSRF-protected and repository writes only its owned fields');
 $assert(str_contains($page, 'name="homepage_page_id"') && str_contains($page, 'name="blog_homepage_page_id"'), 'settings exposes both published page selectors');
@@ -49,8 +52,33 @@ $assert(is_string($publicScript) && str_contains($publicScript, "fa: {required:'
     && str_contains($publicScript, 'form.noValidate = true') && str_contains($publicScript, 'firstInvalid.reportValidity()')
     && str_contains($publicScript, 'Your request has been sent successfully'),
     'contact form validation and submission feedback are localized by page language');
-$assert(str_contains($page, 'class="favicon-dropzone"') && str_contains($page, 'class="favicon-picker-dialog"') && str_contains($page, 'name="favicon_media_public_id"') && str_contains($page, 'name="remove_favicon"'), 'general settings supports selecting, previewing and removing a favicon from the media library');
+$assert(str_contains($page, 'class="favicon-dropzone"') && str_contains($page, 'class="favicon-picker-dialog"') && str_contains($page, 'name="favicon_media_public_id"') && str_contains($page, 'name="remove_favicon"')
+    && str_contains($page, 'favicon-picker.js?v=4-20261230'), 'general settings supports selecting, previewing and removing a favicon from the media library and refreshes the picker script after preview fixes');
 $assert(str_contains($repository, 'cms_settings_repository_favicon_ready') && str_contains($repository, 'favicon_media_public_id = VALUES(favicon_media_public_id)'), 'favicon setting is optional before migration and persisted after migration');
+$assert(str_contains($page, 'مهاجرت 023_add_site_favicon اجرا نشده است.')
+    && str_contains($page, 'فایکون ذخیره‌شده در کتابخانه رسانه پیدا نشد')
+    && str_contains($page, 'data-fallback-src'), 'favicon settings diagnose a missing schema or media record and retain a same-origin fallback preview route');
+$assert(is_string($faviconPicker) && str_contains($faviconPicker, 'bindPreview')
+    && str_contains($faviconPicker, 'تصویر فایکون از مسیر رسانه قابل‌خواندن نیست')
+    && str_contains($faviconPicker, 'setPreviewStatus'), 'favicon settings report broken or unreadable saved image URLs after both preview and fallback fail');
+$assert(is_string($mediaRepository) && str_contains($mediaRepository, 'function cms_media_repository_favicon_link')
+    && str_contains($mediaRepository, 'function cms_media_repository_sync_favicon_manifest')
+    && str_contains($mediaRepository, "'site-favicon.html'")
+    && str_contains($mediaRepository, 'cms_media_repository_favicon_link($pdo)'), 'favicon setting is published through a separate validated manifest without rewriting cached page bodies');
+$manifestStart = strpos($mediaRepository, 'function cms_media_repository_sync_favicon_manifest');
+$manifestEnd = strpos($mediaRepository, 'function cms_media_public_url', $manifestStart === false ? 0 : $manifestStart);
+$manifestSource = $manifestStart !== false && $manifestEnd !== false ? substr($mediaRepository, $manifestStart, $manifestEnd - $manifestStart) : '';
+$replacementStart = strpos($manifestSource, '// POSIX rename atomically replaces');
+$replacementSource = is_int($replacementStart) ? substr($manifestSource, $replacementStart) : '';
+$assert($replacementSource !== '' && str_contains($replacementSource, '@rename($temporary, $target)')
+    && str_contains($replacementSource, '@rename($target, $backup)')
+    && str_contains($replacementSource, '@rename($backup, $target)')
+    && !str_contains($replacementSource, '@unlink($target)'), 'favicon manifest replacement preserves the previous manifest and restores it if Windows-style replacement fails');
+$assert(is_string($page) && strpos($page, 'cms_settings_repository_update($pdo, $_POST') < strpos($page, 'cms_media_repository_sync_favicon_manifest($pdo)')
+    && str_contains($page, 'تنظیمات ذخیره شد؛ بروزرسانی فایکون خروجی سایت نیازمند بررسی است.'), 'favicon manifest refresh runs only after the settings transaction commits and reports a refresh failure honestly');
+$assert(is_string($staticDelivery) && str_contains($staticDelivery, "'site-favicon.html'")
+    && str_contains($staticDelivery, 'preg_replace_callback')
+    && str_contains($staticDelivery, 'Always remove stale embedded icons first'), 'static delivery applies the latest favicon manifest to existing locale pages and removes stale embedded icons');
 $assert(str_contains($repository, "'footer_template_key' => 'minimal'") && str_contains($repository, "'footer_menu_slug' => null"), 'footer appearance settings have safe defaults');
 $assert(str_contains($repository, 'footer_template_key, footer_menu_slug'), 'settings repository loads the selected footer appearance');
 $assert(str_contains($repository, 'cms_settings_repository_navigation_appearance_ready') && str_contains($repository, 'if ($appearanceReady) $columns .=') && str_contains($repository, "'footer_template_key' => 'minimal'"), 'public settings remain readable before the optional navigation migration is applied');

@@ -38,6 +38,7 @@ function cms_migration_load_manifest(string $projectRoot): array
         '024_default_article_category',
         '025_site_sync_bridge',
         '026_contact_form_email',
+        '027_normalize_menu_slug_collations',
     ];
     $directoryPath = $projectRoot . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
     if (is_link($directoryPath)) {
@@ -1625,4 +1626,166 @@ function cms_migration_site_sync_bridge_database_state(PDO $pdo): string
     }
     if ($present === 0) return 'missing';
     return $present === count($expected) ? 'present' : 'partial';
+}
+
+
+/**
+ * Verify the canonical utf8mb4 collation shared by the menu slug and both
+ * settings references. MySQL 8 dumps can otherwise create 0900_ai_ci child
+ * columns against a unicode_ci parent and fail with FK error 3780.
+ */
+function cms_migration_menu_slug_collation_schema_state(PDO $pdo): string
+{
+    $columns = $pdo->query(
+        "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE,
+                CHARACTER_SET_NAME, COLLATION_NAME
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND ((TABLE_NAME = 'site_menus' AND COLUMN_NAME = 'slug')
+             OR (TABLE_NAME = 'site_settings' AND COLUMN_NAME IN ('primary_menu_slug', 'footer_menu_slug')))"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (!is_array($columns) || $columns === []) return 'missing';
+    if (count($columns) !== 3) return 'inconsistent';
+    $expected = [
+        'site_menus.slug' => ['varchar(64)', 'NO'],
+        'site_settings.primary_menu_slug' => ['varchar(64)', 'YES'],
+        'site_settings.footer_menu_slug' => ['varchar(64)', 'YES'],
+    ];
+    foreach ($columns as $column) {
+        $key = (string) ($column['TABLE_NAME'] ?? '') . '.' . (string) ($column['COLUMN_NAME'] ?? '');
+        if (!isset($expected[$key])
+            || strtolower((string) ($column['COLUMN_TYPE'] ?? '')) !== $expected[$key][0]
+            || strtoupper((string) ($column['IS_NULLABLE'] ?? '')) !== $expected[$key][1]) {
+            return 'inconsistent';
+        }
+        if (strtolower((string) ($column['CHARACTER_SET_NAME'] ?? '')) !== 'utf8mb4') {
+            return 'inconsistent';
+        }
+        if (strtolower((string) ($column['COLLATION_NAME'] ?? '')) !== 'utf8mb4_unicode_ci') {
+            return 'needs_repair';
+        }
+    }
+    $foreign = $pdo->query(
+        "SELECT k.CONSTRAINT_NAME, k.COLUMN_NAME, k.REFERENCED_TABLE_NAME,
+                k.REFERENCED_COLUMN_NAME, r.UPDATE_RULE, r.DELETE_RULE
+         FROM information_schema.KEY_COLUMN_USAGE k
+         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+           ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+          AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+         WHERE k.CONSTRAINT_SCHEMA = DATABASE() AND k.TABLE_NAME = 'site_settings'
+           AND k.CONSTRAINT_NAME IN ('site_settings_primary_menu_fk', 'site_settings_footer_menu_fk')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $expectedForeign = [
+        'site_settings_primary_menu_fk' => 'primary_menu_slug',
+        'site_settings_footer_menu_fk' => 'footer_menu_slug',
+    ];
+    $seen = [];
+    foreach ($foreign as $row) {
+        $name = (string) ($row['CONSTRAINT_NAME'] ?? '');
+        if (!isset($expectedForeign[$name])
+            || ($row['COLUMN_NAME'] ?? null) !== $expectedForeign[$name]
+            || ($row['REFERENCED_TABLE_NAME'] ?? null) !== 'site_menus'
+            || ($row['REFERENCED_COLUMN_NAME'] ?? null) !== 'slug'
+            || strtoupper((string) ($row['UPDATE_RULE'] ?? '')) !== 'CASCADE'
+            || strtoupper((string) ($row['DELETE_RULE'] ?? '')) !== 'SET NULL'
+            || isset($seen[$name])) {
+            return 'inconsistent';
+        }
+        $seen[$name] = true;
+    }
+    if (count($seen) !== 2) return 'needs_repair';
+    return 'present';
+}
+
+/**
+ * Safely repair only the reviewed menu slug collation/FK pair. No row values
+ * are rewritten. Orphans and values that would collide under the canonical
+ * collation stop the migration before any DDL is attempted.
+ */
+function cms_migration_repair_menu_slug_collations(PDO $pdo): void
+{
+    $state = cms_migration_menu_slug_collation_schema_state($pdo);
+    if ($state === 'present') return;
+    if (!in_array($state, ['needs_repair'], true)) {
+        throw new RuntimeException('Menu slug columns do not match the reviewed schema; refusing collation repair.');
+    }
+
+    $duplicates = (int) $pdo->query(
+        "SELECT COUNT(*) FROM (
+            SELECT slug COLLATE utf8mb4_unicode_ci AS normalized_slug
+            FROM site_menus
+            GROUP BY slug COLLATE utf8mb4_unicode_ci
+            HAVING COUNT(*) > 1
+        ) AS duplicate_menu_slugs"
+    )->fetchColumn();
+    if ($duplicates !== 0) {
+        throw new RuntimeException('Menu slugs collide under utf8mb4_unicode_ci; refusing collation repair.');
+    }
+
+    $orphans = (int) $pdo->query(
+        "SELECT COUNT(*) FROM site_settings s
+         LEFT JOIN site_menus m
+           ON CONVERT(s.primary_menu_slug USING utf8mb4) COLLATE utf8mb4_unicode_ci
+            = CONVERT(m.slug USING utf8mb4) COLLATE utf8mb4_unicode_ci
+         WHERE s.primary_menu_slug IS NOT NULL AND m.id IS NULL"
+    )->fetchColumn() + (int) $pdo->query(
+        "SELECT COUNT(*) FROM site_settings s
+         LEFT JOIN site_menus m
+           ON CONVERT(s.footer_menu_slug USING utf8mb4) COLLATE utf8mb4_unicode_ci
+            = CONVERT(m.slug USING utf8mb4) COLLATE utf8mb4_unicode_ci
+         WHERE s.footer_menu_slug IS NOT NULL AND m.id IS NULL"
+    )->fetchColumn();
+    if ($orphans !== 0) {
+        throw new RuntimeException('Menu settings contain orphaned slugs; refusing to recreate foreign keys.');
+    }
+
+    $foreign = $pdo->query(
+        "SELECT k.CONSTRAINT_NAME, k.COLUMN_NAME, k.REFERENCED_TABLE_NAME, k.REFERENCED_COLUMN_NAME,
+                r.UPDATE_RULE, r.DELETE_RULE
+         FROM information_schema.KEY_COLUMN_USAGE k
+         INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+           ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+          AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+         WHERE k.CONSTRAINT_SCHEMA = DATABASE() AND k.TABLE_NAME = 'site_settings'
+           AND k.CONSTRAINT_NAME IN ('site_settings_primary_menu_fk', 'site_settings_footer_menu_fk')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $expectedForeign = [
+        'site_settings_primary_menu_fk' => ['primary_menu_slug', 'CASCADE', 'SET NULL'],
+        'site_settings_footer_menu_fk' => ['footer_menu_slug', 'CASCADE', 'SET NULL'],
+    ];
+    foreach ($foreign as $row) {
+        $name = (string) ($row['CONSTRAINT_NAME'] ?? '');
+        $expected = $expectedForeign[$name] ?? null;
+        if ($expected === null || ($row['COLUMN_NAME'] ?? null) !== $expected[0]
+            || ($row['REFERENCED_TABLE_NAME'] ?? null) !== 'site_menus'
+            || ($row['REFERENCED_COLUMN_NAME'] ?? null) !== 'slug'
+            || strtoupper((string) ($row['UPDATE_RULE'] ?? '')) !== $expected[1]
+            || strtoupper((string) ($row['DELETE_RULE'] ?? '')) !== $expected[2]) {
+            throw new RuntimeException('A menu foreign key has an unexpected definition; refusing to replace it.');
+        }
+    }
+
+    foreach (array_keys($expectedForeign) as $constraint) {
+        $exists = false;
+        foreach ($foreign as $row) {
+            if (($row['CONSTRAINT_NAME'] ?? null) === $constraint) $exists = true;
+        }
+        if ($exists) $pdo->exec('ALTER TABLE site_settings DROP FOREIGN KEY ' . $constraint);
+    }
+    $pdo->exec(
+        'ALTER TABLE site_menus MODIFY slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL'
+    );
+    $pdo->exec(
+        'ALTER TABLE site_settings '
+        . 'MODIFY primary_menu_slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL, '
+        . 'MODIFY footer_menu_slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL'
+    );
+    $pdo->exec(
+        'ALTER TABLE site_settings '
+        . 'ADD CONSTRAINT site_settings_primary_menu_fk FOREIGN KEY (primary_menu_slug) REFERENCES site_menus (slug) ON UPDATE CASCADE ON DELETE SET NULL, '
+        . 'ADD CONSTRAINT site_settings_footer_menu_fk FOREIGN KEY (footer_menu_slug) REFERENCES site_menus (slug) ON UPDATE CASCADE ON DELETE SET NULL'
+    );
+    if (cms_migration_menu_slug_collation_schema_state($pdo) !== 'present') {
+        throw new RuntimeException('Menu slug collation repair did not reach its exact schema postcondition.');
+    }
 }

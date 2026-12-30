@@ -8,12 +8,14 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     $assertions++;
     if (!$condition) throw new RuntimeException('Multilingual static HTML integration failed: ' . $message);
 };
-$service = (string) file_get_contents($siteRoot . '/modules/multilingual/translation_service.php');
+$service = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents($siteRoot . '/modules/multilingual/translation_service.php'));
 $worker = (string) file_get_contents($siteRoot . '/bin/multilingual-worker.php');
 $rootRewrite = (string) file_get_contents($siteRoot . '/.htaccess');
 $publishedRules = (string) file_get_contents($siteRoot . '/published/.htaccess');
 $module = (string) file_get_contents($siteRoot . '/modules/multilingual/module.php');
-$static = (string) file_get_contents($siteRoot . '/static.php');
+$static = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents($siteRoot . '/static.php'));
+$settings = (string) file_get_contents($siteRoot . '/admin/settings.php');
+$draftEndpoint = (string) file_get_contents($siteRoot . '/admin/multilingual-draft.php');
 
 $documentBuilderStart = strpos($service, 'function cms_multilingual_build_document(');
 $documentBuilderEnd = strpos($service, '/** Persist a permanent redirect', $documentBuilderStart === false ? 0 : $documentBuilderStart);
@@ -33,7 +35,7 @@ $assert(str_contains($static, '$legacyHeaderPattern')
     'legacy cached builder wrappers are replaced by the shared locale header and footer at delivery');
 $assert(str_contains($static, '$sharedDirectory')
     && str_contains($static, 'str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html)')
-    && str_contains($static, "header('Cache-Control: public, max-age=0, must-revalidate')"),
+    && str_contains($static, "'Cache-Control: public, max-age=0, must-revalidate'"),
     'static delivery composes the latest locale fragments for each request without caching stale combined chrome');
 
 $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool'),
@@ -62,6 +64,53 @@ $assert(str_contains($rootRewrite, 'RewriteRule ^$ static.php?locale=fa&type=hom
 $assert(str_contains($publishedRules, 'Cache-Control "public, max-age=300')
     && str_contains($publishedRules, 'Cache-Control "no-store"'),
     'successful static HTML receives a bounded cache while fallback and errors are not stored');
+$assert(str_contains($static, "'Cache-Control: private, no-store, max-age=0, must-revalidate'")
+    && str_contains($static, "'Cache-Control: public, max-age=0, must-revalidate'")
+    && str_contains($static, '$showStaticAdminTools'),
+    'authenticated static admin tools are never stored in a shared cache');
+$routeResolutionStart = strpos($static, '// Root-level page and article slugs share one public URL shape.');
+$routeResolutionEnd = strpos($static, "\n\nif (\$type === 'page' && (\$_GET['legacy_page_route']", $routeResolutionStart === false ? 0 : $routeResolutionStart);
+$routeResolution = $routeResolutionStart !== false && $routeResolutionEnd !== false
+    ? substr($static, $routeResolutionStart, $routeResolutionEnd - $routeResolutionStart) : '';
+$assert(str_contains($service, 'function cms_multilingual_build_route_type_map(PDO $pdo)')
+    && str_contains($service, 'locale-route-map.html')
+    && str_contains($service, 'cms_multilingual_build_route_type_map($pdo);'),
+    'the build worker generates a published page/article route manifest alongside locale homepage metadata');
+$routeMapBuilderStart = strpos($service, 'function cms_multilingual_build_route_type_map');
+$routeMapBuilderEnd = strpos($service, "\nfunction cms_multilingual_invalidate_route_type_map", $routeMapBuilderStart === false ? 0 : $routeMapBuilderStart);
+$routeMapBuilder = $routeMapBuilderStart !== false && $routeMapBuilderEnd !== false
+    ? substr($service, $routeMapBuilderStart, $routeMapBuilderEnd - $routeMapBuilderStart) : '';
+$assert(str_contains($routeMapBuilder, '\\\\x{200C}')
+    && str_contains($static, '\\x{200C}'),
+    'route manifest generation and lookup accept Persian ZWNJ and combining-mark slugs');
+$assert(str_contains($service, 'cms_multilingual_invalidate_route_type_map();')
+    && str_contains($service, 'A failed job may have changed publication state'),
+    'a failed rebuild invalidates route metadata so stale page/article classifications are never trusted');
+$sourceChangeStart = strpos($service, 'function cms_multilingual_queue_source_changes');
+$sourceChangeEnd = strpos($service, "\nfunction cms_multilingual_queue_source_change", $sourceChangeStart === false ? 0 : $sourceChangeStart);
+$sourceChangeBody = $sourceChangeStart !== false && $sourceChangeEnd !== false
+    ? substr($service, $sourceChangeStart, $sourceChangeEnd - $sourceChangeStart) : '';
+$deletedSourceStart = strpos($service, 'function cms_multilingual_queue_deleted_source');
+$deletedSourceEnd = strpos($service, "\nfunction cms_multilingual_build_source_entry", $deletedSourceStart === false ? 0 : $deletedSourceStart);
+$deletedSourceBody = $deletedSourceStart !== false && $deletedSourceEnd !== false
+    ? substr($service, $deletedSourceStart, $deletedSourceEnd - $deletedSourceStart) : '';
+$assert(str_contains($sourceChangeBody, 'cms_multilingual_invalidate_route_type_map();')
+    && str_contains($deletedSourceBody, 'cms_multilingual_invalidate_route_type_map();'),
+    'source publish, unpublish, slug changes and deletion invalidate route metadata synchronously before worker refresh');
+$routeFastPathEnd = strpos($routeResolution, "\n    } else {");
+$routeFastPath = $routeFastPathEnd !== false ? substr($routeResolution, 0, $routeFastPathEnd) : '';
+$assert(str_contains($routeResolution, 'locale-route-map.html')
+    && str_contains($routeFastPath, '$routeMap[\'routes\'][$locale]')
+    && !str_contains($routeFastPath, 'cms_db($config)'),
+    'normal public page/article routing resolves its content type from the local manifest without an extra SQL lookup');
+$assert(str_contains($routeResolution, 'cms_db($config)')
+    && str_contains($routeResolution, 'if ($routeMapExists)'),
+    'legacy installations retain a database fallback only until the route manifest is generated');
+$assert(str_contains($routeResolution, "if (\$mappedType === null)")
+    && str_contains($routeResolution, "http_response_code(404)")
+    && str_contains($routeResolution, 'must never fall through to a stale HTML file'),
+    'a missing slug in an existing route manifest returns 404 instead of serving stale unpublished HTML');
+
 $assert(!str_contains($service, 'mod_multilingual_translation_jobs')
     && !str_contains($service, 'mod_multilingual_segment_memory')
     && !str_contains($service, 'cms_multilingual_site_seo_ready'),
@@ -73,5 +122,39 @@ $assert(!str_contains($module, 'CREATE TABLE IF NOT EXISTS mod_multilingual_tran
 $assert(str_contains($service, 'function cms_multilingual_assert_target_html_localized(')
     && str_contains($service, 'function cms_multilingual_html_protected_signature('),
     'direct destination HTML receives language, numeric, technical-token and markup validation');
+
+$assert(str_contains($settings, '$translationContentCounts')
+    && str_contains($settings, 'mod_multilingual_translation_notices')
+    && str_contains($settings, "'pending', 'sent'")
+    && str_contains($settings, '$sharedTranslationSources')
+    && str_contains($settings, 'ترجمه محتوا')
+    && str_contains($settings, "['pages']")
+    && str_contains($settings, "['articles']")
+    && str_contains($settings, "['shared']"),
+    'the language settings expose one combined counter for open page/article notices and missing shared-chrome translations');
+
+$assert(str_contains($service, "in_array(\$contentType, ['page', 'article'], true)")
+    && str_contains($service, "'translations', \$locale, \$contentType")
+    && str_contains($service, "\$locale . '/' . \$contentType . '/' . \$filename"),
+    'private section draft storage is partitioned by the actual page or article content type');
+$assert(str_contains($service, "in_array((string) (\$sourceRow['content_type'] ?? ''), ['page', 'article'], true)")
+    && str_contains($service, 'cms_multilingual_build_section_translation_draft('),
+    'the multilingual worker attempts section reconciliation for both published pages and articles');
+$assert(str_contains($service, "in_array(\$artifact['type'], ['page', 'article'], true)")
+    && str_contains($service, 'cms_multilingual_section_memory_capture_validated_page('),
+    'validated translated article sections are captured into reusable approved translation memory');
+$assert(str_contains($service, 'catch (DomainException | InvalidArgumentException $legacySectionError)')
+    && str_contains($service, 'legacy content '),
+    'legacy page/article HTML without stable section IDs safely stays on the full-HTML translation notice workflow');
+$legacyFallbackPosition = strpos($service, 'catch (DomainException | InvalidArgumentException $legacySectionError)');
+$legacyNoticePosition = strpos($service, 'Queue the full-HTML notice whether section draft generation');
+$assert(is_int($legacyFallbackPosition) && is_int($legacyNoticePosition)
+    && $legacyFallbackPosition < $legacyNoticePosition,
+    'legacy pages and articles still enqueue their full-HTML notice after section draft fallback');
+$assert(str_contains($settings, "e.content_type IN ('page', 'article')")
+    && str_contains($settings, "\$draft['content_type']")
+    && str_contains($draftEndpoint, "in_array(\$contentType, ['page', 'article'], true)")
+    && str_contains($draftEndpoint, "\$locale . '/' . \$contentType . '/' . \$sourceId . '.html'"),
+    'admin review listing and protected GET/HEAD download endpoint support article and page private drafts');
 
 fwrite(STDOUT, 'Multilingual static HTML integration checks passed (' . $assertions . " assertions).\\n");

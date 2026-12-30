@@ -28,9 +28,9 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.56', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.58', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
-    'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices'] as $table) {
+    'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices', 'mod_multilingual_section_memory'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
 }
 foreach (['mod_multilingual_translation_jobs', 'mod_multilingual_segment_memory'] as $table) {
@@ -55,10 +55,19 @@ $assert($staleMigration !== '' && !str_contains($staleMigration, 'seo_')
     && str_contains($staleMigration, 'COALESCE(c.title')
     && str_contains($staleMigration, 'COALESCE(c.slug'),
     'upgrade translation freshness migration ignores SEO metadata and uses only page title/slug');
+$assert(!str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
+    && !str_contains($moduleSource, "WHERE html_path LIKE 'published/ar/%' OR html_path LIKE 'published/en/%'")
+    && !str_contains($moduleSource, "SET status = 'draft', html_hash = NULL"),
+    'module upgrades never bulk-delete published Arabic/English HTML, GitHub artifact records or publication state');
 $assert(!str_contains($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingual_translation_jobs')
     && str_contains($moduleSource, 'DROP TABLE mod_multilingual_translation_jobs')
     && str_contains($moduleSource, 'DROP TABLE mod_multilingual_segment_memory'),
     'upgrade removes the retired provider queue and fresh installs do not recreate it');
+$assert(str_contains($serviceSource, 'function cms_multilingual_ensure_section_memory_table(PDO $pdo): void')
+    && str_contains($serviceSource, 'mod_multilingual_section_memory_revision_unique')
+    && str_contains($serviceSource, "ENUM('pending','approved','superseded')")
+    && str_contains($moduleSource, 'cms_multilingual_ensure_section_memory_table($pdo)'),
+    'new versioned section memory stores immutable locale-specific source revisions and is installed/upgraded without restoring the retired table');
 $assert(!str_contains($serviceSource, 'mod_multilingual_translation_jobs')
     && !str_contains($serviceSource, 'kaveh-translation-bundle')
     && !str_contains($serviceSource, 'kaveh-translation-package')
@@ -144,13 +153,10 @@ $assert(($homeLocaleMap['locales']['fa'] ?? '') === 'آکام-پک'
     && str_contains($moduleSource, '$pdo->rollBack()')
     && str_contains($moduleSource, 'سوابق GitHub برای مسیرهای فارسی قدیمی و جدید'),
     'fa-IR migration checks locale/path collisions before filesystem changes and applies database updates transactionally');
- $assert(str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
-    && str_contains($moduleSource, "WHERE locale IN ('ar', 'en')")
-    && str_contains($moduleSource, "SET status = 'draft', html_hash = NULL")
-    && str_contains($moduleSource, "item->getFilename() === '_redirects.html'")
-    && str_contains($moduleSource, "published/ar/%")
-    && str_contains($moduleSource, "published/en/%"),
-    'one-time target HTML reset preserves route redirects and source records while preparing fresh Arabic and English translation reviews');
+ $assert(!str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
+    && !str_contains($moduleSource, "SET status = 'draft', html_hash = NULL")
+    && !str_contains($moduleSource, "WHERE html_path LIKE 'published/ar/%' OR html_path LIKE 'published/en/%'"),
+    'module upgrades preserve all existing Arabic/English target HTML and published translation records');
 $assert(str_contains($moduleSource, "slug = 'أكام-باك'")
     && str_contains($moduleSource, "slug = 'akam-pack'")
     && str_contains($moduleSource, "published/ar/page/akam-pack"),
@@ -233,7 +239,8 @@ $assert(str_contains($workerSource, 'cms_multilingual_queue_missing_source_html(
 $staticSource = (string) file_get_contents($siteRoot . '/static.php');
 $assert(str_contains($staticSource, '$sharedDirectory')
     && str_contains($staticSource, 'str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html)')
-    && str_contains($staticSource, "header('Cache-Control: public, max-age=0, must-revalidate')")
+    && str_contains($staticSource, "'Cache-Control: public, max-age=0, must-revalidate'")
+    && str_contains($staticSource, "'Cache-Control: private, no-store, max-age=0, must-revalidate'")
     && !str_contains($staticSource, 'if (!$sharedAlreadyInlined)'),
     'the PHP fallback composes the latest locale fragments for old and newly generated cached HTML on every request');
 $assert(str_contains($rootHtaccess, 'RewriteRule ^$ static.php?locale=fa&type=home')
