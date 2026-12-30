@@ -146,24 +146,14 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $targetSlug = is_array($entry) && is_string($entry['slug'] ?? null)
             && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $entry['slug']) === 1
             ? (string) $entry['slug'] : $sourceSlug;
-        $targetPath = 'published/' . $locale . '/' . $targetSlug . '/index.html';
-        $entryPathValid = false;
-        $entryPathSlug = '';
-        if (is_array($entry) && is_string($entry['html_path'] ?? null)) {
-            $entryPathValid = preg_match(
-                '/\Apublished\/' . preg_quote($locale, '/') . '\/' . '([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD',
-                $entry['html_path'],
-                $entryPathMatch
-            ) === 1;
-            if ($entryPathValid) $entryPathSlug = (string) ($entryPathMatch[1] ?? '');
-            if (($entry['status'] ?? '') === 'published'
-                && (!$entryPathValid || !hash_equals($targetSlug, $entryPathSlug))) {
-                throw new RuntimeException('مسیر HTML ترجمه منتشرشده با نامک ثبت‌شده آن یکسان نیست: ' . $locale);
-            }
-            if ($entryPathValid && hash_equals($targetSlug, $entryPathSlug)) {
-                $targetPath = (string) $entry['html_path'];
-            }
+        $targetPath = cms_multilingual_content_html_path($locale, $type, $targetSlug);
+        $entryPathValid = is_array($entry)
+            && is_string($entry['html_path'] ?? null)
+            && hash_equals($targetPath, (string) $entry['html_path']);
+        if (is_array($entry) && ($entry['status'] ?? '') === 'published' && !$entryPathValid) {
+            throw new RuntimeException('مسیر HTML ترجمه منتشرشده با نوع محتوا و نامک ثبت‌شده آن یکسان نیست: ' . $locale);
         }
+        if ($entryPathValid) $targetPath = (string) $entry['html_path'];
         $checkSlug->execute(['locale' => $locale, 'slug' => $targetSlug, 'source_id' => $contentId]);
         $slugOwner = $checkSlug->fetchColumn();
         if (is_string($slugOwner) && $slugOwner !== '') {
@@ -186,7 +176,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $targets[] = ['locale' => $locale, 'path' => $targetPath];
     }
 
-    $sourcePath = 'published/fa/' . $sourceSlug . '/index.html';
+    $sourcePath = cms_multilingual_content_html_path('fa', $type, $sourceSlug);
     $sourceOutputQuery = $pdo->prepare(
         'SELECT source_hash, html_hash FROM mod_multilingual_source_outputs
          WHERE output_key = :output_key AND html_path = :html_path LIMIT 1'
@@ -665,7 +655,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     continue;
                 }
                 cms_multilingual_assert_target_html_localized($remoteHtml, $artifact['locale']);
-                $sourceRelative = 'published/fa/' . (string) ($artifact['source_slug'] ?? '') . '/index.html';
+                $sourceRelative = cms_multilingual_content_html_path('fa', $artifact['type'], (string) ($artifact['source_slug'] ?? ''));
                 if (preg_match('/\\Apublished\\/fa\\/(?:article\\/)?[\\p{L}\\p{M}\\p{N}\\x{200C}-]+\\/index\\.html\\z/uD', $sourceRelative) !== 1) {
                     throw new RuntimeException('مسیر HTML فارسی مبدأ برای اعتبارسنجی ترجمه معتبر نیست.');
                 }
@@ -1636,6 +1626,19 @@ function cms_multilingual_content_url_path(string $prefix, string $contentType, 
     $path = $prefix !== '' ? trim($prefix, '/') . '/' : '';
     if ($contentType === 'article') $path .= 'article/';
     return $path . rawurlencode($slug) . '/';
+}
+
+/** Return the canonical on-disk HTML artifact path for a page or article. */
+function cms_multilingual_content_html_path(string $locale, string $contentType, string $slug): string
+{
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+        || !in_array($contentType, ['page', 'article'], true)
+        || !cms_multilingual_slug_is_valid($slug)) {
+        throw new InvalidArgumentException('مسیر فایل HTML محتوای چندزبانه معتبر نیست.');
+    }
+    return 'published/' . $locale . '/'
+        . ($contentType === 'article' ? 'article/' : '')
+        . $slug . '/index.html';
 }
 
 /** Verify every currently registered shared string has a valid approved translation. */
@@ -2663,7 +2666,7 @@ function cms_multilingual_queue_missing_source_html(PDO $pdo): int
     );
     $queued = 0;
     foreach ($rows as $row) {
-        $relative = 'published/fa/' . $row['slug'] . '/index.html';
+        $relative = cms_multilingual_content_html_path('fa', (string) $row['content_type'], (string) $row['slug']);
         $absolute = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
         $fileContent = !is_link($absolute) && is_file($absolute) ? file_get_contents($absolute) : false;
         $fileHash = is_string($fileContent) ? hash('sha256', $fileContent) : false;
@@ -2760,7 +2763,7 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $key = 'entry:' . $sourceRow['public_id'];
         $sourceOutputLookup->execute(['key' => $key]);
         $stored = $sourceOutputLookup->fetch(PDO::FETCH_ASSOC);
-        $relative = 'published/fa/' . $sourceRow['slug'] . '/index.html';
+        $relative = cms_multilingual_content_html_path('fa', (string) $sourceRow['content_type'], (string) $sourceRow['slug']);
         $output = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
         $outputHash = !is_link($output) && is_file($output) ? hash_file('sha256', $output) : false;
         $outdated = !is_array($stored)
@@ -2856,9 +2859,12 @@ function cms_multilingual_queue_rebuild(PDO $pdo, bool $force = false): int
         $source = $pdo->prepare('SELECT source_hash FROM content_items WHERE public_id = :id');
         $source->execute(['id' => $entry['source_content_id']]);
         $currentHash = $source->fetchColumn();
-        $output = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $entry['locale']
-            . DIRECTORY_SEPARATOR . $entry['content_type'] . DIRECTORY_SEPARATOR . $entry['slug']
-            . DIRECTORY_SEPARATOR . 'index.html';
+        $outputRelative = cms_multilingual_content_html_path(
+            (string) $entry['locale'],
+            (string) $entry['content_type'],
+            (string) $entry['slug']
+        );
+        $output = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $outputRelative);
         $outputHash = !is_link($output) && is_file($output) ? hash_file('sha256', $output) : false;
         if ($force || !is_string($currentHash) || !hash_equals((string) $entry['source_hash'], $currentHash)
             || is_link($output) || !is_file($output) || !is_string($outputHash)
@@ -4463,10 +4469,11 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
             $redirectStatus
         );
     }
-    $directory = cms_multilingual_ensure_directory(
-        $root,
-        ['published', 'fa', $item['slug']]
-    );
+    $sourcePath = cms_multilingual_content_html_path('fa', (string) $item['content_type'], (string) $item['slug']);
+    $sourceSegments = ['published', 'fa'];
+    if ($item['content_type'] === 'article') $sourceSegments[] = 'article';
+    $sourceSegments[] = (string) $item['slug'];
+    $directory = cms_multilingual_ensure_directory($root, $sourceSegments);
     $path = $directory . DIRECTORY_SEPARATOR . 'index.html';
     if ($item['status'] !== 'published') {
         if (is_string($oldOutputPath)
@@ -4502,7 +4509,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         'entry:' . $sourceId,
         $sourceId,
         (string) $item['source_hash'],
-        'published/fa/' . $item['slug'] . '/index.html',
+        $sourcePath,
         hash('sha256', $document),
         (string) $item['content_type']
     );
@@ -4886,7 +4893,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 // Legacy content without stable section IDs remains on the full-HTML notice path.
                 if (in_array((string) ($sourceRow['content_type'] ?? ''), ['page', 'article'], true)) {
                     $sourceSlug = (string) ($sourceRow['slug'] ?? '');
-                    $sourceRelative = 'published/fa/' . $sourceSlug . '/index.html';
+                    $sourceRelative = cms_multilingual_content_html_path('fa', (string) ($sourceRow['content_type'] ?? ''), $sourceSlug);
                     $sourceOutputQuery = $pdo->prepare(
                         'SELECT html_hash FROM mod_multilingual_source_outputs
                          WHERE output_key = :output_key AND html_path = :html_path AND source_hash = :source_hash LIMIT 1'
@@ -5262,7 +5269,7 @@ function cms_multilingual_build_section_translation_draft(
     $publicRoot = realpath(dirname(__DIR__, 2));
     if ($publicRoot === false) throw new RuntimeException('ریشه سایت برای پوسته پیش‌نویس در دسترس نیست.');
     $targetPath = (string) ($entry['html_path'] ?? '');
-    $expectedTargetPath = 'published/' . $locale . '/' . (string) $entry['slug'] . '/index.html';
+    $expectedTargetPath = cms_multilingual_content_html_path($locale, $contentType, (string) $entry['slug']);
     if ($targetPath !== '' && $targetPath !== $expectedTargetPath) {
         throw new RuntimeException('مسیر HTML مقصد برای ساخت پیش‌نویس با نامک ثبت‌شده مطابقت ندارد.');
     }
