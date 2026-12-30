@@ -450,7 +450,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             foreach (cms_multilingual_languages($pdo) as $language) {
                 if (empty($language['is_source'])) $currentByLocale[(string) $language['locale']] = $language;
             }
-            $newlyEnabledLocales = [];
             foreach ($catalog as $locale => $defaults) {
                 $current = $currentByLocale[$locale] ?? [];
                 $enabled = isset($selected[$locale]);
@@ -464,7 +463,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'enabled' => $enabled,
                 ];
                 $wasEnabled = !empty($current['is_enabled']);
-                if ($enabled && !$wasEnabled) $newlyEnabledLocales[] = $locale;
                 if ($current === [] && !$enabled) continue;
                 if ($current !== [] && $wasEnabled === $enabled) continue;
                 // Enabling/disabling must rebuild route maps and enqueue the shared
@@ -492,16 +490,34 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                  WHERE status = 'published' AND content_type IN ('page','article')
                  ORDER BY content_type, slug"
             )->fetchAll(PDO::FETCH_COLUMN);
-            foreach (array_keys($selected) as $locale) {
-                // Repair locales that were already marked enabled but never completed
-                // their first shared-shell or route build in an earlier broken save.
-                if (empty($currentByLocale[$locale]['is_public_ready'])) {
-                    cms_multilingual_queue_locale_refresh($pdo, $locale);
-                    cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
+            $activeAfterSave = [];
+            foreach (cms_multilingual_languages($pdo) as $language) {
+                if (empty($language['is_source']) && !empty($language['is_enabled'])) {
+                    $activeAfterSave[(string) $language['locale']] = $language;
                 }
-                foreach ($publishedSources as $sourceId) {
-                    if (!is_string($sourceId) || $sourceId === '') continue;
-                    cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale]);
+            }
+            $queuedNoticeCount = 0;
+            $reconciliationFailures = [];
+            foreach (array_keys($selected) as $locale) {
+                if (!isset($activeAfterSave[$locale])) {
+                    $reconciliationFailures[] = $locale . ': language activation did not persist';
+                    continue;
+                }
+                try {
+                    // Repair locales that were already enabled but never completed
+                    // their first shared-shell or route build in an earlier broken save.
+                    if (empty($activeAfterSave[$locale]['is_public_ready'])) {
+                        cms_multilingual_queue_locale_refresh($pdo, $locale);
+                        cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
+                    }
+                    foreach ($publishedSources as $sourceId) {
+                        if (!is_string($sourceId) || $sourceId === '') continue;
+                        $result = cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale]);
+                        $queuedNoticeCount += count($result['queued'] ?? []);
+                    }
+                } catch (Throwable $reconcileError) {
+                    $reconciliationFailures[] = $locale;
+                    error_log('Multilingual activation reconciliation failed for ' . $locale . ': ' . get_class($reconcileError) . ' / ' . $reconcileError->getMessage());
                 }
             }
             try {
@@ -511,7 +527,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 error_log('Multilingual route map refresh after language save failed: ' . $mapError->getMessage());
                 throw $mapError;
             }
-            $notice = 'زبان‌ها ذخیره شدند؛ محتوای منتشرشده برای زبان‌های انتخاب‌شده بررسی و موارد ترجمه‌نشده در صف قرار گرفتند.';
+            $notice = 'زبان‌ها ذخیره شدند؛ ' . $queuedNoticeCount . ' اعلان ترجمهٔ جدید در صف قرار گرفت.';
+            if ($reconciliationFailures !== []) {
+                $notice .= ' برای ' . count(array_unique($reconciliationFailures)) . ' مورد خطا رخ داد؛ گزارش سرور را بررسی کنید.';
+            }
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
 
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
