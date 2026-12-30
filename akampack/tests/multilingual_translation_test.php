@@ -80,6 +80,8 @@ $assert(!str_contains($chatbotStripped, 'kaveh-chat-root')
     'static locale HTML excludes runtime chatbot widget assets and markup but preserves user-authored chat triggers');
 $assert(str_contains($documentBuilder, '<meta name="keywords"')
     && str_contains($documentBuilder, 'featuredImageMetadata')
+    && str_contains($documentBuilder, 'twitter:title')
+    && str_contains($documentBuilder, 'twitter:description')
     && str_contains($documentBuilder, "['image']"),
     'page documents include SEO keywords and featured-image social/schema metadata');
 $assert(str_contains($service, "seo_description, seo_keyword, robots, source_hash")
