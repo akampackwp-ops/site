@@ -1119,7 +1119,7 @@ try {
         $runtimeSourceContent = [
             'sections' => [[
                 'type' => 'hero',
-                'heading' => 'عنوان فارسی آزمایشی',
+                'heading' => 'صفحه آزمایشی چندزبانه',
                 'body' => 'متن فارسی با مقدار ۲۵۰٪ و کد LDPE',
             ]],
         ];
@@ -1178,7 +1178,7 @@ try {
             && hash_equals($runtimeSaved['hash'], (string) $runtimeOutputRow['source_hash'])
             && ($runtimeOutputRow['html_path'] ?? '') === $runtimeOutputRelative
             && hash_equals((string) $runtimeOutputRow['html_hash'], hash('sha256', $runtimeHtml))
-            && str_contains($runtimeHtml, 'عنوان فارسی آزمایشی')
+            && str_contains($runtimeHtml, 'صفحه آزمایشی چندزبانه')
             && str_contains($runtimeHtml, 'LDPE'),
             'Persian HTML output records the exact source revision and generated-file SHA-256');
         // Enabling a previously unavailable target locale must create a durable
@@ -1236,7 +1236,7 @@ try {
         $runtimePrivateDraftHtml = is_file($runtimePrivateDraftFile) ? (string) file_get_contents($runtimePrivateDraftFile) : '';
         $runtimeDraftFingerprint = hash(
             'sha256',
-            $runtimeSaved['hash'] . "\x1f" . 'عنوان فارسی آزمایشی' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'
+            $runtimeSaved['hash'] . "\x1f" . 'صفحه آزمایشی چندزبانه' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'
         );
         $assert((int) ($runtimeBuildResult['processed'] ?? 0) === 1
             && (int) ($runtimeBuildResult['failed'] ?? 0) === 0
@@ -1244,7 +1244,7 @@ try {
             && str_contains($runtimePrivateDraftHtml, '<html lang="ru-RU" dir="ltr">')
             && str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->')
             && is_string($runtimeBuiltEntry['source_meta_hash'] ?? null)
-            && hash_equals(hash('sha256', 'عنوان فارسی آزمایشی' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'), (string) $runtimeBuiltEntry['source_meta_hash']),
+            && hash_equals(hash('sha256', 'صفحه آزمایشی چندزبانه' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'), (string) $runtimeBuiltEntry['source_meta_hash']),
             'the locale build job creates a private full HTML draft with the exact source fingerprint and metadata hash: '
                 . json_encode([
                     'build' => $runtimeBuildResult,
@@ -1253,7 +1253,7 @@ try {
                     'html_lang' => str_contains($runtimePrivateDraftHtml, '<html lang="ru-RU" dir="ltr">'),
                     'fingerprint' => str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->'),
                     'meta_hash' => $runtimeBuiltEntry['source_meta_hash'] ?? null,
-                    'expected_meta_hash' => hash('sha256', 'عنوان فارسی آزمایشی' . "\\x1f" . $runtimeSourceSlug . "\\x1f" . 'خلاصه آزمایشی محتوای فارسی'),
+                    'expected_meta_hash' => hash('sha256', 'صفحه آزمایشی چندزبانه' . "\\x1f" . $runtimeSourceSlug . "\\x1f" . 'خلاصه آزمایشی محتوای فارسی'),
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         if (is_file($runtimePrivateDraftFile) && !is_link($runtimePrivateDraftFile)) @unlink($runtimePrivateDraftFile);
         $runtimePrivateDraftDirectory = dirname($runtimePrivateDraftFile);
