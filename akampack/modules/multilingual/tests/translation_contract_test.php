@@ -200,6 +200,22 @@ $assert($sourceSignature['structure'] === $targetSignature['structure'],
     'direct HTML translation preserves tag hierarchy, classes, asset sources and element structure');
 cms_multilingual_assert_html_translation_structure($sourceHtml, $targetHtml, 'en');
 $assert(true, 'direct HTML structure validator accepts translated text while preserving markup and protected values');
+
+$sourceShellHtml = '<!doctype html><html lang="fa" dir="rtl"><body><!--KAVEH_SHARED_HEADER--><main><p>متن فارسی</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
+$targetShellHtml = '<!doctype html><html lang="en" dir="ltr"><body><!--KAVEH_SHARED_HEADER--><main><p>English text</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
+cms_multilingual_assert_html_translation_structure($sourceShellHtml, $targetShellHtml, 'en');
+$assert(true, 'published HTML with shared header/footer placeholders is accepted without requiring duplicated semantic chrome');
+$missingFooterPlaceholderRejected = false;
+try {
+    cms_multilingual_assert_html_translation_structure(
+        $sourceShellHtml,
+        str_replace('<!--KAVEH_SHARED_FOOTER-->', '', $targetShellHtml),
+        'en'
+    );
+} catch (DomainException) {
+    $missingFooterPlaceholderRejected = true;
+}
+$assert($missingFooterPlaceholderRejected, 'shared chrome placeholders cannot be dropped from a translation');
 $assert($sourceSignature['tokens'] === $targetSignature['tokens'],
     'direct HTML translation preserves protected numeric and technical tokens');
 $assert(cms_multilingual_custom_html_has_root_tag('<header class="site"><nav>Menu</nav></header>', 'header'),
