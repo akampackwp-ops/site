@@ -429,21 +429,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
             $selectedLocales = $_POST['target_locales'] ?? [];
             if (!is_array($selectedLocales) || count($selectedLocales) > 6) throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
-            // Only Arabic and English currently have complete translation validation,
-            // shared-chrome approval and publication workflows.
-            $catalog = [
-                'ar' => ['url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
-                'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
-            ];
+            // The six catalog locales share the same HTML translation-notice and
+            // publication pipeline. Existing database values remain authoritative.
+            $catalog = $languageCatalog;
             $selected = [];
             foreach ($selectedLocales as $locale) {
-                if (!is_string($locale) || !isset($catalog[$locale])) throw new InvalidArgumentException('یکی از زبان‌های انتخاب‌شده معتبر نیست.');
+                if (!is_string($locale) || !isset($catalog[$locale])) {
+                    throw new InvalidArgumentException('یکی از زبان‌های انتخاب‌شده معتبر نیست.');
+                }
                 $selected[$locale] = true;
             }
             $currentByLocale = [];
             foreach (cms_multilingual_languages($pdo) as $language) {
                 if (empty($language['is_source'])) $currentByLocale[(string) $language['locale']] = $language;
             }
+            $newlyEnabledLocales = [];
             foreach ($catalog as $locale => $defaults) {
                 $current = $currentByLocale[$locale] ?? [];
                 $enabled = isset($selected[$locale]);
@@ -456,10 +456,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'robots' => (string) ($current['robots'] ?? 'index,follow'),
                     'enabled' => $enabled,
                 ];
-                if ($current !== [] && (bool) ($current['is_enabled'] ?? false) === $enabled) continue;
-                cms_multilingual_save_language($pdo, $input, false);
+                $wasEnabled = !empty($current['is_enabled']);
+                if ($enabled && !$wasEnabled) $newlyEnabledLocales[] = $locale;
+                if ($current !== [] && $wasEnabled === $enabled) continue;
+                // Enabling/disabling must rebuild route maps and enqueue the shared
+                // chrome/site work; false here was the reason the checkbox did nothing.
+                cms_multilingual_save_language($pdo, $input, true);
             }
-            // Preserve legacy translation data while disabling unsupported language outputs.
             foreach ($currentByLocale as $locale => $current) {
                 if (isset($catalog[$locale]) || empty($current['is_enabled'])) continue;
                 cms_multilingual_save_language($pdo, [
@@ -470,12 +473,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'direction' => (string) $current['direction'],
                     'robots' => (string) ($current['robots'] ?? 'index,follow'),
                     'enabled' => false,
-                ], false);
+                ], true);
             }
-            // Saving language preferences is deliberately settings-only.
-            // Static HTML, switchers and translation notices are rebuilt only by
-            // their explicit background/send workflows, never by this button.
-            $notice = 'زبان‌های انتخاب‌شده ذخیره شدند.';
+
+            // Reconcile every published source against every selected locale, not
+            // only locales that were just toggled. This backfills missing notices,
+            // draft entries and build jobs without duplicating unchanged notices.
+            $publishedSources = $pdo->query(
+                "SELECT public_id FROM content_items
+                 WHERE status = 'published' AND content_type IN ('page','article')
+                 ORDER BY content_type, slug"
+            )->fetchAll(PDO::FETCH_COLUMN);
+            foreach (array_keys($selected) as $locale) {
+                foreach ($publishedSources as $sourceId) {
+                    if (!is_string($sourceId) || $sourceId === '') continue;
+                    cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale]);
+                }
+            }
+            try {
+                cms_multilingual_build_locale_map($pdo);
+                cms_multilingual_build_sitemap($pdo);
+            } catch (Throwable $mapError) {
+                error_log('Multilingual route map refresh after language save failed: ' . $mapError->getMessage());
+                throw $mapError;
+            }
+            $notice = 'زبان‌ها ذخیره شدند؛ محتوای منتشرشده برای زبان‌های انتخاب‌شده بررسی و موارد ترجمه‌نشده در صف قرار گرفتند.';
+            cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (InvalidArgumentException $exception) {
             $error = $exception->getMessage();
@@ -713,8 +737,12 @@ try {
 $multilingualEnabled = ($moduleState['multilingual']['status'] ?? null) === 'active'
     && cms_user_has_permission((int) $actor['id'], 'settings.manage');
 $languageCatalog = [
-    'ar' => ['native_name' => 'عربی'],
-    'en' => ['native_name' => 'انگلیسی'],
+    'zh-CN' => ['native_name' => 'چینی ساده‌شده', 'url_prefix' => 'zh', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
+    'ar' => ['native_name' => 'عربی', 'url_prefix' => 'ar', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+    'fr-FR' => ['native_name' => 'فرانسوی', 'url_prefix' => 'fr', 'english_name' => 'French', 'direction' => 'ltr'],
+    'en' => ['native_name' => 'انگلیسی', 'url_prefix' => 'en', 'english_name' => 'English', 'direction' => 'ltr'],
+    'ru-RU' => ['native_name' => 'روسی', 'url_prefix' => 'ru', 'english_name' => 'Russian', 'direction' => 'ltr'],
+    'tr-TR' => ['native_name' => 'ترکی', 'url_prefix' => 'tr', 'english_name' => 'Turkish', 'direction' => 'ltr'],
 ];
 $languageOptions = [];
 $languageQueueStatus = [];

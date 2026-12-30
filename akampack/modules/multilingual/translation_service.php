@@ -134,6 +134,12 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
              published_at = IF(status = 'published', published_at, NULL)
          WHERE source_content_id = :source_id AND locale = :locale"
     );
+    $queueDraftBuild = $pdo->prepare(
+        "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
+         VALUES ('entry', :source_id, :locale, 'translation-requested', 'pending')
+         ON DUPLICATE KEY UPDATE reason = VALUES(reason), status = 'pending',
+             attempts = 0, updated_at = CURRENT_TIMESTAMP"
+    );
     $targets = [];
     foreach (array_values(array_unique($locales)) as $locale) {
         if (!is_string($locale)
@@ -173,6 +179,9 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         } else {
             $insertEntry->execute($entryValues);
         }
+        // A notice alone is not enough: without this entry build job the worker
+        // never creates the private source-derived HTML draft for a new locale.
+        $queueDraftBuild->execute(['source_id' => $contentId, 'locale' => $locale]);
         $targets[] = ['locale' => $locale, 'path' => $targetPath, 'draft_path' => cms_multilingual_content_translation_file_path($locale, $type, $targetSlug)];
     }
 
