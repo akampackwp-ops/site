@@ -5557,7 +5557,9 @@ function cms_multilingual_build_section_translation_draft(
     if ($publicRoot === false) throw new RuntimeException('ریشه سایت برای پوسته پیش‌نویس در دسترس نیست.');
     $targetPath = (string) ($entry['html_path'] ?? '');
     $expectedTargetPath = cms_multilingual_content_html_path($locale, $contentType, (string) $entry['slug']);
-    if ($targetPath !== '' && $targetPath !== $expectedTargetPath) {
+    $legacyPagePath = 'published/' . $locale . '/page/' . (string) $entry['slug'] . '/index.html';
+    if ($targetPath !== '' && $targetPath !== $expectedTargetPath
+        && !($contentType === 'page' && $targetPath === $legacyPagePath)) {
         throw new RuntimeException('مسیر HTML مقصد برای ساخت پیش‌نویس با نامک ثبت‌شده مطابقت ندارد.');
     }
     $shellHtml = $sourceHtml;
