@@ -204,3 +204,12 @@ PR: #18 (Draft)
 روی commit کد `0a471b2b1e841b1aaeedd531de966122f4e036f2` هر ۱۰ workflow مربوط به PR شمارهٔ ۱۸ با `completed/success` تمام شدند: PHP syntax/tests، Windows PHP/Node، PHP module checks، MariaDB 10.11 و 11.4، public UI، browser Chromium/Firefox/WebKit، expanded UI/SEO، SEO editor، builder JavaScript و site synchronization. تغییر بعدی فقط مستندات PR/ممیزی بوده و کد اجرایی را تغییر نداده است.
 
 **این نتیجه فقط CI مخزن را تأیید می‌کند؛ تأیید آپلود، فایکون، مجوزها، کش/CDN و دیتابیس روی هاست زنده نیست.**
+
+
+## ادامهٔ ممیزی — رفع شکست‌های واقعی CI و محافظت از داده‌ها
+
+- **حفاظت از ترجمه‌های منتشرشده هنگام upgrade:** بلوک بازسازی مخرب که در صورت نبود marker نسخه می‌توانست HTML مقصد را پاک و وضعیت انتشار را reset کند، از lifecycle upgrade حذف شد. اکنون upgrade صف reconciliation را می‌سازد ولی خروجی‌های منتشرشدهٔ ar/en را دست‌نخورده نگه می‌دارد. جایگزینی باید بعداً به‌صورت staged + validated + atomic انجام شود.
+- **CI regression شمارهٔ ۱ (cache contract):** تست به الگوی قدیمی `str_replace($headerMarker` وابسته بود، درحالی‌که کد واقعی هر دو marker را با آرایه جایگزین می‌کند. قرارداد تست به کد فعلی اصلاح شد؛ رفتار ETag بعد از composition حفظ است.
+- **CI regression شمارهٔ ۲ (media protection):** تولیدکنندهٔ `.htaccess` در `media_storage.php` قوانین cache/security موجود در `akampack/media/.htaccess` را در متن مورد انتظار لحاظ نمی‌کرد؛ بنابراین همگام‌سازی رسانه به‌جای پذیرش فایل محافظت‌شدهٔ خود پروژه، خطا می‌داد. قوانین `Cache-Control`, `nosniff` و `Cross-Origin-Resource-Policy` به template اضافه و quoting آن اصلاح شد.
+- آخرین commit ثبت‌شده: `f1ec517a989474c8114eedfef9e9f284a5f6b943`. در زمان این ثبت هنوز run تازهٔ CI برای این SHA در GitHub ظاهر نشده بود؛ این دو اصلاح را تا اجرای مجدد تست‌ها «موفق» اعلام نمی‌کنم.
+- **محدودیت مهم:** هنوز هیچ اتصال اجرایی بین reconciliation سکشن‌ها، حافظهٔ ترجمهٔ تأییدشده و worker صف برقرار نشده است. بنابراین تولید خودکار HTML مقصد برای صفحات موجود فعال نشده و این کار عمداً انجام نشده تا ترجمه‌های فعلی از بین نروند.
