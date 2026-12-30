@@ -683,6 +683,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($multilingualEnabled) {
                 try {
                     require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+                    cms_multilingual_build_shared_chrome($pdo, 'fa', true);
+                    cms_multilingual_build_source_archive($pdo);
                     cms_multilingual_build_locale_map($pdo);
                     cms_multilingual_build_sitemap($pdo);
                 } catch (Throwable $mapException) {
