@@ -641,7 +641,7 @@ if ($canServe) {
             } else {
                 // Do not show an empty language control when no alternate is published.
                 $sharedHeader = preg_replace(
-                    '~<div\\s+class=["\\x27]hem2-actions["\\x27]>.*?</div>\\s*</div>~is',
+                    '~<div\\s+class=["\\x27]hem2-actions["\\x27]>.*?</details>\\s*</div>~is',
                     '',
                     $sharedHeader,
                     1
