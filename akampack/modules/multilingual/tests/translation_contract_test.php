@@ -11,7 +11,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
 $assert(str_contains($adminContent, "CMS_BASE_PATH . '/' . rawurlencode((string) \$item['slug']) . '/'")
-    && !str_contains($adminContent, "($type === 'page' ? 'page/' : 'article/')"),
+    && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
     'published content list links use the root-level canonical slug without legacy page/article prefixes');
 $assert(str_contains($service, "'site:archive'") && str_contains($service, "'published/fa/blog/index.html'")
     && str_contains($service, "'site:home'") && str_contains($service, "'published/fa/index.html'"),
