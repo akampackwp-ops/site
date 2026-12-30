@@ -281,6 +281,21 @@ function cms_multilingual_section_memory_approve(
     ]);
 }
 
+/** Select the page-builder content wrapper while preserving legacy direct-main fixtures. */
+function cms_multilingual_section_container(DOMElement $main): DOMElement
+{
+    $containers = [];
+    foreach ($main->childNodes as $child) {
+        if (!$child instanceof DOMElement || strtolower($child->tagName) !== 'article') continue;
+        $classes = preg_split('/\\s+/', trim($child->getAttribute('class'))) ?: [];
+        if (in_array('public-content', $classes, true)) $containers[] = $child;
+    }
+    if (count($containers) > 1) {
+        throw new DomainException('صفحه بیش از یک پوسته محتوای public-content دارد.');
+    }
+    return $containers[0] ?? $main;
+}
+
 /**
  * Extract canonical top-level page sections from a rendered Persian HTML document.
  * Pages without complete, unique section identities are rejected rather than guessed.
@@ -310,14 +325,15 @@ function cms_multilingual_extract_section_records(string $html): array
         if (!$main instanceof DOMElement) {
             throw new InvalidArgumentException('عنصر main صفحه معتبر نیست.');
         }
+        $sectionContainer = cms_multilingual_section_container($main);
         $records = [];
         $seen = [];
-        foreach ($main->childNodes as $child) {
+        foreach ($sectionContainer->childNodes as $child) {
             if (!$child instanceof DOMElement) continue;
             $sectionId = $child->getAttribute('data-page-section-id');
             if (preg_match('/\\A[A-Za-z0-9][A-Za-z0-9_-]{0,79}\\z/D', $sectionId) !== 1
                 || isset($seen[$sectionId])) {
-                throw new DomainException('هر سکشن مستقیم main باید شناسه پایدار و یکتای معتبر داشته باشد.');
+                throw new DomainException('هر سکشن مستقیم پوسته محتوای صفحه باید شناسه پایدار و یکتای معتبر داشته باشد.');
             }
             $sectionHtml = $document->saveHTML($child);
             if (!is_string($sectionHtml) || $sectionHtml === '') {
@@ -441,8 +457,9 @@ function cms_multilingual_replace_main_sections_for_draft(
             throw new InvalidArgumentException('پوسته پیش‌نویس باید دقیقاً یک main داشته باشد.');
         }
         $main = $mainNodes->item(0);
-        foreach (iterator_to_array($main->childNodes) as $child) {
-            $main->removeChild($child);
+        $sectionContainer = cms_multilingual_section_container($main);
+        foreach (iterator_to_array($sectionContainer->childNodes) as $child) {
+            $sectionContainer->removeChild($child);
         }
 
         $seen = [];
@@ -474,7 +491,7 @@ function cms_multilingual_replace_main_sections_for_draft(
                 throw new InvalidArgumentException('ریشه سکشن پیش‌نویس پیدا نشد.');
             }
             foreach ($wrapper->childNodes as $fragmentChild) {
-                $main->appendChild($document->importNode($fragmentChild, true));
+                $sectionContainer->appendChild($document->importNode($fragmentChild, true));
             }
         }
 
