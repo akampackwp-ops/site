@@ -668,8 +668,12 @@ try {
             . '<section data-page-section-id="sec-change"><h2>متن جدید فارسی</h2></section>'
             . '</main><footer>پاورقی</footer></body></html>';
         file_put_contents($draftDirectory . DIRECTORY_SEPARATOR . 'index.html', $oldPublishedHtml);
-        $draftAuthorId = (int) $pdo->query('SELECT id FROM users ORDER BY id LIMIT 1')->fetchColumn();
-        if ($draftAuthorId < 1) throw new RuntimeException('A user fixture is required for the translation draft source row.');
+        $pdo->prepare(
+            "INSERT INTO users (username, password_hash, status)
+             VALUES ('translation-draft-integration', :password_hash, 'active')"
+        )->execute(['password_hash' => password_hash('integration-test-only', PASSWORD_DEFAULT)]);
+        $draftAuthorId = (int) $pdo->lastInsertId();
+        if ($draftAuthorId < 1) throw new RuntimeException('Could not create the translation draft author fixture.');
         $pdo->prepare(
             "INSERT INTO content_items
                 (public_id, content_type, slug, title, status, source_json_path, source_hash, author_id)
