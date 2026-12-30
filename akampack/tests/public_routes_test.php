@@ -117,7 +117,8 @@ $assert(str_contains($static, 'locale-unavailable.html')
     && str_contains($static, 'http_response_code(410)')
     && str_contains($static, 'isset($localeUnavailablePrefixes[$prefix])'),
     'disabled or permanently deleted locale URLs return 410 instead of falling through to a Persian page with the same slug');
-$assert(str_contains($index, "\$basePath . '/' . (string) \$entry['slug']") && str_contains($index, "\$basePath . '/' . (string) \$entry['slug']"), 'home list links use canonical page and article content paths');
+$assert(str_contains($index, "\$entryType === 'article' ? 'article/' : ''")
+    && str_contains($index, "rawurlencode((string) \$entry['slug'])"), 'home list links keep articles under /article/ and pages at the root');
 $assert(str_contains($index, 'Content-Security-Policy:'), 'public pages receive a restrictive content security policy');
 $assert(str_contains($index, 'Cache-Control: public, max-age=0, must-revalidate'), 'public content is revalidated so withdrawals are not left cached');
 $assert(str_contains($index, 'X-Robots-Tag: noindex, nofollow'), 'missing content is excluded from search indexing');
