@@ -19,6 +19,11 @@ if (!is_string($adminSource)) {
     throw new RuntimeException('Could not read the admin content integrity page.');
 }
 $assert(str_contains($adminSource, "cms_require_permission('settings.manage')"), 'admin report requires settings management permission');
+$layoutSource = file_get_contents(dirname(__DIR__) . '/admin/layout-start.php');
+if (!is_string($layoutSource)) {
+    throw new RuntimeException('Could not read the admin navigation layout.');
+}
+$assert(str_contains($layoutSource, "'url' => '/admin/content-integrity.php'") && str_contains($layoutSource, "'permission' => 'settings.manage'"), 'admin navigation exposes the report only under settings management permission');
 $assert(str_contains($adminSource, "['GET', 'HEAD']"), 'admin report is read-only and rejects mutation request methods');
 $assert(str_contains($adminSource, 'cms_content_json_read_path($filePath)'), 'admin report hashes exact bytes through the safe read-only reader');
 $assert(str_contains($adminSource, "WHERE status = 'published'"), 'admin report checks published content only');
@@ -32,4 +37,4 @@ $assert(!str_contains($source, 'cms_content_json_paths('), 'audit does not call 
 $assert(!preg_match('/\\b(?:INSERT\\s+INTO|UPDATE\\s+[a-z_]+|DELETE\\s+FROM|ALTER\\s+TABLE|DROP\\s+TABLE|CREATE\\s+TABLE)\\b/i', $source), 'audit contains no SQL mutation statements');
 $assert(!preg_match('/\\b(?:file_put_contents|fwrite|unlink|rename|mkdir|chmod)\\s*\\(/i', $source), 'audit contains no filesystem mutation calls');
 
-echo "Content source hash audit tests passed: 14 assertions.\n";
+echo "Content source hash audit tests passed: 15 assertions.\n";
