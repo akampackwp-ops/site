@@ -1889,6 +1889,75 @@ function cms_multilingual_content_html_path(string $locale, string $contentType,
 }
 
 /** Stable same-name HTML file used as the editable translation artifact in each locale folder. */
+/**
+ * Keep every enabled locale's published tree as an exact byte-for-byte mirror
+ * of published/fa. This is a file-copy stage only: no translation or HTML rewrite.
+ */
+function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
+{
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $source = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa';
+    if (is_link($source) || !is_dir($source) || !cms_multilingual_path_within(realpath($source) ?: '', $root)) {
+        throw new RuntimeException('پوشه خروجی فارسی برای همگام‌سازی معتبر نیست.');
+    }
+    $locales = $pdo->query(
+        "SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $synced = [];
+    foreach ($locales as $localeValue) {
+        $locale = (string) $localeValue;
+        if (preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) continue;
+        $target = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
+        if (is_link($target)) throw new RuntimeException('پوشه مقصد زبان نمی‌تواند symlink باشد.');
+        if (!is_dir($target) && !@mkdir($target, 0755, true) && !is_dir($target)) {
+            throw new RuntimeException('پوشه مقصد زبان ساخته نشد: ' . $locale);
+        }
+        $targetReal = realpath($target);
+        if (!is_string($targetReal) || !cms_multilingual_path_within($targetReal, $root)) {
+            throw new RuntimeException('مسیر مقصد زبان خارج از ریشه سایت است.');
+        }
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($iterator as $entry) {
+            $sourcePath = $entry->getPathname();
+            if (is_link($sourcePath)) continue;
+            $relative = substr($sourcePath, strlen($source) + 1);
+            if (!is_string($relative) || $relative === '') continue;
+            $destination = $targetReal . DIRECTORY_SEPARATOR . $relative;
+            if (is_link($destination)) throw new RuntimeException('مسیر مقصد همسان‌سازی دارای symlink است.');
+            if ($entry->isDir()) {
+                if (!is_dir($destination) && !@mkdir($destination, 0755, true) && !is_dir($destination)) {
+                    throw new RuntimeException('پوشه همسان زبان ساخته نشد.');
+                }
+                continue;
+            }
+            if (!$entry->isFile()) continue;
+            $destinationDirectory = dirname($destination);
+            if (!is_dir($destinationDirectory) && !@mkdir($destinationDirectory, 0755, true) && !is_dir($destinationDirectory)) {
+                throw new RuntimeException('مسیر فایل همسان زبان ساخته نشد.');
+            }
+            if (file_exists($destination) && !is_file($destination)) {
+                throw new RuntimeException('فایل مقصد همسان‌سازی معتبر نیست.');
+            }
+            $bytes = file_get_contents($sourcePath);
+            if (!is_string($bytes) || strlen($bytes) > 33554432) {
+                throw new RuntimeException('خواندن فایل فارسی برای همسان‌سازی ناموفق بود.');
+            }
+            $temporary = $destination . '.sync.' . bin2hex(random_bytes(8));
+            $written = @file_put_contents($temporary, $bytes, LOCK_EX);
+            if ($written !== strlen($bytes) || !@rename($temporary, $destination)) {
+                @unlink($temporary);
+                throw new RuntimeException('کپی اتمیک فایل فارسی به زبان مقصد ناموفق بود.');
+            }
+        }
+        $synced[] = $locale;
+    }
+    return $synced;
+}
+
 function cms_multilingual_content_translation_file_path(string $locale, string $contentType, string $slug): string
 {
     if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
@@ -2684,6 +2753,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOut
         cms_multilingual_queue_source_chrome($pdo);
         cms_multilingual_queue_all_switcher_rebuilds($pdo);
         if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
+            cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
             cms_multilingual_queue_locale_refresh($pdo, $locale);
             cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
         } elseif ($enabled && (($oldPrefix !== null && $oldPrefix !== $urlPrefix) || $settingsChanged)) {
@@ -3547,6 +3617,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
         $written[] = 'published/' . $locale . '/_shared/' . $filename;
     }
     $built[$locale] = $written;
+    if ($locale === 'fa') cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
     return $written;
 }
 
@@ -4563,6 +4634,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
         'published/fa/index.html',
         hash('sha256', $homepageDocument)
     );
+    cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
     return 'published/fa/blog/index.html';
 }
 
@@ -4808,6 +4880,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         is_string($item['excerpt'] ?? null) ? (string) $item['excerpt'] : ''
     );
     cms_multilingual_write_html($directory, 'index.html', $document);
+    cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
     cms_multilingual_store_source_output(
         $pdo,
         'entry:' . $sourceId,

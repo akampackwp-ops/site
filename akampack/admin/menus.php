@@ -85,6 +85,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'create_menu') {
             $id = cms_menu_repository_create($pdo, $_POST['name'] ?? null, $_POST['slug'] ?? null);
             $pdo->commit();
+            if (function_exists('cms_multilingual_build_shared_chrome')) {
+                try { cms_multilingual_build_shared_chrome($pdo, 'fa', true); } catch (Throwable $syncException) { error_log('Persian menu shared HTML rebuild failed: ' . $syncException->getMessage()); }
+            }
             if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
                 cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
             }
@@ -99,6 +102,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('منوی موردنظر پیدا نشد.');
             }
             $pdo->commit();
+            if (function_exists('cms_multilingual_build_shared_chrome')) {
+                try { cms_multilingual_build_shared_chrome($pdo, 'fa', true); } catch (Throwable $syncException) { error_log('Persian menu shared HTML rebuild failed: ' . $syncException->getMessage()); }
+            }
             if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
                 cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
             }
@@ -121,6 +127,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $_POST['link_type'] ?? 'static', $_POST['content_id'] ?? null
             );
             $pdo->commit();
+            if (function_exists('cms_multilingual_build_shared_chrome')) {
+                try { cms_multilingual_build_shared_chrome($pdo, 'fa', true); } catch (Throwable $syncException) { error_log('Persian menu shared HTML rebuild failed: ' . $syncException->getMessage()); }
+            }
             if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
                 cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
             }
@@ -139,6 +148,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('پیوند موردنظر پیدا نشد یا تغییرات آن ذخیره نشد.');
             }
             $pdo->commit();
+            if (function_exists('cms_multilingual_build_shared_chrome')) {
+                try { cms_multilingual_build_shared_chrome($pdo, 'fa', true); } catch (Throwable $syncException) { error_log('Persian menu shared HTML rebuild failed: ' . $syncException->getMessage()); }
+            }
             if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
                 cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
             }
@@ -156,6 +168,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('پیوند موردنظر پیدا نشد.');
             }
             $pdo->commit();
+            if (function_exists('cms_multilingual_build_shared_chrome')) {
+                try { cms_multilingual_build_shared_chrome($pdo, 'fa', true); } catch (Throwable $syncException) { error_log('Persian menu shared HTML rebuild failed: ' . $syncException->getMessage()); }
+            }
             if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
                 cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
             }
@@ -184,6 +199,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new InvalidArgumentException('منوی موردنظر پیدا نشد.');
             }
             $pdo->commit();
+            if (function_exists('cms_multilingual_build_shared_chrome')) {
+                try { cms_multilingual_build_shared_chrome($pdo, 'fa', true); } catch (Throwable $syncException) { error_log('Persian menu shared HTML rebuild failed: ' . $syncException->getMessage()); }
+            }
             if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
                 cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
             }
@@ -223,6 +241,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 cms_menu_repository_notify_multilingual($pdo);
             }
             $pdo->commit();
+            if (function_exists('cms_multilingual_build_shared_chrome')) {
+                try { cms_multilingual_build_shared_chrome($pdo, 'fa', true); } catch (Throwable $syncException) { error_log('Persian menu shared HTML rebuild failed: ' . $syncException->getMessage()); }
+            }
             if (is_array($revisionBefore) && is_int($revisionMenuId) && $revisionMenuId > 0) {
                 cms_content_revisions_push('menu', (string) $revisionMenuId, $revisionBefore);
             }

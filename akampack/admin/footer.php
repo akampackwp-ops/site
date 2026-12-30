@@ -127,6 +127,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     }
                 }
                 $pdo->commit();
+                if (function_exists('cms_multilingual_build_shared_chrome')) {
+                    try { cms_multilingual_build_shared_chrome($pdo, 'fa', true); } catch (Throwable $syncException) { error_log('Persian footer shared HTML rebuild failed: ' . $syncException->getMessage()); }
+                }
                 cms_content_revisions_push('footer', 'site', [
                     'html' => is_string($settingsLoad['footer_html'] ?? null) ? $settingsLoad['footer_html'] : '',
                     'footer_menu_slug' => is_string($settingsLoad['footer_menu_slug'] ?? null) ? $settingsLoad['footer_menu_slug'] : '',

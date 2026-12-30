@@ -242,6 +242,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
             if ($isNew) {
                 $saved = cms_content_repository_create($pdo, (int) $actor['id'], $metadata, $document, $formStatus, $publishedAtUtc);
+                if ($formStatus === 'published' && function_exists('cms_multilingual_build_source_entry')) {
+                    cms_multilingual_build_source_entry($pdo, (string) $saved['public_id']);
+                    if ($item['content_type'] === 'article' && function_exists('cms_multilingual_build_source_archive')) {
+                        cms_multilingual_build_source_archive($pdo);
+                    }
+                }
                 cms_security_audit_log(
                     $formStatus === 'published' ? 'content_published' : 'content_draft_created',
                     (string) $actor['username'],
@@ -259,6 +265,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
             $updated = cms_content_repository_update($pdo, (int) $actor['id'], $id, (string) $postedHash, $metadata, $document, $formStatus, $publishedAtUtc);
+            if ($formStatus === 'published' && function_exists('cms_multilingual_build_source_entry')) {
+                cms_multilingual_build_source_entry($pdo, $id);
+                if ($item['content_type'] === 'article' && function_exists('cms_multilingual_build_source_archive')) {
+                    cms_multilingual_build_source_archive($pdo);
+                }
+            }
             cms_content_revisions_push($item['content_type'], $id, [
                 'title' => (string) $item['title'],
                 'slug' => (string) $item['slug'],
