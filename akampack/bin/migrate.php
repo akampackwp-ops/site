@@ -284,7 +284,15 @@ try {
 
     $navigationAppearanceState = cms_migration_navigation_appearance_schema_state($pdo);
     $navigationAppearanceIsRecorded = in_array($navigationAppearanceMigration, $plan['applied'], true);
-    if ($navigationAppearanceState === 'inconsistent') {
+    // Migration 027 is the reviewed recovery path for missing menu FKs and
+    // same-family utf8mb4 collation drift. Do not let the older 012/019
+    // preflight guards reject that exact repairable state before 027 runs.
+    $menuSlugCollationCanRepair = in_array(
+        $menuSlugCollationMigration,
+        array_column($plan['pending'], 'version'),
+        true
+    ) && cms_migration_menu_slug_collation_schema_state($pdo) === 'needs_repair';
+    if ($navigationAppearanceState === 'inconsistent' && !$menuSlugCollationCanRepair) {
         throw new RuntimeException('The menu and footer appearance schema is partially present or inconsistent with migration 019.');
     }
     $applyNavigationAppearanceMigration = static function () use ($pdo, $navigationAppearanceMigrationSql): void {
@@ -309,14 +317,15 @@ try {
         } else {
             fwrite(STDOUT, "Migration 019 is recorded but its schema is missing or partial; use --apply to repair it.\\n");
         }
-    } elseif ($navigationAppearanceIsRecorded && $navigationAppearanceState !== 'present') {
+    } elseif ($navigationAppearanceIsRecorded && $navigationAppearanceState !== 'present' && !$menuSlugCollationCanRepair) {
         throw new RuntimeException('The menu and footer appearance schema does not match the recorded migration 019.');
     }
 
     $primaryMenuSettingState = cms_migration_primary_menu_setting_schema_state($pdo);
     $primaryMenuSettingIsRecorded = in_array($primaryMenuSettingMigration, $plan['applied'], true);
-    if ($primaryMenuSettingState === 'inconsistent'
-        || ($primaryMenuSettingIsRecorded && $primaryMenuSettingState !== 'present')) {
+    if (($primaryMenuSettingState === 'inconsistent'
+        || ($primaryMenuSettingIsRecorded && $primaryMenuSettingState !== 'present'))
+        && !$menuSlugCollationCanRepair) {
         throw new RuntimeException('The primary menu setting does not match the recorded migration 012 schema.');
     }
 
