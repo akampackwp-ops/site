@@ -1015,6 +1015,10 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="languages" <?= $activeSettingsTab === 'languages' ? '' : 'hidden' ?>>
 <div class="language-settings-panel">
 <header><div><h2>زبان‌های سایت</h2><p class="hint">فارسی زبان اصلی است. زبان‌های موردنیاز را انتخاب کن؛ ترجمه محتواهای منتشرشده به‌صورت خودکار در صف قرار می‌گیرد.</p></div><span class="language-count"><?= cms_escape($activeLanguageCountFa) ?> زبان فعال</span></header>
+<section class="panel language-translation-summary" aria-label="ترجمه محتوا">
+<header><h3>ترجمه محتوا</h3><strong><?= cms_escape(strtr((string) $translationContentTotal, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹'])) ?> مورد</strong></header>
+<p class="hint">برگه‌ها: <?= cms_escape((string) $translationContentCounts['pages']) ?> · مقاله‌ها: <?= cms_escape((string) $translationContentCounts['articles']) ?> · اجزای مشترک هدر، فوتر و منو: <?= cms_escape((string) $translationContentCounts['shared']) ?></p>
+</section>
 <form method="post" class="language-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_languages">
