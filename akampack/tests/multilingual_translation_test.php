@@ -69,17 +69,19 @@ $assert(str_contains($static, "'Cache-Control: private, no-store, max-age=0, mus
     && str_contains($static, '$showStaticAdminTools'),
     'authenticated static admin tools are never stored in a shared cache');
 $routeResolutionStart = strpos($static, '// Root-level page and article slugs share one public URL shape.');
-$routeResolutionEnd = strpos($static, "\n\nif ($type === 'page' && ($_GET['legacy_page_route']", $routeResolutionStart === false ? 0 : $routeResolutionStart);
+$routeResolutionEnd = strpos($static, "\n\nif (\$type === 'page' && (\$_GET['legacy_page_route']", $routeResolutionStart === false ? 0 : $routeResolutionStart);
 $routeResolution = $routeResolutionStart !== false && $routeResolutionEnd !== false
     ? substr($static, $routeResolutionStart, $routeResolutionEnd - $routeResolutionStart) : '';
 $assert(str_contains($service, 'function cms_multilingual_build_route_type_map(PDO $pdo)')
     && str_contains($service, 'locale-route-map.html')
     && str_contains($service, 'cms_multilingual_build_route_type_map($pdo);'),
     'the build worker generates a published page/article route manifest alongside locale homepage metadata');
+$routeFastPathEnd = strpos($routeResolution, "\n    } else {");
+$routeFastPath = $routeFastPathEnd !== false ? substr($routeResolution, 0, $routeFastPathEnd) : '';
 $assert(str_contains($routeResolution, 'locale-route-map.html')
-    && str_contains($routeResolution, '$routeMap[\'routes\'][$locale]')
-    && !str_contains($routeResolution, 'cms_db($config)'),
-    'normal public page/article routing resolves its content type from the local manifest without opening SQL');
+    && str_contains($routeFastPath, '$routeMap[\'routes\'][$locale]')
+    && !str_contains($routeFastPath, 'cms_db($config)'),
+    'normal public page/article routing resolves its content type from the local manifest without an extra SQL lookup');
 $assert(str_contains($routeResolution, 'cms_db($config)')
     && str_contains($routeResolution, 'if ($routeMapExists)'),
     'legacy installations retain a database fallback only until the route manifest is generated');
