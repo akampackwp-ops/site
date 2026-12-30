@@ -615,56 +615,9 @@ return [
                         OR e.source_meta_hash IS NULL
                         OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
             );
-            // Preserve all existing Arabic/English HTML and publication records during upgrades.
-            // Reconciliation must stage and validate a replacement before any published artifact
-            // can be retired; an upgrade must never clear destination trees as a shortcut.
-            cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-upgrade');
-            // Reconcile source HTML and GitHub-managed destination pages in bounded background batches.
-            cms_multilingual_queue_rebuild($pdo, true);
-            $activeLocales = $pdo->query(
-                'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0'
-            )->fetchAll(PDO::FETCH_COLUMN);
-            foreach ($activeLocales as $locale) {
-                cms_multilingual_build_shared_chrome($pdo, (string) $locale, true);
-                cms_multilingual_queue_locale_url_rebuild($pdo, (string) $locale);
-            }
-            // Initial backfill: create the same published/fa file tree in every enabled locale.
+            // This stage only mirrors Persian published files into enabled locale folders.
+            // Translation queues and automatic ChatGPT order generation are intentionally not run here.
             cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
-            if ($activeLocales === []) {
-                // Source pages also need their new root-page canonical URLs when no target locale is enabled yet.
-                $sourceQueue = $pdo->prepare(
-                    "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-                     SELECT 'entry', public_id, 'fa', 'module-upgrade', 'pending'
-                     FROM content_items WHERE status = 'published'
-                     ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-                );
-                $sourceQueue->execute();
-                $sourceChromeQueue = $pdo->prepare(
-                    "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
-                     VALUES ('site', 'source-chrome', 'fa', 'module-upgrade', 'pending')
-                     ON DUPLICATE KEY UPDATE reason = VALUES(reason), updated_at = CURRENT_TIMESTAMP"
-                );
-                $sourceChromeQueue->execute();
-            }
-            // Re-evaluate every saved draft and published item once after the metadata-aware translation schema migration.
-            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
-            $upgradeRevision = 'translation-reconcile-multilingual-upgrade-' . hash('sha256',
-                (string) ($context['from_version'] ?? 'unknown') . ':' . (string) ($context['manifest']['version'] ?? 'unknown')
-            );
-            $lastId = 0;
-            do {
-                $backfill = $pdo->prepare(
-                    "SELECT id, public_id FROM content_items
-                     WHERE status = 'published' AND id > :last_id
-                     ORDER BY id ASC LIMIT 200"
-                );
-                $backfill->execute(['last_id' => $lastId]);
-                $rows = $backfill->fetchAll(PDO::FETCH_ASSOC);
-                foreach ($rows as $row) {
-                    $lastId = max($lastId, (int) $row['id']);
-                    cms_order_chatgpt_enqueue_content_event($pdo, (string) $row['public_id'], $upgradeRevision);
-                }
-            } while (count($rows) === 200);
             cms_multilingual_build_locale_map($pdo);
             cms_multilingual_build_homepage_map($pdo);
             try {

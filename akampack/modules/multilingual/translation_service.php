@@ -1888,7 +1888,6 @@ function cms_multilingual_content_html_path(string $locale, string $contentType,
         . $slug . '/index.html';
 }
 
-/** Stable same-name HTML file used as the editable translation artifact in each locale folder. */
 /**
  * Keep every enabled locale's published tree as an exact byte-for-byte mirror
  * of published/fa. This is a file-copy stage only: no translation or HTML rewrite.
@@ -1958,6 +1957,7 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
     return $synced;
 }
 
+/** Stable same-name HTML file used as the editable translation artifact in each locale folder. */
 function cms_multilingual_content_translation_file_path(string $locale, string $contentType, string $slug): string
 {
     if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
@@ -2750,15 +2750,10 @@ function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOut
                 ->execute(['locale' => $locale]);
             cms_multilingual_remove_locale_outputs($locale);
         }
-        cms_multilingual_queue_source_chrome($pdo);
-        cms_multilingual_queue_all_switcher_rebuilds($pdo);
-        if ($enabled && ($wasEnabled === false || $wasEnabled === '0' || $wasEnabled === 0 || $wasEnabled === null)) {
+        if ($enabled) {
+            // Enabling or editing a locale only mirrors the Persian source tree.
+            // Do not enqueue translation, shared-component, or URL rebuild jobs here.
             cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
-            cms_multilingual_queue_locale_refresh($pdo, $locale);
-            cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
-        } elseif ($enabled && (($oldPrefix !== null && $oldPrefix !== $urlPrefix) || $settingsChanged)) {
-            cms_multilingual_build_shared_chrome($pdo, $locale, true);
-            cms_multilingual_queue_locale_url_rebuild($pdo, $locale);
         }
     }
 }
