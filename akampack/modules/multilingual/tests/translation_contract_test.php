@@ -227,13 +227,13 @@ $draftFreshnessSource = [
     'source_hash' => hash('sha256', 'source-revision-1'),
     'title' => 'عنوان صفحه',
     'slug' => 'page-slug',
-    'excerpt' => '',
     'excerpt' => 'خلاصه مقاله',
 ];
 $draftFreshnessEntry = [
     'status' => 'published',
     'source_hash' => $draftFreshnessSource['source_hash'],
     'source_meta_hash' => hash('sha256', 'عنوان صفحه' . "\x1f" . 'page-slug' . "\x1f" . 'خلاصه مقاله'),
+    'excerpt' => 'English summary',
     'equivalence_verified' => 1,
     'pending_body_html_path' => null,
 ];
