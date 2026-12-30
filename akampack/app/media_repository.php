@@ -1163,13 +1163,40 @@ function cms_media_repository_export_transfer_media_from_url(
 }
 
 /** Fetch one media record using its public identifier. */
+/** Build a strong media ETag from the persisted content digest and immutable file metadata. */
+function cms_media_http_etag(array $item, array $stat): string
+{
+    $contentHash = (string) ($item['content_sha256'] ?? '');
+    $size = filter_var($item['file_size'] ?? null, FILTER_VALIDATE_INT);
+    $mtime = filter_var($stat['mtime'] ?? null, FILTER_VALIDATE_INT);
+    $ctime = filter_var($stat['ctime'] ?? null, FILTER_VALIDATE_INT);
+    $inode = filter_var($stat['ino'] ?? null, FILTER_VALIDATE_INT);
+    $device = filter_var($stat['dev'] ?? null, FILTER_VALIDATE_INT);
+    if (preg_match('/\\A[a-f0-9]{64}\\z/D', $contentHash) !== 1
+        || $size === false || $size < 1
+        || $mtime === false || $mtime < 0
+        || $ctime === false || $ctime < 0
+        || $inode === false || $inode < 0
+        || $device === false || $device < 0) {
+        throw new InvalidArgumentException('اطلاعات ETag رسانه معتبر نیست.');
+    }
+    return '"' . hash('sha256', implode(':', [
+        $contentHash,
+        (string) $size,
+        (string) $mtime,
+        (string) $ctime,
+        (string) $device,
+        (string) $inode,
+    ])) . '"';
+}
+
 function cms_media_repository_find(PDO $pdo, string $publicId): ?array
 {
     if (!cms_media_public_id_is_valid($publicId)) {
         return null;
     }
     $statement = $pdo->prepare(
-        'SELECT id, public_id, stored_name, original_name, mime_type, file_size,
+        'SELECT id, public_id, stored_name, content_sha256, original_name, mime_type, file_size,
                 width, height, alt_text, created_by, created_at
          FROM media_items WHERE public_id = :public_id LIMIT 1'
     );
