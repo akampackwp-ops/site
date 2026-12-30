@@ -62,6 +62,10 @@ $assert(str_contains($rootRewrite, 'RewriteRule ^$ static.php?locale=fa&type=hom
 $assert(str_contains($publishedRules, 'Cache-Control "public, max-age=300')
     && str_contains($publishedRules, 'Cache-Control "no-store"'),
     'successful static HTML receives a bounded cache while fallback and errors are not stored');
+$assert(str_contains($static, "'Cache-Control: private, no-store, max-age=0, must-revalidate'")
+    && str_contains($static, "'Cache-Control: public, max-age=0, must-revalidate'")
+    && str_contains($static, '$showStaticAdminTools'),
+    'authenticated static admin tools are never stored in a shared cache');
 $assert(!str_contains($service, 'mod_multilingual_translation_jobs')
     && !str_contains($service, 'mod_multilingual_segment_memory')
     && !str_contains($service, 'cms_multilingual_site_seo_ready'),
