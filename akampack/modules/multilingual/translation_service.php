@@ -108,7 +108,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     }
 
     $findEntry = $pdo->prepare(
-        'SELECT slug, html_path, status, source_hash, equivalence_verified, pending_body_html_path FROM mod_multilingual_entries
+        'SELECT slug, html_path, status, source_hash, source_meta_hash, equivalence_verified, pending_body_html_path FROM mod_multilingual_entries
          WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
     );
     $checkSlug = $pdo->prepare(
@@ -168,11 +168,16 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $entrySourceIsCurrent = is_array($entry)
             && is_string($entry['source_hash'] ?? null)
             && hash_equals($sourceHash, (string) $entry['source_hash']);
+        $sourceMetaHash = hash('sha256', (string) $source['title'] . "\x1f" . (string) $source['slug']);
+        $entryMetaIsCurrent = is_array($entry)
+            && is_string($entry['source_meta_hash'] ?? null)
+            && hash_equals($sourceMetaHash, (string) $entry['source_meta_hash']);
         $hasPendingDraftPath = is_array($entry)
             && is_string($entry['pending_body_html_path'] ?? null)
             && trim((string) $entry['pending_body_html_path']) !== '';
         $needsDraftBuild = !is_array($entry)
             || !$entrySourceIsCurrent
+            || !$entryMetaIsCurrent
             || (!$hasPendingDraftPath && (($entry['status'] ?? '') !== 'published'
                 || (int) ($entry['equivalence_verified'] ?? 0) !== 1));
         $entryValues = [
