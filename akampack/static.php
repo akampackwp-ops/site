@@ -816,6 +816,52 @@ if ($canServe) {
         }
         $html = substr_replace($html, '', $switcherStart, $removeEnd - $switcherStart);
     }
+    // Legacy pages without a per-page switcher payload still receive the enabled locale options.
+    if ($languageSwitcher === '' && $moduleActive && $publishedRoot !== false) {
+        $fallbackLabels = [
+            'fa' => ['fa' => 'فارسی', 'en' => 'انگلیسی', 'ar' => 'عربی', 'fr-FR' => 'فرانسوی', 'ru-RU' => 'روسی', 'zh-CN' => 'چینی', 'tr-TR' => 'ترکی'],
+            'en' => ['fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic', 'fr-FR' => 'French', 'ru-RU' => 'Russian', 'zh-CN' => 'Chinese', 'tr-TR' => 'Turkish'],
+            'ar' => ['fa' => 'الفارسية', 'en' => 'الإنجليزية', 'ar' => 'العربية', 'fr-FR' => 'الفرنسية', 'ru-RU' => 'الروسية', 'zh-CN' => 'الصينية', 'tr-TR' => 'التركية'],
+        ];
+        $fallbackFlags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
+        $fallbackAnchors = [];
+        $appendFallback = static function (string $targetLocale, string $href) use ($locale, $fallbackLabels, $fallbackFlags): string {
+            if ($targetLocale === $locale || preg_match('~\\A/(?!/)~', $href) !== 1) return '';
+            $language = strtolower(substr($targetLocale, 0, 2));
+            $label = $fallbackLabels[$locale][$targetLocale] ?? strtoupper($targetLocale);
+            $flag = isset($fallbackFlags[$language])
+                ? '<img src="' . $fallbackFlags[$language] . '" alt="" width="24" height="17">'
+                : '';
+            return '<a class="hem2-language-option" href="' . htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . '" lang="' . htmlspecialchars($targetLocale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+                . $flag . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
+        };
+        if ($locale !== 'fa') {
+            $faAnchor = $appendFallback('fa', '/');
+            if ($faAnchor !== '') $fallbackAnchors[] = $faAnchor;
+        }
+        foreach ($localePrefixMap as $prefix => $targetLocale) {
+            if (!is_string($prefix) || !is_string($targetLocale)
+                || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
+                || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $targetLocale) !== 1) {
+                continue;
+            }
+            $anchor = $appendFallback($targetLocale, '/' . $prefix . '/');
+            if ($anchor !== '') $fallbackAnchors[] = $anchor;
+        }
+        $languageSwitcher = implode('', $fallbackAnchors);
+        if ($languageSwitcher !== '' && is_string($sharedHeader)) {
+            $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
+            if (str_contains($sharedHeader, $switcherSlot)) {
+                $sharedHeader = str_replace($switcherSlot, $languageSwitcher, $sharedHeader);
+            } else {
+                $legacyHeaderClose = strripos($sharedHeader, '</header>');
+                if ($legacyHeaderClose !== false) {
+                    $sharedHeader = substr_replace($sharedHeader, $languageSwitcher, $legacyHeaderClose, 0);
+                }
+            }
+        }
+    }
     // A page-builder token is a slot for the same approved per-page links used by the shared header.
     // If no alternate language is published, remove the token rather than exposing it as text.
     $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
