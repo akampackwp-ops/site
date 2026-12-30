@@ -50,6 +50,7 @@ Options -Indexes
   # locale-specific shared header/footer while still reading the prebuilt page body.
   # Keep legacy permalink redirects before the content routes.
   RewriteRule ^page/([^/]+)/?$ $1/ [R=301,L,NE]
+  RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/page/([^/]+)/?$ $1/$2/ [R=301,L,NE]
 
   # Category archives and pagination are generated as independent HTML files.
   RewriteRule ^blog/category/([^/]+)/page/((?:[2-9]|[1-9][0-9]{1,5}))/?$ static.php?locale=fa&type=archive&category_slug=$1&archive_page=$2 [B,QSA,END]
