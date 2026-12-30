@@ -89,7 +89,7 @@ header('Cross-Origin-Resource-Policy: same-site');
 $ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
 $notModified = false;
 $hasIfNoneMatch = is_string($ifNoneMatch) && trim($ifNoneMatch) !== '';
-if ($hasIfNoneMatch) {
+if ($hasIfNoneMatch && strlen($ifNoneMatch) <= 8192) {
     $ifNoneMatch = trim($ifNoneMatch);
     if ($ifNoneMatch === '*') {
         $notModified = true;
@@ -106,7 +106,7 @@ if ($hasIfNoneMatch) {
             }
         }
     }
-} elseif ($lastModified > 0 && is_string($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? null)) {
+} elseif (!$hasIfNoneMatch && $lastModified > 0 && is_string($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? null)) {
     $modifiedSince = strtotime((string) $_SERVER['HTTP_IF_MODIFIED_SINCE']);
     $notModified = $modifiedSince !== false && $lastModified <= $modifiedSince;
 }
