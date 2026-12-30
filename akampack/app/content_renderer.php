@@ -289,6 +289,8 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
                             $keep = in_array($name, ['class','id','title','alt','width','height','loading','decoding','role','colspan','rowspan','scope','target','type','rel','rx','controls','autoplay','muted','loop','playsinline','preload','poster','viewbox','d','cx','cy','r','x','y','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','points','transform','xmlns','preserveaspectratio','fill-rule','clip-rule','offset','stop-color','stop-opacity','opacity','disabled','name','value','placeholder','autocomplete','required','rows','cols','minlength','maxlength','pattern','checked','readonly','multiple','selected','min','max','step','accept','size','inputmode','wrap','for','label','method','enctype','action','formaction'], true)
                                 || str_starts_with($name, 'aria-')
                                 || ($tag === 'details' && $name === 'open')
+                                || ($name === 'data-page-section-id'
+                                    && preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\\z/D', $value) === 1)
                                 || (str_starts_with($name, 'data-')
                                     && !in_array($name, ['data-page-section-id', 'data-cms-builder'], true)
                                     && !str_starts_with($name, 'data-builder-'))
