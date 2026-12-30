@@ -83,6 +83,14 @@ $assert(!preg_match('~<loc>https://example\\.test/ar/</loc>~', $xml),
 $assert(str_contains($xml, '<loc>https://example.test/other-persian/</loc>')
     && str_contains($xml, '<loc>https://example.test/en/other-english/</loc>'), 'ordinary page and independently named translation are both included');
 
+$pdo->exec("INSERT INTO content_items (id, public_id, content_type, status, slug, updated_at, published_at) VALUES
+    (19999, 'source-article', 'article', 'published', 'source-article', '2026-12-25 10:00:00', '2026-12-01 10:00:00')");
+$pdo->exec("INSERT INTO mod_multilingual_entries (source_content_id, locale, content_type, slug, status, equivalence_verified, updated_at, published_at) VALUES
+    ('source-article', 'en', 'article', 'translated-article', 'published', 1, '2026-12-25 11:00:00', '2026-12-02 10:00:00')");
+$postXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'post');
+$assert(str_contains($postXml, '<loc>https://example.test/article/source-article/</loc>')
+    && str_contains($postXml, '<loc>https://example.test/en/article/translated-article/</loc>'),
+    'source and translated article sitemap entries retain /article/ in their public paths');
 $GLOBALS['kaveh_sitemap_test_settings'] = ['homepage_page_id' => 1, 'blog_homepage_page_id' => 2];
 $blogSelectedXml = cms_seo_sitemap_xml($pdo, ['site_url' => 'https://example.test'], 'page');
 $assert(str_contains($blogSelectedXml, '<loc>https://example.test/other-persian/</loc>')
