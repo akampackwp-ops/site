@@ -188,6 +188,33 @@ $assert(str_contains($service, '$translationNeedsDraft')
     && str_contains($service, 'pending_body_html_path'),
     'maintenance-only queue rebuilds do not create duplicate drafts for current verified translations');
 
+$draftFreshnessSource = [
+    'source_hash' => hash('sha256', 'source-revision-1'),
+    'title' => 'عنوان صفحه',
+    'slug' => 'page-slug',
+];
+$draftFreshnessEntry = [
+    'status' => 'published',
+    'source_hash' => $draftFreshnessSource['source_hash'],
+    'source_meta_hash' => hash('sha256', 'عنوان صفحه' . "\\x1f" . 'page-slug'),
+    'equivalence_verified' => 1,
+    'pending_body_html_path' => null,
+];
+$assert(!cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $draftFreshnessSource),
+    'maintenance-only queue work does not reopen a current, verified translation');
+$changedDraftSource = $draftFreshnessSource;
+$changedDraftSource['source_hash'] = hash('sha256', 'source-revision-2');
+$assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftSource),
+    'a changed Persian source revision still creates a translation draft');
+$changedDraftTitle = $draftFreshnessSource;
+$changedDraftTitle['title'] = 'عنوان جدید';
+$assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftTitle),
+    'a changed source title or slug still creates a translation draft');
+$pendingDraftEntry = $draftFreshnessEntry;
+$pendingDraftEntry['pending_body_html_path'] = 'modules/multilingual/translations/en/page/test.html';
+$assert(cms_multilingual_translation_entry_needs_draft($pendingDraftEntry, $draftFreshnessSource),
+    'an existing pending translation draft remains active through maintenance rebuilds');
+
 $assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2 و LDPE', 'Visit number 2 and LDPE', 'en'),
     'English output preserves technical codes and uses ASCII digits');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'Visit number ۲', 'en'),
