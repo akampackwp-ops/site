@@ -20,6 +20,11 @@ $throws = static function (callable $callback): bool {
     }
 };
 
+$assert(cms_media_ini_size_bytes('8M') === 8 * 1024 * 1024, 'PHP INI megabyte upload limits are converted exactly');
+$assert(cms_media_ini_size_bytes('128M') === 128 * 1024 * 1024, 'larger PHP INI megabyte limits are converted exactly');
+$assert(cms_media_ini_size_bytes('1G') === 1024 * 1024 * 1024, 'gigabyte PHP INI limits are not misread as megabytes');
+$assert(cms_media_ini_size_bytes('4096') === 4096, 'byte-valued PHP INI limits remain byte-valued');
+$assert(cms_media_ini_size_bytes('0') === PHP_INT_MAX && cms_media_ini_size_bytes('-1') === PHP_INT_MAX, 'unlimited PHP INI upload limits remain unlimited');
 $assert(cms_media_original_name('folder\\photo.png') === 'photo.png', 'Windows path components are removed from display names');
 $assert(cms_media_original_name('../photo.png') === 'photo.png', 'Unix path components are removed from display names');
 $assert($throws(static fn () => cms_media_original_name('')), 'empty client filenames are rejected');
@@ -205,7 +210,7 @@ $assert(str_contains($repository, 'A content source is being edited; retry media
 $assert(str_contains($repository, '$currentRevisionMatches !== 1') && str_contains($repository, 'The current immutable content revision cannot be verified'), 'media deletion must refuse to proceed when the current immutable revision cannot be matched to the live source');
 $assert(str_contains($page, 'class="media-filters"') && str_contains($page, 'name="q"') && str_contains($page, 'name="type"') && str_contains($page, 'cms_media_repository_filters($searchInput, $mimeTypeInput)'), 'media gallery exposes validated filename/alt search and image/video filters');
 $assert(str_contains($page, 'cms_media_repository_list($pdo, $page, 48, $filters)') && str_contains($page, 'class="pagination"') && str_contains($page, '$pageUrl') && str_contains($page, '$query[\'q\']') && str_contains($page, '$query[\'type\']'), 'media gallery applies active filters to results and preserves them across pagination');
-$assert(str_contains($page, 'post_max_size') && str_contains($page, 'UPLOAD_ERR_INI_SIZE') && str_contains($page, 'UPLOAD_ERR_NO_TMP_DIR'), 'upload page explains PHP request-size and individual upload errors');
+$assert(str_contains($page, 'post_max_size') && str_contains($page, 'cms_media_ini_size_bytes(ini_get(\\'post_max_size\\'))') && str_contains($page, 'UPLOAD_ERR_INI_SIZE') && str_contains($page, 'UPLOAD_ERR_NO_TMP_DIR'), 'upload page parses the exact PHP request-size unit and explains individual upload errors');
 $assert(str_contains($mediaJs, 'extensionTypes[extension]'), 'client upload validation accepts known file extensions when the browser omits MIME type');
 $assert(substr_count($mediaJs, "replace(/\\s+/g") === 3 && !str_contains($mediaJs, 'replace(/\\\\s+/g'), 'media save diagnostics normalize actual whitespace rather than literal backslash-s text');
 $assert(str_contains($page, '$totalPages') && str_contains($page, '$pageUrl') && str_contains($page, '$totalItems = cms_media_repository_count($pdo, $filters)'), 'media gallery page count is calculated from filtered results');
