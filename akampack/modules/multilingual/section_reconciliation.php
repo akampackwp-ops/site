@@ -1,6 +1,18 @@
 <?php
 declare(strict_types=1);
 
+function cms_multilingual_locale_is_valid_target(string $locale): bool
+{
+    return $locale !== 'fa'
+        && preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) === 1;
+}
+
+function cms_multilingual_locale_direction(string $locale): string
+{
+    $language = strtolower(explode('-', $locale, 2)[0]);
+    return in_array($language, ['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi'], true) ? 'rtl' : 'ltr';
+}
+
 /**
  * Reconcile section records without touching files or persistence.
  *
@@ -234,7 +246,7 @@ function cms_multilingual_section_memory_approve(
 ): void {
     if (!function_exists('cms_content_json_id_is_valid')
         || !cms_content_json_id_is_valid($sourceContentId)
-        || !in_array($locale, ['ar', 'en'], true)
+        || !cms_multilingual_locale_is_valid_target($locale)
         || preg_match('/\\A[A-Za-z0-9][A-Za-z0-9_-]{0,79}\\z/D', $sectionId) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || $sourceHtml === '' || $translationHtml === ''
@@ -387,7 +399,7 @@ function cms_multilingual_section_memory_capture_validated_page(
     string $sourceHtml,
     string $translationHtml
 ): int {
-    if (!in_array($locale, ['ar', 'en'], true) || $pdo->inTransaction()) return 0;
+    if (!cms_multilingual_locale_is_valid_target($locale) || $pdo->inTransaction()) return 0;
     try {
         $sourceSections = cms_multilingual_extract_section_records($sourceHtml);
         $targetSections = cms_multilingual_extract_section_records($translationHtml);
@@ -439,7 +451,7 @@ function cms_multilingual_replace_main_sections_for_draft(
     array $sections,
     string $locale
 ): string {
-    if (!in_array($locale, ['ar', 'en'], true) || $shellHtml === '' || !class_exists(DOMDocument::class)
+    if (!cms_multilingual_locale_is_valid_target($locale) || $shellHtml === '' || !class_exists(DOMDocument::class)
         || $sections === []) {
         throw new InvalidArgumentException('پوسته یا سکشن‌های پیش‌نویس ترجمه معتبر نیستند.');
     }
@@ -499,7 +511,7 @@ function cms_multilingual_replace_main_sections_for_draft(
         if ($htmlNodes->length === 1 && $htmlNodes->item(0) instanceof DOMElement) {
             $htmlRoot = $htmlNodes->item(0);
             $htmlRoot->setAttribute('lang', $locale);
-            $htmlRoot->setAttribute('dir', $locale === 'ar' ? 'rtl' : 'ltr');
+            $htmlRoot->setAttribute('dir', cms_multilingual_locale_direction($locale));
         }
         $output = $document->saveHTML();
         if (!is_string($output) || $output === '') {
