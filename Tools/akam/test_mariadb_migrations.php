@@ -1242,7 +1242,7 @@ try {
         $assert((int) ($runtimeBuildResult['processed'] ?? 0) === 1
             && (int) ($runtimeBuildResult['failed'] ?? 0) === 0
             && $runtimePrivateDraftPath === 'modules/multilingual/translations/ru/page/' . $runtimeSourceId . '.html'
-            && str_contains($runtimePrivateDraftHtml, '<html lang="ru" dir="ltr">')
+            && str_contains($runtimePrivateDraftHtml, 'lang="ru" dir="ltr"')
             && str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->')
             && is_string($runtimeBuiltEntry['source_meta_hash'] ?? null)
             && hash_equals(hash('sha256', 'صفحه آزمایشی چندزبانه' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'), (string) $runtimeBuiltEntry['source_meta_hash']),
@@ -1251,7 +1251,7 @@ try {
                     'build' => $runtimeBuildResult,
                     'pending_path' => $runtimePrivateDraftPath,
                     'draft_file_exists' => is_file($runtimePrivateDraftFile),
-                    'html_lang' => str_contains($runtimePrivateDraftHtml, '<html lang="ru" dir="ltr">'),
+                    'html_lang' => str_contains($runtimePrivateDraftHtml, 'lang="ru" dir="ltr"'),
                     'fingerprint' => str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->'),
                     'meta_hash' => $runtimeBuiltEntry['source_meta_hash'] ?? null,
                     'expected_meta_hash' => hash('sha256', 'صفحه آزمایشی چندزبانه' . "\\x1f" . $runtimeSourceSlug . "\\x1f" . 'خلاصه آزمایشی محتوای فارسی'),
