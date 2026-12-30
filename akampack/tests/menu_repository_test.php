@@ -47,6 +47,16 @@ $assert(is_string($menuRepositorySource)
     && !str_contains($menuRepositorySource, "CONCAT('/page/', p.slug, '/')"),
     'dynamic menu items point directly to canonical root-level page URLs instead of the legacy redirect route');
 
+foreach (['create', 'set_status', 'add_item', 'update_item', 'delete_item', 'delete', 'update_html', 'update_appearance'] as $mutation) {
+    $functionStart = strpos($menuRepositorySource, 'function cms_menu_repository_' . $mutation . '(');
+    $functionEnd = $functionStart === false ? false : strpos($menuRepositorySource, "\nfunction ", $functionStart + 10);
+    $functionBody = $functionStart !== false
+        ? substr($menuRepositorySource, $functionStart, $functionEnd === false ? null : $functionEnd - $functionStart)
+        : '';
+    $assert($functionStart !== false && str_contains($functionBody, 'cms_menu_repository_notify_multilingual('),
+        'menu mutation ' . $mutation . ' queues a shared-fragment refresh');
+}
+
 
 $root = dirname(__DIR__);
 $admin = file_get_contents($root . '/admin/menus.php');
