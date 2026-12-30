@@ -753,6 +753,11 @@ if ($multilingualEnabled) {
              LEFT JOIN content_items c ON c.public_id = e.source_content_id
              WHERE e.content_type IN ('page', 'article')
                AND c.status = 'published'
+               AND EXISTS (
+                   SELECT 1 FROM mod_multilingual_languages active_locale
+                   WHERE active_locale.locale = e.locale
+                     AND active_locale.is_source = 0 AND active_locale.is_enabled = 1
+               )
                AND e.pending_body_html_path IS NOT NULL
                AND e.pending_body_html_path <> ''
              ORDER BY e.updated_at DESC
