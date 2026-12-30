@@ -95,7 +95,12 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_save_language(PD
     && str_contains($serviceSource, 'if ($rebuildOutputs)')
     && str_contains($settingsSource, 'cms_multilingual_save_language($pdo, $input, true)')
     && str_contains($settingsSource, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
+    && str_contains($settingsSource, "'zh-CN' =>")
+    && str_contains($settingsSource, "'fr-FR' =>")
+    && str_contains($settingsSource, "'ru-RU' =>")
+    && str_contains($settingsSource, "'tr-TR' =>")
     && str_contains($serviceSource, "'translation-requested'")
+    && !str_contains($serviceSource, "($enabled === true && !in_array($locale, ['ar', 'en'], true))")
     && !str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)'),
     'enabling any target locale rebuilds route maps and backfills a notice, draft entry and build job for every published source');
 
