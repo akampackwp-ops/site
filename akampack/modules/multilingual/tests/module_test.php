@@ -36,10 +36,10 @@ $updateLifecycle = $updateStart !== false && $updateEnd !== false
     ? substr($moduleSource, $updateStart, $updateEnd - $updateStart) : '';
 $assert($updateLifecycle !== ''
     && str_contains($updateLifecycle, "SELECT public_id FROM content_items")
-    && str_contains($updateLifecycle, "cms_multilingual_build_source_entry($pdo, $publishedSourceId, false)")
-    && str_contains($updateLifecycle, "cms_multilingual_build_source_archive($pdo)")
-    && str_contains($updateLifecycle, "cms_multilingual_build_shared_chrome($pdo, 'fa', true)")
-    && str_contains($updateLifecycle, "cms_multilingual_sync_source_tree_to_enabled_locales($pdo)")
+    && str_contains($updateLifecycle, 'cms_multilingual_build_source_entry($pdo, $publishedSourceId, false)')
+    && str_contains($updateLifecycle, 'cms_multilingual_build_source_archive($pdo)')
+    && str_contains($updateLifecycle, 'cms_multilingual_build_shared_chrome($pdo, \'fa\', true)')
+    && str_contains($updateLifecycle, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo)')
     && !str_contains($updateLifecycle, 'cms_multilingual_publish_translation_notices'),
     'module upgrade rebuilds existing published Persian HTML with SEO and featured-image metadata before mirroring, without creating translation notices');
 
