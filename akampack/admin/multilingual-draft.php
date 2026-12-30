@@ -37,8 +37,9 @@ try {
     );
     $statement->execute(['source_id' => $sourceId, 'locale' => $locale]);
     $entry = $statement->fetch(PDO::FETCH_ASSOC);
-    $expectedRelativePath = 'modules/multilingual/translations/' . $locale . '/page/' . $sourceId . '.html';
-    if (!is_array($entry) || ($entry['content_type'] ?? '') !== 'page'
+    $contentType = is_array($entry) ? (string) ($entry['content_type'] ?? '') : '';
+    $expectedRelativePath = 'modules/multilingual/translations/' . $locale . '/' . $contentType . '/' . $sourceId . '.html';
+    if (!is_array($entry) || !in_array($contentType, ['page', 'article'], true)
         || !is_string($entry['pending_body_html_path'] ?? null)
         || !hash_equals($expectedRelativePath, $entry['pending_body_html_path'])) {
         http_response_code(404);
@@ -70,7 +71,7 @@ try {
         throw new RuntimeException('محتوای پیش‌نویس قابل‌خواندن نیست.');
     }
 
-    $filename = 'translation-draft-' . $sourceId . '-' . $locale . '.html';
+    $filename = 'translation-draft-' . $contentType . '-' . $sourceId . '-' . $locale . '.html';
     header('Content-Type: text/html; charset=UTF-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Content-Length: ' . strlen($html));
