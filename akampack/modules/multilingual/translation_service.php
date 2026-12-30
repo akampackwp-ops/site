@@ -4781,9 +4781,9 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 }
                 $sourceArchiveDirty = true;
             } elseif ($job['target_type'] === 'entry') {
-                // Record current section revisions for page translations. This does
-                // not touch the published target HTML; GitHub remains the review source.
-                if (($sourceRow['content_type'] ?? '') === 'page') {
+                // Record current section revisions for page and article translations.
+                // Legacy content without stable section IDs remains on the full-HTML notice path.
+                if (in_array((string) ($sourceRow['content_type'] ?? ''), ['page', 'article'], true)) {
                     $sourceSlug = (string) ($sourceRow['slug'] ?? '');
                     $sourceRelative = 'published/fa/' . $sourceSlug . '/index.html';
                     $sourceOutputQuery = $pdo->prepare(
@@ -5107,7 +5107,7 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
 /** Recover translation jobs abandoned by a terminated provider worker. */
 
 /**
- * Build a private, non-public target draft from approved section memory.
+ * Build a private, non-public page or article draft from approved section memory.
  * The current published destination file is used only as a shell; its main
  * content is replaced in the private copy and never modified here.
  *
@@ -5129,7 +5129,8 @@ function cms_multilingual_build_section_translation_draft(
     );
     $entryQuery->execute(['source_id' => $sourceContentId, 'locale' => $locale]);
     $entry = $entryQuery->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($entry) || ($entry['content_type'] ?? '') !== 'page'
+    $contentType = is_array($entry) ? (string) ($entry['content_type'] ?? '') : '';
+    if (!is_array($entry) || !in_array($contentType, ['page', 'article'], true)
         || !is_string($entry['slug'] ?? null)
         || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $entry['slug']) !== 1) {
         throw new RuntimeException('رکورد برگه مقصد برای ساخت پیش‌نویس پیدا نشد یا معتبر نیست.');
@@ -5181,11 +5182,11 @@ function cms_multilingual_build_section_translation_draft(
     if ($privateRoot === false) throw new RuntimeException('ریشه فضای خصوصی ترجمه در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory(
         $privateRoot,
-        ['modules', 'multilingual', 'translations', $locale, 'page']
+        ['modules', 'multilingual', 'translations', $locale, $contentType]
     );
     $filename = $sourceContentId . '.html';
     cms_multilingual_write_html($directory, $filename, $draftHtml);
-    $relativePrivatePath = 'modules/multilingual/translations/' . $locale . '/page/' . $filename;
+    $relativePrivatePath = 'modules/multilingual/translations/' . $locale . '/' . $contentType . '/' . $filename;
     $update = $pdo->prepare(
         "UPDATE mod_multilingual_entries
          SET pending_body_html_path = :path
