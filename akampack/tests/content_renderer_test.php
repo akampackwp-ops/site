@@ -78,6 +78,14 @@ $assert(str_contains($rendered, 'loading="lazy" decoding="async"'), 'section ima
 
 $stableStructuredSection = cms_content_render_sections(['sections' => [['type' => 'hero', 'section_id' => 'sec-home-hero', 'heading' => 'معرفی']]]);
 $assert(str_contains($stableStructuredSection, 'data-page-section-id="sec-home-hero"'), 'structured page sections publish their persisted stable identity');
+$stableCustomHtmlSection = cms_content_render_sections(['sections' => [[
+    'type' => 'html',
+    'section_id' => 'sec-custom-contact',
+    'html' => '<div class="custom-contact"><section><h2>تماس</h2></section></div>',
+]]]);
+$assert(str_contains($stableCustomHtmlSection, 'data-page-section-id="sec-custom-contact"')
+    && str_contains($stableCustomHtmlSection, 'class="custom-contact"'),
+    'custom HTML sections publish their persisted identity on the stable root without replacing the custom markup');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'section_id' => '../invalid']]]), 'renderer rejects unsafe section identities');
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'section_id' => 'same-id'], ['type' => 'text', 'section_id' => 'same-id']]]), 'renderer rejects duplicate section identities within one content document');
 
