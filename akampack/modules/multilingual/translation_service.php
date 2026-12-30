@@ -4146,7 +4146,15 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
             }
             $contentType = in_array((string) ($sourceOutput['content_type'] ?? ''), ['page', 'article'], true)
                 ? (string) $sourceOutput['content_type']
-                : (($match[1] ?? '') === 'article' ? 'article' : 'page');
+                : (($match[1] ?? '') === 'article' ? 'article' : '');
+            if ($contentType === '') {
+                $translationType = $pdo->prepare(
+                    'SELECT content_type FROM mod_multilingual_entries WHERE source_content_id = :source_id LIMIT 1'
+                );
+                $translationType->execute(['source_id' => $sourceId]);
+                $candidateType = $translationType->fetchColumn();
+                $contentType = in_array($candidateType, ['page', 'article'], true) ? (string) $candidateType : 'page';
+            }
             cms_multilingual_record_slug_redirect($root, 'fa', $contentType, $match[2], null, 410);
             cms_multilingual_purge_generated_file(
                 $root,
