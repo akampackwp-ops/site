@@ -566,6 +566,18 @@ if ($canServe) {
     if ($switcherStart !== false && $switcherEnd !== false && is_string($sharedHeader)) {
         $switcherContentStart = $switcherStart + strlen($switcherPayloadStart);
         $languageSwitcher = substr($html, $switcherContentStart, $switcherEnd - $switcherContentStart);
+        // The active locale is implicit; show only destinations the visitor can switch to.
+        $languageSwitcher = preg_replace_callback(
+            '~<li\\b[^>]*>.*?</li>~is',
+            static function (array $item) use ($locale): string {
+                if (preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $item[0], $match) === 1
+                    && hash_equals($locale, (string) $match[1])) {
+                    return '';
+                }
+                return $item[0];
+            },
+            $languageSwitcher
+        ) ?? $languageSwitcher;
 
         // Older cached pages may have an empty payload because they were built
         // before their locale equivalent existed. Keep the dropdown available
