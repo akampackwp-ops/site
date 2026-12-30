@@ -4685,10 +4685,14 @@ function cms_multilingual_remove_mirrored_source_file(PDO $pdo, string $sourceRe
         $relative = preg_replace('/\\Apublished\\/fa\\//', 'published/' . $locale . '/', $sourceRelativePath, 1);
         if (!is_string($relative)) continue;
         $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-        $localeRoot = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
-        if (is_link($localeRoot)) throw new RuntimeException('پوشه زبان برای پاک‌سازی فایل همسان symlink است.');
+        $currentPath = $root;
+        foreach (explode('/', $relative) as $segment) {
+            $currentPath .= DIRECTORY_SEPARATOR . $segment;
+            if (is_link($currentPath)) {
+                throw new RuntimeException('مسیر فایل همسان برای پاک‌سازی symlink است.');
+            }
+        }
         $parent = dirname($path);
-        if (is_link($parent) || is_link($path)) throw new RuntimeException('مسیر فایل همسان برای پاک‌سازی symlink است.');
         if (is_file($path)) {
             $real = realpath($path);
             if (!is_string($real) || !cms_multilingual_path_within($real, $root) || !@unlink($real)) {
