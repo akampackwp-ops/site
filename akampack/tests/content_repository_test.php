@@ -71,6 +71,43 @@ if (!is_string($repositorySource)) {
     throw new RuntimeException('Could not read content repository source.');
 }
 $tests = 0;
+$legacySections = [
+    'sections' => [
+        ['type' => 'hero', 'heading' => 'عنوان قدیمی'],
+        ['type' => 'html', 'html' => '<section><h2>متن قدیمی</h2></section>'],
+    ],
+];
+$identifiedSections = cms_content_repository_ensure_section_ids($legacySections);
+$firstSectionId = $identifiedSections['sections'][0]['section_id'] ?? '';
+$secondSectionId = $identifiedSections['sections'][1]['section_id'] ?? '';
+$assert(preg_match('/\\Asec-[a-f0-9]{16}\\z/D', $firstSectionId) === 1
+    && preg_match('/\\Asec-[a-f0-9]{16}\\z/D', $secondSectionId) === 1
+    && $firstSectionId !== $secondSectionId,
+    'legacy builder sections receive unique persistent identities when first saved');
+$editedLegacySections = cms_content_repository_ensure_section_ids([
+    'sections' => [
+        ['type' => 'hero', 'heading' => 'عنوان تازه'],
+        ['type' => 'html', 'html' => '<section><h2>متن تازه</h2></section>'],
+    ],
+], $identifiedSections);
+$assert($editedLegacySections['sections'][0]['section_id'] === $firstSectionId
+    && $editedLegacySections['sections'][1]['section_id'] === $secondSectionId,
+    'same-position legacy sections retain their prior IDs when their Persian content changes');
+$explicitSectionId = cms_content_repository_ensure_section_ids([
+    'sections' => [['type' => 'text', 'section_id' => 'stable-custom-id', 'heading' => 'عنوان']],
+]);
+$assert($explicitSectionId['sections'][0]['section_id'] === 'stable-custom-id',
+    'valid builder-provided section IDs are never replaced');
+$throws(static fn () => cms_content_repository_ensure_section_ids([
+    'sections' => [
+        ['type' => 'text', 'section_id' => 'duplicate'],
+        ['type' => 'html', 'section_id' => 'duplicate'],
+    ],
+]), 'duplicate section IDs are rejected before the source JSON is written');
+$throws(static fn () => cms_content_repository_ensure_section_ids([
+    'sections' => [['type' => 'text', 'section_id' => '../unsafe']],
+]), 'unsafe section IDs are rejected before the source JSON is written');
+$tests++;
 $assert(str_contains($repositorySource, "ORDER BY published_at DESC, id DESC")
     && str_contains($repositorySource, "ORDER BY updated_at DESC, id DESC"),
     'published lists sort by publication date while other lists sort by last update');
@@ -84,7 +121,9 @@ $createSource = is_int($createStart) && is_int($updateStart) ? substr($repositor
 $updateSource = is_int($updateStart) && is_int($deleteStart) ? substr($repositorySource, $updateStart, $deleteStart - $updateStart) : '';
 $deleteSource = is_int($deleteStart) && is_int($archiveStartForGuard) ? substr($repositorySource, $deleteStart, $archiveStartForGuard - $deleteStart) : '';
 $statusSource = is_int($archiveStartForGuard) ? substr($repositorySource, $archiveStartForGuard) : '';
-$assert($createSource !== '' && $updateSource !== '' && $deleteSource !== ''
+$assert(str_contains($createSource, 'cms_content_repository_ensure_section_ids($content)')
+    && str_contains($updateSource, 'cms_content_repository_ensure_section_ids($content,')
+    && $createSource !== '' && $updateSource !== '' && $deleteSource !== ''
     && strpos($createSource, '$pdo->beginTransaction();') < strpos($createSource, 'cms_authorization_lock_permission($pdo, $authorId, \'content.manage\')')
     && strpos($createSource, 'cms_authorization_lock_permission($pdo, $authorId, \'content.manage\')') < strpos($createSource, 'cms_content_json_save(')
     && strpos($updateSource, '$pdo->beginTransaction();') < strpos($updateSource, 'cms_authorization_lock_permission($pdo, $actorId, \'content.manage\')')
