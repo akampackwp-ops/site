@@ -615,7 +615,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     foreach ($active as $relativePath => $artifact) {
         $expectedHash = $artifact['hash'];
         $isSource = $artifact['is_source'];
-        if (($direction === 'send' && !$isSource) || ($direction === 'receive' && $isSource)) {
+        if (($direction === 'send' && !$isSource && empty($artifact['is_pending']))
+            || ($direction === 'receive' && $isSource)) {
             continue;
         }
         $lookup->execute(['path' => $relativePath]);
@@ -651,6 +652,12 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 if (!$translationMatchesCurrentSource) {
                     // GitHub may contain an older translation revision. Keep it as-is
                     // and leave the notice open until the assistant updates the marker.
+                    $unchanged[] = $relativePath;
+                    continue;
+                }
+                if (!empty($artifact['is_pending']) && $direction === 'send') {
+                    // The initial source-language draft is already on GitHub. Do not
+                    // treat it as a completed translation or overwrite assistant work.
                     $unchanged[] = $relativePath;
                     continue;
                 }
@@ -721,7 +728,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             $privateRoot = defined('CMS_PRIVATE_PATH') && is_string(CMS_PRIVATE_PATH)
                                 && !is_link(CMS_PRIVATE_PATH) ? realpath(CMS_PRIVATE_PATH) : false;
                             $privatePathPattern = '/\\A(?:modules\\/multilingual\\/)?translations\\/'
-                                . preg_quote((string) $artifact['locale'], '/') . '\\/page\\/[A-Za-z0-9_-]+\\.html\\z/D';
+                                . preg_quote((string) $artifact['locale'], '/') . '\\/(?:page|article)\\/[A-Za-z0-9_-]+\\.html\\z/D';
                             if ($privateRoot !== false) {
                                 cms_multilingual_purge_generated_file(
                                     $privateRoot,
@@ -778,9 +785,73 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         }
 
         if (!$isSource && !empty($artifact['is_pending'])) {
-            // A draft target is only a path reservation. Never upload an old local
-            // cache or source-language fallback into the destination locale.
-            $unchanged[] = $relativePath;
+            if ($direction === 'receive') {
+                $unchanged[] = $relativePath;
+                continue;
+            }
+            $locale = (string) $artifact['locale'];
+            $contentType = (string) $artifact['type'];
+            $sourceId = (string) $artifact['source_content_id'];
+            $privateRelative = (string) ($artifact['pending_body_html_path'] ?? '');
+            $privatePattern = '/\\Amodules\\/multilingual\\/translations\\/'
+                . preg_quote($locale, '/') . '\\/' . preg_quote($contentType, '/') . '\\/[A-Za-z0-9_-]{26}\\.html\\z/D';
+            if (!defined('CMS_PRIVATE_PATH') || !is_string(CMS_PRIVATE_PATH)
+                || is_link(CMS_PRIVATE_PATH) || !is_dir(CMS_PRIVATE_PATH)
+                || preg_match($privatePattern, $privateRelative) !== 1) {
+                throw new RuntimeException('مسیر پیش‌نویس خصوصی برای ارسال HTML مقصد معتبر نیست: ' . $relativePath);
+            }
+            $privateRoot = realpath(CMS_PRIVATE_PATH);
+            if ($privateRoot === false) throw new RuntimeException('فضای خصوصی پیش‌نویس ترجمه در دسترس نیست.');
+            $draftFile = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $privateRelative);
+            if (is_link($draftFile) || !is_file($draftFile)
+                || !cms_multilingual_path_within(realpath($draftFile) ?: '', $privateRoot)) {
+                throw new RuntimeException('فایل HTML پیش‌نویس ترجمه پیدا نشد یا مسیر آن امن نیست: ' . $relativePath);
+            }
+            $draftHtml = file_get_contents($draftFile);
+            $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
+            if (!is_string($draftHtml) || $draftHtml === '' || strlen($draftHtml) > 33554432
+                || preg_match('//u', $draftHtml) !== 1 || !str_contains($draftHtml, $sourceMarker)
+                || stripos($draftHtml, '<!doctype html') === false
+                || stripos($draftHtml, '</html>') === false) {
+                throw new RuntimeException('محتوای HTML پیش‌نویس یا نشانگر نسخه مبدأ معتبر نیست: ' . $relativePath);
+            }
+            $sourceRelative = cms_multilingual_content_html_path(
+                'fa',
+                $contentType,
+                (string) ($artifact['source_slug'] ?? '')
+            );
+            $sourceFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourceRelative);
+            if (is_link($sourceFile) || !is_file($sourceFile)
+                || !cms_multilingual_path_within(realpath($sourceFile) ?: '', $root)) {
+                throw new RuntimeException('HTML فارسی مبدأ برای ارسال پیش‌نویس موجود نیست: ' . $sourceRelative);
+            }
+            $sourceHtml = file_get_contents($sourceFile);
+            if (!is_string($sourceHtml) || $sourceHtml === '') {
+                throw new RuntimeException('خواندن HTML فارسی برای اعتبارسنجی پیش‌نویس ناموفق بود.');
+            }
+            cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale);
+            if (count($synced) >= $limit) break;
+            $existingDraft = cms_github_workspace_request('GET', $relativePath);
+            if (is_string($existingDraft['sha'] ?? null)
+                && preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingDraft['sha']) === 1) {
+                // A concurrent sender or assistant already created the target. Never
+                // replace a remote draft with a local fallback copy.
+                $unchanged[] = $relativePath;
+                continue;
+            }
+            $writtenDraft = cms_github_workspace_request('PUT', $relativePath, [
+                'message' => 'Create source-derived translation HTML draft ' . $locale . ' ' . $sourceId,
+                'content' => base64_encode($draftHtml),
+                'branch' => 'main',
+            ]);
+            $draftSha = $writtenDraft['content']['sha'] ?? null;
+            if (($writtenDraft['content']['path'] ?? null) !== $relativePath
+                || !is_string($draftSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $draftSha) !== 1) {
+                throw new RuntimeException('ثبت HTML پایه ترجمه در GitHub تأیید نشد: ' . $relativePath);
+            }
+            $draftHash = hash('sha256', $draftHtml);
+            $upsert->execute(['path' => $relativePath, 'hash' => $draftHash, 'sha' => $draftSha]);
+            $synced[] = $relativePath;
             continue;
         }
 
