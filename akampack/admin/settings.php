@@ -1016,6 +1016,52 @@ if (empty($saved['is_enabled'])) {
 </ul>
 </section>
 <?php endif; ?>
+<?php if ($sharedTranslationSources !== []): ?>
+<section class="panel shared-translation-panel">
+<header><h3>ترجمهٔ هدر، فوتر، منو و متن‌های مشترک</h3><span><?= count($sharedTranslationSources) ?> عبارت</span></header>
+<p class="hint">ترجمه‌ها بر اساس متن فارسی جاری ذخیره می‌شوند و پس از ذخیره، فقط کش مشترک همان زبان برای بازسازی در صف قرار می‌گیرد.</p>
+<?php if (($_GET['shared_saved'] ?? '') === '1'): ?><p class="success-message">ترجمه ذخیره شد و بازسازی زبان در صف قرار گرفت.</p><?php endif; ?>
+<?php if (in_array((string) ($_GET['shared_error'] ?? ''), ['stale', 'invalid'], true)): ?><p class="error-message">ترجمه ذخیره نشد؛ متن فارسی یا اعتبار ترجمه تغییر کرده است. صفحه را تازه‌سازی و دوباره بررسی کنید.</p><?php endif; ?>
+<?php foreach (['ar' => 'عربی', 'en' => 'انگلیسی'] as $sharedLocale => $sharedLocaleLabel): ?>
+<details class="shared-translation-locale">
+<summary><?= cms_escape($sharedLocaleLabel) ?> · <?= count($sharedTranslationSources) ?> عبارت</summary>
+<div class="shared-translation-list">
+<?php foreach ($sharedTranslationSources as $sharedSource): ?>
+<?php
+$sharedKey = (string) ($sharedSource['key'] ?? '');
+$sharedText = (string) ($sharedSource['source'] ?? '');
+$sharedHash = hash('sha256', $sharedText);
+$sharedRow = $sharedTranslationValues[$sharedLocale][$sharedKey] ?? null;
+$sharedValue = is_array($sharedRow)
+    && ($sharedRow['status'] ?? '') === 'approved'
+    && is_string($sharedRow['source_hash'] ?? null)
+    && hash_equals($sharedHash, (string) $sharedRow['source_hash'])
+    ? (string) ($sharedRow['translation'] ?? '') : '';
+?>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/shared-translation-save.php') ?>" class="shared-translation-row">
+<input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+<input type="hidden" name="locale" value="<?= cms_escape($sharedLocale) ?>">
+<input type="hidden" name="component_key" value="<?= cms_escape($sharedKey) ?>">
+<input type="hidden" name="source_hash" value="<?= cms_escape($sharedHash) ?>">
+<div class="shared-source-copy">
+<small dir="ltr"><?= cms_escape($sharedKey) ?></small>
+<p><?= cms_escape($sharedText) ?></p>
+</div>
+<label>ترجمهٔ <?= cms_escape($sharedLocaleLabel) ?>
+<textarea name="translation" rows="2" maxlength="65535" required dir="<?= $sharedLocale === 'ar' ? 'rtl' : 'ltr' ?>" placeholder="ترجمه را وارد کنید"><?= cms_escape($sharedValue) ?></textarea>
+</label>
+<div class="shared-translation-actions">
+<small><?= $sharedValue !== '' ? 'ترجمهٔ تأییدشده' : 'نیازمند ترجمه' ?></small>
+<button type="submit" class="secondary-button">ذخیره و بازسازی</button>
+</div>
+</form>
+<?php endforeach; ?>
+</div>
+</details>
+<?php endforeach; ?>
+<p class="hint">در HTML سفارشی هدر و فوتر، شناسهٔ فعلی عبارت‌ها بر اساس ترتیب متن‌هاست؛ تغییر ساختار HTML ممکن است بعضی ترجمه‌های قدیمی را نیازمند ثبت دوباره کند.</p>
+</section>
+<?php endif; ?>
 
 </section>
 <?php endif; ?>
