@@ -24,6 +24,15 @@ $assert($workerSource !== ''
     && str_contains($service, 'سکشن‌های دارای revision جدید و نیازمند ترجمه:')
     && str_contains($sectionMemory, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
+
+$syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github');
+$syncEnd = is_int($syncStart) ? strpos($service, "\\nfunction ", $syncStart + 10) : false;
+$syncSource = is_int($syncStart) && is_int($syncEnd)
+    ? substr($service, $syncStart, $syncEnd - $syncStart) : '';
+$assert($syncSource !== ''
+    && str_contains($syncSource, 'SELECT html_path, NULL AS pending_body_html_path, html_hash')
+    && str_contains($syncSource, 'SELECT entry.html_path, entry.pending_body_html_path, COALESCE(entry.html_hash'),
+    'HTML sync UNION branches expose the same ten columns in the same order, including the pending draft path');
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
