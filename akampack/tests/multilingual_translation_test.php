@@ -61,7 +61,7 @@ $assert(str_contains($service, 'function cms_multilingual_remove_mirrored_source
     && str_contains($service, 'cms_multilingual_remove_mirrored_source_file($pdo, $relative)'),
     'only matching retired page/article files are removed from enabled locale mirrors on rename, withdrawal or deletion');
 $assert(str_contains($service, "['locale' => 'ru', 'url_prefix' => 'ru'")
-    && str_contains($service, "WHERE locale = 'ru-RU'")
+    && str_contains($module, "WHERE locale = 'ru-RU'")
     && str_contains($module, "published' . DIRECTORY_SEPARATOR . 'ru'")
     && str_contains($settings, "'ru' => ['native_name'")
     && !str_contains($settings, "'ru-RU' => ['native_name'"),
