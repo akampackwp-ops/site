@@ -68,6 +68,7 @@ $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links 
 $assert(!str_contains($rewrite, 'published/fa/page/') && !str_contains($rewrite, 'published/$1/page/'), 'published page artifacts never use a page directory');
 $assert(!str_contains($rewrite, 'RewriteRule ^article/([^/]+)/?$ $1/ [R=301,L,NE]')
     && !str_contains($rewrite, ')/article/([^/]+)/?$ $1/$2/ [R=301,L,NE]')
+    && str_contains($rewrite, 'RewriteRule ^([a-z0-9]+(?:-[a-z0-9]+)*)/page/([^/]+)/?$ $1/$2/ [R=301,L,NE]')
     && str_contains($rewrite, 'RewriteRule ^article/([^/]+)/?$ static.php?locale=fa&type=article&slug=$1')
     && str_contains($rewrite, 'type=article&slug=$2')
     && str_contains($static, "'/article/' . rawurlencode(\$slug)"),
