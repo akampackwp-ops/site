@@ -848,8 +848,11 @@ if ($canServe) {
     // have been composed. This makes the validator cover the actual response,
     // including the current shared header/footer and locale switcher.
     if (!$showStaticAdminTools) {
-        $etag = '"' . hash('sha256', $html) . '"';
+        // A weak validator remains correct if Apache/PHP applies gzip or Brotli
+        // after this script has generated the representation.
+        $etag = 'W/"' . hash('sha256', $html) . '"';
         header('ETag: ' . $etag, true);
+        header('Vary: Accept-Encoding', false);
         $requestMethod = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
         $ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
         if (in_array($requestMethod, ['GET', 'HEAD'], true)
