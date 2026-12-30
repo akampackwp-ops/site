@@ -191,7 +191,9 @@ function cms_multilingual_section_memory_load_approved(
             || !hash_equals($section['source_hash'], (string) $row['source_hash'])
             || !hash_equals(hash('sha256', $row['source_html']), $section['source_hash'])
             || !hash_equals(hash('sha256', $row['translation_html']), $row['translation_hash'])
-            || !cms_multilingual_section_html_has_identity($row['translation_html'], $section['id'])) {
+            || !cms_multilingual_section_html_has_identity($row['translation_html'], $section['id'])
+            || !cms_multilingual_translation_preserves_protected_tokens($row['source_html'], $row['translation_html'], $locale)
+            || cms_multilingual_translation_is_source_copy($row['source_html'], $row['translation_html'], $locale)) {
             continue;
         }
         $approvedHashes[$section['id']] = $section['source_hash'];
