@@ -537,7 +537,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             OR html_path LIKE 'published/%/article/%/index.html'
          UNION ALL
          SELECT entry.html_path, entry.pending_body_html_path, COALESCE(entry.html_hash, REPEAT('0', 64)) AS html_hash,
-                0 AS is_source, IF(entry.status = 'draft', 1, 0) AS is_pending,
+                0 AS is_source, IF(entry.status = 'draft' OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> ''), 1, 0) AS is_pending,
                 entry.source_content_id, source.source_hash AS current_source_hash,
                 entry.source_hash AS translated_source_hash,
                 source.title AS source_title, source.slug AS source_slug
@@ -557,6 +557,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             continue;
         }
         $knownPaths[$path] = true;
+        $contentType = ($matches[2] ?? '') === 'article' ? 'article' : 'page';
+        $draftPath = cms_multilingual_content_translation_file_path($matches[1], $contentType, $matches[3]);
+        $knownPaths[$draftPath] = true;
         $hash = (string) ($row['html_hash'] ?? '');
         if (preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) continue;
         $isSource = (int) ($row['is_source'] ?? 0) === 1;
@@ -583,8 +586,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             'pending_body_html_path' => (string) ($row['pending_body_html_path'] ?? ''),
             'source_fingerprint' => $sourceFingerprint,
             'locale' => $matches[1],
-            'type' => ($matches[2] ?? '') === 'article' ? 'article' : 'page',
+            'type' => $contentType,
             'slug' => $matches[3],
+            'draft_path' => $draftPath,
         ];
     }
 
