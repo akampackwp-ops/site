@@ -46,6 +46,28 @@ $assert(cms_multilingual_content_html_path('fa', 'page', 'page-slug') === 'publi
 $assert(cms_multilingual_content_html_path('fa', 'article', 'article-slug') === 'published/fa/article/article-slug/index.html'
     && cms_multilingual_content_html_path('en', 'article', 'article-slug') === 'published/en/article/article-slug/index.html',
     'article HTML artifacts use the same explicit article directory as their public routes');
+
+$draftFingerprint = str_repeat('a', 64);
+$englishDraft = cms_multilingual_prepare_translation_draft_html(
+    '<!doctype html><html lang="fa" dir="rtl"><body><main><h1>عنوان</h1></main></body></html>',
+    'en',
+    $draftFingerprint
+);
+$assert(str_starts_with($englishDraft, '<!doctype html>')
+    && str_contains($englishDraft, '<html lang="en" dir="ltr">')
+    && str_contains($englishDraft, '<!-- akampack-source-fingerprint: ' . $draftFingerprint . ' -->'),
+    'the complete English HTML draft keeps the full document and receives the exact source fingerprint');
+$arabicDraft = cms_multilingual_prepare_translation_draft_html(
+    '<!doctype html><html lang="fa" dir="rtl"><body><main><h1>عنوان</h1></main></body></html>',
+    'ar',
+    $draftFingerprint
+);
+$assert(str_contains($arabicDraft, '<html lang="ar" dir="rtl">'),
+    'the complete Arabic HTML draft retains RTL direction');
+$assert(str_contains($service, 'Create source-derived translation HTML draft')
+    && str_contains($service, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
+    && str_contains($service, 'pending_body_html_path'),
+    'the GitHub send path uploads only the validated private full-HTML draft for a pending target');
 $assert(str_contains($adminContent, "(\$type === 'article' ? 'article/' : '')")
     && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
     'published content list links keep pages at the locale root and articles under /article/');
