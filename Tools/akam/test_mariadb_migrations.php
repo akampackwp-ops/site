@@ -585,6 +585,24 @@ try {
             && ($changedReconciliation['pending_section_ids'] ?? []) === ['sec-memory']
             && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_section_memory WHERE source_content_id = '01JGFJJ0000000000000000000' AND locale = 'en' AND section_id = 'sec-memory'")->fetchColumn() === 2,
             'changed source section becomes pending while the previous approved revision remains in history');
+        $changedMemorySourceAgain = '<section data-page-section-id="sec-memory"><h2>راهکارهای پیشرفته بسته‌بندی</h2><p>فیلم استرچ صنعتی</p></section>';
+        $changedMemorySectionAgain = [
+            'id' => 'sec-memory',
+            'html' => $changedMemorySourceAgain,
+            'source_hash' => hash('sha256', $changedMemorySourceAgain),
+        ];
+        cms_multilingual_section_memory_reconcile(
+            $pdo, $memoryContentId, 'en', [$changedMemorySectionAgain]
+        );
+        $memoryStatuses = $pdo->query(
+            "SELECT status, COUNT(*) AS total FROM mod_multilingual_section_memory
+             WHERE source_content_id = '01JGFJJ0000000000000000000' AND locale = 'en' AND section_id = 'sec-memory'
+             GROUP BY status"
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+        $assert((int) ($memoryStatuses['approved'] ?? 0) === 1
+            && (int) ($memoryStatuses['superseded'] ?? 0) === 1
+            && (int) ($memoryStatuses['pending'] ?? 0) === 1,
+            'older pending source revisions are superseded while approved history remains immutable');
         $capturedSourceHtml = '<!doctype html><html lang="fa"><body><main><section data-page-section-id="sec-capture"><h2>راهکارهای بسته‌بندی</h2></section></main></body></html>';
         $capturedTargetHtml = '<!doctype html><html lang="en"><body><main><section data-page-section-id="sec-capture"><h2>Packaging solutions</h2></section></main></body></html>';
         $capturedCount = cms_multilingual_section_memory_capture_validated_page(
