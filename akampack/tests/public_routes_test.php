@@ -22,7 +22,10 @@ $assert(is_string($static) && str_contains($static, '$pathHasSymlink'), 'static 
 $assert(str_contains($static, 'array_slice($segments, 2)'), 'static path checks begin below the locale root');
 $assert(str_contains($static, 'dirname($localeRootReal) === $publishedRootReal'), 'locale output directory must be a direct child of published root');
 $assert(str_contains($static, '$realFile'), 'static output resolves the final file before serving it');
-$assert(str_contains($static, 'cms_content_repository_find_published_by_slug($routePdo, \'article\', $slug)') && str_contains($static, "content_type = 'article'") && str_contains($static, "\$type = 'article';"), 'missing root-level article HTML falls back to the correct article renderer without an /article/ URL');
+$assert(str_contains($static, '$legacyRootArticleRequest = false;')
+    && str_contains($static, "\$target = \$basePath . '/' . \$prefix . 'article/' . rawurlencode(\$slug) . '/';")
+    && str_contains($static, "header('Location: ' . \$appendRequestQuery(\$target), true, 301)"),
+    'legacy root-level article URLs permanently redirect to the explicit article route');
 $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
@@ -63,6 +66,17 @@ $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && st
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
 $assert(!str_contains($rewrite, 'published/fa/page/') && !str_contains($rewrite, 'published/$1/page/'), 'published page artifacts never use a page directory');
+$assert(!str_contains($rewrite, 'RewriteRule ^article/([^/]+)/?$ $1/ [R=301,L,NE]')
+    && !str_contains($rewrite, ')/article/([^/]+)/?$ $1/$2/ [R=301,L,NE]')
+    && str_contains($rewrite, 'RewriteRule ^article/([^/]+)/?$ static.php?locale=fa&type=article&slug=$1')
+    && str_contains($rewrite, 'type=article&slug=$2')
+    && str_contains($static, "'/article/' . rawurlencode(\$slug)"),
+    'Persian and translated articles keep /article/ routes instead of redirecting to page-root URLs');
+$assert(str_contains($seo, "\$type === 'article' ? '/article/' . rawurlencode(\$slug) : '/' . rawurlencode(\$slug)")
+    && str_contains($seo, "\$type === 'article' ? 'article/' : ''"),
+    'SEO canonical and sitemap URLs distinguish article paths from root-level pages');
+$assert(str_contains($index, "\$entryType === 'article' ? 'article/' : ''"),
+    'homepage content links keep articles under /article/ while pages stay at the root');
 $assert(str_contains($rewrite, 'RewriteRule ^$ static.php?locale=fa&type=home')
     && str_contains($rewrite, 'static.php?locale=fa&type=page&slug=$1')
     && str_contains($rewrite, 'static.php?locale_prefix=$1&type=page&slug=$2')
