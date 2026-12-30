@@ -1963,8 +1963,13 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             if (preg_match('/\A[A-Z0-9]{26}\z/D', $sourceIdentity) !== 1
                 || !str_starts_with($storedPath, $prefix)) continue;
             $relativePreferred = substr($storedPath, strlen($prefix));
-            if ($relativePreferred !== '' && !str_contains($relativePreferred, '../')
-                && !str_starts_with($relativePreferred, '/')) {
+            $preferredSegments = explode('/', $relativePreferred);
+            if ($relativePreferred !== '' && !str_starts_with($relativePreferred, '/')
+                && !str_contains($relativePreferred, '\\')
+                && !in_array('', $preferredSegments, true)
+                && !in_array('.', $preferredSegments, true)
+                && !in_array('..', $preferredSegments, true)
+                && preg_match('/[\\x00-\\x1f:]/', $relativePreferred) !== 1) {
                 $preferredPaths[$sourceIdentity] = $relativePreferred;
             }
         }
