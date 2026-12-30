@@ -3482,23 +3482,23 @@ function cms_multilingual_language_display_name(string $pageLocale, string $lang
     $labels = [
         'en' => [
             'fa' => 'Persian', 'ar' => 'Arabic', 'en' => 'English',
-            'fr-FR' => 'French', 'ru-RU' => 'Russian',
+            'fr-FR' => 'French', 'ru-RU' => 'Russian', 'zh-CN' => 'Chinese', 'tr-TR' => 'Turkish',
         ],
         'ar' => [
             'fa' => 'الفارسية', 'ar' => 'العربية', 'en' => 'الإنجليزية',
-            'fr-FR' => 'الفرنسية', 'ru-RU' => 'الروسية',
+            'fr-FR' => 'الفرنسية', 'ru-RU' => 'الروسية', 'zh-CN' => 'الصينية', 'tr-TR' => 'التركية',
         ],
         'fa' => [
             'fa' => 'فارسی', 'ar' => 'عربی', 'en' => 'انگلیسی',
-            'fr-FR' => 'فرانسوی', 'ru-RU' => 'روسی',
+            'fr-FR' => 'فرانسوی', 'ru-RU' => 'روسی', 'zh-CN' => 'چینی', 'tr-TR' => 'ترکی',
         ],
         'fr' => [
             'fa' => 'persan', 'ar' => 'arabe', 'en' => 'anglais',
-            'fr-FR' => 'français', 'ru-RU' => 'russe',
+            'fr-FR' => 'français', 'ru-RU' => 'russe', 'zh-CN' => 'chinois', 'tr-TR' => 'turc',
         ],
         'ru' => [
             'fa' => 'персидский', 'ar' => 'арабский', 'en' => 'английский',
-            'fr-FR' => 'французский', 'ru-RU' => 'русский',
+            'fr-FR' => 'французский', 'ru-RU' => 'русский', 'zh-CN' => 'китайский', 'tr-TR' => 'турецкий',
         ],
     ];
     $pageLanguage = strtolower(explode('-', $pageLocale, 2)[0]);
@@ -3513,6 +3513,8 @@ function cms_multilingual_language_display_name(string $pageLocale, string $lang
         'en' => 'English',
         'fr-FR' => 'French',
         'ru-RU' => 'Russian',
+        'zh-CN' => 'Chinese',
+        'tr-TR' => 'Turkish',
         default => $nativeName,
     };
 }
