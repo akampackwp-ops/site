@@ -2215,9 +2215,9 @@ try {
         );
         $assert(!isset($withdrawnSitemap[$updatedArticleUrl])
             && !isset($withdrawnSitemap[$sourceArticleUrl]['en'])
-            && !str_contains($withdrawnSourceDocument, 'hreflang="en"')
-            && !str_contains($withdrawnSourceDocument, $updatedArticleUrl),
-            'withdrawing a translation removes its URL, hreflang and language-switcher link from public outputs');
+            && !str_contains($withdrawnSourceDocument, 'href="' . $updatedArticleUrl . '"')
+            && str_contains($withdrawnSourceDocument, 'href="/en/" hreflang="en"'),
+            'withdrawing a translation removes its article URL and hreflang alternate but keeps the language picker with an English-home fallback');
         $pdo->exec(
             "UPDATE mod_multilingual_entries SET status = 'published'
              WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en' AND content_type = 'article'"
