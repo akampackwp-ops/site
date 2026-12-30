@@ -123,6 +123,7 @@ try {
         && str_contains($noticeSource, 'فایل HTML فارسی هم‌نام:')
         && str_contains($noticeSource, 'مسیر انتشار مقصد پس از تأیید:')
         && str_contains($noticeSource, 'فایل HTML مقصد برای ترجمه:')
+        && str_contains($noticeSource, 'data-translation-excerpt')
         && !str_contains($noticeSource, 'seo_'),
         'the multilingual workflow publishes plain-text source-to-destination HTML notices without SEO gating');
     $assert(!is_file(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php')
