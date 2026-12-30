@@ -19,8 +19,9 @@ $assert(cms_multilingual_locale_direction('ar') === 'rtl'
     && cms_multilingual_locale_direction('fa') === 'rtl',
     'target HTML direction is selected from the locale language subtag');
 
+$service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_notices(');
-$noticeEnd = is_int($noticeStart) ? strpos($service, "\\nfunction ", $noticeStart + 10) : false;
+$noticeEnd = is_int($noticeStart) ? strpos($service, "\nfunction ", $noticeStart + 10) : false;
 $noticeSource = is_int($noticeStart) && is_int($noticeEnd)
     ? substr($service, $noticeStart, $noticeEnd - $noticeStart) : '';
 $assert($noticeSource !== ''
@@ -28,7 +29,6 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, '$queueDraftBuild->execute')
     && str_contains($noticeSource, 'cms_multilingual_content_translation_file_path'),
     'each locale notice also queues generation of the matching private HTML translation draft');
-$service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
 $settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
