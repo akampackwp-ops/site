@@ -660,6 +660,18 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     throw new RuntimeException('خواندن HTML فارسی مبدأ برای مقایسه ترجمه ناموفق بود.');
                 }
                 cms_multilingual_assert_html_translation_structure($sourceHtml, $remoteHtml, $artifact['locale']);
+                if ($artifact['type'] === 'page') {
+                    // Capture only after the current-source marker, localization and
+                    // whole-page structure checks have all succeeded. Legacy pages
+                    // without IDs remain on the existing manual-HTML path.
+                    cms_multilingual_section_memory_capture_validated_page(
+                        $pdo,
+                        (string) $artifact['source_content_id'],
+                        (string) $artifact['locale'],
+                        $sourceHtml,
+                        $remoteHtml
+                    );
+                }
                 $localHash = is_file($file) ? (string) @hash_file('sha256', $file) : '';
                 $storedSha = is_array($stored) ? (string) ($stored['github_sha'] ?? '') : '';
                 $storedHash = is_array($stored) ? (string) ($stored['html_hash'] ?? '') : '';
