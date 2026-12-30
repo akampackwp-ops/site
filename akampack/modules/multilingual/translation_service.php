@@ -4821,6 +4821,7 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
 function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
 {
     if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای فارسی معتبر نیست.');
+    cms_multilingual_invalidate_route_type_map();
     $query = $pdo->prepare(
         'SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description, robots, source_hash
          FROM content_items WHERE public_id = :id LIMIT 1'
