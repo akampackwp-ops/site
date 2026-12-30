@@ -30,7 +30,7 @@ $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '
     'module identity and entry point remain stable');
 $assert(($manifest['version'] ?? '') === '1.18.71', 'direct HTML migration version is explicit');
 
-$updateStart = strpos($moduleSource, "'update' => static function (array $context): void {");
+$updateStart = strpos($moduleSource, "'update' => static function (array \$context): void {");
 $updateEnd = $updateStart === false ? false : strpos($moduleSource, "'routes' => []", $updateStart);
 $updateLifecycle = $updateStart !== false && $updateEnd !== false
     ? substr($moduleSource, $updateStart, $updateEnd - $updateStart) : '';
