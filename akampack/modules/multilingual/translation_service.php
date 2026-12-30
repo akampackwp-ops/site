@@ -4351,6 +4351,9 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
     if (!cms_content_json_id_is_valid($sourceId) || !$pdo->inTransaction()) {
         throw new InvalidArgumentException('شناسه محتوای حذف‌شده یا تراکنش صف معتبر نیست.');
     }
+    // Delete the route manifest before the deleted source row disappears so
+    // public requests cannot trust a stale published route during worker delay.
+    cms_multilingual_invalidate_route_type_map();
     $pdo->prepare(
         "UPDATE mod_multilingual_source_outputs o
          INNER JOIN content_items c ON c.public_id = o.source_content_id
@@ -5128,6 +5131,10 @@ function cms_multilingual_queue_source_changes(PDO $pdo, array $sourceIds, strin
     $ids = array_keys($ids);
     if ($ids === []) return 0;
     if (count($ids) > 20000) throw new InvalidArgumentException('تعداد شناسه‌های صف از حد مجاز بیشتر است.');
+    // Source publish/unpublish/slug changes become effective in SQL before the
+    // asynchronous worker runs. Remove the old manifest now so requests use the
+    // canonical SQL fallback during that short interval.
+    cms_multilingual_invalidate_route_type_map();
 
     $archiveQueue = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
