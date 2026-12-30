@@ -2112,7 +2112,7 @@ function cms_multilingual_build_homepage_map(PDO $pdo): string
         $root = realpath(dirname(__DIR__, 2));
         if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
         $directory = cms_multilingual_ensure_directory($root, ['published']);
-        $routeMapPath = cms_multilingual_build_route_type_map($pdo);
+        cms_multilingual_build_route_type_map($pdo);
         return cms_multilingual_write_html($directory, 'locale-home-map.html', $json);
     } catch (Throwable $exception) {
         try {
