@@ -33,9 +33,8 @@ $notice = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $contentLength = filter_var($_SERVER['CONTENT_LENGTH'] ?? 0, FILTER_VALIDATE_INT);
-    $postLimit = (int) (ini_get('post_max_size') ?: 0);
-    $postLimitBytes = $postLimit > 0 ? $postLimit * 1024 * 1024 : 0;
-    if (is_int($contentLength) && $contentLength > 0 && $postLimitBytes > 0
+    $postLimitBytes = cms_media_ini_size_bytes(ini_get('post_max_size'));
+    if (is_int($contentLength) && $contentLength > 0 && $postLimitBytes !== PHP_INT_MAX
         && $contentLength > $postLimitBytes && $_POST === [] && $_FILES === []) {
         $error = 'حجم فایل‌ها از محدودیت post_max_size سرور بیشتر است؛ مقدار آن را در php.ini افزایش دهید.';
         if ($isAjax) cms_admin_json_response(false, $error, 413);
@@ -383,15 +382,8 @@ $videoCount = (int) ($typeCounts['videos'] ?? 0);
 $totalPages = max(1, (int) ceil($totalItems / 48));
 $page = min($page, $totalPages);
 $items = cms_media_repository_list($pdo, $page, 48, $filters);
-$parseIniBytes = static function (mixed $value): int {
-    if (!is_string($value) || trim($value) === '' || trim($value) === '0' || trim($value) === '-1') return PHP_INT_MAX;
-    if (preg_match('/\\A([0-9]+)\\s*([KMG])?B?\\z/iD', trim($value), $matches) !== 1) return PHP_INT_MAX;
-    $amount = (int) $matches[1];
-    $factor = match (strtoupper($matches[2] ?? '')) { 'K' => 1024, 'M' => 1_048_576, 'G' => 1_073_741_824, default => 1 };
-    return $amount > intdiv(PHP_INT_MAX, $factor) ? PHP_INT_MAX : $amount * $factor;
-};
-$uploadIniBytes = $parseIniBytes(ini_get('upload_max_filesize'));
-$postIniBytes = $parseIniBytes(ini_get('post_max_size'));
+$uploadIniBytes = cms_media_ini_size_bytes(ini_get('upload_max_filesize'));
+$postIniBytes = cms_media_ini_size_bytes(ini_get('post_max_size'));
 $maxUploadFiles = max(0, (int) ini_get('max_file_uploads'));
 $uploadEnabled = filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN);
 $effectiveImageBytes = min(CMS_MEDIA_MAX_BYTES, $uploadIniBytes);
