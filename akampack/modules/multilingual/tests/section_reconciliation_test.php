@@ -20,6 +20,16 @@ $assert(count($extracted) === 2
     && $extracted[1]['id'] === 'sec-two'
     && hash_equals(hash('sha256', $extracted[0]['html']), $extracted[0]['source_hash']),
     'rendered Persian HTML extracts stable top-level section IDs and exact fingerprints');
+
+$wrappedExtracted = cms_multilingual_extract_section_records(
+    '<!doctype html><html lang="fa"><body><main><article class="public-content">'
+    . '<section data-page-section-id="wrapped-one"><h2>سکشن داخل پوسته</h2></section>'
+    . '<div data-page-section-id="wrapped-two"><p>سکشن دوم</p></div>'
+    . '</article></main></body></html>'
+);
+$assert(count($wrappedExtracted) === 2
+    && array_column($wrappedExtracted, 'id') === ['wrapped-one', 'wrapped-two'],
+    'real rendered page documents extract sections inside the public-content article wrapper');
 $missingIdentityRejected = false;
 try {
     cms_multilingual_extract_section_records('<html><body><main><section>بدون شناسه</section></main></body></html>');
@@ -76,13 +86,15 @@ $assert(!in_array('sec-deleted', array_column($result['sections'], 'id'), true),
     'sections removed from the source are not resurrected from old target HTML');
 $draftHtml = cms_multilingual_replace_main_sections_for_draft(
     '<!doctype html><html lang="en"><head><title>Translated page</title></head><body>'
-    . '<header>Shared header</header><main><section data-page-section-id="old">Old section</section></main>'
+    . '<header>Shared header</header><main><article class="public-content"><section data-page-section-id="old">Old section</section></article></main>'
     . '<footer>Shared footer</footer></body></html>',
     $result['sections'],
     'en'
 );
 $decodedDraftHtml = html_entity_decode($draftHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 $assert(str_contains($draftHtml, '<header>Shared header</header>')
+    && str_contains($draftHtml, '<article class="public-content">')
+    && str_contains($draftHtml, '</article></main>')
     && str_contains($draftHtml, '<footer>Shared footer</footer>')
     && str_contains($draftHtml, 'lang="en"')
     && str_contains($draftHtml, 'dir="ltr"')
