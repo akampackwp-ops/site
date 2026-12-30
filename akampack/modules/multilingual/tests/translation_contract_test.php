@@ -251,6 +251,10 @@ $changedDraftExcerpt = $draftFreshnessSource;
 $changedDraftExcerpt['excerpt'] = 'خلاصهٔ به‌روزشده';
 $assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftExcerpt, 'en'),
     'a changed article excerpt creates a translation draft without depending on SEO metadata');
+$missingTranslatedExcerpt = $draftFreshnessEntry;
+unset($missingTranslatedExcerpt['excerpt']);
+$assert(cms_multilingual_translation_entry_needs_draft($missingTranslatedExcerpt, $draftFreshnessSource, 'en'),
+    'legacy published entries without a translated excerpt are queued once for excerpt translation');
 
 $testPrivateRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'akampack-translation-contract-' . bin2hex(random_bytes(6));
 if (!mkdir($testPrivateRoot, 0770, true)) throw new RuntimeException('Cannot create private translation test root.');
