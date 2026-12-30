@@ -692,7 +692,9 @@ try {
             'draft builder writes the private HTML file at the stored private path: ' . $draftBuild['path']);
         $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'Stable heading'),
             'private draft includes the previously approved section translation');
-        $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'متن جدید فارسی'),
+        $decodedPrivateDraftHtml = is_string($privateDraftHtml)
+            ? html_entity_decode($privateDraftHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
+        $assert(is_string($privateDraftHtml) && str_contains($decodedPrivateDraftHtml, 'متن جدید فارسی'),
             'private draft includes the changed Persian source section as pending translation');
         $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'lang="en"')
             && str_contains($privateDraftHtml, 'dir="ltr"'),
