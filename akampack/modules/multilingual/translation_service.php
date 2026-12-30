@@ -451,6 +451,21 @@ function cms_multilingual_ensure_source_outputs_table(PDO $pdo): void
             KEY mod_multilingual_source_outputs_content_index (source_content_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+    $column = $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME = 'mod_multilingual_source_outputs'
+           AND COLUMN_NAME = 'content_type'"
+    );
+    if ((int) $column->fetchColumn() === 0) {
+        $pdo->exec('ALTER TABLE mod_multilingual_source_outputs ADD COLUMN content_type VARCHAR(16) NULL AFTER source_content_id');
+    }
+    $pdo->exec(
+        "UPDATE mod_multilingual_source_outputs o
+         INNER JOIN content_items c ON c.public_id = o.source_content_id
+         SET o.content_type = c.content_type
+         WHERE o.output_key LIKE 'entry:%' AND o.content_type IS NULL"
+    );
 }
 
 /** Track public HTML artifacts already committed to the private GitHub site repository. */
