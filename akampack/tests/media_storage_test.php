@@ -32,6 +32,17 @@ $assert($throws(static fn () => cms_media_original_name("bad\0name.png")), 'NUL 
 $assert($throws(static fn () => cms_media_original_name("bad\nname.png")), 'control characters are rejected in client filenames');
 $assert(cms_media_public_id_is_valid('01J8Z8G4H2Q7M5R6S9T0V1W2X3'), '26-character Crockford ULIDs are accepted');
 $assert(!cms_media_public_id_is_valid('../file'), 'path strings are rejected as media identifiers');
+$mediaStat = ['mtime' => 1000, 'ctime' => 1001, 'ino' => 12345, 'dev' => 99];
+$mediaItem = ['content_sha256' => str_repeat('a', 64), 'file_size' => 4096];
+$mediaEtag = cms_media_http_etag($mediaItem, $mediaStat);
+$assert(preg_match('/\\A"[a-f0-9]{64}"\\z/D', $mediaEtag) === 1,
+    'media ETag is a strong SHA-256 validator');
+$assert(cms_media_http_etag(['content_sha256' => str_repeat('b', 64), 'file_size' => 4096], $mediaStat) !== $mediaEtag,
+    'media content digest changes the HTTP validator even when filename and size stay the same');
+$assert(cms_media_http_etag($mediaItem, ['mtime' => 1002, 'ctime' => 1001, 'ino' => 12345, 'dev' => 99]) !== $mediaEtag,
+    'filesystem replacement metadata also invalidates the media validator');
+$assert($throws(static fn () => cms_media_http_etag(['content_sha256' => 'bad', 'file_size' => 4096], $mediaStat)),
+    'invalid stored media digests cannot produce cache validators');
 $assert(strlen(cms_media_new_public_id()) === 26, 'media identifier generator returns 26 characters');
 $assert(preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', cms_media_new_public_id()) === 1, 'generated identifier uses the canonical alphabet');
 
