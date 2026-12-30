@@ -124,6 +124,7 @@ function cms_multilingual_section_memory_record_source_sections(
          VALUES (:source_id, :locale, :section_id, :source_hash, :source_html, 'pending')"
     );
     $count = 0;
+    $currentHashes = [];
     foreach ($sourceSections as $section) {
         if (!is_array($section)
             || !is_string($section['id'] ?? null)
@@ -142,6 +143,24 @@ function cms_multilingual_section_memory_record_source_sections(
             'source_html' => $section['html'],
         ]);
         $count += $insert->rowCount();
+        $currentHashes[$section['id']] = $section['source_hash'];
+    }
+    // A changed or removed source revision must no longer appear as current pending work.
+    $pendingRows = $pdo->prepare(
+        "SELECT id, section_id, source_hash FROM mod_multilingual_section_memory
+         WHERE source_content_id = :source_id AND locale = :locale AND status = 'pending'"
+    );
+    $pendingRows->execute(['source_id' => $sourceContentId, 'locale' => $locale]);
+    $supersede = $pdo->prepare(
+        "UPDATE mod_multilingual_section_memory SET status = 'superseded'
+         WHERE id = :id AND status = 'pending'"
+    );
+    foreach ($pendingRows->fetchAll(PDO::FETCH_ASSOC) as $pendingRow) {
+        $sectionId = (string) ($pendingRow['section_id'] ?? '');
+        $currentHash = $currentHashes[$sectionId] ?? null;
+        if (!is_string($currentHash) || !hash_equals($currentHash, (string) ($pendingRow['source_hash'] ?? ''))) {
+            $supersede->execute(['id' => (int) $pendingRow['id']]);
+        }
     }
     return $count;
 }
