@@ -24,9 +24,9 @@ $assert($workerSource !== ''
     && str_contains($service, 'سکشن‌های دارای revision جدید و نیازمند ترجمه:')
     && str_contains($sectionMemory, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
-$assert(str_contains($adminContent, "CMS_BASE_PATH . '/' . rawurlencode((string) \$item['slug']) . '/'")
+$assert(str_contains($adminContent, "(\$type === 'article' ? 'article/' : '')")
     && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
-    'published content list links use the root-level canonical slug without legacy page/article prefixes');
+    'published content list links keep pages at the locale root and articles under /article/');
 $assert(str_contains($settingsContent, 'pending_body_html_path')
     && str_contains($settingsContent, 'admin/multilingual-draft.php?source_id=')
     && str_contains($settingsContent, 'پیش‌نویس‌های ترجمهٔ آمادهٔ بازبینی')
