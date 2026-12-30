@@ -531,7 +531,9 @@ $translationNoticeSource = $translationNoticeStart !== false && $translationNoti
 $assert($translationNoticeSource !== ''
     && str_contains($translationNoticeSource, "'published'")
     && str_contains($translationNoticeSource, 'translation-notices/')
-    && !str_contains($translationNoticeSource, 'seo_')
+    && str_contains($translationNoticeSource, 'seo_title')
+    && str_contains($translationNoticeSource, 'seo_keyword')
+    && str_contains($translationNoticeSource, 'seo_description')
     && !str_contains($translationNoticeSource, 'order.schema.json')
     && !str_contains($translationNoticeSource, 'delivery.schema.json'),
     'translation notification generation writes plain-text notices with translatable SEO metadata and without JSON order dependencies');
