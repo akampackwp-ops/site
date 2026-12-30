@@ -1505,9 +1505,23 @@ function cms_multilingual_assert_html_fragment_translation_structure(
 function cms_multilingual_assert_html_translation_structure(string $sourceHtml, string $targetHtml, string $locale): void
 {
     foreach (['header', 'main', 'footer'] as $tag) {
+        if (in_array($tag, ['header', 'footer'], true)) {
+            // Current published documents keep shared chrome outside page files.
+            // Validate its stable placeholder instead of requiring a duplicated
+            // semantic header/footer inside every translated page artifact.
+            $marker = '<!--KAVEH_SHARED_' . strtoupper($tag) . '-->';
+            $sourceMarkerCount = substr_count($sourceHtml, $marker);
+            $targetMarkerCount = substr_count($targetHtml, $marker);
+            if ($sourceMarkerCount > 0 || $targetMarkerCount > 0) {
+                if ($sourceMarkerCount !== 1 || $targetMarkerCount !== 1) {
+                    throw new DomainException('جای‌نگهدار بخش مشترک ' . $tag . ' باید دقیقاً یک‌بار در HTML مبدأ و مقصد وجود داشته باشد.');
+                }
+                continue;
+            }
+        }
         if (preg_match('~<' . $tag . '\\b[^>]*>.*?</' . $tag . '\\s*>~is', $sourceHtml, $sourceMatch) !== 1
             || preg_match('~<' . $tag . '\\b[^>]*>.*?</' . $tag . '\\s*>~is', $targetHtml, $targetMatch) !== 1) {
-            throw new DomainException('HTML مبدأ و مقصد باید هر دو بخش ' . $tag . ' معتبر داشته باشند.');
+            throw new DomainException('HTML مبدأ و مقصد باید هر دو بخش ' . $tag . ' معتبر یا جای‌نگهدار مشترک متناظر داشته باشند.');
         }
         $sourceFragment = (string) $sourceMatch[0];
         $targetFragment = (string) $targetMatch[0];
