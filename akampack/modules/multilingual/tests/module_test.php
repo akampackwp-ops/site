@@ -148,13 +148,10 @@ $assert(($homeLocaleMap['locales']['fa'] ?? '') === 'آکام-پک'
     && str_contains($moduleSource, '$pdo->rollBack()')
     && str_contains($moduleSource, 'سوابق GitHub برای مسیرهای فارسی قدیمی و جدید'),
     'fa-IR migration checks locale/path collisions before filesystem changes and applies database updates transactionally');
- $assert(str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
-    && str_contains($moduleSource, "WHERE locale IN ('ar', 'en')")
-    && str_contains($moduleSource, "SET status = 'draft', html_hash = NULL")
-    && str_contains($moduleSource, "item->getFilename() === '_redirects.html'")
-    && str_contains($moduleSource, "published/ar/%")
-    && str_contains($moduleSource, "published/en/%"),
-    'one-time target HTML reset preserves route redirects and source records while preparing fresh Arabic and English translation reviews');
+ $assert(!str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
+    && !str_contains($moduleSource, "SET status = 'draft', html_hash = NULL")
+    && !str_contains($moduleSource, "WHERE html_path LIKE 'published/ar/%' OR html_path LIKE 'published/en/%'"),
+    'module upgrades preserve all existing Arabic/English target HTML and published translation records');
 $assert(str_contains($moduleSource, "slug = 'أكام-باك'")
     && str_contains($moduleSource, "slug = 'akam-pack'")
     && str_contains($moduleSource, "published/ar/page/akam-pack"),
