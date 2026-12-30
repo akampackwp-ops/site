@@ -115,7 +115,7 @@ $assert(str_contains($serviceSource, 'cms_multilingual_locale_is_valid_target($l
     'all six configured locales use the same validated HTML and shared-chrome translation workflow');
 
 $manualBuildPosition = strpos($githubPanelSource, 'cms_multilingual_process_queue($translationDb, 100)');
-$manualSyncPosition = strpos($githubPanelSource, "cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send')");
+$manualSyncPosition = strpos($githubPanelSource, 'cms_multilingual_sync_published_html_to_github($translationDb, 500, \'send\')');
 $assert(is_int($manualBuildPosition) && is_int($manualSyncPosition) && $manualBuildPosition < $manualSyncPosition,
     'manual GitHub Send builds pending private locale HTML before attempting to push translation files');
 
