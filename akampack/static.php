@@ -157,11 +157,11 @@ if (!is_string($locale)
     exit('مسیر خروجی معتبر نیست.');
 }
 // Root-level page and article slugs share one public URL shape. Resolve the
-// type from a generated manifest so normal page requests do not need SQL.
+// type from a generated manifest so normal page requests avoid extra SQL lookups.
 // Retain the SQL fallback only for installations that have not built the manifest.
 if ($type === 'page' && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) === 1) {
     $routeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-route-map.html';
-    $routeMapExists = file_exists($routeMapFile);
+    $routeMapExists = $moduleActive && file_exists($routeMapFile);
     if (is_link($routeMapFile) || ($routeMapExists && !is_file($routeMapFile))
         || ($routeMapExists && (filesize($routeMapFile) > 8_388_608 || !is_readable($routeMapFile)))) {
         http_response_code(503);
