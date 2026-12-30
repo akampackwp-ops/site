@@ -76,3 +76,186 @@ function cms_multilingual_reconcile_section_records(
         'preserved_section_ids' => $preserved,
     ];
 }
+
+/** Verify a fragment contains exactly one section identity and no nested section IDs. */
+function cms_multilingual_section_html_has_identity(string $html, string $sectionId): bool
+{
+    if (!class_exists(DOMDocument::class) || preg_match('//u', $html) !== 1) return false;
+    $previous = libxml_use_internal_errors(true);
+    try {
+        $document = new DOMDocument('1.0', 'UTF-8');
+        $loaded = $document->loadHTML(
+            '<?xml encoding="UTF-8">' . $html,
+            LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+        if (!$loaded) return false;
+        $matches = 0;
+        foreach ($document->getElementsByTagName('*') as $element) {
+            if (!$element->hasAttribute('data-page-section-id')) continue;
+            if ($element->getAttribute('data-page-section-id') !== $sectionId) return false;
+            $matches++;
+        }
+        return $matches === 1;
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+    }
+}
+
+/**
+ * Record a source revision as pending without overwriting an existing approved revision.
+ * Hashes are calculated from the exact serialized section HTML supplied by the extractor.
+ */
+function cms_multilingual_section_memory_record_source_sections(
+    PDO $pdo,
+    string $sourceContentId,
+    string $locale,
+    array $sourceSections
+): int {
+    if (!function_exists('cms_content_json_id_is_valid')
+        || !cms_content_json_id_is_valid($sourceContentId)
+        || preg_match('/\\A[a-z]{2}(?:-[A-Z]{2})?\\z/D', $locale) !== 1
+        || $locale === 'fa') {
+        throw new InvalidArgumentException('شناسه محتوا یا زبان حافظه سکشن معتبر نیست.');
+    }
+    $insert = $pdo->prepare(
+        "INSERT IGNORE INTO mod_multilingual_section_memory
+            (source_content_id, locale, section_id, source_hash, source_html, status)
+         VALUES (:source_id, :locale, :section_id, :source_hash, :source_html, 'pending')"
+    );
+    $count = 0;
+    foreach ($sourceSections as $section) {
+        if (!is_array($section)
+            || !is_string($section['id'] ?? null)
+            || preg_match('/\\A[A-Za-z0-9][A-Za-z0-9_-]{0,79}\\z/D', $section['id']) !== 1
+            || !is_string($section['html'] ?? null) || $section['html'] === ''
+            || strlen($section['html']) > 4194304
+            || !hash_equals(hash('sha256', $section['html']), (string) ($section['source_hash'] ?? ''))
+            || !cms_multilingual_section_html_has_identity($section['html'], $section['id'])) {
+            throw new InvalidArgumentException('HTML یا fingerprint یکی از سکشن‌های منبع معتبر نیست.');
+        }
+        $insert->execute([
+            'source_id' => $sourceContentId,
+            'locale' => $locale,
+            'section_id' => $section['id'],
+            'source_hash' => $section['source_hash'],
+            'source_html' => $section['html'],
+        ]);
+        $count += $insert->rowCount();
+    }
+    return $count;
+}
+
+/**
+ * Return only exact-fingerprint approved translations for the supplied current sections.
+ * The caller can pass these maps to cms_multilingual_reconcile_section_records().
+ *
+ * @return array{approved_source_hashes:array<string,string>,target_sections:list<array{id:string,html:string}>}
+ */
+function cms_multilingual_section_memory_load_approved(
+    PDO $pdo,
+    string $sourceContentId,
+    string $locale,
+    array $sourceSections
+): array {
+    if (!function_exists('cms_content_json_id_is_valid')
+        || !cms_content_json_id_is_valid($sourceContentId)
+        || preg_match('/\\A[a-z]{2}(?:-[A-Z]{2})?\\z/D', $locale) !== 1
+        || $locale === 'fa') {
+        throw new InvalidArgumentException('شناسه محتوا یا زبان حافظه سکشن معتبر نیست.');
+    }
+    $lookup = $pdo->prepare(
+        "SELECT source_hash, source_html, translation_html, translation_hash
+         FROM mod_multilingual_section_memory
+         WHERE source_content_id = :source_id AND locale = :locale
+           AND section_id = :section_id AND source_hash = :source_hash
+           AND status = 'approved' LIMIT 1"
+    );
+    $approvedHashes = [];
+    $targetSections = [];
+    foreach ($sourceSections as $section) {
+        if (!is_array($section) || !is_string($section['id'] ?? null)
+            || !is_string($section['source_hash'] ?? null)) {
+            throw new InvalidArgumentException('فهرست سکشن جاری معتبر نیست.');
+        }
+        $lookup->execute([
+            'source_id' => $sourceContentId,
+            'locale' => $locale,
+            'section_id' => $section['id'],
+            'source_hash' => $section['source_hash'],
+        ]);
+        $row = $lookup->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($row) || !is_string($row['source_html'] ?? null)
+            || !is_string($row['translation_html'] ?? null)
+            || !is_string($row['translation_hash'] ?? null)
+            || !hash_equals($section['source_hash'], (string) $row['source_hash'])
+            || !hash_equals(hash('sha256', $row['source_html']), $section['source_hash'])
+            || !hash_equals(hash('sha256', $row['translation_html']), $row['translation_hash'])
+            || !cms_multilingual_section_html_has_identity($row['translation_html'], $section['id'])) {
+            continue;
+        }
+        $approvedHashes[$section['id']] = $section['source_hash'];
+        $targetSections[] = ['id' => $section['id'], 'html' => $row['translation_html']];
+    }
+    return ['approved_source_hashes' => $approvedHashes, 'target_sections' => $targetSections];
+}
+
+/** Approve one translated section only after locale, identity, token and hash checks. */
+function cms_multilingual_section_memory_approve(
+    PDO $pdo,
+    string $sourceContentId,
+    string $locale,
+    string $sectionId,
+    string $sourceHash,
+    string $sourceHtml,
+    string $translationHtml,
+    ?int $approvedBy = null
+): void {
+    if (!function_exists('cms_content_json_id_is_valid')
+        || !cms_content_json_id_is_valid($sourceContentId)
+        || !in_array($locale, ['ar', 'en'], true)
+        || preg_match('/\\A[A-Za-z0-9][A-Za-z0-9_-]{0,79}\\z/D', $sectionId) !== 1
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
+        || $sourceHtml === '' || $translationHtml === ''
+        || strlen($sourceHtml) > 4194304 || strlen($translationHtml) > 4194304
+        || !hash_equals(hash('sha256', $sourceHtml), $sourceHash)
+        || !cms_multilingual_section_html_has_identity($sourceHtml, $sectionId)
+        || !cms_multilingual_section_html_has_identity($translationHtml, $sectionId)
+        || !cms_multilingual_translation_preserves_protected_tokens($sourceHtml, $translationHtml, $locale)
+        || cms_multilingual_translation_is_source_copy($sourceHtml, $translationHtml, $locale)) {
+        throw new DomainException('ترجمه سکشن از نظر شناسه، fingerprint، زبان یا توکن‌های محافظت‌شده قابل تأیید نیست.');
+    }
+    $enabled = $pdo->prepare(
+        "SELECT 1 FROM mod_multilingual_languages
+         WHERE locale = :locale AND is_source = 0 AND is_enabled = 1 LIMIT 1"
+    );
+    $enabled->execute(['locale' => $locale]);
+    if ($enabled->fetchColumn() === false) {
+        throw new DomainException('زبان مقصد برای تأیید حافظه سکشن فعال نیست.');
+    }
+    $statement = $pdo->prepare(
+        "INSERT INTO mod_multilingual_section_memory
+            (source_content_id, locale, section_id, source_hash, source_html,
+             translation_html, status, translation_hash, approved_by, approved_at)
+         VALUES
+            (:source_id, :locale, :section_id, :source_hash, :source_html,
+             :translation_html, 'approved', :translation_hash, :approved_by, CURRENT_TIMESTAMP)
+         ON DUPLICATE KEY UPDATE
+            source_html = VALUES(source_html),
+            translation_html = VALUES(translation_html),
+            status = 'approved',
+            translation_hash = VALUES(translation_hash),
+            approved_by = VALUES(approved_by),
+            approved_at = CURRENT_TIMESTAMP"
+    );
+    $statement->execute([
+        'source_id' => $sourceContentId,
+        'locale' => $locale,
+        'section_id' => $sectionId,
+        'source_hash' => $sourceHash,
+        'source_html' => $sourceHtml,
+        'translation_html' => $translationHtml,
+        'translation_hash' => hash('sha256', $translationHtml),
+        'approved_by' => $approvedBy,
+    ]);
+}
