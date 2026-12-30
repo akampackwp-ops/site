@@ -70,6 +70,25 @@ $assert($result['preserved_section_ids'] === ['sec-hero'],
     'only exact source-fingerprint matches are reported as preserved');
 $assert(!in_array('sec-deleted', array_column($result['sections'], 'id'), true),
     'sections removed from the source are not resurrected from old target HTML');
+$draftHtml = cms_multilingual_replace_main_sections_for_draft(
+    '<!doctype html><html lang="en"><head><title>Translated page</title></head><body>'
+    . '<header>Shared header</header><main><section data-page-section-id="old">Old section</section></main>'
+    . '<footer>Shared footer</footer></body></html>',
+    $result['sections'],
+    'en'
+);
+$assert(str_contains($draftHtml, '<header>Shared header</header>')
+    && str_contains($draftHtml, '<footer>Shared footer</footer>')
+    && str_contains($draftHtml, 'lang="en"')
+    && str_contains($draftHtml, 'dir="ltr"')
+    && str_contains($draftHtml, 'Translated hero')
+    && str_contains($draftHtml, 'متن جدید فارسی')
+    && !str_contains($draftHtml, 'Old section'),
+    'private draft replaces only main sections, keeps the shell, and marks changed sections with Persian source');
+$draftSections = cms_multilingual_extract_section_records($draftHtml);
+$assert(count($draftSections) === 3
+    && array_column($draftSections, 'id') === ['sec-hero', 'sec-about', 'sec-contact'],
+    'generated draft contains the exact reconciled section order and stable identities');
 
 $duplicateRejected = false;
 try {
