@@ -1390,8 +1390,8 @@ try {
         ]);
         $pdo->prepare(
             "INSERT INTO mod_multilingual_source_outputs
-                (output_key, source_content_id, source_hash, html_path, html_hash)
-             VALUES (:output_key, :source_id, :source_hash, :html_path, :html_hash)"
+                (output_key, source_content_id, content_type, source_hash, html_path, html_hash)
+             VALUES (:output_key, :source_id, 'article', :source_hash, :html_path, :html_hash)"
         )->execute([
             'output_key' => 'entry:' . $withdrawPublicId,
             'source_id' => $withdrawPublicId,
