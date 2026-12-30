@@ -431,7 +431,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!is_array($selectedLocales) || count($selectedLocales) > 6) throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
             // The six catalog locales share the same HTML translation-notice and
             // publication pipeline. Existing database values remain authoritative.
-            $catalog = $languageCatalog;
+            $catalog = [
+                'zh-CN' => ['native_name' => 'چینی ساده‌شده', 'url_prefix' => 'zh', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
+                'ar' => ['native_name' => 'عربی', 'url_prefix' => 'ar', 'english_name' => 'Arabic', 'direction' => 'rtl'],
+                'fr-FR' => ['native_name' => 'فرانسوی', 'url_prefix' => 'fr', 'english_name' => 'French', 'direction' => 'ltr'],
+                'en' => ['native_name' => 'انگلیسی', 'url_prefix' => 'en', 'english_name' => 'English', 'direction' => 'ltr'],
+                'ru-RU' => ['native_name' => 'روسی', 'url_prefix' => 'ru', 'english_name' => 'Russian', 'direction' => 'ltr'],
+                'tr-TR' => ['native_name' => 'ترکی', 'url_prefix' => 'tr', 'english_name' => 'Turkish', 'direction' => 'ltr'],
+            ];
             $selected = [];
             foreach ($selectedLocales as $locale) {
                 if (!is_string($locale) || !isset($catalog[$locale])) {
