@@ -148,3 +148,28 @@ function cms_asset_version_html(string $html): string
 
     return is_string($result) ? $result : $html;
 }
+
+
+/*
+ * Admin pages have independent document heads rather than a shared PHP layout.
+ * Inject the active site favicon into HTML admin responses centrally; JSON/AJAX
+ * responses and pages without a head are left byte-for-byte unchanged.
+ */
+if (!defined('CMS_ADMIN_FAVICON_BUFFER_REGISTERED')) {
+    $adminRequestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    if (is_string($adminRequestPath) && preg_match('~(?:^|/)admin(?:/|$)~', $adminRequestPath) === 1
+        && !headers_sent()) {
+        define('CMS_ADMIN_FAVICON_BUFFER_REGISTERED', true);
+        ob_start(static function (string $output): string {
+            if (stripos($output, '</head>') === false || stripos($output, 'rel="icon"') !== false) {
+                return $output;
+            }
+            return preg_replace_callback(
+                '~</head>~i',
+                static fn (array $match): string => cms_admin_favicon_markup() . $match[0],
+                $output,
+                1
+            ) ?? $output;
+        });
+    }
+}
