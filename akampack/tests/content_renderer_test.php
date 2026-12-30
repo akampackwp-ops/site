@@ -75,6 +75,12 @@ $assert(str_contains($rendered, 'content-section--hero content-section--dark'), 
 $assert(str_contains($rendered, '<h1 class="content-section__heading">سلام</h1>'), 'hero heading uses h1');
 $assert(str_contains($rendered, 'content-section--image-left'), 'image position is reflected in shared markup');
 $assert(str_contains($rendered, 'loading="lazy" decoding="async"'), 'section images are lazy decoded');
+
+$stableStructuredSection = cms_content_render_sections(['sections' => [['type' => 'hero', 'section_id' => 'sec-home-hero', 'heading' => 'معرفی']]]);
+$assert(str_contains($stableStructuredSection, 'data-page-section-id="sec-home-hero"'), 'structured page sections publish their persisted stable identity');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'section_id' => '../invalid']]]), 'renderer rejects unsafe section identities');
+$throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'text', 'section_id' => 'same-id'], ['type' => 'text', 'section_id' => 'same-id']]]), 'renderer rejects duplicate section identities within one content document');
+
 $heroImage = cms_content_render_sections(['sections' => [['type' => 'hero', 'heading' => 'معرفی', 'image_url' => '/media/hero.webp', 'image_alt' => 'تصویر معرفی']]]);
 $assert(str_contains($heroImage, '<img src="/media/hero.webp" alt="تصویر معرفی"'), 'hero sections render their selected image');
 $altRendered = cms_content_render_sections(['sections' => [['type' => 'image_text', 'heading' => 'عنوان', 'image_url' => '/media/a.webp', 'image_alt' => 'نمای نزدیک محصول']]]);
@@ -145,6 +151,10 @@ $throws(static fn () => cms_content_render_sections(['sections' => [['type' => '
 $throws(static fn () => cms_content_render_sections(['sections' => [['type' => 'cards', 'items' => [['title' => 'عنوان']]]]]), 'renderer rejects incomplete card item objects');
 
 if (class_exists(DOMDocument::class)) {
+    
+    $stableHtmlSection = cms_content_render_sections(['sections' => [['type' => 'html', 'section_id' => 'sec-custom-html', 'html' => '<style>.hero{color:red}</style><section class="hero"><h2>عنوان</h2></section>']]]);
+    $assert(str_contains($stableHtmlSection, '<section class="hero" data-page-section-id="sec-custom-html">'), 'HTML section identity is attached to its section root without adding a layout wrapper');
+
     $safeHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section class="hero"><h2>عنوان</h2><script>alert(1)</script><img src="javascript:alert(1)" onerror="alert(1)"></section>']]]);
     $assert(str_contains($safeHtml, 'class="hero"') && str_contains($safeHtml, '<h2>عنوان</h2>'), 'HTML section preserves safe structure and classes');
     $sectionMarkerHtml = cms_content_render_sections(['sections' => [['type' => 'html', 'html' => '<section data-page-section-id="home-hero" data-custom="keep"><div data-page-section-id="nested-hero"><h2>عنوان</h2></div></section>']]]);
