@@ -5606,7 +5606,12 @@ function cms_multilingual_extract_translation_excerpt(string $html): ?string
     }
     $excerpt = html_entity_decode((string) $match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $excerpt = trim($excerpt);
-    return $excerpt !== '' ? $excerpt : null;
+    if ($excerpt === '') return null;
+    $characterCount = preg_match_all('/./us', $excerpt, $characters);
+    if ($characterCount === false || $characterCount > 1000) {
+        throw new DomainException('خلاصهٔ ترجمه‌شده نباید بیش از ۱۰۰۰ نویسه باشد.');
+    }
+    return $excerpt;
 }
 
 /** Replace the draft excerpt with the current Persian source text before translation. */
