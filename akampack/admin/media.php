@@ -393,11 +393,11 @@ $parseIniBytes = static function (mixed $value): int {
 $uploadIniBytes = $parseIniBytes(ini_get('upload_max_filesize'));
 $postIniBytes = $parseIniBytes(ini_get('post_max_size'));
 $maxUploadFiles = max(0, (int) ini_get('max_file_uploads'));
+$uploadEnabled = filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN);
 $effectiveImageBytes = min(CMS_MEDIA_MAX_BYTES, $uploadIniBytes);
 $effectiveVideoBytes = min(CMS_MEDIA_MAX_VIDEO_BYTES, $uploadIniBytes);
 $effectiveBatchBytes = min(CMS_MEDIA_MAX_BATCH_BYTES, $postIniBytes === PHP_INT_MAX ? PHP_INT_MAX : max(0, $postIniBytes - 1_048_576));
-$effectiveFileCount = min(20, $maxUploadFiles);
-$uploadEnabled = filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN);
+$effectiveFileCount = $uploadEnabled ? min(20, $maxUploadFiles) : 0;
 $uploadTempDirectory = trim((string) ini_get('upload_tmp_dir'));
 if ($uploadTempDirectory === '') $uploadTempDirectory = sys_get_temp_dir();
 $uploadTempReady = is_dir($uploadTempDirectory) && is_writable($uploadTempDirectory);
