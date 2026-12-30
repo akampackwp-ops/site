@@ -410,7 +410,10 @@ $uploadTempDirectory = trim((string) ini_get('upload_tmp_dir'));
 if ($uploadTempDirectory === '') $uploadTempDirectory = sys_get_temp_dir();
 $uploadTempReady = is_dir($uploadTempDirectory) && is_writable($uploadTempDirectory);
 $publicMediaDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'media';
-$publicMediaWritable = is_dir($publicMediaDirectory) && !is_link($publicMediaDirectory) && is_writable($publicMediaDirectory);
+$publicMediaExists = is_dir($publicMediaDirectory) && !is_link($publicMediaDirectory);
+$publicMediaWritable = $publicMediaExists
+    ? is_writable($publicMediaDirectory)
+    : is_writable(dirname($publicMediaDirectory));
 $pageUrl = static function (int $targetPage) use ($filters): string {
     $query = ['page' => $targetPage];
     if ($filters['search'] !== '') {
@@ -462,13 +465,13 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <span aria-hidden="true">+</span>
 <input type="file" name="media_files[]" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple required>
 </label>
-<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
+<p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ <?= $effectiveFileCount > 0 ? 'حداکثر ' . number_format($effectiveFileCount) . ' فایل در هر نوبت.' : 'بارگذاری فایل در PHP روی این هاست غیرفعال است.' ?></p>
 <button type="submit" class="media-upload-submit">بارگذاری</button>
 </form>
 <p class="hint media-upload-environment" role="status">
 محدودیت واقعی PHP این هاست: تصویر <?= cms_escape(ini_get('upload_max_filesize') ?: 'نامحدود') ?>، درخواست <?= cms_escape(ini_get('post_max_size') ?: 'نامحدود') ?>، تعداد فایل <?= $maxUploadFiles ?>، زمان دریافت <?= cms_escape(ini_get('max_input_time') ?: 'نامشخص') ?> ثانیه، زمان پردازش <?= cms_escape(ini_get('max_execution_time') ?: 'نامشخص') ?> ثانیه، حافظه <?= cms_escape(ini_get('memory_limit') ?: 'نامشخص') ?>.
 حداکثر قابل‌استفاده در این فرم: تصویر <?= cms_escape(number_format($effectiveImageBytes / 1_048_576, 1)) ?> مگابایت، ویدئو <?= cms_escape(number_format($effectiveVideoBytes / 1_048_576, 1)) ?> مگابایت، مجموع <?= cms_escape(number_format($effectiveBatchBytes / 1_048_576, 1)) ?> مگابایت.
-<?= !$uploadEnabled ? 'بارگذاری PHP خاموش است. ' : '' ?><?= !$uploadTempReady ? 'پوشه موقت آپلود PHP قابل‌نوشتن نیست. ' : '' ?><?= !$publicMediaWritable ? 'پوشه عمومی akampack/media برای کاربر PHP قابل‌نوشتن نیست؛ اسکن ممکن است همچنان کار کند.' : 'پوشه عمومی مدیا قابل‌نوشتن است.' ?>
+<?= !$uploadEnabled ? 'بارگذاری PHP خاموش است. ' : '' ?><?= !$uploadTempReady ? 'پوشه موقت آپلود PHP قابل‌نوشتن نیست. ' : '' ?><?= !$publicMediaWritable ? 'پوشه عمومی akampack/media نه قابل‌نوشتن است و نه قابل‌ساخت؛ اسکن ممکن است همچنان کار کند.' : ($publicMediaExists ? 'پوشه عمومی مدیا قابل‌نوشتن است.' : 'پوشه عمومی مدیا هنوز ساخته نشده، اما کاربر PHP اجازه ساخت آن را دارد.') ?>
 </p>
 </section>
 <section class="media-library">
