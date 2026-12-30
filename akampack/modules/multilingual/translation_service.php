@@ -5235,6 +5235,55 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
  *
  * @return array{path:string,pending_section_ids:list<string>,preserved_section_ids:list<string>}
  */
+/** Normalize a source-derived draft to its destination locale and attach the exact source revision marker. */
+function cms_multilingual_prepare_translation_draft_html(string $html, string $locale, string $sourceFingerprint): string
+{
+    if (!in_array($locale, ['ar', 'en'], true)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceFingerprint) !== 1
+        || $html === '' || strlen($html) > 33554432 || preg_match('//u', $html) !== 1
+        || stripos($html, '<!doctype html') === false
+        || stripos($html, '</html>') === false) {
+        throw new InvalidArgumentException('HTML پایه پیش‌نویس ترجمه معتبر نیست.');
+    }
+    $direction = $locale === 'ar' ? 'rtl' : 'ltr';
+    $htmlCount = 0;
+    $html = preg_replace_callback(
+        '~<html\\b([^>]*)>~i',
+        static function (array $match) use ($locale, $direction): string {
+            $attributes = preg_replace(
+                '/\\s+(?:lang|dir)\\s*=\\s*(?:"[^"]*"|\\\'[^\\\']*\\\'|[^\\s>]+)/i',
+                '',
+                (string) $match[1]
+            );
+            return '<html' . (is_string($attributes) ? $attributes : (string) $match[1])
+                . ' lang="' . $locale . '" dir="' . $direction . '">';
+        },
+        $html,
+        1,
+        $htmlCount
+    ) ?? '';
+    if ($htmlCount !== 1 || $html === '') {
+        throw new InvalidArgumentException('عنصر ریشه HTML برای تعیین زبان مقصد پیدا نشد.');
+    }
+    $html = preg_replace(
+        '/<!--[ \\t]*akampack-source-fingerprint:[ \\t]*[a-f0-9]{64}[ \\t]*-->[ \\t]*\\r?\\n?/i',
+        '',
+        $html
+    ) ?? $html;
+    $marker = '<!-- akampack-source-fingerprint: ' . $sourceFingerprint . ' -->';
+    if (preg_match('~<!doctype\\b[^>]*>~i', $html, $doctype, PREG_OFFSET_CAPTURE) === 1) {
+        $token = (string) $doctype[0][0];
+        $offset = (int) $doctype[0][1] + strlen($token);
+        $html = substr($html, 0, $offset) . "\\n" . $marker . substr($html, $offset);
+    } else {
+        $html = preg_replace('~(<html\\b)~i', $marker . "\\n" . '$1', $html, 1) ?? '';
+    }
+    if ($html === '' || !str_contains($html, $marker)) {
+        throw new RuntimeException('نشانگر نسخه مبدأ به HTML پیش‌نویس اضافه نشد.');
+    }
+    return $html;
+}
+
 function cms_multilingual_build_section_translation_draft(
     PDO $pdo,
     string $sourceContentId,
@@ -5258,13 +5307,41 @@ function cms_multilingual_build_section_translation_draft(
         throw new RuntimeException('رکورد برگه مقصد برای ساخت پیش‌نویس پیدا نشد یا معتبر نیست.');
     }
 
-    $sourceSections = cms_multilingual_extract_section_records($sourceHtml);
-    $reconciled = cms_multilingual_section_memory_reconcile(
-        $pdo,
-        $sourceContentId,
-        $locale,
-        $sourceSections
+    $sourceMetaQuery = $pdo->prepare(
+        "SELECT source_hash, title, slug FROM content_items
+         WHERE public_id = :source_id AND status = 'published' LIMIT 1"
     );
+    $sourceMetaQuery->execute(['source_id' => $sourceContentId]);
+    $sourceMeta = $sourceMetaQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($sourceMeta)
+        || preg_match('/\\A[a-f0-9]{64}\\z/D', (string) ($sourceMeta['source_hash'] ?? '')) !== 1
+        || !cms_multilingual_slug_is_valid((string) ($sourceMeta['slug'] ?? ''))) {
+        throw new RuntimeException('نسخه فعلی محتوای فارسی برای ساخت پیش‌نویس ترجمه معتبر نیست.');
+    }
+    $sourceFingerprint = hash(
+        'sha256',
+        (string) $sourceMeta['source_hash'] . "\\x1f" . (string) ($sourceMeta['title'] ?? '')
+            . "\\x1f" . (string) $sourceMeta['slug']
+    );
+    $hasStableSections = true;
+    try {
+        $sourceSections = cms_multilingual_extract_section_records($sourceHtml);
+        $reconciled = cms_multilingual_section_memory_reconcile(
+            $pdo,
+            $sourceContentId,
+            $locale,
+            $sourceSections
+        );
+    } catch (DomainException $sectionIdentityError) {
+        if (!str_contains($sectionIdentityError->getMessage(), 'شناسه پایدار')
+            && !str_contains($sectionIdentityError->getMessage(), 'هیچ سکشن')) {
+            throw $sectionIdentityError;
+        }
+        // Legacy pages without stable section IDs still receive a complete HTML
+        // draft; they use full-document translation instead of section memory.
+        $hasStableSections = false;
+        $reconciled = ['pending_section_ids' => [], 'preserved_section_ids' => []];
+    }
 
     $publicRoot = realpath(dirname(__DIR__, 2));
     if ($publicRoot === false) throw new RuntimeException('ریشه سایت برای پوسته پیش‌نویس در دسترس نیست.');
@@ -5291,11 +5368,14 @@ function cms_multilingual_build_section_translation_draft(
         }
     }
 
-    $draftHtml = cms_multilingual_replace_main_sections_for_draft(
-        $shellHtml,
-        $reconciled['sections'],
-        $locale
-    );
+    $draftHtml = $hasStableSections
+        ? cms_multilingual_replace_main_sections_for_draft(
+            $shellHtml,
+            $reconciled['sections'],
+            $locale
+        )
+        : $sourceHtml;
+    $draftHtml = cms_multilingual_prepare_translation_draft_html($draftHtml, $locale, $sourceFingerprint);
     if (!defined('CMS_PRIVATE_PATH') || !is_string(CMS_PRIVATE_PATH)
         || is_link(CMS_PRIVATE_PATH) || !is_dir(CMS_PRIVATE_PATH)) {
         throw new RuntimeException('فضای خصوصی برای پیش‌نویس ترجمه در دسترس یا امن نیست.');
