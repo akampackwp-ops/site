@@ -52,7 +52,8 @@ $assert(is_string($publicScript) && str_contains($publicScript, "fa: {required:'
     && str_contains($publicScript, 'form.noValidate = true') && str_contains($publicScript, 'firstInvalid.reportValidity()')
     && str_contains($publicScript, 'Your request has been sent successfully'),
     'contact form validation and submission feedback are localized by page language');
-$assert(str_contains($page, 'class="favicon-dropzone"') && str_contains($page, 'class="favicon-picker-dialog"') && str_contains($page, 'name="favicon_media_public_id"') && str_contains($page, 'name="remove_favicon"'), 'general settings supports selecting, previewing and removing a favicon from the media library');
+$assert(str_contains($page, 'class="favicon-dropzone"') && str_contains($page, 'class="favicon-picker-dialog"') && str_contains($page, 'name="favicon_media_public_id"') && str_contains($page, 'name="remove_favicon"')
+    && str_contains($page, 'favicon-picker.js?v=4-20261230'), 'general settings supports selecting, previewing and removing a favicon from the media library and refreshes the picker script after preview fixes');
 $assert(str_contains($repository, 'cms_settings_repository_favicon_ready') && str_contains($repository, 'favicon_media_public_id = VALUES(favicon_media_public_id)'), 'favicon setting is optional before migration and persisted after migration');
 $assert(str_contains($page, 'مهاجرت 023_add_site_favicon اجرا نشده است.')
     && str_contains($page, 'فایکون ذخیره‌شده در کتابخانه رسانه پیدا نشد')
