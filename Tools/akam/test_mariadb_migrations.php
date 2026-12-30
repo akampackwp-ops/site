@@ -519,6 +519,48 @@ try {
             && in_array('translation_hash', $sectionMemoryColumns, true)
             && in_array('status', $sectionMemoryColumns, true),
             'fresh install creates the versioned locale-specific section memory schema');
+        $memoryContentId = '01JGFJJ0000000000000000000';
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
+        $memorySourceHtml = '<section data-page-section-id="sec-memory"><h2>راهکارهای بسته‌بندی</h2><p>فیلم استرچ صنعتی</p></section>';
+        $memoryTargetHtml = '<section data-page-section-id="sec-memory"><h2>Packaging solutions</h2><p>Industrial stretch film</p></section>';
+        $memorySection = [
+            'id' => 'sec-memory',
+            'html' => $memorySourceHtml,
+            'source_hash' => hash('sha256', $memorySourceHtml),
+        ];
+        $recordedMemory = cms_multilingual_section_memory_record_source_sections(
+            $pdo, $memoryContentId, 'en', [$memorySection]
+        );
+        $assert($recordedMemory === 1,
+            'new Persian section revision is recorded as pending in the new memory table');
+        cms_multilingual_section_memory_approve(
+            $pdo, $memoryContentId, 'en', 'sec-memory', $memorySection['source_hash'],
+            $memorySourceHtml, $memoryTargetHtml
+        );
+        $loadedMemory = cms_multilingual_section_memory_load_approved(
+            $pdo, $memoryContentId, 'en', [$memorySection]
+        );
+        $assert(($loadedMemory['approved_source_hashes']['sec-memory'] ?? '') === $memorySection['source_hash']
+            && ($loadedMemory['target_sections'][0]['html'] ?? '') === $memoryTargetHtml,
+            'approved section translation is loaded only for the exact source fingerprint');
+        $changedMemorySource = '<section data-page-section-id="sec-memory"><h2>راهکارهای نوین بسته‌بندی</h2><p>فیلم استرچ صنعتی</p></section>';
+        $changedMemorySection = [
+            'id' => 'sec-memory',
+            'html' => $changedMemorySource,
+            'source_hash' => hash('sha256', $changedMemorySource),
+        ];
+        $changedLoadedMemory = cms_multilingual_section_memory_load_approved(
+            $pdo, $memoryContentId, 'en', [$changedMemorySection]
+        );
+        $assert(($changedLoadedMemory['approved_source_hashes'] ?? []) === []
+            && ($changedLoadedMemory['target_sections'] ?? []) === [],
+            'a changed Persian section cannot reuse the previous approved translation');
+        $recordedChangedMemory = cms_multilingual_section_memory_record_source_sections(
+            $pdo, $memoryContentId, 'en', [$changedMemorySection]
+        );
+        $assert($recordedChangedMemory === 1
+            && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_section_memory WHERE source_content_id = '01JGFJJ0000000000000000000' AND locale = 'en' AND section_id = 'sec-memory'")->fetchColumn() === 2,
+            'changed source section creates a new pending revision while retaining the approved history');
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
