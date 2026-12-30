@@ -124,3 +124,25 @@ PR: #18 (Draft)
 
 - **شروع مرحلهٔ ۴۸:** helper خالص reconciliation اضافه شد. فقط سکشنی حفظ می‌شود که شناسه و fingerprint منبع آن دقیقاً با حافظهٔ تأییدشده برابر باشد؛ سکشن تغییرکرده/جدید با HTML فارسی و وضعیت pending برمی‌گردد؛ سکشن حذف‌شده از منبع از خروجی حذف می‌شود. هیچ فایل منتشرشده یا ردیف دیتابیسی را تغییر نمی‌دهد.
 - commit helper/test: `8e8c84087be28739d1b7d3f9247d7f04bec6a02d`, `056e374b4d39548f9fc7f927229279bb9a33cfcc`, `972387d30c94f15ee4e3d774177897ff76140a00`.
+
+
+## اصلاح ایمنی ارتقای ماژول و نتیجهٔ آزمون‌ها — ۳۰ دسامبر ۲۰۲۶
+
+### خطر حذف ترجمه‌های موجود
+- در `module.php` یک routine یک‌باره با کلید `reset-ar-en-generated-html-v1` وجود داشت که در صورت نبود marker، فایل‌های HTML زبان‌های ar/en را پیمایش و حذف می‌کرد، رکوردهای ترجمه را به draft برمی‌گرداند، html_hash/published_at را خالی می‌کرد و artifactهای GitHub را پاک می‌کرد.
+- این routine با الزام حفظ ترجمه‌های فعلی تعارض مستقیم داشت. از مسیر upgrade حذف شد؛ ارتقای ماژول اکنون فایل‌های HTML مقصد و وضعیت انتشار را پاک نمی‌کند. صف rebuild و shared chrome همچنان می‌توانند کارهای لازم را enqueue کنند، اما فایل مقصد تا reconciliation معتبر جایگزین نمی‌شود.
+- guard در `module_test.php` و آزمون واقعی lifecycle در `Tools/akam/test_mariadb_migrations.php` به قرارداد حفظ وضعیت انتشار تغییر کردند.
+
+### نتیجهٔ CI روی commit `ebeb5a62aa91ade2f72a4aad115a2701cf7e0335`
+- PHP 8.5 lint و isolated tests: موفق.
+- PHP module checks: موفق.
+- MariaDB 10.11 و 11.4: موفق.
+- SEO editor، site sync، builder JavaScript و public UI: موفق.
+- Windows، browser و expanded UI: در زمان آخرین مشاهده در حال اجرا؛ هنوز ماتریس کامل نهایی نیست.
+
+### پیشرفت مرحله‌ها
+- **مرحلهٔ ۴۸:** helper خالص reconciliation و fixture چندسکشن اضافه و در PHP CI تأیید شد؛ اما اتصال آن به schema حافظه، دریافت ترجمه و Worker هنوز باز است، پس مرحله end-to-end تمام نشده است.
+- **مرحلهٔ ۴۹:** آزمون upgrade lifecycle در هر دو MariaDB پس از حذف reset مخرب موفق شد؛ schema حافظهٔ جدید و concurrency آن هنوز پیاده نشده است.
+- **مرحلهٔ ۵۰:** پذیرش staging همسان هاست و تست واقعی HTTP/rollback همچنان باز است.
+
+**هیچ‌یک از این commitها به main یا هاست زنده منتقل نشده‌اند.**
