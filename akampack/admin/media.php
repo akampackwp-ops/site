@@ -451,7 +451,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <button type="submit" class="media-upload-submit">بارگذاری</button>
 </form>
 <p class="hint media-upload-environment" role="status">
-محدودیت واقعی PHP این هاست: تصویر <?= cms_escape(ini_get('upload_max_filesize') ?: 'نامحدود') ?>، درخواست <?= cms_escape(ini_get('post_max_size') ?: 'نامحدود') ?>، تعداد فایل <?= $maxUploadFiles ?>.
+محدودیت واقعی PHP این هاست: تصویر <?= cms_escape(ini_get('upload_max_filesize') ?: 'نامحدود') ?>، درخواست <?= cms_escape(ini_get('post_max_size') ?: 'نامحدود') ?>، تعداد فایل <?= $maxUploadFiles ?>، زمان دریافت <?= cms_escape(ini_get('max_input_time') ?: 'نامشخص') ?> ثانیه، زمان پردازش <?= cms_escape(ini_get('max_execution_time') ?: 'نامشخص') ?> ثانیه، حافظه <?= cms_escape(ini_get('memory_limit') ?: 'نامشخص') ?>.
 حداکثر قابل‌استفاده در این فرم: تصویر <?= cms_escape(number_format($effectiveImageBytes / 1_048_576, 1)) ?> مگابایت، ویدئو <?= cms_escape(number_format($effectiveVideoBytes / 1_048_576, 1)) ?> مگابایت، مجموع <?= cms_escape(number_format($effectiveBatchBytes / 1_048_576, 1)) ?> مگابایت.
 <?= !$uploadEnabled ? 'بارگذاری PHP خاموش است. ' : '' ?><?= !$uploadTempReady ? 'پوشه موقت آپلود PHP قابل‌نوشتن نیست. ' : '' ?><?= !$publicMediaWritable ? 'پوشه عمومی akampack/media برای کاربر PHP قابل‌نوشتن نیست؛ اسکن ممکن است همچنان کار کند.' : 'پوشه عمومی مدیا قابل‌نوشتن است.' ?>
 </p>
