@@ -120,6 +120,19 @@ try {
     exit('تغییر وضعیت محتوا انجام نشد.');
 }
 
+// Keep the Persian public HTML and every enabled locale mirror in sync immediately
+// when an item is published or withdrawn; this does not create translation work.
+if (function_exists('cms_multilingual_build_source_entry')) {
+    try {
+        cms_multilingual_build_source_entry($pdo, $id);
+        if (function_exists('cms_multilingual_build_source_archive')) {
+            cms_multilingual_build_source_archive($pdo);
+        }
+    } catch (Throwable $exception) {
+        error_log('CMS multilingual published HTML refresh after status change failed: ' . $exception->getMessage());
+    }
+}
+
 $event = match ($action) {
     'archive' => 'content_archived',
     'restore' => 'content_restored',
