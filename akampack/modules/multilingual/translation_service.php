@@ -251,7 +251,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'زبان مقصد: ' . $locale . "\n"
             . 'مبدأ: ' . $sourcePath . "\n"
             . 'مقصد: ' . $targetPath . "\n"
-            . "فایل HTML مقصد به‌صورت کامل از HTML فارسی ساخته شده است؛ همان فایل مقصد را ترجمه و ویرایش کن و فایل جایگزین نساز.\\n"
+            . "فایل HTML مقصد به‌صورت کامل از HTML فارسی ساخته شده است؛ همان فایل مقصد را ترجمه و ویرایش کن و فایل جایگزین نساز.\n"
             . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
             . $pendingSectionLine
             . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
@@ -5346,9 +5346,9 @@ function cms_multilingual_prepare_translation_draft_html(string $html, string $l
     if (preg_match('~<!doctype\\b[^>]*>~i', $html, $doctype, PREG_OFFSET_CAPTURE) === 1) {
         $token = (string) $doctype[0][0];
         $offset = (int) $doctype[0][1] + strlen($token);
-        $html = substr($html, 0, $offset) . "\\n" . $marker . substr($html, $offset);
+        $html = substr($html, 0, $offset) . "\n" . $marker . substr($html, $offset);
     } else {
-        $html = preg_replace('~(<html\\b)~i', $marker . "\\n" . '$1', $html, 1) ?? '';
+        $html = preg_replace('~(<html\\b)~i', $marker . "\n" . '$1', $html, 1) ?? '';
     }
     if ($html === '' || !str_contains($html, $marker)) {
         throw new RuntimeException('نشانگر نسخه مبدأ به HTML پیش‌نویس اضافه نشد.');
@@ -5392,8 +5392,8 @@ function cms_multilingual_build_section_translation_draft(
     }
     $sourceFingerprint = hash(
         'sha256',
-        (string) $sourceMeta['source_hash'] . "\\x1f" . (string) ($sourceMeta['title'] ?? '')
-            . "\\x1f" . (string) $sourceMeta['slug']
+        (string) $sourceMeta['source_hash'] . "\x1f" . (string) ($sourceMeta['title'] ?? '')
+            . "\x1f" . (string) $sourceMeta['slug']
     );
     $hasStableSections = true;
     try {
