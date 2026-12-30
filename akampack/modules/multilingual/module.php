@@ -593,15 +593,19 @@ return [
                     KEY mod_multilingual_prefix_redirect_locale_index (locale)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
-            // source_meta_hash tracks the translated title, slug and article excerpt.
+            // One-time migration: source_meta_hash now includes the translatable article excerpt.
+            // Clear legacy destination excerpts so they are translated from the same HTML artifact.
             // SEO fields never participate in translation freshness or public readiness.
-            $pdo->exec(
-                "UPDATE mod_multilingual_entries e
-                 INNER JOIN content_items c ON c.public_id = e.source_content_id
-                 SET e.source_meta_hash = SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256),
-                     e.excerpt = NULL
-                 WHERE e.status = 'published' AND e.equivalence_verified = 1 AND e.source_hash = c.source_hash"
-            );
+            $fromVersion = (string) ($context['from_version'] ?? '0');
+            if (version_compare($fromVersion, '1.18.60', '<')) {
+                $pdo->exec(
+                    "UPDATE mod_multilingual_entries e
+                     INNER JOIN content_items c ON c.public_id = e.source_content_id
+                     SET e.source_meta_hash = SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256),
+                         e.excerpt = NULL
+                     WHERE e.status = 'published' AND e.equivalence_verified = 1 AND e.source_hash = c.source_hash"
+                );
+            }
             $pdo->exec(
                 "UPDATE mod_multilingual_entries e
                  LEFT JOIN content_items c ON c.public_id = e.source_content_id
