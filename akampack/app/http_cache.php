@@ -8,8 +8,9 @@ declare(strict_types=1);
  */
 function cms_http_etag_matches_if_none_match(string $header, string $etag): bool
 {
+    $serverTag = str_starts_with($etag, 'W/') ? substr($etag, 2) : $etag;
     if (strlen($header) > 8192
-        || preg_match('/\\A"[a-f0-9]{64}"\\z/D', $etag) !== 1) {
+        || preg_match('/\\A"[a-f0-9]{64}"\\z/D', $serverTag) !== 1) {
         return false;
     }
 
@@ -20,7 +21,7 @@ function cms_http_etag_matches_if_none_match(string $header, string $etag): bool
             $candidate = substr($candidate, 2);
         }
         if (preg_match('/\\A"[a-f0-9]{64}"\\z/D', $candidate) === 1
-            && hash_equals($etag, $candidate)) {
+            && hash_equals($serverTag, $candidate)) {
             return true;
         }
     }
