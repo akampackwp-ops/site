@@ -690,12 +690,13 @@ try {
             'draft builder reconciles approved and pending section IDs in source order');
         $assert(is_string($privateDraftHtml),
             'draft builder writes the private HTML file at the stored private path: ' . $draftBuild['path']);
-        $assert(is_string($privateDraftHtml)
-            && str_contains($privateDraftHtml, 'Stable heading')
-            && str_contains($privateDraftHtml, 'متن جدید فارسی')
-            && str_contains($privateDraftHtml, 'lang="en"')
+        $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'Stable heading'),
+            'private draft includes the previously approved section translation');
+        $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'متن جدید فارسی'),
+            'private draft includes the changed Persian source section as pending translation');
+        $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'lang="en"')
             && str_contains($privateDraftHtml, 'dir="ltr"'),
-            'private draft keeps approved translation and inserts changed Persian source under target locale direction');
+            'private draft shell is marked with the target locale and direction');
         $assert(is_string($liveHtmlAfterDraft) && hash_equals($oldPublishedHtml, $liveHtmlAfterDraft),
             'building a private draft never changes the currently published target HTML');
         $assert(is_array($draftEntryRow)
