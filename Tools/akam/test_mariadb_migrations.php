@@ -1573,12 +1573,18 @@ try {
             $deleteRedirects[$locale] = is_array($redirectData)
                 && (int) ($redirectData['article:' . $slug]['status'] ?? 0) === 410;
         }
-        $assert(!is_file($deleteSourceFile) && !is_file($deleteEnglishFile)
-            && !is_file($deleteBodyFile) && !is_file($deletePendingBodyFile)
-            && (int) $deletedTranslationCount->fetchColumn() === 0
-            && (int) $deletedSourceOutputCount->fetchColumn() === 0
-            && $deleteRedirects['fa'] && $deleteRedirects['en'],
-            'deleting a source purges Persian and disabled-locale public/private files, removes translation rows and records terminal 410 redirects');
+        $deleteCleanupChecks = [
+            'fa_public_removed' => !is_file($deleteSourceFile),
+            'en_public_removed' => !is_file($deleteEnglishFile),
+            'en_body_removed' => !is_file($deleteBodyFile),
+            'en_pending_body_removed' => !is_file($deletePendingBodyFile),
+            'translation_rows_removed' => (int) $deletedTranslationCount->fetchColumn() === 0,
+            'source_output_removed' => (int) $deletedSourceOutputCount->fetchColumn() === 0,
+            'fa_410_written' => $deleteRedirects['fa'],
+            'en_410_written' => $deleteRedirects['en'],
+        ];
+        $assert(!in_array(false, $deleteCleanupChecks, true),
+            'deleting a source cleanup results: ' . json_encode($deleteCleanupChecks, JSON_UNESCAPED_SLASHES));
         $pdo->prepare(
             "DELETE FROM mod_multilingual_build_queue
              WHERE (target_type = 'entry' AND target_key = :source_id)
