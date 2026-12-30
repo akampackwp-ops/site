@@ -1325,7 +1325,7 @@ try {
             && str_contains($sourceDocument, 'hreflang="ar"')
             && !str_contains($sourceDocument, 'hreflang="fa" aria-current="page"'),
             'rendered Persian article has its own canonical plus verified English and Arabic alternates and hides the active language from its switcher');
-        $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/guide-english/">')
+        $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/eng/article/guide-english/">')
             && str_contains($englishDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
             && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
             && str_contains($englishDocument, 'public-language-switcher')
@@ -1565,11 +1565,11 @@ try {
             'English archive stores its page-specific Persian language link in the switcher payload for shared-header composition');
         $assert(str_contains($archivePageOne, 'rel="next" href="/en/blog/page/2/"')
             && str_contains($archivePageTwo, 'rel="prev" href="/en/blog/"')
-            && str_contains($archivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/blog/page/2/"'),
+            && str_contains($archivePageTwo, 'rel="canonical" href="http://migration-test.example.test/eng/blog/page/2/"'),
             'translated article archive pagination renders page-two canonical and reciprocal previous/next links');
         $categoryArchiveRoot = $archiveRoot . DIRECTORY_SEPARATOR . 'category' . DIRECTORY_SEPARATOR . 'legacy-category-en';
         $categoryArchivePageTwo = (string) file_get_contents($categoryArchiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html');
-        $assert(str_contains($categoryArchivePageTwo, 'rel="canonical" href="http://migration-test.example.test/en/blog/category/legacy-category-en/page/2/"')
+        $assert(str_contains($categoryArchivePageTwo, 'rel="canonical" href="http://migration-test.example.test/eng/blog/category/legacy-category-en/page/2/"')
             && str_contains($categoryArchivePageTwo, 'rel="prev" href="/en/blog/category/legacy-category-en/"'),
             'translated category archive pagination renders locale-specific page-two canonical and previous link');
         $assert(str_contains($archivePageTwo, 'href="http://migration-test.example.test/blog/page/2/"'),
@@ -2120,7 +2120,7 @@ try {
             && str_contains($persianHomeBytes, 'lang="fa"')
             && str_contains($englishHomeBytes, 'lang="en"')
             && str_contains($englishHomeBytes, 'dir="ltr"')
-            && str_contains($englishHomeBytes, 'rel="canonical" href="http://migration-test.example.test/en/')
+            && str_contains($englishHomeBytes, 'rel="canonical" href="http://migration-test.example.test/eng/')
             && str_contains($englishHomeBytes, 'property="og:locale" content="en"')
             && !hash_equals(hash('sha256', $persianHomeBytes), hash('sha256', $englishHomeBytes)),
             're-enabling a locale mirrors Persian HTML with locale-specific lang, dir, canonical and OG metadata without creating translation or static-build queue jobs');
@@ -2215,7 +2215,7 @@ try {
             && str_contains($persianHomeBytes, 'lang="fa"')
             && str_contains($englishHomeBytes, 'lang="en"')
             && str_contains($englishHomeBytes, 'dir="ltr"')
-            && str_contains($englishHomeBytes, 'rel="canonical" href="http://migration-test.example.test/en/')
+            && str_contains($englishHomeBytes, 'rel="canonical" href="http://migration-test.example.test/eng/')
             && str_contains($englishHomeBytes, 'property="og:locale" content="en"')
             && !hash_equals(hash('sha256', $persianHomeBytes), hash('sha256', $englishHomeBytes)),
             're-enabling a locale copies the complete Persian HTML tree with locale-specific SEO metadata and without translated rebuild jobs');
