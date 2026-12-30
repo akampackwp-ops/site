@@ -883,7 +883,11 @@ if ($multilingualEnabled) {
                ON l.locale = e.locale AND l.is_source = 0 AND l.is_enabled = 1
              WHERE c.status = 'published'
                AND e.content_type IN ('page', 'article')
-               AND (e.status = 'draft' OR e.source_hash <> c.source_hash)
+               AND (e.status = 'draft' OR e.source_hash <> c.source_hash
+                    OR e.source_meta_hash IS NULL
+                    OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31),
+                         COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256)
+                    OR (e.pending_body_html_path IS NOT NULL AND e.pending_body_html_path <> ''))
              ORDER BY e.locale, e.source_content_id"
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($openEntryRows as $entryRow) {
