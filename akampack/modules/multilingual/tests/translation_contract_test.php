@@ -25,6 +25,11 @@ $assert($workerSource !== ''
     && str_contains($sectionMemory, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
 
+$assert(str_contains($settingsContent, 'SELECT e.source_content_id, e.locale, e.content_type')
+    && str_contains($settingsContent, "e.status = 'draft' OR e.source_hash <> c.source_hash")
+    && str_contains($settingsContent, '$translationContentCounts'),
+    'the combined language counter includes every draft or source-stale page and article even before a notice is sent');
+
 $syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github');
 $syncEnd = is_int($syncStart) ? strpos($service, "\nfunction ", $syncStart + 10) : false;
 $syncSource = is_int($syncStart) && is_int($syncEnd)
