@@ -59,23 +59,23 @@ PR: #18 (Draft)
 
 ## مراحل ۳۱ تا ۴۰ — صف، GitHub و shared chrome
 
-31. **اتصال worker به reconciliation مقصد** — باز.
-32. **Idempotency صف و عدم تکثیر job** — بخشی موجود؛ آزمون concurrent worker و reconciliation مقصد باز.
-33. **عدم اعتبارسنجی/نشر job منسوخ پس از تغییر مجدد منبع** — باز برای مسیر جدید.
-34. **نسخه‌بندی خروجی و منبع در هر job** — باز.
-35. **ارسال اعلان delta به‌جای fingerprint کل صفحه** — باز.
-36. **دریافت HTML مقصد و ثبت حافظه فقط پس از اعتبارسنجی** — باز.
-37. **پشتیبانی مستقل ar/en و جلوگیری از تداخل locale** — باز.
-38. **ترجمه header/footer به‌عنوان fragmentهای مستقل با ID پایدار** — باز.
-39. **ترجمه menu و language switcher بدون بازنویسی تمام صفحات** — باز.
-40. **حفظ کامل ترجمه‌های فعلی در مهاجرت و فعال‌سازی مرحله‌ای** — باز؛ نیازمند snapshot و تست داده واقعی.
+31. **اتصال worker به reconciliation مقصد** — ممیزی تمام شد؛ worker صف را پردازش می‌کند اما برای `entry + ar/en` عمداً HTML را بازسازی نمی‌کند. اتصال reconciliation هنوز پیاده نشده است.
+32. **Idempotency صف و عدم تکثیر job** — ممیزی تمام شد؛ unique key/status و lock و stale-job recovery وجود دارد؛ race واقعی reconciliation مقصد هنوز قابل آزمون نیست چون آن مسیر وجود ندارد.
+33. **عدم اعتبارسنجی/نشر job منسوخ پس از تغییر مجدد منبع** — ممیزی تمام شد؛ sync مقصد fingerprint کل منبع و marker را کنترل می‌کند و revision قدیمی را promote نمی‌کند؛ الگوریتم segment delta باز است.
+34. **نسخه‌بندی خروجی و منبع در هر job** — ممیزی تمام شد؛ queue row علت/locale/target و fingerprint در notice/artifact دارد، اما version snapshot مستقل برای هر سکشن/segment ندارد.
+35. **ارسال اعلان delta به‌جای fingerprint کل صفحه** — ممیزی تمام شد؛ notice شامل fingerprint کل منبع و مسیرهای فایل است، نه فهرست delta قطعه‌ها.
+36. **دریافت HTML مقصد و ثبت حافظه فقط پس از اعتبارسنجی** — ممیزی تمام شد؛ دریافت GitHub، بررسی HTML، marker، localization و ساختار قبل از ذخیره انجام می‌شود؛ حافظه segment تأییدشده ثبت نمی‌شود.
+37. **پشتیبانی مستقل ar/en و جلوگیری از تداخل locale** — ممیزی تمام شد؛ entry و artifact با locale مجزا نگهداری می‌شوند و منطق مقصد از locale همان رکورد استفاده می‌کند.
+38. **ترجمه header/footer به‌عنوان fragmentهای مستقل با ID پایدار** — ممیزی تمام شد؛ shared chrome مستقل ساخته می‌شود، اما HTML header/footer از segment index استفاده می‌کند، نه ID پایدار fragment.
+39. **ترجمه menu و language switcher بدون بازنویسی تمام صفحات** — ممیزی تمام شد؛ shared chrome در زمان build/serve ترکیب می‌شود و page rebuild انبوه لازم نیست؛ ولی مسیر نوشتن/تأیید ترجمه‌های جدول shared در پنل فعلی پیدا نشد و باید تکمیل شود.
+40. **حفظ کامل ترجمه‌های فعلی در مهاجرت و فعال‌سازی مرحله‌ای** — ممیزی تمام شد؛ sync فعلی HTML مقصد را تا marker منطبق نگه می‌دارد، اما migration حافظهٔ جدید و آزمون snapshot/rollback داده‌های واقعی هنوز وجود ندارد.
 
 ## مراحل ۴۱ تا ۵۰ — کش، انتشار و پذیرش نهایی
 
 41. **fingerprint ترکیبی HTML صفحه + shared header/footer** — باز.
-42. **ETag/If-None-Match برای پاسخ عمومی پس از composition** — باز.
-43. **پاسخ 304 صحیح برای GET/HEAD و حذف Content-Length نامعتبر** — باز.
-44. **عدم cache پاسخ خصوصی و ابزار مدیریت** — اصلاح شده در شاخه و قرارداد CI قبلی موفق.
+42. **ETag/If-None-Match برای پاسخ عمومی پس از composition** — اصلاح شد: ETag از HTML نهایی بعد از جایگذاری shared fragments محاسبه می‌شود؛ تست واحد validator افزوده و PHP CI موفق شده است.
+43. **پاسخ 304 صحیح برای GET/HEAD و حذف Content-Length نامعتبر** — اصلاح شد: فقط GET/HEAD عمومی با validator منطبق پاسخ 304 می‌گیرند و Content-Length/Type حذف می‌شود؛ CI PHP موفق، Windows/browser هنوز در حال اجرا.
+44. **عدم cache پاسخ خصوصی و ابزار مدیریت** — اصلاح شده در شاخه؛ ETag برای پاسخ دارای ابزار مدیریت عمداً صادر نمی‌شود و private/no-store حفظ شده است.
 45. **invalidate کردن نسخه کش پس از تغییر فایل صفحه** — باز؛ وابسته به cache لایه Apache/CDN.
 46. **invalidate کردن shared fragments بدون rebuild انبوه** — بخشی با composition زمان پاسخ انجام می‌شود؛ CDN/ETag ترکیبی باز.
 47. **عدم انتشار مقصد دارای متن فارسی pending یا segment ناقص** — validator بخشی از کنترل را دارد؛ اتصال به وضعیت draft و صف باز.
@@ -102,3 +102,8 @@ PR: #18 (Draft)
 - **مرحلهٔ بعدی: ۲۱ تا ۳۰** — طراحی reconciliation مقصد و سیاست انتشار draft، با fixtureهای چندسکشن و snapshot از HTML مقصد موجود.
 
 - **مرحله‌های ۲۱ تا ۳۰: ممیزی تمام شد.** نقص اصلی تولید/reconcile خودکار سکشن مقصد تأیید شد؛ validator و atomic file writer موجودند، اما حافظه و merge سکشن‌محور وجود ندارد.
+
+
+- **مرحله‌های ۳۱ تا ۴۰: ممیزی تمام شد.** صف، sync، marker منبع، shared table و مسیرهای admin بررسی شدند؛ نقص مهم shared translation workflow و نبود writer قابل دسترس ثبت شد.
+- **مرحله‌های ۴۱ تا ۴۴: اصلاح کش انجام شد.** ETag نهایی و پاسخ 304 به `static.php` اضافه شد؛ helper و تست واحد اضافه شدند. روی commit فعلی PHP 8.5، module، MariaDB، SEO، builder، sync و public UI موفق‌اند؛ Windows و browser در زمان ثبت هنوز در حال اجرا هستند.
+- commitهای کد این بخش: `c342664` (ETag helper)، `8dbfeab` (static response)، `076e90d` (test).
