@@ -103,7 +103,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
 
     $type = (string) $source['content_type'];
     $sourceSlug = (string) $source['slug'];
-    if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $sourceSlug) !== 1) {
+    if (preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $sourceSlug) !== 1) {
         throw new RuntimeException('نامک محتوای منتشرشده برای اعلان ترجمه معتبر نیست.');
     }
 
@@ -144,14 +144,14 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $findEntry->execute(['source_id' => $contentId, 'locale' => $locale]);
         $entry = $findEntry->fetch(PDO::FETCH_ASSOC);
         $targetSlug = is_array($entry) && is_string($entry['slug'] ?? null)
-            && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $entry['slug']) === 1
+            && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $entry['slug']) === 1
             ? (string) $entry['slug'] : $sourceSlug;
         $targetPath = 'published/' . $locale . '/' . $targetSlug . '/index.html';
         $entryPathValid = false;
         $entryPathSlug = '';
         if (is_array($entry) && is_string($entry['html_path'] ?? null)) {
             $entryPathValid = preg_match(
-                '/\Apublished\/' . preg_quote($locale, '/') . '\/' . '([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)\/index\.html\z/uD',
+                '/\Apublished\/' . preg_quote($locale, '/') . '\/' . '([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD',
                 $entry['html_path'],
                 $entryPathMatch
             ) === 1;
