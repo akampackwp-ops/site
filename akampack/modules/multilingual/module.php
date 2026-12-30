@@ -359,6 +359,76 @@ return [
                     throw $migrationException;
                 }
             }
+            // Normalize the Russian locale identifier and its public folder to "ru".
+            $legacyRussian = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru-RU' LIMIT 1")->fetchColumn();
+            $canonicalRussian = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1")->fetchColumn();
+            if ($legacyRussian !== false && $canonicalRussian !== false) {
+                throw new RuntimeException('هر دو شناسه زبان روسی قدیمی و جدید وجود دارند؛ مهاجرت بدون ادغام ناامن متوقف شد.');
+            }
+            if ($legacyRussian !== false) {
+                $siteRoot = realpath(dirname(__DIR__, 2));
+                if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای مهاجرت پوشه روسی در دسترس نیست.');
+                $legacyDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru-RU';
+                $newDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru';
+                $localeTables = [
+                    'mod_multilingual_categories' => ['locale'],
+                    'mod_multilingual_entries' => ['locale', 'html_path', 'body_html_path', 'pending_body_html_path'],
+                    'mod_multilingual_shared' => ['locale'],
+                    'mod_multilingual_build_queue' => ['locale'],
+                    'mod_multilingual_prefix_redirects' => ['locale'],
+                    'mod_multilingual_translation_notices' => ['locale'],
+                    'mod_multilingual_section_memory' => ['locale'],
+                    'mod_multilingual_source_outputs' => ['html_path'],
+                    'mod_multilingual_github_artifacts' => ['html_path'],
+                ];
+                $availableByTable = [];
+                foreach ($localeTables as $table => $columnsToMigrate) {
+                    if ($pdo->query("SHOW TABLES LIKE " . $pdo->quote($table))->fetchColumn() === false) continue;
+                    $availableColumns = $pdo->query("SHOW COLUMNS FROM \`" . $table . "\`")->fetchAll(PDO::FETCH_COLUMN);
+                    $availableByTable[$table] = $availableColumns;
+                    if (in_array('locale', $columnsToMigrate, true) && in_array('locale', $availableColumns, true)) {
+                        $targetRows = $pdo->query("SELECT COUNT(*) FROM \`" . $table . "\` WHERE \`locale\` = 'ru'")->fetchColumn();
+                        if ((int) $targetRows > 0) {
+                            throw new RuntimeException('ردیف‌های زبان ru از قبل در جدول ' . $table . ' وجود دارند؛ مهاجرت امن متوقف شد.');
+                        }
+                    }
+                }
+                if (isset($availableByTable['mod_multilingual_github_artifacts'])
+                    && in_array('html_path', $availableByTable['mod_multilingual_github_artifacts'], true)) {
+                    $pathCollision = $pdo->query(
+                        "SELECT COUNT(*) FROM mod_multilingual_github_artifacts legacy
+                         INNER JOIN mod_multilingual_github_artifacts current
+                           ON current.html_path = REPLACE(legacy.html_path, 'published/ru-RU/', 'published/ru/')
+                         WHERE legacy.html_path LIKE 'published/ru-RU/%'
+                           AND current.html_path LIKE 'published/ru/%'"
+                    )->fetchColumn();
+                    if ((int) $pathCollision > 0) {
+                        throw new RuntimeException('سوابق GitHub برای مسیرهای روسی قدیمی و جدید هم‌زمان وجود دارند؛ مهاجرت امن متوقف شد.');
+                    }
+                }
+                $moveDirectorySafely($legacyDirectory, $newDirectory);
+                $ownsTransaction = !$pdo->inTransaction();
+                if ($ownsTransaction) $pdo->beginTransaction();
+                try {
+                    foreach ($localeTables as $table => $columnsToMigrate) {
+                        if (!isset($availableByTable[$table])) continue;
+                        foreach ($columnsToMigrate as $column) {
+                            if (!in_array($column, $availableByTable[$table], true)) continue;
+                            if ($column === 'locale') {
+                                $pdo->exec("UPDATE \`" . $table . "\` SET \`locale\` = 'ru' WHERE \`locale\` = 'ru-RU'");
+                            } else {
+                                $pdo->exec("UPDATE \`" . $table . "\` SET \`" . $column . "\` = REPLACE(\`" . $column . "\`, 'published/ru-RU/', 'published/ru/') WHERE \`" . $column . "\` LIKE 'published/ru-RU/%'");
+                            }
+                        }
+                    }
+                    $pdo->exec("UPDATE mod_multilingual_languages SET locale = 'ru', url_prefix = 'ru' WHERE locale = 'ru-RU'");
+                    if ($ownsTransaction) $pdo->commit();
+                } catch (Throwable $migrationException) {
+                    if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
+                    throw $migrationException;
+                }
+            }
+
             // The former segment-memory table only supported JSON package/delivery imports.
             // Direct HTML review no longer reads or writes it.
             $legacySegmentMemory = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_segment_memory'")->fetchColumn();
@@ -585,6 +655,16 @@ return [
                         OR e.source_meta_hash IS NULL
                         OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
             );
+            // Rebuild every published Persian page once so its stable source ID is embedded
+            // in the HTML root. Destination files can then retain translated slugs on later updates.
+            $publishedSourceIds = $pdo->query(
+                "SELECT public_id FROM content_items WHERE status = 'published' ORDER BY content_type, id"
+            )->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($publishedSourceIds as $publishedSourceId) {
+                cms_multilingual_build_source_entry($pdo, (string) $publishedSourceId);
+            }
+            cms_multilingual_build_source_archive($pdo);
+            cms_multilingual_build_shared_chrome($pdo, 'fa', true);
             // This stage only mirrors Persian published files into enabled locale folders.
             // Translation queues and automatic ChatGPT order generation are intentionally not run here.
             cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
