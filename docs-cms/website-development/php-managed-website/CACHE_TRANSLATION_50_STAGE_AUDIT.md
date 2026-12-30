@@ -224,3 +224,23 @@ PR: #18 (Draft)
 - در HEAD قبلی، Windows نیز همان تست site_sync_test.php را fail کرد (۵۷ تست از ۵۸ موفق، Node و syntax همگی موفق). لاگ دقیق شکست Windows نیز همین تست را نشان داد.
 - runهای commit جدید در لحظهٔ ثبت هنوز در GitHub ظاهر نشده‌اند؛ بنابراین اصلاح را تا تکمیل CI «تأییدشده» نمی‌نامم.
 - وضعیت انتشار: فقط branch audit/multilingual-cache-60-stage و PR Draft #18؛ main و هاست زنده تغییر نکرده‌اند.
+
+## به‌روزرسانی وضعیت مراحل پس از اتصال حافظه و shared translation — ۳۰ دسامبر ۲۰۲۶
+
+این بخش وضعیت‌های قدیمی‌تر همین سند را با وضعیت HEAD فعلی تکمیل می‌کند؛ برای آخرین وضعیت، این بخش ملاک است.
+
+- **مرحله‌های ۱ تا ۲۰:** ممیزی مسیر شناسهٔ سکشن، ذخیرهٔ JSON، renderer و HTML انجام شده؛ شناسهٔ پایدار برای سکشن‌های builder در مسیر repository حفظ/تولید می‌شود و آزمون regression اضافه شده است.
+- **مرحله‌های ۲۱ تا ۳۰:** برای برگه‌های دارای ID کامل، حافظهٔ revisionدار، reconciliation دقیق fingerprint، ساخت پیش‌نویس خصوصی و حفظ فایل منتشرشده اضافه شده است. پیش‌نویس فقط پس از اعتبارسنجی HTML مبدأ و دریافت ترجمهٔ معتبر می‌تواند وارد مسیر sync شود. جایگزینی فایل عمومی از مسیر workerِ صرفاً draft انجام نمی‌شود.
+- **مرحله‌های ۳۱ تا ۴۰:** worker صف برای برگه‌های مقصد به تولید draft خصوصی وصل شده؛ دریافت HTML ترجمه‌شده از GitHub پس از marker، localization و ساختار کامل صفحه، حافظهٔ سکشن را ثبت می‌کند. مسیر نوشتن shared translation نیز از تنظیمات زبان‌ها اضافه شده و فقط shared chrome همان locale را refresh می‌کند. کلیدهای HTML سفارشی هنوز index-based هستند و این محدودیت عمداً با migration داده‌نشده تغییر نکرده است.
+- **مرحله‌های ۴۱ تا ۴۷:** ETag پاسخ عمومی پس از composition کامل محاسبه می‌شود، weak validator و Vary: Accept-Encoding دارد، 304 فقط برای GET/HEAD و پاسخ عمومی است؛ پاسخ ابزار مدیریت private, no-store است. routeهای ریشه‌ای همچنان با مرجع canonical دیتابیس resolve می‌شوند تا فایل stale پس از unpublish ارائه نشود.
+- **مرحلهٔ ۴۸:** چرخهٔ سکشن برای page-builderهایی که تمام سکشن‌های مستقیم wrapper شناسهٔ یکتا دارند، شامل extraction، memory read/write، queue، draft خصوصی، download و capture از GitHub پیاده و آزمون شده است. اصلاح اخیر استخراج/جایگزینی را با ساختار واقعی main > article.public-content > sections سازگار کرد. صفحهٔ legacy فاقد شناسه به مسیر ترجمهٔ دستی قبلی برمی‌گردد؛ مقاله هنوز draft سکشن‌محور ندارد.
+- **مرحلهٔ ۴۹:** migration نصب/ارتقا برای حافظه در MariaDB 10.11 و 11.4 آزمون شده است. رقابت هم‌زمان دو worker و crash بین نوشتن فایل خصوصی و commit دیتابیس هنوز آزمون اختصاصی کامل ندارد.
+- **مرحلهٔ ۵۰:** CI مخزن روی HEAD فعلی سبز است؛ پذیرش staging همسان هاست، تست Apache/cPanel/CDN، backup/restore و rollback واقعی انجام نشده است. بنابراین این مرحله از نظر production هنوز باز است.
+
+### CI فعلی
+HEAD شاخهٔ آزمایشی: d078203102d481f708bfebe63735ad923ec38bfa.
+هر ۱۰ workflow با completed/success تمام شدند: PHP syntax/tests، PHP module، MariaDB integration، Windows، builder JS، public UI، browser tests، expanded UI/SEO، SEO editor و site sync.
+این نتیجه جایگزین تست روی هاست زنده نیست.
+
+### وضعیت انتشار
+تمام تغییرات روی audit/multilingual-cache-60-stage و Draft PR #18 باقی مانده‌اند. main، دیتابیس production و فایل‌های هاست زنده تغییر نکرده‌اند. قبل از merge/deploy باید backup و staging واقعی انجام شود.
