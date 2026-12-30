@@ -1245,7 +1245,16 @@ try {
             && str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->')
             && is_string($runtimeBuiltEntry['source_meta_hash'] ?? null)
             && hash_equals(hash('sha256', 'عنوان فارسی آزمایشی' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'), (string) $runtimeBuiltEntry['source_meta_hash']),
-            'the locale build job creates a private full HTML draft with the exact source fingerprint and metadata hash');
+            'the locale build job creates a private full HTML draft with the exact source fingerprint and metadata hash: '
+                . json_encode([
+                    'build' => $runtimeBuildResult,
+                    'pending_path' => $runtimePrivateDraftPath,
+                    'draft_file_exists' => is_file($runtimePrivateDraftFile),
+                    'html_lang' => str_contains($runtimePrivateDraftHtml, '<html lang="ru-RU" dir="ltr">'),
+                    'fingerprint' => str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->'),
+                    'meta_hash' => $runtimeBuiltEntry['source_meta_hash'] ?? null,
+                    'expected_meta_hash' => hash('sha256', 'عنوان فارسی آزمایشی' . "\\x1f" . $runtimeSourceSlug . "\\x1f" . 'خلاصه آزمایشی محتوای فارسی'),
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         if (is_file($runtimePrivateDraftFile) && !is_link($runtimePrivateDraftFile)) @unlink($runtimePrivateDraftFile);
         $runtimePrivateDraftDirectory = dirname($runtimePrivateDraftFile);
         if (is_dir($runtimePrivateDraftDirectory) && !is_link($runtimePrivateDraftDirectory)) @rmdir($runtimePrivateDraftDirectory);
