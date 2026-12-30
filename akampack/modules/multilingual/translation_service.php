@@ -1986,6 +1986,79 @@ function cms_multilingual_unavailable_prefix_payload(array $activeLocalesByPrefi
 }
 
 /** Persist the DB-free route map consumed by static.php for locale homepage requests. */
+/**
+ * Build a compact route-type manifest so public static requests do not need
+ * a SQL connection merely to distinguish a page from an article.
+ */
+function cms_multilingual_build_route_type_map(PDO $pdo): string
+{
+    $routes = ['fa' => []];
+    $sourceRows = $pdo->query(
+        "SELECT content_type, slug FROM content_items
+         WHERE status = 'published' AND content_type IN ('page','article')
+         ORDER BY slug, content_type"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($sourceRows as $row) {
+        $type = (string) ($row['content_type'] ?? '');
+        $slug = (string) ($row['slug'] ?? '');
+        if (!in_array($type, ['page', 'article'], true)
+            || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1
+            || strlen($slug) > 190 || isset($routes['fa'][$slug])) {
+            throw new RuntimeException('مسیر محتوای فارسی برای نقشه نوع محتوا معتبر یا یکتا نیست.');
+        }
+        $routes['fa'][$slug] = $type;
+    }
+
+    $targetRows = $pdo->query(
+        "SELECT e.locale, e.content_type, e.slug
+         FROM mod_multilingual_entries e
+         INNER JOIN mod_multilingual_languages l
+           ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_public_ready = 1 AND l.is_source = 0
+         WHERE e.status = 'published' AND e.content_type IN ('page','article')
+         ORDER BY e.locale, e.slug, e.content_type"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($targetRows as $row) {
+        $locale = (string) ($row['locale'] ?? '');
+        $type = (string) ($row['content_type'] ?? '');
+        $slug = (string) ($row['slug'] ?? '');
+        if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+            || $locale === 'fa' || !in_array($type, ['page', 'article'], true)
+            || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1
+            || strlen($slug) > 190) {
+            throw new RuntimeException('مسیر محتوای ترجمه‌شده برای نقشه نوع محتوا معتبر نیست.');
+        }
+        if (!isset($routes[$locale])) $routes[$locale] = [];
+        if (isset($routes[$locale][$slug])) {
+            throw new RuntimeException('نامک تکراری در نقشه مسیر زبان مقصد شناسایی شد.');
+        }
+        $routes[$locale][$slug] = $type;
+    }
+
+    $payload = ['schema' => 1, 'routes' => $routes];
+    $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (strlen($json) > 8_388_608) {
+        throw new RuntimeException('نقشه نوع مسیرها از اندازه مجاز عبور کرده است.');
+    }
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory($root, ['published']);
+    return cms_multilingual_write_html($directory, 'locale-route-map.html', $json);
+}
+
+/** Remove a stale route-type map; a failed refresh must not serve old route metadata. */
+function cms_multilingual_invalidate_route_type_map(): void
+{
+    $root = dirname(__DIR__, 2);
+    $published = $root . DIRECTORY_SEPARATOR . 'published';
+    $path = $published . DIRECTORY_SEPARATOR . 'locale-route-map.html';
+    if (is_link($published) || is_link($path)) {
+        throw new RuntimeException('مسیر نقشه نوع مسیر شامل symlink است.');
+    }
+    if (is_file($path) && !@unlink($path)) {
+        throw new RuntimeException('نقشه قدیمی نوع مسیر پاک نشد.');
+    }
+}
+
 function cms_multilingual_build_homepage_map(PDO $pdo): string
 {
     try {
@@ -2039,12 +2112,14 @@ function cms_multilingual_build_homepage_map(PDO $pdo): string
         $root = realpath(dirname(__DIR__, 2));
         if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
         $directory = cms_multilingual_ensure_directory($root, ['published']);
+        $routeMapPath = cms_multilingual_build_route_type_map($pdo);
         return cms_multilingual_write_html($directory, 'locale-home-map.html', $json);
     } catch (Throwable $exception) {
         try {
             cms_multilingual_invalidate_homepage_map();
+            cms_multilingual_invalidate_route_type_map();
         } catch (Throwable $cleanupException) {
-            error_log('Multilingual homepage map invalidation failed: ' . $cleanupException->getMessage());
+            error_log('Multilingual route/home map invalidation failed: ' . get_class($cleanupException));
         }
         throw $exception;
     }
