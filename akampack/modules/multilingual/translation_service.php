@@ -561,7 +561,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         "SELECT html_path, NULL AS pending_body_html_path, html_hash,
                 1 AS is_source, 0 AS is_pending,
                 NULL AS source_content_id, NULL AS current_source_hash,
-                NULL AS translated_source_hash, NULL AS source_title, NULL AS source_slug,
+                NULL AS translated_source_hash, NULL AS source_title, NULL AS source_slug, NULL AS source_excerpt,
                 content_type
          FROM mod_multilingual_source_outputs
          WHERE html_path LIKE 'published/%/%/index.html'
@@ -571,7 +571,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 0 AS is_source, IF(entry.status = 'draft' OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> ''), 1, 0) AS is_pending,
                 entry.source_content_id, source.source_hash AS current_source_hash,
                 entry.source_hash AS translated_source_hash,
-                source.title AS source_title, source.slug AS source_slug,
+                source.title AS source_title, source.slug AS source_slug, source.excerpt AS source_excerpt,
                 entry.content_type AS content_type
          FROM mod_multilingual_entries entry
          INNER JOIN content_items source ON source.public_id = entry.source_content_id
@@ -612,7 +612,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             }
             $sourceFingerprint = hash(
                 'sha256',
-                $currentSourceHash . "\x1f" . (string) ($row['source_title'] ?? '') . "\x1f" . (string) ($row['source_slug'] ?? '')
+                $currentSourceHash . "\x1f" . (string) ($row['source_title'] ?? '') . "\x1f" . (string) ($row['source_slug'] ?? '') . "\x1f" . (string) ($row['source_excerpt'] ?? '')
             );
         }
         $active[$path] = [
@@ -622,6 +622,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             'source_content_id' => $sourceContentId,
             'current_source_hash' => $currentSourceHash,
             'translated_source_hash' => (string) ($row['translated_source_hash'] ?? ''),
+            'source_title' => (string) ($row['source_title'] ?? ''),
+            'source_slug' => (string) ($row['source_slug'] ?? ''),
+            'source_excerpt' => (string) ($row['source_excerpt'] ?? ''),
             'pending_body_html_path' => (string) ($row['pending_body_html_path'] ?? ''),
             'source_fingerprint' => $sourceFingerprint,
             'locale' => $matches[1],
@@ -651,6 +654,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
              verified_at = IF(:current_source = 1, CURRENT_TIMESTAMP, verified_at),
              status = IF(:current_status = 1, 'published', status),
              title = CASE WHEN :title <> '' THEN :title ELSE title END,
+             excerpt = IF(:current_source = 1, :excerpt, excerpt),
              published_at = IF(:current_published = 1, COALESCE(published_at, CURRENT_TIMESTAMP), published_at)
          WHERE html_path = :path AND status IN ('draft', 'published')"
     );
@@ -770,14 +774,16 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         throw new RuntimeException('HTML ترجمه‌شده باید عنوان اصلی h1 داشته باشد: ' . $relativePath);
                     }
                     $isCurrent = $translationMatchesCurrentSource ? 1 : 0;
+                    $translatedExcerpt = cms_multilingual_extract_translation_excerpt($remoteHtml);
                     $updateTargetHash->execute([
                         'hash' => $remoteHash,
                         'source_hash' => $artifact['current_source_hash'],
-                        'source_meta_hash' => hash('sha256', (string) ($artifact['source_title'] ?? '') . "\x1f" . (string) ($artifact['source_slug'] ?? '')),
+                        'source_meta_hash' => hash('sha256', (string) ($artifact['source_title'] ?? '') . "\x1f" . (string) ($artifact['source_slug'] ?? '') . "\x1f" . (string) ($artifact['source_excerpt'] ?? '')),
                         'current_source' => $isCurrent,
                         'current_status' => $isCurrent,
                         'current_published' => $isCurrent,
                         'title' => $translatedTitle,
+                        'excerpt' => $translatedExcerpt,
                         'path' => $relativePath,
                     ]);
                     if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
