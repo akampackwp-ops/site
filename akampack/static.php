@@ -839,7 +839,10 @@ if ($canServe) {
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
     header('Content-Type: text/html; charset=utf-8');
-    header('Cache-Control: public, max-age=0, must-revalidate');
+    // Authenticated admin tooling must never be stored by a shared cache.
+    header($showStaticAdminTools
+        ? 'Cache-Control: private, no-store, max-age=0, must-revalidate'
+        : 'Cache-Control: public, max-age=0, must-revalidate');
     if (!$hasPublicModuleEntrypoints) header('Content-Length: ' . (string) strlen($html));
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
         echo $html;
