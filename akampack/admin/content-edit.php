@@ -243,9 +243,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($isNew) {
                 $saved = cms_content_repository_create($pdo, (int) $actor['id'], $metadata, $document, $formStatus, $publishedAtUtc);
                 if ($formStatus === 'published' && function_exists('cms_multilingual_build_source_entry')) {
-                    cms_multilingual_build_source_entry($pdo, (string) $saved['public_id']);
-                    if ($item['content_type'] === 'article' && function_exists('cms_multilingual_build_source_archive')) {
-                        cms_multilingual_build_source_archive($pdo);
+                    try {
+                        cms_multilingual_build_source_entry($pdo, (string) $saved['public_id']);
+                        if ($item['content_type'] === 'article' && function_exists('cms_multilingual_build_source_archive')) {
+                            cms_multilingual_build_source_archive($pdo);
+                        }
+                    } catch (Throwable $syncException) {
+                        error_log('Published Persian content mirror failed after create: ' . $syncException->getMessage());
                     }
                 }
                 cms_security_audit_log(
@@ -266,9 +270,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $updated = cms_content_repository_update($pdo, (int) $actor['id'], $id, (string) $postedHash, $metadata, $document, $formStatus, $publishedAtUtc);
             if ($formStatus === 'published' && function_exists('cms_multilingual_build_source_entry')) {
-                cms_multilingual_build_source_entry($pdo, $id);
-                if ($item['content_type'] === 'article' && function_exists('cms_multilingual_build_source_archive')) {
-                    cms_multilingual_build_source_archive($pdo);
+                try {
+                    cms_multilingual_build_source_entry($pdo, $id);
+                    if ($item['content_type'] === 'article' && function_exists('cms_multilingual_build_source_archive')) {
+                        cms_multilingual_build_source_archive($pdo);
+                    }
+                } catch (Throwable $syncException) {
+                    error_log('Published Persian content mirror failed after update: ' . $syncException->getMessage());
                 }
             }
             cms_content_revisions_push($item['content_type'], $id, [
