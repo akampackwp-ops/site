@@ -45,6 +45,32 @@ $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO
     && cms_multilingual_html_source_identity('<html data-cms-source-id="01MASTFVG6F7CN3VKF72N2H3XY" lang="en">') === '01MASTFVG6F7CN3VKF72N2H3XY'
     && cms_multilingual_html_source_identity('<html lang="en">') === null,
     'every page and article has a stable HTML identity independent of its translated filename');
+$sourceIdentity = '01MASTFVG6F7CN3VKF72N2H3XY';
+$assert(cms_multilingual_mirror_destination_relative_path(
+        'تست.html',
+        $sourceIdentity,
+        [$sourceIdentity => ['test.html']],
+        []
+    ) === 'test.html'
+    && cms_multilingual_mirror_destination_relative_path(
+        'blog/index.html',
+        null,
+        [],
+        []
+    ) === 'blog/index.html'
+    && cms_multilingual_mirror_destination_relative_path(
+        'blog/index.html',
+        null,
+        [$sourceIdentity => ['articles/index.html']],
+        []
+    ) === 'blog/index.html'
+    && cms_multilingual_mirror_destination_relative_path(
+        'تست.html',
+        $sourceIdentity,
+        [$sourceIdentity => ['test.html']],
+        [$sourceIdentity => 'test.html']
+    ) === 'test.html',
+    'translated page names follow stable source identity while shared folder names such as blog remain identical to Persian');
 $mirrorStart = strpos($service, 'function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array');
 $mirrorEnd = strpos($service, '/** Stable same-name HTML file', $mirrorStart === false ? 0 : $mirrorStart);
 $mirrorBody = $mirrorStart !== false && $mirrorEnd !== false
@@ -62,6 +88,7 @@ $assert(str_contains($service, 'function cms_multilingual_remove_mirrored_source
     'only matching retired page/article files are removed from enabled locale mirrors on rename, withdrawal or deletion');
 $assert(str_contains($service, "['locale' => 'ru', 'url_prefix' => 'ru'")
     && str_contains($module, "WHERE locale = 'ru-RU'")
+    && str_contains($module, "if (\$legacyRussian !== false || is_dir(\$legacyDirectory))")
     && str_contains($module, "published' . DIRECTORY_SEPARATOR . 'ru'")
     && str_contains($settings, "'ru' => ['native_name'")
     && !str_contains($settings, "'ru-RU' => ['native_name'"),
