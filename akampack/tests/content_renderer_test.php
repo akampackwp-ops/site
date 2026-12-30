@@ -24,6 +24,10 @@ if (class_exists(DOMDocument::class)) {
     $sharedClean = cms_content_render_sanitize_html($builderHtml, true);
     $assert(!str_contains($defaultClean, 'data-cms-builder'), 'default HTML sanitization strips reserved builder markers');
     $assert(str_contains($sharedClean, '<div data-cms-builder="1">'), 'shared chrome sanitization preserves the trusted top-level builder wrapper');
+    $stableSectionHtml = cms_content_render_sanitize_html('<section data-page-section-id="home-hero" class="hero"><h1>عنوان</h1></section>');
+    $assert(str_contains($stableSectionHtml, 'data-page-section-id="home-hero"'), 'validated stable section identity survives public HTML sanitization');
+    $invalidSectionIdentity = cms_content_render_sanitize_html('<section data-page-section-id="../escape" class="hero">عنوان</section>');
+    $assert(!str_contains($invalidSectionIdentity, 'data-page-section-id'), 'unsafe section identity values are removed during HTML sanitization');
     $nestedMarkerClean = cms_content_render_sanitize_html('<div><section data-cms-builder="1">Nested</section></div>', true);
     $assert(!str_contains($nestedMarkerClean, 'data-cms-builder'), 'shared chrome sanitization still strips nested or non-wrapper builder markers');
     $nestedDivMarkerClean = cms_content_render_sanitize_html('<div><div data-cms-builder="1">Nested</div></div>', true);
