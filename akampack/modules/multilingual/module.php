@@ -677,12 +677,23 @@ return [
                  ORDER BY content_type ASC, id ASC"
             )->fetchAll(PDO::FETCH_COLUMN);
             foreach ($publishedSourceIds as $publishedSourceId) {
-                if (is_string($publishedSourceId) && cms_content_json_id_is_valid($publishedSourceId)) {
+                if (!is_string($publishedSourceId) || !cms_content_json_id_is_valid($publishedSourceId)) continue;
+                try {
                     cms_multilingual_build_source_entry($pdo, $publishedSourceId, false);
+                } catch (Throwable $exception) {
+                    error_log('Multilingual SEO metadata backfill skipped one source HTML build (' . $publishedSourceId . '): ' . get_class($exception));
                 }
             }
-            cms_multilingual_build_source_archive($pdo);
-            cms_multilingual_build_shared_chrome($pdo, 'fa', true);
+            try {
+                cms_multilingual_build_source_archive($pdo);
+            } catch (Throwable $exception) {
+                error_log('Multilingual SEO metadata backfill could not rebuild the source archive: ' . get_class($exception));
+            }
+            try {
+                cms_multilingual_build_shared_chrome($pdo, 'fa', true);
+            } catch (Throwable $exception) {
+                error_log('Multilingual shared chrome refresh during SEO metadata backfill failed: ' . get_class($exception));
+            }
             cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
             cms_multilingual_build_locale_map($pdo);
             cms_multilingual_build_homepage_map($pdo);
