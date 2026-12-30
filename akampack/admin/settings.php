@@ -790,6 +790,12 @@ if ($multilingualEnabled) {
         $translationDrafts = [];
     }
 }
+$enabledTargetLocales = [];
+foreach ($languageOptions as $localeCode => $languageRow) {
+    if (empty($languageRow['is_source']) && !empty($languageRow['is_enabled'])) {
+        $enabledTargetLocales[] = (string) $localeCode;
+    }
+}
 $sharedTranslationSources = [];
 $sharedTranslationValues = [];
 if ($multilingualEnabled) {
@@ -797,7 +803,7 @@ if ($multilingualEnabled) {
         $sharedTranslationSources = cms_multilingual_shared_sources($pdo);
         $sharedRows = $pdo->query(
             "SELECT component_key, locale, source_hash, translation, status
-             FROM mod_multilingual_shared WHERE locale IN ('ar', 'en')"
+             FROM mod_multilingual_shared"
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($sharedRows as $sharedRow) {
             $sharedTranslationValues[(string) $sharedRow['locale']][(string) $sharedRow['component_key']] = $sharedRow;
@@ -863,8 +869,7 @@ if ($multilingualEnabled) {
     foreach ($translationDrafts as $draftRow) {
         $locale = (string) ($draftRow['locale'] ?? '');
         $sourceId = (string) ($draftRow['source_content_id'] ?? '');
-        if ($sourceId !== '' && in_array($locale, ['ar', 'en'], true)
-            && !empty($languageOptions[$locale]['is_enabled'])) {
+        if ($sourceId !== '' && in_array($locale, $enabledTargetLocales, true)) {
             $draftType = (string) ($draftRow['content_type'] ?? 'page');
             if (in_array($draftType, ['page', 'article'], true)) {
                 $openTranslationItems[$locale . ':' . $sourceId] = $draftType;
@@ -875,8 +880,7 @@ if ($multilingualEnabled) {
         if ($type === 'page') $translationContentCounts['pages']++;
         elseif ($type === 'article') $translationContentCounts['articles']++;
     }
-    foreach (['ar', 'en'] as $sharedLocale) {
-        if (empty($languageOptions[$sharedLocale]['is_enabled'])) continue;
+    foreach ($enabledTargetLocales as $sharedLocale) {
         foreach ($sharedTranslationSources as $sharedSource) {
             $key = (string) ($sharedSource['key'] ?? '');
             $source = (string) ($sharedSource['source'] ?? '');
