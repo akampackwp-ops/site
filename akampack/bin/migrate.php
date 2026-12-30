@@ -117,14 +117,15 @@ try {
     $defaultArticleCategoryMigration = '024_default_article_category';
     $siteSyncBridgeMigration = '025_site_sync_bridge';
     $contactFormEmailMigration = '026_contact_form_email';
+    $menuSlugCollationMigration = '027_normalize_menu_slug_collations';
     $menusMigration = '010_create_site_menus';
     $settingsMigration = '011_create_site_settings';
     $primaryMenuSettingMigration = '012_add_primary_menu_setting';
-    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration, $siteFaviconMigration, $defaultArticleCategoryMigration, $siteSyncBridgeMigration, $contactFormEmailMigration];
+    $allowedPending = [$authVersionMigration, $contentMigration, $mediaMigration, $legacyMediaVisibilityMigration, $menusMigration, $settingsMigration, $primaryMenuSettingMigration, $contentSeoKeywordMigration, $mediaVisibilityRemovalMigration, $userProfileNamesMigration, $menuFooterBuilderMigration, $homepagePagesMigration, $contentCategoriesMigration, $navigationAppearanceMigration, $mediaOriginalFilenameMigration, $contentRobotsMigration, $mediaContentSha256Migration, $siteFaviconMigration, $defaultArticleCategoryMigration, $siteSyncBridgeMigration, $contactFormEmailMigration, $menuSlugCollationMigration];
     foreach ($plan['pending'] as $migration) {
         if (!in_array($migration['version'], $allowedPending, true)) {
             throw new RuntimeException(
-                'This runner supports only explicitly reviewed migration paths through 026; a pending migration beyond the reviewed 026 path requires a separately reviewed upgrade path.'
+                'This runner supports only explicitly reviewed migration paths through 027; a pending migration beyond the reviewed 027 path requires a separately reviewed upgrade path.'
             );
         }
     }
@@ -587,7 +588,7 @@ try {
                 if ($contactFormEmailSchemaState !== 'present') {
                     throw new RuntimeException('Migration 026 ran but its exact contact form email column postcondition could not be verified; history was not recorded.');
                 }
-            } elseif ($migration['version'] === '027_normalize_menu_slug_collations') {
+            } elseif ($migration['version'] === $menuSlugCollationMigration) {
                 $menuSlugCollationState = cms_migration_menu_slug_collation_schema_state($pdo);
                 if ($menuSlugCollationState !== 'present') {
                     cms_migration_repair_menu_slug_collations($pdo);
