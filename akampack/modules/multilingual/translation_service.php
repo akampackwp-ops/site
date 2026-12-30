@@ -5087,3 +5087,111 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
 }
 
 /** Recover translation jobs abandoned by a terminated provider worker. */
+
+/**
+ * Build a private, non-public target draft from approved section memory.
+ * The current published destination file is used only as a shell; its main
+ * content is replaced in the private copy and never modified here.
+ *
+ * @return array{path:string,pending_section_ids:list<string>,preserved_section_ids:list<string>}
+ */
+function cms_multilingual_build_section_translation_draft(
+    PDO $pdo,
+    string $sourceContentId,
+    string $locale,
+    string $sourceHtml
+): array {
+    if (!cms_content_json_id_is_valid($sourceContentId) || !in_array($locale, ['ar', 'en'], true)
+        || $pdo->inTransaction() === false || $sourceHtml === '') {
+        throw new InvalidArgumentException('پارامترهای ساخت پیش‌نویس ترجمه معتبر نیستند.');
+    }
+    $entryQuery = $pdo->prepare(
+        "SELECT content_type, slug, html_path FROM mod_multilingual_entries
+         WHERE source_content_id = :source_id AND locale = :locale LIMIT 1"
+    );
+    $entryQuery->execute(['source_id' => $sourceContentId, 'locale' => $locale]);
+    $entry = $entryQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($entry) || ($entry['content_type'] ?? '') !== 'page'
+        || !is_string($entry['slug'] ?? null)
+        || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $entry['slug']) !== 1) {
+        throw new RuntimeException('رکورد برگه مقصد برای ساخت پیش‌نویس پیدا نشد یا معتبر نیست.');
+    }
+
+    $sourceSections = cms_multilingual_extract_section_records($sourceHtml);
+    $reconciled = cms_multilingual_section_memory_reconcile(
+        $pdo,
+        $sourceContentId,
+        $locale,
+        $sourceSections
+    );
+
+    $publicRoot = realpath(dirname(__DIR__, 2));
+    if ($publicRoot === false) throw new RuntimeException('ریشه سایت برای پوسته پیش‌نویس در دسترس نیست.');
+    $targetPath = (string) ($entry['html_path'] ?? '');
+    $expectedTargetPath = 'published/' . $locale . '/' . (string) $entry['slug'] . '/index.html';
+    if ($targetPath !== '' && $targetPath !== $expectedTargetPath) {
+        throw new RuntimeException('مسیر HTML مقصد برای ساخت پیش‌نویس با نامک ثبت‌شده مطابقت ندارد.');
+    }
+    $shellHtml = $sourceHtml;
+    if ($targetPath !== '') {
+        $targetFile = $publicRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $targetPath);
+        if (is_link($targetFile) || (file_exists($targetFile) && !is_file($targetFile))) {
+            throw new RuntimeException('فایل HTML مقصد برای ساخت پوسته پیش‌نویس معتبر نیست.');
+        }
+        if (is_file($targetFile)) {
+            if (!cms_multilingual_path_within(realpath($targetFile) ?: '', $publicRoot)) {
+                throw new RuntimeException('پوسته HTML مقصد از ریشه عمومی خارج شده است.');
+            }
+            $existingTargetHtml = file_get_contents($targetFile);
+            if (!is_string($existingTargetHtml) || $existingTargetHtml === '') {
+                throw new RuntimeException('خواندن پوسته HTML مقصد ناموفق بود.');
+            }
+            $shellHtml = $existingTargetHtml;
+        }
+    }
+
+    $draftHtml = cms_multilingual_replace_main_sections_for_draft(
+        $shellHtml,
+        $reconciled['sections'],
+        $locale
+    );
+    if (!defined('CMS_PRIVATE_PATH') || !is_string(CMS_PRIVATE_PATH)
+        || is_link(CMS_PRIVATE_PATH) || !is_dir(CMS_PRIVATE_PATH)) {
+        throw new RuntimeException('فضای خصوصی برای پیش‌نویس ترجمه در دسترس یا امن نیست.');
+    }
+    $privateRoot = realpath(CMS_PRIVATE_PATH);
+    if ($privateRoot === false) throw new RuntimeException('ریشه فضای خصوصی ترجمه در دسترس نیست.');
+    $directory = cms_multilingual_ensure_directory(
+        $privateRoot,
+        ['modules', 'multilingual', 'translations', $locale, 'page']
+    );
+    $filename = $sourceContentId . '.html';
+    cms_multilingual_write_html($directory, $filename, $draftHtml);
+    $relativePrivatePath = 'modules/multilingual/translations/' . $locale . '/page/' . $filename;
+    $update = $pdo->prepare(
+        "UPDATE mod_multilingual_entries
+         SET pending_body_html_path = :path
+         WHERE source_content_id = :source_id AND locale = :locale"
+    );
+    $update->execute([
+        'path' => $relativePrivatePath,
+        'source_id' => $sourceContentId,
+        'locale' => $locale,
+    ]);
+    if ($update->rowCount() !== 1) {
+        $verify = $pdo->prepare(
+            'SELECT pending_body_html_path FROM mod_multilingual_entries
+             WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+        );
+        $verify->execute(['source_id' => $sourceContentId, 'locale' => $locale]);
+        if ($verify->fetchColumn() !== $relativePrivatePath) {
+            throw new RuntimeException('ثبت مسیر پیش‌نویس خصوصی در رکورد ترجمه تأیید نشد.');
+        }
+    }
+
+    return [
+        'path' => $relativePrivatePath,
+        'pending_section_ids' => $reconciled['pending_section_ids'],
+        'preserved_section_ids' => $reconciled['preserved_section_ids'],
+    ];
+}
