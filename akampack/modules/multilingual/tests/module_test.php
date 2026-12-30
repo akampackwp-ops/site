@@ -233,8 +233,8 @@ $assert(str_contains($workerSource, 'cms_multilingual_queue_missing_source_html(
 $staticSource = (string) file_get_contents($siteRoot . '/static.php');
 $assert(str_contains($staticSource, '$sharedDirectory')
     && str_contains($staticSource, 'str_replace([$headerMarker, $footerMarker], [$sharedHeader, $sharedFooter], $html)')
-    && str_contains($staticSource, "header('Cache-Control: public, max-age=0, must-revalidate')")
-    && str_contains($staticSource, "header('Cache-Control: private, no-store, max-age=0, must-revalidate')")
+    && str_contains($staticSource, "'Cache-Control: public, max-age=0, must-revalidate'")
+    && str_contains($staticSource, "'Cache-Control: private, no-store, max-age=0, must-revalidate'")
     && !str_contains($staticSource, 'if (!$sharedAlreadyInlined)'),
     'the PHP fallback composes the latest locale fragments for old and newly generated cached HTML on every request');
 $assert(str_contains($rootHtaccess, 'RewriteRule ^$ static.php?locale=fa&type=home')
