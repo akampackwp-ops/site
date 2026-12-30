@@ -791,6 +791,7 @@ if ($multilingualEnabled) {
                ON l.locale = n.locale AND l.is_source = 0 AND l.is_enabled = 1
              INNER JOIN content_items c ON c.public_id = n.source_content_id
              WHERE n.status IN ('pending', 'sent')
+               AND c.status = 'published'
                AND c.content_type IN ('page', 'article')
              ORDER BY n.locale, n.source_content_id"
         )->fetchAll(PDO::FETCH_ASSOC);
@@ -836,6 +837,7 @@ if ($multilingualEnabled) {
     }
 }
 $translationContentTotal = array_sum($translationContentCounts);
+$formatTranslationCount = static fn (int $count): string => strtr((string) $count, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
 $activeLanguageCount = count(array_filter(
     array_keys($languageCatalog),
     static fn (string $locale): bool => !empty($languageOptions[$locale]['is_enabled'])
@@ -1016,8 +1018,8 @@ if (($settings['updated_at'] ?? null) === null) {
 <div class="language-settings-panel">
 <header><div><h2>زبان‌های سایت</h2><p class="hint">فارسی زبان اصلی است. زبان‌های موردنیاز را انتخاب کن؛ ترجمه محتواهای منتشرشده به‌صورت خودکار در صف قرار می‌گیرد.</p></div><span class="language-count"><?= cms_escape($activeLanguageCountFa) ?> زبان فعال</span></header>
 <section class="panel language-translation-summary" aria-label="ترجمه محتوا">
-<header><h3>ترجمه محتوا</h3><strong><?= cms_escape(strtr((string) $translationContentTotal, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹'])) ?> مورد</strong></header>
-<p class="hint">برگه‌ها: <?= cms_escape((string) $translationContentCounts['pages']) ?> · مقاله‌ها: <?= cms_escape((string) $translationContentCounts['articles']) ?> · اجزای مشترک هدر، فوتر و منو: <?= cms_escape((string) $translationContentCounts['shared']) ?></p>
+<header><h3>ترجمه محتوا</h3><strong><?= cms_escape($formatTranslationCount($translationContentTotal)) ?> مورد</strong></header>
+<p class="hint">برگه‌ها: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['pages'])) ?> · مقاله‌ها: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['articles'])) ?> · اجزای مشترک هدر، فوتر و منو: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['shared'])) ?></p>
 </section>
 <form method="post" class="language-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
