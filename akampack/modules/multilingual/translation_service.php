@@ -87,8 +87,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     if (preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
         throw new RuntimeException('اثر انگشت محتوای فارسی برای اعلان ترجمه معتبر نیست.');
     }
-    // Include title and slug so metadata-only content changes refresh the notice;
-    // SEO fields are deliberately excluded from this translation fingerprint.
+    // Include content identity, excerpt and every translatable SEO field so metadata-only edits refresh the notice.
     $sourceFingerprint = hash(
         'sha256',
         implode("\x1f", [
@@ -297,7 +296,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'فایل HTML مقصد برای ترجمه: ' . $draftPath . "\n"
             . "فایل هم‌نام مقصد از HTML کامل فارسی ساخته شده است؛ دقیقاً همین فایل را ترجمه و ویرایش کن و نام آن را تغییر نده. پس از تأیید، CMS ترجمه را به مسیر انتشار منتقل می‌کند. فایل جایگزین نساز.\n"
             . "ویژگی data-translation-excerpt خلاصهٔ مستقل مقاله برای کارت‌های آرشیو است؛ متن داخل آن را هم ترجمه کن و نام و ساختار این ویژگی را حفظ کن.\n"
-            . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
+            . 'اثر انگشت نسخه محتوای فارسی همراه با تمام فیلدهای سئو: ' . $sourceFingerprint . "\n"
             . $pendingSectionLine
             . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
             . "اقدام: HTML کامل و فعلی فارسی را با HTML مقصد مقایسه کن. اگر هر بخش از یک سکشن تغییر کرده است (برای نمونه hero)، ابتدا کل سکشن متناظر در HTML مقصد را یک‌جا و به‌طور کامل با همان سکشن از HTML فارسی فعلی جایگزین کن؛ اصلاح چند متن، patch کردن چند تگ یا نگه‌داشتن markup قدیمی مجاز نیست. این جایگزینی باید پیش از ترجمه انجام شود و تمام تگ‌ها، عناصر، ترتیب، id، class، data-*، سایر ویژگی‌ها، لینک‌ها، منابع رسانه‌ای و ساختار ظاهری سکشن را دقیقاً از نسخه فارسی جدید منتقل کند. پس از جایگزینی کامل، فقط متن‌های قابل‌مشاهده و ویژگی‌های متنی دسترس‌پذیری همان سکشن را به زبان مقصد ترجمه کن. سکشن‌های بدون تغییر را دست‌نخورده نگه دار و هیچ متن فارسی در خروجی مقصد باقی نماند. عنوان سئو را در title و og:title و headline داده ساختاریافته، توضیحات سئو را در meta description و og:description و description داده ساختاریافته، و کلیدواژه را در meta name=keywords به زبان مقصد ترجمه و هماهنگ کن؛ مقدار این فیلدها باید طبیعی و متناسب با جست‌وجوی همان زبان باشد، نه ترجمه لفظی نامفهوم. متن alt تصویر شاخص را در og:image:alt و twitter:image:alt ترجمه کن، اما URL تصویر، فایل تصویر و شناسه رسانه را دقیقاً حفظ کن. robots، canonical، hreflang و آدرس‌های URL را ترجمه یا تغییر نده. نام رسمی شرکت را مطابق مرجع برند «گروه شرکت وطن گسترده ایرانیان پارسیان» و «وطن گسترده ایرانیان» بنویس؛ عبارت «وطن گستر» نام رسمی نیست و نباید به‌عنوان نام شرکت ترجمه شود. «آکام‌پک» نام برند است. کدهای فنی PE، LDPE، LLDPE و HDPE و واحدها را تغییر نده؛ اعداد و مقادیر فنی را دقیقاً از منبع حفظ کن و در انگلیسی از رقم‌های لاتین ASCII استفاده کن. هیچ استاندارد یا گواهی تازه‌ای اضافه نکن. امتیاز و تنظیمات فنی robots خارج از ترجمه‌اند و نباید تغییر کنند. نشانگر بالا را دقیقاً در ابتدای HTML مقصد نگه دار/به‌روز کن تا CMS نسخه ترجمه را تشخیص دهد. فایل اعلان را حذف نکن؛ Worker پس از دریافت HTML و تأیید نشانگر نسخه، آن را خودکار می‌بندد.\n";
