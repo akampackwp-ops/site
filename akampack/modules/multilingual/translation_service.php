@@ -3594,7 +3594,8 @@ function cms_multilingual_build_document(
     string $contentType,
     string $sourceId,
     ?string $robots = null,
-    ?array $archiveContext = null
+    ?array $archiveContext = null,
+    string $translationExcerpt = ''
 ): string {
     if ($robots === null) {
         static $robotsCache = [];
@@ -3940,7 +3941,7 @@ function cms_multilingual_build_document(
         . $assetLinks
         . '</head><body class="public-site"><!--KAVEH_SHARED_HEADER--><!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->'
         . $languageSwitcher . '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->'
-        . '<main><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
+        . '<main' . ($translationExcerpt !== '' ? ' data-translation-excerpt="' . cms_content_render_escape($translationExcerpt) . '"' : '') . '><article class="public-content">' . $bodyHtml . '</article></main><!--KAVEH_SHARED_FOOTER-->'
         . $assetScripts . '</body></html>';
 
     // Store only the page-specific document and stable insertion points.
@@ -4765,7 +4766,9 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         cms_multilingual_content_url_path('', (string) $item['content_type'], (string) $item['slug']),
         (string) $item['content_type'],
         $sourceId,
-        is_string($item['robots'] ?? null) ? (string) $item['robots'] : null
+        is_string($item['robots'] ?? null) ? (string) $item['robots'] : null,
+        null,
+        is_string($item['excerpt'] ?? null) ? (string) $item['excerpt'] : ''
     );
     cms_multilingual_write_html($directory, 'index.html', $document);
     cms_multilingual_store_source_output(
