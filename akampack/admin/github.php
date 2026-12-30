@@ -51,6 +51,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
                 $translationDb = cms_auth_db();
                 cms_multilingual_ensure_translation_notices_table($translationDb);
+                // Build pending source-derived locale HTML before pushing it. This
+                // keeps the manual Send action functional even when Task Scheduler
+                // has not yet run the optional background worker.
+                $translationBuild = cms_multilingual_process_queue($translationDb, 100);
                 // Convert every currently open translation review into a durable,
                 // revision-specific notice before publishing the pending notices.
                 $openReviews = $translationDb->query(
@@ -75,7 +79,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
                 $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
-                $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
+                $languageSyncSummary = ' ساخت HTML: ' . (int) ($translationBuild['processed'] ?? 0)
+                    . ' انجام‌شده، ' . (int) ($translationBuild['failed'] ?? 0) . ' ناموفق؛ همگام‌سازی HTML زبان‌ها: '
+                    . count($languageSync['synced'] ?? [])
                     . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت؛ اعلان ترجمه: '
                     . count($languageNotices['published'] ?? []) . ' ارسال، '
                     . count($languageNotices['unchanged'] ?? []) . ' بدون تغییر، '
