@@ -136,6 +136,8 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_ent
 $assert(str_contains($serviceSource, 'published/fa/')
     && str_contains($serviceSource, "['published', 'fa',"),
     'Persian page and article output paths use the public static tree');
+$assert(str_contains($serviceSource, "if (\$contentType === 'article') \$path .= 'article/';"),
+    'multilingual public URLs keep translated articles under /{locale}/article/ while pages remain at the locale root');
 $homeLocaleMap = json_decode((string) file_get_contents($siteRoot . '/published/locale-home-map.html'), true, 32, JSON_THROW_ON_ERROR);
 $assert(($homeLocaleMap['locales']['fa'] ?? '') === 'آکام-پک'
     && !array_key_exists('fa-IR', $homeLocaleMap['locales'] ?? [])
