@@ -507,6 +507,18 @@ try {
         $freshLegacyMemory = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_segment_memory'")->fetchColumn();
         $assert($freshLegacyJobs === false && $freshLegacyMemory === false,
             'fresh multilingual installation does not create retired JSON provider or segment-memory tables');
+        $sectionMemoryColumns = $pdo->query(
+            "SELECT COLUMN_NAME FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_section_memory'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        $assert(in_array('source_content_id', $sectionMemoryColumns, true)
+            && in_array('locale', $sectionMemoryColumns, true)
+            && in_array('section_id', $sectionMemoryColumns, true)
+            && in_array('source_hash', $sectionMemoryColumns, true)
+            && in_array('translation_html', $sectionMemoryColumns, true)
+            && in_array('translation_hash', $sectionMemoryColumns, true)
+            && in_array('status', $sectionMemoryColumns, true),
+            'fresh install creates the versioned locale-specific section memory schema');
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -591,6 +603,7 @@ try {
                 (locale, url_prefix, native_name, english_name, direction, is_source, is_enabled)
              VALUES ('en-GB', 'en', 'English (UK)', 'English (UK)', 'ltr', 0, 0)"
         );
+        $pdo->exec('DROP TABLE mod_multilingual_section_memory'); // Simulate an installation predating the section-memory schema.
         $upgradeContext = $lifecycleContext + [
             'from_version' => '1.17.0',
             'manifest' => ['version' => '1.18.10'],
@@ -677,6 +690,12 @@ try {
             && ($upgradedLanguage['robots'] ?? null) === 'index,follow'
             && (int) ($upgradedLanguage['is_enabled'] ?? 1) === 0,
             'real module upgrade preserves existing locale identity, prefix and enabled state while adding robots defaults');
+        $sectionMemoryAfterUpgrade = (int) $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mod_multilingual_section_memory'"
+        )->fetchColumn();
+        $assert($sectionMemoryAfterUpgrade === 1,
+            'module upgrade creates the new section memory schema on existing installations');
         $upgradedEntry = $pdo->query(
             "SELECT id, title, slug, status, html_hash, body_html_path, pending_body_html_path, published_at
              FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
