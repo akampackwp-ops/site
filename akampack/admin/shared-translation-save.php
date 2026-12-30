@@ -23,7 +23,7 @@ $locale = is_string($_POST['locale'] ?? null) ? $_POST['locale'] : '';
 $componentKey = is_string($_POST['component_key'] ?? null) ? $_POST['component_key'] : '';
 $sourceHash = is_string($_POST['source_hash'] ?? null) ? $_POST['source_hash'] : '';
 $translation = is_string($_POST['translation'] ?? null) ? trim($_POST['translation']) : '';
-if (!in_array($locale, ['ar', 'en'], true)
+if (!cms_multilingual_locale_is_valid_target($locale)
     || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
     || $translation === '') {
     http_response_code(400);
