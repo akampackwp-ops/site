@@ -235,6 +235,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->rollBack();
         }
         $error = $exception->getMessage();
+        if (($action ?? null) === 'upload' && in_array($error, [
+            'مسیر عمومی رسانه معتبر نیست.',
+            'ساخت پوشه عمومی رسانه ممکن نیست.',
+            'ایجاد حفاظت پوشه عمومی رسانه ممکن نیست.',
+            'نوشتن قوانین حفاظت پوشه عمومی رسانه ناموفق بود.',
+        ], true)) {
+            $error = 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد. مالکیت پوشه و مجوز آن را با کاربر PHP هاست بررسی کنید؛ اسکن پوشه به این مجوز نیاز ندارد.';
+        }
         if ($isAjax) cms_admin_json_response(false, $error, 422);
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
