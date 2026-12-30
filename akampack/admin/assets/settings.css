@@ -255,3 +255,12 @@
 }
 .settings-form .favicon-delete-button:hover{border-color:#e4bcbc;background:#fff7f7;color:#a93232}
 .settings-form .favicon-delete-button[hidden]{display:none}
+
+.language-drafts-panel{margin-top:16px}
+.language-drafts-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.language-drafts-panel ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.language-drafts-panel li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--border,#e5e7eb)}
+.language-drafts-panel li>div{display:grid;gap:4px;min-width:0}
+.language-drafts-panel li small{color:var(--muted,#6b7280);font-size:12px}
+.language-drafts-panel li>a{white-space:nowrap}
+@media(max-width:640px){.language-drafts-panel li{align-items:flex-start;flex-direction:column}}
