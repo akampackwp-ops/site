@@ -576,11 +576,13 @@ try {
             'manifest' => ['version' => '1.18.10'],
         ];
         $interruptedUpgrade = false;
+        $interruptedUpgradeMessage = '';
         try {
             $upgradeMultilingual($upgradeContext);
         } catch (RuntimeException $upgradeError) {
-            $interruptedUpgrade = str_contains($upgradeError->getMessage(), 'پیشوند')
-                || str_contains($upgradeError->getMessage(), 'prefix');
+            $interruptedUpgradeMessage = $upgradeError->getMessage();
+            $interruptedUpgrade = str_contains($interruptedUpgradeMessage, 'پیشوند')
+                || str_contains($interruptedUpgradeMessage, 'prefix');
         }
         $partialColumns = $pdo->query(
             "SELECT COLUMN_NAME FROM information_schema.COLUMNS
@@ -589,7 +591,7 @@ try {
         $assert($interruptedUpgrade
             && in_array('body_html_path', $partialColumns, true)
             && in_array('body_html_hash', $partialColumns, true),
-            'a real legacy upgrade can stop after committed DDL while retaining a detectable partial schema');
+            'a real legacy upgrade can stop after committed DDL while retaining a detectable partial schema; actual exception: ' . $interruptedUpgradeMessage);
         $assert((int) $pdo->query(
             "SELECT COUNT(*) FROM mod_multilingual_entries WHERE source_content_id = " . $pdo->quote($sourceContentId) . " AND locale = 'en'"
         )->fetchColumn() === 1,
