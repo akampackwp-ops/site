@@ -900,7 +900,9 @@ if ($canServe) {
             if (preg_match('/<nav class="public-language-switcher"[^>]*>.*?<\\/nav>/is', $oldHeader[0], $switcher) === 1) {
                 $legacyLanguageSwitcher = $switcher[0];
             }
-            if ($legacyLanguageSwitcher !== '') $languageSwitcher = $legacyLanguageSwitcher;
+            if ($legacyLanguageSwitcher !== '' && $languageSwitcher === '') {
+                $languageSwitcher = $legacyLanguageSwitcher;
+            }
             $replacementHeader = $sharedHeader;
             if ($languageSwitcher !== '') {
                 $replacementHeader = str_contains($replacementHeader, '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')
