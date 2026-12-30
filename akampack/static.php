@@ -622,7 +622,7 @@ if ($canServe) {
                     return '';
                 }
                 $labels = ['fa' => 'فارسی', 'en' => 'English', 'ar' => 'العربية'];
-                $flags = ['fa' => '/media/fa.webp', 'en' => '/theme/en.webp', 'ar' => '/theme/ar.webp'];
+                $flags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
                 $safeHref = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 $safeLanguage = htmlspecialchars($language, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 $flag = '<img src="' . $flags[$language] . '" alt="" width="24" height="17">';
