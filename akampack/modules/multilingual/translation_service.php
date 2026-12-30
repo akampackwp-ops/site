@@ -5531,14 +5531,14 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
 /** Normalize a source-derived draft to its destination locale and attach the exact source revision marker. */
 function cms_multilingual_prepare_translation_draft_html(string $html, string $locale, string $sourceFingerprint): string
 {
-    if (!in_array($locale, ['ar', 'en'], true)
+    if (!cms_multilingual_locale_is_valid_target($locale)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceFingerprint) !== 1
         || $html === '' || strlen($html) > 33554432 || preg_match('//u', $html) !== 1
         || stripos($html, '<!doctype html') === false
         || stripos($html, '</html>') === false) {
         throw new InvalidArgumentException('HTML پایه پیش‌نویس ترجمه معتبر نیست.');
     }
-    $direction = $locale === 'ar' ? 'rtl' : 'ltr';
+    $direction = cms_multilingual_locale_direction($locale);
     $htmlCount = 0;
     $html = preg_replace_callback(
         '~<html\\b([^>]*)>~i',
@@ -5583,7 +5583,7 @@ function cms_multilingual_build_section_translation_draft(
     string $locale,
     string $sourceHtml
 ): array {
-    if (!cms_content_json_id_is_valid($sourceContentId) || !in_array($locale, ['ar', 'en'], true)
+    if (!cms_content_json_id_is_valid($sourceContentId) || !cms_multilingual_locale_is_valid_target($locale)
         || $pdo->inTransaction() === false || $sourceHtml === '') {
         throw new InvalidArgumentException('پارامترهای ساخت پیش‌نویس ترجمه معتبر نیستند.');
     }
@@ -5720,7 +5720,7 @@ function cms_multilingual_shared_translation_approve(
     string $source,
     string $translation
 ): void {
-    if (!in_array($locale, ['ar', 'en'], true)
+    if (!cms_multilingual_locale_is_valid_target($locale)
         || !cms_multilingual_shared_key_is_registered($componentKey)
         || $source === '' || $translation === ''
         || strlen($source) > 65535 || strlen($translation) > 65535
