@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/section_reconciliation.php';
+
 /**
  * Publish one small plain-text GitHub notice per target locale. This is deliberately
  * outside order-chatgpt: no JSON order, delivery, status or private outbox is created.
