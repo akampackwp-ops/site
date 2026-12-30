@@ -28,9 +28,9 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.57', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.58', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
-    'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices'] as $table) {
+    'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices', 'mod_multilingual_section_memory'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
 }
 foreach (['mod_multilingual_translation_jobs', 'mod_multilingual_segment_memory'] as $table) {
@@ -63,6 +63,11 @@ $assert(!str_contains($moduleSource, 'CREATE TABLE IF NOT EXISTS mod_multilingua
     && str_contains($moduleSource, 'DROP TABLE mod_multilingual_translation_jobs')
     && str_contains($moduleSource, 'DROP TABLE mod_multilingual_segment_memory'),
     'upgrade removes the retired provider queue and fresh installs do not recreate it');
+$assert(str_contains($serviceSource, 'function cms_multilingual_ensure_section_memory_table(PDO $pdo): void')
+    && str_contains($serviceSource, 'mod_multilingual_section_memory_revision_unique')
+    && str_contains($serviceSource, "ENUM('pending','approved','superseded')")
+    && str_contains($moduleSource, 'cms_multilingual_ensure_section_memory_table($pdo)'),
+    'new versioned section memory stores immutable locale-specific source revisions and is installed/upgraded without restoring the retired table');
 $assert(!str_contains($serviceSource, 'mod_multilingual_translation_jobs')
     && !str_contains($serviceSource, 'kaveh-translation-bundle')
     && !str_contains($serviceSource, 'kaveh-translation-package')
