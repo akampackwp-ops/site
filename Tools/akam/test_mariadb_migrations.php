@@ -1219,6 +1219,38 @@ try {
             && (int) $runtimeTranslationQueue->fetchColumn() === 1
             && (int) $runtimeNoticeCount->fetchColumn() === 1,
             'enabling Russian queues the target HTML entry, translation notice and private draft build for a published Persian page');
+
+        // Run the same bounded queue processor used by the CLI worker and the
+        // dashboard Send action; it must materialize the private full-document HTML.
+        $pdo->exec('DELETE FROM mod_multilingual_build_queue');
+        cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru-RU']);
+        $runtimeBuildResult = cms_multilingual_process_queue($pdo, 1);
+        $runtimeBuiltEntryQuery = $pdo->prepare(
+            "SELECT pending_body_html_path, source_meta_hash
+             FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'ru-RU' LIMIT 1"
+        );
+        $runtimeBuiltEntryQuery->execute(['source_id' => $runtimeSourceId]);
+        $runtimeBuiltEntry = $runtimeBuiltEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $runtimePrivateDraftPath = is_array($runtimeBuiltEntry) ? (string) ($runtimeBuiltEntry['pending_body_html_path'] ?? '') : '';
+        $runtimePrivateDraftFile = CMS_PRIVATE_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $runtimePrivateDraftPath);
+        $runtimePrivateDraftHtml = is_file($runtimePrivateDraftFile) ? (string) file_get_contents($runtimePrivateDraftFile) : '';
+        $runtimeDraftFingerprint = hash(
+            'sha256',
+            $runtimeSaved['hash'] . "\x1f" . 'عنوان فارسی آزمایشی' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'
+        );
+        $assert((int) ($runtimeBuildResult['processed'] ?? 0) === 1
+            && (int) ($runtimeBuildResult['failed'] ?? 0) === 0
+            && $runtimePrivateDraftPath === 'modules/multilingual/translations/ru-RU/page/' . $runtimeSourceId . '.html'
+            && str_contains($runtimePrivateDraftHtml, '<html lang="ru-RU" dir="ltr">')
+            && str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->')
+            && is_string($runtimeBuiltEntry['source_meta_hash'] ?? null)
+            && hash_equals(hash('sha256', 'عنوان فارسی آزمایشی' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'), (string) $runtimeBuiltEntry['source_meta_hash']),
+            'the locale build job creates a private full HTML draft with the exact source fingerprint and metadata hash');
+        if (is_file($runtimePrivateDraftFile) && !is_link($runtimePrivateDraftFile)) @unlink($runtimePrivateDraftFile);
+        $runtimePrivateDraftDirectory = dirname($runtimePrivateDraftFile);
+        if (is_dir($runtimePrivateDraftDirectory) && !is_link($runtimePrivateDraftDirectory)) @rmdir($runtimePrivateDraftDirectory);
+        $runtimePrivateLocaleDirectory = dirname($runtimePrivateDraftDirectory);
+        if (is_dir($runtimePrivateLocaleDirectory) && !is_link($runtimePrivateLocaleDirectory)) @rmdir($runtimePrivateLocaleDirectory);
         $pdo->prepare('DELETE FROM mod_multilingual_translation_notices WHERE source_content_id = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
         $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE source_content_id = :source_id')
