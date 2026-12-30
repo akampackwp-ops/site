@@ -1988,8 +1988,8 @@ function cms_multilingual_unavailable_prefix_payload(array $activeLocalesByPrefi
 
 /** Persist the DB-free route map consumed by static.php for locale homepage requests. */
 /**
- * Build a compact route-type manifest so public static requests do not need
- * a SQL connection merely to distinguish a page from an article.
+ * Build a compact route manifest for root-level pages and legacy article redirects
+ * so normal public static requests do not need a SQL connection.
  */
 function cms_multilingual_build_route_type_map(PDO $pdo): string
 {
