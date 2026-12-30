@@ -752,6 +752,7 @@ if ($multilingualEnabled) {
              FROM mod_multilingual_entries e
              LEFT JOIN content_items c ON c.public_id = e.source_content_id
              WHERE e.content_type = 'page'
+               AND c.status = 'published'
                AND e.pending_body_html_path IS NOT NULL
                AND e.pending_body_html_path <> ''
              ORDER BY e.updated_at DESC
