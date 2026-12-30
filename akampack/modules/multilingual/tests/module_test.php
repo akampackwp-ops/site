@@ -100,16 +100,18 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_save_language(PD
     && str_contains($settingsSource, "'ru-RU' =>")
     && str_contains($settingsSource, "'tr-TR' =>")
     && str_contains($serviceSource, "'translation-requested'")
-    && !str_contains($serviceSource, "($enabled === true && !in_array($locale, ['ar', 'en'], true))")
+    && !str_contains($serviceSource, '($enabled === true && !in_array($locale, [\'ar\', \'en\'], true))')
     && !str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)'),
     'enabling any target locale rebuilds route maps and backfills a notice, draft entry and build job for every published source');
 
-$assert(str_contains($serviceSource, "in_array(\$locale, ['ar', 'en'], true)")
-    && str_contains($settingsSource, "'ar' => ['url_prefix' => 'ar'")
-    && str_contains($settingsSource, "'en' => ['url_prefix' => 'en'")
-    && !str_contains($settingsSource, "'fr-FR' => ['url_prefix'")
-    && !str_contains($settingsSource, "'zh-CN' => ['url_prefix'"),
-    'only Arabic and English can be activated until other locales have complete translation and shared-chrome workflows');
+$assert(str_contains($serviceSource, 'cms_multilingual_locale_is_valid_target($locale)')
+    && str_contains($serviceSource, 'cms_multilingual_locale_direction($locale)')
+    && str_contains($settingsSource, "'zh-CN' => ['native_name'")
+    && str_contains($settingsSource, "'fr-FR' => ['native_name'")
+    && str_contains($settingsSource, "'ru-RU' => ['native_name'")
+    && str_contains($settingsSource, "'tr-TR' => ['native_name'")
+    && str_contains($settingsSource, 'foreach ($enabledTargetLocales as $sharedLocale)'),
+    'all six configured locales use the same validated HTML and shared-chrome translation workflow');
 $assert(str_contains($typographySource, 'font-family:DanaDigits;')
     && str_contains($typographySource, 'unicode-range:U+0030-0039')
     && str_contains($typographySource, 'html[lang^="en"] body')
