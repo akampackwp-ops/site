@@ -1902,6 +1902,39 @@ function cms_multilingual_html_source_identity(string $html): ?string
 }
 
 /**
+ * Resolve a Persian file to its established translated path. Stable page identity
+ * may change the filename or page directory; files without that identity (blog,
+ * shared chrome, assets and other shared structures) always retain their exact path.
+ */
+function cms_multilingual_mirror_destination_relative_path(
+    string $sourceRelativePath,
+    ?string $identity,
+    array $identityPaths,
+    array $preferredPaths
+): string {
+    if ($sourceRelativePath === '' || str_starts_with($sourceRelativePath, '/')
+        || preg_match('~(?:^|/)\\.\\.(?:/|$)|\\\\~', $sourceRelativePath) === 1) {
+        throw new InvalidArgumentException('مسیر نسبی فایل فارسی برای همسان‌سازی معتبر نیست.');
+    }
+    if ($identity === null || !isset($identityPaths[$identity]) || !is_array($identityPaths[$identity])) {
+        return $sourceRelativePath;
+    }
+    $candidates = [];
+    foreach ($identityPaths[$identity] as $candidate) {
+        if (!is_string($candidate) || $candidate === '' || str_starts_with($candidate, '/')
+            || preg_match('~(?:^|/)\\.\\.(?:/|$)|\\\\~', $candidate) === 1) continue;
+        $candidates[] = $candidate;
+    }
+    if ($candidates === []) return $sourceRelativePath;
+    $preferred = $preferredPaths[$identity] ?? null;
+    if (is_string($preferred) && in_array($preferred, $candidates, true)) return $preferred;
+    foreach ($candidates as $candidate) {
+        if ($candidate !== $sourceRelativePath) return $candidate;
+    }
+    return $candidates[0];
+}
+
+/**
  * Mirror Persian public files to enabled locales. For page/article HTML, match
  * the destination by its stable source ID before falling back to the Persian
  * relative path. Shared structures such as blog/, articles/ and _shared/ keep
@@ -1988,22 +2021,14 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             if (!is_string($sourceBytes) || strlen($sourceBytes) > 33554432) {
                 throw new RuntimeException('خواندن فایل فارسی برای همسان‌سازی ناموفق بود.');
             }
-            $destinationRelative = $relative;
             $identity = strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION)) === 'html'
                 ? cms_multilingual_html_source_identity($sourceBytes) : null;
-            if ($identity !== null && isset($identityPaths[$identity])) {
-                $candidates = $identityPaths[$identity];
-                $preferred = $preferredPaths[$identity] ?? null;
-                if (is_string($preferred) && in_array($preferred, $candidates, true)) {
-                    $destinationRelative = $preferred;
-                } else {
-                    $nonSourceCandidates = array_values(array_filter(
-                        $candidates,
-                        static fn(string $candidate): bool => $candidate !== $relative
-                    ));
-                    $destinationRelative = $nonSourceCandidates[0] ?? $candidates[0];
-                }
-            }
+            $destinationRelative = cms_multilingual_mirror_destination_relative_path(
+                $relative,
+                $identity,
+                $identityPaths,
+                $preferredPaths
+            );
 
             $destination = $targetReal . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $destinationRelative);
             $currentParent = $targetReal;
