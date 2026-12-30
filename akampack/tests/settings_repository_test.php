@@ -60,6 +60,13 @@ $assert(is_string($mediaRepository) && str_contains($mediaRepository, 'function 
     && str_contains($mediaRepository, 'function cms_media_repository_sync_favicon_manifest')
     && str_contains($mediaRepository, "'site-favicon.html'")
     && str_contains($mediaRepository, 'cms_media_repository_favicon_link($pdo)'), 'favicon setting is published through a separate validated manifest without rewriting cached page bodies');
+$manifestStart = strpos($mediaRepository, 'function cms_media_repository_sync_favicon_manifest');
+$manifestEnd = strpos($mediaRepository, 'function cms_media_public_url', $manifestStart === false ? 0 : $manifestStart);
+$manifestSource = $manifestStart !== false && $manifestEnd !== false ? substr($mediaRepository, $manifestStart, $manifestEnd - $manifestStart) : '';
+$assert($manifestSource !== '' && str_contains($manifestSource, '@rename($temporary, $target)')
+    && str_contains($manifestSource, '@rename($target, $backup)')
+    && str_contains($manifestSource, '@rename($backup, $target)')
+    && !str_contains($manifestSource, '@unlink($target)'), 'favicon manifest replacement preserves the previous manifest and restores it if Windows-style replacement fails');
 $assert(is_string($page) && strpos($page, 'cms_settings_repository_update($pdo, $_POST') < strpos($page, 'cms_media_repository_sync_favicon_manifest($pdo)')
     && str_contains($page, 'تنظیمات ذخیره شد؛ بروزرسانی فایکون خروجی سایت نیازمند بررسی است.'), 'favicon manifest refresh runs only after the settings transaction commits and reports a refresh failure honestly');
 $assert(is_string($staticDelivery) && str_contains($staticDelivery, "'site-favicon.html'")
