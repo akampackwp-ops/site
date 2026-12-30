@@ -156,8 +156,9 @@ $assert($noticeFunctionSource !== ''
     && str_contains($noticeFunctionSource, 'translation-notices/')
     && str_contains($noticeFunctionSource, 'akampack-source-fingerprint')
     && str_contains($noticeFunctionSource, 'cms_multilingual_build_source_entry')
-    && !str_contains($noticeFunctionSource, 'seo_'),
-    'published content uses a plain-text HTML review notice whose fingerprint and processing do not depend on SEO');
+    && str_contains($noticeFunctionSource, 'seo_keyword')
+     && str_contains($noticeFunctionSource, 'seo_title'),
+    'published content uses a plain-text HTML review notice whose fingerprint includes translatable SEO metadata');
 $assert(str_contains($translationServiceSource, 'cms_multilingual_assert_html_translation_structure')
     && str_contains($translationServiceSource, 'equivalence_verified = IF(:current_source = 1, 1, equivalence_verified)'),
     'the direct HTML receiver validates structure before promoting the locale page');
