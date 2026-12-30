@@ -159,3 +159,15 @@ PR: #18 (Draft)
 - جدول در نصب تازه و ارتقای ماژول ساخته می‌شود؛ هیچ ردیف یا فایل ترجمهٔ قبلی پاک نمی‌شود. نسخهٔ ماژول به `1.18.58` رسید.
 - آزمون واقعی MariaDB برای ایجاد schema در نصب و ارتقا در هر دو نسخهٔ 10.11 و 11.4 موفق شد. PHP lint و isolated tests و module contract نیز موفق شدند.
 - هنوز هیچ worker یا import/export فعالی به این جدول وصل نشده است؛ تا تکمیل writer/reader، extraction سکشن و staging مقصد، این جدول صرفاً زیرساخت امن و بدون اثر بر صفحات منتشرشده است.
+
+
+## اتصال حافظه به ذخیره و دریافت ترجمه — ۳۰ دسامبر ۲۰۲۶
+
+- `content_repository.php` اکنون هنگام create/update شناسهٔ پایدار برای سکشن‌های فاقد ID تولید می‌کند؛ IDهای صریح حفظ می‌شوند و برای legacy edit در صورت تطبیق نوع و index از ID قبلی استفاده می‌شود. تست create/update، ID یکتا و رد ID تکراری/نامعتبر را پوشش می‌دهد.
+- `cms_multilingual_extract_section_records()` HTML فارسی renderشده را فقط وقتی می‌پذیرد که هر عنصر مستقیم `main` یک `data-page-section-id` یکتا داشته باشد؛ صفحات legacy بدون شناسه به‌صورت حدسی تبدیل نمی‌شوند.
+- reader/writer حافظه اضافه شد: ثبت revision منبع به‌صورت pending، تأیید ترجمه با بررسی locale/ID/hash/توکن‌های محافظت‌شده، و بارگذاری فقط fingerprint دقیق تأییدشده. هنگام read نیز hash و ترجمه دوباره اعتبارسنجی می‌شوند.
+- `cms_multilingual_section_memory_reconcile()` فقط ترجمهٔ exact-revision را حفظ می‌کند؛ سکشن تغییرکرده را از فارسی pending می‌سازد و history نسخهٔ قبلی را نگه می‌دارد.
+- در sync دریافت HTML از GitHub، پس از تطبیق marker منبع جاری و عبور localization و ساختار کامل صفحه، سکشن‌های صفحه (نه مقاله) به‌صورت اتمیک در حافظه ثبت و تأیید می‌شوند. اگر صفحه legacy یا شناسه‌ها ناقص باشند، capture صرفاً skip می‌شود و sync قبلی ادامه پیدا می‌کند.
+- تست MariaDB برای capture معتبر و fallback صفحهٔ legacy اضافه شده است. در commit `a26793bfad6d14ac9628972a07693ee0fe844b30` PHP syntax/tests، module checks، MariaDB 10.11/11.4، SEO editor، builder JS و public UI موفق شدند؛ Windows، browser و expanded UI هنوز در حال اجرا بودند.
+- **محدودیت باقیماندهٔ اصلی:** Worker هنوز از حافظه برای ساخت draft HTML مقصد استفاده نمی‌کند؛ هیچ pending HTML منتشر یا جایگزین HTML زنده نمی‌شود. اتصال این مرحله نیازمند طراحی draft خصوصی و مسیر بازبینی/تأیید است.
+- **shared chrome هنوز باز است:** جدول `mod_multilingual_shared` هنوز مسیر نوشتن/تأیید ندارد و کلیدهای text/attribute در آن index-based هستند. حافظهٔ سکشن فعلی فقط صفحه را پوشش می‌دهد.
