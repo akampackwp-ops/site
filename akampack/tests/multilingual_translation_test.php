@@ -103,6 +103,11 @@ $assert(str_contains($service, "in_array(\$artifact['type'], ['page', 'article']
 $assert(str_contains($service, 'catch (DomainException | InvalidArgumentException $legacySectionError)')
     && str_contains($service, 'legacy page '),
     'legacy page/article HTML without stable section IDs safely stays on the full-HTML translation notice workflow');
+$legacyFallbackPosition = strpos($service, 'catch (DomainException | InvalidArgumentException $legacySectionError)');
+$legacyNoticePosition = strpos($service, 'Queue the full-HTML notice whether section draft generation');
+$assert(is_int($legacyFallbackPosition) && is_int($legacyNoticePosition)
+    && $legacyFallbackPosition < $legacyNoticePosition,
+    'legacy pages and articles still enqueue their full-HTML notice after section draft fallback');
 $assert(str_contains($settings, "e.content_type IN ('page', 'article')")
     && str_contains($settings, "\$draft['content_type']")
     && str_contains($draftEndpoint, "in_array(\$contentType, ['page', 'article'], true)")
