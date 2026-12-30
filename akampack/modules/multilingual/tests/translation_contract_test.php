@@ -26,7 +26,7 @@ $assert($workerSource !== ''
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
 
 $syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github');
-$syncEnd = is_int($syncStart) ? strpos($service, "\\nfunction ", $syncStart + 10) : false;
+$syncEnd = is_int($syncStart) ? strpos($service, "\nfunction ", $syncStart + 10) : false;
 $syncSource = is_int($syncStart) && is_int($syncEnd)
     ? substr($service, $syncStart, $syncEnd - $syncStart) : '';
 $assert($syncSource !== ''
