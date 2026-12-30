@@ -811,7 +811,32 @@ if ($multilingualEnabled) {
     } catch (Throwable $exception) {
         error_log('Multilingual open translation count could not be loaded: ' . get_class($exception));
     }
-    // A private page draft remains an open review item even if its notice was
+    // Count draft entries independently of notices so a delayed worker or failed
+    // GitHub send cannot make published source content disappear from the counter.
+    try {
+        $openEntryRows = $pdo->query(
+            "SELECT e.source_content_id, e.locale, e.content_type
+             FROM mod_multilingual_entries e
+             INNER JOIN content_items c ON c.public_id = e.source_content_id
+             INNER JOIN mod_multilingual_languages l
+               ON l.locale = e.locale AND l.is_source = 0 AND l.is_enabled = 1
+             WHERE c.status = 'published'
+               AND e.content_type IN ('page', 'article')
+               AND (e.status = 'draft' OR e.source_hash <> c.source_hash)
+             ORDER BY e.locale, e.source_content_id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($openEntryRows as $entryRow) {
+            $locale = (string) ($entryRow['locale'] ?? '');
+            $sourceId = (string) ($entryRow['source_content_id'] ?? '');
+            $type = (string) ($entryRow['content_type'] ?? '');
+            if (in_array($type, ['page', 'article'], true) && $sourceId !== '') {
+                $openTranslationItems[$locale . ':' . $sourceId] = $type;
+            }
+        }
+    } catch (Throwable $exception) {
+        error_log('Multilingual draft entry count could not be loaded: ' . get_class($exception));
+    }
+    // A private page or article draft remains an open review item even if its notice was
     // already acknowledged; deduplicate it against the page/locale notice.
     foreach ($translationDrafts as $draftRow) {
         $locale = (string) ($draftRow['locale'] ?? '');
