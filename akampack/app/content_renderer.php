@@ -400,6 +400,55 @@ function cms_content_render_sanitize_html(string $source, bool $preserveBuilderM
     }
 }
 
+function cms_content_render_html_add_section_id(string $source, string $sectionId): string
+{
+    if ($source === '' || preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\z/D', $sectionId) !== 1
+        || !class_exists(DOMDocument::class)) {
+        return $source;
+    }
+
+    $previous = libxml_use_internal_errors(true);
+    $document = new DOMDocument('1.0', 'UTF-8');
+    try {
+        $loaded = $document->loadHTML(
+            '<?xml encoding="UTF-8"><div id="cms-section-identity-root">' . $source . '</div>',
+            LIBXML_NONET | LIBXML_HTML_NODEFDTD
+        );
+        if (!$loaded) return $source;
+        $root = null;
+        foreach ($document->getElementsByTagName('div') as $element) {
+            if ($element->getAttribute('id') === 'cms-section-identity-root') {
+                $root = $element;
+                break;
+            }
+        }
+        if (!$root instanceof DOMElement) return $source;
+
+        $target = null;
+        foreach ($root->childNodes as $child) {
+            if (!$child instanceof DOMElement || in_array(strtolower($child->tagName), ['style', 'link', 'meta', 'title', 'script'], true)) {
+                continue;
+            }
+            if (strtolower($child->tagName) === 'section') {
+                $target = $child;
+                break;
+            }
+            if ($target === null) $target = $child;
+        }
+        if (!$target instanceof DOMElement) return $source;
+        $target->setAttribute('data-page-section-id', $sectionId);
+
+        $output = '';
+        foreach ($root->childNodes as $child) {
+            $output .= $document->saveHTML($child);
+        }
+        return $output;
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+    }
+}
+
 function cms_content_render_sections(array $content, int $maxOutputBytes = 33554432): string
 {
     if ($maxOutputBytes < 0) {
@@ -412,9 +461,10 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
 
     $allowedTypes = ['hero', 'text', 'image_text', 'cards', 'html'];
     $allowedPalettes = ['light', 'muted', 'dark'];
-    $allowedKeys = ['type', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'video_url', 'video_poster', 'image_position', 'palette', 'items', 'columns', 'html'];
+    $allowedKeys = ['type', 'section_id', 'eyebrow', 'heading', 'body', 'image_url', 'image_alt', 'image_caption', 'video_url', 'video_poster', 'image_position', 'palette', 'items', 'columns', 'html'];
     $html = '';
     $hasPrimaryHeading = false;
+    $seenSectionIds = [];
 
     foreach ($sections as $index => $section) {
         if (!is_array($section) || array_is_list($section)
@@ -424,13 +474,22 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
             throw new InvalidArgumentException('Unsupported content section structure.');
         }
 
+        $sectionId = $section['section_id'] ?? '';
+        if (!is_string($sectionId) || ($sectionId !== '' && preg_match('/\\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}\\z/D', $sectionId) !== 1)
+            || ($sectionId !== '' && isset($seenSectionIds[$sectionId]))) {
+            throw new InvalidArgumentException('Content section identity is invalid or duplicated.');
+        }
+        if ($sectionId !== '') $seenSectionIds[$sectionId] = true;
+
         if ($section['type'] === 'html') {
-            if (array_diff(array_keys($section), ['type', 'html']) !== [] || !isset($section['html'])
+            if (array_diff(array_keys($section), ['type', 'section_id', 'html']) !== [] || !isset($section['html'])
                 || !is_string($section['html']) || $section['html'] === '' || strlen($section['html']) > 1048576
                 || preg_match('//u', $section['html']) !== 1) {
                 throw new InvalidArgumentException('Invalid HTML section source.');
             }
-            $html .= cms_content_render_sanitize_html($section['html']);
+            $renderedHtml = cms_content_render_sanitize_html($section['html']);
+            if ($sectionId !== '') $renderedHtml = cms_content_render_html_add_section_id($renderedHtml, $sectionId);
+            $html .= $renderedHtml;
             if (strlen($html) > $maxOutputBytes) {
                 throw new LengthException('Rendered content exceeds the configured byte limit.');
             }
@@ -508,7 +567,8 @@ function cms_content_render_sections(array $content, int $maxOutputBytes = 33554
             $classes .= ' content-section--columns-' . (int) ($section['columns'] ?? 3);
         }
 
-        $html .= '<section class="' . $classes . '" data-section-type="' . $type . '">';
+        $html .= '<section class="' . $classes . '" data-section-type="' . $type . '"'
+            . ($sectionId !== '' ? ' data-page-section-id="' . cms_content_render_escape($sectionId) . '"' : '') . '>';
         $html .= '<div class="content-section__inner">';
         if (in_array($type, ['hero', 'image_text'], true)) {
             $video = (string) ($section['video_url'] ?? '');
