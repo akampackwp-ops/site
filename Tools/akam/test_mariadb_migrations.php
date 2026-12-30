@@ -2108,11 +2108,15 @@ try {
             && !is_file($localeRedirectsPath),
             'a re-enabled locale remains absent from public routing and redirects until every translated output is rebuilt');
         $reenabledQueueStatus = cms_multilingual_locale_queue_status($pdo);
+        $persianHomeHtml = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa' . DIRECTORY_SEPARATOR . 'index.html';
+        $englishHomeHtml = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'index.html';
         $assert(!empty($reenabledQueueStatus['en']['is_enabled'])
             && empty($reenabledQueueStatus['en']['is_public_ready'])
-            && (int) $reenabledQueueStatus['en']['build_pending'] > 0
-            && !array_key_exists('translation_pending', $reenabledQueueStatus['en']),
-            'the language settings status reports only the active static-output queue while a locale is being reactivated');
+            && (int) $reenabledQueueStatus['en']['build_pending'] === 0
+            && !array_key_exists('translation_pending', $reenabledQueueStatus['en'])
+            && is_file($persianHomeHtml) && is_file($englishHomeHtml)
+            && hash_file('sha256', $persianHomeHtml) === hash_file('sha256', $englishHomeHtml),
+            're-enabling a locale immediately mirrors Persian HTML without creating translation or static-build queue jobs');
         $sharedReadinessSources = cms_multilingual_shared_sources($pdo);
         $firstSharedSource = $sharedReadinessSources[0] ?? null;
         if (!is_array($firstSharedSource) || !isset($firstSharedSource['key'], $firstSharedSource['source'])) {
