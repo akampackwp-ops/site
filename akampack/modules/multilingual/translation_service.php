@@ -2028,6 +2028,61 @@ function cms_multilingual_mirror_destination_relative_path(
  * Rewrite only locale-specific document metadata after the Persian HTML is mirrored.
  * Content and SEO copy remain untouched; URL paths follow the actual mirrored filename.
  */
+/** Build SEO tags from the canonical keyword and featured-image descriptor. */
+function cms_multilingual_featured_image_metadata(?array $featuredImage, string $siteOrigin): array
+{
+    $result = ['head' => '', 'url' => '', 'alt' => ''];
+    if (!is_array($featuredImage)) return $result;
+    $id = $featuredImage['id'] ?? null;
+    $url = $featuredImage['url'] ?? null;
+    $alt = $featuredImage['alt_text'] ?? '';
+    if (!is_string($id) || preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $id) !== 1
+        || !is_string($url) || $url === '' || !is_string($alt) || strlen($alt) > 500
+        || preg_match('//u', $alt) !== 1) return $result;
+    $validUrl = function_exists('cms_content_render_image_url_is_valid')
+        ? cms_content_render_image_url_is_valid($url)
+        : (str_starts_with($url, '/') && !str_starts_with($url, '//')
+            && preg_match('~(?:^|/)\\.\\.(?:/|$)|[\\x00-\\x20\\x7f]~', $url) !== 1);
+    if (!$validUrl) return $result;
+    if (str_starts_with($url, '/')) {
+        if ($siteOrigin === '') return $result;
+        $url = rtrim($siteOrigin, '/') . $url;
+    } elseif (!str_starts_with(strtolower($url), 'https://')) {
+        return $result;
+    }
+    $escapedUrl = cms_content_render_escape($url);
+    $escapedAlt = cms_content_render_escape($alt);
+    $result['url'] = $url;
+    $result['alt'] = $alt;
+    $result['head'] = '<meta property="og:image" content="' . $escapedUrl . '">'
+        . '<meta property="og:image:alt" content="' . $escapedAlt . '">'
+        . '<meta name="twitter:image" content="' . $escapedUrl . '">'
+        . '<meta name="twitter:image:alt" content="' . $escapedAlt . '">';
+    return $result;
+}
+
+/** Remove only the runtime chatbot widget; user-authored chatbot trigger links remain intact. */
+function cms_multilingual_strip_chatbot_runtime_widget(string $html): string
+{
+    $html = preg_replace(
+        '~<div\\b(?=[^>]*\\bid\\s*=\\s*(["\\'])kaveh-chat-root\\1)[^>]*>.*?</section>\\s*</div>~is',
+        '',
+        $html,
+        1
+    ) ?? $html;
+    $html = preg_replace(
+        '~<script\\b(?=[^>]*\\bsrc\\s*=\\s*(["\\'])[^"\\']*/modules/chatbot/public\\.php\\?[^"\\']*asset=js[^"\\']*\\1)[^>]*>\\s*</script>~i',
+        '',
+        $html
+    ) ?? $html;
+    $html = preg_replace(
+        '~<link\\b(?=[^>]*\\bhref\\s*=\\s*(["\\'])[^"\\']*/modules/chatbot/public\\.php\\?[^"\\']*asset=css[^"\\']*\\1)[^>]*>~i',
+        '',
+        $html
+    ) ?? $html;
+    return $html;
+}
+
 function cms_multilingual_rewrite_mirrored_document_locale(
     string $html,
     string $locale,
@@ -2184,6 +2239,9 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             $sourceBytes = @file_get_contents($sourcePath);
             if (!is_string($sourceBytes) || strlen($sourceBytes) > 33554432) {
                 throw new RuntimeException('خواندن فایل فارسی برای همسان‌سازی ناموفق بود.');
+            }
+            if (strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION)) === 'html') {
+                $sourceBytes = cms_multilingual_strip_chatbot_runtime_widget($sourceBytes);
             }
             $topLevelDirectory = explode('/', $relative, 2)[0];
             $isSharedStructure = in_array($topLevelDirectory, ['blog', 'articles', '_shared', 'assets', 'media'], true);
@@ -3987,7 +4045,9 @@ function cms_multilingual_build_document(
     string $sourceId,
     ?string $robots = null,
     ?array $archiveContext = null,
-    string $translationExcerpt = ''
+    string $translationExcerpt = '',
+    string $seoKeyword = '',
+    ?array $featuredImage = null
 ): string {
     if ($robots === null) {
         static $robotsCache = [];
@@ -4009,6 +4069,8 @@ function cms_multilingual_build_document(
     require_once dirname(__DIR__, 2) . '/app/assets.php';
     require_once dirname(__DIR__, 2) . '/app/media_repository.php';
     $faviconLink = cms_media_repository_favicon_link($pdo);
+    $featuredImageMetadata = cms_multilingual_featured_image_metadata($featuredImage, cms_multilingual_site_origin());
+    $seoKeyword = trim($seoKeyword);
     $basePath = ''; // Published HTML and sitemap URLs are always rooted at the domain, never the installation folder.
     $urlPrefix = cms_multilingual_language_prefix($pdo, $locale);
     $isSelectedHomepage = false;
@@ -4042,13 +4104,15 @@ function cms_multilingual_build_document(
         . '<base href="' . cms_content_render_escape(($basePath === '' ? '/' : $basePath . '/')) . '">'
         . '<title>' . $escapedTitle . '</title>' . $faviconLink;
     if ($description !== '') $html .= '<meta name="description" content="' . cms_content_render_escape($description) . '">';
+    if ($seoKeyword !== '') $html .= '<meta name="keywords" content="' . cms_content_render_escape($seoKeyword) . '">';
     $html .= '<meta name="robots" content="' . cms_content_render_escape($robots) . '">'
         . '<meta property="og:type" content="' . ($contentType === 'article' && $sourceId !== '' ? 'article' : 'website') . '">'
         . '<meta property="og:title" content="' . cms_content_render_escape($title) . '">'
         . '<meta property="og:description" content="' . cms_content_render_escape($description) . '">'
         . '<meta property="og:url" content="' . cms_content_render_escape($canonical) . '">'
         . '<meta property="og:locale" content="' . cms_content_render_escape($locale) . '">'
-        . '<meta name="twitter:card" content="summary">';
+        . '<meta name="twitter:card" content="' . ($featuredImageMetadata['url'] !== '' ? 'summary_large_image' : 'summary') . '">'
+        . $featuredImageMetadata['head'];
     $structuredData = [
         '@context' => 'https://schema.org',
         '@type' => $contentType === 'article' && $sourceId !== '' ? 'Article' : 'WebPage',
@@ -4057,6 +4121,13 @@ function cms_multilingual_build_document(
         'url' => $canonical,
         'inLanguage' => $locale,
     ];
+    if ($featuredImageMetadata['url'] !== '') {
+        $structuredData['image'] = [
+            '@type' => 'ImageObject',
+            'url' => $featuredImageMetadata['url'],
+            'caption' => $featuredImageMetadata['alt'],
+        ];
+    }
     $html .= '<script type="application/ld+json">'
         . json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR)
@@ -4879,7 +4950,7 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     // The domain root is a distinct static output: it must render the page
     // selected in Site Settings, not duplicate the article archive.
     $homepageQuery = $pdo->query(
-        "SELECT c.id, c.public_id, c.title, c.slug, c.source_hash, c.seo_title, c.seo_description, c.robots
+        "SELECT c.id, c.public_id, c.title, c.slug, c.source_hash, c.seo_title, c.seo_description, c.seo_keyword, c.robots
          FROM site_settings s
          INNER JOIN content_items c ON c.id = s.homepage_page_id
          WHERE s.id = 1 AND c.content_type = 'page' AND c.status = 'published'
@@ -4889,6 +4960,8 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
     if (is_array($homepage) && cms_content_json_id_is_valid((string) $homepage['public_id'])) {
         $homepageSource = cms_content_json_load('page', (string) $homepage['public_id']);
         $homepageBody = cms_content_render_document($homepageSource['document']['content']);
+        $homepageFeaturedImage = is_array($homepageSource['document']['content']['featured_image'] ?? null)
+            ? $homepageSource['document']['content']['featured_image'] : null;
         $homepageDocument = cms_multilingual_build_document(
             $pdo,
             'fa',
@@ -4899,7 +4972,11 @@ function cms_multilingual_build_source_archive(PDO $pdo): string
             '',
             'page',
             (string) $homepage['public_id'],
-            is_string($homepage['robots'] ?? null) ? (string) $homepage['robots'] : null
+            is_string($homepage['robots'] ?? null) ? (string) $homepage['robots'] : null,
+            null,
+            '',
+            is_string($homepage['seo_keyword'] ?? null) ? (string) $homepage['seo_keyword'] : '',
+            $homepageFeaturedImage
         );
         $homepageHash = hash('sha256', 'homepage:' . (int) $homepage['id'] . ':' . (string) $homepage['source_hash']);
     } else {
@@ -5118,7 +5195,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $s
     if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای فارسی معتبر نیست.');
     cms_multilingual_invalidate_route_type_map();
     $query = $pdo->prepare(
-        'SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description, robots, source_hash
+        'SELECT public_id, content_type, slug, title, excerpt, status, seo_title, seo_description, seo_keyword, robots, source_hash
          FROM content_items WHERE public_id = :id LIMIT 1'
     );
     $query->execute(['id' => $sourceId]);
@@ -5210,7 +5287,10 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $s
         $sourceId,
         is_string($item['robots'] ?? null) ? (string) $item['robots'] : null,
         null,
-        is_string($item['excerpt'] ?? null) ? (string) $item['excerpt'] : ''
+        is_string($item['excerpt'] ?? null) ? (string) $item['excerpt'] : '',
+        is_string($item['seo_keyword'] ?? null) ? (string) $item['seo_keyword'] : '',
+        is_array($source['document']['content']['featured_image'] ?? null)
+            ? $source['document']['content']['featured_image'] : null
     );
     cms_multilingual_write_html($directory, 'index.html', $document);
     if ($syncLocales) cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
