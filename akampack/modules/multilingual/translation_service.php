@@ -2154,6 +2154,8 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
                 $duplicateBytes = @file_get_contents($duplicate);
                 if (is_string($duplicateBytes) && cms_multilingual_html_source_identity($duplicateBytes) === $identity) {
                     if (!@unlink($duplicate)) throw new RuntimeException('حذف نسخه تکراری یک صفحه از پوشه زبان ناموفق بود.');
+                    $duplicateParent = dirname($duplicate);
+                    if (is_dir($duplicateParent) && !is_link($duplicateParent)) @rmdir($duplicateParent);
                 }
             }
         }
