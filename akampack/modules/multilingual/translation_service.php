@@ -535,7 +535,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         "SELECT html_path, NULL AS pending_body_html_path, html_hash,
                 1 AS is_source, 0 AS is_pending,
                 NULL AS source_content_id, NULL AS current_source_hash,
-                NULL AS translated_source_hash, NULL AS source_title, NULL AS source_slug
+                NULL AS translated_source_hash, NULL AS source_title, NULL AS source_slug,
+                content_type
          FROM mod_multilingual_source_outputs
          WHERE html_path LIKE 'published/%/%/index.html'
             OR html_path LIKE 'published/%/article/%/index.html'
@@ -544,7 +545,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 0 AS is_source, IF(entry.status = 'draft' OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> ''), 1, 0) AS is_pending,
                 entry.source_content_id, source.source_hash AS current_source_hash,
                 entry.source_hash AS translated_source_hash,
-                source.title AS source_title, source.slug AS source_slug
+                source.title AS source_title, source.slug AS source_slug,
+                entry.content_type AS content_type
          FROM mod_multilingual_entries entry
          INNER JOIN content_items source ON source.public_id = entry.source_content_id
              AND source.status = 'published'
@@ -557,16 +559,23 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     $knownPaths = [];
     foreach ($rows as $row) {
         $path = (string) ($row['html_path'] ?? '');
-        if (preg_match('/\Apublished\/([a-z]{2,3}(?:-[A-Za-z0-9]+)*)\/(?:(article)\/)?([\p{L}\p{M}\p{N}\x{200C}-]{1,190})\/index\.html\z/uD', $path, $matches) !== 1) {
+        if (preg_match('/\\Apublished\\/([a-z]{2,3}(?:-[A-Za-z0-9]+)*)\\/(?:(page|article)\\/)?([\\p{L}\\p{M}\\p{N}\\x{200C}-]{1,190})\\/index\\.html\\z/uD', $path, $matches) !== 1) {
             continue;
         }
+        $isSource = (int) ($row['is_source'] ?? 0) === 1;
+        $pathType = ($matches[2] ?? '') === 'article' ? 'article'
+            : (($matches[2] ?? '') === 'page' ? 'page' : '');
+        $rowType = (string) ($row['content_type'] ?? '');
+        $contentType = in_array($rowType, ['page', 'article'], true)
+            ? $rowType : ($pathType !== '' ? $pathType : 'page');
+        if ($pathType !== '' && $pathType !== $contentType) continue;
         $knownPaths[$path] = true;
-        $contentType = ($matches[2] ?? '') === 'article' ? 'article' : 'page';
+        $canonicalPath = cms_multilingual_content_html_path($matches[1], $contentType, $matches[3]);
+        $knownPaths[$canonicalPath] = true;
         $draftPath = cms_multilingual_content_translation_file_path($matches[1], $contentType, $matches[3]);
         $knownPaths[$draftPath] = true;
         $hash = (string) ($row['html_hash'] ?? '');
         if (preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) continue;
-        $isSource = (int) ($row['is_source'] ?? 0) === 1;
         $currentSourceHash = (string) ($row['current_source_hash'] ?? '');
         $sourceContentId = (string) ($row['source_content_id'] ?? '');
         $sourceFingerprint = '';
@@ -592,6 +601,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             'locale' => $matches[1],
             'type' => $contentType,
             'slug' => $matches[3],
+            'canonical_path' => $canonicalPath,
             'draft_path' => $draftPath,
         ];
     }
