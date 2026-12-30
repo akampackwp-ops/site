@@ -2076,24 +2076,23 @@ function cms_multilingual_featured_image_metadata(?array $featuredImage, string 
 function cms_multilingual_strip_chatbot_runtime_widget(string $html): string
 {
     $html = preg_replace(
-        '~<div\\b(?=[^>]*\\bid\\s*=\\s*(["\\'])kaveh-chat-root\\1)[^>]*>.*?</section>\\s*</div>~is',
+        '~<div\\b(?=[^>]*\\bid\\s*=\\s*"kaveh-chat-root")[^>]*>.*?</section>\\s*</div>~is',
         '',
         $html,
         1
     ) ?? $html;
     $html = preg_replace(
-        '~<script\\b(?=[^>]*\\bsrc\\s*=\\s*(["\\'])[^"\\']*/modules/chatbot/public\\.php\\?[^"\\']*asset=js[^"\\']*\\1)[^>]*>\\s*</script>~i',
+        '~<script\\b(?=[^>]*\\bsrc\\s*=\\s*"[^"]*/modules/chatbot/public\\.php\\?[^"]*asset=js[^"]*")[^>]*>\\s*</script>~i',
         '',
         $html
     ) ?? $html;
     $html = preg_replace(
-        '~<link\\b(?=[^>]*\\bhref\\s*=\\s*(["\\'])[^"\\']*/modules/chatbot/public\\.php\\?[^"\\']*asset=css[^"\\']*\\1)[^>]*>~i',
+        '~<link\\b(?=[^>]*\\bhref\\s*=\\s*"[^"]*/modules/chatbot/public\\.php\\?[^"]*asset=css[^"]*")[^>]*>~i',
         '',
         $html
     ) ?? $html;
     return $html;
 }
-
 function cms_multilingual_rewrite_mirrored_document_locale(
     string $html,
     string $locale,
