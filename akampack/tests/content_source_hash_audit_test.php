@@ -22,7 +22,7 @@ $assert(str_contains($adminSource, "cms_require_permission('settings.manage')"),
 $assert(str_contains($adminSource, "['GET', 'HEAD']"), 'admin report is read-only and rejects mutation request methods');
 $assert(str_contains($adminSource, 'cms_content_json_read_path($filePath)'), 'admin report hashes exact bytes through the safe read-only reader');
 $assert(str_contains($adminSource, "WHERE status = 'published'"), 'admin report checks published content only');
-$assert(str_contains($adminSource, "substr($dbHash, 0, 16)"), 'admin report limits displayed hashes to a short prefix');
+$assert(str_contains($adminSource, 'substr($dbHash, 0, 16)'), 'admin report limits displayed hashes to a short prefix');
 $assert(!preg_match('/\\b(?:INSERT\\s+INTO|UPDATE\\s+[a-z_]+|DELETE\\s+FROM|ALTER\\s+TABLE|DROP\\s+TABLE|CREATE\\s+TABLE)\\b/i', $adminSource), 'admin report contains no SQL mutation statements');
 $assert(!preg_match('/\\b(?:file_put_contents|fwrite|unlink|rename|mkdir|chmod)\\s*\\(/i', $adminSource), 'admin report contains no filesystem mutation calls');
 $assert(str_contains($source, "WHERE status = 'published'"), 'audit scopes the report to published content');
