@@ -5691,7 +5691,7 @@ function cms_multilingual_build_section_translation_draft(
     }
 
     $sourceMetaQuery = $pdo->prepare(
-        "SELECT source_hash, title, slug FROM content_items
+        "SELECT source_hash, title, slug, excerpt FROM content_items
          WHERE public_id = :source_id AND status = 'published' LIMIT 1"
     );
     $sourceMetaQuery->execute(['source_id' => $sourceContentId]);
@@ -5701,10 +5701,12 @@ function cms_multilingual_build_section_translation_draft(
         || !cms_multilingual_slug_is_valid((string) ($sourceMeta['slug'] ?? ''))) {
         throw new RuntimeException('نسخه فعلی محتوای فارسی برای ساخت پیش‌نویس ترجمه معتبر نیست.');
     }
+    $sourceExcerpt = is_string($sourceMeta['excerpt'] ?? null) ? (string) $sourceMeta['excerpt'] : '';
+    $sourceHtml = cms_multilingual_set_translation_excerpt_source($sourceHtml, $sourceHtml, $sourceExcerpt);
     $sourceFingerprint = hash(
         'sha256',
         (string) $sourceMeta['source_hash'] . "\x1f" . (string) ($sourceMeta['title'] ?? '')
-            . "\x1f" . (string) $sourceMeta['slug']
+            . "\x1f" . (string) $sourceMeta['slug'] . "\x1f" . $sourceExcerpt
     );
     $hasStableSections = true;
     try {
@@ -5760,6 +5762,9 @@ function cms_multilingual_build_section_translation_draft(
             $locale
         )
         : $sourceHtml;
+    if ($hasStableSections) {
+        $draftHtml = cms_multilingual_set_translation_excerpt_source($draftHtml, $sourceHtml);
+    }
     $draftHtml = cms_multilingual_prepare_translation_draft_html($draftHtml, $locale, $sourceFingerprint);
     if (!defined('CMS_PRIVATE_PATH') || !is_string(CMS_PRIVATE_PATH)
         || is_link(CMS_PRIVATE_PATH) || !is_dir(CMS_PRIVATE_PATH)) {
@@ -5784,7 +5789,7 @@ function cms_multilingual_build_section_translation_draft(
     $update->execute([
         'path' => $relativePrivatePath,
         'source_hash' => (string) $sourceMeta['source_hash'],
-        'source_meta_hash' => hash('sha256', (string) ($sourceMeta['title'] ?? '') . "\x1f" . (string) $sourceMeta['slug']),
+        'source_meta_hash' => hash('sha256', (string) ($sourceMeta['title'] ?? '') . "\x1f" . (string) $sourceMeta['slug'] . "\x1f" . $sourceExcerpt),
         'source_id' => $sourceContentId,
         'locale' => $locale,
     ]);
