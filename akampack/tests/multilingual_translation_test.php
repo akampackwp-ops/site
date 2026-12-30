@@ -21,7 +21,9 @@ $documentBuilderStart = strpos($service, 'function cms_multilingual_build_docume
 $documentBuilderEnd = strpos($service, '/** Persist a permanent redirect', $documentBuilderStart === false ? 0 : $documentBuilderStart);
 $documentBuilder = $documentBuilderStart !== false && $documentBuilderEnd !== false
     ? substr($service, $documentBuilderStart, $documentBuilderEnd - $documentBuilderStart) : '';
-$assert(str_contains($documentBuilder, '<!--KAVEH_SHARED_HEADER-->')
+$assert(str_contains($documentBuilder, 'data-cms-source-id')
+    && str_contains($documentBuilder, '$sourceIdentityAttribute')
+    && str_contains($documentBuilder, '<!--KAVEH_SHARED_HEADER-->')
     && str_contains($documentBuilder, '<!--KAVEH_SHARED_FOOTER-->')
     && str_contains($documentBuilder, '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->')
     && !str_contains($documentBuilder, '$sharedHeader =')
@@ -38,8 +40,11 @@ $assert(str_contains($static, '$sharedDirectory')
     && str_contains($static, "'Cache-Control: public, max-age=0, must-revalidate'"),
     'static delivery composes the latest locale fragments for each request without caching stale combined chrome');
 
-$assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool'),
-    'the Persian source HTML builder remains available');
+$assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool')
+    && str_contains($service, 'function cms_multilingual_html_source_identity')
+    && cms_multilingual_html_source_identity('<html data-cms-source-id="01MASTFVG6F7CN3VKF72N2H3XY" lang="en">') === '01MASTFVG6F7CN3VKF72N2H3XY'
+    && cms_multilingual_html_source_identity('<html lang="en">') === null,
+    'every page and article has a stable HTML identity independent of its translated filename');
 $mirrorStart = strpos($service, 'function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array');
 $mirrorEnd = strpos($service, '/** Stable same-name HTML file', $mirrorStart === false ? 0 : $mirrorStart);
 $mirrorBody = $mirrorStart !== false && $mirrorEnd !== false
@@ -48,13 +53,19 @@ $assert(str_contains($mirrorBody, "WHERE is_enabled = 1 AND is_source = 0")
     && str_contains($mirrorBody, 'RecursiveDirectoryIterator')
     && str_contains($mirrorBody, 'file_get_contents($sourcePath)')
     && str_contains($mirrorBody, 'rename($temporary, $destination)')
-    && !str_contains($mirrorBody, 'RecursiveDirectoryIterator($targetReal')
+    && str_contains($mirrorBody, 'cms_multilingual_html_source_identity($targetBytes)')
     && !str_contains($mirrorBody, '@unlink($destination)'),
-    'enabled locale folders receive byte-for-byte Persian copies while locale-owned extra files are preserved');
+    'enabled locale folders receive Persian copies at the existing translated path while locale-owned extra files are preserved');
 $assert(str_contains($service, 'function cms_multilingual_remove_mirrored_source_file(PDO $pdo, string $sourceRelativePath)')
     && str_contains($service, 'cms_multilingual_remove_mirrored_source_file($pdo, $oldOutputPath)')
     && str_contains($service, 'cms_multilingual_remove_mirrored_source_file($pdo, $relative)'),
     'only matching retired page/article files are removed from enabled locale mirrors on rename, withdrawal or deletion');
+$assert(str_contains($service, "['locale' => 'ru', 'url_prefix' => 'ru'")
+    && str_contains($service, "WHERE locale = 'ru-RU'")
+    && str_contains($module, "published' . DIRECTORY_SEPARATOR . 'ru'")
+    && str_contains($settings, "'ru' => ['native_name'")
+    && !str_contains($settings, "'ru-RU' => ['native_name'"),
+    'Russian uses only the canonical ru locale and migrates its old output folder safely');
 $assert(str_contains($service, "'published', 'fa'")
     && str_contains($service, "'published/fa/blog/index.html'")
     && str_contains($service, "cms_multilingual_content_html_path('fa', (string) \$row['content_type'], (string) \$row['slug'])"),
