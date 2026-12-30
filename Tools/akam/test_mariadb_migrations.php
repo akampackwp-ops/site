@@ -1184,7 +1184,7 @@ try {
         // Enabling a previously unavailable target locale must create a durable
         // translation entry, one plain-text notice and a private HTML draft build job.
         cms_multilingual_save_language($pdo, [
-            'locale' => 'ru-RU',
+            'locale' => 'ru',
             'url_prefix' => 'ru',
             'native_name' => 'Русский',
             'english_name' => 'Russian',
@@ -1192,22 +1192,22 @@ try {
             'robots' => 'index,follow',
             'enabled' => true,
         ], false);
-        $runtimeNoticeResult = cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru-RU']);
+        $runtimeNoticeResult = cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru']);
         $runtimeTargetEntryQuery = $pdo->prepare(
             "SELECT status, html_path, pending_body_html_path
-             FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'ru-RU' LIMIT 1"
+             FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'ru' LIMIT 1"
         );
         $runtimeTargetEntryQuery->execute(['source_id' => $runtimeSourceId]);
         $runtimeTargetEntry = $runtimeTargetEntryQuery->fetch(PDO::FETCH_ASSOC);
         $runtimeTranslationQueue = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_build_queue
              WHERE target_type = 'entry' AND target_key = :source_id
-               AND locale = 'ru-RU' AND reason = 'translation-requested' AND status = 'pending'"
+               AND locale = 'ru' AND reason = 'translation-requested' AND status = 'pending'"
         );
         $runtimeTranslationQueue->execute(['source_id' => $runtimeSourceId]);
         $runtimeNoticeCount = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_translation_notices
-             WHERE source_content_id = :source_id AND locale = 'ru-RU' AND status = 'pending'"
+             WHERE source_content_id = :source_id AND locale = 'ru' AND status = 'pending'"
         );
         $runtimeNoticeCount->execute(['source_id' => $runtimeSourceId]);
         $assert(($runtimeNoticeResult['status'] ?? '') === 'queued'
@@ -1215,7 +1215,7 @@ try {
             && (int) ($runtimeNoticeResult['draft_builds_queued'] ?? 0) === 1
             && is_array($runtimeTargetEntry)
             && ($runtimeTargetEntry['status'] ?? '') === 'draft'
-            && ($runtimeTargetEntry['html_path'] ?? '') === 'published/ru-RU/' . $runtimeSourceSlug . '/index.html'
+            && ($runtimeTargetEntry['html_path'] ?? '') === 'published/ru/' . $runtimeSourceSlug . '/index.html'
             && ($runtimeTargetEntry['pending_body_html_path'] ?? null) === null
             && (int) $runtimeTranslationQueue->fetchColumn() === 1
             && (int) $runtimeNoticeCount->fetchColumn() === 1,
@@ -1224,11 +1224,11 @@ try {
         // Run the same bounded queue processor used by the CLI worker and the
         // dashboard Send action; it must materialize the private full-document HTML.
         $pdo->exec('DELETE FROM mod_multilingual_build_queue');
-        cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru-RU']);
+        cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru']);
         $runtimeBuildResult = cms_multilingual_process_queue($pdo, 1);
         $runtimeBuiltEntryQuery = $pdo->prepare(
             "SELECT pending_body_html_path, source_meta_hash
-             FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'ru-RU' LIMIT 1"
+             FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'ru' LIMIT 1"
         );
         $runtimeBuiltEntryQuery->execute(['source_id' => $runtimeSourceId]);
         $runtimeBuiltEntry = $runtimeBuiltEntryQuery->fetch(PDO::FETCH_ASSOC);
@@ -1241,8 +1241,8 @@ try {
         );
         $assert((int) ($runtimeBuildResult['processed'] ?? 0) === 1
             && (int) ($runtimeBuildResult['failed'] ?? 0) === 0
-            && $runtimePrivateDraftPath === 'modules/multilingual/translations/ru-RU/page/' . $runtimeSourceId . '.html'
-            && str_contains($runtimePrivateDraftHtml, '<html lang="ru-RU" dir="ltr">')
+            && $runtimePrivateDraftPath === 'modules/multilingual/translations/ru/page/' . $runtimeSourceId . '.html'
+            && str_contains($runtimePrivateDraftHtml, '<html lang="ru" dir="ltr">')
             && str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->')
             && is_string($runtimeBuiltEntry['source_meta_hash'] ?? null)
             && hash_equals(hash('sha256', 'صفحه آزمایشی چندزبانه' . "\x1f" . $runtimeSourceSlug . "\x1f" . 'خلاصه آزمایشی محتوای فارسی'), (string) $runtimeBuiltEntry['source_meta_hash']),
@@ -1251,7 +1251,7 @@ try {
                     'build' => $runtimeBuildResult,
                     'pending_path' => $runtimePrivateDraftPath,
                     'draft_file_exists' => is_file($runtimePrivateDraftFile),
-                    'html_lang' => str_contains($runtimePrivateDraftHtml, '<html lang="ru-RU" dir="ltr">'),
+                    'html_lang' => str_contains($runtimePrivateDraftHtml, '<html lang="ru" dir="ltr">'),
                     'fingerprint' => str_contains($runtimePrivateDraftHtml, '<!-- akampack-source-fingerprint: ' . $runtimeDraftFingerprint . ' -->'),
                     'meta_hash' => $runtimeBuiltEntry['source_meta_hash'] ?? null,
                     'expected_meta_hash' => hash('sha256', 'صفحه آزمایشی چندزبانه' . "\\x1f" . $runtimeSourceSlug . "\\x1f" . 'خلاصه آزمایشی محتوای فارسی'),
@@ -1267,7 +1267,7 @@ try {
             ->execute(['source_id' => $runtimeSourceId]);
         $pdo->prepare('DELETE FROM mod_multilingual_build_queue WHERE target_key = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
-        $pdo->exec("DELETE FROM mod_multilingual_languages WHERE locale = 'ru-RU'");
+        $pdo->exec("DELETE FROM mod_multilingual_languages WHERE locale = 'ru'");
 
         $runtimeChangedContent = $runtimeSourceContent;
         $runtimeChangedContent['sections'][0]['body'] = 'متن فارسی پس از انتشار تغییر کرد';
