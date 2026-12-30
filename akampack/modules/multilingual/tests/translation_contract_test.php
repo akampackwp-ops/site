@@ -15,7 +15,7 @@ $workerEnd = is_int($workerStart) ? strpos($service, "\nfunction ", $workerStart
 $workerSource = is_int($workerStart) && is_int($workerEnd)
     ? substr($service, $workerStart, $workerEnd - $workerStart) : '';
 $assert($workerSource !== ''
-    && str_contains($workerSource, 'cms_multilingual_section_memory_reconcile(')
+    && str_contains($workerSource, 'cms_multilingual_build_section_translation_draft(')
     && str_contains($service, 'سکشن‌های دارای revision جدید و نیازمند ترجمه:')
     && str_contains($service, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
