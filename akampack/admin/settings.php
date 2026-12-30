@@ -743,7 +743,7 @@ $translationDrafts = [];
 if ($multilingualEnabled) {
     try {
         $translationDrafts = $pdo->query(
-            "SELECT e.source_content_id, e.locale, e.slug,
+            "SELECT e.source_content_id, e.locale, e.content_type, e.slug,
                     COALESCE(c.title, e.title) AS source_title,
                     (SELECT GROUP_CONCAT(m.section_id ORDER BY m.section_id SEPARATOR ', ')
                      FROM mod_multilingual_section_memory m
@@ -751,7 +751,7 @@ if ($multilingualEnabled) {
                        AND m.locale = e.locale AND m.status = 'pending') AS pending_section_ids
              FROM mod_multilingual_entries e
              LEFT JOIN content_items c ON c.public_id = e.source_content_id
-             WHERE e.content_type = 'page'
+             WHERE e.content_type IN ('page', 'article')
                AND c.status = 'published'
                AND e.pending_body_html_path IS NOT NULL
                AND e.pending_body_html_path <> ''
@@ -813,7 +813,10 @@ if ($multilingualEnabled) {
         $sourceId = (string) ($draftRow['source_content_id'] ?? '');
         if ($sourceId !== '' && in_array($locale, ['ar', 'en'], true)
             && !empty($languageOptions[$locale]['is_enabled'])) {
-            $openTranslationItems[$locale . ':' . $sourceId] = 'page';
+            $draftType = (string) ($draftRow['content_type'] ?? 'page');
+            if (in_array($draftType, ['page', 'article'], true)) {
+                $openTranslationItems[$locale . ':' . $sourceId] = $draftType;
+            }
         }
     }
     foreach ($openTranslationItems as $type) {
@@ -1065,7 +1068,8 @@ if (empty($saved['is_enabled'])) {
 <?php foreach ($translationDrafts as $draft): ?>
 <li>
 <div>
-<strong><?= cms_escape((string) ($draft['source_title'] ?? $draft['slug'] ?? 'برگه')) ?></strong>
+<strong><?= cms_escape((string) ($draft['source_title'] ?? $draft['slug'] ?? 'محتوا')) ?></strong>
+<small><?= ($draft['content_type'] ?? 'page') === 'article' ? 'مقاله' : 'برگه' ?></small>
 <small dir="ltr"><?= cms_escape((string) $draft['locale']) ?></small>
 <?php if (is_string($draft['pending_section_ids'] ?? null) && $draft['pending_section_ids'] !== ''): ?>
 <small>سکشن‌های نیازمند ترجمه: <code dir="ltr"><?= cms_escape((string) $draft['pending_section_ids']) ?></code></small>
