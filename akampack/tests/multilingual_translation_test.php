@@ -86,6 +86,14 @@ $assert(str_contains($service, "seo_description, seo_keyword, robots, source_has
     && str_contains($service, "cms_multilingual_strip_chatbot_runtime_widget($sourceBytes)"),
     'source SEO keywords and featured-image metadata flow into generated locale mirrors while runtime chatbot markup is excluded');
 
+$assert(str_contains($service, 'عنوان سئو برای ترجمه')
+    && str_contains($service, 'کلیدواژه سئو برای ترجمه')
+    && str_contains($service, 'توضیحات سئو برای ترجمه')
+    && str_contains($service, 'og:image:alt')
+    && str_contains($service, 'robots، canonical، hreflang')
+    && !str_contains($service, 'اطلاعات و امتیاز سئو خارج از این فرایند'),
+    'manual translation notices require localized SEO title, keyword, description and featured-image alt while protecting URLs and robots');
+
 $sourceIdentity = '01MASTFVG6F7CN3VKF72N2H3XY';
 $assert(cms_multilingual_mirror_destination_relative_path(
         'تست.html',
