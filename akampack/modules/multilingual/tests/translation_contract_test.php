@@ -14,6 +14,7 @@ $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content
 $settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
 $draftDownload = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/multilingual-draft.php');
 $translationsLanding = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/translations.php');
+$sharedTranslationSave = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/shared-translation-save.php');
 $workerStart = strpos($service, 'function cms_multilingual_process_queue_unlocked');
 $workerEnd = is_int($workerStart) ? strpos($service, "\nfunction ", $workerStart + 10) : false;
 $workerSource = is_int($workerStart) && is_int($workerEnd)
@@ -38,6 +39,15 @@ $assert(str_contains($translationsLanding, "/admin/settings.php?tab=languages")
     && str_contains($service, "pending_body_html_path = IF(:current_source = 1, NULL, pending_body_html_path)")
     && str_contains($service, 'cms_multilingual_purge_generated_file('),
     'translations menu opens the correct language tab and verified promotion clears and retires the private draft');
+$assert(str_contains($settingsContent, 'shared-translation-panel')
+    && str_contains($settingsContent, 'shared-translation-save.php')
+    && str_contains($sharedTranslationSave, "cms_require_permission('settings.manage')")
+    && str_contains($sharedTranslationSave, 'cms_csrf_valid')
+    && str_contains($sharedTranslationSave, 'source_hash')
+    && str_contains($service, 'function cms_multilingual_shared_translation_approve')
+    && str_contains($service, 'cms_multilingual_queue_locale_refresh($pdo, $locale)'),
+    'shared header/footer/menu strings have a permission-checked, CSRF-protected save path tied to current source fingerprints');
+
 
 
 $assert(str_contains($service, "'site:archive'") && str_contains($service, "'published/fa/blog/index.html'")
