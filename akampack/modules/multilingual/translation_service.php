@@ -717,10 +717,16 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 if (!is_file($file) || !hash_equals($remoteHash, $localHash)
                     || !hash_equals($remoteSha, $storedSha) || !hash_equals($remoteHash, $storedHash)
                     || $sourceRevisionNeedsPromotion || !empty($artifact['is_pending'])) {
-                    $directory = cms_multilingual_ensure_directory(
-                        $root,
-                        ($artifact['type'] === 'article' ? ['published', $artifact['locale'], 'article', $artifact['slug']] : ['published', $artifact['locale'], $artifact['slug']])
-                    );
+                    $publishedSegments = explode('/', (string) $relativePath);
+                    if (array_pop($publishedSegments) !== 'index.html'
+                        || count($publishedSegments) < 3
+                        || $publishedSegments[0] !== 'published'
+                        || $publishedSegments[1] !== (string) $artifact['locale']) {
+                        throw new RuntimeException('مسیر محلی HTML مقصد برای انتشار ترجمه معتبر نیست: ' . $relativePath);
+                    }
+                    // Keep the exact existing canonical/legacy page directory so the
+                    // local file, DB html_path and GitHub published path remain aligned.
+                    $directory = cms_multilingual_ensure_directory($root, $publishedSegments);
                     cms_multilingual_write_html($directory, 'index.html', $remoteHtml);
                     $aliasDirectorySegments = ['published', (string) $artifact['locale']];
                     if ($artifact['type'] === 'article') $aliasDirectorySegments[] = 'article';
