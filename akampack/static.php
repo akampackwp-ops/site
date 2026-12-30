@@ -725,18 +725,25 @@ if ($canServe) {
                     return '';
                 }
                 $href = html_entity_decode($hrefMatch[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $language = strtolower(substr(trim($langMatch[1]), 0, 2));
-                if (!in_array($language, ['fa', 'en', 'ar'], true)
+                $languageTag = trim($langMatch[1]);
+                if (preg_match('~\\A[a-z]{2,3}(?:-[A-Za-z0-9]+)*\\z~iD', $languageTag) !== 1
                     || preg_match('~\\A/(?!/)~', $href) !== 1) {
                     return '';
                 }
+                $language = strtolower(substr($languageTag, 0, 2));
                 $labels = ['fa' => 'فارسی', 'en' => 'English', 'ar' => 'العربية'];
                 $flags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
+                $labelHtml = isset($labels[$language])
+                    ? htmlspecialchars($labels[$language], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    : trim(strip_tags($item[2]));
+                if ($labelHtml === '') return '';
                 $safeHref = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                $safeLanguage = htmlspecialchars($language, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                $flag = '<img src="' . $flags[$language] . '" alt="" width="24" height="17">';
+                $safeLanguage = htmlspecialchars($languageTag, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $flag = isset($flags[$language])
+                    ? '<img src="' . $flags[$language] . '" alt="" width="24" height="17">'
+                    : '';
                 return '<a class="hem2-language-option" href="' . $safeHref . '" lang="' . $safeLanguage . '">'
-                    . $flag . htmlspecialchars($labels[$language], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
+                    . $flag . htmlspecialchars($labelHtml, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
             },
             $languageSwitcher
         ) ?? '';
