@@ -146,3 +146,7 @@ PR: #18 (Draft)
 - **مرحلهٔ ۵۰:** پذیرش staging همسان هاست و تست واقعی HTTP/rollback همچنان باز است.
 
 **هیچ‌یک از این commitها به main یا هاست زنده منتقل نشده‌اند.**
+
+
+### تکمیل ماتریس CI برای commit کد `ebeb5a62aa91ade2f72a4aad115a2701cf7e0335`
+در بررسی نهایی، هر ۱۰ workflow مربوط به همان commit با `completed/success` تمام شدند: PHP syntax/tests، PHP module، MariaDB integration، Windows، builder JS، public UI، browser tests، expanded UI/SEO، SEO editor و site sync. این نتیجه فقط کد/تست‌های همان commit را تأیید می‌کند؛ staging و هاست production را تأیید نمی‌کند.
