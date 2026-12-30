@@ -313,13 +313,15 @@ $assert($resolveSource !== '' && str_contains($resolveSource, "lstat(\$path)") &
 $assert(str_contains($storage, 'foreach ([$privateMedia, $files, $temporary, $import] as $directory)') && str_contains($storage, 'if (is_link($directory))') && str_contains($storage, '$info = @lstat($directory)') && str_contains($storage, '$resolved = realpath($directory)'), 'private media directory setup refuses symlinked storage directories');
 $assert(str_contains($storage, "is_link(\$public)") && str_contains($storage, '$sameAppRoot') && str_contains($storage, "PHP_OS_FAMILY === 'Windows'") && str_contains($storage, "is_link(\$protection)"), 'public media directory containment is case-insensitive on Windows and neither directory nor protection file may be symlinked');
 $assert(str_contains($storage, 'Options -Indexes') && str_contains($storage, 'RemoveHandler .php .phtml') && str_contains($storage, 'Require all denied') && str_contains($storage, 'AddType video/mp4 .mp4'), 'public media directory disables listing, blocks executable handlers and defines safe image/video MIME types');
-$assert(str_contains($storage, "if (\$existingRules !== \$rules)")
+$assert(str_contains($storage, '$canonicalRules = static function (string $value): string')
+    && str_contains($storage, "str_replace([\"\\r\\n\", \"\\r\"], \"\\n\", \$existingRules)")
+    && str_contains($storage, "str_starts_with(\$line, '#')")
+    && str_contains($storage, 'if ($canonicalRules($existingRules) !== $canonicalRules($rules))')
     && str_contains($storage, '$legacyRules = "Options -Indexes')
-    && str_contains($storage, 'if ($existingRules !== $legacyRules)')
+    && str_contains($storage, 'if ($canonicalRules($existingRules) !== $canonicalRules($legacyRules))')
     && str_contains($storage, 'rename($protection, $backupProtection)')
-    && str_contains($storage, 'rename($temporaryProtection, $protection)')
-    && str_contains($storage, "str_replace([\"\\r\\n\", \"\\r\"], \"\\n\", \$existingRules)"),
-    'media storage safely migrates only its exact previous protection rules and preserves unknown custom rules');
+    && str_contains($storage, 'rename($temporaryProtection, $protection)'),
+    'media storage canonicalizes comments, blank lines and whitespace, migrates only exact legacy directives, and preserves unknown custom rules');
 
 $assert(str_contains($repository, 'function cms_media_repository_import_public_directory') && str_contains($repository, '$limit > 20'), 'public directory scan is bounded to batches of at most twenty');
 $assert(str_contains($repository, "['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm']") && str_contains($repository, "video/webm"), 'public directory scan accepts only the supported image and video formats');
