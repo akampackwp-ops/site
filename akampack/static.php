@@ -165,7 +165,7 @@ $findPublishedArtifactType = static function (string $routeLocale, string $route
     if ($publishedRoot === false || is_link($published) || is_link($localeDirectory) || !is_dir($localeDirectory)) {
         return null;
     }
-    $rootPrefix = rtrim(str_replace('\\\\', '/', $publishedRoot), '/') . '/';
+    $rootPrefix = rtrim(str_replace('\\', '/', $publishedRoot), '/') . '/';
     foreach (['page', 'article'] as $candidateType) {
         $typeDirectory = $localeDirectory . DIRECTORY_SEPARATOR . $candidateType;
         $slugDirectory = $typeDirectory . DIRECTORY_SEPARATOR . $routeSlug;
@@ -176,7 +176,7 @@ $findPublishedArtifactType = static function (string $routeLocale, string $route
         }
         $realFile = realpath($candidateFile);
         if ($realFile === false) continue;
-        $normalizedFile = str_replace('\\\\', '/', $realFile);
+        $normalizedFile = str_replace('\\', '/', $realFile);
         $contained = PHP_OS_FAMILY === 'Windows'
             ? str_starts_with(strtolower($normalizedFile), strtolower($rootPrefix))
             : str_starts_with($normalizedFile, $rootPrefix);
