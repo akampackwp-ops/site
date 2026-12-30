@@ -3761,7 +3761,7 @@ function cms_multilingual_language_display_name(string $pageLocale, string $lang
         'ar' => 'Arabic',
         'en' => 'English',
         'fr-FR' => 'French',
-        'ru-RU' => 'Russian',
+        'ru' => 'Russian',
         'zh-CN' => 'Chinese',
         'tr-TR' => 'Turkish',
         default => $nativeName,
