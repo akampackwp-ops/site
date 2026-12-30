@@ -521,6 +521,30 @@ try {
             'fresh install creates the versioned locale-specific section memory schema');
         $memoryContentId = '01JGFJJ0000000000000000000';
         $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
+        $pdo->beginTransaction();
+        cms_multilingual_shared_translation_approve($pdo, 'en', 'nav:menu_toggle', 'فهرست سایت', 'Site menu');
+        $sharedValue = cms_multilingual_shared_value($pdo, 'en', 'nav:menu_toggle', 'فهرست سایت');
+        $sharedRow = $pdo->query(
+            "SELECT source_hash, status FROM mod_multilingual_shared
+             WHERE component_key = 'nav:menu_toggle' AND locale = 'en' LIMIT 1"
+        )->fetch(PDO::FETCH_ASSOC);
+        $sharedQueueCount = (int) $pdo->query(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue
+             WHERE target_type = 'site' AND target_key = 'shared-chrome' AND locale = 'en'
+               AND reason = 'shared-source-changed' AND status = 'pending'"
+        )->fetchColumn();
+        $staleSharedRejected = false;
+        try {
+            cms_multilingual_shared_translation_approve($pdo, 'en', 'nav:menu_toggle', 'متن فارسی قدیمی', 'Old source');
+        } catch (DomainException) {
+            $staleSharedRejected = true;
+        }
+        $assert($sharedValue === 'Site menu' && is_array($sharedRow)
+            && hash_equals(hash('sha256', 'فهرست سایت'), (string) $sharedRow['source_hash'])
+            && $sharedRow['status'] === 'approved'
+            && $sharedQueueCount === 1 && $staleSharedRejected,
+            'shared translation approval validates the current source, stores the exact fingerprint and queues shared chrome refresh');
+        $pdo->rollBack();
         $memorySourceHtml = '<section data-page-section-id="sec-memory"><h2>راهکارهای بسته‌بندی</h2><p>فیلم استرچ صنعتی</p></section>';
         $memoryTargetHtml = '<section data-page-section-id="sec-memory"><h2>Packaging solutions</h2><p>Industrial stretch film</p></section>';
         $memorySection = [
