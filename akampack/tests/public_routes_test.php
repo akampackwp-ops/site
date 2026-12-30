@@ -26,6 +26,11 @@ $assert(str_contains($static, '$legacyRootArticleRequest = false;')
     && str_contains($static, "\$target = \$basePath . '/' . \$prefix . 'article/' . rawurlencode(\$slug) . '/';")
     && str_contains($static, "header('Location: ' . \$appendRequestQuery(\$target), true, 301)"),
     'legacy root-level article URLs permanently redirect to the explicit article route');
+
+$assert(str_contains($static, "if (\$type === 'article') \$segments[] = 'article';")
+    && str_contains($static, "['published', \$locale, \$slug, 'index.html']")
+    && str_contains($static, '$pageRouteCollision'),
+    'article HTML uses its dedicated physical directory and legacy root files are never mistaken for a same-slug page');
 $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
