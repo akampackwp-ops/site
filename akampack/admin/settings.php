@@ -429,13 +429,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
             $selectedLocales = $_POST['target_locales'] ?? [];
             if (!is_array($selectedLocales) || count($selectedLocales) > 6) throw new InvalidArgumentException('فهرست زبان‌های انتخاب‌شده معتبر نیست.');
+            // Only Arabic and English currently have complete translation validation,
+            // shared-chrome approval and publication workflows.
             $catalog = [
-                'zh-CN' => ['url_prefix' => 'zh', 'native_name' => '中文', 'english_name' => 'Chinese', 'direction' => 'ltr'],
                 'ar' => ['url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
-                'fr-FR' => ['url_prefix' => 'fr', 'native_name' => 'Français', 'english_name' => 'French', 'direction' => 'ltr'],
                 'en' => ['url_prefix' => 'en', 'native_name' => 'English', 'english_name' => 'English', 'direction' => 'ltr'],
-                'ru-RU' => ['url_prefix' => 'ru', 'native_name' => 'Русский', 'english_name' => 'Russian', 'direction' => 'ltr'],
-                'tr-TR' => ['url_prefix' => 'tr', 'native_name' => 'Türkçe', 'english_name' => 'Turkish', 'direction' => 'ltr'],
             ];
             $selected = [];
             foreach ($selectedLocales as $locale) {
@@ -715,12 +713,8 @@ try {
 $multilingualEnabled = ($moduleState['multilingual']['status'] ?? null) === 'active'
     && cms_user_has_permission((int) $actor['id'], 'settings.manage');
 $languageCatalog = [
-    'zh-CN' => ['native_name' => 'چینی ساده‌شده'],
     'ar' => ['native_name' => 'عربی'],
-    'fr-FR' => ['native_name' => 'فرانسوی'],
     'en' => ['native_name' => 'انگلیسی'],
-    'ru-RU' => ['native_name' => 'روسی'],
-    'tr-TR' => ['native_name' => 'ترکی'],
 ];
 $languageOptions = [];
 $languageQueueStatus = [];
