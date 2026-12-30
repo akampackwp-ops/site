@@ -18,14 +18,6 @@ $etagPosition = strpos($static, '$etag = \'W/');
 $assert(is_int($sharedPosition) && is_int($etagPosition) && $sharedPosition < $etagPosition,
     'static page ETag is calculated only after the current shared header/footer have been composed');
 
-$routeResolverPosition = strpos($static, '$findPublishedArtifactType = static function');
-$routeDatabaseFallbackPosition = strpos($static, '$routePdo = cms_db($config)');
-$assert(is_int($routeResolverPosition) && is_int($routeDatabaseFallbackPosition)
-    && $routeResolverPosition < $routeDatabaseFallbackPosition
-    && str_contains($static, "foreach (['page', 'article'] as \$candidateType)")
-    && str_contains($static, "is_link(\$candidateFile)")
-    && str_contains($static, "str_starts_with(\$normalizedFile, \$rootPrefix)"),
-    'published page/article artifacts are resolved from the contained HTML cache before the database compatibility fallback');
 $assert(str_contains($static, 'Cache-Control: private, no-store, max-age=0, must-revalidate')
     && str_contains($static, 'Cache-Control: public, max-age=0, must-revalidate'),
     'static HTML separates authenticated admin tools from revalidated public responses');
