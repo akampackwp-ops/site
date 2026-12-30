@@ -733,17 +733,15 @@ if ($canServe) {
                 $language = strtolower(substr($languageTag, 0, 2));
                 $labels = ['fa' => 'فارسی', 'en' => 'English', 'ar' => 'العربية'];
                 $flags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
-                $labelHtml = isset($labels[$language])
-                    ? htmlspecialchars($labels[$language], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                    : trim(strip_tags($item[2]));
-                if ($labelHtml === '') return '';
+                $labelText = isset($labels[$language]) ? $labels[$language] : trim(strip_tags($item[2]));
+                if ($labelText === '') return '';
                 $safeHref = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 $safeLanguage = htmlspecialchars($languageTag, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 $flag = isset($flags[$language])
                     ? '<img src="' . $flags[$language] . '" alt="" width="24" height="17">'
                     : '';
                 return '<a class="hem2-language-option" href="' . $safeHref . '" lang="' . $safeLanguage . '">'
-                    . $flag . htmlspecialchars($labelHtml, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
+                    . $flag . htmlspecialchars($labelText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
             },
             $languageSwitcher
         ) ?? '';
