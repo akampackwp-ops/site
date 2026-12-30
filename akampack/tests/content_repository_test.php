@@ -379,6 +379,10 @@ try {
     $publishedDateAfterEdit = $pdo->query('SELECT published_at FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
     $assert($publishedEdit['status'] === 'published', 'published content can be edited while remaining published');
     $assert($publishedDateAfterEdit === '2025-02-01 00:00:00', 'published edit preserves the original publication timestamp');
+cms_content_repository_assert_public_slug_available($pdo, 'article', 'published-edit');
+$assert(true, 'an article may use the same slug as a published page because their public URL paths are distinct');
+$throws(static fn () => cms_content_repository_assert_public_slug_available($pdo, 'page', 'published-edit'),
+    'duplicate published slug within the same content type remains rejected');
     cms_order_chatgpt_publication_marker_store($created['public_id'], str_repeat('a', 64));
     $unpublished = cms_content_repository_set_publish_state(
         $pdo, 7, $created['public_id'], 'page', $publishedEdit['source_hash'], 'published', 'draft'
