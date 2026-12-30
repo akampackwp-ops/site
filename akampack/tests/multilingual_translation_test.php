@@ -68,7 +68,7 @@ $assert(str_contains($static, "'Cache-Control: private, no-store, max-age=0, mus
     && str_contains($static, "'Cache-Control: public, max-age=0, must-revalidate'")
     && str_contains($static, '$showStaticAdminTools'),
     'authenticated static admin tools are never stored in a shared cache');
-$routeResolutionStart = strpos($static, '// Root-level page slugs resolve from the route manifest; articles use /article/.');
+$routeResolutionStart = strpos($static, '// Root-level page slugs resolve from the route manifest.');
 $routeResolutionEnd = strpos($static, "\n\nif (\$type === 'page' && (\$_GET['legacy_page_route']", $routeResolutionStart === false ? 0 : $routeResolutionStart);
 $routeResolution = $routeResolutionStart !== false && $routeResolutionEnd !== false
     ? substr($static, $routeResolutionStart, $routeResolutionEnd - $routeResolutionStart) : '';
