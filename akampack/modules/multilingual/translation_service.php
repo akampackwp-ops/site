@@ -544,7 +544,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
          WHERE html_path LIKE 'published/%/%/index.html'
             OR html_path LIKE 'published/%/article/%/index.html'
          UNION ALL
-         SELECT entry.html_path, COALESCE(entry.html_hash, REPEAT('0', 64)) AS html_hash,
+         SELECT entry.html_path, entry.pending_body_html_path, COALESCE(entry.html_hash, REPEAT('0', 64)) AS html_hash,
                 0 AS is_source, IF(entry.status = 'draft', 1, 0) AS is_pending,
                 entry.source_content_id, source.source_hash AS current_source_hash,
                 entry.source_hash AS translated_source_hash,
@@ -588,6 +588,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             'source_content_id' => $sourceContentId,
             'current_source_hash' => $currentSourceHash,
             'translated_source_hash' => (string) ($row['translated_source_hash'] ?? ''),
+            'pending_body_html_path' => (string) ($row['pending_body_html_path'] ?? ''),
             'source_fingerprint' => $sourceFingerprint,
             'locale' => $matches[1],
             'type' => ($matches[2] ?? '') === 'article' ? 'article' : 'page',
@@ -606,6 +607,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     $updateTargetHash = $pdo->prepare(
         "UPDATE mod_multilingual_entries
          SET html_hash = :hash,
+             pending_body_html_path = IF(:current_source = 1, NULL, pending_body_html_path),
              source_hash = IF(:current_source = 1, :source_hash, source_hash),
              source_meta_hash = IF(:current_source = 1, :source_meta_hash, source_meta_hash),
              equivalence_verified = IF(:current_source = 1, 1, equivalence_verified),
@@ -723,6 +725,23 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         'title' => $translatedTitle,
                         'path' => $relativePath,
                     ]);
+                    if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
+                        try {
+                            $privateRoot = defined('CMS_PRIVATE_PATH') && is_string(CMS_PRIVATE_PATH)
+                                ? realpath(CMS_PRIVATE_PATH) : false;
+                            $privatePathPattern = '/\\A(?:modules\\/multilingual\\/)?translations\\/'
+                                . preg_quote((string) $artifact['locale'], '/') . '\\/page\\/[A-Za-z0-9_-]+\\.html\\z/D';
+                            if ($privateRoot !== false) {
+                                cms_multilingual_purge_generated_file(
+                                    $privateRoot,
+                                    (string) $artifact['pending_body_html_path'],
+                                    $privatePathPattern
+                                );
+                            }
+                        } catch (Throwable $draftCleanupError) {
+                            error_log('Approved translation draft cleanup deferred: ' . $draftCleanupError->getMessage());
+                        }
+                    }
                     $upsert->execute(['path' => $relativePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
                     $pulled[] = $relativePath;
                 } else {
