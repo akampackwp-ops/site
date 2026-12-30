@@ -4719,6 +4719,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
             if (preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*)\\/index\\.html\\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
+            cms_multilingual_remove_mirrored_source_file($pdo, $relative);
             $contentType = in_array((string) ($sourceOutput['content_type'] ?? ''), ['page', 'article'], true)
                 ? (string) $sourceOutput['content_type']
                 : (($match[1] ?? '') === 'article' ? 'article' : '');
@@ -4860,6 +4861,11 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
             (string) $item['content_type'],
             (string) $item['slug']
         );
+    }
+    if (is_string($oldOutputPath)
+        && preg_match('/\\Apublished\\/fa\\/(?:(?:article)\\/)?[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*\\/index\\.html\\z/uD', $oldOutputPath) === 1
+        && ($oldSlug !== (string) $item['slug'] || $item['status'] !== 'published')) {
+        cms_multilingual_remove_mirrored_source_file($pdo, $oldOutputPath);
     }
     if (is_string($oldSlug)
         && ($oldSlug !== $item['slug'] || $item['status'] !== 'published')) {
