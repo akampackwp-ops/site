@@ -2054,16 +2054,16 @@ try {
 
     [$repeatExit, $repeatOut, $repeatErr] = $runMigration(['--apply']);
     $assert($repeatExit === 0, 'reapplying an up-to-date migration set is idempotent: ' . $repeatErr);
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 27,
         'idempotent reapplication creates no duplicate history');
 
     // Simulate a process crash after the final DDL changes committed but before
     // their history rows were inserted. The runner must recognize exact schemas.
-    $pdo->exec("DELETE FROM schema_migrations WHERE version IN ('023_site_favicon', '024_default_article_category', '025_site_sync_bridge', '026_contact_form_email')");
+    $pdo->exec("DELETE FROM schema_migrations WHERE version IN ('023_add_site_favicon', '024_default_article_category', '025_site_sync_bridge', '026_contact_form_email', '027_normalize_menu_slug_collations')");
     [$recoveryExit, $recoveryOut, $recoveryErr] = $runMigration(['--apply']);
-    $assert($recoveryExit === 0, 'runner recovers exact pre-existing 023/024/025/026 schemas after interrupted history writes: ' . $recoveryErr);
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
-        'crash-recovery run restores the four missing final history rows');
+    $assert($recoveryExit === 0, 'runner recovers exact pre-existing 023/024/025/026/027 schemas after interrupted history writes: ' . $recoveryErr);
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 27,
+        'crash-recovery run restores the five missing final history rows');
 
     $validChecksum = (string) $pdo->query(
         "SELECT checksum FROM schema_migrations WHERE version = '020_media_original_filenames'"
@@ -2075,7 +2075,7 @@ try {
     [$tamperExit, $tamperOut, $tamperErr] = $runMigration(['--apply']);
     $assert($tamperExit !== 0 && str_contains($tamperErr, 'checksum does not match'),
         'edited historical migration checksum is rejected before schema changes');
-    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 26,
+    $assert((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 27,
         'checksum rejection leaves migration history untouched');
     $restore = $pdo->prepare(
         "UPDATE schema_migrations SET checksum = :checksum WHERE version = '020_media_original_filenames'"
