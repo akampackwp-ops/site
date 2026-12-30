@@ -4982,6 +4982,26 @@ function cms_multilingual_recover_stale_build_jobs(PDO $pdo): array
 }
 
 /** Process a bounded queue batch while the caller holds the shared publication lock. */
+function cms_multilingual_translation_entry_needs_draft(?array $entry, array $source): bool
+{
+    if (!is_array($entry) || ($entry['status'] ?? '') !== 'published') return true;
+    $sourceHash = $source['source_hash'] ?? null;
+    $entrySourceHash = $entry['source_hash'] ?? null;
+    $entryMetaHash = $entry['source_meta_hash'] ?? null;
+    $expectedMetaHash = hash(
+        'sha256',
+        (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
+    );
+    return !is_string($sourceHash)
+        || !is_string($entrySourceHash)
+        || !hash_equals($sourceHash, $entrySourceHash)
+        || !is_string($entryMetaHash)
+        || !hash_equals($expectedMetaHash, $entryMetaHash)
+        || (int) ($entry['equivalence_verified'] ?? 0) !== 1
+        || (is_string($entry['pending_body_html_path'] ?? null)
+            && trim((string) $entry['pending_body_html_path']) !== '');
+}
+
 function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): array
 {
     if ($limit < 1 || $limit > 100 || $pdo->inTransaction()) {
@@ -5119,19 +5139,10 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                     'locale' => (string) $job['locale'],
                 ]);
                 $targetState = $targetStateQuery->fetch(PDO::FETCH_ASSOC);
-                $currentSourceMetaHash = hash(
-                    'sha256',
-                    (string) ($sourceRow['title'] ?? '') . "\x1f" . (string) ($sourceRow['slug'] ?? '')
+                $translationNeedsDraft = cms_multilingual_translation_entry_needs_draft(
+                    is_array($targetState) ? $targetState : null,
+                    $sourceRow
                 );
-                $translationNeedsDraft = !is_array($targetState)
-                    || ($targetState['status'] ?? '') !== 'published'
-                    || !is_string($targetState['source_hash'] ?? null)
-                    || !hash_equals((string) $sourceRow['source_hash'], (string) $targetState['source_hash'])
-                    || !is_string($targetState['source_meta_hash'] ?? null)
-                    || !hash_equals($currentSourceMetaHash, (string) $targetState['source_meta_hash'])
-                    || (int) ($targetState['equivalence_verified'] ?? 0) !== 1
-                    || (is_string($targetState['pending_body_html_path'] ?? null)
-                        && trim((string) $targetState['pending_body_html_path']) !== '');
                 // A queue item may only refresh routes, switchers or cached shells.
                 // Do not turn those maintenance jobs into duplicate translation work.
                 if ($translationNeedsDraft
