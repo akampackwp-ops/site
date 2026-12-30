@@ -108,7 +108,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     }
 
     $findEntry = $pdo->prepare(
-        'SELECT slug, html_path, status FROM mod_multilingual_entries
+        'SELECT slug, html_path, status, source_hash, pending_body_html_path FROM mod_multilingual_entries
          WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
     );
     $checkSlug = $pdo->prepare(
@@ -165,6 +165,13 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         if (is_string($slugOwner) && $slugOwner !== '') {
             throw new RuntimeException('نامک زبان مقصد برای محتوای دیگری رزرو شده است؛ اعلان ترجمه بدون بازنویسی صفحه دیگر متوقف شد: ' . $locale);
         }
+        $needsDraftBuild = !is_array($entry)
+            || (($entry['status'] ?? '') !== 'published'
+                && (!is_string($entry['pending_body_html_path'] ?? null)
+                    || trim((string) $entry['pending_body_html_path']) === ''))
+            || (($entry['status'] ?? '') === 'published'
+                && (!is_string($entry['source_hash'] ?? null)
+                    || !hash_equals($sourceHash, (string) $entry['source_hash'])));
         $entryValues = [
             'source_id' => $contentId,
             'content_type' => $type,
@@ -179,9 +186,11 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         } else {
             $insertEntry->execute($entryValues);
         }
-        // A notice alone is not enough: without this entry build job the worker
-        // never creates the private source-derived HTML draft for a new locale.
-        $queueDraftBuild->execute(['source_id' => $contentId, 'locale' => $locale]);
+        // Queue only when the target has no draft yet or its source revision is stale.
+        // Never rebuild an already-pending private draft during a routine settings save.
+        if ($needsDraftBuild) {
+            $queueDraftBuild->execute(['source_id' => $contentId, 'locale' => $locale]);
+        }
         $targets[] = ['locale' => $locale, 'path' => $targetPath, 'draft_path' => cms_multilingual_content_translation_file_path($locale, $type, $targetSlug)];
     }
 
