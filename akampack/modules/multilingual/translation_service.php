@@ -537,7 +537,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
 
     $rows = $pdo->query(
-        "SELECT html_path, html_hash, 1 AS is_source, 0 AS is_pending,
+        "SELECT html_path, NULL AS pending_body_html_path, html_hash,
+                1 AS is_source, 0 AS is_pending,
                 NULL AS source_content_id, NULL AS current_source_hash,
                 NULL AS translated_source_hash, NULL AS source_title, NULL AS source_slug
          FROM mod_multilingual_source_outputs
