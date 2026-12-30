@@ -221,6 +221,7 @@ $draftFreshnessSource = [
     'source_hash' => hash('sha256', 'source-revision-1'),
     'title' => 'عنوان صفحه',
     'slug' => 'page-slug',
+    'excerpt' => '',
     'excerpt' => 'خلاصه مقاله',
 ];
 $draftFreshnessEntry = [
