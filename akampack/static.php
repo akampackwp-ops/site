@@ -159,7 +159,7 @@ if (!is_string($locale)
 // Root-level page and article slugs share one public URL shape. Resolve the
 // type from a generated manifest so normal page requests avoid extra SQL lookups.
 // Retain the SQL fallback only for installations that have not built the manifest.
-if ($type === 'page' && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) === 1) {
+if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) === 1) {
     $routeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-route-map.html';
     $routeMapExists = $moduleActive && file_exists($routeMapFile);
     if (is_link($routeMapFile) || ($routeMapExists && !is_file($routeMapFile))
@@ -213,7 +213,7 @@ if ($type === 'page' && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $
 }
 
 if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
-    if (preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
+    if (preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
@@ -237,7 +237,7 @@ if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
 
 if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
     if (($type === 'page' || $type === 'article')
-        && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) !== 1) {
+        && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) !== 1) {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
@@ -257,7 +257,7 @@ if (is_string($prefixRedirectTarget) && $prefixRedirectTarget !== '') {
             }
             if (is_array($slugRedirect) && in_array($slugRedirect['status'] ?? null, [301, 302], true)
                 && is_string($slugRedirect['slug'] ?? null)
-                && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slugRedirect['slug']) === 1) {
+                && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slugRedirect['slug']) === 1) {
                 $slug = $slugRedirect['slug'];
                 $prefixRedirectStatus = (int) $slugRedirect['status'];
             }
@@ -410,7 +410,7 @@ if ($type === 'home' && $moduleActive) {
     if ($homeMap['selected']) {
         $landingSlug = $homeMap['locales'][$locale] ?? null;
         if (!is_string($landingSlug)
-            || preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $landingSlug) !== 1
+            || preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $landingSlug) !== 1
             || strlen($landingSlug) > 190) {
             http_response_code(404);
             exit('برای این زبان صفحه اصلی ترجمه‌شده و تأییدشده‌ای وجود ندارد.');
