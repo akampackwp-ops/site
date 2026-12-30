@@ -311,6 +311,25 @@ try {
     $missingFooterPlaceholderRejected = true;
 }
 $assert($missingFooterPlaceholderRejected, 'shared chrome placeholders cannot be dropped from a translation');
+
+$sourceExcerptHtml = '<!doctype html><html lang="fa" dir="rtl"><body><!--KAVEH_SHARED_HEADER--><main data-translation-excerpt="خلاصه فارسی"><p>متن فارسی</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
+$targetExcerptHtml = '<!doctype html><html lang="en" dir="ltr"><body><!--KAVEH_SHARED_HEADER--><main data-translation-excerpt="English summary"><p>English text</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
+$draftExcerptShell = '<!doctype html><html lang="en" dir="ltr"><body><!--KAVEH_SHARED_HEADER--><main data-translation-excerpt="Old summary"><p>Existing translation</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
+$refreshedExcerptDraft = cms_multilingual_set_translation_excerpt_source($draftExcerptShell, $sourceExcerptHtml);
+$assert(cms_multilingual_extract_translation_excerpt($refreshedExcerptDraft) === 'خلاصه فارسی',
+    'new source excerpt replaces the old translated excerpt in a fresh draft');
+cms_multilingual_assert_html_translation_structure($sourceExcerptHtml, $targetExcerptHtml, 'en');
+$copiedExcerptRejected = false;
+try {
+    cms_multilingual_assert_html_translation_structure(
+        $sourceExcerptHtml,
+        str_replace('English summary', 'خلاصه فارسی', $targetExcerptHtml),
+        'en'
+    );
+} catch (DomainException) {
+    $copiedExcerptRejected = true;
+}
+$assert($copiedExcerptRejected, 'an unchanged Persian excerpt cannot be published in a target locale');
 $assert($sourceSignature['tokens'] === $targetSignature['tokens'],
     'direct HTML translation preserves protected numeric and technical tokens');
 $assert(cms_multilingual_custom_html_has_root_tag('<header class="site"><nav>Menu</nav></header>', 'header'),
