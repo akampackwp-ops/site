@@ -25,6 +25,21 @@ function cms_multilingual_ensure_translation_notices_table(PDO $pdo): void
             KEY mod_multilingual_translation_notices_status_updated_index (status, updated_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+    $column = $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME = 'mod_multilingual_source_outputs'
+           AND COLUMN_NAME = 'content_type'"
+    );
+    if ((int) $column->fetchColumn() === 0) {
+        $pdo->exec('ALTER TABLE mod_multilingual_source_outputs ADD COLUMN content_type VARCHAR(16) NULL AFTER source_content_id');
+    }
+    $pdo->exec(
+        "UPDATE mod_multilingual_source_outputs o
+         INNER JOIN content_items c ON c.public_id = o.source_content_id
+         SET o.content_type = c.content_type
+         WHERE o.output_key LIKE 'entry:%' AND o.content_type IS NULL"
+    );
 }
 
 /**
@@ -427,6 +442,7 @@ function cms_multilingual_ensure_source_outputs_table(PDO $pdo): void
         "CREATE TABLE IF NOT EXISTS mod_multilingual_source_outputs (
             output_key VARCHAR(190) NOT NULL,
             source_content_id CHAR(26) NULL,
+            content_type VARCHAR(16) NULL,
             source_hash CHAR(64) NOT NULL,
             html_path VARCHAR(255) NOT NULL,
             html_hash CHAR(64) NOT NULL,
@@ -2791,9 +2807,11 @@ function cms_multilingual_store_source_output(
     ?string $sourceId,
     string $sourceHash,
     string $relativePath,
-    string $htmlHash
+    string $htmlHash,
+    ?string $contentType = null
 ): void {
-    if (preg_match('/\\A[A-Za-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
+    if (($contentType !== null && !in_array($contentType, ['page', 'article'], true))
+        || preg_match('/\\A[A-Za-z0-9:-]{1,190}\\z/D', $outputKey) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceHash) !== 1
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $htmlHash) !== 1
         || preg_match('/\\Apublished\\/fa\\/(?:article\\/)?[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\\/index\\.html\\z/uD', $relativePath) !== 1
@@ -2803,14 +2821,16 @@ function cms_multilingual_store_source_output(
     }
     $statement = $pdo->prepare(
         'INSERT INTO mod_multilingual_source_outputs
-            (output_key, source_content_id, source_hash, html_path, html_hash)
-         VALUES (:output_key, :source_content_id, :source_hash, :html_path, :html_hash)
+            (output_key, source_content_id, content_type, source_hash, html_path, html_hash)
+         VALUES (:output_key, :source_content_id, :content_type, :source_hash, :html_path, :html_hash)
          ON DUPLICATE KEY UPDATE source_content_id = VALUES(source_content_id),
-            source_hash = VALUES(source_hash), html_path = VALUES(html_path), html_hash = VALUES(html_hash)'
+            content_type = VALUES(content_type), source_hash = VALUES(source_hash),
+            html_path = VALUES(html_path), html_hash = VALUES(html_hash)'
     );
     $statement->execute([
         'output_key' => $outputKey,
         'source_content_id' => $sourceId,
+        'content_type' => $contentType,
         'source_hash' => $sourceHash,
         'html_path' => $relativePath,
         'html_hash' => $htmlHash,
@@ -4100,15 +4120,19 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
 
     if ($locale === 'fa') {
         $output = $pdo->prepare(
-            "SELECT html_path FROM mod_multilingual_source_outputs WHERE output_key = :output_key LIMIT 1"
+            "SELECT html_path, content_type FROM mod_multilingual_source_outputs WHERE output_key = :output_key LIMIT 1"
         );
         $output->execute(['output_key' => 'entry:' . $sourceId]);
-        $relative = $output->fetchColumn();
-        if (is_string($relative)) {
-            if (preg_match('/\Apublished\/fa\/(?:(article)\/)?([\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*)\/index\.html\z/uD', $relative, $match) !== 1) {
+        $sourceOutput = $output->fetch(PDO::FETCH_ASSOC);
+        if (is_array($sourceOutput)) {
+            $relative = (string) ($sourceOutput['html_path'] ?? '');
+            if (preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\N}\\x{200C}]+)*)\\/index\\.html\\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
-            cms_multilingual_record_slug_redirect($root, 'fa', (($match[1] ?? '') === 'article' ? 'article' : 'page'), $match[2], null, 410);
+            $contentType = in_array((string) ($sourceOutput['content_type'] ?? ''), ['page', 'article'], true)
+                ? (string) $sourceOutput['content_type']
+                : (($match[1] ?? '') === 'article' ? 'article' : 'page');
+            cms_multilingual_record_slug_redirect($root, 'fa', $contentType, $match[2], null, 410);
             cms_multilingual_purge_generated_file(
                 $root,
                 $relative,
@@ -4162,6 +4186,12 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
     if (!cms_content_json_id_is_valid($sourceId) || !$pdo->inTransaction()) {
         throw new InvalidArgumentException('شناسه محتوای حذف‌شده یا تراکنش صف معتبر نیست.');
     }
+    $pdo->prepare(
+        "UPDATE mod_multilingual_source_outputs o
+         INNER JOIN content_items c ON c.public_id = o.source_content_id
+         SET o.content_type = c.content_type
+         WHERE o.output_key = :output_key"
+    )->execute(['output_key' => 'entry:' . $sourceId]);
     $source = $pdo->prepare(
         "INSERT INTO mod_multilingual_build_queue (target_type, target_key, locale, reason, status)
          VALUES ('entry', :source_id, 'fa', 'source-deleted', 'pending')
@@ -4282,7 +4312,8 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         $sourceId,
         (string) $item['source_hash'],
         'published/fa/' . $item['slug'] . '/index.html',
-        hash('sha256', $document)
+        hash('sha256', $document),
+        (string) $item['content_type']
     );
     return true;
 }
