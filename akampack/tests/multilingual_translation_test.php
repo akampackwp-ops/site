@@ -97,6 +97,9 @@ $assert(str_contains($service, "in_array(\$contentType, ['page', 'article'], tru
 $assert(str_contains($service, "in_array((string) (\$sourceRow['content_type'] ?? ''), ['page', 'article'], true)")
     && str_contains($service, 'cms_multilingual_build_section_translation_draft('),
     'the multilingual worker attempts section reconciliation for both published pages and articles');
+$assert(str_contains($service, 'catch (DomainException | InvalidArgumentException $legacySectionError)')
+    && str_contains($service, 'legacy page '),
+    'legacy page/article HTML without stable section IDs safely stays on the full-HTML translation notice workflow');
 $assert(str_contains($settings, "e.content_type IN ('page', 'article')")
     && str_contains($settings, "\$draft['content_type']")
     && str_contains($draftEndpoint, "in_array(\$contentType, ['page', 'article'], true)")
