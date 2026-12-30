@@ -13,3 +13,11 @@ RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl
   AddType video/mp4 .mp4
   AddType video/webm .webm
 </IfModule>
+
+# Public media files are mutable through the media manager; always revalidate.
+# Apache's default ETag/Last-Modified validators remain enabled.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=0, must-revalidate"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Cross-Origin-Resource-Policy "same-site"
+</IfModule>
