@@ -39,6 +39,11 @@ $assert(str_contains($static, '$languageTag = trim($langMatch[1]);')
     && str_contains($static, "'/media/en.webp'")
     && str_contains($static, "'/media/ar.webp'"),
     'public language switcher accepts all configured locale tags while using flags only where available');
+
+$assert(str_contains($static, 'Merge missing enabled locales into old and partially populated page payloads.')
+    && str_contains($static, '$existingLanguageLocales')
+    && str_contains($static, '$languageLabels[$locale]'),
+    'cached partial language switchers are completed with missing enabled locale home links');
 $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
