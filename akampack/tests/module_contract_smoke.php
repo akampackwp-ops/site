@@ -586,7 +586,7 @@ $assert(str_contains($translationNoticeSource, 'function cms_multilingual_publis
     && str_contains($translationNoticeSource, 'translation-notices/')
     && str_contains($translationNoticeSource, 'akampack-source-fingerprint')
     && str_contains($translationNoticeSource, 'seo_keyword')
-    && str_contains($translationNoticeSource, 'featured image'),
+    && str_contains($translationNoticeSource, 'تصویر شاخص'),
     'published content uses plain-text source-fingerprinted notices that include SEO and featured-image translation instructions');
 
 $assert(!str_contains($translationNoticeSource, 'order.schema.json')
