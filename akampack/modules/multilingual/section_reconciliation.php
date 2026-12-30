@@ -320,3 +320,23 @@ function cms_multilingual_extract_section_records(string $html): array
         libxml_use_internal_errors($previous);
     }
 }
+
+/**
+ * Record current source revisions, load only exact approved memories, then reconcile.
+ * This is a draft-only data operation; callers must not publish the returned HTML
+ * until every pending section has been translated and reviewed.
+ */
+function cms_multilingual_section_memory_reconcile(
+    PDO $pdo,
+    string $sourceContentId,
+    string $locale,
+    array $sourceSections
+): array {
+    cms_multilingual_section_memory_record_source_sections($pdo, $sourceContentId, $locale, $sourceSections);
+    $memory = cms_multilingual_section_memory_load_approved($pdo, $sourceContentId, $locale, $sourceSections);
+    return cms_multilingual_reconcile_section_records(
+        $sourceSections,
+        $memory['target_sections'],
+        $memory['approved_source_hashes']
+    );
+}
