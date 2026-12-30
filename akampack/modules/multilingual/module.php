@@ -359,17 +359,18 @@ return [
                     throw $migrationException;
                 }
             }
-            // Normalize the Russian locale identifier and its public folder to "ru".
+            // Normalize every legacy Russian reference and folder to "ru", even
+            // when the old language row was already removed but its output folder remains.
             $legacyRussian = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru-RU' LIMIT 1")->fetchColumn();
             $canonicalRussian = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1")->fetchColumn();
             if ($legacyRussian !== false && $canonicalRussian !== false) {
                 throw new RuntimeException('هر دو شناسه زبان روسی قدیمی و جدید وجود دارند؛ مهاجرت بدون ادغام ناامن متوقف شد.');
             }
-            if ($legacyRussian !== false) {
-                $siteRoot = realpath(dirname(__DIR__, 2));
-                if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای مهاجرت پوشه روسی در دسترس نیست.');
-                $legacyDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru-RU';
-                $newDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru';
+            $siteRoot = realpath(dirname(__DIR__, 2));
+            if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای مهاجرت پوشه روسی در دسترس نیست.');
+            $legacyDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru-RU';
+            $newDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru';
+            if ($legacyRussian !== false || is_dir($legacyDirectory)) {
                 $localeTables = [
                     'mod_multilingual_categories' => ['locale'],
                     'mod_multilingual_entries' => ['locale', 'html_path', 'body_html_path', 'pending_body_html_path'],
