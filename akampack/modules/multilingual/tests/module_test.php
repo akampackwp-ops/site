@@ -28,7 +28,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.65', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.66', 'direct HTML migration version is explicit');
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices', 'mod_multilingual_section_memory'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
@@ -98,7 +98,7 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_save_language(PD
     && str_contains($settingsSource, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
     && str_contains($settingsSource, "'zh-CN' =>")
     && str_contains($settingsSource, "'fr-FR' =>")
-    && str_contains($settingsSource, "'ru-RU' =>")
+    && str_contains($settingsSource, "'ru' =>")
     && str_contains($settingsSource, "'tr-TR' =>")
     && str_contains($serviceSource, "'translation-requested'")
     && !str_contains($serviceSource, '($enabled === true && !in_array($locale, [\'ar\', \'en\'], true))')
@@ -109,7 +109,7 @@ $assert(str_contains($serviceSource, 'cms_multilingual_locale_is_valid_target($l
     && str_contains($serviceSource, 'cms_multilingual_locale_direction($locale)')
     && str_contains($settingsSource, "'zh-CN' => ['native_name'")
     && str_contains($settingsSource, "'fr-FR' => ['native_name'")
-    && str_contains($settingsSource, "'ru-RU' => ['native_name'")
+    && str_contains($settingsSource, "'ru' => ['native_name'")
     && str_contains($settingsSource, "'tr-TR' => ['native_name'")
     && str_contains($settingsSource, 'foreach ($enabledTargetLocales as $sharedLocale)'),
     'all six configured locales use the same validated HTML and shared-chrome translation workflow');
