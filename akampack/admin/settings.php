@@ -106,8 +106,15 @@ $publishedPages = cms_settings_repository_published_pages($pdo);
 $faviconItem = null;
 $faviconPreviewUrl = '';
 $faviconPreviewFallbackUrl = '';
+$faviconStatus = '';
+$faviconSchemaReady = cms_settings_repository_favicon_ready($pdo);
 $faviconPublicId = is_string($settings['favicon_media_public_id'] ?? null) ? trim($settings['favicon_media_public_id']) : '';
-if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
+if (!$faviconSchemaReady) {
+    $faviconStatus = 'پیش‌نمایش فایکون در این نسخه از پایگاه داده فعال نیست؛ مهاجرت 023_add_site_favicon اجرا نشده است.';
+} elseif ($faviconPublicId !== '' && preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) !== 1) {
+    $faviconStatus = 'شناسه فایکون ذخیره‌شده معتبر نیست؛ دوباره از کتابخانه رسانه انتخاب و ذخیره کنید.';
+}
+if ($faviconSchemaReady && preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
     // Resolve only the saved metadata here. The full media lookup may attempt
     // legacy-file migration and return no preview even though the media row exists.
     $faviconPreviewFallbackUrl = rtrim((string) CMS_BASE_PATH, '/') . '/media.php?id=' . rawurlencode($faviconPublicId);
@@ -129,6 +136,9 @@ if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $faviconPublicId) === 1) {
     } catch (Throwable $exception) {
         // Keep the media endpoint fallback if metadata URL resolution fails.
         error_log('Site favicon preview could not be loaded: ' . get_class($exception));
+    }
+    if ($faviconStatus === '' && $faviconItem === null) {
+        $faviconStatus = 'فایکون ذخیره‌شده در کتابخانه رسانه پیدا نشد؛ تصویر را دوباره انتخاب کنید.';
     }
 }
 $error = is_string($_SESSION['github_connection_error'] ?? null) ? (string)$_SESSION['github_connection_error'] : '';
@@ -886,6 +896,7 @@ if (($settings['updated_at'] ?? null) === null) {
 </button>
 <button type="button" class="favicon-delete-button" aria-label="حذف فایکون فعلی" title="حذف فایکون" <?= $faviconPreviewUrl === '' ? 'hidden' : '' ?>>×</button>
 </div>
+<?php if ($faviconStatus !== ''): ?><p class="hint favicon-settings-status" role="status"><?= cms_escape($faviconStatus) ?></p><?php endif; ?>
 <div class="favicon-picker-dialog" hidden role="dialog" aria-modal="true" aria-label="انتخاب فایکون از کتابخانه رسانه">
 <div class="favicon-picker-panel">
 <header><strong>انتخاب فایکون از کتابخانه رسانه</strong><button type="button" class="favicon-picker-close" aria-label="بستن">×</button></header>
