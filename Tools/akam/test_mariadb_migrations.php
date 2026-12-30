@@ -585,6 +585,31 @@ try {
             && ($changedReconciliation['pending_section_ids'] ?? []) === ['sec-memory']
             && (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_section_memory WHERE source_content_id = '01JGFJJ0000000000000000000' AND locale = 'en' AND section_id = 'sec-memory'")->fetchColumn() === 2,
             'changed source section becomes pending while the previous approved revision remains in history');
+        $capturedSourceHtml = '<!doctype html><html lang="fa"><body><main><section data-page-section-id="sec-capture"><h2>راهکارهای بسته‌بندی</h2></section></main></body></html>';
+        $capturedTargetHtml = '<!doctype html><html lang="en"><body><main><section data-page-section-id="sec-capture"><h2>Packaging solutions</h2></section></main></body></html>';
+        $capturedCount = cms_multilingual_section_memory_capture_validated_page(
+            $pdo,
+            '01JGFJJ0000000000000000001',
+            'en',
+            $capturedSourceHtml,
+            $capturedTargetHtml
+        );
+        $capturedStatus = $pdo->query(
+            "SELECT status FROM mod_multilingual_section_memory
+             WHERE source_content_id = '01JGFJJ0000000000000000001'
+               AND locale = 'en' AND section_id = 'sec-capture'"
+        )->fetchColumn();
+        $assert($capturedCount === 1 && $capturedStatus === 'approved',
+            'a fully validated GitHub page translation is captured atomically as approved section memory');
+        $legacyCapture = cms_multilingual_section_memory_capture_validated_page(
+            $pdo,
+            '01JGFJJ0000000000000000002',
+            'en',
+            '<!doctype html><html><body><main><section>Legacy without ID</section></main></body></html>',
+            '<!doctype html><html><body><main><section>Legacy translation</section></main></body></html>'
+        );
+        $assert($legacyCapture === 0,
+            'legacy pages without stable section identities skip memory capture without breaking existing HTML sync');
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
