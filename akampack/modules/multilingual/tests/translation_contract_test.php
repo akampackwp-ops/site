@@ -39,6 +39,13 @@ $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slu
 $assert(cms_multilingual_content_url_path('', 'article', 'article-slug') === 'article/article-slug/'
     && cms_multilingual_content_url_path('en', 'article', 'article-slug') === 'en/article/article-slug/',
     'Persian and translated articles retain their explicit /article/ segment');
+
+$assert(cms_multilingual_content_html_path('fa', 'page', 'page-slug') === 'published/fa/page-slug/index.html'
+    && cms_multilingual_content_html_path('en', 'page', 'page-slug') === 'published/en/page-slug/index.html',
+    'page HTML artifacts stay at the locale root without an extra page directory');
+$assert(cms_multilingual_content_html_path('fa', 'article', 'article-slug') === 'published/fa/article/article-slug/index.html'
+    && cms_multilingual_content_html_path('en', 'article', 'article-slug') === 'published/en/article/article-slug/index.html',
+    'article HTML artifacts use the same explicit article directory as their public routes');
 $assert(str_contains($adminContent, "(\$type === 'article' ? 'article/' : '')")
     && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
     'published content list links keep pages at the locale root and articles under /article/');
