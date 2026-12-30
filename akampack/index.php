@@ -475,7 +475,7 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
         <?php $entryType = ($entry['content_type'] ?? '') === 'article' ? 'article' : 'page'; ?>
         <article class="public-item">
           <span><?= $entryType === 'article' ? 'مقاله' : 'برگه' ?></span>
-          <h3><a href="<?= $escape($basePath . '/' . (string) $entry['slug']) ?>"><?= $escape((string) $entry['title']) ?></a></h3>
+          <h3><a href="<?= $escape($basePath . '/' . ($entryType === 'article' ? 'article/' : '') . rawurlencode((string) $entry['slug']) . '/') ?>"><?= $escape((string) $entry['title']) ?></a></h3>
           <?php if (is_string($entry['excerpt'] ?? null) && $entry['excerpt'] !== ''): ?><p><?= $escape($entry['excerpt']) ?></p><?php endif; ?>
         </article>
       <?php endforeach; ?>
