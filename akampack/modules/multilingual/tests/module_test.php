@@ -136,8 +136,9 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_ent
     && str_contains($serviceSource, 'cms_multilingual_store_source_output('),
     'Persian HTML is generated from canonical source JSON and its path/hash are recorded');
 $assert(str_contains($serviceSource, 'published/fa/')
-    && str_contains($serviceSource, "['published', 'fa',"),
-    'Persian page and article output paths use the public static tree');
+    && str_contains($serviceSource, "cms_multilingual_content_html_path('fa'")
+    && str_contains($serviceSource, "if (\$item['content_type'] === 'article') \$sourceSegments[] = 'article';"),
+    'Persian page and article output paths use the canonical public static tree');
 $assert(str_contains($serviceSource, "if (\$contentType === 'article') \$path .= 'article/';"),
     'multilingual public URLs keep translated articles under /{locale}/article/ while pages remain at the locale root');
 $homeLocaleMap = json_decode((string) file_get_contents($siteRoot . '/published/locale-home-map.html'), true, 32, JSON_THROW_ON_ERROR);
