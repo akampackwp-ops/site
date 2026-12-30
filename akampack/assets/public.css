@@ -128,3 +128,17 @@ html:not([lang^="en"]) body.public-site :not(svg):not(i):not(code):not(pre):not(
 
 html[lang^="en"] body.public-site,
 html[lang^="en"] body.public-site :not(svg):not(i):not(code):not(pre):not(kbd):not(samp):not(.icon):not([class*="icon"]):not([class*="fa-"]){font-family:DanaDigits,DanaFaNum,Tahoma,Arial,sans-serif!important;}
+
+
+/* Shared language dropdown in the public header. */
+.public-language-dropdown{position:relative;display:inline-flex;align-items:center;margin-inline-start:auto;z-index:20}
+.public-language-dropdown>summary{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:7px 13px;border:1px solid #d5e0e6;border-radius:7px;background:#fff;color:#294657;font:inherit;font-size:13px;font-weight:600;cursor:pointer;list-style:none;white-space:nowrap}
+.public-language-dropdown>summary::-webkit-details-marker{display:none}
+.public-language-dropdown>summary::marker{content:""}
+.public-language-dropdown[open]>summary,.public-language-dropdown>summary:focus-visible{outline:2px solid #2879b7;outline-offset:2px;background:#edf5fa}
+.public-language-dropdown-menu{position:absolute;inset-block-start:calc(100% + 7px);inset-inline-end:0;min-width:150px;padding:7px;background:#fff;border:1px solid #dce5ea;border-radius:8px;box-shadow:0 8px 24px rgb(25 48 61 / 12%)}
+.public-language-dropdown-menu:empty{display:none}
+.public-language-dropdown .public-language-switcher{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.public-language-dropdown .public-language-switcher a{display:block;padding:8px 10px;border-radius:5px;color:#294657;text-decoration:none;font-size:13px;white-space:nowrap}
+.public-language-dropdown .public-language-switcher a:hover,.public-language-dropdown .public-language-switcher a:focus-visible{background:#edf5fa;text-decoration:none}
+@media(max-width:760px){.public-language-dropdown{margin-inline-start:0;align-self:flex-start}.public-language-dropdown-menu{inset-inline-start:0;inset-inline-end:auto}}
