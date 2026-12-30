@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 /*
  * Serve prebuilt HTML using the validated core installation context without
- * loading the general module runtime. Root-level page/article URLs still require
- * canonical metadata lookup because both content types share the same URL shape;
- * the HTML itself and shared chrome are read from the published cache.
+ * loading the general module runtime. Published pages use root-level slugs while
+ * articles keep their explicit /article/ route; HTML and shared chrome are read
+ * from the published cache.
  * Explicit public module entrypoints may add their declared public UI.
  */
 
