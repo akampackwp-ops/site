@@ -327,6 +327,8 @@ $assert(str_contains($page, 'akampack/media') && str_contains($page, 'اسکن �
 $assert(str_contains($page, 'نوشتن قوانین حفاظت رسانه ناموفق بود.')
     && str_contains($page, 'کپی امن فایل به پوشه عمومی رسانه ناموفق بود.')
     && str_contains($page, 'تنظیم مجوز فایل عمومی رسانه ناممکن است.')
+    && str_contains($page, 'تنظیم مجوز فایل عمومی رسانه ناموفق است.')
+    && str_contains($page, 'نوشتن قوانین حفاظت رسانه ناموفق بود.')
     && str_contains($page, 'ثبت امن فایل در پوشه عمومی رسانه ناموفق بود.')
     && str_contains($page, 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد.'), 'manual upload reports actionable public directory, copy, chmod and protection-file write failures');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
