@@ -197,3 +197,10 @@ PR: #18 (Draft)
 - آزمون MariaDB برای ذخیرهٔ ترجمهٔ کلید `nav:menu_toggle`، خواندن مقدار تأییدشده، ایجاد صف shared-chrome و رد متن منبع stale اضافه شد؛ هر دو نسخهٔ MariaDB 10.11 و 11.4 موفق شدند.
 - **محدودیت باقیمانده:** کلیدهای متن و attribute در HTML سفارشی هنوز بر اساس ترتیب nodeها هستند؛ source_hash جلوی استفاده از ترجمهٔ متن متفاوت را می‌گیرد، اما درج/حذف node ممکن است ترجمه‌های بعدی را نیازمند ثبت دوباره کند. شناسهٔ پایدار مبتنی بر markup برای HTML سفارشی هنوز لازم است.
 - ترجمهٔ shared فعلاً از پنل مدیریت ذخیره می‌شود؛ واردکردن خودکار HTML ترجمه‌شدهٔ header/footer از GitHub و یکپارچه‌کردن شمارندهٔ آن با شمارندهٔ سفارش‌های صفحه/مقاله هنوز باز است.
+
+
+## تأیید CI پس از پیاده‌سازی سکشن و shared translation
+
+روی commit کد `0a471b2b1e841b1aaeedd531de966122f4e036f2` هر ۱۰ workflow مربوط به PR شمارهٔ ۱۸ با `completed/success` تمام شدند: PHP syntax/tests، Windows PHP/Node، PHP module checks، MariaDB 10.11 و 11.4، public UI، browser Chromium/Firefox/WebKit، expanded UI/SEO، SEO editor، builder JavaScript و site synchronization. تغییر بعدی فقط مستندات PR/ممیزی بوده و کد اجرایی را تغییر نداده است.
+
+**این نتیجه فقط CI مخزن را تأیید می‌کند؛ تأیید آپلود، فایکون، مجوزها، کش/CDN و دیتابیس روی هاست زنده نیست.**
