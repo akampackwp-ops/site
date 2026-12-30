@@ -5109,9 +5109,35 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 }
                 $sourceArchiveDirty = true;
             } elseif ($job['target_type'] === 'entry') {
-                // Record current section revisions for page and article translations.
-                // Legacy content without stable section IDs remains on the full-HTML notice path.
-                if (in_array((string) ($sourceRow['content_type'] ?? ''), ['page', 'article'], true)) {
+                $targetStateQuery = $pdo->prepare(
+                    "SELECT status, source_hash, source_meta_hash, equivalence_verified, pending_body_html_path
+                     FROM mod_multilingual_entries
+                     WHERE source_content_id = :source_id AND locale = :locale LIMIT 1"
+                );
+                $targetStateQuery->execute([
+                    'source_id' => (string) $job['target_key'],
+                    'locale' => (string) $job['locale'],
+                ]);
+                $targetState = $targetStateQuery->fetch(PDO::FETCH_ASSOC);
+                $currentSourceMetaHash = hash(
+                    'sha256',
+                    (string) ($sourceRow['title'] ?? '') . "\x1f" . (string) ($sourceRow['slug'] ?? '')
+                );
+                $translationNeedsDraft = !is_array($targetState)
+                    || ($targetState['status'] ?? '') !== 'published'
+                    || !is_string($targetState['source_hash'] ?? null)
+                    || !hash_equals((string) $sourceRow['source_hash'], (string) $targetState['source_hash'])
+                    || !is_string($targetState['source_meta_hash'] ?? null)
+                    || !hash_equals($currentSourceMetaHash, (string) $targetState['source_meta_hash'])
+                    || (int) ($targetState['equivalence_verified'] ?? 0) !== 1
+                    || (is_string($targetState['pending_body_html_path'] ?? null)
+                        && trim((string) $targetState['pending_body_html_path']) !== '');
+                // A queue item may only refresh routes, switchers or cached shells.
+                // Do not turn those maintenance jobs into duplicate translation work.
+                if ($translationNeedsDraft
+                    && in_array((string) ($sourceRow['content_type'] ?? ''), ['page', 'article'], true)) {
+                    // Record current section revisions for page and article translations.
+                    // Legacy content without stable section IDs remains on the full-HTML notice path.
                     $sourceSlug = (string) ($sourceRow['slug'] ?? '');
                     $sourceRelative = cms_multilingual_content_html_path('fa', (string) ($sourceRow['content_type'] ?? ''), $sourceSlug);
                     $sourceOutputQuery = $pdo->prepare(
@@ -5153,8 +5179,8 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                     // succeeded or a legacy document had no stable section IDs.
                     $noticeSourceIds[] = (string) $job['target_key'];
                 }
-                // Only a private draft is rebuilt here. The published target file,
-                // entry status and html_hash remain untouched until GitHub review passes.
+                // Only stale or explicitly pending translations receive a new private draft.
+                // Current translations are left untouched by maintenance-only queue reasons.
             } elseif ($job['target_type'] === 'shared' && $job['locale'] !== 'fa') {
                 $sharedBuildResult = cms_multilingual_build_shared_chrome($pdo, (string) $job['locale'], true);
                 if (($sharedBuildResult['status'] ?? '') === 'needs_translation') {
