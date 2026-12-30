@@ -48,13 +48,14 @@ $assert($entriesDdl !== ''
     && !str_contains($entriesDdl, 'pending_seo_title')
     && !str_contains($entriesDdl, 'pending_source_hash'),
     'new multilingual installs do not create retired translation staging columns');
-$staleMigrationStart = strpos($moduleSource, '// source_meta_hash now tracks only the page title and slug.');
+$staleMigrationStart = strpos($moduleSource, '// source_meta_hash tracks the translated title, slug and article excerpt.');
 $staleMigrationEnd = $staleMigrationStart === false ? false : strpos($moduleSource, 'cms_multilingual_queue_all_switcher_rebuilds', $staleMigrationStart + 10);
 $staleMigration = $staleMigrationStart === false ? '' : substr($moduleSource, $staleMigrationStart, $staleMigrationEnd === false ? null : $staleMigrationEnd - $staleMigrationStart);
 $assert($staleMigration !== '' && !str_contains($staleMigration, 'seo_')
     && str_contains($staleMigration, 'COALESCE(c.title')
-    && str_contains($staleMigration, 'COALESCE(c.slug'),
-    'upgrade translation freshness migration ignores SEO metadata and uses only page title/slug');
+    && str_contains($staleMigration, 'COALESCE(c.slug')
+    && str_contains($staleMigration, 'COALESCE(c.excerpt'),
+    'upgrade translation freshness migration ignores SEO metadata and tracks page title, slug and article excerpt');
 $assert(!str_contains($moduleSource, 'reset-ar-en-generated-html-v1')
     && !str_contains($moduleSource, "WHERE html_path LIKE 'published/ar/%' OR html_path LIKE 'published/en/%'")
     && !str_contains($moduleSource, "SET status = 'draft', html_hash = NULL"),
