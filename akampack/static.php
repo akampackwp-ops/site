@@ -543,6 +543,9 @@ if ($type === 'archive') {
         http_response_code(404);
         exit('صفحه پیدا نشد.');
     }
+    // Pages use the locale root; articles use a separate physical directory
+    // so a page and an article may safely share the same slug.
+    if ($type === 'article') $segments[] = 'article';
     $segments[] = $slug;
     $segments[] = 'index.html';
 } else {
@@ -553,13 +556,28 @@ $localeRootPath = $root !== false
     ? $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale
     : '';
 $path = $root !== false ? $root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $segments) : '';
-// Destination locales may still have the previous article/archive folder layout on disk.
-// Serve those verified legacy artifacts until the next successful build writes the new root/blog paths.
-if ($root !== false && $locale !== 'fa') {
+// Read legacy output locations only when the canonical artifact is absent.
+// Legacy article files at the locale root are ambiguous when a page shares the slug;
+// the route manifest prevents serving that page HTML for the article URL.
+if ($root !== false) {
     $legacySegments = null;
-    if ($type === 'article') {
-        $legacySegments = ['published', $locale, 'article', $slug, 'index.html'];
-    } elseif ($type === 'archive') {
+    if ($type === 'page') {
+        $legacySegments = ['published', $locale, 'page', $slug, 'index.html'];
+    } elseif ($type === 'article') {
+        $routeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-route-map.html';
+        $routeMapData = null;
+        if (!is_link($routeMapFile) && is_file($routeMapFile)
+            && filesize($routeMapFile) <= 8_388_608 && is_readable($routeMapFile)) {
+            $routeMapRaw = file_get_contents($routeMapFile);
+            $decodedRouteMap = is_string($routeMapRaw) ? json_decode($routeMapRaw, true) : null;
+            if (is_array($decodedRouteMap)) $routeMapData = $decodedRouteMap;
+        }
+        $pageRouteCollision = is_array($routeMapData)
+            && (($routeMapData['routes'][$locale][$slug] ?? null) === 'page');
+        if (!$pageRouteCollision && is_array($routeMapData)) {
+            $legacySegments = ['published', $locale, $slug, 'index.html'];
+        }
+    } elseif ($type === 'archive' && $locale !== 'fa') {
         $legacySegments = ['published', $locale, 'articles'];
         if ($categorySlug !== '') $legacySegments[] = 'category';
         if ($categorySlug !== '') $legacySegments[] = $categorySlug;
