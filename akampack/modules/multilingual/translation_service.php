@@ -75,7 +75,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     }
     cms_multilingual_ensure_translation_notices_table($pdo);
     $sourceQuery = $pdo->prepare(
-        "SELECT public_id, content_type, title, slug, source_hash
+        "SELECT public_id, content_type, title, slug, excerpt, source_hash
          FROM content_items WHERE public_id = :id AND status = 'published' LIMIT 1"
     );
     $sourceQuery->execute(['id' => $contentId]);
@@ -91,7 +91,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     // SEO fields are deliberately excluded from this translation fingerprint.
     $sourceFingerprint = hash(
         'sha256',
-        $sourceHash . "\x1f" . (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '')
+        $sourceHash . "\x1f" . (string) ($source['title'] ?? '') . "\x1f" . (string) ($source['slug'] ?? '') . "\x1f" . (string) ($source['excerpt'] ?? '')
     );
     $locales = $targetLocales;
     if ($locales === null) {
@@ -168,7 +168,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $entrySourceIsCurrent = is_array($entry)
             && is_string($entry['source_hash'] ?? null)
             && hash_equals($sourceHash, (string) $entry['source_hash']);
-        $sourceMetaHash = hash('sha256', (string) $source['title'] . "\x1f" . (string) $source['slug']);
+        $sourceMetaHash = hash('sha256', (string) $source['title'] . "\x1f" . (string) $source['slug'] . "\x1f" . (string) ($source['excerpt'] ?? ''));
         $entryMetaIsCurrent = is_array($entry)
             && is_string($entry['source_meta_hash'] ?? null)
             && hash_equals($sourceMetaHash, (string) $entry['source_meta_hash']);
