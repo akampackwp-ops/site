@@ -92,7 +92,7 @@ $assert(str_contains($settings, '$translationContentCounts')
 
 $assert(str_contains($service, "in_array(\$contentType, ['page', 'article'], true)")
     && str_contains($service, "'translations', \$locale, \$contentType")
-    && str_contains($service, "'/\' . \$contentType . '\/' . \$filename"),
+    && str_contains($service, "\$locale . '/' . \$contentType . '/' . \$filename"),
     'private section draft storage is partitioned by the actual page or article content type');
 $assert(str_contains($service, "in_array((string) (\$sourceRow['content_type'] ?? ''), ['page', 'article'], true)")
     && str_contains($service, 'cms_multilingual_build_section_translation_draft('),
