@@ -221,11 +221,12 @@ $draftFreshnessSource = [
     'source_hash' => hash('sha256', 'source-revision-1'),
     'title' => 'عنوان صفحه',
     'slug' => 'page-slug',
+    'excerpt' => 'خلاصه مقاله',
 ];
 $draftFreshnessEntry = [
     'status' => 'published',
     'source_hash' => $draftFreshnessSource['source_hash'],
-    'source_meta_hash' => hash('sha256', 'عنوان صفحه' . "\x1f" . 'page-slug'),
+    'source_meta_hash' => hash('sha256', 'عنوان صفحه' . "\x1f" . 'page-slug' . "\x1f" . 'خلاصه مقاله'),
     'equivalence_verified' => 1,
     'pending_body_html_path' => null,
 ];
@@ -239,6 +240,10 @@ $changedDraftTitle = $draftFreshnessSource;
 $changedDraftTitle['title'] = 'عنوان جدید';
 $assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftTitle, 'en'),
     'a changed source title or slug still creates a translation draft');
+$changedDraftExcerpt = $draftFreshnessSource;
+$changedDraftExcerpt['excerpt'] = 'خلاصهٔ به‌روزشده';
+$assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftExcerpt, 'en'),
+    'a changed article excerpt creates a translation draft without depending on SEO metadata');
 
 $testPrivateRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'akampack-translation-contract-' . bin2hex(random_bytes(6));
 if (!mkdir($testPrivateRoot, 0770, true)) throw new RuntimeException('Cannot create private translation test root.');
@@ -246,7 +251,7 @@ define('CMS_PRIVATE_PATH', $testPrivateRoot);
 $pendingRelativePath = 'modules/multilingual/translations/en/page/' . $draftFreshnessSource['public_id'] . '.html';
 $pendingDirectory = $testPrivateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, dirname($pendingRelativePath));
 if (!mkdir($pendingDirectory, 0770, true)) throw new RuntimeException('Cannot create pending translation test directory.');
-$pendingFingerprint = hash('sha256', $draftFreshnessSource['source_hash'] . "\x1f" . $draftFreshnessSource['title'] . "\x1f" . $draftFreshnessSource['slug']);
+$pendingFingerprint = hash('sha256', $draftFreshnessSource['source_hash'] . "\x1f" . $draftFreshnessSource['title'] . "\x1f" . $draftFreshnessSource['slug'] . "\x1f" . $draftFreshnessSource['excerpt']);
 $pendingFile = $testPrivateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $pendingRelativePath);
 file_put_contents($pendingFile, '<!doctype html><!-- akampack-source-fingerprint: ' . $pendingFingerprint . ' --><html lang="en"><body>Reviewed draft</body></html>');
 $pendingDraftEntry = $draftFreshnessEntry;
