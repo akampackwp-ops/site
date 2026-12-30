@@ -13,6 +13,7 @@ $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconci
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
 $settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
 $draftDownload = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/multilingual-draft.php');
+$translationsLanding = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/translations.php');
 $workerStart = strpos($service, 'function cms_multilingual_process_queue_unlocked');
 $workerEnd = is_int($workerStart) ? strpos($service, "\nfunction ", $workerStart + 10) : false;
 $workerSource = is_int($workerStart) && is_int($workerEnd)
@@ -33,6 +34,11 @@ $assert(str_contains($settingsContent, 'pending_body_html_path')
     && str_contains($draftDownload, 'is_link($current)')
     && str_contains($draftDownload, 'Cache-Control: private, no-store'),
     'private section drafts are listed in language settings and downloadable only as authenticated no-store attachments');
+$assert(str_contains($translationsLanding, "/admin/settings.php?tab=languages")
+    && str_contains($service, "pending_body_html_path = IF(:current_source = 1, NULL, pending_body_html_path)")
+    && str_contains($service, 'cms_multilingual_purge_generated_file('),
+    'translations menu opens the correct language tab and verified promotion clears and retires the private draft');
+
 
 $assert(str_contains($service, "'site:archive'") && str_contains($service, "'published/fa/blog/index.html'")
     && str_contains($service, "'site:home'") && str_contains($service, "'published/fa/index.html'"),
