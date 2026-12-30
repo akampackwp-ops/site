@@ -4906,7 +4906,7 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
 }
 
 /** Build the Persian source HTML directly from the canonical private JSON document. */
-function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
+function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool
 {
     if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای فارسی معتبر نیست.');
     cms_multilingual_invalidate_route_type_map();
@@ -5006,7 +5006,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool
         is_string($item['excerpt'] ?? null) ? (string) $item['excerpt'] : ''
     );
     cms_multilingual_write_html($directory, 'index.html', $document);
-    cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
+    if ($syncLocales) cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
     cms_multilingual_store_source_output(
         $pdo,
         'entry:' . $sourceId,
