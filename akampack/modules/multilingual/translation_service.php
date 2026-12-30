@@ -173,7 +173,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         } else {
             $insertEntry->execute($entryValues);
         }
-        $targets[] = ['locale' => $locale, 'path' => $targetPath];
+        $targets[] = ['locale' => $locale, 'path' => $targetPath, 'draft_path' => cms_multilingual_content_translation_file_path($locale, $type, $targetSlug)];
     }
 
     $sourcePath = cms_multilingual_content_html_path('fa', $type, $sourceSlug);
@@ -231,6 +231,8 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
     foreach ($targets as $target) {
         $locale = $target['locale'];
         $targetPath = $target['path'];
+        $draftPath = (string) $target['draft_path'];
+        $sourceTranslationPath = cms_multilingual_content_translation_file_path('fa', $type, $sourceSlug);
         $pendingSectionQuery = $pdo->prepare(
             "SELECT section_id FROM mod_multilingual_section_memory
              WHERE source_content_id = :source_id AND locale = :locale AND status = 'pending'
@@ -249,9 +251,11 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $body = "محتوای منتشرشده یا تغییرکرده و نیازمند بررسی ترجمه\n"
             . 'عنوان: ' . trim((string) $source['title']) . "\n"
             . 'زبان مقصد: ' . $locale . "\n"
-            . 'مبدأ: ' . $sourcePath . "\n"
-            . 'مقصد: ' . $targetPath . "\n"
-            . "فایل HTML مقصد به‌صورت کامل از HTML فارسی ساخته شده است؛ همان فایل مقصد را ترجمه و ویرایش کن و فایل جایگزین نساز.\n"
+            . 'مبدأ انتشار: ' . $sourcePath . "\n"
+            . 'فایل HTML فارسی هم‌نام: ' . $sourceTranslationPath . "\n"
+            . 'مسیر انتشار مقصد پس از تأیید: ' . $targetPath . "\n"
+            . 'فایل HTML مقصد برای ترجمه: ' . $draftPath . "\n"
+            . "فایل هم‌نام مقصد از HTML کامل فارسی ساخته شده است؛ دقیقاً همین فایل را ترجمه و ویرایش کن و نام آن را تغییر نده. پس از تأیید، CMS ترجمه را به مسیر انتشار منتقل می‌کند. فایل جایگزین نساز.\n"
             . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
             . $pendingSectionLine
             . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
