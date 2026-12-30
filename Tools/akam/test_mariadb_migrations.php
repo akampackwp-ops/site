@@ -677,8 +677,8 @@ try {
         if ($draftAuthorId < 1) throw new RuntimeException('Could not create the translation draft author fixture.');
         $pdo->prepare(
             "INSERT INTO content_items
-                (public_id, content_type, slug, title, status, source_json_path, source_hash, author_id)
-             VALUES (:public_id, 'page', :slug, 'عنوان فارسی', 'published', :source_json_path, :source_hash, :author_id)"
+                (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id)
+             VALUES (:public_id, 'page', :slug, 'عنوان فارسی', 'خلاصهٔ فارسی مقاله', 'published', :source_json_path, :source_hash, :author_id)"
         )->execute([
             'public_id' => $draftContentId,
             'slug' => $draftSlug,
@@ -741,6 +741,9 @@ try {
         $assert(is_string($privateDraftHtml) && str_contains($privateDraftHtml, 'lang="en"')
             && str_contains($privateDraftHtml, 'dir="ltr"'),
             'private draft shell is marked with the target locale and direction');
+        $assert(is_string($privateDraftHtml)
+            && cms_multilingual_extract_translation_excerpt($privateDraftHtml) === 'خلاصهٔ فارسی مقاله',
+            'private draft carries the current source excerpt in a dedicated translatable attribute');
         $assert(is_string($liveHtmlAfterDraft) && hash_equals($oldPublishedHtml, $liveHtmlAfterDraft),
             'building a private draft never changes the currently published target HTML');
         $assert(is_array($draftEntryRow)
