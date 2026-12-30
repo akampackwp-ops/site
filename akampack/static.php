@@ -566,6 +566,38 @@ if ($canServe) {
     if ($switcherStart !== false && $switcherEnd !== false && is_string($sharedHeader)) {
         $switcherContentStart = $switcherStart + strlen($switcherPayloadStart);
         $languageSwitcher = substr($html, $switcherContentStart, $switcherEnd - $switcherContentStart);
+
+        // Older cached pages may have an empty payload because they were built
+        // before their locale equivalent existed. Keep the dropdown available
+        // and route to each published locale homepage instead of hiding it.
+        if (trim($languageSwitcher) === '' && $moduleActive && $publishedRoot !== false) {
+            $fallbackLinks = [];
+            if ($locale !== 'fa') {
+                $sourceHome = $published . DIRECTORY_SEPARATOR . 'fa' . DIRECTORY_SEPARATOR . 'index.html';
+                if (!is_link($sourceHome) && is_file($sourceHome) && is_readable($sourceHome)) {
+                    $fallbackLinks[] = '<li><a href="/" hreflang="fa">فارسی</a></li>';
+                }
+            }
+            $languageNames = ['en' => 'English', 'ar' => 'العربية', 'fa' => 'فارسی'];
+            foreach ($localePrefixMap as $prefix => $targetLocale) {
+                if (!is_string($prefix) || !is_string($targetLocale) || $targetLocale === $locale
+                    || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
+                    || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $targetLocale) !== 1) {
+                    continue;
+                }
+                $targetHome = $published . DIRECTORY_SEPARATOR . $targetLocale . DIRECTORY_SEPARATOR . 'index.html';
+                if (is_link($targetHome) || !is_file($targetHome) || !is_readable($targetHome)) continue;
+                $label = $languageNames[strtolower(explode('-', $targetLocale)[0])] ?? strtoupper($targetLocale);
+                $fallbackLinks[] = '<li><a href="/' . htmlspecialchars($prefix, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    . '/" hreflang="' . htmlspecialchars($targetLocale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+                    . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a></li>';
+            }
+            if ($fallbackLinks !== []) {
+                $languageSwitcher = '<ul class="public-language-switcher" aria-label="Language">'
+                    . implode('', $fallbackLinks) . '</ul>';
+            }
+        }
+
         $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
         $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
         if (str_contains($sharedHeader, $switcherSlot)) {
