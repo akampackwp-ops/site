@@ -2112,8 +2112,8 @@ function cms_multilingual_rewrite_mirrored_document_locale(
     $rtlLocales = ['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi'];
     $direction = in_array($primaryLocale, $rtlLocales, true) ? 'rtl' : 'ltr';
     $rootTag = $rootMatch[0][0];
-    $rootTag = preg_replace('/\\s+lang\\s*=\\s*(["\\']).*?\\1/i', '', $rootTag) ?? $rootTag;
-    $rootTag = preg_replace('/\\s+dir\\s*=\\s*(["\\']).*?\\1/i', '', $rootTag) ?? $rootTag;
+    $rootTag = preg_replace('/\s+lang\s*=\s*"[^"]*"/i', '', $rootTag) ?? $rootTag;
+    $rootTag = preg_replace('/\s+dir\s*=\s*"[^"]*"/i', '', $rootTag) ?? $rootTag;
     $rootTag = preg_replace('/\\s*\\/>$/', '>', $rootTag) ?? $rootTag;
     $rootTag = substr($rootTag, 0, -1) . ' lang="' . htmlspecialchars($locale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
         . '" dir="' . $direction . '">';
@@ -2133,10 +2133,10 @@ function cms_multilingual_rewrite_mirrored_document_locale(
 
     $canonicalCount = 0;
     $html = preg_replace_callback(
-        '~<link\\b(?=[^>]*\\brel\\s*=\\s*(["\\'])canonical\\1)[^>]*>~i',
+        '~<link\b(?=[^>]*\brel\s*=\s*"canonical")[^>]*>~i',
         static function (array $match) use ($escapedCanonical, &$canonicalCount): string {
             $canonicalCount++;
-            return preg_replace('/\\bhref\\s*=\\s*(["\\']).*?\\1/i',
+            return preg_replace('/\bhref\s*=\s*"[^"]*"/i',
                 'href="' . $escapedCanonical . '"', $match[0], 1) ?? $match[0];
         },
         $html,
@@ -2146,15 +2146,15 @@ function cms_multilingual_rewrite_mirrored_document_locale(
         $html = preg_replace('~</head>~i', '<link rel="canonical" href="' . $escapedCanonical . '"></head>', $html, 1) ?? $html;
     }
     $html = preg_replace_callback(
-        '~<meta\\b(?=[^>]*\\bproperty\\s*=\\s*(["\\'])og:url\\1)[^>]*>~i',
-        static fn (array $match): string => preg_replace('/\\bcontent\\s*=\\s*(["\\']).*?\\1/i',
+        '~<meta\b(?=[^>]*\bproperty\s*=\s*"og:url")[^>]*>~i',
+        static fn (array $match): string => preg_replace('/\bcontent\s*=\s*"[^"]*"/i',
             'content="' . $escapedCanonical . '"', $match[0], 1) ?? $match[0],
         $html,
         1
     ) ?? $html;
     $html = preg_replace_callback(
-        '~<meta\\b(?=[^>]*\\bproperty\\s*=\\s*(["\\'])og:locale\\1)[^>]*>~i',
-        static fn (array $match): string => preg_replace('/\\bcontent\\s*=\\s*(["\\']).*?\\1/i',
+        '~<meta\b(?=[^>]*\bproperty\s*=\s*"og:locale")[^>]*>~i',
+        static fn (array $match): string => preg_replace('/\bcontent\s*=\s*"[^"]*"/i',
             'content="' . htmlspecialchars(str_replace('-', '_', $locale), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"',
             $match[0], 1) ?? $match[0],
         $html,
