@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/migration_plan.php';
 
 
 $registeredMigrations = cms_migration_load_manifest(dirname(__DIR__));
-if (count($registeredMigrations) !== 26
+if (count($registeredMigrations) !== 27
     || ($registeredMigrations[8]['version'] ?? null) !== '009_add_media_visibility'
     || !str_contains($registeredMigrations[8]['sql'], "DEFAULT 'private'")
     || ($registeredMigrations[9]['version'] ?? null) !== '010_create_site_menus'
@@ -50,7 +50,11 @@ if (count($registeredMigrations) !== 26
     || !str_contains($registeredMigrations[24]['sql'], 'site_sync_changes')
     || !str_contains($registeredMigrations[24]['sql'], 'site_sync_idempotency')
     || ($registeredMigrations[25]['version'] ?? null) !== '026_contact_form_email'
-    || !str_contains($registeredMigrations[25]['sql'], 'ADD COLUMN contact_form_email VARCHAR(254) NULL')) {
+    || !str_contains($registeredMigrations[25]['sql'], 'ADD COLUMN contact_form_email VARCHAR(254) NULL')
+    || ($registeredMigrations[26]['version'] ?? null) !== '027_normalize_menu_slug_collations'
+    || !str_contains($registeredMigrations[26]['sql'], 'COLLATE utf8mb4_unicode_ci')
+    || !str_contains($registeredMigrations[26]['sql'], 'site_settings_primary_menu_fk')
+    || !str_contains($registeredMigrations[26]['sql'], 'site_settings_footer_menu_fk')) {
     throw new RuntimeException('Migration registry must include the reviewed content and media schema upgrades.');
 }
 
@@ -89,7 +93,11 @@ if (!is_string($runnerSource) || !is_string($planSource)
     || !str_contains($runnerSource, 'information_schema.STATISTICS')
     || !str_contains($planSource, 'function cms_migration_navigation_appearance_index_state(')
     || !str_contains($planSource, 'function cms_migration_navigation_appearance_foreign_key_state(')
-    || !str_contains($runnerSource, 'through 026;')
+    || !str_contains($runnerSource, 'through 027;')
+    || !str_contains($runnerSource, '$menuSlugCollationMigration')
+    || !str_contains($runnerSource, 'cms_migration_repair_menu_slug_collations($pdo)')
+    || !str_contains($planSource, 'function cms_migration_menu_slug_collation_schema_state(')
+    || !str_contains($planSource, 'function cms_migration_repair_menu_slug_collations(')
     || !str_contains($runnerSource, '$mediaOriginalFilenameMigration')
     || !str_contains($runnerSource, 'cms_migration_media_original_filename_database_state($pdo)')
     || !str_contains($runnerSource, 'Migration 020 ran but its exact stored_name schema postcondition could not be verified')
