@@ -436,7 +436,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'ar' => ['native_name' => 'عربی', 'url_prefix' => 'ar', 'english_name' => 'Arabic', 'direction' => 'rtl'],
                 'fr-FR' => ['native_name' => 'فرانسوی', 'url_prefix' => 'fr', 'english_name' => 'French', 'direction' => 'ltr'],
                 'en' => ['native_name' => 'انگلیسی', 'url_prefix' => 'en', 'english_name' => 'English', 'direction' => 'ltr'],
-                'ru-RU' => ['native_name' => 'روسی', 'url_prefix' => 'ru', 'english_name' => 'Russian', 'direction' => 'ltr'],
+                'ru' => ['native_name' => 'روسی', 'url_prefix' => 'ru', 'english_name' => 'Russian', 'direction' => 'ltr'],
                 'tr-TR' => ['native_name' => 'ترکی', 'url_prefix' => 'tr', 'english_name' => 'Turkish', 'direction' => 'ltr'],
             ];
             $selected = [];
@@ -779,7 +779,7 @@ $languageCatalog = [
     'ar' => ['native_name' => 'عربی', 'url_prefix' => 'ar', 'english_name' => 'Arabic', 'direction' => 'rtl'],
     'fr-FR' => ['native_name' => 'فرانسوی', 'url_prefix' => 'fr', 'english_name' => 'French', 'direction' => 'ltr'],
     'en' => ['native_name' => 'انگلیسی', 'url_prefix' => 'en', 'english_name' => 'English', 'direction' => 'ltr'],
-    'ru-RU' => ['native_name' => 'روسی', 'url_prefix' => 'ru', 'english_name' => 'Russian', 'direction' => 'ltr'],
+    'ru' => ['native_name' => 'روسی', 'url_prefix' => 'ru', 'english_name' => 'Russian', 'direction' => 'ltr'],
     'tr-TR' => ['native_name' => 'ترکی', 'url_prefix' => 'tr', 'english_name' => 'Turkish', 'direction' => 'ltr'],
 ];
 $languageOptions = [];
