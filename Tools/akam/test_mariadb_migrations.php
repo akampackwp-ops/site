@@ -1232,20 +1232,26 @@ try {
             && str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
             && str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
             && str_contains($sourceDocument, 'public-language-switcher')
-            && str_contains($sourceDocument, 'hreflang="fa" aria-current="page"'),
-            'rendered Persian article has its own canonical plus verified English and Arabic alternates and switcher');
+            && str_contains($sourceDocument, 'hreflang="en"')
+            && str_contains($sourceDocument, 'hreflang="ar"')
+            && !str_contains($sourceDocument, 'hreflang="fa" aria-current="page"'),
+            'rendered Persian article has its own canonical plus verified English and Arabic alternates and hides the active language from its switcher');
         $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/guide-english/">')
             && str_contains($englishDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
             && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
             && str_contains($englishDocument, 'public-language-switcher')
-            && str_contains($englishDocument, 'hreflang="en" aria-current="page"'),
-            'rendered English article has reciprocal Persian and Arabic hreflang and direct same-article switcher links');
+            && str_contains($englishDocument, 'hreflang="fa"')
+            && str_contains($englishDocument, 'hreflang="ar"')
+            && !str_contains($englishDocument, 'hreflang="en" aria-current="page"'),
+            'rendered English article has reciprocal Persian and Arabic hreflang and hides the active language from its switcher');
         $assert(str_contains($arabicDocument, '<link rel="canonical" href="http://migration-test.example.test/ar/article/dalil-arabi/">')
             && str_contains($arabicDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
             && str_contains($arabicDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
             && str_contains($arabicDocument, 'public-language-switcher')
-            && str_contains($arabicDocument, 'hreflang="ar" aria-current="page"'),
-            'rendered Arabic article has reciprocal Persian and English hreflang and direct same-article switcher links');
+            && str_contains($arabicDocument, 'hreflang="fa"')
+            && str_contains($arabicDocument, 'hreflang="en"')
+            && !str_contains($arabicDocument, 'hreflang="ar" aria-current="page"'),
+            'rendered Arabic article has reciprocal Persian and English hreflang and hides the active language from its switcher');
         $homepageMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-home-map.html';
         $localeMapPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-map.html';
         $homepageMap = json_decode((string) file_get_contents($homepageMapPath), true);
