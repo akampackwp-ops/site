@@ -72,6 +72,14 @@ $routeResolutionStart = strpos($static, '// Root-level page slugs resolve from t
 $routeResolutionEnd = strpos($static, "\n\nif (\$type === 'page' && (\$_GET['legacy_page_route']", $routeResolutionStart === false ? 0 : $routeResolutionStart);
 $routeResolution = $routeResolutionStart !== false && $routeResolutionEnd !== false
     ? substr($static, $routeResolutionStart, $routeResolutionEnd - $routeResolutionStart) : '';
+$assert(str_contains($service, "\$legacyArticles = ['fa' => []];")
+    && str_contains($service, "'legacy_articles' => \$legacyArticles")
+    && str_contains($service, "\$routes['fa'][\$slug] = 'page';"),
+    'route manifest separates root-level pages from legacy article slugs so cross-type identical slugs cannot collide');
+$assert(str_contains($static, "in_array(\$routeMapSchema, [1, 2], true)")
+    && str_contains($static, "\$routeMap['legacy_articles'][\$locale]")
+    && str_contains($static, "\$routeMapSchema === 1"),
+    'static routing reads the new split manifest and remains compatible with existing schema-1 manifests during rollout');
 $assert(str_contains($service, 'function cms_multilingual_build_route_type_map(PDO $pdo)')
     && str_contains($service, 'locale-route-map.html')
     && str_contains($service, 'cms_multilingual_build_route_type_map($pdo);'),
