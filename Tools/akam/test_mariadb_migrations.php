@@ -2208,10 +2208,17 @@ try {
              WHERE locale = 'en' AND target_type = 'entry' AND status = 'pending'"
         );
         $reactivatedBuilds->execute();
+        $persianHomeBytes = is_file($persianHomeHtml) ? file_get_contents($persianHomeHtml) : false;
+        $englishHomeBytes = is_file($englishHomeHtml) ? file_get_contents($englishHomeHtml) : false;
         $assert((int) $reactivatedBuilds->fetchColumn() === 0
-            && is_file($persianHomeHtml) && is_file($englishHomeHtml)
-            && hash_file('sha256', $persianHomeHtml) === hash_file('sha256', $englishHomeHtml),
-            're-enabling a locale copies the complete Persian HTML tree directly without queuing translated rebuild jobs');
+            && is_string($persianHomeBytes) && is_string($englishHomeBytes)
+            && str_contains($persianHomeBytes, 'lang="fa"')
+            && str_contains($englishHomeBytes, 'lang="en"')
+            && str_contains($englishHomeBytes, 'dir="ltr"')
+            && str_contains($englishHomeBytes, 'rel="canonical" href="http://migration-test.example.test/en/')
+            && str_contains($englishHomeBytes, 'property="og:locale" content="en"')
+            && !hash_equals(hash('sha256', $persianHomeBytes), hash('sha256', $englishHomeBytes)),
+            're-enabling a locale copies the complete Persian HTML tree with locale-specific SEO metadata and without translated rebuild jobs');
         // Subsequent sitemap and slug-edit fixtures exercise an already-ready locale;
         // the production readiness transition is covered by the assertions above.
         $pdo->prepare("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale = 'en'")->execute();
