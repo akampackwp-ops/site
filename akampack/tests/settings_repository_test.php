@@ -51,6 +51,9 @@ $assert(is_string($publicScript) && str_contains($publicScript, "fa: {required:'
     'contact form validation and submission feedback are localized by page language');
 $assert(str_contains($page, 'class="favicon-dropzone"') && str_contains($page, 'class="favicon-picker-dialog"') && str_contains($page, 'name="favicon_media_public_id"') && str_contains($page, 'name="remove_favicon"'), 'general settings supports selecting, previewing and removing a favicon from the media library');
 $assert(str_contains($repository, 'cms_settings_repository_favicon_ready') && str_contains($repository, 'favicon_media_public_id = VALUES(favicon_media_public_id)'), 'favicon setting is optional before migration and persisted after migration');
+$assert(str_contains($page, 'مهاجرت 023_add_site_favicon اجرا نشده است.')
+    && str_contains($page, 'فایکون ذخیره‌شده در کتابخانه رسانه پیدا نشد')
+    && str_contains($page, 'data-fallback-src'), 'favicon settings diagnose a missing schema or media record and retain a same-origin fallback preview route');
 $assert(str_contains($repository, "'footer_template_key' => 'minimal'") && str_contains($repository, "'footer_menu_slug' => null"), 'footer appearance settings have safe defaults');
 $assert(str_contains($repository, 'footer_template_key, footer_menu_slug'), 'settings repository loads the selected footer appearance');
 $assert(str_contains($repository, 'cms_settings_repository_navigation_appearance_ready') && str_contains($repository, 'if ($appearanceReady) $columns .=') && str_contains($repository, "'footer_template_key' => 'minimal'"), 'public settings remain readable before the optional navigation migration is applied');
