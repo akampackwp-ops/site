@@ -53,6 +53,7 @@ $assert($workerSource !== ''
 $assert(str_contains($settingsContent, 'SELECT e.source_content_id, e.locale, e.content_type')
     && str_contains($settingsContent, "e.status = 'draft' OR e.source_hash <> c.source_hash")
     && str_contains($settingsContent, '$enabledTargetLocales')
+    && str_contains($settingsContent, 'e.source_meta_hash <> SHA2')
     && str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
     && str_contains($settingsContent, '$translationContentCounts'),
     'the combined language counter and activation backfill include every enabled locale, including missing notices and drafts');
