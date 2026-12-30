@@ -1993,7 +1993,10 @@ function cms_multilingual_unavailable_prefix_payload(array $activeLocalesByPrefi
  */
 function cms_multilingual_build_route_type_map(PDO $pdo): string
 {
+    // Root-level routes are reserved for pages. Articles have their own
+    // /article/ namespace and are listed separately only for legacy redirects.
     $routes = ['fa' => []];
+    $legacyArticles = ['fa' => []];
     $sourceRows = $pdo->query(
         "SELECT content_type, slug FROM content_items
          WHERE status = 'published' AND content_type IN ('page','article')
@@ -2004,10 +2007,20 @@ function cms_multilingual_build_route_type_map(PDO $pdo): string
         $slug = (string) ($row['slug'] ?? '');
         if (!in_array($type, ['page', 'article'], true)
             || preg_match('/\\A[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*\\z/uD', $slug) !== 1
-            || strlen($slug) > 190 || isset($routes['fa'][$slug])) {
-            throw new RuntimeException('مسیر محتوای فارسی برای نقشه نوع محتوا معتبر یا یکتا نیست.');
+            || strlen($slug) > 190) {
+            throw new RuntimeException('مسیر محتوای فارسی برای نقشه نوع محتوا معتبر نیست.');
         }
-        $routes['fa'][$slug] = $type;
+        if ($type === 'page') {
+            if (isset($routes['fa'][$slug])) {
+                throw new RuntimeException('نامک تکراری در نقشه برگه‌های فارسی شناسایی شد.');
+            }
+            $routes['fa'][$slug] = 'page';
+        } else {
+            if (isset($legacyArticles['fa'][$slug])) {
+                throw new RuntimeException('نامک تکراری در نقشه مقاله‌های فارسی شناسایی شد.');
+            }
+            $legacyArticles['fa'][$slug] = true;
+        }
     }
 
     $targetRows = $pdo->query(
@@ -2024,18 +2037,26 @@ function cms_multilingual_build_route_type_map(PDO $pdo): string
         $slug = (string) ($row['slug'] ?? '');
         if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
             || $locale === 'fa' || !in_array($type, ['page', 'article'], true)
-            || preg_match('/\\A[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*\\z/uD', $slug) !== 1
+            || preg_match('/\\A[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\N}\\x{200C}]+)*\\z/uD', $slug) !== 1
             || strlen($slug) > 190) {
             throw new RuntimeException('مسیر محتوای ترجمه‌شده برای نقشه نوع محتوا معتبر نیست.');
         }
         if (!isset($routes[$locale])) $routes[$locale] = [];
-        if (isset($routes[$locale][$slug])) {
-            throw new RuntimeException('نامک تکراری در نقشه مسیر زبان مقصد شناسایی شد.');
+        if (!isset($legacyArticles[$locale])) $legacyArticles[$locale] = [];
+        if ($type === 'page') {
+            if (isset($routes[$locale][$slug])) {
+                throw new RuntimeException('نامک تکراری در نقشه برگه‌های زبان مقصد شناسایی شد.');
+            }
+            $routes[$locale][$slug] = 'page';
+        } else {
+            if (isset($legacyArticles[$locale][$slug])) {
+                throw new RuntimeException('نامک تکراری در نقشه مقاله‌های زبان مقصد شناسایی شد.');
+            }
+            $legacyArticles[$locale][$slug] = true;
         }
-        $routes[$locale][$slug] = $type;
     }
 
-    $payload = ['schema' => 1, 'routes' => $routes];
+    $payload = ['schema' => 2, 'routes' => $routes, 'legacy_articles' => $legacyArticles];
     $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     if (strlen($json) > 8_388_608) {
         throw new RuntimeException('نقشه نوع مسیرها از اندازه مجاز عبور کرده است.');
