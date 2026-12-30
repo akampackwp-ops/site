@@ -661,7 +661,7 @@ return [
                 "SELECT public_id FROM content_items WHERE status = 'published' ORDER BY content_type, id"
             )->fetchAll(PDO::FETCH_COLUMN);
             foreach ($publishedSourceIds as $publishedSourceId) {
-                cms_multilingual_build_source_entry($pdo, (string) $publishedSourceId);
+                cms_multilingual_build_source_entry($pdo, (string) $publishedSourceId, false);
             }
             cms_multilingual_build_source_archive($pdo);
             cms_multilingual_build_shared_chrome($pdo, 'fa', true);
