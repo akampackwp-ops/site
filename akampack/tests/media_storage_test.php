@@ -229,7 +229,8 @@ $assert(str_contains($publicRoute, "if (!is_array(\$info)") && str_contains($pub
 
 $assert(!str_contains($publicRoute, 'visibility'), 'public media route does not check visibility state');
 $assert(str_contains($publicRoute, 'X-Content-Type-Options: nosniff'), 'public image response disables MIME sniffing');
-$assert(str_contains($pickerRoute, "cms_require_permission('content.manage')"), 'media picker requires content management permission');
+$assert(str_contains($pickerRoute, "cms_user_has_permission((int) \$pickerActor['id'], 'content.manage')")
+    && str_contains($pickerRoute, "cms_user_has_permission((int) \$pickerActor['id'], 'media.manage')"), 'media picker is available to content managers and media managers without granting either role the other permission');
 $assert(str_contains($pickerRoute, "array_diff(\$queryKeys, ['page', 'mime_type', 'search'])") && str_contains($pickerRoute, "preg_match('//u', \$searchInput) !== 1"), 'media picker rejects unknown query parameters and malformed UTF-8 search input');
 $assert(str_contains($pickerRoute, "!is_string(\$mimeTypeInput)") && str_contains($pickerRoute, "['', 'image', 'video']"), 'media picker accepts only scalar empty, image or video MIME filters');
 $assert(str_contains($pickerRoute, "!is_string(\$searchInput)") && str_contains($pickerRoute, "!is_string(\$pageInput) && !is_int(\$pageInput)"), 'media picker rejects array-shaped search and page parameters');
