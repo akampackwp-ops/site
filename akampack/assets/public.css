@@ -130,24 +130,24 @@ html[lang^="en"] body.public-site,
 html[lang^="en"] body.public-site :not(svg):not(i):not(code):not(pre):not(kbd):not(samp):not(.icon):not([class*="icon"]):not([class*="fa-"]){font-family:DanaDigits,DanaFaNum,Tahoma,Arial,sans-serif!important;}
 
 
-/* Shared language dropdown: restored from the original home2 design. */
-.hem2-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin-inline-start:auto}
-.hem2-language{position:relative;display:inline-flex;align-items:center;margin:0;z-index:1001}
-.hem2-language>summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;user-select:none;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
-.hem2-language>summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.hem2-language>summary::-webkit-details-marker{display:none}
-.hem2-language[open]>summary{border-color:#fff}
-.hem2-language>summary b{display:inline-block;transition:transform .2s ease}
-.hem2-language[open]>summary b{transform:rotate(45deg)}
+/* Original home2 language dropdown, scoped to the shared overlay header. */
+.public-site header.overlay .hem2-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto;width:auto!important;max-width:max-content;margin:0;padding:0}
+.public-site header.overlay .hem2-language{position:relative;display:inline-flex;align-items:center;width:auto!important;max-width:max-content;margin:0;z-index:1001}
+.public-site header.overlay .hem2-language>summary{display:flex;width:auto!important;max-width:max-content;align-items:center;gap:8px;min-height:46px;white-space:nowrap;cursor:pointer;list-style:none;user-select:none;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+.public-site header.overlay .hem2-language>summary:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}
+.public-site header.overlay .hem2-language>summary::-webkit-details-marker{display:none}
+.public-site header.overlay .hem2-language[open]>summary{border-color:#fff}
+.public-site header.overlay .hem2-language>summary b{display:inline-block;transition:transform .2s ease}
+.public-site header.overlay .hem2-language[open]>summary b{transform:rotate(45deg)}
 @keyframes hem2-language-in{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-.hem2-language-menu{position:absolute;z-index:1001;top:calc(100% + 8px);inset-inline-end:0;display:grid;gap:0;min-width:170px;box-sizing:border-box;padding:5px;overflow:hidden;transform-origin:top right;background:#fff;border:1px solid rgba(23,54,79,.14);border-radius:0;color:#17364f;box-shadow:0 12px 28px rgba(12,31,49,.16);animation:hem2-language-in .18s ease-out both}
-.hem2-language-option{display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:46px;padding:10px 11px;border:0;border-bottom:1px solid #eef1f4;border-radius:0;background:#fff;color:#233f59;font:inherit;font-size:13px;font-weight:600;text-align:right;text-decoration:none;cursor:pointer;transition:background-color .18s ease,color .18s ease,border-color .18s ease,padding .18s ease}
-.hem2-language-option:last-child{border-bottom:0}
-.hem2-language-option img{display:block;flex:0 0 24px;width:24px;height:17px;object-fit:cover;border:1px solid rgba(20,40,60,.12);box-sizing:border-box}
-.hem2-language-option::after{content:"←";margin-inline-start:auto;color:#9aa8b5;font-size:13px;font-weight:400;transition:color .18s ease,transform .18s ease}
-.hem2-language-option:hover,.hem2-language-option:focus-visible{background:#f3f7fc;color:#2459a8;outline:none}
-.hem2-language-option:hover::after,.hem2-language-option:focus-visible::after{color:#2459a8;transform:translateX(-2px)}
-@media(max-width:1000px){header .hem2-actions{gap:0}header .hem2-language>summary{min-height:42px}}
-@media(max-width:760px){.hem2-actions{margin-inline-start:0;align-self:flex-start}.hem2-language-menu{inset-inline-start:0;inset-inline-end:auto}}
-@media(max-width:380px){header .hem2-language>summary{padding-inline:7px;font-size:10px}}
-@media(prefers-reduced-motion:reduce){.hem2-language-menu,.hem2-language>summary,.hem2-language>summary b,.hem2-language-option,.hem2-language-option::after{animation:none;transition:none}}
+.public-site header.overlay .hem2-language-menu{position:absolute;z-index:1001;top:calc(100% + 8px);inset-inline-end:0;display:grid;gap:0;width:100%;min-width:0;box-sizing:border-box;padding:5px;overflow:hidden;transform-origin:top right;background:#fff;border:1px solid rgba(23,54,79,.14);border-radius:0;color:#17364f;box-shadow:0 12px 28px rgba(12,31,49,.16);animation:hem2-language-in .18s ease-out both}
+.public-site header.overlay .hem2-language-option{display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:46px;padding:10px 11px;border:0;border-bottom:1px solid #eef1f4;border-radius:0;background:#fff;color:#233f59;font:inherit;font-size:13px;font-weight:600;text-align:right;text-decoration:none;cursor:pointer;transition:background-color .18s ease,color .18s ease,border-color .18s ease,padding .18s ease}
+.public-site header.overlay .hem2-language-option:last-child{border-bottom:0}
+.public-site header.overlay .hem2-language-option img{display:block;flex:0 0 24px;width:24px;height:17px;object-fit:cover;border:1px solid rgba(20,40,60,.12);box-sizing:border-box}
+.public-site header.overlay .hem2-language-option::after{content:"←";margin-inline-start:auto;color:#9aa8b5;font-size:13px;font-weight:400;transition:color .18s ease,transform .18s ease}
+.public-site header.overlay .hem2-language-option:hover,.public-site header.overlay .hem2-language-option:focus-visible{background:#f3f7fc;color:#2459a8;outline:none}
+.public-site header.overlay .hem2-language-option:hover::after,.public-site header.overlay .hem2-language-option:focus-visible::after{color:#2459a8;transform:translateX(-2px)}
+@media(max-width:1000px){.public-site header.overlay .hem2-actions{gap:0}.public-site header.overlay .hem2-language>summary{min-height:42px;padding:7px 9px;font-size:11px}}
+@media(max-width:680px){.public-site header.overlay .hem2-actions{align-self:auto;margin:0}}
+@media(max-width:380px){.public-site header.overlay .hem2-language>summary{padding-inline:7px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.public-site header.overlay .hem2-language-menu,.public-site header.overlay .hem2-language>summary,.public-site header.overlay .hem2-language>summary b,.public-site header.overlay .hem2-language-option,.public-site header.overlay .hem2-language-option::after{animation:none;transition:none}}
