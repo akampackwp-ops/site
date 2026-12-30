@@ -29,6 +29,8 @@ $assert(str_contains($media, 'cms_media_http_etag($item, $info)')
     && str_contains($media, 'HTTP_IF_MODIFIED_SINCE')
     && str_contains($media, 'Last-Modified:'),
     'media endpoint uses content-aware validators and Last-Modified fallback');
+$assert(str_contains($media, 'strlen($ifNoneMatch) <= 8192'),
+    'media conditional request headers are bounded before parsing');
 $assert(str_contains($mediaHtaccess, 'Cache-Control "public, max-age=0, must-revalidate"')
     && str_contains($mediaHtaccess, 'X-Content-Type-Options "nosniff"'),
     'direct public media files use explicit revalidation and safe MIME handling');
