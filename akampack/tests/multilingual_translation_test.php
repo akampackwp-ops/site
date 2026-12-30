@@ -8,12 +8,12 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     $assertions++;
     if (!$condition) throw new RuntimeException('Multilingual static HTML integration failed: ' . $message);
 };
-$service = (string) file_get_contents($siteRoot . '/modules/multilingual/translation_service.php');
+$service = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents($siteRoot . '/modules/multilingual/translation_service.php'));
 $worker = (string) file_get_contents($siteRoot . '/bin/multilingual-worker.php');
 $rootRewrite = (string) file_get_contents($siteRoot . '/.htaccess');
 $publishedRules = (string) file_get_contents($siteRoot . '/published/.htaccess');
 $module = (string) file_get_contents($siteRoot . '/modules/multilingual/module.php');
-$static = (string) file_get_contents($siteRoot . '/static.php');
+$static = str_replace(["\\r\\n", "\\r"], "\\n", (string) file_get_contents($siteRoot . '/static.php'));
 $settings = (string) file_get_contents($siteRoot . '/admin/settings.php');
 $draftEndpoint = (string) file_get_contents($siteRoot . '/admin/multilingual-draft.php');
 
