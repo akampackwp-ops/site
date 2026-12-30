@@ -437,7 +437,7 @@ function cms_multilingual_replace_main_sections_for_draft(
             throw new InvalidArgumentException('پوسته HTML پیش‌نویس قابل‌خواندن نیست.');
         }
         $mainNodes = $document->getElementsByTagName('main');
-        if ($mainNodes->length !== 1 || !$mainNodes->item(0) instanceof DOMElement) {
+        if ($mainNodes->length !== 1 || !($mainNodes->item(0) instanceof DOMElement)) {
             throw new InvalidArgumentException('پوسته پیش‌نویس باید دقیقاً یک main داشته باشد.');
         }
         $main = $mainNodes->item(0);
