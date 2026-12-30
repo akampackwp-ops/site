@@ -117,6 +117,11 @@ $manualBuildPosition = strpos($githubPanelSource, 'cms_multilingual_process_queu
 $manualSyncPosition = strpos($githubPanelSource, "cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send')");
 $assert(is_int($manualBuildPosition) && is_int($manualSyncPosition) && $manualBuildPosition < $manualSyncPosition,
     'manual GitHub Send builds pending private locale HTML before attempting to push translation files');
+
+$assert(str_contains($githubPanelSource, 'entry.source_meta_hash <> SHA2')
+    && str_contains($githubPanelSource, 'source.excerpt')
+    && str_contains($githubPanelSource, 'entry.pending_body_html_path'),
+    'translation review and Send reconciliation include metadata-only changes and existing pending HTML drafts');
 $assert(str_contains($typographySource, 'font-family:DanaDigits;')
     && str_contains($typographySource, 'unicode-range:U+0030-0039')
     && str_contains($typographySource, 'html[lang^="en"] body')
