@@ -90,7 +90,7 @@ $publishedAtUtc = '';
 $expectedHash = (string) $item['source_hash'];
 $sourceText = json_encode($item['source_document']['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 $viewUrl = $isNew ? null : ($item['status'] === 'published'
-    ? CMS_BASE_PATH . '/' . ($item['content_type'] === 'page' ? 'page/' : 'article/') . rawurlencode((string) $item['slug']) . '/'
+    ? CMS_BASE_PATH . '/' . ($item['content_type'] === 'article' ? 'article/' : '') . rawurlencode((string) $item['slug']) . '/'
     : CMS_BASE_PATH . '/admin/content-preview.php?id=' . rawurlencode($id));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
