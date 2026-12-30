@@ -413,3 +413,85 @@ function cms_multilingual_section_memory_capture_validated_page(
         return 0;
     }
 }
+
+/**
+ * Replace only the main content of a private draft shell with reconciled sections.
+ * The shell is never a published artifact; callers must keep it in private storage.
+ */
+function cms_multilingual_replace_main_sections_for_draft(
+    string $shellHtml,
+    array $sections,
+    string $locale
+): string {
+    if (!in_array($locale, ['ar', 'en'], true) || $shellHtml === '' || !class_exists(DOMDocument::class)
+        || $sections === []) {
+        throw new InvalidArgumentException('پوسته یا سکشن‌های پیش‌نویس ترجمه معتبر نیستند.');
+    }
+    $previous = libxml_use_internal_errors(true);
+    try {
+        $document = new DOMDocument('1.0', 'UTF-8');
+        if (!$document->loadHTML(
+            '<?xml encoding="UTF-8">' . $shellHtml,
+            LIBXML_NONET | LIBXML_HTML_NODEFDTD
+        )) {
+            throw new InvalidArgumentException('پوسته HTML پیش‌نویس قابل‌خواندن نیست.');
+        }
+        $mainNodes = $document->getElementsByTagName('main');
+        if ($mainNodes->length !== 1 || !$mainNodes->item(0) instanceof DOMElement) {
+            throw new InvalidArgumentException('پوسته پیش‌نویس باید دقیقاً یک main داشته باشد.');
+        }
+        $main = $mainNodes->item(0);
+        foreach (iterator_to_array($main->childNodes) as $child) {
+            $main->removeChild($child);
+        }
+
+        $seen = [];
+        foreach ($sections as $section) {
+            if (!is_array($section)
+                || !is_string($section['id'] ?? null)
+                || !is_string($section['html'] ?? null)
+                || !in_array($section['status'] ?? '', ['approved', 'pending'], true)
+                || isset($seen[$section['id']])
+                || !cms_multilingual_section_html_has_identity($section['html'], $section['id'])) {
+                throw new InvalidArgumentException('یکی از سکشن‌های پیش‌نویس شناسه یا HTML معتبر ندارد.');
+            }
+            $seen[$section['id']] = true;
+            $fragment = new DOMDocument('1.0', 'UTF-8');
+            if (!$fragment->loadHTML(
+                '<?xml encoding="UTF-8"><div id="cms-section-draft-root">' . $section['html'] . '</div>',
+                LIBXML_NONET | LIBXML_HTML_NODEFDTD
+            )) {
+                throw new InvalidArgumentException('HTML یکی از سکشن‌های پیش‌نویس قابل‌خواندن نیست.');
+            }
+            $wrapper = null;
+            foreach ($fragment->getElementsByTagName('div') as $element) {
+                if ($element->getAttribute('id') === 'cms-section-draft-root') {
+                    $wrapper = $element;
+                    break;
+                }
+            }
+            if (!$wrapper instanceof DOMElement) {
+                throw new InvalidArgumentException('ریشه سکشن پیش‌نویس پیدا نشد.');
+            }
+            foreach ($wrapper->childNodes as $fragmentChild) {
+                $main->appendChild($document->importNode($fragmentChild, true));
+            }
+        }
+
+        $htmlNodes = $document->getElementsByTagName('html');
+        if ($htmlNodes->length === 1 && $htmlNodes->item(0) instanceof DOMElement) {
+            $htmlRoot = $htmlNodes->item(0);
+            $htmlRoot->setAttribute('lang', $locale);
+            $htmlRoot->setAttribute('dir', $locale === 'ar' ? 'rtl' : 'ltr');
+        }
+        $output = $document->saveHTML();
+        if (!is_string($output) || $output === '') {
+            throw new RuntimeException('ساخت HTML پیش‌نویس ترجمه ناموفق بود.');
+        }
+        $output = preg_replace('/\\A<\\?xml[^>]*>\\s*/i', '', $output) ?? $output;
+        return $output;
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+    }
+}
