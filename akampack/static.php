@@ -17,6 +17,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD
 
 if (!defined('CMS_SKIP_MODULE_BOOT')) define('CMS_SKIP_MODULE_BOOT', true);
 require_once __DIR__ . '/app/bootstrap.php';
+require_once __DIR__ . '/app/http_cache.php';
 if (!defined('CMS_INSTALLED') || CMS_INSTALLED !== true) {
     http_response_code(503);
     exit('سامانه نصب نشده یا فضای خصوصی آن در دسترس نیست.');
@@ -843,6 +844,23 @@ if ($canServe) {
     header($showStaticAdminTools
         ? 'Cache-Control: private, no-store, max-age=0, must-revalidate'
         : 'Cache-Control: public, max-age=0, must-revalidate');
+    // Validate public revalidation only after page HTML and shared fragments
+    // have been composed. This makes the validator cover the actual response,
+    // including the current shared header/footer and locale switcher.
+    if (!$showStaticAdminTools) {
+        $etag = '"' . hash('sha256', $html) . '"';
+        header('ETag: ' . $etag, true);
+        $requestMethod = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
+        if (in_array($requestMethod, ['GET', 'HEAD'], true)
+            && is_string($ifNoneMatch)
+            && cms_http_etag_matches_if_none_match($ifNoneMatch, $etag)) {
+            http_response_code(304);
+            header_remove('Content-Length');
+            header_remove('Content-Type');
+            exit;
+        }
+    }
     if (!$hasPublicModuleEntrypoints) header('Content-Length: ' . (string) strlen($html));
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
         echo $html;
