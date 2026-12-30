@@ -415,6 +415,8 @@ $bootstrap = file_get_contents($root . '/app/bootstrap.php');
 $githubClient = file_get_contents($root . '/app/github.php');
 $assert(str_contains($storage, 'function cms_media_storage_directories(bool $requirePublicWrite = true)')
     && str_contains($storage, '($requirePublicWrite && !is_writable($public))'), 'read-only public media scans do not require write permission on the source directory');
+$assert(str_contains($page, 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد.')
+    && str_contains($page, 'مسیر عمومی رسانه معتبر نیست.'), 'manual media upload reports a clear public-directory write permission error through its validation exception path');
 $assert(str_contains($repository, "cms_media_storage_directories(false)")
     && str_contains($repository, 'function cms_media_repository_import_public_directory'), 'public media import uses read-only access to the source directory');
 $assert(str_contains($bootstrap, "strtoupper((string) (\$_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET'")
