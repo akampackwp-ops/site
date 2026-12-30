@@ -14,7 +14,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
     http_response_code(405);
     exit;
 }
-cms_require_permission('content.manage');
+$pickerActor = cms_require_login();
+if (!cms_user_has_permission((int) $pickerActor['id'], 'content.manage')
+    && !cms_user_has_permission((int) $pickerActor['id'], 'media.manage')) {
+    http_response_code(403);
+    exit('اجازه دسترسی به کتابخانه رسانه را ندارید.');
+}
 
 $queryKeys = array_keys($_GET);
 if (array_diff($queryKeys, ['page', 'mime_type', 'search']) !== []) {
