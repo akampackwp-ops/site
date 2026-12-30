@@ -198,6 +198,19 @@ foreach (array_keys($uniqueIds) as $id) {
             ];
         } elseif ($action === 'delete') {
             cms_content_repository_delete($pdo, (int) $actor['id'], $id, $type, $hashes[$id]);
+            // The deleted source row is now absent, so the source builder purges
+            // its old Persian HTML; rebuilding the archive then mirrors the clean
+            // published tree into every enabled locale without translating it.
+            if (function_exists('cms_multilingual_build_source_entry')) {
+                try {
+                    cms_multilingual_build_source_entry($pdo, $id);
+                    if (function_exists('cms_multilingual_build_source_archive')) {
+                        cms_multilingual_build_source_archive($pdo);
+                    }
+                } catch (Throwable $exception) {
+                    error_log('CMS multilingual HTML cleanup after content deletion failed: ' . $exception->getMessage());
+                }
+            }
             cms_security_audit_log('content_deleted', (string) $actor['username'], $remoteIp);
         } elseif ($action === 'publish') {
             if ($item['status'] !== 'draft') {
