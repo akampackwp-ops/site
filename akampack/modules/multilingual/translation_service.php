@@ -777,7 +777,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 }
                 continue;
             }
-            if (is_array($stored)
+            if (empty($artifact['is_pending']) && is_array($stored)
                 && preg_match('/\A[a-f0-9]{40}\z/iD', (string) ($stored['github_sha'] ?? '')) === 1) {
                 // A missing remote target is not recreated from an old local translation cache.
                 $unchanged[] = $relativePath;
