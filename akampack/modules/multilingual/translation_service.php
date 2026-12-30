@@ -2050,8 +2050,8 @@ function cms_multilingual_featured_image_metadata(?array $featuredImage, string 
     } elseif (!str_starts_with(strtolower($url), 'https://')) {
         return $result;
     }
-    $escapedUrl = cms_content_render_escape($url);
-    $escapedAlt = cms_content_render_escape($alt);
+    $escapedUrl = htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $escapedAlt = htmlspecialchars($alt, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $result['url'] = $url;
     $result['alt'] = $alt;
     $result['head'] = '<meta property="og:image" content="' . $escapedUrl . '">'
