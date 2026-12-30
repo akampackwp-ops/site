@@ -30,7 +30,7 @@ $configSource = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export([
         'user' => 'cms_user',
         'password' => "secret\\\\value'quoted",
     ],
-]) . ";\n";
+], true) . ";\n";
 $parsed = cms_installation_diagnostic_parse_config($configSource);
 $assert(($parsed['private_path'] ?? null) === '/srv/private/cms storage', 'literal config parser preserves private path');
 $assert(($parsed['windows_path'] ?? null) === 'C:\\xampp\\private storage', 'literal config parser preserves Windows path separators');
