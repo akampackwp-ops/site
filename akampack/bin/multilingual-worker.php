@@ -123,6 +123,20 @@ try {
     $unchangedNoticeCount = 0;
     $noticeSourceIds = is_array($buildResult['notice_source_ids'] ?? null)
         ? array_values(array_unique(array_filter($buildResult['notice_source_ids'], 'is_string'))) : [];
+    // Backfill the notification for every published page/article on every run.
+    // The notice path is unique per source and locale, so unchanged pages are
+    // detected as unchanged while missing or stale notices are recreated.
+    // This closes gaps left by older installs, interrupted queues and locale
+    // activation that happened before all source HTML was synchronized.
+    $allPublishedNoticeIds = $pdo->query(
+        "SELECT public_id FROM content_items
+         WHERE status = 'published' AND content_type IN ('page', 'article')
+         ORDER BY content_type, slug, public_id"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $noticeSourceIds = array_values(array_unique(array_filter(
+        array_merge($noticeSourceIds, $allPublishedNoticeIds),
+        static fn ($sourceId): bool => is_string($sourceId) && $sourceId !== ''
+    )));
     foreach ($noticeSourceIds as $noticeSourceId) {
         try {
             $noticeResult = cms_multilingual_publish_translation_notices($pdo, $noticeSourceId);

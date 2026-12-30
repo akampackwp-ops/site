@@ -136,8 +136,10 @@ $assert(str_contains($typographySource, 'font-family:DanaDigits;')
 $assert(!str_contains($workerSource, 'cms_multilingual_sync_published_html_to_github')
     && !str_contains($workerSource, 'cms_github_workspace_request')
     && str_contains($workerSource, 'cms_multilingual_publish_translation_notices')
+    && str_contains($workerSource, "WHERE status = 'published' AND content_type IN ('page', 'article')")
+    && str_contains($workerSource, 'array_merge($noticeSourceIds, $allPublishedNoticeIds)')
     && str_contains($githubPanelSource, 'cms_multilingual_publish_queued_translation_notices'),
-    'background worker queues notices locally while only the explicit GitHub Send action publishes them');
+    'background worker backfills a notice for every published page/article while only explicit GitHub Send publishes notices');
 $assert(str_contains($serviceSource, "string \$direction = 'both'")
     && str_contains($serviceSource, "if ((\$direction === 'send' && !\$isSource && empty(\$artifact['is_pending']))")
     && str_contains($serviceSource, 'Create source-derived translation HTML draft')
