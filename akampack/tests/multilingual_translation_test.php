@@ -76,8 +76,12 @@ $assert(str_contains($service, 'function cms_multilingual_build_route_type_map(P
     && str_contains($service, 'locale-route-map.html')
     && str_contains($service, 'cms_multilingual_build_route_type_map($pdo);'),
     'the build worker generates a published page/article route manifest alongside locale homepage metadata');
-$assert(str_contains($service, '\\x{200C}')
-    && str_contains($static, '\\x{200C}'),
+$routeMapBuilderStart = strpos($service, 'function cms_multilingual_build_route_type_map');
+$routeMapBuilderEnd = strpos($service, "\nfunction cms_multilingual_invalidate_route_type_map", $routeMapBuilderStart === false ? 0 : $routeMapBuilderStart);
+$routeMapBuilder = $routeMapBuilderStart !== false && $routeMapBuilderEnd !== false
+    ? substr($service, $routeMapBuilderStart, $routeMapBuilderEnd - $routeMapBuilderStart) : '';
+$assert(str_contains($routeMapBuilder, '\\\\x{200C}')
+    && str_contains($static, '\\\\x{200C}'),
     'route manifest generation and lookup accept Persian ZWNJ and combining-mark slugs');
 $assert(str_contains($service, 'cms_multilingual_invalidate_route_type_map();')
     && str_contains($service, 'A failed job may have changed publication state'),
