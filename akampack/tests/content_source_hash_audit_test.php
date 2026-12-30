@@ -13,6 +13,18 @@ $assert = static function (bool $condition, string $message): void {
 };
 
 $assert(str_contains($source, "if (PHP_SAPI !== 'cli')"), 'audit is CLI-only and cannot be invoked over HTTP');
+$adminPath = dirname(__DIR__) . '/admin/content-integrity.php';
+$adminSource = file_get_contents($adminPath);
+if (!is_string($adminSource)) {
+    throw new RuntimeException('Could not read the admin content integrity page.');
+}
+$assert(str_contains($adminSource, "cms_require_permission('settings.manage')"), 'admin report requires settings management permission');
+$assert(str_contains($adminSource, "['GET', 'HEAD']"), 'admin report is read-only and rejects mutation request methods');
+$assert(str_contains($adminSource, 'cms_content_json_read_path($filePath)'), 'admin report hashes exact bytes through the safe read-only reader');
+$assert(str_contains($adminSource, "WHERE status = 'published'"), 'admin report checks published content only');
+$assert(str_contains($adminSource, "substr($dbHash, 0, 16)"), 'admin report limits displayed hashes to a short prefix');
+$assert(!preg_match('/\\b(?:INSERT\\s+INTO|UPDATE\\s+[a-z_]+|DELETE\\s+FROM|ALTER\\s+TABLE|DROP\\s+TABLE|CREATE\\s+TABLE)\\b/i', $adminSource), 'admin report contains no SQL mutation statements');
+$assert(!preg_match('/\\b(?:file_put_contents|fwrite|unlink|rename|mkdir|chmod)\\s*\\(/i', $adminSource), 'admin report contains no filesystem mutation calls');
 $assert(str_contains($source, "WHERE status = 'published'"), 'audit scopes the report to published content');
 $assert(str_contains($source, 'cms_content_json_read_path($filePath)'), 'audit hashes exact bytes through the checked read-only file reader');
 $assert(str_contains($source, 'hash_equals($expectedHash, $file[\'hash\'])'), 'audit compares the file hash with SQL metadata');
@@ -20,4 +32,4 @@ $assert(!str_contains($source, 'cms_content_json_paths('), 'audit does not call 
 $assert(!preg_match('/\\b(?:INSERT\\s+INTO|UPDATE\\s+[a-z_]+|DELETE\\s+FROM|ALTER\\s+TABLE|DROP\\s+TABLE|CREATE\\s+TABLE)\\b/i', $source), 'audit contains no SQL mutation statements');
 $assert(!preg_match('/\\b(?:file_put_contents|fwrite|unlink|rename|mkdir|chmod)\\s*\\(/i', $source), 'audit contains no filesystem mutation calls');
 
-echo "Content source hash audit tests passed: 7 assertions.\n";
+echo "Content source hash audit tests passed: 14 assertions.\n";
