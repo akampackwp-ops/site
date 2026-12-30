@@ -1201,31 +1201,31 @@ try {
         // MariaDB rows; verify canonical, hreflang and in-page language switcher output.
         $sourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/source-guide/', 'article', $articlePublicId
+            '/article/source-guide/', 'article', $articlePublicId
         );
         $englishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/guide-english/', 'article', $articlePublicId
+            '/en/article/guide-english/', 'article', $articlePublicId
         );
         $arabicDocument = cms_multilingual_build_document(
             $pdo, 'ar', 'rtl', 'دليل عربي', '', '<p>نص عربي</p>',
-            '/ar/dalil-arabi/', 'article', $articlePublicId
+            '/ar/article/dalil-arabi/', 'article', $articlePublicId
         );
-        $assert(str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/source-guide/">')
-            && str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/guide-english/"')
-            && str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/dalil-arabi/"')
+        $assert(str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/article/source-guide/">')
+            && str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
+            && str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
             && str_contains($sourceDocument, 'public-language-switcher')
             && str_contains($sourceDocument, 'hreflang="fa" aria-current="page"'),
             'rendered Persian article has its own canonical plus verified English and Arabic alternates and switcher');
-        $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/guide-english/">')
-            && str_contains($englishDocument, 'hreflang="fa" href="http://migration-test.example.test/source-guide/"')
-            && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/dalil-arabi/"')
+        $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/guide-english/">')
+            && str_contains($englishDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
+            && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
             && str_contains($englishDocument, 'public-language-switcher')
             && str_contains($englishDocument, 'hreflang="en" aria-current="page"'),
             'rendered English article has reciprocal Persian and Arabic hreflang and direct same-article switcher links');
-        $assert(str_contains($arabicDocument, '<link rel="canonical" href="http://migration-test.example.test/ar/dalil-arabi/">')
-            && str_contains($arabicDocument, 'hreflang="fa" href="http://migration-test.example.test/source-guide/"')
-            && str_contains($arabicDocument, 'hreflang="en" href="http://migration-test.example.test/en/guide-english/"')
+        $assert(str_contains($arabicDocument, '<link rel="canonical" href="http://migration-test.example.test/ar/article/dalil-arabi/">')
+            && str_contains($arabicDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
+            && str_contains($arabicDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
             && str_contains($arabicDocument, 'public-language-switcher')
             && str_contains($arabicDocument, 'hreflang="ar" aria-current="page"'),
             'rendered Arabic article has reciprocal Persian and English hreflang and direct same-article switcher links');
@@ -1306,8 +1306,8 @@ try {
             && str_contains($sitemapXml, 'hreflang="fa"')
             && str_contains($sitemapXml, 'hreflang="en"')
             && str_contains($sitemapXml, 'hreflang="x-default"')
-            && str_contains($sitemapXml, 'http://migration-test.example.test/source-guide/')
-            && str_contains($sitemapXml, 'http://migration-test.example.test/en/guide-english/'),
+            && str_contains($sitemapXml, 'http://migration-test.example.test/article/source-guide/')
+            && str_contains($sitemapXml, 'http://migration-test.example.test/en/article/guide-english/'),
             'post-upgrade sitemap contains canonical homepage and article URLs with reciprocal hreflang and x-default');
 
         $urlBlocks = static function (string $xml): array {
@@ -1328,8 +1328,8 @@ try {
             return $result;
         };
         $parsedSitemap = $urlBlocks($sitemapXml);
-        $sourceArticleUrl = 'http://migration-test.example.test/source-guide/';
-        $translatedArticleUrl = 'http://migration-test.example.test/en/guide-english/';
+        $sourceArticleUrl = 'http://migration-test.example.test/article/source-guide/';
+        $translatedArticleUrl = 'http://migration-test.example.test/en/article/guide-english/';
         $assert(($parsedSitemap[$sourceArticleUrl]['en'] ?? null) === $translatedArticleUrl
             && ($parsedSitemap[$translatedArticleUrl]['fa'] ?? null) === $sourceArticleUrl
             && ($parsedSitemap[$sourceArticleUrl]['x-default'] ?? null) === $sourceArticleUrl,
@@ -1508,14 +1508,14 @@ try {
             'core SEO post sitemap also excludes noindex locale URLs and hreflang alternates');
         $noindexSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/source-guide/', 'article', $articlePublicId, 'index,follow'
+            '/article/source-guide/', 'article', $articlePublicId, 'index,follow'
         );
         $noindexEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/guide-english/', 'article', $articlePublicId, 'noindex,follow'
+            '/en/article/guide-english/', 'article', $articlePublicId, 'noindex,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang="en"')
-            && str_contains($noindexSourceDocument, 'href="/en/guide-english/"')
+            && str_contains($noindexSourceDocument, 'href="/en/article/guide-english/"')
             && !str_contains($noindexEnglishDocument, '<link rel="alternate" hreflang=')
             && str_contains($noindexEnglishDocument, 'public-language-switcher'),
             'noindex translated pages remain available in the user switcher but are excluded from every document hreflang set');
@@ -1524,11 +1524,11 @@ try {
         $pdo->exec("UPDATE mod_multilingual_languages SET robots = 'noindex,follow' WHERE locale = 'fa'");
         $noindexSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/source-guide/', 'article', $articlePublicId, 'noindex,follow'
+            '/article/source-guide/', 'article', $articlePublicId, 'noindex,follow'
         );
         $indexableEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/guide-english/', 'article', $articlePublicId, 'index,follow'
+            '/en/article/guide-english/', 'article', $articlePublicId, 'index,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang=')
             && str_contains($noindexSourceDocument, 'public-language-switcher')
@@ -1885,7 +1885,7 @@ try {
             && !is_file($localeRedirectsPath),
             'changing a locale prefix keeps its new route and old-prefix redirect unpublished but marks both as temporarily pending');
         $renamedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $renamedArticleUrl = 'http://migration-test.example.test/eng/guide-english/';
+        $renamedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
         $assert(!isset($renamedSitemap[$renamedArticleUrl]),
             'renaming an unready locale prefix does not expose translated sitemap locations prematurely');
         // Subsequent redirect and sitemap assertions use a ready locale fixture.
@@ -1977,7 +1977,7 @@ try {
             'disabling a locale removes its complete generated public output directory');
         $disabledEnglishDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/source-guide/', 'article', $articlePublicId
+            '/article/source-guide/', 'article', $articlePublicId
         );
         $assert(!str_contains($disabledEnglishDocument, 'hreflang="en"')
             && !str_contains($disabledEnglishDocument, 'href="http://migration-test.example.test/eng/'),
@@ -2156,15 +2156,15 @@ try {
         )->execute(['source_id' => $articlePublicId]);
         cms_multilingual_build_sitemap($pdo);
         $slugEditedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $oldPrefixArticleUrl = 'http://migration-test.example.test/eng/guide-english/';
-        $updatedArticleUrl = 'http://migration-test.example.test/eng/guide-english-updated/';
+        $oldPrefixArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
+        $updatedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english-updated/';
         $updatedSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/source-guide/', 'article', $articlePublicId
+            '/article/source-guide/', 'article', $articlePublicId
         );
         $updatedEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/eng/guide-english-updated/', 'article', $articlePublicId
+            '/eng/article/guide-english-updated/', 'article', $articlePublicId
         );
         $assert(isset($slugEditedSitemap[$updatedArticleUrl])
             && !isset($slugEditedSitemap[$oldPrefixArticleUrl])
@@ -2188,7 +2188,7 @@ try {
         $withdrawnSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $withdrawnSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/source-guide/', 'article', $articlePublicId
+            '/article/source-guide/', 'article', $articlePublicId
         );
         $assert(!isset($withdrawnSitemap[$updatedArticleUrl])
             && !isset($withdrawnSitemap[$sourceArticleUrl]['en'])
@@ -2204,7 +2204,7 @@ try {
              WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en' AND content_type = 'article'"
         );
         cms_multilingual_build_sitemap($pdo);
-        $currentTranslatedArticleUrl = 'http://migration-test.example.test/eng/guide-english/';
+        $currentTranslatedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
         cms_multilingual_save_entry_robots($pdo, $articlePublicId, 'en', 'noindex,follow');
         $savedTranslationRobots = $pdo->prepare(
             'SELECT robots FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale'
