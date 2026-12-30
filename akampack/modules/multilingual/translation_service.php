@@ -726,6 +726,11 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 if (!is_string($sourceHtml) || $sourceHtml === '') {
                     throw new RuntimeException('خواندن HTML فارسی مبدأ برای مقایسه ترجمه ناموفق بود.');
                 }
+                $sourceHtml = cms_multilingual_set_translation_excerpt_source(
+                    $sourceHtml,
+                    $sourceHtml,
+                    (string) ($artifact['source_excerpt'] ?? '')
+                );
                 cms_multilingual_assert_html_translation_structure($sourceHtml, $remoteHtml, $artifact['locale']);
                 if (in_array($artifact['type'], ['page', 'article'], true)) {
                     // Capture only after the current-source marker, localization and
