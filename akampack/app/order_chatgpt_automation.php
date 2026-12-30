@@ -456,37 +456,9 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
                 // order only when at least one of their three required SEO fields is missing.
                 // A fully populated page skips SEO ordering and may proceed to translation.
                 $eventType = (string) ($event['event_type'] ?? '');
-                // Translation notifications are independent of SEO readiness and scores.
-                // SEO-specific events never create translation work.
-                if (!in_array($eventType, ['seo_delivery_applied', 'seo_score_updated'], true)) {
-                    $moduleState = function_exists('cms_module_state_read') ? cms_module_state_read() : [];
-                    $multilingualManifest = function_exists('cms_module_manifest') ? cms_module_manifest('multilingual') : [];
-                    $multilingualReady = ($moduleState['multilingual']['status'] ?? '') === 'active'
-                        && is_string($moduleState['multilingual']['version'] ?? null)
-                        && is_string($multilingualManifest['version'] ?? null)
-                        && hash_equals((string) $multilingualManifest['version'], (string) $moduleState['multilingual']['version']);
-                    if ($multilingualReady) {
-                        require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
-                        $targetLocales = null;
-                        if ($eventType === 'language_enabled') {
-                            $targetLocale = is_string($event['target_locale'] ?? null) ? $event['target_locale'] : '';
-                            if ($targetLocale === '') throw new RuntimeException('زبان هدف اعلان ترجمه معتبر نیست.');
-                            $targetLocales = [$targetLocale];
-                        }
-                        $noticeResult = cms_multilingual_publish_translation_notices(
-                            $pdo,
-                            (string) $event['content_id'],
-                            $targetLocales
-                        );
-                        $event['translation_notice_locales'] = $noticeResult['published'] ?? [];
-                        $event['translation_notice_unchanged'] = $noticeResult['unchanged'] ?? [];
-                        $event['result'] = 'translation-notices-published';
-                    } else {
-                        $event['result'] = 'multilingual-module-inactive; SEO processing completed';
-                    }
-                } else {
-                    $event['result'] = 'seo-event-only; translation-notice-skipped';
-                }
+                // Translation notices are manual-only. Saving or publishing content
+                // must never create a translation request or publish a notice.
+                $event['result'] = 'translation-notice-skipped-manual-request-only';
 
                 $shouldCreateSeoOrder = !in_array($eventType, ['seo_delivery_applied', 'language_enabled', 'seo_score_updated', 'translation_reconcile'], true);
                 if ($shouldCreateSeoOrder) {
