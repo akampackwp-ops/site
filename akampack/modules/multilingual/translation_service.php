@@ -1895,7 +1895,7 @@ function cms_multilingual_content_html_path(string $locale, string $contentType,
 function cms_multilingual_html_source_identity(string $html): ?string
 {
     if ($html === '' || strlen($html) > 33554432
-        || preg_match('~<html\\b[^>]*\\bdata-cms-source-id\\s*=\\s*(["\\'])([A-Z0-9]{26})\\1~i', $html, $matches) !== 1) {
+        || preg_match("~<html\\b[^>]*\\bdata-cms-source-id\\s*=\\s*([\"'])([A-Z0-9]{26})\\1~i", $html, $matches) !== 1) {
         return null;
     }
     return strtoupper($matches[2]);

@@ -160,10 +160,14 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
     'GitHub dashboard shows translation work in the unified orders list, marks unsent items grey and enables Send only for pending notices');
-$assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool')
+$assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool')
     && str_contains($serviceSource, "'fa'")
-    && str_contains($serviceSource, 'cms_multilingual_store_source_output('),
-    'Persian HTML is generated from canonical source JSON and its path/hash are recorded');
+    && str_contains($serviceSource, 'cms_multilingual_store_source_output(')
+    && str_contains($serviceSource, 'data-cms-source-id')
+    && str_contains($serviceSource, 'function cms_multilingual_html_source_identity')
+    && str_contains($serviceSource, '$identityPaths[$identity]')
+    && str_contains($serviceSource, 'blog/, articles/ and _shared/ keep'),
+    'Persian and translated HTML share a stable source identity while shared directory names remain unchanged');
 $assert(str_contains($serviceSource, 'published/fa/')
     && str_contains($serviceSource, "cms_multilingual_content_html_path('fa'")
     && str_contains($serviceSource, "if (\$item['content_type'] === 'article') \$sourceSegments[] = 'article';"),
