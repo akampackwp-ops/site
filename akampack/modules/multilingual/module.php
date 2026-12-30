@@ -668,8 +668,21 @@ return [
                     'INSERT INTO mod_multilingual_migrations (migration_key) VALUES (:migration_key)'
                 )->execute(['migration_key' => 'source-html-stable-identity-v1']);
             }
-            // This stage only mirrors Persian published files into enabled locale folders.
-            // Translation queues and automatic ChatGPT order generation are intentionally not run here.
+            // Rebuild every published Persian page/article so newly supported SEO and
+            // featured-image metadata are present before the current HTML is mirrored.
+            // This is a source rebuild only: it does not translate content or enqueue orders.
+            $publishedSourceIds = $pdo->query(
+                "SELECT public_id FROM content_items
+                 WHERE status = 'published' AND content_type IN ('page', 'article')
+                 ORDER BY content_type ASC, id ASC"
+            )->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($publishedSourceIds as $publishedSourceId) {
+                if (is_string($publishedSourceId) && cms_content_json_id_is_valid($publishedSourceId)) {
+                    cms_multilingual_build_source_entry($pdo, $publishedSourceId, false);
+                }
+            }
+            cms_multilingual_build_source_archive($pdo);
+            cms_multilingual_build_shared_chrome($pdo, 'fa', true);
             cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
             cms_multilingual_build_locale_map($pdo);
             cms_multilingual_build_homepage_map($pdo);
