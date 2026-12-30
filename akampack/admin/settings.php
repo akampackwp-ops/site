@@ -887,6 +887,7 @@ if ($multilingualEnabled) {
                     OR e.source_meta_hash IS NULL
                     OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31),
                          COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256)
+                    OR (COALESCE(c.excerpt, '') <> '' AND (e.excerpt IS NULL OR e.excerpt = ''))
                     OR (e.pending_body_html_path IS NOT NULL AND e.pending_body_html_path <> ''))
              ORDER BY e.locale, e.source_content_id"
         )->fetchAll(PDO::FETCH_ASSOC);
