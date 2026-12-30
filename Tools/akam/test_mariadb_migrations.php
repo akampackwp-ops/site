@@ -1212,6 +1212,7 @@ try {
         $runtimeNoticeCount->execute(['source_id' => $runtimeSourceId]);
         $assert(($runtimeNoticeResult['status'] ?? '') === 'queued'
             && count($runtimeNoticeResult['queued'] ?? []) === 1
+            && (int) ($runtimeNoticeResult['draft_builds_queued'] ?? 0) === 1
             && is_array($runtimeTargetEntry)
             && ($runtimeTargetEntry['status'] ?? '') === 'draft'
             && ($runtimeTargetEntry['html_path'] ?? '') === 'published/ru-RU/' . $runtimeSourceSlug . '/index.html'
