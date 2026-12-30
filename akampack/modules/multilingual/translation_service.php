@@ -282,6 +282,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'مسیر انتشار مقصد پس از تأیید: ' . $targetPath . "\n"
             . 'فایل HTML مقصد برای ترجمه: ' . $draftPath . "\n"
             . "فایل هم‌نام مقصد از HTML کامل فارسی ساخته شده است؛ دقیقاً همین فایل را ترجمه و ویرایش کن و نام آن را تغییر نده. پس از تأیید، CMS ترجمه را به مسیر انتشار منتقل می‌کند. فایل جایگزین نساز.\n"
+            . "ویژگی data-translation-excerpt خلاصهٔ مستقل مقاله برای کارت‌های آرشیو است؛ متن داخل آن را هم ترجمه کن و نام و ساختار این ویژگی را حفظ کن.\n"
             . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
             . $pendingSectionLine
             . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
