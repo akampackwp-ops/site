@@ -139,6 +139,12 @@ $assert(str_contains($service, '$legacyPagePath')
     && str_contains($syncSource, 'cms_multilingual_ensure_directory($root, $publishedSegments)'),
     'legacy translated page paths remain valid and local HTML stays aligned with its tracked GitHub path');
 
+$assert(str_contains($syncSource, 'source.excerpt AS source_excerpt')
+    && str_contains($syncSource, 'excerpt = IF(:current_source = 1, :excerpt, excerpt)')
+    && str_contains($syncSource, 'cms_multilingual_extract_translation_excerpt($remoteHtml)')
+    && str_contains($service, 'COALESCE(c.excerpt,'),
+    'translated article excerpts are versioned, validated and stored independently of SEO fields');
+
 $assert(str_contains($service, 'catch (DomainException $sectionIdentityError)')
     && str_contains($service, ': $sourceHtml;')
     && str_contains($service, 'cms_multilingual_prepare_translation_draft_html($draftHtml, $locale, $sourceFingerprint)'),
