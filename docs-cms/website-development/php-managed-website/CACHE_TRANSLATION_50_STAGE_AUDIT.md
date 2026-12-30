@@ -113,3 +113,11 @@ PR: #18 (Draft)
 - **مراحل ۴۸ تا ۵۰ باز هستند** و به حافظه/reconciliation و staging واقعی وابسته‌اند.
 - ETag به‌صورت weak صادر می‌شود و `Vary: Accept-Encoding` دارد تا فشرده‌سازی Apache/PHP باعث strong-validator نادرست نشود. تست helper شامل strong/weak/wildcard/list و ورودی نامعتبر است.
 - آخرین commit کد/test: `e2f3f11239608b88564d40be0461ff85d8b96813`. نتیجهٔ CI همین SHA هنوز در GitHub ظاهر نشده؛ تا ثبت نتیجه، اصلاح کش را «تست‌شده» اعلام نمی‌کنم.
+
+
+## یافتهٔ تکمیلی shared translation و CI — ۳۰ دسامبر ۲۰۲۶
+
+- بازبینی `module.php`, `translation_service.php`, `module.json` و مسیرهای admin نشان داد جدول `mod_multilingual_shared` ساخته و از آن خوانده می‌شود، اما در این مسیرها هیچ عملیات INSERT/UPDATE برای ثبت ترجمهٔ shared پیدا نشد؛ endpointهای قدیمی shared import/export نیز HTTP 410 برمی‌گردانند. بنابراین باید مسیر نوشتن/تأیید shared translation از نو طراحی شود و صرف وجود جدول، گردش کاری کامل محسوب نمی‌شود.
+- کلید HTMLهای shared برای متن و attribute از index ترتیبی DOM ساخته می‌شود (مثل `:0`, `:1`)، نه ID پایدار node. اضافه/حذف متن پیش از یک node می‌تواند indexهای بعدی را جابه‌جا کند؛ source_hash جلوی استفاده از ترجمه با متن متفاوت را می‌گیرد، اما contextهای یکسان و هم‌متن هنوز ممکن است mapping اشتباه داشته باشند. پیش از تغییر کلیدها باید migration سازگار با داده‌های قدیمی طراحی شود.
+- ETag helper و پاسخ 304 در commitهای `c342664`, `8dbfeab`, `dc11935`, `06643e0`, `e2f3f11` افزوده شدند. PHP tests، PHP module، Windows، builder JS، SEO editor، public UI و site sync برای SHA `e2f3f11239608b88564d40be0461ff85d8b96813` موفق گزارش شدند. اجرای MariaDB و browser در تلاش مجدد هنگام مشاهده در حال اجرا بود؛ برخی jobهای قبلی cancelled شدند، بنابراین ماتریس نهایی هنوز سبز کامل اعلام نمی‌شود.
+- شاخهٔ PR هنوز Draft است. ETag پاسخ عمومی weak است، `Vary: Accept-Encoding` دارد و پس از composition کامل محاسبه می‌شود؛ پاسخ دارای ابزار مدیریت از این مسیر عبور نمی‌کند و `private, no-store` باقی می‌ماند.
