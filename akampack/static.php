@@ -641,7 +641,13 @@ if ($canServe) {
             } else {
                 // Do not show an empty language control when no alternate is published.
                 $sharedHeader = preg_replace(
-                    '~<details\\s+class=["\\x27]public-language-dropdown["\\x27]>.*?</details>~is',
+                    '~<div\\s+class=["\\x27]hem2-actions["\\x27]>.*?</div>\\s*</div>~is',
+                    '',
+                    $sharedHeader,
+                    1
+                ) ?? $sharedHeader;
+                $sharedHeader = preg_replace(
+                    '~<details\\s+class=["\\x27](?:hem2-language|public-language-dropdown)["\\x27]>.*?</details>~is',
                     '',
                     $sharedHeader
                 ) ?? $sharedHeader;
