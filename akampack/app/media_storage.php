@@ -195,7 +195,7 @@ function cms_media_storage_directories(bool $requirePublicWrite = true): array
         throw new RuntimeException('مسیر عمومی رسانه معتبر نیست.');
     }
     $protection = $publicReal . DIRECTORY_SEPARATOR . '.htaccess';
-    $rules = "Options -Indexes\n<FilesMatch \"^\\.\">\n  Require all denied\n</FilesMatch>\nRemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl\n<FilesMatch \"(?i)\.(php[0-9]?|phtml|phar|cgi|pl|shtml|htaccess)$\">\n  Require all denied\n</FilesMatch>\n<IfModule mod_mime.c>\n  AddType image/jpeg .jpg .jpeg\n  AddType image/png .png\n  AddType image/webp .webp\n  AddType video/mp4 .mp4\n  AddType video/webm .webm\n</IfModule>\n";
+    $rules = "Options -Indexes\n<FilesMatch \"^\\.\">\n  Require all denied\n</FilesMatch>\nRemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl\n<FilesMatch \"(?i)\.(php[0-9]?|phtml|phar|cgi|pl|shtml|htaccess)$\">\n  Require all denied\n</FilesMatch>\n<IfModule mod_mime.c>\n  AddType image/jpeg .jpg .jpeg\n  AddType image/png .png\n  AddType image/webp .webp\n  AddType video/mp4 .mp4\n  AddType video/webm .webm\n</IfModule>\n<IfModule mod_headers.c>\n  Header set Cache-Control \\\"public, max-age=0, must-revalidate\\\"\n  Header set X-Content-Type-Options \\\"nosniff\\\"\n  Header set Cross-Origin-Resource-Policy \\\"same-site\\\"\n</IfModule>\n";
     if (is_link($protection)) {
         throw new RuntimeException('فایل حفاظت پوشه رسانه معتبر نیست.');
     }
