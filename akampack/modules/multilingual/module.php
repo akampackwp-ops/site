@@ -148,6 +148,8 @@ return [
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
             cms_multilingual_seed_supported_languages($pdo);
+            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
+            // Loading shared SEO automation helpers does not enqueue translation events.
             // Installation creates the language tables only; published HTML mirroring is handled by activation/update.
 
         },
@@ -160,6 +162,7 @@ return [
                 throw new RuntimeException('پوشه خروجی چندزبانه ساخته نشد.');
             }
             $pdo = ($context['database'])();
+            require_once dirname(__DIR__, 2) . '/app/order_chatgpt_automation.php';
             // Activation only mirrors the Persian public tree. It must not enqueue
             // translation jobs or generate translated locale HTML automatically.
             cms_multilingual_build_shared_chrome($pdo, 'fa');
