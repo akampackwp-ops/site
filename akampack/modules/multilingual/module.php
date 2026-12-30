@@ -597,7 +597,7 @@ return [
             // Clear legacy destination excerpts so they are translated from the same HTML artifact.
             // SEO fields never participate in translation freshness or public readiness.
             $fromVersion = (string) ($context['from_version'] ?? '0');
-            if (version_compare($fromVersion, '1.18.60', '<')) {
+            if (version_compare($fromVersion, '1.18.61', '<')) {
                 $pdo->exec(
                     "UPDATE mod_multilingual_entries e
                      INNER JOIN content_items c ON c.public_id = e.source_content_id
