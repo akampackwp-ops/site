@@ -150,3 +150,12 @@ PR: #18 (Draft)
 
 ### تکمیل ماتریس CI برای commit کد `ebeb5a62aa91ade2f72a4aad115a2701cf7e0335`
 در بررسی نهایی، هر ۱۰ workflow مربوط به همان commit با `completed/success` تمام شدند: PHP syntax/tests، PHP module، MariaDB integration، Windows، builder JS، public UI، browser tests، expanded UI/SEO، SEO editor و site sync. این نتیجه فقط کد/تست‌های همان commit را تأیید می‌کند؛ staging و هاست production را تأیید نمی‌کند.
+
+
+## شروع حافظهٔ سکشن‌محور جدید — نسخهٔ 1.18.58
+
+- جدول مستقل `mod_multilingual_section_memory` اضافه شد؛ جدول قدیمی `mod_multilingual_segment_memory` احیا نشده است.
+- کلید یکتا: source content + locale + section ID + source fingerprint؛ هر revision منبع تاریخچهٔ مستقل دارد. رکورد شامل HTML فارسی، HTML ترجمه، وضعیت pending/approved/superseded، hash ترجمه و اطلاعات تأیید است.
+- جدول در نصب تازه و ارتقای ماژول ساخته می‌شود؛ هیچ ردیف یا فایل ترجمهٔ قبلی پاک نمی‌شود. نسخهٔ ماژول به `1.18.58` رسید.
+- آزمون واقعی MariaDB برای ایجاد schema در نصب و ارتقا در هر دو نسخهٔ 10.11 و 11.4 موفق شد. PHP lint و isolated tests و module contract نیز موفق شدند.
+- هنوز هیچ worker یا import/export فعالی به این جدول وصل نشده است؛ تا تکمیل writer/reader، extraction سکشن و staging مقصد، این جدول صرفاً زیرساخت امن و بدون اثر بر صفحات منتشرشده است.
