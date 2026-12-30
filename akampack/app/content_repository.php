@@ -486,12 +486,6 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
         if ($metadata['content_type'] === 'article') {
             cms_content_category_sync($pdo, $databaseId, $metadata['category_ids']);
         }
-        if (function_exists('cms_multilingual_queue_source_change')) {
-            cms_multilingual_queue_source_change($pdo, $id, 'source-created');
-            if ($targetStatus === 'published') {
-                cms_multilingual_queue_source_change($pdo, $id, 'source-publication-changed');
-            }
-        }
         if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $id, 'active', $authorId);
         $commitAttempted = true;
         $pdo->commit();
@@ -797,12 +791,6 @@ function cms_content_repository_update(
         if ($metadata['content_type'] === 'article') {
             cms_content_category_sync($pdo, (int) $existing['id'], $metadata['category_ids']);
         }
-        if (function_exists('cms_multilingual_queue_source_change')) {
-            cms_multilingual_queue_source_change($pdo, $publicId, 'source-edited');
-            if ($existing['status'] !== $targetStatus) {
-                cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
-            }
-        }
         if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
         $commitAttempted = true;
         $pdo->commit();
@@ -1071,10 +1059,6 @@ function cms_content_repository_set_publish_state(
         ]);
     if ($statement->rowCount() !== 1) {
         throw new RuntimeException('Content status changed or the source version is stale.');
-    }
-
-    if (function_exists('cms_multilingual_queue_source_change')) {
-        cms_multilingual_queue_source_change($pdo, $publicId, 'source-publication-changed');
     }
 
         if (function_exists('cms_site_sync_record_change')) cms_site_sync_record_change($pdo, 'content', $publicId, 'active', $actorId);
