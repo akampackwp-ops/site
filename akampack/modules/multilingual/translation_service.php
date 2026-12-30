@@ -4126,7 +4126,7 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
         $sourceOutput = $output->fetch(PDO::FETCH_ASSOC);
         if (is_array($sourceOutput)) {
             $relative = (string) ($sourceOutput['html_path'] ?? '');
-            if (preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\N}\\x{200C}]+)*)\\/index\\.html\\z/uD', $relative, $match) !== 1) {
+            if (preg_match('/\\Apublished\\/fa\\/(?:(article)\\/)?([\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*)\\/index\\.html\\z/uD', $relative, $match) !== 1) {
                 throw new RuntimeException('مسیر خروجی فارسی ثبت‌شده معتبر نیست.');
             }
             $contentType = in_array((string) ($sourceOutput['content_type'] ?? ''), ['page', 'article'], true)
