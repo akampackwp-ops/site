@@ -2613,7 +2613,7 @@ function cms_multilingual_delete_language(PDO $pdo, string $locale, bool $confir
     foreach ([$privateTranslationsRoot, $legacyPrivateTranslationsRoot] as $translationsRoot) {
         if (is_dir($translationsRoot) && !is_link($translationsRoot)) @rmdir($translationsRoot);
     }
-    cms_multilingual_queue_all_switcher_rebuilds($pdo, 'language-deleted');
+    // Removing a locale must not enqueue new translation or rebuild jobs for other locales.
     try {
         cms_multilingual_build_sitemap($pdo);
     } catch (Throwable $exception) {
