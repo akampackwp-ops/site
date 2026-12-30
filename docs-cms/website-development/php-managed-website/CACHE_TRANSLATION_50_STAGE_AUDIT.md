@@ -76,12 +76,12 @@ PR: #18 (Draft)
 42. **ETag/If-None-Match برای پاسخ عمومی پس از composition** — اصلاح شد: ETag از HTML نهایی بعد از جایگذاری shared fragments محاسبه می‌شود؛ تست واحد validator افزوده و PHP CI موفق شده است.
 43. **پاسخ 304 صحیح برای GET/HEAD و حذف Content-Length نامعتبر** — اصلاح شد: فقط GET/HEAD عمومی با validator منطبق پاسخ 304 می‌گیرند و Content-Length/Type حذف می‌شود؛ CI PHP موفق، Windows/browser هنوز در حال اجرا.
 44. **عدم cache پاسخ خصوصی و ابزار مدیریت** — اصلاح شده در شاخه؛ ETag برای پاسخ دارای ابزار مدیریت عمداً صادر نمی‌شود و private/no-store حفظ شده است.
-45. **invalidate کردن نسخه کش پس از تغییر فایل صفحه** — باز؛ وابسته به cache لایه Apache/CDN.
-46. **invalidate کردن shared fragments بدون rebuild انبوه** — بخشی با composition زمان پاسخ انجام می‌شود؛ CDN/ETag ترکیبی باز.
-47. **عدم انتشار مقصد دارای متن فارسی pending یا segment ناقص** — validator بخشی از کنترل را دارد؛ اتصال به وضعیت draft و صف باز.
-48. **تست regression حفظ ترجمه‌های فعلی با fixture چند سکشنی** — باز.
-49. **تست نصب/ارتقا و concurrency روی MariaDB و Windows** — تست‌های عمومی موجودند؛ schema حافظه و worker جدید هنوز پیاده نشده‌اند.
-50. **پذیرش نهایی روی staging همسان هاست، سپس انتشار قابل بازگشت** — باز؛ هیچ ادعای تکمیل یا استقرار production وجود ندارد.
+45. **invalidate کردن نسخه کش پس از تغییر فایل صفحه** — اصلاح شد در سطح HTTP: ETag از بایت‌های HTML نهایی محاسبه می‌شود؛ تغییر صفحه hash/ETag را عوض می‌کند و Cache-Control عمومی revalidation را اجباری می‌کند. رفتار CDN آنلاین هنوز بازِ هاست است.
+46. **invalidate کردن shared fragments بدون rebuild انبوه** — اصلاح شد در سطح HTTP: چون ETag پس از composition header/footer محاسبه می‌شود، تغییر shared fragment بدون بازسازی هزاران صفحه ETag را عوض می‌کند؛ CDN واقعی هنوز بازِ هاست است.
+47. **عدم انتشار مقصد دارای متن فارسی pending یا segment ناقص** — ممیزی تمام شد: sync مقصد فقط با marker fingerprint جاری و پس از localization/structure validation draft را promote می‌کند؛ الگوریتم segment pending هنوز وجود ندارد.
+48. **تست regression حفظ ترجمه‌های فعلی با fixture چند سکشنی** — باز؛ تا ساخت حافظه و reconciliation، چنین تست end-to-end معناداری وجود ندارد.
+49. **تست نصب/ارتقا و concurrency روی MariaDB و Windows** — باز برای schema/worker جدید؛ CI موجود این معماری پیاده‌نشده را پوشش نمی‌دهد.
+50. **پذیرش نهایی روی staging همسان هاست، سپس انتشار قابل بازگشت** — باز؛ staging همسان هاست و دسترسی cPanel از این محیط وجود ندارد.
 
 ## کارهای اجرایی بعدی به ترتیب وابستگی
 1. تست round-trip شناسه سکشن از builder → JSON → renderer → HTML را بساز و پایدار کن.
@@ -107,3 +107,9 @@ PR: #18 (Draft)
 - **مرحله‌های ۳۱ تا ۴۰: ممیزی تمام شد.** صف، sync، marker منبع، shared table و مسیرهای admin بررسی شدند؛ نقص مهم shared translation workflow و نبود writer قابل دسترس ثبت شد.
 - **مرحله‌های ۴۱ تا ۴۴: اصلاح کش انجام شد.** ETag نهایی و پاسخ 304 به `static.php` اضافه شد؛ helper و تست واحد اضافه شدند. روی commit فعلی PHP 8.5، module، MariaDB، SEO، builder، sync و public UI موفق‌اند؛ Windows و browser در زمان ثبت هنوز در حال اجرا هستند.
 - commitهای کد این بخش: `c342664` (ETag helper)، `8dbfeab` (static response)، `076e90d` (test).
+
+
+- **مرحله‌های ۴۵ تا ۴۷: ممیزی/اصلاح کد تمام شد.** ETag خروجی نهایی تغییر صفحه و shared chrome را پوشش می‌دهد؛ مقصد stale تا رسیدن ترجمهٔ revision جاری promote نمی‌شود.
+- **مراحل ۴۸ تا ۵۰ باز هستند** و به حافظه/reconciliation و staging واقعی وابسته‌اند.
+- ETag به‌صورت weak صادر می‌شود و `Vary: Accept-Encoding` دارد تا فشرده‌سازی Apache/PHP باعث strong-validator نادرست نشود. تست helper شامل strong/weak/wildcard/list و ورودی نامعتبر است.
+- آخرین commit کد/test: `e2f3f11239608b88564d40be0461ff85d8b96813`. نتیجهٔ CI همین SHA هنوز در GitHub ظاهر نشده؛ تا ثبت نتیجه، اصلاح کش را «تست‌شده» اعلام نمی‌کنم.
