@@ -216,6 +216,8 @@ $assert(str_contains($service, '$translationNeedsDraft')
     'maintenance-only queue rebuilds do not create duplicate drafts for current verified translations');
 
 $draftFreshnessSource = [
+    'public_id' => '01HZYK7W3M6D4N8P2Q5R9T1V0A',
+    'content_type' => 'page',
     'source_hash' => hash('sha256', 'source-revision-1'),
     'title' => 'عنوان صفحه',
     'slug' => 'page-slug',
@@ -227,20 +229,37 @@ $draftFreshnessEntry = [
     'equivalence_verified' => 1,
     'pending_body_html_path' => null,
 ];
-$assert(!cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $draftFreshnessSource),
+$assert(!cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $draftFreshnessSource, 'en'),
     'maintenance-only queue work does not reopen a current, verified translation');
 $changedDraftSource = $draftFreshnessSource;
 $changedDraftSource['source_hash'] = hash('sha256', 'source-revision-2');
-$assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftSource),
+$assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftSource, 'en'),
     'a changed Persian source revision still creates a translation draft');
 $changedDraftTitle = $draftFreshnessSource;
 $changedDraftTitle['title'] = 'عنوان جدید';
-$assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftTitle),
+$assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftTitle, 'en'),
     'a changed source title or slug still creates a translation draft');
+
+$testPrivateRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'akampack-translation-contract-' . bin2hex(random_bytes(6));
+if (!mkdir($testPrivateRoot, 0770, true)) throw new RuntimeException('Cannot create private translation test root.');
+define('CMS_PRIVATE_PATH', $testPrivateRoot);
+$pendingRelativePath = 'modules/multilingual/translations/en/page/' . $draftFreshnessSource['public_id'] . '.html';
+$pendingDirectory = $testPrivateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, dirname($pendingRelativePath));
+if (!mkdir($pendingDirectory, 0770, true)) throw new RuntimeException('Cannot create pending translation test directory.');
+$pendingFingerprint = hash('sha256', $draftFreshnessSource['source_hash'] . "\x1f" . $draftFreshnessSource['title'] . "\x1f" . $draftFreshnessSource['slug']);
+$pendingFile = $testPrivateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $pendingRelativePath);
+file_put_contents($pendingFile, '<!doctype html><!-- akampack-source-fingerprint: ' . $pendingFingerprint . ' --><html lang="en"><body>Reviewed draft</body></html>');
 $pendingDraftEntry = $draftFreshnessEntry;
-$pendingDraftEntry['pending_body_html_path'] = 'modules/multilingual/translations/en/page/test.html';
-$assert(cms_multilingual_translation_entry_needs_draft($pendingDraftEntry, $draftFreshnessSource),
-    'an existing pending translation draft remains active through maintenance rebuilds');
+$pendingDraftEntry['status'] = 'draft';
+$pendingDraftEntry['pending_body_html_path'] = $pendingRelativePath;
+$assert(!cms_multilingual_translation_entry_needs_draft($pendingDraftEntry, $draftFreshnessSource, 'en'),
+    'an existing current private translation draft is preserved during maintenance rebuilds');
+file_put_contents($pendingFile, '<!doctype html><!-- akampack-source-fingerprint: ' . str_repeat('b', 64) . ' --><html lang="en"></html>');
+$assert(cms_multilingual_translation_entry_needs_draft($pendingDraftEntry, $draftFreshnessSource, 'en'),
+    'a pending draft with an obsolete source fingerprint is rebuilt');
+unlink($pendingFile);
+rmdir($pendingDirectory);
+rmdir($testPrivateRoot);
 
 $assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2 و LDPE', 'Visit number 2 and LDPE', 'en'),
     'English output preserves technical codes and uses ASCII digits');
