@@ -5213,3 +5213,57 @@ function cms_multilingual_build_section_translation_draft(
         'preserved_section_ids' => $reconciled['preserved_section_ids'],
     ];
 }
+
+/** Save one shared header/footer/menu/UI string against the exact currently registered Persian source. */
+function cms_multilingual_shared_translation_approve(
+    PDO $pdo,
+    string $locale,
+    string $componentKey,
+    string $source,
+    string $translation
+): void {
+    if (!in_array($locale, ['ar', 'en'], true)
+        || !cms_multilingual_shared_key_is_registered($componentKey)
+        || $source === '' || $translation === ''
+        || strlen($source) > 65535 || strlen($translation) > 65535
+        || preg_match('//u', $source) !== 1 || preg_match('//u', $translation) !== 1) {
+        throw new InvalidArgumentException('شناسه یا متن ترجمهٔ مشترک معتبر نیست.');
+    }
+    $currentSource = null;
+    foreach (cms_multilingual_shared_sources($pdo) as $item) {
+        if (($item['key'] ?? null) === $componentKey) {
+            $currentSource = (string) ($item['source'] ?? '');
+            break;
+        }
+    }
+    if (!is_string($currentSource) || !hash_equals(hash('sha256', $currentSource), hash('sha256', $source))) {
+        throw new DomainException('متن فارسی این مؤلفه تغییر کرده است؛ فهرست را تازه‌سازی و دوباره ترجمه کنید.');
+    }
+    $enabled = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_languages
+         WHERE locale = :locale AND is_source = 0 AND is_enabled = 1 LIMIT 1'
+    );
+    $enabled->execute(['locale' => $locale]);
+    if ($enabled->fetchColumn() === false) {
+        throw new DomainException('زبان مقصد برای ترجمهٔ مؤلفهٔ مشترک فعال نیست.');
+    }
+    if (cms_multilingual_translation_is_source_copy($source, $translation, $locale)
+        || !cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale)) {
+        throw new DomainException('ترجمهٔ مشترک از نظر زبان یا توکن‌های محافظت‌شده معتبر نیست.');
+    }
+    $upsert = $pdo->prepare(
+        "INSERT INTO mod_multilingual_shared
+            (component_key, locale, source_hash, translation, status)
+         VALUES (:component_key, :locale, :source_hash, :translation, 'approved')
+         ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash),
+             translation = VALUES(translation), status = 'approved',
+             updated_at = CURRENT_TIMESTAMP"
+    );
+    $upsert->execute([
+        'component_key' => $componentKey,
+        'locale' => $locale,
+        'source_hash' => hash('sha256', $source),
+        'translation' => $translation,
+    ]);
+    cms_multilingual_queue_locale_refresh($pdo, $locale);
+}
