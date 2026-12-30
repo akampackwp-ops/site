@@ -156,31 +156,58 @@ if (!is_string($locale)
     http_response_code(400);
     exit('مسیر خروجی معتبر نیست.');
 }
-// Resolve the route from the prebuilt HTML tree first. A normal published page
-// or article must not open a database connection just to distinguish its type.
-// The DB lookup remains a compatibility fallback only while an artifact is missing.
-// Root-level page and article slugs share the same public URL shape.
-// Resolve the content type from canonical SQL metadata before selecting the HTML path.
-if ($type === 'page' && preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) === 1) {
-    require_once __DIR__ . '/app/content_repository.php';
-    $routePdo = cms_db($config);
-    if ($locale === 'fa') {
-        $publishedPage = cms_content_repository_find_published_by_slug($routePdo, 'page', $slug);
-        if ($publishedPage === null
-            && cms_content_repository_find_published_by_slug($routePdo, 'article', $slug) !== null) {
-            $type = 'article';
+// Root-level page and article slugs share one public URL shape. Resolve the
+// type from a generated manifest so normal page requests do not need SQL.
+// Retain the SQL fallback only for installations that have not built the manifest.
+if ($type === 'page' && preg_match('/\A[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*\z/uD', $slug) === 1) {
+    $routeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-route-map.html';
+    $routeMapExists = file_exists($routeMapFile);
+    if (is_link($routeMapFile) || ($routeMapExists && !is_file($routeMapFile))
+        || ($routeMapExists && (filesize($routeMapFile) > 8_388_608 || !is_readable($routeMapFile)))) {
+        http_response_code(503);
+        header('Cache-Control: no-store, max-age=0, must-revalidate');
+        exit('نقشه نوع مسیرها امن یا قابل خواندن نیست.');
+    }
+    if ($routeMapExists) {
+        $routeMapRaw = file_get_contents($routeMapFile);
+        $routeMap = is_string($routeMapRaw) ? json_decode($routeMapRaw, true) : null;
+        if (!is_array($routeMap) || ($routeMap['schema'] ?? null) !== 1
+            || !is_array($routeMap['routes'] ?? null)) {
+            http_response_code(503);
+            header('Cache-Control: no-store, max-age=0, must-revalidate');
+            exit('نقشه نوع مسیرها معتبر نیست؛ بازسازی خروجی لازم است.');
         }
-    } elseif ($moduleActive) {
-        $publishedPage = $routePdo->prepare(
-            "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'page' AND slug = :slug AND status = 'published' LIMIT 1"
-        );
-        $publishedPage->execute(['locale' => $locale, 'slug' => $slug]);
-        if ($publishedPage->fetchColumn() === false) {
-            $publishedArticle = $routePdo->prepare(
-                "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND slug = :slug AND status = 'published' LIMIT 1"
+        $localeRoutes = $routeMap['routes'][$locale] ?? [];
+        if (!is_array($localeRoutes)) {
+            http_response_code(503);
+            header('Cache-Control: no-store, max-age=0, must-revalidate');
+            exit('نقشه نوع مسیر زبان معتبر نیست.');
+        }
+        $mappedType = $localeRoutes[$slug] ?? null;
+        if (is_string($mappedType) && in_array($mappedType, ['page', 'article'], true)) {
+            $type = $mappedType;
+        }
+    } else {
+        require_once __DIR__ . '/app/content_repository.php';
+        $routePdo = cms_db($config);
+        if ($locale === 'fa') {
+            $publishedPage = cms_content_repository_find_published_by_slug($routePdo, 'page', $slug);
+            if ($publishedPage === null
+                && cms_content_repository_find_published_by_slug($routePdo, 'article', $slug) !== null) {
+                $type = 'article';
+            }
+        } elseif ($moduleActive) {
+            $publishedPage = $routePdo->prepare(
+                "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'page' AND slug = :slug AND status = 'published' LIMIT 1"
             );
-            $publishedArticle->execute(['locale' => $locale, 'slug' => $slug]);
-            if ($publishedArticle->fetchColumn() !== false) $type = 'article';
+            $publishedPage->execute(['locale' => $locale, 'slug' => $slug]);
+            if ($publishedPage->fetchColumn() === false) {
+                $publishedArticle = $routePdo->prepare(
+                    "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND slug = :slug AND status = 'published' LIMIT 1"
+                );
+                $publishedArticle->execute(['locale' => $locale, 'slug' => $slug]);
+                if ($publishedArticle->fetchColumn() !== false) $type = 'article';
+            }
         }
     }
 }
