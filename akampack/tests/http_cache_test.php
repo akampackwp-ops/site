@@ -13,6 +13,7 @@ $etag = '"' . str_repeat('a', 64) . '"';
 $other = '"' . str_repeat('b', 64) . '"';
 $assert(cms_http_etag_matches_if_none_match($etag, $etag), 'strong validator matches');
 $assert(cms_http_etag_matches_if_none_match('W/' . $etag, $etag), 'weak validator matches for GET/HEAD revalidation');
+$assert(cms_http_etag_matches_if_none_match($etag, 'W/' . $etag), 'weak server validator matches a strong client validator');
 $assert(cms_http_etag_matches_if_none_match($other . ', W/' . $etag, $etag), 'a matching validator in a list matches');
 $assert(cms_http_etag_matches_if_none_match('*', $etag), 'wildcard validator matches an existing representation');
 $assert(!cms_http_etag_matches_if_none_match($other, $etag), 'different representation does not match');
