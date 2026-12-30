@@ -101,7 +101,7 @@ $assert(str_contains($service, "in_array(\$artifact['type'], ['page', 'article']
     && str_contains($service, 'cms_multilingual_section_memory_capture_validated_page('),
     'validated translated article sections are captured into reusable approved translation memory');
 $assert(str_contains($service, 'catch (DomainException | InvalidArgumentException $legacySectionError)')
-    && str_contains($service, 'legacy page '),
+    && str_contains($service, 'legacy content '),
     'legacy page/article HTML without stable section IDs safely stays on the full-HTML translation notice workflow');
 $legacyFallbackPosition = strpos($service, 'catch (DomainException | InvalidArgumentException $legacySectionError)');
 $legacyNoticePosition = strpos($service, 'Queue the full-HTML notice whether section draft generation');
