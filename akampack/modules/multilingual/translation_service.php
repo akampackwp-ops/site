@@ -620,11 +620,13 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     foreach ($active as $relativePath => $artifact) {
         $expectedHash = $artifact['hash'];
         $isSource = $artifact['is_source'];
+        $remotePath = (!$isSource && !empty($artifact['is_pending']))
+            ? (string) $artifact['draft_path'] : (string) $relativePath;
         if (($direction === 'send' && !$isSource && empty($artifact['is_pending']))
             || ($direction === 'receive' && $isSource)) {
             continue;
         }
-        $lookup->execute(['path' => $relativePath]);
+        $lookup->execute(['path' => $remotePath]);
         $stored = $lookup->fetch(PDO::FETCH_ASSOC);
         $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
         if (is_link($file)
@@ -636,7 +638,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         if (!$isSource) {
             // GitHub is authoritative for target HTML after an assistant edit.
             // Pull remote changes before any local legacy cache can be considered.
-            $existing = cms_github_workspace_request('GET', $relativePath);
+            $existing = cms_github_workspace_request('GET', $remotePath);
             $remoteSha = is_string($existing['sha'] ?? null) ? $existing['sha'] : '';
             if ($remoteSha !== '' && preg_match('/\A[a-f0-9]{40}\z/iD', $remoteSha) === 1) {
                 $remoteHtml = is_string($existing['content'] ?? null)
@@ -706,6 +708,10 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         ($artifact['type'] === 'article' ? ['published', $artifact['locale'], 'article', $artifact['slug']] : ['published', $artifact['locale'], $artifact['slug']])
                     );
                     cms_multilingual_write_html($directory, 'index.html', $remoteHtml);
+                    $aliasDirectorySegments = ['published', (string) $artifact['locale']];
+                    if ($artifact['type'] === 'article') $aliasDirectorySegments[] = 'article';
+                    $aliasDirectory = cms_multilingual_ensure_directory($root, $aliasDirectorySegments);
+                    cms_multilingual_write_html($aliasDirectory, (string) $artifact['slug'] . '.html', $remoteHtml);
                     $translatedTitle = '';
                     if (preg_match('~<h1\\b[^>]*>(.*?)</h1\\s*>~is', $remoteHtml, $titleMatch) === 1) {
                         $translatedTitle = trim(html_entity_decode(
@@ -745,8 +751,27 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             error_log('Approved translation draft cleanup deferred: ' . $draftCleanupError->getMessage());
                         }
                     }
-                    $upsert->execute(['path' => $relativePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
-                    $pulled[] = $relativePath;
+                    $upsert->execute(['path' => $remotePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
+                    if ($remotePath !== $relativePath) {
+                        $publishedExisting = cms_github_workspace_request('GET', $relativePath);
+                        $publishedPayload = [
+                            'message' => 'Publish reviewed locale HTML ' . $relativePath,
+                            'content' => base64_encode($remoteHtml),
+                            'branch' => 'main',
+                        ];
+                        if (is_string($publishedExisting['sha'] ?? null)
+                            && preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedExisting['sha']) === 1) {
+                            $publishedPayload['sha'] = $publishedExisting['sha'];
+                        }
+                        $publishedWritten = cms_github_workspace_request('PUT', $relativePath, $publishedPayload);
+                        $publishedSha = $publishedWritten['content']['sha'] ?? null;
+                        if (($publishedWritten['content']['path'] ?? null) !== $relativePath
+                            || !is_string($publishedSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedSha) !== 1) {
+                            throw new RuntimeException('ثبت HTML ترجمه‌شده در مسیر انتشار GitHub تأیید نشد: ' . $relativePath);
+                        }
+                        $upsert->execute(['path' => $relativePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
+                    }
+                    $pulled[] = $remotePath;
                 } else {
                     $unchanged[] = $relativePath;
                 }
@@ -836,7 +861,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             }
             cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale);
             if (count($synced) >= $limit) break;
-            $existingDraft = cms_github_workspace_request('GET', $relativePath);
+            $existingDraft = cms_github_workspace_request('GET', $remotePath);
             if (is_string($existingDraft['sha'] ?? null)
                 && preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingDraft['sha']) === 1) {
                 // A concurrent sender or assistant already created the target. Never
@@ -844,27 +869,37 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 $unchanged[] = $relativePath;
                 continue;
             }
-            $writtenDraft = cms_github_workspace_request('PUT', $relativePath, [
+            $writtenDraft = cms_github_workspace_request('PUT', $remotePath, [
                 'message' => 'Create source-derived translation HTML draft ' . $locale . ' ' . $sourceId,
                 'content' => base64_encode($draftHtml),
                 'branch' => 'main',
             ]);
             $draftSha = $writtenDraft['content']['sha'] ?? null;
-            if (($writtenDraft['content']['path'] ?? null) !== $relativePath
+            if (($writtenDraft['content']['path'] ?? null) !== $remotePath
                 || !is_string($draftSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $draftSha) !== 1) {
                 throw new RuntimeException('ثبت HTML پایه ترجمه در GitHub تأیید نشد: ' . $relativePath);
             }
             $draftHash = hash('sha256', $draftHtml);
-            $upsert->execute(['path' => $relativePath, 'hash' => $draftHash, 'sha' => $draftSha]);
-            $synced[] = $relativePath;
+            $upsert->execute(['path' => $remotePath, 'hash' => $draftHash, 'sha' => $draftSha]);
+            $synced[] = $remotePath;
             continue;
         }
 
+        $sourceAliasStored = null;
+        if ($isSource && (string) $artifact['draft_path'] !== $relativePath) {
+            $lookup->execute(['path' => (string) $artifact['draft_path']]);
+            $sourceAliasStored = $lookup->fetch(PDO::FETCH_ASSOC);
+        }
+        $sourceAliasReady = $isSource
+            && is_array($sourceAliasStored)
+            && hash_equals($expectedHash, (string) ($sourceAliasStored['html_hash'] ?? ''))
+            && preg_match('/\\A[a-f0-9]{40}\\z/iD', (string) ($sourceAliasStored['github_sha'] ?? '')) === 1;
         if ($isSource && is_array($stored)
             && hash_equals((string) $stored['html_hash'], $expectedHash)
-            && preg_match('/\A[a-f0-9]{40}\z/iD', (string) $stored['github_sha']) === 1
+            && preg_match('/\\A[a-f0-9]{40}\\z/iD', (string) $stored['github_sha']) === 1
             && is_file($file) && !is_link($file)
-            && hash_equals($expectedHash, (string) @hash_file('sha256', $file))) {
+            && hash_equals($expectedHash, (string) @hash_file('sha256', $file))
+            && $sourceAliasReady) {
             $unchanged[] = $relativePath;
             continue;
         }
@@ -895,6 +930,27 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         }
         $upsert->execute(['path' => $relativePath, 'hash' => $expectedHash, 'sha' => $githubSha]);
         $synced[] = $relativePath;
+        if ($isSource && (string) $artifact['draft_path'] !== $relativePath) {
+            $aliasPath = (string) $artifact['draft_path'];
+            $aliasExisting = cms_github_workspace_request('GET', $aliasPath);
+            $aliasPayload = [
+                'message' => 'Sync same-name Persian translation source HTML ' . $aliasPath,
+                'content' => base64_encode($html),
+                'branch' => 'main',
+            ];
+            if (is_string($aliasExisting['sha'] ?? null)
+                && preg_match('/\\A[a-f0-9]{40}\\z/iD', $aliasExisting['sha']) === 1) {
+                $aliasPayload['sha'] = $aliasExisting['sha'];
+            }
+            $aliasWritten = cms_github_workspace_request('PUT', $aliasPath, $aliasPayload);
+            $aliasSha = $aliasWritten['content']['sha'] ?? null;
+            if (($aliasWritten['content']['path'] ?? null) !== $aliasPath
+                || !is_string($aliasSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $aliasSha) !== 1) {
+                throw new RuntimeException('ثبت فایل هم‌نام HTML فارسی در GitHub تأیید نشد: ' . $aliasPath);
+            }
+            $upsert->execute(['path' => $aliasPath, 'hash' => $expectedHash, 'sha' => $aliasSha]);
+            $synced[] = $aliasPath;
+        }
     }
 
     $deleted = [];
