@@ -686,19 +686,23 @@ try {
         $draftEntry->execute(['source_id' => $draftContentId]);
         $draftEntryRow = $draftEntry->fetch(PDO::FETCH_ASSOC);
         $assert($draftBuild['pending_section_ids'] === ['sec-change']
-            && $draftBuild['preserved_section_ids'] === ['sec-keep']
-            && is_string($privateDraftHtml)
+            && $draftBuild['preserved_section_ids'] === ['sec-keep'],
+            'draft builder reconciles approved and pending section IDs in source order');
+        $assert(is_string($privateDraftHtml),
+            'draft builder writes the private HTML file at the stored private path: ' . $draftBuild['path']);
+        $assert(is_string($privateDraftHtml)
             && str_contains($privateDraftHtml, 'Stable heading')
             && str_contains($privateDraftHtml, 'متن جدید فارسی')
             && str_contains($privateDraftHtml, 'lang="en"')
-            && str_contains($privateDraftHtml, 'dir="ltr"')
-            && is_string($liveHtmlAfterDraft)
-            && hash_equals($oldPublishedHtml, $liveHtmlAfterDraft)
-            && is_array($draftEntryRow)
+            && str_contains($privateDraftHtml, 'dir="ltr"'),
+            'private draft keeps approved translation and inserts changed Persian source under target locale direction');
+        $assert(is_string($liveHtmlAfterDraft) && hash_equals($oldPublishedHtml, $liveHtmlAfterDraft),
+            'building a private draft never changes the currently published target HTML');
+        $assert(is_array($draftEntryRow)
             && $draftEntryRow['status'] === 'published'
             && hash_equals(hash('sha256', $oldPublishedHtml), (string) $draftEntryRow['html_hash'])
             && $draftEntryRow['pending_body_html_path'] === $draftBuild['path'],
-            'worker draft builder preserves approved sections and stores changed Persian sections privately without touching the live target');
+            'draft path is stored while published status and live HTML hash remain unchanged');
         $removeTree($draftDirectory);
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
