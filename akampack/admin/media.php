@@ -383,6 +383,26 @@ $videoCount = (int) ($typeCounts['videos'] ?? 0);
 $totalPages = max(1, (int) ceil($totalItems / 48));
 $page = min($page, $totalPages);
 $items = cms_media_repository_list($pdo, $page, 48, $filters);
+$parseIniBytes = static function (mixed $value): int {
+    if (!is_string($value) || trim($value) === '' || trim($value) === '0' || trim($value) === '-1') return PHP_INT_MAX;
+    if (preg_match('/\\A([0-9]+)\\s*([KMG])?B?\\z/iD', trim($value), $matches) !== 1) return PHP_INT_MAX;
+    $amount = (int) $matches[1];
+    $factor = match (strtoupper($matches[2] ?? '')) { 'K' => 1024, 'M' => 1_048_576, 'G' => 1_073_741_824, default => 1 };
+    return $amount > intdiv(PHP_INT_MAX, $factor) ? PHP_INT_MAX : $amount * $factor;
+};
+$uploadIniBytes = $parseIniBytes(ini_get('upload_max_filesize'));
+$postIniBytes = $parseIniBytes(ini_get('post_max_size'));
+$maxUploadFiles = max(0, (int) ini_get('max_file_uploads'));
+$effectiveImageBytes = min(CMS_MEDIA_MAX_BYTES, $uploadIniBytes);
+$effectiveVideoBytes = min(CMS_MEDIA_MAX_VIDEO_BYTES, $uploadIniBytes);
+$effectiveBatchBytes = min(CMS_MEDIA_MAX_BATCH_BYTES, $postIniBytes === PHP_INT_MAX ? PHP_INT_MAX : max(0, $postIniBytes - 1_048_576));
+$effectiveFileCount = min(20, $maxUploadFiles);
+$uploadEnabled = filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN);
+$uploadTempDirectory = trim((string) ini_get('upload_tmp_dir'));
+if ($uploadTempDirectory === '') $uploadTempDirectory = sys_get_temp_dir();
+$uploadTempReady = is_dir($uploadTempDirectory) && is_writable($uploadTempDirectory);
+$publicMediaDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'media';
+$publicMediaWritable = is_dir($publicMediaDirectory) && !is_link($publicMediaDirectory) && is_writable($publicMediaDirectory);
 $pageUrl = static function (int $targetPage) use ($filters): string {
     $query = ['page' => $targetPage];
     if ($filters['search'] !== '') {
@@ -427,7 +447,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= cms_escape($error) ?></p><?php endif; ?>
 
 <section class="panel media-upload-panel">
-<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" enctype="multipart/form-data" class="media-upload" data-media-upload>
+<form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/media.php') ?>" enctype="multipart/form-data" class="media-upload" data-media-upload data-max-image-bytes="<?= $effectiveImageBytes ?>" data-max-video-bytes="<?= $effectiveVideoBytes ?>" data-max-batch-bytes="<?= $effectiveBatchBytes ?>" data-max-files="<?= $effectiveFileCount ?>">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="upload">
 <label class="media-dropzone" tabindex="0" aria-label="انتخاب یا رهاکردن تصویر و ویدئو برای بارگذاری">
@@ -437,7 +457,11 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <p class="media-upload-status" data-upload-status role="status" aria-live="polite">تصویر یا ویدئو را اینجا رها کن یا روی + بزن؛ حداکثر ۲۰ فایل در هر نوبت.</p>
 <button type="submit" class="media-upload-submit">بارگذاری</button>
 </form>
-
+<p class="hint media-upload-environment" role="status">
+محدودیت واقعی PHP این هاست: تصویر <?= cms_escape(ini_get('upload_max_filesize') ?: 'نامحدود') ?>، درخواست <?= cms_escape(ini_get('post_max_size') ?: 'نامحدود') ?>، تعداد فایل <?= $maxUploadFiles ?>.
+حداکثر قابل‌استفاده در این فرم: تصویر <?= cms_escape(number_format($effectiveImageBytes / 1_048_576, 1)) ?> مگابایت، ویدئو <?= cms_escape(number_format($effectiveVideoBytes / 1_048_576, 1)) ?> مگابایت، مجموع <?= cms_escape(number_format($effectiveBatchBytes / 1_048_576, 1)) ?> مگابایت.
+<?= !$uploadEnabled ? 'بارگذاری PHP خاموش است. ' : '' ?><?= !$uploadTempReady ? 'پوشه موقت آپلود PHP قابل‌نوشتن نیست. ' : '' ?><?= !$publicMediaWritable ? 'پوشه عمومی akampack/media برای کاربر PHP قابل‌نوشتن نیست؛ اسکن ممکن است همچنان کار کند.' : 'پوشه عمومی مدیا قابل‌نوشتن است.' ?>
+</p>
 </section>
 <section class="media-library">
 <div class="media-library-heading"><h2>فایل‌های بارگذاری‌شده</h2><span class="media-total-count"><?= number_format($totalItems) ?> فایل مطابق فیلتر</span><div class="media-type-counts" aria-label="تعداد فایل‌ها"><div class="media-count-images"><strong><?= number_format($imageCount) ?></strong><span>تصویر</span></div><div class="media-count-videos"><strong><?= number_format($videoCount) ?></strong><span>ویدئو</span></div></div></div>
