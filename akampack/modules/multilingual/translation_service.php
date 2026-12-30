@@ -5537,6 +5537,49 @@ function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string
  * @return array{path:string,pending_section_ids:list<string>,preserved_section_ids:list<string>}
  */
 /** Normalize a source-derived draft to its destination locale and attach the exact source revision marker. */
+function cms_multilingual_extract_translation_excerpt(string $html): ?string
+{
+    if (preg_match('~<main\\b[^>]*\\bdata-translation-excerpt=(["\\x27])(.*?)\\1~is', $html, $match) !== 1) {
+        return null;
+    }
+    $excerpt = html_entity_decode((string) $match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $excerpt = trim($excerpt);
+    return $excerpt !== '' ? $excerpt : null;
+}
+
+/** Replace the draft excerpt with the current Persian source text before translation. */
+function cms_multilingual_set_translation_excerpt_source(string $targetHtml, string $sourceHtml): string
+{
+    $sourceExcerpt = cms_multilingual_extract_translation_excerpt($sourceHtml);
+    $mainCount = 0;
+    $updated = preg_replace_callback(
+        '~<main\\b[^>]*>~i',
+        static function (array $match) use ($sourceExcerpt, &$mainCount): string {
+            $mainCount++;
+            $tag = (string) $match[0];
+            if ($sourceExcerpt === null) {
+                $tag = preg_replace('~\\s+data-translation-excerpt=(["\\x27]).*?\\1~is', '', $tag) ?? $tag;
+                return $tag;
+            }
+            $encoded = htmlspecialchars($sourceExcerpt, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            if (preg_match('~\\bdata-translation-excerpt=(["\\x27]).*?\\1~is', $tag) === 1) {
+                return preg_replace(
+                    '~(\\bdata-translation-excerpt=)(["\\x27]).*?\\2~is',
+                    '$1"' . $encoded . '"',
+                    $tag,
+                    1
+                ) ?? $tag;
+            }
+            return preg_replace('~<main\\b~i', '<main data-translation-excerpt="' . $encoded . '"', $tag, 1) ?? $tag;
+        },
+        $targetHtml
+    );
+    if (!is_string($updated) || $mainCount !== 1) {
+        throw new DomainException('بخش main برای همگام‌سازی خلاصهٔ ترجمه پیدا نشد یا یکتا نیست.');
+    }
+    return $updated;
+}
+
 function cms_multilingual_prepare_translation_draft_html(string $html, string $locale, string $sourceFingerprint): string
 {
     if (!cms_multilingual_locale_is_valid_target($locale)
