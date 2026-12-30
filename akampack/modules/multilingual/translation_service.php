@@ -8,6 +8,38 @@ require_once __DIR__ . '/section_reconciliation.php';
  * outside order-chatgpt: no JSON order, delivery, status or private outbox is created.
  * Repeated source changes update the same notice file until the translation is handled.
  */
+/**
+ * Persist section-level translation revisions without reviving the retired
+ * provider/JSON segment-memory table. Rows are immutable per source fingerprint.
+ */
+function cms_multilingual_ensure_section_memory_table(PDO $pdo): void
+{
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS mod_multilingual_section_memory (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            source_content_id CHAR(26) NOT NULL,
+            locale VARCHAR(35) NOT NULL,
+            section_id VARCHAR(80) NOT NULL,
+            source_hash CHAR(64) NOT NULL,
+            source_html MEDIUMTEXT NOT NULL,
+            translation_html MEDIUMTEXT NULL,
+            status ENUM('pending','approved','superseded') NOT NULL DEFAULT 'pending',
+            translation_hash CHAR(64) NULL,
+            approved_by BIGINT UNSIGNED NULL,
+            approved_at TIMESTAMP NULL DEFAULT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY mod_multilingual_section_memory_revision_unique
+                (source_content_id, locale, section_id, source_hash),
+            KEY mod_multilingual_section_memory_locale_status_index
+                (locale, status, updated_at),
+            KEY mod_multilingual_section_memory_source_index
+                (source_content_id, locale, section_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+}
+
 function cms_multilingual_ensure_translation_notices_table(PDO $pdo): void
 {
     $pdo->exec(
