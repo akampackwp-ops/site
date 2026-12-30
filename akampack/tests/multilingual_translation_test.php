@@ -15,6 +15,7 @@ $publishedRules = (string) file_get_contents($siteRoot . '/published/.htaccess')
 $module = (string) file_get_contents($siteRoot . '/modules/multilingual/module.php');
 $static = (string) file_get_contents($siteRoot . '/static.php');
 $settings = (string) file_get_contents($siteRoot . '/admin/settings.php');
+$draftEndpoint = (string) file_get_contents($siteRoot . '/admin/multilingual-draft.php');
 
 $documentBuilderStart = strpos($service, 'function cms_multilingual_build_document(');
 $documentBuilderEnd = strpos($service, '/** Persist a permanent redirect', $documentBuilderStart === false ? 0 : $documentBuilderStart);
@@ -88,5 +89,18 @@ $assert(str_contains($settings, '$translationContentCounts')
     && str_contains($settings, "['articles']")
     && str_contains($settings, "['shared']"),
     'the language settings expose one combined counter for open page/article notices and missing shared-chrome translations');
+
+$assert(str_contains($service, "in_array(\$contentType, ['page', 'article'], true)")
+    && str_contains($service, "'translations', \$locale, \$contentType")
+    && str_contains($service, "'/\' . \$contentType . '\/' . \$filename"),
+    'private section draft storage is partitioned by the actual page or article content type');
+$assert(str_contains($service, "in_array((string) (\$sourceRow['content_type'] ?? ''), ['page', 'article'], true)")
+    && str_contains($service, 'cms_multilingual_build_section_translation_draft('),
+    'the multilingual worker attempts section reconciliation for both published pages and articles');
+$assert(str_contains($settings, "e.content_type IN ('page', 'article')")
+    && str_contains($settings, "\$draft['content_type']")
+    && str_contains($draftEndpoint, "in_array(\$contentType, ['page', 'article'], true)")
+    && str_contains($draftEndpoint, "\$locale . '/' . \$contentType . '/' . \$sourceId . '.html'"),
+    'admin review listing and protected GET/HEAD download endpoint support article and page private drafts');
 
 fwrite(STDOUT, 'Multilingual static HTML integration checks passed (' . $assertions . " assertions).\\n");
