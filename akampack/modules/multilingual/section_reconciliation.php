@@ -340,3 +340,57 @@ function cms_multilingual_section_memory_reconcile(
         $memory['approved_source_hashes']
     );
 }
+
+/**
+ * Capture a fully validated page translation into section memory atomically.
+ * Legacy pages without stable IDs are intentionally skipped, not rewritten.
+ */
+function cms_multilingual_section_memory_capture_validated_page(
+    PDO $pdo,
+    string $sourceContentId,
+    string $locale,
+    string $sourceHtml,
+    string $translationHtml
+): int {
+    if (!in_array($locale, ['ar', 'en'], true) || $pdo->inTransaction()) return 0;
+    try {
+        $sourceSections = cms_multilingual_extract_section_records($sourceHtml);
+        $targetSections = cms_multilingual_extract_section_records($translationHtml);
+        $targetById = [];
+        foreach ($targetSections as $section) $targetById[$section['id']] = $section;
+        if (count($sourceSections) !== count($targetSections)
+            || count($targetById) !== count($targetSections)) {
+            return 0;
+        }
+        foreach ($sourceSections as $section) {
+            if (!isset($targetById[$section['id']])) return 0;
+        }
+
+        $pdo->beginTransaction();
+        try {
+            cms_multilingual_section_memory_record_source_sections($pdo, $sourceContentId, $locale, $sourceSections);
+            $approved = 0;
+            foreach ($sourceSections as $section) {
+                $target = $targetById[$section['id']];
+                cms_multilingual_section_memory_approve(
+                    $pdo,
+                    $sourceContentId,
+                    $locale,
+                    $section['id'],
+                    $section['source_hash'],
+                    $section['html'],
+                    $target['html']
+                );
+                $approved++;
+            }
+            $pdo->commit();
+            return $approved;
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
+        }
+    } catch (Throwable $exception) {
+        error_log('Multilingual section-memory capture skipped for ' . $sourceContentId . '/' . $locale . ': ' . $exception->getMessage());
+        return 0;
+    }
+}
