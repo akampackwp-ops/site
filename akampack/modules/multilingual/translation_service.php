@@ -2541,7 +2541,6 @@ function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOut
         || strlen($urlPrefix) > 35
         || in_array($urlPrefix, ['api','admin','published','static','assets','media','install','login','logout','sitemap','robots','search','contact','about','about-us','products','product','blog','news','faq','privacy','terms','articles','article','page','uploads','storage','app','docs','modules','favicon','index','home'], true)
         || !is_bool($enabled)
-        || ($enabled === true && !in_array($locale, ['ar', 'en'], true))
         || !is_string($native) || trim($native) === '' || strlen($native) > 100 || preg_match('//u', $native) !== 1
         || !is_string($english) || trim($english) === '' || strlen($english) > 100 || preg_match('//u', $english) !== 1
         || !is_string($direction) || !in_array($direction, ['ltr', 'rtl'], true)
