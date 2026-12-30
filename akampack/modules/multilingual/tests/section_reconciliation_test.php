@@ -4,6 +4,11 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/section_reconciliation.php';
 
 $assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) throw new RuntimeException('Section reconciliation test failed: ' . $message);
+};
+
 $extracted = cms_multilingual_extract_section_records(
     '<!doctype html><html lang="fa"><body><main>'
     . '<section data-page-section-id="sec-one"><h2>بخش اول</h2></section>'
@@ -29,11 +34,6 @@ try {
     $duplicateIdentityRejected = true;
 }
 $assert($duplicateIdentityRejected, 'duplicate section identities are rejected');
-$assert = static function (bool $condition, string $message) use (&$assertions): void {
-    $assertions++;
-    if (!$condition) throw new RuntimeException('Section reconciliation test failed: ' . $message);
-};
-
 $oldHash = hash('sha256', 'unchanged source section');
 $changedOldHash = hash('sha256', 'old source text');
 $changedNewHash = hash('sha256', 'new source text');
