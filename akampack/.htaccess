@@ -49,9 +49,7 @@ Options -Indexes
   # Public HTML routes go through static.php so it can inject the latest
   # locale-specific shared header/footer while still reading the prebuilt page body.
   # Keep legacy permalink redirects before the content routes.
-  RewriteRule ^article/([^/]+)/?$ $1/ [R=301,L,NE]
   RewriteRule ^page/([^/]+)/?$ $1/ [R=301,L,NE]
-  RewriteRule ^([a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)/article/([^/]+)/?$ $1/$2/ [R=301,L,NE]
 
   # Category archives and pagination are generated as independent HTML files.
   RewriteRule ^blog/category/([^/]+)/page/((?:[2-9]|[1-9][0-9]{1,5}))/?$ static.php?locale=fa&type=archive&category_slug=$1&archive_page=$2 [B,QSA,END]
