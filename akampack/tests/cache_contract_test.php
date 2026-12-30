@@ -23,6 +23,8 @@ $assert(str_contains($static, 'Cache-Control: private, no-store, max-age=0, must
 $assert(str_contains($static, 'cms_http_etag_matches_if_none_match($ifNoneMatch, $etag)')
     && str_contains($static, 'header_remove(\'Content-Length\')'),
     'static HTML supports bounded conditional GET/HEAD revalidation');
+$assert(!str_contains($static, "header('Content-Length:"),
+    'static HTML leaves response framing to the web server when compression may be active');
 $assert(str_contains($media, 'cms_media_http_etag($item, $info)')
     && str_contains($media, 'HTTP_IF_MODIFIED_SINCE')
     && str_contains($media, 'Last-Modified:'),
