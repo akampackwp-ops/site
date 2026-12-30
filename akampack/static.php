@@ -688,29 +688,61 @@ if ($canServe) {
             $languageSwitcher
         ) ?? $languageSwitcher;
 
-        // Older cached pages may have an empty payload because they were built
-        // before their locale equivalent existed. Keep the dropdown available
-        // and route to each published locale homepage instead of hiding it.
-        if (trim($languageSwitcher) === '' && $moduleActive && $publishedRoot !== false) {
-            $fallbackLinks = [];
-            if ($locale !== 'fa') {
-                $fallbackLinks[] = '<li><a href="/" hreflang="fa">فارسی</a></li>';
+        // Merge missing enabled locales into old and partially populated page payloads.
+        // This keeps the language picker complete even when the translated page itself
+        // has not yet been rebuilt for the latest locale list.
+        if ($moduleActive && $publishedRoot !== false) {
+            $existingLanguageLocales = [];
+            if (preg_match_all('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $languageSwitcher, $existingMatches)) {
+                foreach ($existingMatches[1] as $existingLocale) {
+                    $existingLanguageLocales[(string) $existingLocale] = true;
+                }
             }
-            $languageNames = ['en' => 'English', 'ar' => 'العربية', 'fa' => 'فارسی'];
+            $fallbackLinks = [];
+            $languageLabels = [
+                'fa' => [
+                    'fa' => 'فارسی', 'en' => 'انگلیسی', 'ar' => 'عربی',
+                    'fr-FR' => 'فرانسوی', 'ru-RU' => 'روسی', 'zh-CN' => 'چینی', 'tr-TR' => 'ترکی',
+                ],
+                'en' => [
+                    'fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic',
+                    'fr-FR' => 'French', 'ru-RU' => 'Russian', 'zh-CN' => 'Chinese', 'tr-TR' => 'Turkish',
+                ],
+                'ar' => [
+                    'fa' => 'الفارسية', 'en' => 'الإنجليزية', 'ar' => 'العربية',
+                    'fr-FR' => 'الفرنسية', 'ru-RU' => 'الروسية', 'zh-CN' => 'الصينية', 'tr-TR' => 'التركية',
+                ],
+            ];
+            if ($locale !== 'fa' && !isset($existingLanguageLocales['fa'])) {
+                $fallbackLinks[] = '<li><a href="/" hreflang="fa">'
+                    . htmlspecialchars($languageLabels[$locale]['fa'] ?? 'Persian', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    . '</a></li>';
+            }
             foreach ($localePrefixMap as $prefix => $targetLocale) {
                 if (!is_string($prefix) || !is_string($targetLocale) || $targetLocale === $locale
+                    || isset($existingLanguageLocales[$targetLocale])
                     || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
                     || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $targetLocale) !== 1) {
                     continue;
                 }
-                $label = $languageNames[strtolower(explode('-', $targetLocale)[0])] ?? strtoupper($targetLocale);
+                $label = $languageLabels[$locale][$targetLocale] ?? strtoupper($targetLocale);
                 $fallbackLinks[] = '<li><a href="/' . htmlspecialchars($prefix, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                     . '/" hreflang="' . htmlspecialchars($targetLocale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
                     . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a></li>';
             }
             if ($fallbackLinks !== []) {
-                $languageSwitcher = '<ul class="public-language-switcher" aria-label="Language">'
-                    . implode('', $fallbackLinks) . '</ul>';
+                $fallbackMarkup = implode('', $fallbackLinks);
+                if (preg_match('~</ul\\s*>~i', $languageSwitcher) === 1) {
+                    $languageSwitcher = preg_replace(
+                        '~</ul\\s*>~i',
+                        $fallbackMarkup . '</ul>',
+                        $languageSwitcher,
+                        1
+                    ) ?? $languageSwitcher;
+                } else {
+                    $languageSwitcher = '<ul class="public-language-switcher" aria-label="Language">'
+                        . $languageSwitcher . $fallbackMarkup . '</ul>';
+                }
             }
         }
 
