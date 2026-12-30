@@ -465,6 +465,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ];
                 $wasEnabled = !empty($current['is_enabled']);
                 if ($enabled && !$wasEnabled) $newlyEnabledLocales[] = $locale;
+                if ($current === [] && !$enabled) continue;
                 if ($current !== [] && $wasEnabled === $enabled) continue;
                 // Enabling/disabling must rebuild route maps and enqueue the shared
                 // chrome/site work; false here was the reason the checkbox did nothing.
