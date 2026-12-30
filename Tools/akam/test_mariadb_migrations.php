@@ -172,15 +172,21 @@ try {
         'migration 027 aligns the menu slug parent and both settings references to utf8mb4_unicode_ci');
 
     // Reproduce the online MySQL 8 dump mismatch with a MariaDB-supported
-    // alternate utf8mb4 collation, then verify the guarded repair path.
+    // alternate utf8mb4 collation and missing FKs. Run the real migration
+    // runner with 027 pending: older 012/019 preflight must defer to 027.
     $pdo->exec('ALTER TABLE site_settings DROP FOREIGN KEY site_settings_primary_menu_fk, DROP FOREIGN KEY site_settings_footer_menu_fk');
     $pdo->exec('ALTER TABLE site_menus MODIFY slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL');
     $pdo->exec('ALTER TABLE site_settings MODIFY primary_menu_slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL, MODIFY footer_menu_slug VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL');
+    $pdo->exec("DELETE FROM schema_migrations WHERE version = '027_normalize_menu_slug_collations'");
     $assert(cms_migration_menu_slug_collation_schema_state($pdo) === 'needs_repair',
-        'schema guard detects the same-family collation mismatch before recreating menu foreign keys');
-    cms_migration_repair_menu_slug_collations($pdo);
+        'schema guard detects same-family collation mismatch and missing menu foreign keys');
+    [$menuRepairExit, $menuRepairOut, $menuRepairErr] = $runMigration(['--apply']);
+    $assert($menuRepairExit === 0,
+        'migration runner defers the recorded 012/019 menu-FK preflight to pending migration 027: ' . $menuRepairErr);
     $assert(cms_migration_menu_slug_collation_schema_state($pdo) === 'present',
-        'guarded repair restores both foreign keys without changing menu slug values');
+        'migration 027 restores both menu foreign keys and canonical collations through the runner');
+    $assert((int) $pdo->query("SELECT COUNT(*) FROM schema_migrations WHERE version = '027_normalize_menu_slug_collations'")->fetchColumn() === 1,
+        'migration runner records 027 exactly once after the guarded menu repair');
 
 
     $history = $pdo->query('SELECT version, checksum FROM schema_migrations ORDER BY version')->fetchAll(PDO::FETCH_ASSOC);
