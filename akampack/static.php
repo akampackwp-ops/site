@@ -156,9 +156,9 @@ if (!is_string($locale)
     http_response_code(400);
     exit('مسیر خروجی معتبر نیست.');
 }
-// Root-level page and article slugs share one public URL shape. Resolve the
-// type from a generated manifest so normal page requests avoid extra SQL lookups.
-// Retain the SQL fallback only for installations that have not built the manifest.
+// Root-level page slugs resolve from the route manifest. Articles retain their
+// explicit /article/ route; old root-level article URLs are redirected below.
+$legacyRootArticleRequest = false;
 if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) === 1) {
     $routeMapFile = $published . DIRECTORY_SEPARATOR . 'locale-route-map.html';
     $routeMapExists = $moduleActive && file_exists($routeMapFile);
@@ -196,7 +196,10 @@ if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}
             header('Cache-Control: no-store, max-age=0, must-revalidate');
             exit('نوع مسیر ثبت‌شده معتبر نیست.');
         }
-        $type = $mappedType;
+        if ($mappedType === 'article') {
+            $legacyRootArticleRequest = true;
+            $type = 'article';
+        }
     } else {
         require_once __DIR__ . '/app/content_repository.php';
         $routePdo = cms_db($config);
@@ -204,6 +207,7 @@ if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}
             $publishedPage = cms_content_repository_find_published_by_slug($routePdo, 'page', $slug);
             if ($publishedPage === null
                 && cms_content_repository_find_published_by_slug($routePdo, 'article', $slug) !== null) {
+                $legacyRootArticleRequest = true;
                 $type = 'article';
             }
         } elseif ($moduleActive) {
@@ -216,10 +220,29 @@ if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}
                     "SELECT 1 FROM mod_multilingual_entries WHERE locale = :locale AND content_type = 'article' AND slug = :slug AND status = 'published' LIMIT 1"
                 );
                 $publishedArticle->execute(['locale' => $locale, 'slug' => $slug]);
-                if ($publishedArticle->fetchColumn() !== false) $type = 'article';
+                if ($publishedArticle->fetchColumn() !== false) {
+                    $legacyRootArticleRequest = true;
+                    $type = 'article';
+                }
             }
         }
     }
+}
+
+if ($legacyRootArticleRequest) {
+    $prefix = '';
+    if ($locale !== 'fa') {
+        $mappedPrefix = array_search($locale, $localePrefixMap, true);
+        if (!is_string($mappedPrefix) || $mappedPrefix === '') {
+            http_response_code(404);
+            exit('زبان موردنظر فعال نیست.');
+        }
+        $prefix = $mappedPrefix . '/';
+    }
+    $basePath = defined('CMS_BASE_PATH') ? rtrim((string) CMS_BASE_PATH, '/') : '';
+    $target = $basePath . '/' . $prefix . 'article/' . rawurlencode($slug) . '/';
+    header('Location: ' . $appendRequestQuery($target), true, 301);
+    exit;
 }
 
 if ($type === 'page' && ($_GET['legacy_page_route'] ?? '') === '1') {
@@ -805,8 +828,8 @@ if ($canServe) {
             }
         } else {
             $canonicalPath = $localePrefix !== ''
-                ? '/' . $localePrefix . '/' . rawurlencode($slug)
-                : '/' . rawurlencode($slug);
+                ? '/' . $localePrefix . '/article/' . rawurlencode($slug)
+                : '/article/' . rawurlencode($slug);
         }
         $canonicalUrl = $canonicalBase . $canonicalPath;
         $canonicalPattern = '~<link\b[^>]*rel=' . $quoteSet . 'canonical' . $quoteSet . '[^>]*>~i';
