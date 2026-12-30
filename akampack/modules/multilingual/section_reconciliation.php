@@ -261,3 +261,62 @@ function cms_multilingual_section_memory_approve(
         'approved_by' => $approvedBy,
     ]);
 }
+
+/**
+ * Extract canonical top-level page sections from a rendered Persian HTML document.
+ * Pages without complete, unique section identities are rejected rather than guessed.
+ *
+ * @return list<array{id:string,html:string,source_hash:string}>
+ */
+function cms_multilingual_extract_section_records(string $html): array
+{
+    if ($html === '' || strlen($html) > 33554432 || preg_match('//u', $html) !== 1
+        || !class_exists(DOMDocument::class)) {
+        throw new InvalidArgumentException('HTML منبع برای استخراج سکشن معتبر نیست.');
+    }
+    $previous = libxml_use_internal_errors(true);
+    try {
+        $document = new DOMDocument('1.0', 'UTF-8');
+        if (!$document->loadHTML(
+            '<?xml encoding="UTF-8">' . $html,
+            LIBXML_NONET | LIBXML_HTML_NODEFDTD
+        )) {
+            throw new InvalidArgumentException('ساختار HTML منبع قابل‌خواندن نیست.');
+        }
+        $mainNodes = $document->getElementsByTagName('main');
+        if ($mainNodes->length !== 1) {
+            throw new InvalidArgumentException('صفحه باید دقیقاً یک عنصر main داشته باشد.');
+        }
+        $main = $mainNodes->item(0);
+        if (!$main instanceof DOMElement) {
+            throw new InvalidArgumentException('عنصر main صفحه معتبر نیست.');
+        }
+        $records = [];
+        $seen = [];
+        foreach ($main->childNodes as $child) {
+            if (!$child instanceof DOMElement) continue;
+            $sectionId = $child->getAttribute('data-page-section-id');
+            if (preg_match('/\\A[A-Za-z0-9][A-Za-z0-9_-]{0,79}\\z/D', $sectionId) !== 1
+                || isset($seen[$sectionId])) {
+                throw new DomainException('هر سکشن مستقیم main باید شناسه پایدار و یکتای معتبر داشته باشد.');
+            }
+            $sectionHtml = $document->saveHTML($child);
+            if (!is_string($sectionHtml) || $sectionHtml === '') {
+                throw new RuntimeException('سریال‌سازی HTML سکشن منبع ناموفق بود.');
+            }
+            $seen[$sectionId] = true;
+            $records[] = [
+                'id' => $sectionId,
+                'html' => $sectionHtml,
+                'source_hash' => hash('sha256', $sectionHtml),
+            ];
+        }
+        if ($records === []) {
+            throw new DomainException('هیچ سکشن دارای شناسه‌ای برای ترجمه پیدا نشد.');
+        }
+        return $records;
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+    }
+}
