@@ -728,7 +728,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
                         try {
                             $privateRoot = defined('CMS_PRIVATE_PATH') && is_string(CMS_PRIVATE_PATH)
-                                ? realpath(CMS_PRIVATE_PATH) : false;
+                                && !is_link(CMS_PRIVATE_PATH) ? realpath(CMS_PRIVATE_PATH) : false;
                             $privatePathPattern = '/\\A(?:modules\\/multilingual\\/)?translations\\/'
                                 . preg_quote((string) $artifact['locale'], '/') . '\\/page\\/[A-Za-z0-9_-]+\\.html\\z/D';
                             if ($privateRoot !== false) {
