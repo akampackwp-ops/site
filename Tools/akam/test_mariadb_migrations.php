@@ -17,6 +17,7 @@ $private = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kaveh-mariadb-migration-'
 if (!defined('CMS_PRIVATE_PATH')) define('CMS_PRIVATE_PATH', $private);
 if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '');
 if (!defined('CMS_JSON_PATH')) define('CMS_JSON_PATH', $private . DIRECTORY_SEPARATOR . 'json');
+if (!defined('CMS_SITE_ID')) define('CMS_SITE_ID', '123e4567-e89b-42d3-a456-426614174000');
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
     $checks++;
@@ -1177,8 +1178,51 @@ try {
             && str_contains($runtimeHtml, 'عنوان فارسی آزمایشی')
             && str_contains($runtimeHtml, 'LDPE'),
             'Persian HTML output records the exact source revision and generated-file SHA-256');
+        // Enabling a previously unavailable target locale must create a durable
+        // translation entry, one plain-text notice and a private HTML draft build job.
+        cms_multilingual_save_language($pdo, [
+            'locale' => 'ru-RU',
+            'url_prefix' => 'ru',
+            'native_name' => 'Русский',
+            'english_name' => 'Russian',
+            'direction' => 'ltr',
+            'robots' => 'index,follow',
+            'enabled' => true,
+        ], false);
+        $runtimeNoticeResult = cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru-RU']);
+        $runtimeTargetEntryQuery = $pdo->prepare(
+            "SELECT status, html_path, pending_body_html_path
+             FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'ru-RU' LIMIT 1"
+        );
+        $runtimeTargetEntryQuery->execute(['source_id' => $runtimeSourceId]);
+        $runtimeTargetEntry = $runtimeTargetEntryQuery->fetch(PDO::FETCH_ASSOC);
+        $runtimeTranslationQueue = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue
+             WHERE target_type = 'entry' AND target_key = :source_id
+               AND locale = 'ru-RU' AND reason = 'translation-requested' AND status = 'pending'"
+        );
+        $runtimeTranslationQueue->execute(['source_id' => $runtimeSourceId]);
+        $runtimeNoticeCount = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_translation_notices
+             WHERE source_content_id = :source_id AND locale = 'ru-RU' AND status = 'pending'"
+        );
+        $runtimeNoticeCount->execute(['source_id' => $runtimeSourceId]);
+        $assert(($runtimeNoticeResult['status'] ?? '') === 'queued'
+            && count($runtimeNoticeResult['queued'] ?? []) === 1
+            && is_array($runtimeTargetEntry)
+            && ($runtimeTargetEntry['status'] ?? '') === 'draft'
+            && ($runtimeTargetEntry['html_path'] ?? '') === 'published/ru-RU/' . $runtimeSourceSlug . '/index.html'
+            && ($runtimeTargetEntry['pending_body_html_path'] ?? null) === null
+            && (int) $runtimeTranslationQueue->fetchColumn() === 1
+            && (int) $runtimeNoticeCount->fetchColumn() === 1,
+            'enabling Russian queues the target HTML entry, translation notice and private draft build for a published Persian page');
+        $pdo->prepare('DELETE FROM mod_multilingual_translation_notices WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $runtimeSourceId]);
+        $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $runtimeSourceId]);
         $pdo->prepare('DELETE FROM mod_multilingual_build_queue WHERE target_key = :source_id')
             ->execute(['source_id' => $runtimeSourceId]);
+        $pdo->exec("DELETE FROM mod_multilingual_languages WHERE locale = 'ru-RU'");
 
         $runtimeChangedContent = $runtimeSourceContent;
         $runtimeChangedContent['sections'][0]['body'] = 'متن فارسی پس از انتشار تغییر کرد';
