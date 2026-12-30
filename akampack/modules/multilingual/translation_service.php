@@ -1892,6 +1892,96 @@ function cms_multilingual_content_html_path(string $locale, string $contentType,
  * Read the stable source-content identity embedded in a full HTML document.
  * The identity is deliberately independent of the Persian or translated slug.
  */
+/**
+ * Add stable source IDs to existing Persian page HTML without loading private JSON.
+ */
+function cms_multilingual_embed_source_identity_markers(PDO $pdo): int
+{
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت برای ثبت شناسه صفحات در دسترس نیست.');
+    $pathsBySource = [];
+    $outputs = $pdo->query(
+        "SELECT source_content_id, html_path FROM mod_multilingual_source_outputs
+         WHERE output_key LIKE 'entry:%' AND source_content_id IS NOT NULL"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($outputs as $output) {
+        $id = strtoupper((string) ($output['source_content_id'] ?? ''));
+        $relative = str_replace('\\', '/', (string) ($output['html_path'] ?? ''));
+        if (preg_match('/\A[A-Z0-9]{26}\z/D', $id) !== 1
+            || preg_match('/\Apublished\/fa\/(?:article\/)?[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\/index\.html\z/uD', $relative) !== 1) {
+            continue;
+        }
+        $pathsBySource[$id] = $relative;
+    }
+    $contentRows = $pdo->query(
+        "SELECT public_id, content_type, slug FROM content_items WHERE status = 'published'"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($contentRows as $row) {
+        $id = strtoupper((string) ($row['public_id'] ?? ''));
+        if (preg_match('/\A[A-Z0-9]{26}\z/D', $id) !== 1 || isset($pathsBySource[$id])) continue;
+        try {
+            $pathsBySource[$id] = cms_multilingual_content_html_path(
+                'fa',
+                (string) ($row['content_type'] ?? ''),
+                (string) ($row['slug'] ?? '')
+            );
+        } catch (Throwable) {
+            continue;
+        }
+    }
+
+    $updated = 0;
+    $updateOutput = $pdo->prepare(
+        'UPDATE mod_multilingual_source_outputs SET html_hash = :html_hash
+         WHERE output_key = :output_key AND source_content_id = :source_id'
+    );
+    foreach ($pathsBySource as $sourceId => $relative) {
+        $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        if (is_link($path) || !is_file($path)) continue;
+        $realPath = realpath($path);
+        if (!is_string($realPath) || !cms_multilingual_path_within($realPath, $root)) {
+            throw new RuntimeException('مسیر HTML فارسی برای ثبت شناسه خارج از فضای مجاز است.');
+        }
+        $html = @file_get_contents($realPath);
+        if (!is_string($html) || $html === '' || strlen($html) > 33554432 || preg_match('//u', $html) !== 1) {
+            throw new RuntimeException('خواندن HTML فارسی برای ثبت شناسه صفحه ناموفق بود.');
+        }
+        if (cms_multilingual_html_source_identity($html) === $sourceId) continue;
+        $rootCount = 0;
+        $nextHtml = preg_replace_callback(
+            '~<html\b([^>]*)>~i',
+            static function (array $match) use ($sourceId): string {
+                $attributes = preg_replace(
+                    "/\s+data-cms-source-id\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)/i",
+                    '',
+                    (string) $match[1]
+                );
+                return '<html' . (is_string($attributes) ? $attributes : (string) $match[1])
+                    . ' data-cms-source-id="' . $sourceId . '">';
+            },
+            $html,
+            1,
+            $rootCount
+        );
+        if (!is_string($nextHtml) || $rootCount !== 1) {
+            throw new RuntimeException('عنصر html برای ثبت شناسه ثابت صفحه پیدا نشد.');
+        }
+        $temporary = $realPath . '.identity.' . bin2hex(random_bytes(8));
+        $written = @file_put_contents($temporary, $nextHtml, LOCK_EX);
+        if ($written !== strlen($nextHtml) || !@rename($temporary, $realPath)) {
+            @unlink($temporary);
+            throw new RuntimeException('ثبت اتمیک شناسه ثابت صفحه در HTML فارسی ناموفق بود.');
+        }
+        $updateOutput->execute([
+            'html_hash' => hash('sha256', $nextHtml),
+            'output_key' => 'entry:' . $sourceId,
+            'source_id' => $sourceId,
+        ]);
+        $updated++;
+    }
+    return $updated;
+}
+
 function cms_multilingual_html_source_identity(string $html): ?string
 {
     if ($html === '' || strlen($html) > 33554432
