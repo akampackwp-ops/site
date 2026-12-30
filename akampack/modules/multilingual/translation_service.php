@@ -5021,7 +5021,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 $pdo->beginTransaction();
                 $entryTransaction = true;
                 $sourceExists = $pdo->prepare(
-                    'SELECT public_id, status, content_type, slug, source_hash FROM content_items WHERE public_id = :source_id FOR UPDATE'
+                    'SELECT public_id, status, content_type, slug, title, source_hash FROM content_items WHERE public_id = :source_id FOR UPDATE'
                 );
                 $sourceExists->execute(['source_id' => $job['target_key']]);
                 $sourceRow = $sourceExists->fetch(PDO::FETCH_ASSOC);
