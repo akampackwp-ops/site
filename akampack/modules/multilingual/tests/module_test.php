@@ -48,7 +48,7 @@ $assert($entriesDdl !== ''
     && !str_contains($entriesDdl, 'pending_seo_title')
     && !str_contains($entriesDdl, 'pending_source_hash'),
     'new multilingual installs do not create retired translation staging columns');
-$staleMigrationStart = strpos($moduleSource, '// source_meta_hash tracks the translated title, slug and article excerpt.');
+$staleMigrationStart = strpos($moduleSource, '// One-time migration: source_meta_hash now includes the translatable article excerpt.');
 $staleMigrationEnd = $staleMigrationStart === false ? false : strpos($moduleSource, 'cms_multilingual_queue_all_switcher_rebuilds', $staleMigrationStart + 10);
 $staleMigration = $staleMigrationStart === false ? '' : substr($moduleSource, $staleMigrationStart, $staleMigrationEnd === false ? null : $staleMigrationEnd - $staleMigrationStart);
 $assert($staleMigration !== '' && !str_contains($staleMigration, 'seo_')
