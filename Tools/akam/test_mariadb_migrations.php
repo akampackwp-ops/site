@@ -2110,13 +2110,20 @@ try {
         $reenabledQueueStatus = cms_multilingual_locale_queue_status($pdo);
         $persianHomeHtml = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa' . DIRECTORY_SEPARATOR . 'index.html';
         $englishHomeHtml = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'index.html';
+        $persianHomeBytes = is_file($persianHomeHtml) ? file_get_contents($persianHomeHtml) : false;
+        $englishHomeBytes = is_file($englishHomeHtml) ? file_get_contents($englishHomeHtml) : false;
         $assert(!empty($reenabledQueueStatus['en']['is_enabled'])
             && empty($reenabledQueueStatus['en']['is_public_ready'])
             && (int) $reenabledQueueStatus['en']['build_pending'] === 0
             && !array_key_exists('translation_pending', $reenabledQueueStatus['en'])
-            && is_file($persianHomeHtml) && is_file($englishHomeHtml)
-            && hash_file('sha256', $persianHomeHtml) === hash_file('sha256', $englishHomeHtml),
-            're-enabling a locale immediately mirrors Persian HTML without creating translation or static-build queue jobs');
+            && is_string($persianHomeBytes) && is_string($englishHomeBytes)
+            && str_contains($persianHomeBytes, 'lang="fa"')
+            && str_contains($englishHomeBytes, 'lang="en"')
+            && str_contains($englishHomeBytes, 'dir="ltr"')
+            && str_contains($englishHomeBytes, 'rel="canonical" href="http://migration-test.example.test/en/')
+            && str_contains($englishHomeBytes, 'property="og:locale" content="en"')
+            && !hash_equals(hash('sha256', $persianHomeBytes), hash('sha256', $englishHomeBytes)),
+            're-enabling a locale mirrors Persian HTML with locale-specific lang, dir, canonical and OG metadata without creating translation or static-build queue jobs');
         $sharedReadinessSources = cms_multilingual_shared_sources($pdo);
         $firstSharedSource = $sharedReadinessSources[0] ?? null;
         if (!is_array($firstSharedSource) || !isset($firstSharedSource['key'], $firstSharedSource['source'])) {
