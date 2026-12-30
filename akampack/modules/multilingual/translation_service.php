@@ -4816,12 +4816,14 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                             (string) $job['locale'],
                             $sourceHtml
                         );
-                        $noticeSourceIds[] = (string) $job['target_key'];
                     } catch (DomainException | InvalidArgumentException $legacySectionError) {
-                        // A legacy page without complete section IDs stays on the
-                        // existing full-page manual translation workflow.
-                        error_log('Section draft skipped for legacy page ' . (string) $job['target_key'] . ': ' . $legacySectionError->getMessage());
+                        // A legacy page/article without complete section IDs stays on
+                        // the existing full-page manual translation workflow.
+                        error_log('Section draft skipped for legacy content ' . (string) $job['target_key'] . ': ' . $legacySectionError->getMessage());
                     }
+                    // Queue the full-HTML notice whether section draft generation
+                    // succeeded or a legacy document had no stable section IDs.
+                    $noticeSourceIds[] = (string) $job['target_key'];
                 }
                 // Only a private draft is rebuilt here. The published target file,
                 // entry status and html_hash remain untouched until GitHub review passes.
