@@ -97,7 +97,7 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_save_language(PD
     && !str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)'),
     'language settings save persists preferences without generating HTML, queues or translation notices');
 
-$assert(str_contains($serviceSource, "($enabled === true && !in_array($locale, ['ar', 'en'], true))")
+$assert(str_contains($serviceSource, '($enabled === true && !in_array($locale, [\'ar\', \'en\'], true))')
     && str_contains($settingsSource, "'ar' => ['url_prefix' => 'ar'")
     && str_contains($settingsSource, "'en' => ['url_prefix' => 'en'")
     && !str_contains($settingsSource, "'fr-FR' => ['url_prefix'")
