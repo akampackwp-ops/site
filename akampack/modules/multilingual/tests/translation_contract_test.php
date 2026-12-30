@@ -217,6 +217,11 @@ $assert(cms_multilingual_translation_entry_needs_draft($pendingDraftEntry, $draf
 
 $assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2 و LDPE', 'Visit number 2 and LDPE', 'en'),
     'English output preserves technical codes and uses ASCII digits');
+
+$assert(cms_multilingual_translation_preserves_protected_tokens('فیلم LLDPE', 'فيلم LLDPE', 'ar')
+    && !cms_multilingual_translation_preserves_protected_tokens('فیلم LLDPE', 'فيلمLLDPE', 'ar')
+    && !cms_multilingual_translation_preserves_protected_tokens('فیلم PE', 'فيلمPE', 'ar'),
+    'Arabic translations keep whitespace between Arabic words and Latin technical codes');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'Visit number ۲', 'en'),
     'English output rejects Persian digits');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Thickness 30 microns', 'en'),
