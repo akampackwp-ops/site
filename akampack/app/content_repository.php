@@ -403,14 +403,13 @@ function cms_content_category_ids_for_item(PDO $pdo, int $contentItemId): array
  * Create a draft and its private Persian source under one SQL transaction.
  * Publishing is intentionally not supported by this repository yet.
  */
-/** Prevent page/article slug collisions because both content types share one public URL root. */
+/** Enforce slug uniqueness within a content type; pages and articles have separate URL namespaces. */
 function cms_content_repository_assert_public_slug_available(PDO $pdo, string $contentType, string $slug, ?string $excludePublicId = null): void
 {
     if (!in_array($contentType, ['page', 'article'], true) || !cms_content_slug_is_valid($slug)) {
         throw new InvalidArgumentException('A valid public content type and slug are required.');
     }
-    $sql = "SELECT content_type FROM content_items
-            WHERE slug = :slug AND status = 'published' AND content_type <> :content_type";
+    $sql = 'SELECT public_id FROM content_items WHERE slug = :slug AND content_type = :content_type';
     $params = ['slug' => $slug, 'content_type' => $contentType];
     if ($excludePublicId !== null) {
         if (!cms_content_json_id_is_valid($excludePublicId)) throw new InvalidArgumentException('Invalid content identifier.');
@@ -420,7 +419,7 @@ function cms_content_repository_assert_public_slug_available(PDO $pdo, string $c
     $statement = $pdo->prepare($sql . ' LIMIT 1');
     $statement->execute($params);
     if ($statement->fetchColumn() !== false) {
-        throw new DomainException('این نامک قبلاً برای نوع دیگری از محتوای منتشرشده استفاده شده است؛ برگه و مقاله نمی‌توانند یک نشانی عمومی مشترک داشته باشند.');
+        throw new DomainException('این نامک قبلاً برای همین نوع محتوا استفاده شده است.');
     }
 }
 
