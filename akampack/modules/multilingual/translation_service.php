@@ -141,6 +141,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
              attempts = 0, updated_at = CURRENT_TIMESTAMP"
     );
     $targets = [];
+    $draftBuildCount = 0;
     foreach (array_values(array_unique($locales)) as $locale) {
         if (!is_string($locale)
             || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
@@ -198,6 +199,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         // Never rebuild an already-pending private draft during a routine settings save.
         if ($needsDraftBuild) {
             $queueDraftBuild->execute(['source_id' => $contentId, 'locale' => $locale]);
+            $draftBuildCount++;
         }
         $targets[] = ['locale' => $locale, 'path' => $targetPath, 'draft_path' => cms_multilingual_content_translation_file_path($locale, $type, $targetSlug)];
     }
@@ -304,7 +306,12 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         ]);
         $queued[] = $locale;
     }
-    return ['status' => 'queued', 'queued' => $queued, 'unchanged' => $unchanged];
+    return [
+        'status' => 'queued',
+        'queued' => $queued,
+        'unchanged' => $unchanged,
+        'draft_builds_queued' => $draftBuildCount,
+    ];
 }
 
 /**
