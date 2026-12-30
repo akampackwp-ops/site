@@ -93,9 +93,11 @@ $assert(str_contains($serviceSource, 'function cms_multilingual_queue_missing_so
     'bounded source reconciliation finds missing or stale Persian static HTML');
 $assert(str_contains($serviceSource, 'function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOutputs = true): void')
     && str_contains($serviceSource, 'if ($rebuildOutputs)')
-    && str_contains($settingsSource, 'cms_multilingual_save_language($pdo, $input, false)')
+    && str_contains($settingsSource, 'cms_multilingual_save_language($pdo, $input, true)')
+    && str_contains($settingsSource, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
+    && str_contains($serviceSource, "'translation-requested'")
     && !str_contains($settingsSource, 'cms_order_chatgpt_reconcile_published_content_events($pdo, true, 500)'),
-    'language settings save persists preferences without generating HTML, queues or translation notices');
+    'enabling any target locale rebuilds route maps and backfills a notice, draft entry and build job for every published source');
 
 $assert(str_contains($serviceSource, "in_array(\$locale, ['ar', 'en'], true)")
     && str_contains($settingsSource, "'ar' => ['url_prefix' => 'ar'")
