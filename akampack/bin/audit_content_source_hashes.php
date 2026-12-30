@@ -128,7 +128,7 @@ try {
 } catch (Throwable $error) {
     $report['result'] = 'audit_failed';
     $report['error'] = get_class($error) . ': ' . $error->getMessage();
-    fwrite(STDERR, json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL);
+    echo json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL;
     exit(1);
 }
 
