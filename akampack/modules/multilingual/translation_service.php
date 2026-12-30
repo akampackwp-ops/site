@@ -1889,8 +1889,10 @@ function cms_multilingual_content_html_path(string $locale, string $contentType,
 }
 
 /**
- * Keep every enabled locale's published tree as an exact byte-for-byte mirror
- * of published/fa. This is a file-copy stage only: no translation or HTML rewrite.
+ * Copy every file under published/fa byte-for-byte into each enabled locale.
+ * Locale-owned extra files (such as _redirects.html) are preserved; retired
+ * page/article paths are removed explicitly by the source-entry lifecycle.
+ * This stage never translates or rewrites HTML.
  */
 function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
 {
