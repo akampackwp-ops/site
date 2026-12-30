@@ -605,6 +605,34 @@ if ($canServe) {
             }
         }
 
+        // Render the original home2 language-menu design. Links remain real anchors
+        // so each language option navigates reliably without a separate JavaScript handler.
+        $languageSwitcher = preg_replace_callback(
+            '~<li\\b[^>]*>\\s*<a\\b([^>]*)>(.*?)</a>\\s*</li>~is',
+            static function (array $item): string {
+                $attributes = $item[1];
+                if (preg_match('~\\bhref=["\\x27]([^"\\x27]+)["\\x27]~i', $attributes, $hrefMatch) !== 1
+                    || preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $attributes, $langMatch) !== 1) {
+                    return '';
+                }
+                $href = html_entity_decode($hrefMatch[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $language = strtolower(substr(trim($langMatch[1]), 0, 2));
+                if (!in_array($language, ['fa', 'en', 'ar'], true)
+                    || preg_match('~\\A/(?!/)~', $href) !== 1) {
+                    return '';
+                }
+                $labels = ['fa' => 'فارسی', 'en' => 'English', 'ar' => 'العربية'];
+                $flags = ['fa' => '/media/fa.webp', 'en' => '/theme/en.webp', 'ar' => '/theme/ar.webp'];
+                $safeHref = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $safeLanguage = htmlspecialchars($language, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $flag = '<img src="' . $flags[$language] . '" alt="" width="24" height="17">';
+                return '<a class="hem2-language-option" href="' . $safeHref . '" lang="' . $safeLanguage . '">'
+                    . $flag . htmlspecialchars($labels[$language], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
+            },
+            $languageSwitcher
+        ) ?? '';
+        $languageSwitcher = preg_replace('~</?(?:ul|nav)\\b[^>]*>~i', '', $languageSwitcher) ?? $languageSwitcher;
+
         $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
         $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
         if (str_contains($sharedHeader, $switcherSlot)) {
