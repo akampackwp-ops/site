@@ -4947,6 +4947,14 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
             $completed++;
         } catch (Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
+            // A failed job may have changed publication state before the route
+            // manifest could be refreshed. Remove it so requests use SQL fallback
+            // until a later successful worker run publishes a fresh manifest.
+            try {
+                cms_multilingual_invalidate_route_type_map();
+            } catch (Throwable $routeMapCleanupError) {
+                error_log('Multilingual route map invalidation failed: ' . get_class($routeMapCleanupError));
+            }
             error_log('Multilingual rebuild job failed: ' . $exception->getMessage());
             $pendingDuplicate->execute([
                 'type' => $job['target_type'],
