@@ -61,6 +61,31 @@ $assert(str_contains($arabicMetadata, '<html lang="ar" dir="rtl">')
     && str_contains($arabicMetadata, 'rel="canonical" href="https://example.com/ar/blog/"')
     && str_contains($arabicMetadata, 'property="og:url" content="https://example.com/ar/blog/"'),
     'mirrored Arabic HTML receives RTL language metadata and preserves the Persian source directory name in its canonical URL');
+$featuredImageId = '01MASTFVG6F7CN3VKF72N2H3XY';
+$featuredMetadata = cms_multilingual_featured_image_metadata([
+    'id' => $featuredImageId,
+    'url' => '/media.php?id=' . $featuredImageId,
+    'alt_text' => 'تصویر شاخص محصول',
+], 'https://example.com');
+$assert(str_contains($featuredMetadata['head'], 'property="og:image" content="https://example.com/media.php?id=' . $featuredImageId . '"')
+    && str_contains($featuredMetadata['head'], 'property="og:image:alt" content="تصویر شاخص محصول"')
+    && str_contains($featuredMetadata['head'], 'name="twitter:image"'),
+    'featured images are exposed as absolute Open Graph and Twitter metadata with translatable alt text');
+$chatbotSource = '<html><head><link rel="stylesheet" href="/modules/chatbot/public.php?asset=css"></head><body><a data-chatbot-open href="#">chat</a><div id="kaveh-chat-root"><section><div id="kaveh-chat-body">private widget</div></section></div><script src="/modules/chatbot/public.php?asset=js"></script></body></html>';
+$chatbotStripped = cms_multilingual_strip_chatbot_runtime_widget($chatbotSource);
+$assert(!str_contains($chatbotStripped, 'kaveh-chat-root')
+    && !str_contains($chatbotStripped, '/modules/chatbot/public.php?asset=js')
+    && !str_contains($chatbotStripped, '/modules/chatbot/public.php?asset=css')
+    && str_contains($chatbotStripped, 'data-chatbot-open'),
+    'static locale HTML excludes runtime chatbot widget assets and markup but preserves user-authored chat triggers');
+$assert(str_contains($documentBuilder, '<meta name="keywords"')
+    && str_contains($documentBuilder, 'featuredImageMetadata')
+    && str_contains($documentBuilder, "['image']"),
+    'page documents include SEO keywords and featured-image social/schema metadata');
+$assert(str_contains($service, "seo_description, seo_keyword, robots, source_hash")
+    && str_contains($service, "cms_multilingual_strip_chatbot_runtime_widget($sourceBytes)"),
+    'source SEO keywords and featured-image metadata flow into generated locale mirrors while runtime chatbot markup is excluded');
+
 $sourceIdentity = '01MASTFVG6F7CN3VKF72N2H3XY';
 $assert(cms_multilingual_mirror_destination_relative_path(
         'تست.html',
