@@ -5587,9 +5587,14 @@ function cms_multilingual_extract_translation_excerpt(string $html): ?string
 }
 
 /** Replace the draft excerpt with the current Persian source text before translation. */
-function cms_multilingual_set_translation_excerpt_source(string $targetHtml, string $sourceHtml): string
-{
-    $sourceExcerpt = cms_multilingual_extract_translation_excerpt($sourceHtml);
+function cms_multilingual_set_translation_excerpt_source(
+    string $targetHtml,
+    string $sourceHtml,
+    ?string $sourceExcerptOverride = null
+): string {
+    $sourceExcerpt = $sourceExcerptOverride === null
+        ? cms_multilingual_extract_translation_excerpt($sourceHtml)
+        : (trim($sourceExcerptOverride) !== '' ? trim($sourceExcerptOverride) : null);
     $mainCount = 0;
     $updated = preg_replace_callback(
         '~<main\\b[^>]*>~i',
@@ -5602,9 +5607,9 @@ function cms_multilingual_set_translation_excerpt_source(string $targetHtml, str
             }
             $encoded = htmlspecialchars($sourceExcerpt, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             if (preg_match('~\\bdata-translation-excerpt=(["\\x27]).*?\\1~is', $tag) === 1) {
-                return preg_replace(
+                return preg_replace_callback(
                     '~(\\bdata-translation-excerpt=)(["\\x27]).*?\\2~is',
-                    '$1"' . $encoded . '"',
+                    static fn (array $attributeMatch): string => $attributeMatch[1] . '"' . $encoded . '"',
                     $tag,
                     1
                 ) ?? $tag;
