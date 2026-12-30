@@ -33,7 +33,7 @@ $assert(str_contains($static, "if (\$type === 'article') \$segments[] = 'article
     'article HTML uses its dedicated physical directory and legacy root files are never mistaken for a same-slug page');
 
 $assert(str_contains($static, '$languageTag = trim($langMatch[1]);')
-    && str_contains($static, '$labelText = isset($labels[$language])')
+    && str_contains($static, '$labelText = trim(strip_tags($item[2]));')
     && str_contains($static, '$flags = [')
     && str_contains($static, "'/media/fa.webp'")
     && str_contains($static, "'/media/en.webp'")
