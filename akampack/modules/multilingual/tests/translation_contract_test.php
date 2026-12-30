@@ -29,6 +29,11 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, '$queueDraftBuild->execute')
     && str_contains($noticeSource, 'cms_multilingual_content_translation_file_path'),
     'each locale notice also queues generation of the matching private HTML translation draft');
+
+$assert(str_contains($noticeSource, '$needsDraftBuild')
+    && str_contains($noticeSource, 'Never rebuild an already-pending private draft during a routine settings save.')
+    && str_contains($noticeSource, 'pending_body_html_path'),
+    're-saving language settings preserves existing private translation drafts instead of overwriting translator work');
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
 $settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
