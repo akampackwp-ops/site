@@ -587,6 +587,15 @@ try {
                 if ($contactFormEmailSchemaState !== 'present') {
                     throw new RuntimeException('Migration 026 ran but its exact contact form email column postcondition could not be verified; history was not recorded.');
                 }
+            } elseif ($migration['version'] === '027_normalize_menu_slug_collations') {
+                $menuSlugCollationState = cms_migration_menu_slug_collation_schema_state($pdo);
+                if ($menuSlugCollationState !== 'present') {
+                    cms_migration_repair_menu_slug_collations($pdo);
+                }
+                $menuSlugCollationState = cms_migration_menu_slug_collation_schema_state($pdo);
+                if ($menuSlugCollationState !== 'present') {
+                    throw new RuntimeException('Migration 027 did not reach the exact menu slug collation and foreign-key postcondition.');
+                }
             } elseif ($migration['version'] === $siteSyncBridgeMigration) {
                 $statements = preg_split('/;\\s*(?:\\r?\\n|$)/', trim($migration['sql']));
                 $statements = is_array($statements)
