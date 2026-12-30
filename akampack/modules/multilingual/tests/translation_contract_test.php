@@ -9,6 +9,7 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
     if (!$condition) throw new RuntimeException('Multilingual HTML validation contract failed: ' . $message);
 };
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+$sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
 $workerStart = strpos($service, 'function cms_multilingual_process_queue_unlocked');
 $workerEnd = is_int($workerStart) ? strpos($service, "\nfunction ", $workerStart + 10) : false;
@@ -17,7 +18,7 @@ $workerSource = is_int($workerStart) && is_int($workerEnd)
 $assert($workerSource !== ''
     && str_contains($workerSource, 'cms_multilingual_build_section_translation_draft(')
     && str_contains($service, 'سکشن‌های دارای revision جدید و نیازمند ترجمه:')
-    && str_contains($service, "status = 'superseded'"),
+    && str_contains($sectionMemory, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
 $assert(str_contains($adminContent, "CMS_BASE_PATH . '/' . rawurlencode((string) \$item['slug']) . '/'")
     && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
