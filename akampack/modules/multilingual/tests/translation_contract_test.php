@@ -328,6 +328,15 @@ $draftExcerptShell = '<!doctype html><html lang="en" dir="ltr"><body><!--KAVEH_S
 $refreshedExcerptDraft = cms_multilingual_set_translation_excerpt_source($draftExcerptShell, $sourceExcerptHtml);
 $assert(cms_multilingual_extract_translation_excerpt($refreshedExcerptDraft) === 'خلاصه فارسی',
     'new source excerpt replaces the old translated excerpt in a fresh draft');
+$oversizedExcerptRejected = false;
+try {
+    cms_multilingual_extract_translation_excerpt(
+        '<main data-translation-excerpt="' . str_repeat('x', 1001) . '"></main>'
+    );
+} catch (DomainException) {
+    $oversizedExcerptRejected = true;
+}
+$assert($oversizedExcerptRejected, 'translated excerpts respect the database field length limit');
 cms_multilingual_assert_html_translation_structure($sourceExcerptHtml, $targetExcerptHtml, 'en');
 $copiedExcerptRejected = false;
 try {
