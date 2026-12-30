@@ -33,13 +33,13 @@ function cms_multilingual_ensure_translation_notices_table(PDO $pdo): void
     );
     if ((int) $column->fetchColumn() === 0) {
         $pdo->exec('ALTER TABLE mod_multilingual_source_outputs ADD COLUMN content_type VARCHAR(16) NULL AFTER source_content_id');
+        $pdo->exec(
+            "UPDATE mod_multilingual_source_outputs o
+             INNER JOIN content_items c ON c.public_id = o.source_content_id
+             SET o.content_type = c.content_type
+             WHERE o.output_key LIKE 'entry:%' AND o.content_type IS NULL"
+        );
     }
-    $pdo->exec(
-        "UPDATE mod_multilingual_source_outputs o
-         INNER JOIN content_items c ON c.public_id = o.source_content_id
-         SET o.content_type = c.content_type
-         WHERE o.output_key LIKE 'entry:%' AND o.content_type IS NULL"
-    );
 }
 
 /**
