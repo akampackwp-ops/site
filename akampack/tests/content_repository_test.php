@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 $contentPermissionAllowed = true;
 $multilingualQueueShouldFail = false;
+$multilingualQueueCalls = 0;
 $multilingualDeletedSourceQueueCalls = [];
 
 if (!function_exists('cms_multilingual_queue_source_change')) {
     function cms_multilingual_queue_source_change(PDO $pdo, string $sourceId, string $reason = 'source-changed'): void
     {
-        global $multilingualQueueShouldFail;
+        global $multilingualQueueShouldFail, $multilingualQueueCalls;
+        $multilingualQueueCalls++;
         if ($multilingualQueueShouldFail) {
             throw new RuntimeException('Simulated multilingual queue failure.');
         }
@@ -532,19 +534,15 @@ $throws(static fn () => cms_content_repository_assert_public_slug_available($pdo
         'denied publish transition leaves status unchanged');
     $tests += 2;
 
+    $queueCallsBeforePublication = $multilingualQueueCalls;
     $multilingualQueueShouldFail = true;
-    $throws(static fn () => cms_content_repository_set_publish_state(
-        $pdo, 7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
-    ), 'multilingual queue failure aborts publication');
-    $multilingualQueueShouldFail = false;
-    $statusAfterQueueFailure = $pdo->query('SELECT status FROM content_items WHERE public_id = ' . $pdo->quote($created['public_id']))->fetchColumn();
-    $assert($statusAfterQueueFailure === 'draft', 'queue failure rolls back the publication status');
-    $tests += 2;
-
     $published = cms_content_repository_set_publish_state(
-        $pdo,
-        7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
+        $pdo, 7, $created['public_id'], 'page', $restored['source_hash'], 'draft', 'published'
     );
+    $multilingualQueueShouldFail = false;
+    $assert($published['status'] === 'published', 'publication does not depend on the retired automatic translation queue');
+    $assert($multilingualQueueCalls === $queueCallsBeforePublication, 'publishing content does not enqueue a translation rebuild');
+    $tests += 2;
     $assert($published['status'] === 'published', 'draft can be published with its current source hash');
     $assert(cms_order_chatgpt_publication_marker_exists($created['public_id']),
         'the explicit publish action stores durable authorization for translation orders');
