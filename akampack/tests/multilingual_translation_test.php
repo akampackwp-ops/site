@@ -83,7 +83,7 @@ $assert(str_contains($documentBuilder, '<meta name="keywords"')
     && str_contains($documentBuilder, "['image']"),
     'page documents include SEO keywords and featured-image social/schema metadata');
 $assert(str_contains($service, "seo_description, seo_keyword, robots, source_hash")
-    && str_contains($service, "cms_multilingual_strip_chatbot_runtime_widget($sourceBytes)"),
+    && str_contains($service, 'cms_multilingual_strip_chatbot_runtime_widget($sourceBytes)'),
     'source SEO keywords and featured-image metadata flow into generated locale mirrors while runtime chatbot markup is excluded');
 
 $assert(str_contains($service, 'عنوان سئو برای ترجمه')
