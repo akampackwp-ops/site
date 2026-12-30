@@ -1,0 +1,68 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/section_reconciliation.php';
+
+$assertions = 0;
+$assert = static function (bool $condition, string $message) use (&$assertions): void {
+    $assertions++;
+    if (!$condition) throw new RuntimeException('Section reconciliation test failed: ' . $message);
+};
+
+$oldHash = hash('sha256', 'unchanged source section');
+$changedOldHash = hash('sha256', 'old source text');
+$changedNewHash = hash('sha256', 'new source text');
+$newHash = hash('sha256', 'new section');
+$result = cms_multilingual_reconcile_section_records(
+    [
+        ['id' => 'sec-hero', 'html' => '<section id="hero">منبع ثابت</section>', 'source_hash' => $oldHash],
+        ['id' => 'sec-about', 'html' => '<section id="about">متن جدید فارسی</section>', 'source_hash' => $changedNewHash],
+        ['id' => 'sec-contact', 'html' => '<section id="contact">بخش تازه</section>', 'source_hash' => $newHash],
+    ],
+    [
+        ['id' => 'sec-hero', 'html' => '<section id="hero">Translated hero</section>'],
+        ['id' => 'sec-about', 'html' => '<section id="about">Old translation</section>'],
+        ['id' => 'sec-deleted', 'html' => '<section id="deleted">Old removed section</section>'],
+    ],
+    [
+        'sec-hero' => $oldHash,
+        'sec-about' => $changedOldHash,
+        'sec-deleted' => hash('sha256', 'deleted source'),
+    ]
+);
+$assert($result['sections'][0]['html'] === '<section id="hero">Translated hero</section>'
+    && $result['sections'][0]['status'] === 'approved',
+    'unchanged source section preserves its approved target translation');
+$assert($result['sections'][1]['html'] === '<section id="about">متن جدید فارسی</section>'
+    && $result['sections'][1]['status'] === 'pending',
+    'changed source section is regenerated from Persian instead of retaining stale translation');
+$assert($result['sections'][2]['html'] === '<section id="contact">بخش تازه</section>'
+    && $result['sections'][2]['status'] === 'pending',
+    'new section is added as pending Persian source');
+$assert($result['pending_section_ids'] === ['sec-about', 'sec-contact'],
+    'pending section IDs are reported in source order');
+$assert($result['preserved_section_ids'] === ['sec-hero'],
+    'only exact source-fingerprint matches are reported as preserved');
+$assert(!in_array('sec-deleted', array_column($result['sections'], 'id'), true),
+    'sections removed from the source are not resurrected from old target HTML');
+
+$duplicateRejected = false;
+try {
+    cms_multilingual_reconcile_section_records([
+        ['id' => 'same', 'html' => '<section>A</section>', 'source_hash' => $oldHash],
+        ['id' => 'same', 'html' => '<section>B</section>', 'source_hash' => $oldHash],
+    ], [], []);
+} catch (InvalidArgumentException) {
+    $duplicateRejected = true;
+}
+$assert($duplicateRejected, 'duplicate source section IDs are rejected');
+
+$badMemoryRejected = false;
+try {
+    cms_multilingual_reconcile_section_records([], [], ['bad/id' => $oldHash]);
+} catch (InvalidArgumentException) {
+    $badMemoryRejected = true;
+}
+$assert($badMemoryRejected, 'unsafe memory keys are rejected');
+
+fwrite(STDOUT, 'Section reconciliation tests passed (' . $assertions . " assertions).\n");
