@@ -497,6 +497,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
             $queuedNoticeCount = 0;
+            $queuedDraftBuildCount = 0;
             $reconciliationFailures = [];
             foreach (array_keys($selected) as $locale) {
                 if (!isset($activeAfterSave[$locale])) {
@@ -514,6 +515,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         if (!is_string($sourceId) || $sourceId === '') continue;
                         $result = cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale]);
                         $queuedNoticeCount += count($result['queued'] ?? []);
+                        $queuedDraftBuildCount += (int) ($result['draft_builds_queued'] ?? 0);
                     }
                 } catch (Throwable $reconcileError) {
                     $reconciliationFailures[] = $locale;
@@ -527,7 +529,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 error_log('Multilingual route map refresh after language save failed: ' . $mapError->getMessage());
                 throw $mapError;
             }
-            $notice = 'زبان‌ها ذخیره شدند؛ ' . $queuedNoticeCount . ' اعلان ترجمهٔ جدید در صف قرار گرفت.';
+            $notice = 'زبان‌ها ذخیره شدند؛ ' . $queuedNoticeCount . ' اعلان ترجمه و '
+                . $queuedDraftBuildCount . ' پیش‌نویس HTML برای ساخت در صف قرار گرفت.';
             if ($reconciliationFailures !== []) {
                 $notice .= ' برای ' . count(array_unique($reconciliationFailures)) . ' مورد خطا رخ داد؛ گزارش سرور را بررسی کنید.';
             }
