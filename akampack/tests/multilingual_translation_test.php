@@ -40,6 +40,21 @@ $assert(str_contains($static, '$sharedDirectory')
 
 $assert(str_contains($service, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId): bool'),
     'the Persian source HTML builder remains available');
+$mirrorStart = strpos($service, 'function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array');
+$mirrorEnd = strpos($service, '/** Stable same-name HTML file', $mirrorStart === false ? 0 : $mirrorStart);
+$mirrorBody = $mirrorStart !== false && $mirrorEnd !== false
+    ? substr($service, $mirrorStart, $mirrorEnd - $mirrorStart) : '';
+$assert(str_contains($mirrorBody, "WHERE is_enabled = 1 AND is_source = 0")
+    && str_contains($mirrorBody, 'RecursiveDirectoryIterator')
+    && str_contains($mirrorBody, 'file_get_contents($sourcePath)')
+    && str_contains($mirrorBody, 'rename($temporary, $destination)')
+    && !str_contains($mirrorBody, 'RecursiveDirectoryIterator($targetReal')
+    && !str_contains($mirrorBody, '@unlink($destination)'),
+    'enabled locale folders receive byte-for-byte Persian copies while locale-owned extra files are preserved');
+$assert(str_contains($service, 'function cms_multilingual_remove_mirrored_source_file(PDO $pdo, string $sourceRelativePath)')
+    && str_contains($service, 'cms_multilingual_remove_mirrored_source_file($pdo, $oldOutputPath)')
+    && str_contains($service, 'cms_multilingual_remove_mirrored_source_file($pdo, $relative)'),
+    'only matching retired page/article files are removed from enabled locale mirrors on rename, withdrawal or deletion');
 $assert(str_contains($service, "'published', 'fa'")
     && str_contains($service, "'published/fa/blog/index.html'")
     && str_contains($service, "cms_multilingual_content_html_path('fa', (string) \$row['content_type'], (string) \$row['slug'])"),
