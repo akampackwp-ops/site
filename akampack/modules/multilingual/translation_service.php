@@ -254,9 +254,9 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
                 && preg_match('/\\A[A-Za-z0-9][A-Za-z0-9_-]{0,79}\\z/D', $sectionId) === 1
         ));
         $pendingSectionLine = $pendingSectionIds !== []
-            ? 'سکشن‌های دارای revision جدید و نیازمند ترجمه: ' . implode(', ', $pendingSectionIds) . "\\n"
+            ? 'سکشن‌های دارای revision جدید و نیازمند ترجمه: ' . implode(', ', $pendingSectionIds) . "\n"
             : '';
-        $body = "محتوای منتشرشده یا تغییرکرده و نیازمند بررسی ترجمه\\n"
+        $body = "محتوای منتشرشده یا تغییرکرده و نیازمند بررسی ترجمه\n"
             . 'عنوان: ' . trim((string) $source['title']) . "\n"
             . 'زبان مقصد: ' . $locale . "\n"
             . 'مبدأ: ' . $sourcePath . "\n"
