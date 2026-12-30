@@ -771,8 +771,22 @@ function cms_media_repository_sync_favicon_manifest(PDO $pdo): void
             throw new RuntimeException('فایل موقت فایکون کامل نوشته نشد.');
         }
         if (is_link($target)) throw new RuntimeException('فایل تنظیم فایکون عمومی معتبر نیست.');
-        if (is_file($target) && !@unlink($target)) throw new RuntimeException('فایل فایکون قبلی جایگزین نشد.');
-        if (!@rename($temporary, $target)) throw new RuntimeException('فایل تنظیم فایکون عمومی منتشر نشد.');
+        // POSIX rename atomically replaces an existing regular file. Some
+        // Windows filesystems do not; use a recoverable backup only as fallback.
+        if (!@rename($temporary, $target)) {
+            if (!is_file($target) || is_link($target)) {
+                throw new RuntimeException('فایل تنظیم فایکون عمومی منتشر نشد.');
+            }
+            $backup = $published . DIRECTORY_SEPARATOR . '.site-favicon-' . bin2hex(random_bytes(12)) . '.bak';
+            if (!@rename($target, $backup)) {
+                throw new RuntimeException('فایل فایکون قبلی برای جایگزینی امن پشتیبان‌گیری نشد.');
+            }
+            if (!@rename($temporary, $target)) {
+                @rename($backup, $target);
+                throw new RuntimeException('فایل تنظیم فایکون عمومی منتشر نشد؛ نسخه قبلی بازیابی شد.');
+            }
+            if (is_file($backup) && !is_link($backup)) @unlink($backup);
+        }
     } finally {
         if (is_file($temporary) && !is_link($temporary)) @unlink($temporary);
     }
