@@ -28,7 +28,21 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.70', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.71', 'direct HTML migration version is explicit');
+
+$updateStart = strpos($moduleSource, "'update' => static function (array $context): void {");
+$updateEnd = $updateStart === false ? false : strpos($moduleSource, "'routes' => []", $updateStart);
+$updateLifecycle = $updateStart !== false && $updateEnd !== false
+    ? substr($moduleSource, $updateStart, $updateEnd - $updateStart) : '';
+$assert($updateLifecycle !== ''
+    && str_contains($updateLifecycle, "SELECT public_id FROM content_items")
+    && str_contains($updateLifecycle, "cms_multilingual_build_source_entry($pdo, $publishedSourceId, false)")
+    && str_contains($updateLifecycle, "cms_multilingual_build_source_archive($pdo)")
+    && str_contains($updateLifecycle, "cms_multilingual_build_shared_chrome($pdo, 'fa', true)")
+    && str_contains($updateLifecycle, "cms_multilingual_sync_source_tree_to_enabled_locales($pdo)")
+    && !str_contains($updateLifecycle, 'cms_multilingual_publish_translation_notices'),
+    'module upgrade rebuilds existing published Persian HTML with SEO and featured-image metadata before mirroring, without creating translation notices');
+
 foreach (['mod_multilingual_languages', 'mod_multilingual_entries', 'mod_multilingual_shared',
     'mod_multilingual_build_queue', 'mod_multilingual_source_outputs', 'mod_multilingual_migrations', 'mod_multilingual_translation_notices', 'mod_multilingual_section_memory'] as $table) {
     $assert(in_array($table, $manifest['tables'] ?? [], true), 'required published-HTML runtime table remains: ' . $table);
