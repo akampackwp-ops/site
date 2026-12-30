@@ -608,67 +608,9 @@ return [
                         OR e.source_meta_hash IS NULL
                         OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, '')), 256))"
             );
-            // Rebuild both target-language HTML trees from the canonical Persian source.
-            // Git history preserves the old generated files; source JSON and translation rows remain intact.
-            $resetMigrationKey = 'reset-ar-en-generated-html-v1';
-            $resetCheck = $pdo->prepare('SELECT 1 FROM mod_multilingual_migrations WHERE migration_key = :migration_key LIMIT 1');
-            $resetCheck->execute(['migration_key' => $resetMigrationKey]);
-            if ($resetCheck->fetchColumn() === false) {
-                $siteRoot = realpath(dirname(__DIR__, 2));
-                if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای بازسازی خروجی زبان‌ها در دسترس نیست.');
-                $publishedRoot = $siteRoot . DIRECTORY_SEPARATOR . 'published';
-                $publishedRootReal = realpath($publishedRoot);
-                if ($publishedRootReal === false || is_link($publishedRoot)) {
-                    throw new RuntimeException('ریشه خروجی منتشرشده معتبر نیست؛ بازسازی زبان‌ها متوقف شد.');
-                }
-                foreach (['ar', 'en'] as $resetLocale) {
-                    $localeDirectory = $publishedRoot . DIRECTORY_SEPARATOR . $resetLocale;
-                    if (is_link($localeDirectory)) throw new RuntimeException('پوشه خروجی زبان مقصد نمی‌تواند پیوند نمادین باشد.');
-                    if (!is_dir($localeDirectory)) continue;
-                    $localeReal = realpath($localeDirectory);
-                    if ($localeReal === false || !str_starts_with($localeReal, $publishedRootReal . DIRECTORY_SEPARATOR)) {
-                        throw new RuntimeException('پوشه خروجی زبان مقصد خارج از مسیر مجاز قرار دارد.');
-                    }
-                    $iterator = new RecursiveIteratorIterator(
-                        new RecursiveDirectoryIterator($localeDirectory, FilesystemIterator::SKIP_DOTS),
-                        RecursiveIteratorIterator::CHILD_FIRST
-                    );
-                    foreach ($iterator as $item) {
-                        $itemPath = $item->getPathname();
-                        if ($item->isLink()) throw new RuntimeException('پیوند نمادین در خروجی قدیمی زبان مقصد شناسایی شد.');
-                        if ($item->isDir()) {
-                            $remaining = @scandir($itemPath);
-                            if (is_array($remaining) && count($remaining) === 2 && !@rmdir($itemPath)) {
-                                throw new RuntimeException('پاک‌سازی پوشه خالی خروجی زبان مقصد انجام نشد.');
-                            }
-                            continue;
-                        }
-                        if (!$item->isFile() || strtolower($item->getExtension()) !== 'html') continue;
-                        if (dirname($itemPath) === $localeDirectory && $item->getFilename() === '_redirects.html') continue;
-                        if (!@unlink($itemPath)) throw new RuntimeException('حذف خروجی HTML قدیمی زبان مقصد انجام نشد.');
-                    }
-                }
-                $pdo->exec(
-                    "UPDATE mod_multilingual_entries
-                     SET status = 'draft', html_hash = NULL, published_at = NULL,
-                         body_html_path = NULL, pending_body_html_path = NULL,
-                         equivalence_verified = 0, verified_by = NULL, verified_at = NULL
-                     WHERE locale IN ('ar', 'en')"
-                );
-                $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE locale IN ('ar', 'en')");
-                $artifactTableExists = $pdo->query(
-                    "SELECT 1 FROM information_schema.tables
-                     WHERE table_schema = DATABASE() AND table_name = 'mod_multilingual_github_artifacts' LIMIT 1"
-                )->fetchColumn();
-                if ($artifactTableExists !== false) {
-                    $pdo->exec(
-                        "DELETE FROM mod_multilingual_github_artifacts
-                         WHERE html_path LIKE 'published/ar/%' OR html_path LIKE 'published/en/%'"
-                    );
-                }
-                $markReset = $pdo->prepare('INSERT INTO mod_multilingual_migrations (migration_key) VALUES (:migration_key)');
-                $markReset->execute(['migration_key' => $resetMigrationKey]);
-            }
+            // Preserve all existing Arabic/English HTML and publication records during upgrades.
+            // Reconciliation must stage and validate a replacement before any published artifact
+            // can be retired; an upgrade must never clear destination trees as a shortcut.
             cms_multilingual_queue_all_switcher_rebuilds($pdo, 'module-upgrade');
             // Reconcile source HTML and GitHub-managed destination pages in bounded background batches.
             cms_multilingual_queue_rebuild($pdo, true);
