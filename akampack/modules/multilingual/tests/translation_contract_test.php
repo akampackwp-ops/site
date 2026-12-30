@@ -107,7 +107,7 @@ $assert(str_contains($syncSource, 'Create source-derived translation HTML draft'
     && str_contains($service, 'فایل HTML مقصد برای ترجمه:'),
     'GitHub Send creates the same-name HTML files and Receive promotes the reviewed file to the canonical published route');
 
-$assert(str_contains($syncSource, '$legacyPagePath')
+$assert(str_contains($service, '$legacyPagePath')
     && str_contains($syncSource, 'Keep the exact existing canonical/legacy page directory')
     && str_contains($syncSource, 'cms_multilingual_ensure_directory($root, $publishedSegments)'),
     'legacy translated page paths remain valid and local HTML stays aligned with its tracked GitHub path');
