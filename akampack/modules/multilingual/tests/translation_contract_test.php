@@ -166,6 +166,11 @@ $assert(cms_multilingual_language_display_name('ar', 'fa', 'فارسی') === 'ا
     && cms_multilingual_language_display_name('ar', 'en', 'English') === 'الإنجليزية',
     'Arabic language switchers display language names in Arabic');
 
+$assert(cms_multilingual_language_display_name('en', 'zh-CN', '中文') === 'Chinese'
+    && cms_multilingual_language_display_name('fa', 'tr-TR', 'Türkçe') === 'ترکی'
+    && cms_multilingual_language_display_name('ar', 'zh-CN', '中文') === 'الصينية',
+    'all seeded languages have localized names in supported page languages');
+
 $assert(str_contains($service, 'Always expose every enabled, public-ready language in the picker.')
     && str_contains($service, 'If this exact page has not been translated yet, send the visitor to')
     && str_contains($service, 'The active locale is intentionally hidden from its own language menu.')
