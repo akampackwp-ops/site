@@ -1602,6 +1602,16 @@ function cms_multilingual_assert_html_translation_structure(string $sourceHtml, 
             $tag !== 'main'
         );
     }
+    $sourceExcerpt = cms_multilingual_extract_translation_excerpt($sourceHtml);
+    $targetExcerpt = cms_multilingual_extract_translation_excerpt($targetHtml);
+    if ($sourceExcerpt !== null) {
+        if ($targetExcerpt === null
+            || cms_multilingual_translation_is_source_copy($sourceExcerpt, $targetExcerpt, $locale)) {
+            throw new DomainException('خلاصهٔ مقاله در فایل ترجمه باید جداگانه و کامل به زبان مقصد ترجمه شود.');
+        }
+    } elseif ($targetExcerpt !== null) {
+        throw new DomainException('فایل مقصد نباید خلاصه‌ای داشته باشد که در منبع فارسی وجود ندارد.');
+    }
 }
 
 function cms_multilingual_assert_target_html_localized(string $html, string $locale): void
