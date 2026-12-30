@@ -1624,15 +1624,16 @@ function cms_multilingual_slug_is_valid(string $slug): bool
         && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) === 1;
 }
 
-/** Build the canonical public path: pages and articles both live at the locale root. */
+/** Build canonical public paths: pages use the locale root; articles use /article/. */
 function cms_multilingual_content_url_path(string $prefix, string $contentType, string $slug): string
 {
     if (!in_array($contentType, ['page', 'article'], true) || !cms_multilingual_slug_is_valid($slug)
         || ($prefix !== '' && (strlen($prefix) > 35
-            || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $prefix) !== 1))) {
+            || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1))) {
         throw new InvalidArgumentException('مسیر محتوای چندزبانه معتبر نیست.');
     }
     $path = $prefix !== '' ? trim($prefix, '/') . '/' : '';
+    if ($contentType === 'article') $path .= 'article/';
     return $path . rawurlencode($slug) . '/';
 }
 
