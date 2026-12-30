@@ -628,6 +628,8 @@ return [
                 cms_multilingual_build_shared_chrome($pdo, (string) $locale, true);
                 cms_multilingual_queue_locale_url_rebuild($pdo, (string) $locale);
             }
+            // Initial backfill: create the same published/fa file tree in every enabled locale.
+            cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
             if ($activeLocales === []) {
                 // Source pages also need their new root-page canonical URLs when no target locale is enabled yet.
                 $sourceQueue = $pdo->prepare(
