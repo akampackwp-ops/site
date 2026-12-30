@@ -184,9 +184,19 @@ if ($type === 'page' && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}
             exit('نقشه نوع مسیر زبان معتبر نیست.');
         }
         $mappedType = $localeRoutes[$slug] ?? null;
-        if (is_string($mappedType) && in_array($mappedType, ['page', 'article'], true)) {
-            $type = $mappedType;
+        if ($mappedType === null) {
+            // A generated manifest is authoritative: an absent slug is not a
+            // published page and must never fall through to a stale HTML file.
+            http_response_code(404);
+            header('Cache-Control: no-store, max-age=0, must-revalidate');
+            exit('صفحه منتشرشده‌ای با این نشانی پیدا نشد.');
         }
+        if (!is_string($mappedType) || !in_array($mappedType, ['page', 'article'], true)) {
+            http_response_code(503);
+            header('Cache-Control: no-store, max-age=0, must-revalidate');
+            exit('نوع مسیر ثبت‌شده معتبر نیست.');
+        }
+        $type = $mappedType;
     } else {
         require_once __DIR__ . '/app/content_repository.php';
         $routePdo = cms_db($config);
