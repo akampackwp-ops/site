@@ -324,7 +324,11 @@ $assert(str_contains($mediaJs, 'response.redirected') && str_contains($mediaJs, 
     'media AJAX reports redirects and a bounded response excerpt instead of hiding invalid JSON diagnostics');
 $assert(str_contains($page, "['upload', 'scan_import', 'update_alt', 'delete']") && str_contains($page, "cms_media_repository_import_public_directory(\$pdo"), 'authenticated media page exposes the public media directory scanner');
 $assert(str_contains($page, 'akampack/media') && str_contains($page, 'اسکن پوشه مدیا'), 'media page identifies the public media folder and provides a scan action');
-$assert(str_contains($page, 'نوشتن قوانین حفاظت رسانه ناموفق بود.') && str_contains($page, 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد.'), 'manual upload reports actionable public directory and protection-file write failures');
+$assert(str_contains($page, 'نوشتن قوانین حفاظت رسانه ناموفق بود.')
+    && str_contains($page, 'کپی امن فایل به پوشه عمومی رسانه ناموفق بود.')
+    && str_contains($page, 'تنظیم مجوز فایل عمومی رسانه ناممکن است.')
+    && str_contains($page, 'ثبت امن فایل در پوشه عمومی رسانه ناموفق بود.')
+    && str_contains($page, 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد.'), 'manual upload reports actionable public directory, copy, chmod and protection-file write failures');
 $assert(str_contains($audit, "'media_directory_import'"), 'directory imports are recorded in the security audit allow-list');
 $assert(str_contains($page, '$target = (int) $_GET[$key]') && str_contains($page, '$hasImportMore') && str_contains($page, 'name="cursor"') && str_contains($page, "cms_media_repository_import_public_directory(\$pdo, (int) \$actor['id'], 20, \$scanCursor)"), 'media import result and continuation cursor are wired through the authenticated form');
 $publicImportStart = strpos($repository, 'function cms_media_repository_import_public_directory');
