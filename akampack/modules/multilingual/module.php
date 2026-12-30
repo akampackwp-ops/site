@@ -656,19 +656,14 @@ return [
                         OR e.source_meta_hash IS NULL
                         OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
             );
-            // Rebuild published Persian pages once so their stable source IDs are embedded
-            // in the HTML root. The migration marker prevents repeating this full pass on later upgrades.
+            // Add stable IDs to existing source HTML without depending on private JSON files.
+            // The migration marker prevents repeating this one-time rewrite on later upgrades.
             $identityMigration = $pdo->prepare(
                 'SELECT 1 FROM mod_multilingual_migrations WHERE migration_key = :migration_key LIMIT 1'
             );
             $identityMigration->execute(['migration_key' => 'source-html-stable-identity-v1']);
             if ($identityMigration->fetchColumn() === false) {
-                $publishedSourceIds = $pdo->query(
-                    "SELECT public_id FROM content_items WHERE status = 'published' ORDER BY content_type, id"
-                )->fetchAll(PDO::FETCH_COLUMN);
-                foreach ($publishedSourceIds as $publishedSourceId) {
-                    cms_multilingual_build_source_entry($pdo, (string) $publishedSourceId, false);
-                }
+                cms_multilingual_embed_source_identity_markers($pdo);
                 $pdo->prepare(
                     'INSERT INTO mod_multilingual_migrations (migration_key) VALUES (:migration_key)'
                 )->execute(['migration_key' => 'source-html-stable-identity-v1']);
