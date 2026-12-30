@@ -176,9 +176,8 @@ $assert(cms_multilingual_language_display_name('en', 'zh-CN', '中文') === 'Chi
     && cms_multilingual_language_display_name('ar', 'zh-CN', '中文') === 'الصينية',
     'all seeded languages have localized names in supported page languages');
 
-$assert(str_contains($service, 'Always expose every enabled, public-ready language in the picker.')
-    && str_contains($service, 'If this exact page has not been translated yet, send the visitor to')
-    && str_contains($service, 'Complete the picker on archive, category and other non-entry pages too.')
+$assert(str_contains($service, 'Complete the picker on archive, category and other non-entry pages too.')
+    && str_contains($service, 'Missing equivalents fall back to the enabled locale homepage.')
     && str_contains($service, 'The active locale is intentionally hidden from its own language menu.')
     && str_contains($service, '$languageLinks !== []'),
     'language picker includes every ready locale on content and archive pages with homepage fallback and hides the active locale');
