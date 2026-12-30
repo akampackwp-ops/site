@@ -1147,7 +1147,7 @@ if (empty($saved['is_enabled'])) {
 <p class="hint">ترجمه‌ها بر اساس متن فارسی جاری ذخیره می‌شوند و پس از ذخیره، فقط کش مشترک همان زبان برای بازسازی در صف قرار می‌گیرد.</p>
 <?php if (($_GET['shared_saved'] ?? '') === '1'): ?><p class="success-message">ترجمه ذخیره شد و بازسازی زبان در صف قرار گرفت.</p><?php endif; ?>
 <?php if (in_array((string) ($_GET['shared_error'] ?? ''), ['stale', 'invalid'], true)): ?><p class="error-message">ترجمه ذخیره نشد؛ متن فارسی یا اعتبار ترجمه تغییر کرده است. صفحه را تازه‌سازی و دوباره بررسی کنید.</p><?php endif; ?>
-<?php foreach (['ar' => 'عربی', 'en' => 'انگلیسی'] as $sharedLocale => $sharedLocaleLabel): ?>
+<?php foreach ($enabledTargetLocales as $sharedLocale): $sharedLocaleLabel = (string) ($languageCatalog[$sharedLocale]['native_name'] ?? $languageOptions[$sharedLocale]['native_name'] ?? $sharedLocale); ?>
 <details class="shared-translation-locale">
 <summary><?= cms_escape($sharedLocaleLabel) ?> · <?= count($sharedTranslationSources) ?> عبارت</summary>
 <div class="shared-translation-list">
@@ -1173,7 +1173,7 @@ $sharedValue = is_array($sharedRow)
 <p><?= cms_escape($sharedText) ?></p>
 </div>
 <label>ترجمهٔ <?= cms_escape($sharedLocaleLabel) ?>
-<textarea name="translation" rows="2" maxlength="65535" required dir="<?= $sharedLocale === 'ar' ? 'rtl' : 'ltr' ?>" placeholder="ترجمه را وارد کنید"><?= cms_escape($sharedValue) ?></textarea>
+<textarea name="translation" rows="2" maxlength="65535" required dir="<?= cms_escape((string) ($languageOptions[$sharedLocale]['direction'] ?? 'ltr')) ?>" placeholder="ترجمه را وارد کنید"><?= cms_escape($sharedValue) ?></textarea>
 </label>
 <div class="shared-translation-actions">
 <small><?= $sharedValue !== '' ? 'ترجمهٔ تأییدشده' : 'نیازمند ترجمه' ?></small>
