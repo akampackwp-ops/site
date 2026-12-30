@@ -37,6 +37,7 @@ $navigation = file_get_contents($root . '/admin/layout-start.php');
 $audit = file_get_contents($root . '/app/security_audit.php');
 $repository = file_get_contents($root . '/app/settings_repository.php');
 $mediaRepository = file_get_contents($root . '/app/media_repository.php');
+$faviconPicker = file_get_contents($root . '/admin/assets/favicon-picker.js');
 $staticDelivery = file_get_contents($root . '/static.php');
 $assert(is_string($page) && str_contains($page, "cms_require_permission('settings.manage')"), 'settings page enforces settings permission');
 $assert(str_contains($page, 'cms_csrf_valid') && str_contains($page, "cms_settings_repository_update(\$pdo, \$_POST, (int) \$actor['id'])") && str_contains($repository, 'site_name = VALUES(site_name)') && !str_contains($repository, 'primary_menu_slug = VALUES(primary_menu_slug)') && !str_contains($repository, 'language = VALUES(language)'), 'general settings update is CSRF-protected and repository writes only its owned fields');
@@ -56,6 +57,9 @@ $assert(str_contains($repository, 'cms_settings_repository_favicon_ready') && st
 $assert(str_contains($page, 'مهاجرت 023_add_site_favicon اجرا نشده است.')
     && str_contains($page, 'فایکون ذخیره‌شده در کتابخانه رسانه پیدا نشد')
     && str_contains($page, 'data-fallback-src'), 'favicon settings diagnose a missing schema or media record and retain a same-origin fallback preview route');
+$assert(is_string($faviconPicker) && str_contains($faviconPicker, 'bindPreview')
+    && str_contains($faviconPicker, 'تصویر فایکون از مسیر رسانه قابل‌خواندن نیست')
+    && str_contains($faviconPicker, 'setPreviewStatus'), 'favicon settings report broken or unreadable saved image URLs after both preview and fallback fail');
 $assert(is_string($mediaRepository) && str_contains($mediaRepository, 'function cms_media_repository_favicon_link')
     && str_contains($mediaRepository, 'function cms_media_repository_sync_favicon_manifest')
     && str_contains($mediaRepository, "'site-favicon.html'")
