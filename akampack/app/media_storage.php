@@ -7,6 +7,26 @@ const CMS_MEDIA_MAX_BATCH_BYTES = 524_288_000;
 const CMS_MEDIA_MAX_PIXELS = 40_000_000;
 const CMS_MEDIA_MAX_DIMENSION = 10_000;
 
+/** Convert PHP INI byte-size values such as 8M or 1G without assuming a unit. */
+function cms_media_ini_size_bytes(mixed $value): int
+{
+    if (is_int($value)) $value = (string) $value;
+    if (!is_string($value) || trim($value) === '' || trim($value) === '0' || trim($value) === '-1') {
+        return PHP_INT_MAX;
+    }
+    if (preg_match('/\\A([0-9]+)\\s*([KMG])?B?\\z/iD', trim($value), $matches) !== 1) {
+        return PHP_INT_MAX;
+    }
+    $amount = (int) $matches[1];
+    $factor = match (strtoupper($matches[2] ?? '')) {
+        'K' => 1024,
+        'M' => 1_048_576,
+        'G' => 1_073_741_824,
+        default => 1,
+    };
+    return $amount > intdiv(PHP_INT_MAX, $factor) ? PHP_INT_MAX : $amount * $factor;
+}
+
 /** Normalize a client filename for display only; never use it as a storage path. */
 function cms_media_original_name(mixed $name): string
 {
