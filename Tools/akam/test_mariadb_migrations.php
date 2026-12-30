@@ -543,6 +543,21 @@ try {
         $assert(($loadedMemory['approved_source_hashes']['sec-memory'] ?? '') === $memorySection['source_hash']
             && ($loadedMemory['target_sections'][0]['html'] ?? '') === $memoryTargetHtml,
             'approved section translation is loaded only for the exact source fingerprint');
+        $tamperMemory = $pdo->prepare(
+            "UPDATE mod_multilingual_section_memory
+             SET translation_html = :translation_html, translation_hash = :translation_hash
+             WHERE source_content_id = :source_id AND locale = 'en' AND section_id = 'sec-memory'"
+        );
+        $tamperMemory->execute([
+            'translation_html' => $memorySourceHtml,
+            'translation_hash' => hash('sha256', $memorySourceHtml),
+            'source_id' => $memoryContentId,
+        ]);
+        $tamperedMemory = cms_multilingual_section_memory_load_approved(
+            $pdo, $memoryContentId, 'en', [$memorySection]
+        );
+        $assert(($tamperedMemory['approved_source_hashes'] ?? []) === [],
+            'stored memory is revalidated and source-copy translations are never reused');
         $changedMemorySource = '<section data-page-section-id="sec-memory"><h2>راهکارهای نوین بسته‌بندی</h2><p>فیلم استرچ صنعتی</p></section>';
         $changedMemorySection = [
             'id' => 'sec-memory',
