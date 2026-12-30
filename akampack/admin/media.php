@@ -248,9 +248,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             . ' [message=' . $exception->getMessage() . ']'
             . ' [file=' . $exception->getFile() . ':' . $exception->getLine() . ']'
         );
+        $message = $exception->getMessage();
+        $publicMediaWriteFailure = in_array($message, [
+            'مسیر عمومی رسانه معتبر نیست.',
+            'ساخت پوشه عمومی رسانه ممکن نیست.',
+            'ایجاد حفاظت پوشه عمومی رسانه ممکن نیست.',
+            'نوشتن قوانین حفاظت پوشه عمومی رسانه ناموفق بود.',
+        ], true);
         $error = ($action ?? null) === 'scan_import'
             ? 'اسکن پوشه رسانه عمومی انجام نشد. جزئیات خطا در گزارش خطای PHP ثبت شد؛ پوشه akampack/media و مجوز دسترسی آن را بررسی کنید.'
-            : 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی و محدودیت‌های آپلود سرور را بررسی کنید.';
+            : ($publicMediaWriteFailure
+                ? 'بارگذاری دستی به پوشه عمومی akampack/media دسترسی نوشتن ندارد. مالکیت پوشه و مجوز آن را با کاربر PHP هاست بررسی کنید؛ اسکن پوشه به این مجوز نیاز ندارد.'
+                : 'عملیات رسانه انجام نشد. مسیر فضای ذخیره‌سازی، مجوز پوشه مدیا و محدودیت‌های آپلود سرور را بررسی کنید.');
         if ($isAjax) cms_admin_json_response(false, $error, 500);
     }
 }
@@ -387,7 +396,7 @@ $pageUrl = static function (int $targetPage) use ($filters): string {
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/media.css?v=media-layout-8')) ?>">
 <link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.css?v=4-20261223')) ?>">
-<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-scan-20261227-2')) ?>" defer></script>
+<script src="<?= cms_escape(cms_asset_url('/admin/assets/media.js?v=media-upload-20261230-1')) ?>" defer></script>
 <script src="<?= cms_escape(cms_asset_url('/admin/assets/save-indicator.js')) ?>" defer></script>
 </head>
 <body>
