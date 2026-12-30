@@ -454,7 +454,7 @@ function cms_order_chatgpt_process_auto_events(PDO $pdo, int $limit = 50, bool $
 
                 // Articles always receive a full SEO review. Pages receive a metadata-only
                 // order only when at least one of their three required SEO fields is missing.
-                // A fully populated page skips SEO ordering and may proceed to translation.
+                // A fully populated page skips SEO ordering; translation requests remain manual-only.
                 $eventType = (string) ($event['event_type'] ?? '');
                 // Translation notices are manual-only. Saving or publishing content
                 // must never create a translation request or publish a notice.
