@@ -4140,7 +4140,8 @@ function cms_multilingual_purge_deleted_source(PDO $pdo, string $sourceId, strin
         if (preg_match($publicPattern, $publicPath, $publicMatch) !== 1) {
             throw new RuntimeException('مسیر HTML عمومی ترجمه معتبر نیست.');
         }
-        cms_multilingual_record_slug_redirect($root, $locale, (($publicMatch[1] ?? '') === 'article' ? 'article' : 'page'), $publicMatch[2], null, 410);
+        // The translated entry carries the authoritative type; root-level slugs no longer encode it.
+        cms_multilingual_record_slug_redirect($root, $locale, $type, $publicMatch[2], null, 410);
         cms_multilingual_purge_generated_file($root, $publicPath, $publicPattern);
     }
 
