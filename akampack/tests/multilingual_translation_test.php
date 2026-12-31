@@ -124,7 +124,7 @@ $assert(str_contains($noticeBody, 'Track only translation-relevant source conten
 $aggregateStart = strpos($service, 'function cms_multilingual_publish_queued_translation_notices(');
 $aggregateEnd = $aggregateStart === false ? false : strpos($service, "\nfunction ", $aggregateStart + 10);
 $aggregateSource = $aggregateStart === false ? '' : substr($service, $aggregateStart, $aggregateEnd === false ? null : $aggregateEnd - $aggregateStart);
-$assert(str_contains($noticeBody, "'translation-notices/' . \$locale . '/' . \$contentId . '.txt'")
+$assert(str_contains($noticeBody, "'/translation-notices/' . \$locale . '/' . \$contentId . '.txt'")
     && str_contains($aggregateSource, "'/translation-notices/multilingual-' . \$locale . '.txt'")
     && str_contains($aggregateSource, 'consolidated multilingual-')
     && str_contains($aggregateSource, "'DELETE'")
