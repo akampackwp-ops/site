@@ -28,6 +28,40 @@ class QualityReviewTests(unittest.TestCase):
    path=out/"draft.json"; path.write_text(json.dumps(draft,ensure_ascii=False),encoding="utf-8")
    codes={x["code"] for x in review_copy(out,"home.html",path)["review"]["findings"]}
    self.assertIn("source_path_mismatch",codes); self.assertIn("length_budget_exceeded",codes)
+
+ def test_numeric_claim_must_match_exact_source_excerpt_and_copy(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); self.setup_files(out)
+   packet_path=out/"pages"/"home.writing-packet.json"
+   packet=json.loads(packet_path.read_text(encoding="utf-8"))
+   packet["sections"][0]["evidence"][0]["verbatim_excerpt"]="این فیلم با ضخامت ۲۰ میکرون تولید می‌شود."
+   packet_path.write_text(json.dumps(packet,ensure_ascii=False),encoding="utf-8")
+   draft={"sections":[{"section_id":"hero","body":"این فیلم با ضخامت ۳۰ میکرون تولید می‌شود.","claim_ledger":[
+    {"claim_text":"این فیلم با ضخامت ۳۰ میکرون تولید می‌شود.","source_ids":["S01"],"source_paths":["docs-brand/company.md"]}
+   ]},{"section_id":"offer"}]}
+   path=out/"draft.json"; path.write_text(json.dumps(draft,ensure_ascii=False),encoding="utf-8")
+   codes={x["code"] for x in review_copy(out,"home.html",path)["review"]["findings"]}
+   self.assertIn("claim_value_not_in_source_excerpt",codes)
+
+ def test_unledgered_numeric_copy_is_an_error(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); self.setup_files(out)
+   draft={"sections":[{"section_id":"hero","body":"ضخامت محصول ۲۰ میکرون است.","claim_ledger":[]},{"section_id":"offer"}]}
+   path=out/"draft.json"; path.write_text(json.dumps(draft,ensure_ascii=False),encoding="utf-8")
+   codes={x["code"] for x in review_copy(out,"home.html",path)["review"]["findings"]}
+   self.assertIn("unledgered_numeric_fact",codes)
+
+ def test_claim_ledger_must_match_exact_copy_text(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); self.setup_files(out)
+   draft={"sections":[{"section_id":"hero","body":"ظرفیت تولید ۲۰ تن است.","claim_ledger":[
+    {"claim_text":"ظرفیت تولید ۳۰ تن است.","source_ids":["S01"],"source_paths":["docs-brand/company.md"]}
+   ]},{"section_id":"offer"}]}
+   path=out/"draft.json"; path.write_text(json.dumps(draft,ensure_ascii=False),encoding="utf-8")
+   codes={x["code"] for x in review_copy(out,"home.html",path)["review"]["findings"]}
+   self.assertIn("claim_not_found_in_copy",codes)
+   self.assertIn("unledgered_numeric_fact",codes)
+
  def test_requires_packet_and_valid_draft(self):
   with tempfile.TemporaryDirectory() as tmp:
    with self.assertRaises(SystemExit): review_copy(tmp,"home.html")
