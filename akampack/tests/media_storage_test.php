@@ -87,6 +87,9 @@ $assert(is_string($mediaIntegrityPage)
     && str_contains($mediaIntegrityPage, "cms_require_permission('settings.manage')")
     && str_contains($mediaIntegrityPage, "Cache-Control: no-store")
     && !str_contains($mediaIntegrityPage, "UPDATE media_items")
+    && str_contains($mediaIntegrityPage, '$byteBudget = 536870912')
+    && str_contains($mediaIntegrityPage, "$actualSize > ($byteBudget - $report['bytes_processed'])")
+    && str_contains($mediaIntegrityPage, "'skipped' => 0")
     && !str_contains($mediaIntegrityPage, "file_put_contents("),
     'admin media integrity report is permission-protected, read-only, and compares stored SHA-256 with actual media bytes');
 $assert(is_string($storage) && str_contains($storage, 'is_uploaded_file($file[\'tmp_name\'])'), 'upload validation requires an actual HTTP upload');
