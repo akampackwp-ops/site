@@ -345,9 +345,13 @@ class PageBuilderTests(unittest.TestCase):
                      "role":"Procurement manager","source":"facts.md"}]}
             ]
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site)
             html=page.read_text(encoding="utf-8")
             css=(out/"page-new.css").read_text(encoding="utf-8")
+            ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
+            quote_claims=[claim for claim in ledger["claims"] if claim.get("kind")=="testimonial"]
+            self.assertEqual(len(quote_claims),1)
+            self.assertEqual(quote_claims[0]["sources"],["facts.md"])
             self.assertIn('class="page-about__logo-cloud"',html)
             self.assertIn('alt="Partner One logo"',html)
             self.assertIn('aria-label="Partner One"',html)
