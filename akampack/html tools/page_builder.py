@@ -24,7 +24,7 @@ def slug_for(name):
     slug=re.sub(r"[^a-z0-9_-]+","-",stem).strip("-")
     return slug or "page"
 def validate_brand_source(source, site_root):
-    normalized=source.replace("\\\\","/") if isinstance(source,str) else ""
+    normalized=source.replace("\\","/") if isinstance(source,str) else ""
     if (not normalized or normalized.startswith("/") or re.match(r"^[A-Za-z]:",normalized) or
         ".." in Path(normalized).parts):
         raise ValueError("Brand source must be a relative docs-brand path.")
