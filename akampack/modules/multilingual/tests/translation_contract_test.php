@@ -82,6 +82,7 @@ $assert($mirrorSource !== ''
     && str_contains($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);')
     && strpos($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);') < strpos($mirrorSource, '$source = $root')
     && str_contains($mirrorSource, '$preferredIdentityByPath[$targetRelative] ?? null')
+    && str_contains($mirrorSource, '$publicPreferredPaths[$identity] ?? null')
     && str_contains($mirrorSource, "'locale-page-map.html'")
     && str_contains($mirrorSource, '$pageIdentityRoutes[$identity][$locale] = $destinationRelative'),
     'stable source IDs match legacy translated paths and generate a page-to-page locale route map');
