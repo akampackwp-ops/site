@@ -99,11 +99,26 @@ def validate_spec(spec, page_name, site_root):
     if not 8<=design["grid_gap_px"]<=48: raise ValueError("grid_gap_px must be between 8 and 48.")
     description=spec.get("description","")
     canonical=spec.get("canonical","")
-    if not isinstance(description,str) or not isinstance(canonical,str):
-        raise ValueError("description and canonical must be strings.")
+    robots=spec.get("robots","index,follow")
+    og_image=spec.get("og_image","")
+    alternates=spec.get("alternates",[])
+    if not isinstance(description,str) or not isinstance(canonical,str) or not isinstance(robots,str):
+        raise ValueError("description, canonical and robots must be strings.")
     if canonical: safe_url(canonical,image=True)
+    allowed_robots={"index,follow","noindex,follow","index,nofollow","noindex,nofollow"}
+    if robots.replace(" ","").lower() not in allowed_robots:
+        raise ValueError("robots must be one of the four explicit index/follow combinations.")
+    if og_image: safe_url(og_image,image=True)
+    if not isinstance(alternates,list): raise ValueError("alternates must be a list.")
+    for alternate in alternates:
+        if not isinstance(alternate,dict) or not isinstance(alternate.get("lang"),str):
+            raise ValueError("Each alternate requires a language and URL.")
+        if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*",alternate["lang"]):
+            raise ValueError("Invalid alternate language tag.")
+        safe_url(alternate.get("href"),image=True)
     return {"title":title.strip(),"lang":lang,"dir":direction,"description":description,
-            "canonical":canonical,"sections":sections,"claims":claims,"design_tokens":design}
+            "canonical":canonical,"robots":robots.replace(" ","").lower(),"og_image":og_image,
+            "alternates":alternates,"sections":sections,"claims":claims,"design_tokens":design}
 def render_section(section, prefix, index):
     kind=section["type"]; heading=esc(section["heading"]); body=esc(section.get("body",""))
     classes=f"{prefix}__section {prefix}__section--{kind}"
@@ -159,8 +174,23 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     meta=[f'<!doctype html>','<html lang="'+esc(spec["lang"])+'" dir="'+spec["dir"]+'">','<head>',
       '  <meta charset="utf-8">','  <meta name="viewport" content="width=device-width, initial-scale=1">',
       f'  <title>{esc(spec["title"])}</title>']
-    if spec["description"]: meta.append(f'  <meta name="description" content="{esc(spec["description"])}">')
-    if spec["canonical"]: meta.append(f'  <link rel="canonical" href="{esc(safe_url(spec["canonical"],image=True))}">')
+    if spec["description"]:
+        meta.append(f'  <meta name="description" content="{esc(spec["description"])}">')
+        meta.append(f'  <meta property="og:description" content="{esc(spec["description"])}">')
+    meta.append(f'  <meta name="robots" content="{esc(spec["robots"])}">')
+    meta.append(f'  <meta property="og:title" content="{esc(spec["title"])}">')
+    meta.append('  <meta property="og:type" content="website">')
+    meta.append(f'  <meta name="twitter:card" content="{"summary_large_image" if spec["og_image"] else "summary"}">')
+    meta.append(f'  <meta name="twitter:title" content="{esc(spec["title"])}">')
+    if spec["description"]: meta.append(f'  <meta name="twitter:description" content="{esc(spec["description"])}">')
+    if spec["canonical"]:
+        meta.append(f'  <link rel="canonical" href="{esc(safe_url(spec["canonical"],image=True))}">')
+        meta.append(f'  <meta property="og:url" content="{esc(spec["canonical"])}">')
+    if spec["og_image"]:
+        meta.append(f'  <meta property="og:image" content="{esc(spec["og_image"])}">')
+        meta.append(f'  <meta name="twitter:image" content="{esc(spec["og_image"])}">')
+    for alternate in spec["alternates"]:
+        meta.append(f'  <link rel="alternate" hreflang="{esc(alternate["lang"])}" href="{esc(alternate["href"])}">')
     meta += ['</head>','<body>',f'<main class="{prefix}" id="{prefix}">']
     meta.extend(render_section(section,prefix,i) for i,section in enumerate(spec["sections"],1))
     meta += ['</main>','</body>','</html>','']
