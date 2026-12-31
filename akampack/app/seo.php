@@ -354,7 +354,6 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
              INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
              WHERE e.status = 'published' AND e.equivalence_verified = 1
                 AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
-                AND COALESCE(source.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
              ORDER BY e.source_content_id, e.locale"
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($languages as $language) {
@@ -508,7 +507,6 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             WHERE e.content_type = " . $pdo->quote($contentType) . "
               AND e.status = 'published' AND e.equivalence_verified = 1
               AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
-              AND COALESCE(source.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'";
         $statement = $pdo->query(
             'SELECT MAX(last_modified) FROM (' . $sourceQuery . ' UNION ALL ' . $translatedQuery . ') published_dates'
         );
@@ -611,7 +609,6 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                         ON source.public_id = e.source_content_id AND source.status = 'published'
                     WHERE source.content_type = 'article'
                       AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
-                      AND COALESCE(source.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'";
             }
             $categoryLastmod = $pdo->query(
                 'SELECT MAX(last_modified) FROM (' . $categoryLastmodQuery . ') category_dates'
@@ -820,7 +817,6 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                  INNER JOIN content_items source
                     ON source.public_id = e.source_content_id AND source.status = 'published'
                  WHERE mc.source_category_id IS NOT NULL
-                   AND COALESCE(source.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
                  GROUP BY mc.source_category_id, mc.locale, mc.slug, l.url_prefix
                  ORDER BY mc.source_category_id, mc.locale"
             )->fetchAll(PDO::FETCH_ASSOC);
