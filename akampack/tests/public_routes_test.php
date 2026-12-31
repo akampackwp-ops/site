@@ -72,6 +72,10 @@ $assert(str_contains($static, 'Older translated HTML snapshots may still contain
     && str_contains($static, 'cms_seo_host_is_nonproduction($alternateHost)')
     && str_contains($static, '$canonicalBase . $alternatePath'),
     'head hreflang alternate links from stale local snapshots are rewritten to the configured production origin');
+$assert(str_contains($static, '$openGraphUrlTag')
+    && str_contains($static, '$openGraphUrlPattern')
+    && str_contains($static, '$canonicalUrl'),
+    'Open Graph URL metadata is synchronized with the canonical URL selected for the current public route');
 $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
