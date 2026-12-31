@@ -689,7 +689,9 @@ python .\\html_tools.py build-page about.html --spec ".\\output\\pages\\about.sp
 انواع سکشن پشتیبانی‌شده (در `page-spec.schema.json` نیز تعریف شده‌اند):
 - `hero`: تنها H1 صفحه و الزاماً اولین سکشن؛
 - `prose`: متن و پاراگراف‌ها با H2؛
-- `feature-grid`: کارت‌های عنوان‌دار با H3؛
+- `feature-grid`: کارت‌های ساده عنوان‌دار با H3؛
+- `cards`: کارت‌های مستقل با چیدمان Grid یا Stack، دو تا چهار ستون، eyebrow اختیاری، تصویر واقعی همراه alt اجباری و لینک اقدام اختیاری؛
+- `stats`: نمایش شاخص‌ها و اعداد مستند؛ هر شاخص الزاماً باید مسیر یک فایل موجود در `docs-brand` را در `source` معرفی کند و در claim ledger ثبت می‌شود؛
 - `image`: تصویر همراه alt اجباری و caption اختیاری؛
 - `cta`: دعوت به اقدام با لینک امن؛\n- `split`: ترکیب متن و تصویر با چیدمان دو‌ستونه؛\n- `steps`: مراحل شماره‌دار با فهرست معنایی؛\n- `accordion`: پرسش‌وپاسخ بومی با `details/summary`؛\n- `gallery`: گالری واکنش‌گرای تصاویر با alt اجباری و caption اختیاری؛\n- `comparison`: جدول مقایسه معنایی با سرستون و عنوان ردیف‌های قابل‌تنظیم؛\n- `tabs`: پنل‌های تب با ARIA، وضعیت انتخاب، پیمایش صفحه‌کلید و JavaScript اختصاصی صفحه.\n- `group`: گروه‌بندی یک‌سطحی اجزای موجود در چیدمان grid یا stack؛ هر گروه می‌تواند تا ۱۲ جزء داشته باشد و اجزای فرزند شناسه‌های صفحه‌محور می‌گیرند.\n\n### توکن‌های طراحی مستقل هر برند\n\nبخش `design_tokens` در مشخصات صفحه می‌تواند `color_primary`، `color_on_primary`، `color_text`، `color_surface`، `color_muted` و `color_border` را با کد شش‌رقمی HEX تعیین کند. همچنین `font_family`، `font_size_px` و `line_height` در کنار عرض محتوا، شعاع گوشه و فاصله شبکه قابل تنظیم‌اند. مقادیر رنگ و خانواده فونت اعتبارسنجی می‌شوند تا CSS تزریقی تولید نشود. این مقادیر فقط در محدوده کلاس ریشه همان صفحه تعریف می‌شوند و از هویت بصری AkamPack ارث نمی‌برند.\n\nنمونه:\n\n```json\n"design_tokens": {\n  "color_primary": "#173F5F",\n  "color_on_primary": "#FFFFFF",\n  "color_text": "#20242A",\n  "color_surface": "#FFFFFF",\n  "color_muted": "#68717D",\n  "color_border": "#D9DEE5",\n  "font_family": "Inter, Arial, sans-serif",\n  "font_size_px": 16,\n  "line_height": 1.75,\n  "content_width_px": 1240,\n  "corner_radius_px": 7,\n  "grid_gap_px": 20\n}\n```
 
@@ -699,6 +701,46 @@ python .\\html_tools.py build-page about.html --spec ".\\output\\pages\\about.sp
 - `output/pages/about.claim-ledger.json`
 
 کامپایلر متن را HTML-escape می‌کند، schemeهای خطرناک URL را رد می‌کند، مسیرهای منبع را از خروج از `docs-brand` منع می‌کند و از بازنویسی HTML یا CSS ویرایش‌شده خودداری می‌کند. متادیتای title/description، robots، canonical، Open Graph، Twitter Card و hreflang نیز از فیلدهای صریح مشخصات ساخته می‌شوند؛ robots فقط چهار حالت متداول index/follow را می‌پذیرد و canonical/alternate باید آدرس امن داشته باشند. CSS اولیه واکنش‌گراست و برای split، steps، accordion، gallery و comparison نیز قواعد محدود به صفحه تولید می‌کند. آکاردئون از عناصر بومی details/summary استفاده می‌کند و برای کارکرد پایه به JavaScript نیاز ندارد. جدول مقایسه از table/th با scope مناسب استفاده می‌کند و در نمایشگر باریک داخل پوسته پیمایش افقی قرار می‌گیرد. تب‌ها از دکمه‌های بومی، نقش‌های tablist/tab/tabpanel، aria-selected و hidden استفاده می‌کنند؛ کلیدهای جهت‌دار، Home و End قابل استفاده‌اند و کد JS در بلوک مخصوص همان صفحه قرار می‌گیرد. اندازه عرض محتوا، شعاع گوشه‌ها و فاصله شبکه از طریق design_tokens قابل تنظیم‌اند و مقادیر پیش‌فرض آن‌ها مختص برند آکام‌پک نیست. این CSS هنوز جایگزین تحلیل CSS پایه یا بازبینی بصری نیست.
+
+### کارت‌های ترکیبی و شاخص‌های مستند
+
+کامپوننت `cards` برای ساخت کارت‌های محتوایی متنوع‌تر از feature-grid است. هر کارت عنوان و متن دارد و می‌تواند eyebrow، تصویر با متن جایگزین، و لینک اقدام داشته باشد. لینک و برچسب آن باید با هم ارائه شوند. تعداد کارت‌ها ۲ تا ۱۲ و تعداد ستون‌ها ۲ تا ۴ است؛ چیدمان Grid یا Stack قابل انتخاب است.
+
+```json
+{
+  "type": "cards",
+  "heading": "راهکارهای ما",
+  "layout": "grid",
+  "columns": 3,
+  "items": [
+    {
+      "eyebrow": "بسته‌بندی صنعتی",
+      "title": "فیلم تخصصی",
+      "body": "شرح تأییدشده محصول.",
+      "image": {"src": "/media/product.jpg", "alt": "رول فیلم بسته‌بندی"},
+      "href": "/products/film",
+      "cta_label": "مشاهده محصول"
+    },
+    {
+      "title": "راهکار سفارشی",
+      "body": "شرح خدمت یا راهکار."
+    }
+  ]
+}
+```
+
+کامپوننت `stats` برای نمایش اعداد و شاخص‌های واقعی است. هر آیتم باید `value`، `label` و `source` داشته باشد. مسیر `source` نسبت به پوشه `docs-brand` است؛ فایل باید وجود داشته باشد و مسیرهای مطلق یا خروج از پوشه پذیرفته نمی‌شوند. هر شاخص به‌صورت خودکار به claim ledger افزوده می‌شود تا بازبینی صحت عدد و برداشت از منبع فراموش نشود. وجود فایل به‌تنهایی اثبات نمی‌کند که مقدار انتخاب‌شده دقیقاً از آن پشتیبانی می‌شود؛ تأیید انسانی همچنان الزامی است.
+
+```json
+{
+  "type": "stats",
+  "heading": "در یک نگاه",
+  "items": [
+    {"value": "20+", "label": "ظرفیت مستند", "detail": "توضیح و قید دقیق منبع", "source": "company-profile.md"},
+    {"value": "5", "label": "لایه محصول", "source": "product-specs.md"}
+  ]
+}
+```
 
 ### ظاهر مستقل هر سکشن
 
