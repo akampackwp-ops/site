@@ -595,7 +595,7 @@ foreach ($promptLocales as $locale) {
         $sourceSlug = (string) ($review['source_slug'] ?? '');
         $sourcePath = function_exists('cms_multilingual_content_html_path')
             ? cms_multilingual_content_html_path('fa', $type, $sourceSlug)
-            : 'published/fa/' . $type . '/' . $sourceSlug . '/index.html';
+            : 'published/fa/' . ($type === 'article' ? 'article/' : '') . $sourceSlug . '/index.html';
         $targetPath = (string) ($review['html_path'] ?? '');
         $draftPath = function_exists('cms_multilingual_content_translation_file_path')
             ? cms_multilingual_content_translation_file_path($locale, $type, (string) ($review['slug'] ?? '')) : '';
@@ -870,10 +870,10 @@ $activeTab = in_array($postedAction, ['save_github', 'save_github_repository', '
 <section class="github-card github-card-wide">
 <div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 
-<?php if (count($moduleCounts) > 0 || $languageReviewsByLocale !== []): ?>
+<?php if (count($moduleCounts) > 0 || $languageReviewsByLocale !== [] || $languageSharedReviewsByLocale !== []): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
-<?php $moduleSummaryIndex = 0; $renderLanguageSummaryCard = static function () use ($languageReviewPrompt, $languageReviewsByLocale): void {
-    $languageUnsentCount = 0;
+<?php $moduleSummaryIndex = 0; $renderLanguageSummaryCard = static function () use ($languageReviewPrompt, $languageReviewsByLocale, $languageSharedWaitingCount): void {
+    $languageUnsentCount = $languageSharedWaitingCount;
     $languageSentCount = 0;
     foreach ($languageReviewsByLocale as $languageReviews) {
         foreach ($languageReviews as $languageReview) {
@@ -885,7 +885,7 @@ $activeTab = in_array($postedAction, ['save_github', 'save_github_repository', '
         }
     }
 ?>
-<span class="github-module-summary-card"><strong><span>ترجمه محتوا</span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($languageReviewPrompt) ?>" aria-label="کپی دستورکار و موارد ترجمه" title="کپی دستورکار و موارد ترجمه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>ارسال‌نشده: <?= $languageUnsentCount ?></span><span>ارسال‌شده: <?= $languageSentCount ?></span></span>
+<span class="github-module-summary-card"><strong><span>ترجمه محتوا</span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($languageReviewPrompt) ?>" aria-label="کپی دستورکار و موارد ترجمه" title="کپی دستورکار و موارد ترجمه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>ارسال‌نشده: <?= $languageUnsentCount ?></span><span>ارسال‌شده: <?= $languageSentCount ?></span><span>اجزای مشترک معوق: <?= $languageSharedWaitingCount ?></span></span>
 <?php }; ?>
 
 <?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
