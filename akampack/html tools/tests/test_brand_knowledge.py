@@ -104,7 +104,7 @@ class BrandKnowledgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             text = (
-                "این شرکت در سال ۱۴۰۰ تأسیس شده است. ظرفیت تولید روزانه مجموعه ۲۰ تن است.\\n"
+                "این شرکت در سال ۱۴۰۰ تأسیس شده است. ظرفیت تولید روزانه مجموعه ۲۰ تن است.\n"
                 "ضخامت محصول ۳۰ میکرون است."
             )
             (out / "brand-docs-index.json").write_text(json.dumps([
