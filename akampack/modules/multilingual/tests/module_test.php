@@ -280,6 +280,8 @@ $assert(str_contains($githubPanelSource, 'grid-template-columns:repeat(4,minmax(
     && !str_contains($githubPanelSource, 'github-card-wide" aria-labelledby="github-language-reviews-title"')
     && !str_contains($githubPanelSource, 'صف ترجمه زبان‌ها')
     && str_contains($githubPanelSource, 'سفارش ترجمه')
+    && str_contains($githubPanelSource, 'cms-translated-slug')
+    && str_contains($githubPanelSource, 'مسیر موقت کاری')
     && str_contains($githubPanelSource, '$moduleSummaryIndex === 2')
     && str_contains($githubPanelSource, 'طول بصری ترجمه')
     && str_contains($githubPanelSource, 'رقم لاتین 0 تا 9')
