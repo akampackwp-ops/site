@@ -17,6 +17,18 @@ $checks = [
     'Russian response messages exist' => strpos($source, "'ru' => [") !== false,
     'Turkish response messages exist' => strpos($source, "'tr' => [") !== false,
     'Chinese response messages exist' => strpos($source, "'zh' => [") !== false,
+
+    'POST is required' => strpos($source, "REQUEST_METHOD") !== false && strpos($source, "'POST'") !== false,
+    'oversized request bodies are rejected' => strpos($source, "CONTENT_LENGTH") !== false && strpos($source, "16384") !== false,
+    'honeypot submissions are silently accepted' => strpos($source, "\$_website") !== false,
+    'rate limiting is protected by an exclusive file lock' => strpos($source, "flock($rateHandle, LOCK_EX)") !== false,
+    'rate limit is five attempts per ten minutes' => strpos($source, "count($attempts) >= 5") !== false && strpos($source, "$now - 600") !== false,
+    'submitted email addresses are validated' => strpos($source, "FILTER_VALIDATE_EMAIL") !== false,
+    'contact recipient comes from site settings' => strpos($source, "contact_form_email") !== false,
+    'HTML response messages are escaped' => strpos($source, "htmlspecialchars($message") !== false,
+    'JSON responses encode Unicode safely' => strpos($source, "JSON_UNESCAPED_UNICODE") !== false,
+    'mail failure returns an error response' => strpos($source, "if (!$sent)") !== false,
+    'reply-to uses the validated sender email' => strpos($source, "'Reply-To: ' . $email") !== false,
 ];
 
 foreach ($checks as $label => $passed) {
