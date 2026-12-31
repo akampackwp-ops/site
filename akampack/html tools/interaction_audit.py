@@ -146,6 +146,12 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
     for control in inventory.get("controls",[]):
         if control.get("visible") and not control.get("disabled") and control.get("tabIndex",-1)<0:
             issues.append({"severity":"warning","code":"visible-control-not-keyboard-focusable","element":control})
+        if control.get("controls") and not control.get("controls_target_exists"):
+            issues.append({"severity":"error","code":"aria-controls-target-missing","element":control})
+        if control.get("expanded") in {"true", "false"} and not control.get("controls"):
+            issues.append({"severity":"warning","code":"expanded-control-without-target-reference","element":control})
+        if str(control.get("haspopup", "")).lower() == "menu" and control.get("controls_target_exists") and control.get("controls_target_role") != "menu":
+            issues.append({"severity":"warning","code":"menu-popup-target-role-mismatch","element":control})
     for item in probes:
         if item.get("kind")=="details" and (not item.get("changed") or not item.get("restored")):
             issues.append({"severity":"error","code":"details-toggle-probe-failed","element":item})
@@ -175,7 +181,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       const name=e=>(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||e.value||'').replace(/\s+/g,' ').trim().slice(0,160);
       const all=sel=>Array.from(document.querySelectorAll(sel));
       const links=all('a[href]').map(e=>({text:name(e),href:e.href,visible:visible(e),target:e.target||'',disabled:e.getAttribute('aria-disabled')==='true'}));
-      const controls=all('button,input,select,textarea,[role=button],[role=menuitem],[role=tab],[role=checkbox],[role=switch]').map(e=>{const target=e.getAttribute('aria-controls');return {tag:e.tagName.toLowerCase(),type:e.type||'',role:e.getAttribute('role')||'',name:name(e),visible:visible(e),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',expanded:e.getAttribute('aria-expanded'),controls:target,controls_target_exists:!!(target&&document.getElementById(target)),tabIndex:e.tabIndex};});
+      const controls=all('button,input,select,textarea,[role=button],[role=menuitem],[role=tab],[role=checkbox],[role=switch],[aria-haspopup]').map(e=>{const target=e.getAttribute('aria-controls'),targetElement=target?document.getElementById(target):null;return {tag:e.tagName.toLowerCase(),type:e.type||'',role:e.getAttribute('role')||'',name:name(e),visible:visible(e),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',expanded:e.getAttribute('aria-expanded'),haspopup:e.getAttribute('aria-haspopup'),controls:target,controls_target_exists:!!targetElement,controls_target_role:targetElement?.getAttribute('role')||'',controls_target_visible:!!(targetElement&&visible(targetElement)),tabIndex:e.tabIndex};});
       const forms=all('form').map(f=>({action:f.action||location.href,method:(f.method||'get').toLowerCase(),fields:Array.from(f.elements).filter(e=>e.name).map(e=>({name:e.name,type:e.type||e.tagName.toLowerCase(),required:!!e.required,disabled:!!e.disabled}))}));
       const details=all('details').map(e=>({open:e.open,summary:e.querySelector('summary')?.innerText||''}));
       const modalTriggers=all('[data-open]').map(e=>({label:name(e),target:e.getAttribute('data-open'),exists:!!document.getElementById(e.getAttribute('data-open'))}));
