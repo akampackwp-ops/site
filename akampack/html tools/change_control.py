@@ -183,16 +183,24 @@ def rollback_change_plan(output_root, plan_path):
         raise SystemExit("This plan has no recorded applied backups to restore.")
     out = Path(output_root).resolve()
     restored = []
+    validated = []
+    # Validate every target and backup before writing any file. This prevents a
+    # late conflict from leaving a multi-file rollback only partly completed.
     for item in plan["backups"]:
         rel = item["target_file"]
         target, _, _ = _safe_target(out, plan["page"], rel)
         backup = Path(item["backup_file"]).resolve()
-        backup.relative_to((out / "change-backups").resolve())
+        try:
+            backup.relative_to((out / "change-backups").resolve())
+        except ValueError as exc:
+            raise SystemExit(f"Backup path escapes the backup directory: {rel}") from exc
         if not backup.is_file() or hashlib.sha256(backup.read_bytes()).hexdigest() != item["backup_sha256"]:
             raise SystemExit(f"Backup is missing or has changed; refusing rollback: {rel}")
         if _sha(target.read_text(encoding="utf-8")) != item.get("applied_sha256"):
             raise SystemExit(f"Target changed after patch; refusing to overwrite newer work during rollback: {rel}")
-        target.write_bytes(backup.read_bytes())
+        validated.append((rel, target, backup.read_bytes()))
+    for rel, target, original_bytes in validated:
+        target.write_bytes(original_bytes)
         restored.append(rel)
     plan["applied"] = False
     plan["rolled_back_at"] = datetime.now(timezone.utc).isoformat()
