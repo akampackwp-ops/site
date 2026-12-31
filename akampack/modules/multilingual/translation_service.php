@@ -886,6 +886,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     $sourceHtml,
                     (string) ($artifact['source_excerpt'] ?? '')
                 );
+                cms_multilingual_assert_html_root_attributes_preserved($sourceHtml, $remoteHtml, $artifact['locale']);
                 cms_multilingual_assert_html_translation_structure($sourceHtml, $remoteHtml, $artifact['locale']);
                 if (in_array($artifact['type'], ['page', 'article'], true)) {
                     // Capture only after the current-source marker, localization and
@@ -1158,6 +1159,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             if (!is_string($sourceHtml) || $sourceHtml === '') {
                 throw new RuntimeException('خواندن HTML فارسی برای اعتبارسنجی پیش‌نویس ناموفق بود.');
             }
+            cms_multilingual_assert_html_root_attributes_preserved($sourceHtml, $draftHtml, $locale);
             cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale);
             if (count($synced) >= $limit) break;
             try {
@@ -1899,6 +1901,49 @@ function cms_multilingual_assert_html_translation_structure(string $sourceHtml, 
         }
     } elseif ($targetExcerpt !== null) {
         throw new DomainException('فایل مقصد نباید خلاصه‌ای داشته باشد که در منبع فارسی وجود ندارد.');
+    }
+}
+
+/** Ensure a translated full document changes only root lang/dir attributes. */
+function cms_multilingual_assert_html_root_attributes_preserved(string $sourceHtml, string $targetHtml, string $locale): void
+{
+    if (!cms_multilingual_locale_is_valid_target($locale)) {
+        throw new InvalidArgumentException('زبان مقصد برای بررسی ویژگی‌های ریشه HTML معتبر نیست.');
+    }
+    $extract = static function (string $html): array {
+        if (preg_match('/<html\\b[^>]*>/i', $html, $rootMatch) !== 1) {
+            throw new DomainException('سند HTML باید تگ ریشه html داشته باشد.');
+        }
+        $rootTag = (string) $rootMatch[0];
+        preg_match_all('/\\b(lang|dir)\\s*=\\s*(["\\\'])(.*?)\\2/i', $rootTag, $attributeMatches, PREG_SET_ORDER);
+        $attributes = [];
+        foreach ($attributeMatches as $attributeMatch) {
+            $name = strtolower((string) $attributeMatch[1]);
+            if (isset($attributes[$name])) {
+                throw new DomainException('ویژگی lang یا dir در تگ ریشه HTML تکراری است.');
+            }
+            $attributes[$name] = (string) $attributeMatch[3];
+        }
+        if (!isset($attributes['lang'], $attributes['dir'])) {
+            throw new DomainException('تگ ریشه HTML باید دقیقاً یک ویژگی lang و dir داشته باشد.');
+        }
+        $normalized = preg_replace_callback(
+            '/\\b(lang|dir)\\s*=\\s*(["\\\'])(.*?)\\2/i',
+            static fn (array $match): string => strtolower((string) $match[1]) . '=' . $match[2] . '__ROOT_LANGUAGE__' . $match[2],
+            $rootTag
+        );
+        if (!is_string($normalized)) throw new RuntimeException('نرمال‌سازی ویژگی‌های ریشه HTML ناموفق بود.');
+        return [$attributes, $normalized];
+    };
+    [$sourceAttributes, $sourceRoot] = $extract($sourceHtml);
+    [$targetAttributes, $targetRoot] = $extract($targetHtml);
+    $expectedDirection = cms_multilingual_locale_direction($locale);
+    if (strcasecmp((string) $targetAttributes['lang'], $locale) !== 0
+        || strcasecmp((string) $targetAttributes['dir'], $expectedDirection) !== 0) {
+        throw new DomainException('ویژگی‌های lang و dir ریشه HTML با زبان مقصد سازگار نیستند.');
+    }
+    if (!hash_equals((string) $sourceRoot, (string) $targetRoot)) {
+        throw new DomainException('به‌جز ویژگی‌های lang و dir، هیچ ویژگی دیگری در تگ ریشه HTML نباید تغییر کند.');
     }
 }
 
