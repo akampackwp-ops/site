@@ -33,7 +33,7 @@ $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '
     'module identity and entry point remain stable');
 $assert(($manifest['version'] ?? '') === '1.18.120', 'shared navigation labels are registered in the multilingual module version');
 $literalSharedKeys = [];
-preg_match_all("/cms_multilingual_shared_value\\(\\$pdo,\\s*\\$locale,\\s*'([^']+)'/", $serviceSource, $sharedKeyMatches);
+preg_match_all('/cms_multilingual_shared_value\\(\\$pdo,\\s*\\$locale,\\s*\'([^\']+)\'/', $serviceSource, $sharedKeyMatches);
 foreach (array_unique($sharedKeyMatches[1] ?? []) as $sharedKey) {
     $registered = in_array($sharedKey, $manifest['shared_strings'] ?? [], true);
     foreach (($manifest['shared_components'] ?? []) as $patterns) {
