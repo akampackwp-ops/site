@@ -341,4 +341,19 @@ $assert(!str_contains($settings, "language-translation-summary")
     && str_contains($draftEndpoint, "\$locale . '/' . \$contentType . '/' . \$sourceId . '.html'"),
     'language settings stay minimal while the protected GET/HEAD download endpoint supports article and page private drafts');
 
+$archivePruneStart = strpos($service, 'function cms_multilingual_archive_prune_pages(');
+$archiveCategoryPruneStart = strpos($service, 'function cms_multilingual_archive_prune_categories(');
+$archiveBuilderStart = strpos($service, 'function cms_multilingual_build_archive(');
+$archivePruneBody = $archivePruneStart !== false && $archiveCategoryPruneStart !== false
+    ? substr($service, $archivePruneStart, $archiveCategoryPruneStart - $archivePruneStart) : '';
+$archiveCategoryPruneBody = $archiveCategoryPruneStart !== false && $archiveBuilderStart !== false
+    ? substr($service, $archiveCategoryPruneStart, $archiveBuilderStart - $archiveCategoryPruneStart) : '';
+$assert(str_contains($archivePruneBody, 'حذف صفحه قدیمی آرشیو ناموفق بود')
+    && str_contains($archivePruneBody, 'مسیر صفحه قدیمی آرشیو شامل symlink است')
+    && str_contains($archivePruneBody, 'scandir($pageRoot)')
+    && str_contains($archiveCategoryPruneBody, 'حذف آرشیو دسته‌بندی قدیمی ناموفق بود')
+    && str_contains($archiveCategoryPruneBody, 'مسیر دسته‌بندی قدیمی شامل symlink است')
+    && str_contains($archiveCategoryPruneBody, 'scandir($categoryRoot)'),
+    'archive pruning failures and unsafe paths abort the build so the retry queue cannot mark stale archives complete');
+
 fwrite(STDOUT, 'Multilingual static HTML integration checks passed (' . $assertions . " assertions).\\n");
