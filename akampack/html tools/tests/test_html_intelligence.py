@@ -212,6 +212,27 @@ class MarkupScanTests(unittest.TestCase):
         self.assertEqual(dependency["storage_keys"], ["user-mode"])
         self.assertEqual(dependency["execution_relation"], "provider-listed-before-consumer")
 
+    def test_javascript_graph_builds_page_level_data_lineage(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "write.js").write_text('localStorage.setItem("site-mode", "compact");', encoding="utf-8")
+            (root / "read.js").write_text('const mode = localStorage.getItem("site-mode"); document.querySelector(".menu");', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/write.js"}, {"src": "/read.js"}
+                ]}},
+                {"write.js": {}, "read.js": {}}, root
+            )
+        lineage = next(item for item in graph["data_lineage"] if item["key_or_property"] == "site-mode")
+        self.assertEqual(lineage["channel"], "webStorage")
+        self.assertEqual(lineage["writers"][0]["script"], "write.js")
+        self.assertEqual(lineage["readers"][0]["script"], "read.js")
+        self.assertEqual(lineage["order_status"], "static-order-compatible-or-overlapping")
+        self.assertIn(".menu", lineage["readers"][0]["possible_dom_selectors"])
+
     def test_javascript_graph_marks_async_data_handoff_order_uncertain(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
