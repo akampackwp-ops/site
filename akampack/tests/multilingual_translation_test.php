@@ -128,6 +128,8 @@ $noticeBody = $noticeStart !== false && $noticeEnd !== false
     ? substr($service, $noticeStart, $noticeEnd - $noticeStart) : '';
 $assert(str_contains($noticeBody, 'Track only translation-relevant source content')
     && str_contains($noticeBody, "source['excerpt']")
+    && str_contains($noticeBody, 'فایل HTML مرجع فارسی برای مقایسه:')
+    && !str_contains($noticeBody, '$sourceTranslationPath')
     && !str_contains($noticeBody, 'seo_title')
     && !str_contains($noticeBody, 'seo_keyword')
     && !str_contains($noticeBody, 'seo_description')
