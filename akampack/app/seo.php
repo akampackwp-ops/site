@@ -569,12 +569,14 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         if (str_starts_with($homeSourceRobotsForCount, 'index,')) $homeRootCount++;
         if ($multilingualReady) {
             foreach ($localePrefixes as $locale => $prefix) {
-                if ($locale === 'fa' || $prefix === ''
-                    || !str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')) continue;
-                $hasVerifiedHomepage = $homepageId <= 0
-                    || (is_string($homePublicIdForCount)
+                if ($locale === 'fa' || $prefix === '') continue;
+                // Selected homepage translations already carry their effective
+                // entry-or-locale robots policy in translationGroups.
+                $hasIndexableHomepage = $homepageId <= 0
+                    ? str_starts_with($localeRobots[$locale] ?? 'index,follow', 'index,')
+                    : (is_string($homePublicIdForCount)
                         && isset($translationGroups[$homePublicIdForCount]['page'][$locale]));
-                if ($hasVerifiedHomepage) $homeRootCount++;
+                if ($hasIndexableHomepage) $homeRootCount++;
             }
         }
         $archiveRootCount = 0;
