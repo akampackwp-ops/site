@@ -652,13 +652,13 @@ $pendingDirectory = $testPrivateRoot . DIRECTORY_SEPARATOR . str_replace('/', DI
 if (!mkdir($pendingDirectory, 0770, true)) throw new RuntimeException('Cannot create pending translation test directory.');
 $pendingFingerprint = hash('sha256', $draftFreshnessSource['source_hash'] . "\x1f" . $draftFreshnessSource['title'] . "\x1f" . $draftFreshnessSource['slug'] . "\x1f" . $draftFreshnessSource['excerpt']);
 $pendingFile = $testPrivateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $pendingRelativePath);
-file_put_contents($pendingFile, '<!doctype html><!-- akampack-source-fingerprint: ' . $pendingFingerprint . ' --><html lang="en"><body>Reviewed draft</body></html>');
+file_put_contents($pendingFile, '<!-- akampack-source-fingerprint: ' . $pendingFingerprint . " -->\\n<!doctype html><html lang="en"><body>Reviewed draft</body></html>");
 $pendingDraftEntry = $draftFreshnessEntry;
 $pendingDraftEntry['status'] = 'draft';
 $pendingDraftEntry['pending_body_html_path'] = $pendingRelativePath;
 $assert(!cms_multilingual_translation_entry_needs_draft($pendingDraftEntry, $draftFreshnessSource, 'en'),
     'an existing current private translation draft is preserved during maintenance rebuilds');
-file_put_contents($pendingFile, '<!doctype html><!-- akampack-source-fingerprint: ' . str_repeat('b', 64) . ' --><html lang="en"></html>');
+file_put_contents($pendingFile, '<!-- akampack-source-fingerprint: ' . str_repeat('b', 64) . " -->\\n<!doctype html><html lang="en"></html>");
 $assert(cms_multilingual_translation_entry_needs_draft($pendingDraftEntry, $draftFreshnessSource, 'en'),
     'a pending draft with an obsolete source fingerprint is rebuilt');
 unlink($pendingFile);
