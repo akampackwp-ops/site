@@ -2108,9 +2108,7 @@ function cms_multilingual_rewrite_mirrored_document_locale(
     }
     if (preg_match('~<html\\b[^>]*>~i', $html, $rootMatch, PREG_OFFSET_CAPTURE) !== 1) return $html;
 
-    $primaryLocale = strtolower(strtok($locale, '-') ?: $locale);
-    $rtlLocales = ['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi'];
-    $direction = in_array($primaryLocale, $rtlLocales, true) ? 'rtl' : 'ltr';
+    $direction = cms_multilingual_locale_direction($locale);
     $rootTag = $rootMatch[0][0];
     $rootTag = preg_replace('/\s+lang\s*=\s*"[^"]*"/i', '', $rootTag) ?? $rootTag;
     $rootTag = preg_replace('/\s+dir\s*=\s*"[^"]*"/i', '', $rootTag) ?? $rootTag;
@@ -3116,6 +3114,8 @@ function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOut
         || !is_string($robots) || !in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
         throw new InvalidArgumentException('تنظیمات زبان مقصد معتبر نیست.');
     }
+    // Direction is a property of the locale, never a user-editable preference.
+    $direction = cms_multilingual_locale_direction($locale);
     // Older installs may have had the ru-RU language row deleted manually before
     // the canonical ru migration ran. In that case its historical prefix aliases
     // can still point at ru-RU and falsely block enabling the replacement locale.
@@ -4183,6 +4183,7 @@ function cms_multilingual_build_document(
     string $seoKeyword = '',
     ?array $featuredImage = null
 ): string {
+    $direction = cms_multilingual_locale_direction($locale);
     if ($robots === null) {
         static $robotsCache = [];
         $robotsCacheKey = spl_object_id($pdo) . ':' . $locale;
