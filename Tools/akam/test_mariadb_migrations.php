@@ -2472,6 +2472,10 @@ try {
             && str_contains($englishHomeBytes, 'property="og:locale" content="en"')
             && !hash_equals(hash('sha256', $persianHomeBytes), hash('sha256', $englishHomeBytes)),
             're-enabling a locale copies the complete Persian HTML tree with locale-specific SEO metadata and without translated rebuild jobs');
+        $pdo->prepare(
+            "UPDATE mod_multilingual_entries SET status = 'published'
+             WHERE source_content_id = :source_id AND locale = 'en'"
+        )->execute(['source_id' => $homepagePublicId]);
         // Subsequent sitemap and slug-edit fixtures exercise an already-ready locale;
         // the production readiness transition is covered by the assertions above.
         $pdo->prepare("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale = 'en'")->execute();
