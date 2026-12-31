@@ -434,7 +434,7 @@ def render_section(section, prefix, index):
         out.append(f'<div class="{prefix}__media-showcase {prefix}__media-showcase--image-{side}">')
         image=section["image"]
         fit_class=f" {prefix}__media-showcase-media--contain" if section.get("image_fit","cover")=="contain" else ""
-        out.append(f'<figure class="{prefix}__media-showcase-media}{fit_class}"><img src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async"></figure>')
+        out.append(f'<figure class="{prefix}__media-showcase-media{fit_class}"><img src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async"></figure>')
         out.append(f'<div class="{prefix}__media-showcase-copy">')
         if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
         out.append(f'<h2>{heading}</h2><p>{body}</p>')
