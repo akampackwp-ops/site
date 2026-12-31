@@ -611,8 +611,19 @@ def build_page_command(args):
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     site_root = args.site_root or config.get("site_root", "")
     from page_builder import build_page
-    result = build_page(workspace_root() / "output", name, args.spec, site_root)
+    if not args.approval:
+        raise SystemExit("HTML generation requires a hash-bound human approval record. Run prepare-build-approval after quality-review.")
+    result = build_page(workspace_root() / "output", name, args.spec, site_root,
+                        approval_path=args.approval)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
+def prepare_build_approval_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from build_authorization import create_approval_template
+    result = create_approval_template(workspace_root() / "output", name, args.spec, args.output)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
 
 def release_gate_command(args):
     ensure_workspace()
@@ -773,9 +784,15 @@ def main():
     p.add_argument("--manifest", required=True, help="preview-manifest.json from layout-previews.")
     p.add_argument("--evidence", help="Optional JSON mapping concept IDs to browser_audit and accessibility_audit report paths.")
     p.set_defaults(func=layout_scorecard_command)
-    p = sub.add_parser("build-page", help="Compile a reviewed structured JSON specification into semantic HTML and isolated page CSS.")
+    p = sub.add_parser("prepare-build-approval", help="Create a hash-bound, unapproved human review template for one exact spec and quality report.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--spec", required=True, help="Exact structured page specification JSON to review.")
+    p.add_argument("--output", help="Optional approval-template output path.")
+    p.set_defaults(func=prepare_build_approval_command)
+    p = sub.add_parser("build-page", help="Compile HTML only after hash-bound human approval of the spec and quality report.")
     p.add_argument("name", help="Target HTML filename; create its skeleton first with add-page.")
     p.add_argument("--spec", required=True, help="Structured page specification JSON.")
+    p.add_argument("--approval", required=True, help="Human approval JSON created by prepare-build-approval and explicitly completed.")
     p.add_argument("--site-root", help="Override configured new-site root for docs-brand claim-source checks.")
     p.set_defaults(func=build_page_command)
     p = sub.add_parser("release-gate", help="Aggregate audits and human approvals into a conservative release-readiness report.")
