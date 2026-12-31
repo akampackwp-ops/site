@@ -13,6 +13,8 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
     blueprint=_load(out/"pages"/(stem+".content-blueprint.json"))
     architecture=_load(out/"pages"/(stem+".page-architecture.json"))
     brief=_load(out/"pages"/(stem+".design-brief.json"))
+    knowledge=_load(out/"brand-knowledge.json") or {}
+    if not isinstance(knowledge,dict): knowledge={}
     if not blueprint: raise SystemExit("Content blueprint missing. Run content-blueprint first.")
     if not architecture: raise SystemExit("Page architecture missing. Run page-architecture first.")
     if not brief: raise SystemExit("Design brief missing. Run design-brief first.")
@@ -36,6 +38,14 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
       "selected_architecture":architecture.get("selected_option_id") or "not_selected_choose_one_before_drafting",
       "section_sequence":[s.get("id") for s in architecture.get("section_map",[])],
       "sections":sections,
+      "brand_knowledge_review":{
+        "source_file":"output/brand-knowledge.json",
+        "status":knowledge.get("status","not_generated"),
+        "unverified_candidate_count":knowledge.get("summary",{}).get("candidate_count",0),
+        "potential_conflict_count":knowledge.get("summary",{}).get("conflict_count",0),
+        "conflicts":knowledge.get("conflicts",[]),
+        "rule":"Never use a candidate as an approved fact. Any unresolved conflict blocks the affected claim until documented human resolution."
+      },
       "claim_ledger_schema":{"claim_text":"exact factual statement in draft","source_ids":["S01"],"source_paths":["docs-brand/..."],"qualifiers_preserved":False,"review_status":"needs_human_verification"},
       "writer_instructions":[
         "Write original, specific, persuasive copy; do not imitate generic template language or repeat the same benefit across sections.",
@@ -45,6 +55,7 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
         "Do not invent metrics, testimonials, awards, certifications, customer names, delivery times, market position or superlatives.",
         "Preserve exact values, units, ranges, conditions, dates and caveats from the source. Do not round or strengthen a claim.",
         "If evidence is missing or contradictory, leave the relevant draft slot empty and add an open question; do not guess.",
+        "Check brand_knowledge_review and each section's knowledge_conflicts; unresolved conflicts block the affected claim and must not be silently resolved by choosing one source.",
         "Each section has one communication job. Give each major benefit one primary home; avoid semantic duplication between sections.",
         "Use varied sentence rhythm, concrete verbs and audience-appropriate terminology. Avoid keyword stuffing and empty adjectives.",
         "Do not force copy to fill space. A visual-length budget is unknown until the selected design is measured; report fit issues rather than shrinking type or distorting layout.",
@@ -52,7 +63,7 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
         "Do not mark any review flag true unless the corresponding check was actually performed."
       ],
       "required_output":{"format":"JSON plus Markdown","must_include":["all section drafts","claim ledger with source IDs and paths","open questions and content gaps","repetition audit","approximate character counts","unverified claims clearly flagged"],"must_not_include":["HTML/CSS/JS code","unsourced facts","fabricated brand voice facts","assumed visual line budgets"]},
-      "approval":{"editorial_review_complete":False,"claims_verified":False,"length_fit_confirmed":False,"writing_approved":False,"html_generation_authorized":False}
+      "approval":{"editorial_review_complete":False,"claims_verified":False,"conflicts_resolved":False,"length_fit_confirmed":False,"writing_approved":False,"html_generation_authorized":False}
     }
     jp=out/"pages"/(stem+".writing-packet.json"); mp=out/"pages"/(stem+".writing-packet.md")
     jp.write_text(json.dumps(packet,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
@@ -64,6 +75,6 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
                 lines += [f"- [{e['source_id']}] {e['path']} (UNVERIFIED EXCERPT)",f"  - {e['verbatim_excerpt']}"]
         else: lines.append("- No source excerpt. Leave factual draft empty and list questions.")
         lines += ["","Draft fields: heading / body / supporting_detail / cta_label","Claim ledger: exact claim → source ID + path","Open questions: [list]","Visual length budget: not estimated; requires selected layout."]
-    lines += ["","## Required hand-back","Return structured JSON and readable Markdown. No code generation. Keep all approval flags false until reviewed."]
+    lines += ["","## Brand knowledge status",f"- Candidate facts: {packet['brand_knowledge_review']['unverified_candidate_count']} (all unverified)",f"- Potential conflicts: {packet['brand_knowledge_review']['potential_conflict_count']} (must be resolved by a human)","- No candidate is automatically approved.","","## Required hand-back","Return structured JSON and readable Markdown. No code generation. Keep all approval flags false until reviewed."]
     mp.write_text("\n".join(lines)+"\n",encoding="utf-8")
     return {"json":str(jp),"markdown":str(mp),"packet":packet}
