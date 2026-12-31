@@ -8,17 +8,17 @@ CONCEPTS = {
     "narrative": {
         "title": "Narrative-led",
         "purpose": "Lead with the story and supporting explanation, keeping the reading flow calm.",
-        "variants": {"hero": "centered", "split": "copy-dominant", "cards": "editorial", "stats": "inline", "testimonials": "minimal", "product-showcase": "grid"},
+        "variants": {"hero": "centered", "split": "copy-dominant", "cards": "editorial", "stats": "inline", "testimonials": "minimal", "product-showcase": "grid", "media-showcase": "balanced"},
     },
     "image-led": {
         "title": "Image-led",
         "purpose": "Give supplied imagery more visual weight without assigning new assets.",
-        "variants": {"hero": "split", "split": "image-dominant", "cards": "standard", "stats": "boxed", "testimonials": "cards", "product-showcase": "horizontal"},
+        "variants": {"hero": "split", "split": "image-dominant", "cards": "standard", "stats": "boxed", "testimonials": "cards", "product-showcase": "horizontal", "media-showcase": "image-dominant"},
     },
     "conversion": {
         "title": "Decision-led",
         "purpose": "Favor compact scanning, clear proof points, and the page's existing action.",
-        "variants": {"hero": "minimal", "split": "balanced", "cards": "compact", "stats": "featured", "testimonials": "featured", "product-showcase": "grid"},
+        "variants": {"hero": "minimal", "split": "balanced", "cards": "compact", "stats": "featured", "testimonials": "featured", "product-showcase": "grid", "media-showcase": "overlap"},
     },
 }
 
