@@ -107,6 +107,20 @@ class LayoutComposerTests(unittest.TestCase):
         self.assertEqual(without_image["recommendations"][1]["variant"],"table")
 
 
+    def test_editorial_showcase_recommendations_follow_image_and_copy_rhythm(self):
+        diptych=compose_layout({"sections":[
+            {"type":"hero","heading":"Intro"},
+            {"type":"editorial-showcase","heading":"Story","secondary_image":{"src":"/media/two.jpg"},
+             "blocks":[{},{}]}
+        ]},"about.html")
+        essay=compose_layout({"sections":[
+            {"type":"hero","heading":"Intro"},
+            {"type":"editorial-showcase","heading":"Story","blocks":[{},{},{},{}]}
+        ]},"about.html")
+        self.assertEqual(diptych["recommendations"][1]["variant"],"diptych")
+        self.assertEqual(essay["recommendations"][1]["variant"],"essay")
+
+
     def test_factory_story_variant_recommendations_use_documented_image_count(self):
         multiple_images=compose_layout({"sections":[
             {"type":"hero","heading":"Intro"},
