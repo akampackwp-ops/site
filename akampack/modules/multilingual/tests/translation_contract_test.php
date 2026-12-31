@@ -174,6 +174,12 @@ $assert(str_contains($githubApiSource, 'shared-translations/multilingual-')
 $assert(str_contains($githubAdmin, 'cms_multilingual_receive_shared_translation_deliveries($translationDb, 100)'),
     'the manual GitHub receive action imports validated shared translation deliveries');
 
+$assert(str_contains($githubAdmin, '$draftBuildFailed')
+    && str_contains($githubAdmin, '$draftSyncFailed')
+    && str_contains($githubAdmin, 'سفارش تجمیعی منتشر نشد')
+    && str_contains($githubAdmin, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)'),
+    'aggregate translation orders are withheld until private drafts and exact temporary GitHub HTML files are ready');
+
 $aggregateRefreshStart = strpos($service, 'function cms_multilingual_refresh_sent_aggregate_order(');
 $aggregateRefreshEnd = is_int($aggregateRefreshStart) ? strpos($service, "\nfunction ", $aggregateRefreshStart + 10) : false;
 if (is_int($aggregateRefreshStart) && !is_int($aggregateRefreshEnd)) $aggregateRefreshEnd = strlen($service);
