@@ -41,4 +41,25 @@ class InteractionAuditTests(unittest.TestCase):
         ],[])
         self.assertFalse(any(x["code"]=="tab-activation-probe-failed" for x in issues))
 
+    def test_reports_missing_modal_target_and_gallery_alt(self):
+        issues=collect_interaction_issues({
+            "modal_triggers":[{"target":"missing-modal","exists":False}],
+            "galleries":[{"className":"page__gallery","images":2,"images_without_alt":1}]
+        },[],[])
+        codes={x["code"] for x in issues}
+        self.assertIn("missing-modal-target",codes)
+        self.assertIn("gallery-image-missing-alt",codes)
+
+    def test_reports_failed_native_dialog_restore(self):
+        issues=collect_interaction_issues({},[
+            {"kind":"dialog","opened":True,"restored":False}
+        ],[])
+        self.assertIn("dialog-open-close-probe-failed",{x["code"] for x in issues})
+
+    def test_accepts_dialog_already_open_without_mutating_it(self):
+        issues=collect_interaction_issues({},[
+            {"kind":"dialog","probe":"already-open","restored":True}
+        ],[])
+        self.assertFalse(any(x["code"]=="dialog-open-close-probe-failed" for x in issues))
+
 if __name__=="__main__": unittest.main()
