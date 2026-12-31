@@ -66,6 +66,7 @@ $assert($sharedBatchSource !== ''
     'shared translation delivery approval validates current source hashes, target language, Latin digits and protected tokens atomically');
 $sharedReceiveStart = strpos($service, 'function cms_multilingual_receive_shared_translation_deliveries(');
 $sharedReceiveEnd = is_int($sharedReceiveStart) ? strpos($service, "\nfunction ", $sharedReceiveStart + 10) : false;
+if (is_int($sharedReceiveStart) && !is_int($sharedReceiveEnd)) $sharedReceiveEnd = strlen($service);
 $sharedReceiveSource = is_int($sharedReceiveStart) && is_int($sharedReceiveEnd)
     ? substr($service, $sharedReceiveStart, $sharedReceiveEnd - $sharedReceiveStart) : '';
 $assert($sharedReceiveSource !== ''
