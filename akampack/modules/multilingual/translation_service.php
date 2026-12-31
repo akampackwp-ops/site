@@ -7766,7 +7766,11 @@ function cms_multilingual_refresh_sent_aggregate_order(PDO $pdo, string $locale)
     }
     $sharedReviews = cms_multilingual_shared_translation_review($pdo, $locale);
     $aggregatePath = 'sites/' . CMS_SITE_ID . '/translation-notices/multilingual-' . $locale . '.txt';
-    $existing = cms_github_workspace_request('GET', $aggregatePath);
+    try {
+        $existing = cms_github_workspace_request('GET', $aggregatePath);
+    } catch (CmsGitHubNotFoundException) {
+        return ['status' => 'missing'];
+    }
     if ($existing === []) return ['status' => 'missing'];
     $existingSha = is_string($existing['sha'] ?? null) ? (string) $existing['sha'] : '';
     if (($existing['type'] ?? '') !== 'file' || ($existing['path'] ?? '') !== $aggregatePath
@@ -7778,7 +7782,12 @@ function cms_multilingual_refresh_sent_aggregate_order(PDO $pdo, string $locale)
             'message' => 'Remove completed multilingual-' . $locale . ' translation order',
             'sha' => $existingSha,
         ]);
-        if (cms_github_workspace_request('GET', $aggregatePath) !== []) {
+        try {
+            $remainingAggregate = cms_github_workspace_request('GET', $aggregatePath);
+        } catch (CmsGitHubNotFoundException) {
+            $remainingAggregate = [];
+        }
+        if ($remainingAggregate !== []) {
             throw new RuntimeException('حذف سفارش تجمیعی تکمیل‌شده تأیید نشد.');
         }
         return ['status' => 'deleted'];
