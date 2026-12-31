@@ -861,7 +861,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     throw new RuntimeException('HTML مقصد دریافت‌شده از GitHub معتبر یا امن نیست: ' . $relativePath);
                 }
                 $remoteHash = hash('sha256', $remoteHtml);
-                $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
                 $translationMatchesCurrentSource = $artifact['source_fingerprint'] !== ''
                     && cms_multilingual_has_leading_source_fingerprint_marker($remoteHtml, (string) $artifact['source_fingerprint']);
                 if (!$translationMatchesCurrentSource) {
@@ -1147,7 +1146,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 throw new RuntimeException('فایل HTML پیش‌نویس ترجمه پیدا نشد یا مسیر آن امن نیست: ' . $relativePath);
             }
             $draftHtml = file_get_contents($draftFile);
-            $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
             if (!is_string($draftHtml) || $draftHtml === '' || strlen($draftHtml) > 33554432
                 || preg_match('//u', $draftHtml) !== 1
                 || !cms_multilingual_has_leading_source_fingerprint_marker($draftHtml, (string) $artifact['source_fingerprint'])
