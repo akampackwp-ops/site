@@ -46,6 +46,30 @@ class LayoutPreviewTests(unittest.TestCase):
             build_layout_previews(report,root/"previews",overwrite=True)
             self.assertNotEqual(marker.read_text(encoding="utf-8"),"keep")
 
+    def test_includes_page_javascript_only_when_tabs_need_it(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            source=root/"source.spec.json"
+            spec={"title":"Interactive preview","lang":"en","dir":"ltr","sections":[
+                {"type":"hero","heading":"Welcome","body":"Intro"},
+                {"type":"tabs","heading":"Details","items":[
+                    {"title":"First","body":"Panel one"},{"title":"Second","body":"Panel two"}]}
+            ]}
+            source.write_text(json.dumps(spec),encoding="utf-8")
+            report=write_concepts(source,"interactive.html",root/"reports")
+            result=build_layout_previews(report["json_path"],root/"previews")
+            for item in result["previews"]:
+                self.assertIsNotNone(item["js"])
+                self.assertTrue(Path(item["js"]).is_file())
+                self.assertIn('src="preview.js"',Path(item["html"]).read_text(encoding="utf-8"))
+
+    def test_rejects_page_mismatch_before_creating_preview_directory(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); _,report=self._fixture(root)
+            with self.assertRaises(ValueError):
+                build_layout_previews(report,root/"previews",expected_page="other.html")
+            self.assertFalse((root/"previews"/"company.layout-previews").exists())
+
     def test_rejects_report_with_missing_concept_spec(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); report=root/"report.json"
