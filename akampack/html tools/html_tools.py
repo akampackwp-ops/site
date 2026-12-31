@@ -370,6 +370,22 @@ def change_rollback_command(args):
     from change_control import rollback_change_plan
     result = rollback_change_plan(TOOL_DIR / "output", args.plan)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
+def validation_audit_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    config_path = TOOL_DIR / "project.json"
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    html_path = Path(args.html).expanduser().resolve() if args.html else TOOL_DIR / "output" / "pages" / name
+    css_paths = [Path(x).expanduser().resolve() for x in (args.css or [])]
+    if not css_paths:
+        base = Path(config.get("base_site_root") or TOOL_DIR.parent).expanduser().resolve()
+        css_paths = [TOOL_DIR / "output" / x for x in ("style-new.css", "rtl-new.css", "page-new.css")]
+        css_paths += [base / "assets" / x for x in ("style.css", "rtl.css", "page.css")]
+        css_paths = [x for x in css_paths if x.is_file()]
+    from validation_audit import audit_page
+    result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
+    print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -435,6 +451,11 @@ def main():
     p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
     p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
     p.set_defaults(func=change_rollback_command)
+    p = sub.add_parser("validation-audit", help="Run static HTML, local-reference and conservative CSS conflict checks.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--html", help="HTML source path; defaults to output/pages/<name>.")
+    p.add_argument("--css", action="append", help="CSS path; repeat for multiple files. Defaults to page overrides and base styles.")
+    p.set_defaults(func=validation_audit_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
