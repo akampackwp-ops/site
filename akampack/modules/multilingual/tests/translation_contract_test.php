@@ -180,6 +180,20 @@ $assert(str_contains($githubAdmin, '$draftBuildFailed')
     && str_contains($githubAdmin, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)'),
     'aggregate translation orders are withheld until private drafts and exact temporary GitHub HTML files are ready');
 
+$translationReceiveStart = strpos($githubAdmin, "if (\$action === 'receive_translation_deliveries')");
+$translationReceiveEnd = strpos($githubAdmin, "} elseif (\$action === 'publish_translation_notices')", (int) $translationReceiveStart);
+$translationReceiveSource = $translationReceiveStart !== false && $translationReceiveEnd !== false
+    ? substr($githubAdmin, $translationReceiveStart, $translationReceiveEnd - $translationReceiveStart) : '';
+$assert(str_contains($translationReceiveSource, "cms_multilingual_sync_published_html_to_github($translationDb, 500, 'receive')")
+    && str_contains($translationReceiveSource, 'cms_multilingual_receive_shared_translation_deliveries($translationDb, 100)')
+    && str_contains($translationReceiveSource, 'cms_multilingual_build_locale_map($translationDb)')
+    && !str_contains($translationReceiveSource, 'cms_order_chatgpt_process_auto_events')
+    && !str_contains($translationReceiveSource, 'google_reports')
+    && !str_contains($translationReceiveSource, 'content_studio')
+    && str_contains($githubAdmin, 'name="action" value="receive_translation_deliveries"')
+    && str_contains($githubAdmin, 'دریافت فقط ترجمه‌ها'),
+    'translation-only receive imports page and shared deliveries without running unrelated module receive pipelines');
+
 $translationActionStart = strpos($githubAdmin, "if (\$action === 'publish_translation_notices')");
 $translationActionEnd = strpos($githubAdmin, "elseif (\$action === 'publish_queued_orders')", (int) $translationActionStart);
 $genericActionStart = $translationActionEnd;
