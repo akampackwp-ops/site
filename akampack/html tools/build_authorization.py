@@ -31,7 +31,47 @@ def _read(path):
         return None
 
 
-def create_approval_template(output_dir, page_name, spec_path, approval_path=None):
+def _source_hashes(spec_path, site_root):
+    try:
+        spec = json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Cannot inspect specification sources: {exc}") from exc
+    paths = set()
+
+    def visit(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "source" and isinstance(item, str):
+                    paths.add(item)
+                elif key == "sources" and isinstance(item, list):
+                    paths.update(x for x in item if isinstance(x, str))
+                else:
+                    visit(item)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+
+    visit(spec)
+    if paths and not site_root:
+        raise SystemExit("Brand source hashes require the configured site root.")
+    root = (Path(site_root).resolve() / "docs-brand").resolve() if site_root else None
+    hashes = {}
+    for raw in sorted(paths):
+        normalized = raw.replace("\\", "/")
+        if not normalized or normalized.startswith("/") or ".." in Path(normalized).parts or ":" in normalized:
+            raise SystemExit(f"Unsafe docs-brand source path in specification: {raw}")
+        candidate = (root / normalized).resolve()
+        try:
+            candidate.relative_to(root)
+        except ValueError:
+            raise SystemExit(f"Source resolves outside docs-brand: {raw}")
+        if not candidate.is_file():
+            raise SystemExit(f"Referenced docs-brand source is missing: {raw}")
+        hashes[normalized] = sha256_file(candidate)
+    return hashes
+
+
+def create_approval_template(output_dir, page_name, spec_path, approval_path=None, site_root=""):
     stem = Path(page_name).stem
     pages = Path(output_dir) / "pages"
     spec = Path(spec_path)
@@ -50,6 +90,7 @@ def create_approval_template(output_dir, page_name, spec_path, approval_path=Non
         "page": page_name,
         "spec_sha256": sha256_file(spec),
         "quality_review_sha256": sha256_file(quality_path),
+        "brand_source_sha256": _source_hashes(spec, site_root),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "human_review": {key: False for key in REQUIRED_REVIEWS},
         "reviewer": "",
@@ -62,7 +103,7 @@ def create_approval_template(output_dir, page_name, spec_path, approval_path=Non
             "human_approval_granted": False}
 
 
-def validate_build_authorization(output_dir, page_name, spec_path, approval_path):
+def validate_build_authorization(output_dir, page_name, spec_path, approval_path, site_root=""):
     stem = Path(page_name).stem
     pages = Path(output_dir) / "pages"
     quality_path = pages / f"{stem}.quality-review.json"
@@ -87,6 +128,9 @@ def validate_build_authorization(output_dir, page_name, spec_path, approval_path
         raise SystemExit("Build blocked: page specification changed after human review; regenerate approval template.")
     if approval.get("quality_review_sha256") != expected_quality:
         raise SystemExit("Build blocked: quality report changed after human review; regenerate approval template.")
+    expected_sources = _source_hashes(spec_path, site_root)
+    if approval.get("brand_source_sha256") != expected_sources:
+        raise SystemExit("Build blocked: one or more docs-brand sources changed after human review; regenerate approval template.")
     reviews = approval.get("human_review")
     if not isinstance(reviews, dict):
         raise SystemExit("Build blocked: human_review section is missing.")
