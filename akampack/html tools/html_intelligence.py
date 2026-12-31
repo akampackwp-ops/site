@@ -177,7 +177,10 @@ def collect_docs(docs_root: Path):
             continue
         seen.add(path)
         raw, error = read_text(path)
-        rel = path.relative_to(docs_root).as_posix()
+        if path.is_relative_to(docs_root):
+            rel = path.relative_to(docs_root).as_posix()
+        else:
+            rel = "akampack/" + path.relative_to(base_root).as_posix()
         item = {"path": str(path), "relative_path": rel, "bytes": path.stat().st_size}
         if path.is_relative_to(base_root):
             item["scope"] = "AkamPack technical reference only; do not transfer brand facts or SEO order workflow into generated HTML."
