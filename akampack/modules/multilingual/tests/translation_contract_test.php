@@ -48,13 +48,17 @@ $aggregatePublisher = is_int($aggregatePublisherStart) && is_int($aggregatePubli
     ? substr($service, $aggregatePublisherStart, $aggregatePublisherEnd - $aggregatePublisherStart) : '';
 $githubApiSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/github.php');
 $assert($aggregatePublisher !== ''
-    && str_contains($aggregatePublisher, "SELECT DISTINCT locale")
+    && str_contains($aggregatePublisher, "SELECT DISTINCT notice.locale")
     && str_contains($aggregatePublisher, "translation-notices/multilingual-' . \$locale . '.txt")
     && str_contains($aggregatePublisher, "status IN ('pending', 'sent')")
+    && str_contains($aggregatePublisher, '$currentFingerprintSql')
+    && str_contains($aggregatePublisher, 'INNER JOIN content_items source')
+    && str_contains($aggregatePublisher, 'notice.source_fingerprint = {$currentFingerprintSql}')
+    && str_contains($aggregatePublisher, "source.status = 'published'")
     && str_contains($aggregatePublisher, "implode")
     && str_contains($aggregatePublisher, "'DELETE'")
     && str_contains($githubApiSource, "multilingual-[a-z]{2,3}"),
-    'GitHub publishes one consolidated text order per locale and safely retires superseded per-page notice files');
+    'GitHub publishes one current-source consolidated text order per locale and safely retires superseded per-page notice files');
 
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
