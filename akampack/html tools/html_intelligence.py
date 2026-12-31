@@ -762,6 +762,40 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             page_result[rel] = matches
         if page_result:
             selector_matches[page_name] = page_result
+    # Match literal dataset property access against data-* attributes in page markup.
+    dataset_markup_matches = {}
+    for page_name, loads in page_loads.items():
+        page = pages.get(page_name, {})
+        page_result = {}
+        for load in loads:
+            rel = load.get("resolved_asset")
+            if not rel or rel not in file_summaries:
+                continue
+            info = file_summaries[rel]
+            properties = sorted(set(info.get("dataset_properties", [])) | set(info.get("dataset_writes", [])))
+            contracts = []
+            for prop in properties:
+                attr = "data-" + re.sub(r"([A-Z])", lambda match: "-" + match.group(1).lower(), prop)
+                count = page.get("data_attributes", {}).get(attr, 0)
+                roles = []
+                if prop in info.get("dataset_writes", []):
+                    roles.append("write")
+                if prop in info.get("dataset_properties", []):
+                    roles.append("read-or-reference")
+                status = "matched" if count else "not-found"
+                contracts.append({
+                    "dataset_property": prop, "html_attribute": attr,
+                    "markup_match_count": count, "roles": roles, "status": status,
+                })
+                if count:
+                    target_id = "html-target:" + page_name + ":data-attribute:" + attr
+                    node(target_id, "html-dataset-target", page=page_name, attribute=attr, markup_count=count)
+                    edge("script:" + rel, target_id, "references-dataset-markup",
+                         "literal dataset property mapped to equivalent data-* attribute")
+            page_result[rel] = contracts
+        if page_result:
+            dataset_markup_matches[page_name] = page_result
+
     # Surface shared DOM touchpoints among scripts loaded by the same page.
     # These are review signals, not proof of competing handlers or broken behavior.
     interaction_conflicts = []
@@ -796,6 +830,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "schema_version": 1, "status": "static_dependency_inference_requires_review",
         "pages": page_loads, "javascript_assets": file_summaries,
         "selector_markup_matches": selector_matches,
+        "dataset_markup_matches": dataset_markup_matches,
         "script_execution_timing": execution_timing,
         "cross_script_symbol_dependencies": symbol_dependencies,
         "cross_script_global_dependencies": cross_script_global_dependencies,
@@ -809,6 +844,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "unresolved_references": unresolved,
         "limitations": [
             "Only literal script URLs, relative module specifiers, selector strings and event names are recognized.",
+            "Dataset-to-markup matching maps literal camelCase dataset properties to kebab-case data-* attributes; it does not identify the runtime element or prove that a read/write executes.",
             "Computed paths, bundler manifests, dynamic imports, aliases, minified or generated runtime wiring may be missed.",
             "Bare module specifiers are recorded but not resolved because package metadata and bundler configuration are not interpreted.",
             "A script loading edge or selector string does not prove runtime execution, ownership, or successful interaction.",
