@@ -765,7 +765,19 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         if (!$isSource) {
             // GitHub is authoritative for target HTML after an assistant edit.
             // Pull remote changes before any local legacy cache can be considered.
-            $existing = cms_github_workspace_request('GET', $remotePath);
+            try {
+                $existing = cms_github_workspace_request('GET', $remotePath);
+            } catch (CmsGitHubNotFoundException $missingDraft) {
+                // A pending translation draft is created by the translator in the
+                // exact path named in the notice. Its absence before that edit is normal.
+                // Do not let this expected 404 abort the explicit Send action before
+                // the consolidated locale order can be published.
+                if (!empty($artifact['is_pending']) && $remotePath !== $relativePath) {
+                    $unchanged[] = $relativePath;
+                    continue;
+                }
+                throw $missingDraft;
+            }
             $remoteSha = is_string($existing['sha'] ?? null) ? $existing['sha'] : '';
             if ($remoteSha !== '' && preg_match('/\A[a-f0-9]{40}\z/iD', $remoteSha) === 1) {
                 $remoteHtml = is_string($existing['content'] ?? null)
