@@ -71,6 +71,52 @@ def ensure_workspace():
         (TOOL_DIR / name).mkdir(parents=True, exist_ok=True)
     (TOOL_DIR / "output" / "pages").mkdir(parents=True, exist_ok=True)
 
+def resolve_site_root(folder_name, sites_root):
+    """Resolve a simple site-folder name beneath an explicitly selected sites root."""
+    if not isinstance(folder_name, str) or not folder_name.strip():
+        raise SystemExit("Site folder name is required, e.g. brandx")
+    candidate_name = folder_name.strip()
+    if Path(candidate_name).name != candidate_name or candidate_name in {".", ".."} or "/" in candidate_name or "\\\\" in candidate_name:
+        raise SystemExit("Use a folder name only, not a path. Example: brandx")
+    root = (Path(sites_root).expanduser().resolve() / candidate_name).resolve()
+    parent = Path(sites_root).expanduser().resolve()
+    if root.parent != parent:
+        raise SystemExit("Site folder must be a direct child of the sites root.")
+    if not root.is_dir():
+        raise SystemExit(f"Site folder does not exist: {root}")
+    return root
+
+
+def select_site(args):
+    ensure_workspace()
+    sites_root = Path(args.sites_root).expanduser().resolve() if args.sites_root else TOOL_DIR.parent.parent.resolve()
+    site_root = resolve_site_root(args.folder_name, sites_root)
+    base_root = Path(args.base_site).expanduser().resolve() if args.base_site else TOOL_DIR.parent.resolve()
+    docs_root, media_root = site_root / "docs-brand", site_root / "media"
+    if not docs_root.is_dir():
+        raise SystemExit(f"Brand documents folder not found: {docs_root}")
+    config_path = TOOL_DIR / "project.json"
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    config.update({
+        "site_folder_name": args.folder_name.strip(),
+        "site_root": str(site_root),
+        "base_site_root": str(base_root),
+        "brand_docs_relative": "docs-brand",
+        "brand_media_relative": "media",
+        "brand_media_root": str(media_root),
+        "reference_dir": "references", "image_dir": "media", "output_dir": "output",
+        "selected_at": datetime.now(timezone.utc).isoformat()
+    })
+    write_json(config_path, config)
+    print(f"Selected site: {args.folder_name.strip()}")
+    print(f"Site root: {site_root}")
+    print(f"Brand documents: {docs_root}")
+    print(f"Brand images: {media_root} ({'found' if media_root.is_dir() else 'not created yet'})")
+    print(f"Shared technical reference: {base_root}")
+    print(f"Project config: {config_path}")
+    print("Next: python html_tools.py prepare")
+
+
 def init_workspace(args):
     ensure_workspace()
     config = {
@@ -94,22 +140,22 @@ def prepare(args):
     if not site_value:
         raise SystemExit("Missing site folder. Run init with --site-root C:\\path\\to\\x")
     site_root, base_root = Path(site_value).expanduser().resolve(), Path(base_value).expanduser().resolve()
-    docs_root, assets_root = site_root / "docs-brand", base_root / "assets"
+    docs_root, media_root, assets_root = site_root / "docs-brand", site_root / "media", base_root / "assets"
     if not site_root.is_dir():
         raise SystemExit(f"Site folder does not exist: {site_root}")
     if not assets_root.is_dir():
         raise SystemExit(f"Shared assets folder not found: {assets_root}")
-    refs, imgs, out = TOOL_DIR / "references", TOOL_DIR / "images", TOOL_DIR / "output"
+    refs, out = TOOL_DIR / "references", TOOL_DIR / "output"
     brand_docs = read_brand_docs(docs_root)
     asset_files = inventory(assets_root)
     ref_files = inventory(refs)
-    image_files = inventory(imgs, IMAGE_EXTENSIONS)
+    image_files = inventory(media_root, IMAGE_EXTENSIONS)
     from image_metadata import image_metadata
     for item in ref_files:
         if Path(item["path"]).suffix.lower() in IMAGE_EXTENSIONS:
             item["image_metadata"] = image_metadata(refs / item["path"])
     for item in image_files:
-        item["image_metadata"] = image_metadata(imgs / item["path"])
+        item["image_metadata"] = image_metadata(media_root / item["path"])
     font_files = [x for x in asset_files if "/fonts/" in ("/" + x["path"].lower())]
     asset_names = {x["path"].lower() for x in asset_files}
     core = ["style.css", "rtl.css", "script.js", "page.css", "page.js", "site.css", "site.js", "typography.css", "content-renderer.css"]
@@ -117,6 +163,7 @@ def prepare(args):
     manifest = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "site_root": str(site_root), "brand_docs_root": str(docs_root), "brand_docs_found": docs_root.is_dir(),
+        "brand_media_root": str(media_root), "brand_media_found": media_root.is_dir(),
         "shared_assets_root": str(assets_root),
         "policy": {"source_assets_are_read_only": True, "new_overrides_suffix": "-new",
                    "do_not_duplicate_existing_rules": True, "html_inline_css_js_forbidden_by_default": True},
@@ -167,7 +214,7 @@ def prepare(args):
     from html_intelligence import analyze
     intelligence = analyze(site_root, base_root, TOOL_DIR)
     from visual_catalog import build_visual_catalog
-    visual_catalog = build_visual_catalog(TOOL_DIR, image_metadata)
+    visual_catalog = build_visual_catalog(TOOL_DIR, image_metadata, brand_images_root=media_root)
     from visual_profile import ensure_review_template, build_visual_profile
     review_path = out / "visual-review.json"
     ensure_review_template(out / "visual-input-index.json", review_path)
@@ -195,7 +242,7 @@ def prepare(args):
     if not brand_docs:
         print("WARNING: no Markdown/TXT documents found in docs-brand.")
     if not image_files:
-        print("NOTE: no company images found yet; add them to images/ and prepare again.")
+        print(f"NOTE: no company images found in {media_root}; add images to that site's media/ folder and prepare again.")
 
 
 
@@ -504,7 +551,12 @@ def main():
     p.add_argument("--site-root", help="New site folder containing docs-brand.")
     p.add_argument("--base-site", help="Base site folder containing assets/.")
     p.set_defaults(func=init_workspace)
-    p = sub.add_parser("prepare", help="Inventory brand docs, references, images, and shared assets.")
+    p = sub.add_parser("select-site", help="Select a site by folder name; docs-brand and media are resolved automatically.")
+    p.add_argument("folder_name", help="Site folder name only, e.g. brandx.")
+    p.add_argument("--sites-root", help="Parent directory containing site folders; defaults to the directory containing akampack/.")
+    p.add_argument("--base-site", help="Technical reference site; defaults to the bundled AkamPack site folder.")
+    p.set_defaults(func=select_site)
+    p = sub.add_parser("prepare", help="Inventory selected site's docs-brand/media, references, and shared assets.")
     p.add_argument("--site-root", help="Override configured new-site folder.")
     p.add_argument("--base-site", help="Override configured base-site folder.")
     p.set_defaults(func=prepare)
