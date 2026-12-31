@@ -225,7 +225,8 @@ $assert(str_contains($githubConnectionSource, '$config = cms_github_config_read(
     && str_contains($settingsSource, '$githubSiteFolderName')
     && str_contains($githubPanelSource, "'مخزن: ' . \$repositorySettings['repository']")
     && str_contains($githubPanelSource, "'شاخه: ' . \$repositorySettings['branch']")
-    && str_contains($githubPanelSource, '$siteRepositoryFolder'),
+    && str_contains($githubPanelSource, '$siteRepositoryFolder')
+    && str_contains($githubPanelSource, "str_replace('akampack/', \$siteRepositoryPrefix, \$line)"),
     'GitHub repository and branch are configurable, verified and reused dynamically in generated prompts');
 $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool')
     && str_contains($serviceSource, "'fa'")
