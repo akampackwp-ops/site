@@ -1153,6 +1153,25 @@ function cms_github_repository_settings_save(string $repository, string $branch,
         if (!is_array($branchData) || ($branchData['name'] ?? '') !== $branch) {
             throw new RuntimeException('شاخه انتخاب‌شده در مخزن GitHub پیدا نشد.');
         }
+        $siteFolderName = basename(dirname(__DIR__));
+        if (preg_match('/\\A[A-Za-z0-9_.-]+\\z/D', $siteFolderName) !== 1
+            || in_array($siteFolderName, ['.', '..'], true)) {
+            throw new RuntimeException('نام پوشه ریشه سایت برای بررسی مخزن معتبر نیست.');
+        }
+        $siteRootFile = cms_github_http_request(
+            'GET',
+            'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1])
+                . '/contents/' . rawurlencode($siteFolderName) . '/app/github.php?ref=' . rawurlencode($branch),
+            $token,
+            [],
+            262144,
+            $bypassBackoff
+        );
+        if (!is_array($siteRootFile)
+            || ($siteRootFile['type'] ?? '') !== 'file'
+            || ($siteRootFile['path'] ?? '') !== $siteFolderName . '/app/github.php') {
+            throw new RuntimeException('پوشه ریشه سایت و فایل app/github.php با مسیر محلی در مخزن انتخاب‌شده تطابق ندارند.');
+        }
     }
     cms_github_config_update(static function (array $config) use ($repository, $branch, $verify, $token): array {
         $currentToken = cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []);
