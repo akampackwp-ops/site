@@ -1,6 +1,7 @@
 """Dependency-free, bounded PNG pixel sampling for before/after screenshot evidence."""
 from __future__ import annotations
 
+import binascii
 import math
 import struct
 import zlib
@@ -116,10 +117,24 @@ def _png_samples(path, max_samples=MAX_SAMPLES):
                     rgb = tuple((v * alpha + 255 * (255 - alpha)) // 255 for v in (red, green, blue))
                 samples.append(rgb)
         previous = scan
-    return {"width": width, "height": height, "stride": stride, "samples": samples}
+    return {"width": width, "height": height, "stride": stride, "sample_width": (width + stride - 1) // stride, "sample_height": (height + stride - 1) // stride, "samples": samples}
 
 
-def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_threshold=24, strong_threshold=64):
+def _write_heatmap(path, width, height, rows):
+    def chunk(kind, payload):
+        return (struct.pack(">I", len(payload)) + kind + payload
+                + struct.pack(">I", binascii.crc32(kind + payload) & 0xffffffff))
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    data = (PNG_SIGNATURE + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(b"".join(rows), level=6))
+            + chunk(b"IEND", b""))
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return str(target)
+
+
+def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_threshold=24, strong_threshold=64, heatmap_path=None):
     """Return sampled RGB differences; differences are review evidence, never an automatic failure."""
     try:
         before = _png_samples(before_path, max_samples)
@@ -137,7 +152,10 @@ def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_thres
         return {"status": "unavailable", "reason": "Screenshots could not be sampled on a matching pixel grid."}
 
     changed = strong = total_delta = channels = 0
-    for old, new in zip(before["samples"], after["samples"]):
+    heatmap_rows = []
+    heatmap_row = bytearray()
+    sample_width = before["sample_width"]
+    for index, (old, new) in enumerate(zip(before["samples"], after["samples"])):
         deltas = [abs(a - b) for a, b in zip(old, new)]
         total_delta += sum(deltas)
         channels += 3
@@ -146,16 +164,26 @@ def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_thres
             changed += 1
         if maximum >= strong_threshold:
             strong += 1
+        heatmap_row.extend((maximum, 0, 0))
+        if (index + 1) % sample_width == 0:
+            heatmap_rows.append(b"\\x00" + bytes(heatmap_row))
+            heatmap_row.clear()
     count = len(before["samples"])
     if not count:
         return {"status": "unavailable", "reason": "No screenshot pixels were sampled."}
-    return {
+    result = {
         "status": "compared",
         "width": before["width"], "height": before["height"],
+        "sample_width": before["sample_width"], "sample_height": before["sample_height"],
         "sample_stride": before["stride"], "sampled_pixels": count,
         "changed_threshold": changed_threshold, "strong_threshold": strong_threshold,
         "changed_pixels": changed, "changed_percent": round(changed * 100 / count, 3),
         "strong_changed_pixels": strong, "strong_changed_percent": round(strong * 100 / count, 3),
         "mean_absolute_channel_delta": round(total_delta / channels, 3),
-        "interpretation": "Pixel changes are evidence for human review; they do not indicate whether the design improved or regressed.",
+        "interpretation": "Red heatmap pixels show sampled color differences; pixel changes are evidence for human review and do not indicate whether the design improved or regressed.",
     }
+    if heatmap_path:
+        result["heatmap_path"] = _write_heatmap(
+            heatmap_path, before["sample_width"], before["sample_height"], heatmap_rows
+        )
+    return result
