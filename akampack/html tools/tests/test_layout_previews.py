@@ -70,6 +70,20 @@ class LayoutPreviewTests(unittest.TestCase):
                 build_layout_previews(report,root/"previews",expected_page="other.html")
             self.assertFalse((root/"previews"/"company.layout-previews").exists())
 
+    def test_preflights_all_specs_before_overwriting_existing_preview(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); _,report=self._fixture(root)
+            first=build_layout_previews(report,root/"previews")
+            gallery=Path(first["gallery"])
+            gallery.write_text("preserve previous preview",encoding="utf-8")
+            data=json.loads(Path(report).read_text(encoding="utf-8"))
+            data["concepts"][2]["spec_path"]=str(root/"missing.json")
+            invalid=root/"invalid-report.json"
+            invalid.write_text(json.dumps(data),encoding="utf-8")
+            with self.assertRaises(ValueError):
+                build_layout_previews(invalid,root/"previews",overwrite=True)
+            self.assertEqual(gallery.read_text(encoding="utf-8"),"preserve previous preview")
+
     def test_rejects_report_with_missing_concept_spec(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); report=root/"report.json"
