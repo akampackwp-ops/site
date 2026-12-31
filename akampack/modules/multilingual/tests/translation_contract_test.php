@@ -325,7 +325,8 @@ $assert(str_contains($syncSource, 'Create source-derived translation HTML draft'
     && str_contains($syncSource, 'Publish reviewed locale HTML')
     && str_contains($service, 'cms_asset_version_html($html)')
     && str_contains($service, 'CMS_PUBLIC_SITE_ORIGIN')
-    && str_contains($service, 'https://akampack.com')
+    && !str_contains($service, 'https://akampack.com')
+    && str_contains($service, "if (\$publicOrigin === '') return \$cached = '';")
     && str_contains($service, 'Keep their HTML on disk so re-enabling a locale can restore')
     && str_contains($service, 'Direct /published access is denied')
     && str_contains($service, 'فایل HTML مقصد برای ترجمه:'),
