@@ -148,6 +148,21 @@ $russianMirror = cms_multilingual_rewrite_mirrored_document_locale(
 $assert(str_contains($russianMirror, '<html lang="ru" dir="ltr">')
     && str_contains($russianMirror, '<section id="hero" class="hero"><h1>متن اصلی</h1></section>'),
     'Russian source mirroring receives LTR document metadata without changing copied content');
+$structuredMirrorSource = '<!doctype html><html lang="fa" dir="rtl"><head><script type="application/ld+json">{"@type":"WebPage","inLanguage":"fa","url":"https://example.test/"}</script></head><body><main>متن</main></body></html>';
+$structuredMirror = cms_multilingual_rewrite_mirrored_document_locale(
+    $structuredMirrorSource, 'ru', 'product/index.html', 'ru', 'https://example.test'
+);
+$assert(str_contains($structuredMirror, '"inLanguage":"ru"')
+    && str_contains($structuredMirror, '"url":"https://example.test/"')
+    && str_contains($structuredMirror, '<main>متن</main>'),
+    'mirrored JSON-LD updates only its language metadata and preserves source text and unrelated URLs');
+$publicCss = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/public.css');
+$typographyCss = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/typography.css');
+$assert(str_contains($publicCss, 'html[dir="ltr"] body.public-site')
+    && str_contains($publicCss, 'html[dir="rtl"] body.public-site')
+    && str_contains($publicCss, 'direction:inherit')
+    && str_contains($typographyCss, 'html[dir="ltr"] body{font-family:DanaDigits'),
+    'public font and language-menu styles follow LTR/RTL direction rather than treating English as the only LTR language');
 $assert(str_contains($syncSource, 'Create source-derived translation HTML draft')
     && str_contains($syncSource, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
     && str_contains($syncSource, 'pending_body_html_path')
