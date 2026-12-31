@@ -56,6 +56,18 @@ class WorkspaceIsolationTests(unittest.TestCase):
         self.assertTrue((workspace / "references").is_dir())
         self.assertTrue((workspace / "output" / "pages").is_dir())
 
+    def test_page_creation_writes_only_to_active_brand_workspace(self):
+        workspace = html_tools.project_workspace_for("brandx")
+        html_tools.ensure_workspace(workspace)
+        html_tools.write_json(self.tool_dir / "project.json", {"workspace_dir": str(workspace)})
+        html_tools.add_page(SimpleNamespace(name="home.html", delete_html=False))
+
+        self.assertTrue((workspace / "output" / "pages" / "home.html").is_file())
+        self.assertFalse((self.tool_dir / "output" / "pages" / "home.html").exists())
+        for filename in ("style-new.css", "rtl-new.css", "page-new.css", "script-new.js", "page-new.js"):
+            self.assertTrue((workspace / "output" / filename).is_file())
+            self.assertFalse((self.tool_dir / "output" / filename).exists())
+
     def test_rejects_workspace_outside_managed_root(self):
         outside = self.root / "outside"
         outside.mkdir()
