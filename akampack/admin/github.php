@@ -41,7 +41,65 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-        if ($action === 'publish_queued_orders') {
+        if ($action === 'publish_translation_notices') {
+            if (function_exists('set_time_limit')) @set_time_limit(90);
+            require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+            try {
+                $translationDb = cms_auth_db();
+                cms_multilingual_ensure_translation_notices_table($translationDb);
+                $translationBuild = cms_multilingual_process_queue($translationDb, 100);
+                $openReviews = $translationDb->query(
+                    "SELECT DISTINCT entry.source_content_id, entry.locale
+                     FROM mod_multilingual_entries entry
+                     INNER JOIN content_items source ON source.public_id = entry.source_content_id
+                     INNER JOIN mod_multilingual_languages language
+                       ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
+                     WHERE source.status = 'published'
+                       AND (entry.status IN ('draft','review')
+                            OR entry.source_hash <> source.source_hash
+                            OR entry.source_meta_hash IS NULL
+                            OR entry.source_meta_hash <> SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
+                                 COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)
+                            OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> ''))
+                     ORDER BY entry.source_content_id, entry.locale"
+                )->fetchAll(PDO::FETCH_ASSOC);
+                $reviewLocalesBySource = [];
+                foreach ($openReviews as $openReview) {
+                    $sourceId = (string) ($openReview['source_content_id'] ?? '');
+                    $locale = (string) ($openReview['locale'] ?? '');
+                    if ($sourceId === '' || $locale === '') continue;
+                    $reviewLocalesBySource[$sourceId][] = $locale;
+                }
+                foreach ($reviewLocalesBySource as $sourceId => $locales) {
+                    cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales);
+                }
+                $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
+                $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
+                $publishedNotices = count($languageNotices['published'] ?? []);
+                $failedNotices = count($languageNotices['failed'] ?? []);
+                $notice = 'ارسال مستقل ترجمه انجام شد؛ ' . $publishedNotices . ' اعلان ثبت شد، '
+                    . count($languageNotices['unchanged'] ?? []) . ' مورد بدون تغییر و '
+                    . $failedNotices . ' مورد ناموفق بود. ساخت پیش‌نویس: '
+                    . (int) ($translationBuild['processed'] ?? 0) . ' انجام‌شده، '
+                    . (int) ($translationBuild['failed'] ?? 0) . ' ناموفق؛ همگام‌سازی HTML: '
+                    . count($languageSync['synced'] ?? []) . ' ارسال و '
+                    . count($languageSync['pulled'] ?? []) . ' دریافت.';
+                $ajaxExtra = [
+                    'published_count' => $publishedNotices,
+                    'failed_count' => $failedNotices,
+                    'has_more' => $failedNotices === 0 && $publishedNotices > 0,
+                ];
+                cms_security_audit_log(
+                    'github_translation_notices_published',
+                    (string) $actor['username'],
+                    filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
+                    ['published' => $publishedNotices, 'failed' => $failedNotices]
+                );
+            } catch (Throwable $translationPublishError) {
+                error_log('Manual translation-only GitHub send failed: ' . get_class($translationPublishError));
+                throw new RuntimeException('ارسال مستقل سفارش‌های ترجمه ناموفق بود؛ هیچ سفارش سئو یا ماژول دیگری در این عملیات ارسال نشد.', 0, $translationPublishError);
+            }
+        } elseif ($action === 'publish_queued_orders') {
             // Publish a bounded batch in this single admin action. Each order is still
             // written as its own GitHub file/commit; this also works when browser
             // JavaScript is unavailable and the form falls back to normal POST.
@@ -886,7 +944,7 @@ $activeTab = in_array($postedAction, ['save_github', 'save_github_repository', '
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-translation"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_translation_notices"><button type="submit" class="github-retry-button"<?= $languageWaitingCount > 0 ? '' : ' disabled' ?>>ارسال فقط ترجمه‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 
 <?php if (count($moduleCounts) > 0 || $languageReviewsByLocale !== [] || $languageSharedReviewsByLocale !== []): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
