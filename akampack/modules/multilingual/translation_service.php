@@ -2383,16 +2383,24 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
         // Remove duplicate stale copies of the same source page only. Never
         // delete locale-owned files or shared archive folders such as blog/.
         foreach ($chosenByIdentity as $identity => $chosenRelative) {
+            $chosenPath = $targetReal . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $chosenRelative);
+            $chosenBytes = is_file($chosenPath) && !is_link($chosenPath) ? @file_get_contents($chosenPath) : false;
+            if (!is_string($chosenBytes)) continue;
             foreach ($identityPaths[$identity] ?? [] as $candidate) {
                 if ($candidate === $chosenRelative) continue;
                 $duplicate = $targetReal . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $candidate);
                 if (is_link($duplicate) || !is_file($duplicate)) continue;
                 $duplicateBytes = @file_get_contents($duplicate);
-                if (is_string($duplicateBytes) && cms_multilingual_html_source_identity($duplicateBytes) === $identity) {
-                    if (!@unlink($duplicate)) throw new RuntimeException('حذف نسخه تکراری یک صفحه از پوشه زبان ناموفق بود.');
-                    $duplicateParent = dirname($duplicate);
-                    if (is_dir($duplicateParent) && !is_link($duplicateParent)) @rmdir($duplicateParent);
+                if (!is_string($duplicateBytes) || cms_multilingual_html_source_identity($duplicateBytes) !== $identity) continue;
+                // Two files can share a source ID and still contain different
+                // translated text. Delete only byte-identical duplicates.
+                if (!hash_equals(hash('sha256', $chosenBytes), hash('sha256', $duplicateBytes))) {
+                    error_log('Multilingual mirror kept a non-identical duplicate translation for ' . $locale . ': ' . $candidate);
+                    continue;
                 }
+                if (!@unlink($duplicate)) throw new RuntimeException('حذف نسخه تکراری یک صفحه از پوشه زبان ناموفق بود.');
+                $duplicateParent = dirname($duplicate);
+                if (is_dir($duplicateParent) && !is_link($duplicateParent)) @rmdir($duplicateParent);
             }
         }
         $synced[] = $locale;
@@ -3076,7 +3084,11 @@ function cms_multilingual_remove_locale_outputs(string $locale, array $entries =
     if (!is_dir($publishedRoot)) return;
     $localeDirectory = $publishedRoot . DIRECTORY_SEPARATOR . $locale;
     if (is_link($localeDirectory)) throw new RuntimeException('پوشه خروجی زبان symlink است.');
-    cms_multilingual_remove_tree($localeDirectory, $publishedRoot);
+    // The locale map and unavailable-prefix map hide disabled languages from
+    // public routing. Keep their HTML on disk so re-enabling a locale can restore
+    // the existing translations instead of rebuilding Persian placeholders.
+    // Direct /published access is denied by Apache's published/.htaccess.
+    return;
 }
 
 /** Validate and persist an optional target locale; disabling hides output but preserves all translation data. */
