@@ -7711,7 +7711,7 @@ function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $loc
                 (string) $existing['translation'],
                 $locale
             )) {
-                throw new DomainException('ترجمهٔ تأییدشدهٔ معتبر این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.');
+                throw new DomainException('ترجمهٔ تأییدشدهٔ این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.');
             }
             // A previously approved but invalid translation must remain repairable.
         }
