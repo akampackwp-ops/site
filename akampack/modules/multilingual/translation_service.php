@@ -115,6 +115,30 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         throw new RuntimeException('نامک محتوای منتشرشده برای اعلان ترجمه معتبر نیست.');
     }
 
+    $sourcePath = cms_multilingual_content_html_path('fa', $type, $sourceSlug);
+    $sourceOutputQuery = $pdo->prepare(
+        'SELECT source_hash, html_hash FROM mod_multilingual_source_outputs
+         WHERE output_key = :output_key AND html_path = :html_path LIMIT 1'
+    );
+    $siteRoot = realpath(dirname(__DIR__, 2));
+    $sourceFile = $siteRoot !== false
+        ? $siteRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourcePath) : '';
+    $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
+    $sourceOutput = $sourceOutputQuery->fetch(PDO::FETCH_ASSOC);
+    $sourceDiskHash = $sourceFile !== '' && !is_link($sourceFile) && is_file($sourceFile)
+        ? @hash_file('sha256', $sourceFile) : false;
+    $sourceOutputValid = is_array($sourceOutput)
+        && hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))
+        && $siteRoot !== false && $sourceFile !== ''
+        && cms_multilingual_path_within(realpath($sourceFile) ?: '', $siteRoot)
+        && is_string($sourceDiskHash)
+        && hash_equals((string) ($sourceOutput['html_hash'] ?? ''), $sourceDiskHash);
+    if (!$sourceOutputValid) {
+        // Sending a translation notice must never rebuild or replace the published Persian HTML.
+        // Source publication/reconciliation owns that operation; the notice sender only verifies it.
+        throw new RuntimeException('فایل HTML فارسی با رکورد خروجی و اثر انگشت فعلی منطبق نیست؛ برای جلوگیری از بازنویسی خودکار، ارسال سفارش ترجمه متوقف شد. ابتدا خروجی فارسی را از مسیر انتشار عادی CMS اصلاح کنید.');
+    }
+
     $findEntry = $pdo->prepare(
         'SELECT slug, html_path, status, source_hash, source_meta_hash, equivalence_verified, pending_body_html_path FROM mod_multilingual_entries
          WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
@@ -216,29 +240,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $targets[] = ['locale' => $locale, 'path' => $targetPath, 'draft_path' => cms_multilingual_content_translation_file_path($locale, $type, $targetSlug)];
     }
 
-    $sourcePath = cms_multilingual_content_html_path('fa', $type, $sourceSlug);
-    $sourceOutputQuery = $pdo->prepare(
-        'SELECT source_hash, html_hash FROM mod_multilingual_source_outputs
-         WHERE output_key = :output_key AND html_path = :html_path LIMIT 1'
-    );
-    $siteRoot = realpath(dirname(__DIR__, 2));
-    $sourceFile = $siteRoot !== false
-        ? $siteRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sourcePath) : '';
-    $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
-    $sourceOutput = $sourceOutputQuery->fetch(PDO::FETCH_ASSOC);
-    $sourceDiskHash = $sourceFile !== '' && !is_link($sourceFile) && is_file($sourceFile)
-        ? @hash_file('sha256', $sourceFile) : false;
-    $sourceOutputValid = is_array($sourceOutput)
-        && hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))
-        && $siteRoot !== false && $sourceFile !== ''
-        && cms_multilingual_path_within(realpath($sourceFile) ?: '', $siteRoot)
-        && is_string($sourceDiskHash)
-        && hash_equals((string) ($sourceOutput['html_hash'] ?? ''), $sourceDiskHash);
-    if (!$sourceOutputValid) {
-        // Sending a translation notice must never rebuild or replace the published Persian HTML.
-        // Source publication/reconciliation owns that operation; the notice sender only verifies it.
-        throw new RuntimeException('فایل HTML فارسی با رکورد خروجی و اثر انگشت فعلی منطبق نیست؛ برای جلوگیری از بازنویسی خودکار، ارسال سفارش ترجمه متوقف شد. ابتدا خروجی فارسی را از مسیر انتشار عادی CMS اصلاح کنید.');
-    }
+
 
     $findNotice = $pdo->prepare(
         'SELECT body, status FROM mod_multilingual_translation_notices WHERE notice_path = :notice_path LIMIT 1'
