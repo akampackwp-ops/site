@@ -1447,8 +1447,11 @@ function cms_multilingual_html_attribute_transform(string $html, ?callable $tran
                 $attributeName = strtolower((string) $match[1]);
                 if ($attributeName === 'value') {
                     if ($tagName !== 'input') return $match[0];
-                    if (preg_match('/\\btype\\s*=\\s*(["\\x27])(.*?)\\1/i', $part, $typeMatch) === 1
-                        && in_array(strtolower(trim((string) $typeMatch[2])), ['hidden', 'checkbox', 'radio', 'file', 'image', 'password'], true)) {
+                    $inputType = 'text';
+                    if (preg_match('/\\btype\\s*=\\s*(["\\x27])(.*?)\\1/i', $part, $typeMatch) === 1) {
+                        $inputType = strtolower(trim((string) $typeMatch[2]));
+                    }
+                    if (!in_array($inputType, ['text', 'search', 'button', 'submit', 'reset'], true)) {
                         return $match[0];
                     }
                 }
