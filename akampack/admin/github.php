@@ -72,19 +72,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 foreach ($reviewLocalesBySource as $sourceId => $locales) {
                     cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales);
                 }
-                // Notice creation queues any newly missing/stale private drafts; build them before syncing draft HTML.
+                // Notice creation queues newly missing/stale private drafts; all drafts and exact temp files must be ready before publishing any order.
                 $translationBuild = cms_multilingual_process_queue($translationDb, 100);
                 $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
-                $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
+                $draftBuildFailed = (int) ($translationBuild['failed'] ?? 0) > 0
+                    || (int) ($translationBuild['remaining'] ?? 0) > 0;
+                $draftSyncFailed = ($languageSync['failed'] ?? []) !== [];
+                if ($draftBuildFailed || $draftSyncFailed) {
+                    $languageNotices = ['published' => [], 'unchanged' => [], 'failed' => ['drafts-not-ready']];
+                } else {
+                    $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
+                }
                 $publishedNotices = count($languageNotices['published'] ?? []);
                 $failedNotices = count($languageNotices['failed'] ?? []);
                 $notice = 'ارسال مستقل ترجمه انجام شد؛ ' . $publishedNotices . ' اعلان ثبت شد، '
                     . count($languageNotices['unchanged'] ?? []) . ' مورد بدون تغییر و '
                     . $failedNotices . ' مورد ناموفق بود. ساخت پیش‌نویس: '
                     . (int) ($translationBuild['processed'] ?? 0) . ' انجام‌شده، '
-                    . (int) ($translationBuild['failed'] ?? 0) . ' ناموفق؛ همگام‌سازی HTML: '
-                    . count($languageSync['synced'] ?? []) . ' ارسال و '
-                    . count($languageSync['pulled'] ?? []) . ' دریافت.';
+                    . (int) ($translationBuild['failed'] ?? 0) . ' ناموفق، '
+                    . (int) ($translationBuild['remaining'] ?? 0) . ' باقی‌مانده؛ همگام‌سازی HTML: '
+                    . count($languageSync['synced'] ?? []) . ' ارسال، '
+                    . count($languageSync['failed'] ?? []) . ' ناموفق.'
+                    . (($draftBuildFailed || $draftSyncFailed)
+                        ? ' سفارش ترجمه منتشر نشد؛ تا آماده‌شدن همه پیش‌نویس‌های خصوصی و فایل‌های موقت GitHub هیچ سفارشی ارسال نمی‌شود.'
+                        : '');
                 $ajaxExtra = [
                     'published_count' => $publishedNotices,
                     'failed_count' => $failedNotices,
