@@ -7776,7 +7776,33 @@ function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $l
                 || !array_is_list($payload['translations'])) {
                 throw new RuntimeException('زبان یا ساختار فایل تحویل ترجمه مشترک با مسیر آن مطابقت ندارد.');
             }
+            $currentReviews = cms_multilingual_shared_translation_review($pdo, $locale);
+            if ($currentReviews !== []) {
+                $expectedKeys = [];
+                foreach ($currentReviews as $currentReview) {
+                    if (is_array($currentReview) && is_string($currentReview['component_key'] ?? null)) {
+                        $expectedKeys[] = (string) $currentReview['component_key'];
+                    }
+                }
+                $deliveredKeys = [];
+                foreach ($payload['translations'] as $deliveryItem) {
+                    if (!is_array($deliveryItem) || !is_string($deliveryItem['component_key'] ?? null)) {
+                        throw new RuntimeException('بسته تحویل باید برای همه موارد مشترک معوق، کلید معتبر داشته باشد.');
+                    }
+                    $deliveredKeys[] = trim((string) $deliveryItem['component_key']);
+                }
+                sort($expectedKeys, SORT_STRING);
+                sort($deliveredKeys, SORT_STRING);
+                if ($expectedKeys !== $deliveredKeys) {
+                    throw new RuntimeException('بسته تحویل همه موارد مشترک معوق این زبان را دقیقاً پوشش نمی‌دهد؛ هیچ ترجمه‌ای ثبت نشد.');
+                }
+            }
             $approved = cms_multilingual_shared_translation_approve_batch($pdo, $locale, $payload['translations']);
+            if ($currentReviews === []
+                && ((int) ($approved['imported'] ?? 0) !== 0
+                    || (int) ($approved['unchanged'] ?? 0) !== count($payload['translations']))) {
+                throw new RuntimeException('بسته تحویل تکراری با ترجمه‌های تأییدشده فعلی مطابقت ندارد.');
+            }
             $summary['imported'] += (int) ($approved['imported'] ?? 0);
             $summary['unchanged'] += (int) ($approved['unchanged'] ?? 0);
             cms_github_workspace_request('DELETE', $remotePath, [
