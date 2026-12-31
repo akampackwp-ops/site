@@ -25,6 +25,10 @@ def evaluate_release(page_name, report_paths, approvals_path, output_dir):
             continue
         loaded[kind]=data
     validation=loaded.get("validation",{})
+    for kind,data in loaded.items():
+        report_page=data.get("page")
+        if report_page and Path(str(report_page)).stem!=stem:
+            findings.append({"severity":"blocker","code":"report_page_mismatch","report":kind,"expected":stem,"actual":report_page})
     for item in validation.get("findings",[]):
         if item.get("severity")=="error":
             findings.append({"severity":"blocker","code":"html_validation_error","detail":item})
@@ -45,10 +49,20 @@ def evaluate_release(page_name, report_paths, approvals_path, output_dir):
         findings.append({"severity":"blocker","code":"browser_javascript_errors","count":summary["page_errors"]})
     if summary.get("failed_requests",0):
         findings.append({"severity":"warning","code":"browser_failed_requests","count":summary["failed_requests"]})
+    if summary.get("font_checks_failed"):
+        for viewport,count in summary["font_checks_failed"].items():
+            if count: findings.append({"severity":"warning","code":"browser_font_checks_failed","viewport":viewport,"count":count})
+    if summary.get("direction_mismatches"):
+        for viewport,details in summary["direction_mismatches"].items():
+            if details: findings.append({"severity":"warning","code":"browser_direction_mismatch","viewport":viewport,"detail":details})
     snapshots=browser.get("snapshots",[])
     if not snapshots:
         findings.append({"severity":"blocker","code":"browser_snapshots_missing"})
     for shot in snapshots:
+        if shot.get("navigation_error"):
+            findings.append({"severity":"blocker","code":"browser_navigation_failed","viewport":shot.get("name"),"message":shot["navigation_error"]})
+        if not shot.get("screenshot"):
+            findings.append({"severity":"warning","code":"browser_screenshot_missing","viewport":shot.get("name")})
         fonts=shot.get("snapshot",{}).get("fonts",{})
         if fonts.get("status") not in {"loaded","loaded_and_ready","unknown"}:
             findings.append({"severity":"warning","code":"browser_font_status","viewport":shot.get("name"),"status":fonts.get("status")})
@@ -56,7 +70,7 @@ def evaluate_release(page_name, report_paths, approvals_path, output_dir):
             if not any(x.get("code")=="browser_broken_image" and x.get("detail")==image for x in findings):
                 findings.append({"severity":"blocker","code":"browser_broken_image","detail":image,"viewport":shot.get("name")})
     scenario=loaded.get("scenario",{})
-    if scenario.get("status")!="passed":
+    if scenario.get("status")!="passed" or scenario.get("summary",{}).get("failed_viewports",0):
         findings.append({"severity":"blocker","code":"scenario_matrix_not_passed","status":scenario.get("status"),"summary":scenario.get("summary")})
     if scenario.get("approval",{}).get("release_authorized") is True:
         findings.append({"severity":"warning","code":"scenario_cannot_authorize_release","message":"Scenario report approval is ignored; only the separate human approval record is considered."})
