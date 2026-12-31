@@ -79,11 +79,11 @@ def write_concepts(spec_path, page_name, output_dir):
     concept_dir.mkdir(parents=True, exist_ok=True)
     for concept in result["concepts"]:
         path = concept_dir / f"{concept['id']}.spec.json"
-        path.write_text(json.dumps(concept["spec"], ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        path.write_text(json.dumps(concept["spec"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         concept["spec_path"] = str(path)
         del concept["spec"]
     report_path = target / f"{stem}.layout-concepts.json"
-    report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     md = [f"# Alternative layout concepts — {page_name}", "", "> Three reviewable specification alternatives. Source spec is never modified.", ""]
     for concept in result["concepts"]:
         md += [f"## {concept['title']}", "", concept["purpose"], "", f"Spec: {concept['spec_path']}", "",
@@ -94,7 +94,7 @@ def write_concepts(spec_path, page_name, output_dir):
     md += ["## How to compare", ""] + [f"- {item}" for item in result["comparison_guidance"]]
     md += ["", "## Limitations", ""] + [f"- {item}" for item in result["limitations"]]
     md_path = target / f"{stem}.layout-concepts.md"
-    md_path.write_text("\\n".join(md) + "\\n", encoding="utf-8")
+    md_path.write_text("\n".join(md) + "\n", encoding="utf-8")
     result["json_path"] = str(report_path)
     result["markdown_path"] = str(md_path)
     return result
