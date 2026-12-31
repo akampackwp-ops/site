@@ -564,3 +564,53 @@ python .\\html_tools.py scenario-run about.html --scenario ".\\output\\pages\\ab
 برای هر اندازه یک تصویر مستقل مانند `about.desktop.scenario.png`، `about.tablet.scenario.png` و `about.mobile.scenario.png` ساخته می‌شود. گزارش JSON و Markdown نتیجه هر مرحله، خطاهای JavaScript، خطاهای ناوبری و وضعیت هر viewport را جدا نگه می‌دارند. هر اندازه در context تازه اجرا می‌شود؛ بنابراین state اندازه قبلی به اندازه بعدی منتقل نمی‌شود.
 
 عملیات جدید `expect_value` مقدار زنده input/textarea را می‌خواند و `expect_document` ویژگی `dir` یا `lang` عنصر ریشه سند را کنترل می‌کند. هیچ‌کدام از این آزمون‌ها به‌تنهایی کیفیت بصری، صحت ترجمه یا دسترس‌پذیری کامل را تأیید نمی‌کنند. اگر زبان‌های مختلف مسیر یا محتوای جدا دارند، برای هر URL سناریوی جداگانه اجرا کنید.
+
+
+## دروازه آمادگی انتشار (Release Gate)
+
+این فرمان گزارش‌های مستقل را کنار هم می‌گذارد و نتیجه را به‌صورت `blocked`، `review_required` یا `eligible_for_final_human_signoff` اعلام می‌کند. این ابزار چیزی را منتشر یا deploy نمی‌کند.
+
+### ترتیب اجرا
+
+برای صفحه `about.html` ابتدا گزارش‌های زیر را بسازید:
+1. `validation-audit` برای HTML و منابع محلی؛
+2. `accessibility-audit` برای بررسی ایستای دسترس‌پذیری؛
+3. `browser-audit` برای اجرای واقعی Chromium در viewportهای تعریف‌شده؛
+4. `scenario-run` برای سناریوهای تعاملی صریح در اندازه‌های دسکتاپ، تبلت و موبایل.
+
+سپس فایل جداگانه تأیید انسانی را با نام `output/pages/about.release-approvals.json` بسازید:
+
+~~~json
+{
+  "page": "about.html",
+  "content_reviewed": false,
+  "visual_reviewed": false,
+  "accessibility_reviewed": false,
+  "seo_reviewed": false,
+  "security_reviewed": false,
+  "cms_integration_reviewed": false
+}
+~~~
+
+هر گزینه را فقط پس از بررسی واقعی همان موضوع به `true` تغییر دهید. این‌ها تأییدهای مسئول انسانی‌اند؛ ابزار صحت آن‌ها را مستقل راستی‌آزمایی نمی‌کند.
+
+اجرا:
+
+~~~powershell
+python .\\html_tools.py release-gate about.html --approvals ".\\output\\pages\\about.release-approvals.json"
+~~~
+
+به‌صورت پیش‌فرض گزارش‌های چهارگانه از مسیرهای متعارف `output/pages/about.*` خوانده می‌شوند. اگر گزارش‌ها جای دیگری هستند، مسیرشان را با `--validation`، `--accessibility`، `--browser` یا `--scenario` مشخص کنید.
+
+### قواعد تصمیم‌گیری
+
+- گزارش مفقود، صفحه نامنطبق، خطای HTML، خطای جدی دسترس‌پذیری، overflow افقی، تصویر خراب، خطای JavaScript، شکست بارگذاری صفحه یا شکست سناریو: **مسدودکننده**.
+- هشدارهای ایستا، درخواست ناموفق، مشکل احتمالی فونت/جهت یا تصویر گزارش‌نشده: **نیازمند بازبینی**.
+- نبود هر یک از شش تأیید انسانی: **مسدودکننده**.
+- فقط با گزارش‌های موجود، بدون blocker/warning و با همه تأییدها، نتیجه `eligible_for_final_human_signoff` می‌شود؛ این نتیجه هنوز مجوز انتشار نیست.
+
+خروجی:
+- `output/pages/about.release-gate.json`
+- `output/pages/about.release-gate.md`
+
+**محدودیت‌ها:** این دروازه گزارش‌ها را دوباره اجرا نمی‌کند و تازگی آن‌ها یا یکسان‌بودن نسخه HTML/CSS را به‌طور رمزنگاری‌شده اثبات نمی‌کند. قبل از تصمیم نهایی، تاریخ گزارش‌ها، URL هدف، نسخه فایل‌ها و تصاویر مرورگر را بررسی کنید. SEO، امنیت و اتصال CMS با تأیید انسانی ثبت می‌شوند و این ابزار گواهی خودکار آن‌ها نیست. هیچ فایل یا صفحه‌ای منتشر نمی‌شود.
