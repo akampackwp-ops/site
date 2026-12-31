@@ -191,11 +191,14 @@ $assert(str_contains($syncSource, 'Create source-derived translation HTML draft'
     && str_contains($syncSource, 'cms_multilingual_content_translation_file_path')
     && str_contains($mirrorSource, 'cms_multilingual_prepare_mirrored_html')
     && str_contains($mirrorSource, '$existingHtml')
+    && str_contains($mirrorSource, 'hash_equals(hash(\'sha256\', $chosenBytes), hash(\'sha256\', $duplicateBytes))')
     && str_contains($syncSource, 'Sync same-name Persian translation source HTML')
     && str_contains($syncSource, 'Publish reviewed locale HTML')
     && str_contains($service, 'cms_asset_version_html($html)')
     && str_contains($service, 'CMS_PUBLIC_SITE_ORIGIN')
     && str_contains($service, 'https://akampack.com')
+    && str_contains($service, 'Keep their HTML on disk so re-enabling a locale can restore')
+    && str_contains($service, 'Direct /published access is denied')
     && str_contains($service, 'فایل HTML مقصد برای ترجمه:'),
     'GitHub Send creates the same-name HTML files and Receive promotes the reviewed file to the canonical published route');
 
