@@ -303,7 +303,8 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             })
             page_loads[page_name].append({"src": src, "resolved_asset": resolved, "resolution": status,
                                           "html_order": index, "async": bool(ref.get("async")),
-                                          "defer": bool(ref.get("defer")), "type": ref.get("type", "")})
+                                          "defer": bool(ref.get("defer")), "type": ref.get("type", ""),
+                                          "placement": ref.get("placement", "unknown")})
             if status not in {"resolved", "external"}:
                 unresolved.append({"page": page_name, "src": src, "reason": status})
     file_summaries = {}
