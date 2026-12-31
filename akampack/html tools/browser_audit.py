@@ -112,6 +112,10 @@ def summarize_snapshots(snapshots):
         ],
         "section_counts": {x["name"]: len(x["snapshot"].get("sections", [])) for x in snapshots},
         "font_status": {x["name"]: x["snapshot"].get("fonts", {}).get("status") for x in snapshots},
+        "font_checks_failed": {x["name"]: sum(f.get("regular") is False for f in x["snapshot"].get("fonts", {}).get("checks", [])) for x in snapshots},
+        "direction_mismatches": {x["name"]: x["snapshot"].get("directionDiagnostics", {}).get("directionMismatches") for x in snapshots},
+        "clipped_overflow_candidates": {x["name"]: len(x["snapshot"].get("clippedOverflowCandidates", [])) for x in snapshots},
+        "image_crop_candidates": {x["name"]: sum((im.get("cropRatioDelta") or 0) > 0.35 and im.get("objectFit") in {"cover", "fill"} for im in x["snapshot"].get("images", [])) for x in snapshots},
         "page_errors": sum(len(x.get("page_errors", [])) for x in snapshots),
         "failed_requests": sum(len(x.get("failed_requests", [])) for x in snapshots),
     }
@@ -215,7 +219,9 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
             f"- Screenshot: {item['screenshot'] or '[not captured]'}",
             f"- Document width: {snap.get('document', {}).get('scrollWidth', 'unknown')} / viewport {item['viewport']['width']}",
             f"- Sections/elements observed: {len(snap.get('sections', []))}",
-            f"- Font loading: {snap.get('fonts', {}).get('status', 'unknown')}",
+            f"- Font loading: {snap.get('fonts', {}).get('status', 'unknown')}; failed family checks: {sum(x.get('regular') is False for x in snap.get('fonts', {}).get('checks', []))}",
+            f"- RTL direction mismatch candidates: {snap.get('directionDiagnostics', {}).get('directionMismatches', 'unknown')}",
+            f"- Clipped overflow candidates: {len(snap.get('clippedOverflowCandidates', []))}; possible image crop candidates: {sum((im.get('cropRatioDelta') or 0) > 0.35 and im.get('objectFit') in {'cover', 'fill'} for im in snap.get('images', []))}",
             f"- Console errors: {len(item['console_errors'])}; page errors: {len(item['page_errors'])}",
             f"- Failed requests: {len(item['failed_requests'])}"
         ]
