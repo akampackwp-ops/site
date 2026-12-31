@@ -93,32 +93,26 @@ def _extract(doc):
         return []
     text = doc["text"]
     digest = _source_hash(path, text)
-    lines = text.splitlines()
     candidates = []
-    offset = 0
-    line_starts = []
-    cursor = 0
-    for line_no, line in enumerate(lines, 1):
-        line_starts.append((cursor, line_no, line))
-        cursor += len(line) + 1
-    for raw in SENTENCE_SPLIT.split(text):
-        sentence = re.sub(r"^\s{0,3}(?:#{1,6}\s*|[-*+]\s+|\d+[.)]\s+)", "", raw).strip()
+    # Keep separator spans so source line numbers point to the actual sentence,
+    # including multiple sentences on one line and CRLF/LF documents.
+    boundaries = [0]
+    boundaries.extend(match.end() for match in SENTENCE_SPLIT.finditer(text))
+    boundaries.append(len(text))
+    for index in range(len(boundaries) - 1):
+        raw_start = boundaries[index]
+        raw_end = boundaries[index + 1]
+        raw = text[raw_start:raw_end]
+        sentence = re.sub(r"^\\s{0,3}(?:#{1,6}\\s*|[-*+]\\s+|\\d+[.)]\\s+)", "", raw).strip()
         if len(sentence) < 18:
-            offset += len(raw) + 1
             continue
         folded = sentence.casefold()
         has_signal = any(term in folded for group in SIGNAL_TERMS.values() for term in group)
         numbers = _numbers(sentence)
         category = _category(sentence)
         if not (numbers or has_signal or category in {"certification_or_standard", "company_identity", "commercial_claim"}):
-            offset += len(raw) + 1
             continue
-        line_no = 1
-        for start, number, line in line_starts:
-            if start <= offset:
-                line_no = number
-            else:
-                break
+        line_no = text.count("\\n", 0, raw_start) + 1
         candidates.append({
             "candidate_id": f"F{len(candidates)+1:04d}",
             "text": sentence[:1200],
@@ -134,9 +128,7 @@ def _extract(doc):
             "approval": False,
             "_topic": _candidate_key(sentence),
         })
-        offset += len(raw) + 1
     return candidates
-
 
 def build_brand_knowledge(output_dir):
     out = Path(output_dir)
@@ -154,6 +146,10 @@ def build_brand_knowledge(output_dir):
             })
             continue
         candidates.extend(_extract(doc))
+    # Candidate IDs are ledger-global, not document-local. Stable unique IDs
+    # are required for conflict links and downstream page-section matching.
+    for candidate_index, candidate in enumerate(candidates, 1):
+        candidate["candidate_id"] = f"F{candidate_index:04d}"
 
     conflicts = []
     seen_pairs = set()
