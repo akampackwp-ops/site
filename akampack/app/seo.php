@@ -809,7 +809,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                         l.url_prefix
                  FROM mod_multilingual_categories mc
                  INNER JOIN mod_multilingual_languages l
-                    ON l.locale = mc.locale AND l.is_enabled = 1 AND l.robots NOT LIKE 'noindex%'
+                    ON l.locale = mc.locale AND l.is_enabled = 1
                  INNER JOIN mod_multilingual_entries e
                     ON e.category_id = mc.id AND e.content_type = 'article'
                    AND e.status = 'published' AND e.equivalence_verified = 1
