@@ -113,15 +113,15 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       "summary":{"links":len(inv.get("links",[])),"controls":len(inv.get("controls",[])),"forms":len(inv.get("forms",[])),
         "focusable_count":inv.get("focusableCount",0),"keyboard_steps_observed":len(snap["keyboard_focus_sequence"]),
         "errors":sum(x["severity"]=="error" for x in issues),"warnings":sum(x["severity"]=="warning" for x in issues)},
-      "safety":{"forms_submitted":False,"buttons_clicked":False,"external_links_opened":False,"details_state_restored":True},
-      "limitations":["This is a conservative smoke observation, not an end-to-end test suite.","Buttons and links are not clicked because their actions may be destructive or submit data; forms are never submitted.","ARIA-expanded controls are inventoried but not activated. Keyboard focus order is sampled, not judged for correctness.","Contrast, computed accessible names, screen-reader output, async business logic and all responsive states require dedicated testing."],
+      "safety":{"forms_submitted":False,"native_tab_buttons_clicked":True,"arbitrary_buttons_clicked":False,"links_clicked":False,"external_links_opened":False,"details_state_restored":True,"tab_state_restored":True},
+      "limitations":["This is a conservative smoke observation, not an end-to-end test suite.","Only native button[role=tab] controls inside data-tabs roots are clicked and restored; arbitrary buttons, links and forms are never activated or submitted.","Other ARIA-expanded controls are inventoried but not activated. Keyboard focus order is sampled, not judged for correctness.","Contrast, computed accessible names, screen-reader output, async business logic and all responsive states require dedicated testing."],
       "approval":{"interaction_reviewed":False,"keyboard_accessibility_approved":False,"forms_approved":False,"release_authorized":False}}
     stem=Path(page_name or urlparse(value).path or "page").stem or "page"
     jp=out/f"{stem}.interaction-audit.json"; mp=out/f"{stem}.interaction-audit.md"
     jp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     lines=[f"# Interaction audit: {page_name or value}","",f"- Links: {result['summary']['links']}",f"- Controls: {result['summary']['controls']}",f"- Forms: {result['summary']['forms']}",f"- Keyboard focus steps observed: {result['summary']['keyboard_steps_observed']}",f"- Errors: {result['summary']['errors']}",f"- Warnings: {result['summary']['warnings']}",""]
     for issue in issues: lines.append(f"- **{issue['severity'].upper()} · {issue['code']}** — {issue.get('message') or issue.get('element')}")
-    lines += ["","## Safety","- No forms were submitted and no buttons or links were activated.","- Native details elements were toggled and immediately restored.","- ARIA-expanded controls are listed but not clicked.","","Human review is required; this report does not grant release approval."]
+    lines += ["","## Safety","- No forms were submitted; no arbitrary buttons or links were activated.","- Native details elements were toggled and immediately restored.","- Only native button tabs inside data-tabs roots were clicked; the original tab selection was restored.","- Other ARIA-expanded controls are listed but not activated.","","Human review is required; this report does not grant release approval."]
     mp.write_text("\n".join(lines)+"\n",encoding="utf-8")
     result["json_path"]=str(jp); result["markdown_path"]=str(mp)
     return result
