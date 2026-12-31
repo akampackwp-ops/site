@@ -112,71 +112,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new RuntimeException('ارسال مستقل سفارش‌های ترجمه ناموفق بود؛ هیچ سفارش سئو یا ماژول دیگری در این عملیات ارسال نشد.', 0, $translationPublishError);
             }
         } elseif ($action === 'publish_queued_orders') {
-            // Publish a bounded batch in this single admin action. Each order is still
-            // written as its own GitHub file/commit; this also works when browser
-            // JavaScript is unavailable and the form falls back to normal POST.
+            // This action is reserved for non-translation orders. Translation notices
+            // have a dedicated action so SEO and other modules cannot be coupled to them.
             if (function_exists('set_time_limit')) @set_time_limit(90);
             $languageSyncSummary = '';
-            try {
-                require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
-                $translationDb = cms_auth_db();
-                cms_multilingual_ensure_translation_notices_table($translationDb);
-                // Convert every currently open translation review into a durable,
-                // revision-specific notice before publishing the pending notices.
-                $openReviews = $translationDb->query(
-                    "SELECT DISTINCT entry.source_content_id, entry.locale
-                     FROM mod_multilingual_entries entry
-                     INNER JOIN content_items source ON source.public_id = entry.source_content_id
-                     INNER JOIN mod_multilingual_languages language
-                       ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
-                     WHERE source.status = 'published'
-                       AND (entry.status IN ('draft','review')
-                            OR entry.source_hash <> source.source_hash
-                            OR entry.source_meta_hash IS NULL
-                            OR entry.source_meta_hash <> SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
-                                 COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)
-                            OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> ''))
-                     ORDER BY entry.source_content_id, entry.locale"
-                )->fetchAll(PDO::FETCH_ASSOC);
-                $reviewLocalesBySource = [];
-                foreach ($openReviews as $openReview) {
-                    $sourceId = (string) ($openReview['source_content_id'] ?? '');
-                    $locale = (string) ($openReview['locale'] ?? '');
-                    if ($sourceId === '' || $locale === '') continue;
-                    $reviewLocalesBySource[$sourceId][] = $locale;
-                }
-                foreach ($reviewLocalesBySource as $sourceId => $locales) {
-                    cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales);
-                }
-                // Notice creation queues any newly missing/stale private drafts; build them before syncing draft HTML.
-                $translationBuild = cms_multilingual_process_queue($translationDb, 100);
-                $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
-                $draftBuildFailed = (int) ($translationBuild['failed'] ?? 0) > 0
-                    || (int) ($translationBuild['remaining'] ?? 0) > 0;
-                $draftSyncFailed = ($languageSync['failed'] ?? []) !== [];
-                if ($draftBuildFailed || $draftSyncFailed) {
-                    $languageNotices = ['published' => [], 'unchanged' => [], 'failed' => ['drafts-not-ready']];
-                } else {
-                    $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
-                }
-                $languageSyncSummary = ' ساخت HTML: ' . (int) ($translationBuild['processed'] ?? 0)
-                    . ' انجام‌شده، ' . (int) ($translationBuild['failed'] ?? 0) . ' ناموفق، '
-                    . (int) ($translationBuild['remaining'] ?? 0) . ' باقی‌مانده؛ همگام‌سازی HTML زبان‌ها: '
-                    . count($languageSync['synced'] ?? [])
-                    . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت، '
-                    . count($languageSync['failed'] ?? []) . ' ناموفق؛ اعلان ترجمه: '
-                    . count($languageNotices['published'] ?? []) . ' ارسال، '
-                    . count($languageNotices['unchanged'] ?? []) . ' بدون تغییر، '
-                    . count($languageNotices['failed'] ?? []) . ' ناموفق.'
-                    . (($draftBuildFailed || $draftSyncFailed)
-                        ? ' سفارش تجمیعی منتشر نشد؛ تا آماده‌شدن همه پیش‌نویس‌های خصوصی و فایل‌های موقت GitHub هیچ سفارشی ارسال نمی‌شود.'
-                        : '');
-            } catch (Throwable $languageSyncError) {
-                $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
-                error_log('Manual multilingual HTML send failed: ' . get_class($languageSyncError));
-            }
             // In manual mode, the send button also advances the durable content
-            // automation outbox. This keeps translation/SEO order creation usable
+            // automation outbox. This keeps SEO and other content-order creation usable
             // without a separately installed Windows CLI worker.
             require_once dirname(__DIR__) . '/app/content_repository.php';
             require_once dirname(__DIR__) . '/app/order_chatgpt_automation.php';
@@ -822,7 +763,7 @@ $legacyRetryableCount = count(array_filter($orders, static fn(array $order): boo
     && in_array(($order['module'] ?? ''), ['google_reports', 'content_studio'], true)
 ));
 $canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
-$canPublishOtherOrders = $canPublishOrders || ($languageWaitingCount + $languageSharedWaitingCount) > 0;
+$canPublishOtherOrders = $canPublishOrders;
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'save_github_repository', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
@@ -966,7 +907,7 @@ $activeTab = in_array($postedAction, ['save_github', 'save_github_repository', '
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-translation"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_translation_notices"><button type="submit" class="github-retry-button"<?= ($languageWaitingCount + $languageSharedWaitingCount) > 0 ? '' : ' disabled' ?>>ارسال فقط ترجمه‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-translation"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_translation_notices"><button type="submit" class="github-retry-button"<?= ($languageWaitingCount + $languageSharedWaitingCount) > 0 ? '' : ' disabled' ?>>ارسال فقط ترجمه‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌های دیگر</button></form></div></div>
 
 <?php if (count($moduleCounts) > 0 || $languageReviewsByLocale !== [] || $languageSharedReviewsByLocale !== []): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
