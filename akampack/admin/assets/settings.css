@@ -234,7 +234,6 @@
 .settings-form .favicon-delete-button:hover{border-color:#e4bcbc;background:#fff7f7;color:#a93232}
 .settings-form .favicon-delete-button[hidden]{display:none}
 
-.language-drafts-panel{margin-top:16px}
 .language-drafts-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .language-drafts-panel ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .language-drafts-panel li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--border,#e5e7eb)}
