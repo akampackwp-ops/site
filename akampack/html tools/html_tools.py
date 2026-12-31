@@ -387,6 +387,14 @@ def validation_audit_command(args):
     result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
+def interaction_audit_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    target = args.target or str(TOOL_DIR / "output" / "pages" / name)
+    from interaction_audit import audit_interactions
+    result = audit_interactions(target, TOOL_DIR / "output" / "pages", name, args.timeout)
+    print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
 def accessibility_audit_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -468,6 +476,11 @@ def main():
     p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
     p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
     p.set_defaults(func=change_rollback_command)
+    p = sub.add_parser("interaction-audit", help="Observe links, controls, forms and keyboard focus in Chromium without submitting or activating actions.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--target", help="HTTP(S) URL or local HTML file; defaults to output/pages/<name>.")
+    p.add_argument("--timeout", type=int, default=30000, help="Navigation timeout in milliseconds.")
+    p.set_defaults(func=interaction_audit_command)
     p = sub.add_parser("accessibility-audit", help="Run conservative static accessibility checks on HTML.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--html", help="HTML source path; defaults to output/pages/<name>.")
