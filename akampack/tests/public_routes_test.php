@@ -23,8 +23,9 @@ $assert(is_string($seoSource)
     && !str_contains($seoSource, 'COALESCE(source.robots,')
     && str_contains($seoSource, 'COALESCE(robots,')
     && str_contains($seoSource, 'COALESCE(i.robots,')
-    && str_contains($seoSource, 'COALESCE(e.robots, l.robots) NOT LIKE \'noindex%\''),
-    'sitemap filters source and translated robots independently so an indexable translation is not hidden by source noindex');
+    && str_contains($seoSource, 'COALESCE(e.robots, l.robots) NOT LIKE \'noindex%\'')
+    && !str_contains($seoSource, 'l.robots NOT LIKE \'noindex%\''),
+    'sitemap filters source and translated robots independently so entry-level robots can override locale defaults consistently');
 $assert(is_string($static) && str_contains($static, '$pathHasSymlink'), 'static output rejects symlinked path components');
 $assert(str_contains($static, 'array_slice($segments, 2)'), 'static path checks begin below the locale root');
 $assert(str_contains($static, 'dirname($localeRootReal) === $publishedRootReal'), 'locale output directory must be a direct child of published root');
