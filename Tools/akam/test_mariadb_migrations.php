@@ -452,12 +452,34 @@ try {
     $artifactSnapshots[$englishSlugRedirectArtifact] = is_file($englishSlugRedirectArtifact)
         ? ['content' => (string) file_get_contents($englishSlugRedirectArtifact), 'mode' => fileperms($englishSlugRedirectArtifact) & 0777]
         : null;
+    $readyHtmlFixturePaths = [
+        $publishedPath . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'ready-home-en' . DIRECTORY_SEPARATOR . 'index.html',
+        $publishedPath . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'ready-guide-en' . DIRECTORY_SEPARATOR . 'index.html',
+        $publishedPath . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'ready-guide-ar' . DIRECTORY_SEPARATOR . 'index.html',
+    ];
+    foreach ($readyHtmlFixturePaths as $fixturePath) {
+        if (is_link($fixturePath)) throw new RuntimeException('Refusing to overwrite a symlinked translated HTML fixture.');
+        $artifactSnapshots[$fixturePath] = is_file($fixturePath)
+            ? ['content' => (string) file_get_contents($fixturePath), 'mode' => fileperms($fixturePath) & 0777]
+            : null;
+    }
     $sitemapArtifactPath = $project . DIRECTORY_SEPARATOR . 'sitemap.xml';
     if (is_link($sitemapArtifactPath)) throw new RuntimeException('Refusing to overwrite a symlinked sitemap artifact.');
     $artifactSnapshots[$sitemapArtifactPath] = is_file($sitemapArtifactPath)
         ? ['content' => (string) file_get_contents($sitemapArtifactPath), 'mode' => fileperms($sitemapArtifactPath) & 0777]
         : null;
     $temporaryArtifactDirectories = [];
+    foreach ([
+        dirname($readyHtmlFixturePaths[1]),
+        dirname($readyHtmlFixturePaths[2]),
+        dirname($readyHtmlFixturePaths[0]),
+        dirname(dirname($readyHtmlFixturePaths[1])),
+        dirname(dirname($readyHtmlFixturePaths[2])),
+    ] as $fixtureDirectory) {
+        if (!is_dir($fixtureDirectory) && !in_array($fixtureDirectory, $temporaryArtifactDirectories, true)) {
+            $temporaryArtifactDirectories[] = $fixtureDirectory;
+        }
+    }
     $restoreMultilingualArtifacts = static function () use (&$artifactSnapshots, &$temporaryArtifactDirectories, $publishedPath, $publishedDirectoryExisted): void {
         foreach ($artifactSnapshots as $artifactPath => $snapshot) {
             if ($snapshot === null) {
@@ -1144,7 +1166,75 @@ try {
              WHERE e.status = 'published' AND e.equivalence_verified = 1 AND e.source_hash = c.source_hash"
         );
         $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE locale IN ('en', 'ar')");
-        cms_multilingual_finalize_locale_readiness($pdo);
+
+        $readyHtmlFixtures = [
+            [
+                'locale' => 'en',
+                'source_id' => $homepagePublicId,
+                'html_path' => 'published/en/ready-home-en/index.html',
+                'file' => $readyHtmlFixturePaths[0],
+                'title' => 'English homepage',
+                'body' => 'متن فارسی آزمایشی',
+            ],
+            [
+                'locale' => 'en',
+                'source_id' => $articlePublicId,
+                'html_path' => 'published/en/article/ready-guide-en/index.html',
+                'file' => $readyHtmlFixturePaths[1],
+                'title' => 'English guide',
+                'body' => 'English guide body',
+            ],
+            [
+                'locale' => 'ar',
+                'source_id' => $articlePublicId,
+                'html_path' => 'published/ar/article/ready-guide-ar/index.html',
+                'file' => $readyHtmlFixturePaths[2],
+                'title' => 'دليل عربي',
+                'body' => 'محتوى عربي',
+            ],
+        ];
+        $saveReadyHtmlFixture = static function (array $fixture) use ($project): void {
+            $directory = dirname((string) $fixture['file']);
+            if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+                throw new RuntimeException('Could not create a translated HTML readiness fixture directory.');
+            }
+            $locale = (string) $fixture['locale'];
+            $sourceId = (string) $fixture['source_id'];
+            $direction = cms_multilingual_locale_direction($locale);
+            $html = '<!doctype html><html data-cms-source-id="' . $sourceId . '" lang="' . $locale . '" dir="' . $direction
+                . '"><head><meta charset="utf-8"><title>' . htmlspecialchars((string) $fixture['title'], ENT_QUOTES, 'UTF-8')
+                . '</title></head><body><main><h1>' . (string) $fixture['body']
+                . '</h1></main></body></html>';
+            if (file_put_contents((string) $fixture['file'], $html, LOCK_EX) !== strlen($html)) {
+                throw new RuntimeException('Could not write a translated HTML readiness fixture.');
+            }
+            @chmod((string) $fixture['file'], 0644);
+        };
+        $saveFixturePath = $pdo->prepare(
+            'UPDATE mod_multilingual_entries SET html_path = :html_path
+             WHERE source_content_id = :source_id AND locale = :locale'
+        );
+        foreach ($readyHtmlFixtures as $fixture) {
+            $saveFixturePath->execute([
+                'html_path' => $fixture['html_path'],
+                'source_id' => $fixture['source_id'],
+                'locale' => $fixture['locale'],
+            ]);
+            $saveReadyHtmlFixture($fixture);
+        }
+        $assert(cms_multilingual_locale_public_html_is_complete($pdo, 'ar')
+            && !cms_multilingual_locale_public_html_is_complete($pdo, 'en'),
+            'locale readiness inspects real translated HTML and rejects Persian text even when the database row is approved');
+        $assert(cms_multilingual_finalize_locale_readiness($pdo) === 1
+            && (int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'ar'")->fetchColumn() === 1
+            && (int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn() === 0,
+            'only the locale with complete, correctly localized public HTML is promoted to public readiness');
+        $readyHtmlFixtures[0]['body'] = 'English homepage';
+        $saveReadyHtmlFixture($readyHtmlFixtures[0]);
+        $assert(cms_multilingual_finalize_locale_readiness($pdo) === 1
+            && (int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn() === 1,
+            'English locale becomes public only after its persisted HTML file contains English text and matching LTR metadata');
+
         cms_multilingual_build_homepage_map($pdo);
         cms_multilingual_build_locale_map($pdo);
 
