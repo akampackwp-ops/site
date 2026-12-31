@@ -1912,7 +1912,7 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
         );
     }
     $nonAsciiDigitText = preg_replace('/[0-9]/', '', $checkedText);
-    if (is_string($nonAsciiDigitText) && preg_match('/\\p{Nd}/u', $nonAsciiDigitText) === 1) {
+    if ($baseLocale !== 'fa' && is_string($nonAsciiDigitText) && preg_match('/\\p{Nd}/u', $nonAsciiDigitText) === 1) {
         $diagnostic = '';
         $digitPattern = '/\\p{Nd}/u';
         foreach (($textResult['nodes'] ?? []) as $node) {
