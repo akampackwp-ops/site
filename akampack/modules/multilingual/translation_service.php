@@ -1707,8 +1707,10 @@ function cms_multilingual_arabic_technical_codes_are_spaced(string $text): bool
 function cms_multilingual_translation_preserves_protected_tokens(string $source, string $translation, string $locale = ''): bool
 {
     if (preg_match('//u', $source) !== 1 || preg_match('//u', $translation) !== 1) return false;
+    $nonAsciiDigitTranslation = preg_replace('/[0-9]/', '', $translation);
     if ($locale !== '' && strtolower(explode('-', $locale)[0]) !== 'fa'
-        && preg_match('/[۰-۹٠-٩]/u', $translation) === 1) return false;
+        && is_string($nonAsciiDigitTranslation)
+        && preg_match('/\\p{Nd}/u', $nonAsciiDigitTranslation) === 1) return false;
     if (strtolower(explode('-', $locale)[0]) === 'ar'
         && !cms_multilingual_arabic_technical_codes_are_spaced($translation)) return false;
     return cms_multilingual_protected_translation_tokens($source, $locale)
@@ -1909,25 +1911,30 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
             . ($diagnostic !== '' ? ' محل و نمونه: ' . $diagnostic : '')
         );
     }
-    if (preg_match('/[۰-۹٠-٩]/u', $checkedText) === 1) {
+    $nonAsciiDigitText = preg_replace('/[0-9]/', '', $checkedText);
+    if (is_string($nonAsciiDigitText) && preg_match('/\\p{Nd}/u', $nonAsciiDigitText) === 1) {
         $diagnostic = '';
-        $digitPattern = '/[۰-۹٠-٩]/u';
+        $digitPattern = '/\\p{Nd}/u';
         foreach (($textResult['nodes'] ?? []) as $node) {
-            if (is_array($node) && preg_match($digitPattern, (string) ($node['source'] ?? '')) === 1) {
+            $nodeText = is_array($node) ? (string) ($node['source'] ?? '') : '';
+            $nodeText = preg_replace('/[0-9]/', '', $nodeText) ?? $nodeText;
+            if ($nodeText !== '' && preg_match($digitPattern, $nodeText) === 1) {
                 $diagnostic = $describeOffender($node, 'text');
                 break;
             }
         }
         if ($diagnostic === '') {
             foreach (($attributeResult['nodes'] ?? []) as $node) {
-                if (is_array($node) && preg_match($digitPattern, (string) ($node['source'] ?? '')) === 1) {
+                $nodeText = is_array($node) ? (string) ($node['source'] ?? '') : '';
+                $nodeText = preg_replace('/[0-9]/', '', $nodeText) ?? $nodeText;
+                if ($nodeText !== '' && preg_match($digitPattern, $nodeText) === 1) {
                     $diagnostic = $describeOffender($node, 'attribute');
                     break;
                 }
             }
         }
         throw new DomainException(
-            'در خروجی زبان مقصد رقم فارسی یا عربی‌هندی باقی مانده است؛ همه اعداد باید با رقم لاتین 0 تا 9 نوشته شوند.'
+            'در خروجی زبان مقصد رقم غیرلاتین باقی مانده است؛ همه اعداد باید با رقم لاتین 0 تا 9 نوشته شوند.'
             . ($diagnostic !== '' ? ' محل و نمونه: ' . $diagnostic : '')
         );
     }
