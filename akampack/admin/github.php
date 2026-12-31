@@ -284,9 +284,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             try {
                 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
                 $translationDb = cms_auth_db();
-                $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'receive');
-                $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
-                    . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت.';
+                $languageSync = ['pulled' => [], 'synced' => []];
+                try {
+                    $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'receive');
+                    $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
+                        . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت.';
+                } catch (Throwable $languageHtmlReceiveError) {
+                    $languageSyncSummary = ' دریافت HTML صفحه‌ها ناموفق بود؛ ترجمه‌های مشترک مستقل از این خطا بررسی می‌شوند.';
+                    error_log('Manual multilingual HTML receive failed: ' . get_class($languageHtmlReceiveError));
+                }
                 try {
                     $sharedDeliverySync = cms_multilingual_receive_shared_translation_deliveries($translationDb, 100);
                     if ((int) ($sharedDeliverySync['checked'] ?? 0) > 0 || ($sharedDeliverySync['failed'] ?? []) !== []) {
@@ -299,27 +305,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             . (int) ($sharedDeliverySync['orders_deleted'] ?? 0) . ' حذف پس از تکمیل، '
                             . (int) ($sharedDeliverySync['orders_unchanged'] ?? 0) . ' بدون تغییر.';
                     }
-                    if (count($languageSync['pulled'] ?? []) > 0
-                        || (int) ($sharedDeliverySync['imported'] ?? 0) > 0
-                        || (int) ($sharedDeliverySync['unchanged'] ?? 0) > 0) {
-                        try {
-                            $receiveBuild = cms_multilingual_process_queue($translationDb, 100);
-                            cms_multilingual_build_locale_map($translationDb);
-                            $languageSyncSummary .= ' پردازش پس از دریافت: '
-                                . (int) ($receiveBuild['processed'] ?? 0) . ' انجام‌شده، '
-                                . (int) ($receiveBuild['failed'] ?? 0) . ' ناموفق؛ نقشه زبان‌ها بازبینی شد.';
-                        } catch (Throwable $receiveBuildError) {
-                            $languageSyncSummary .= ' بازسازی خروجی پس از دریافت در صف باقی ماند؛ جزئیات در گزارش سرور ثبت شد.';
-                            error_log('Post-receive multilingual build failed: ' . get_class($receiveBuildError));
-                        }
-                    }
                 } catch (Throwable $sharedDeliveryError) {
+                    $sharedDeliverySync = ['imported' => 0, 'unchanged' => 0];
                     $languageSyncSummary .= ' دریافت ترجمه اجزای مشترک ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
                     error_log('Manual shared translation delivery receive failed: ' . get_class($sharedDeliveryError));
                 }
-            } catch (Throwable $languageSyncError) {
-                $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
-                error_log('Manual multilingual HTML receive failed: ' . get_class($languageSyncError));
+                if (count($languageSync['pulled'] ?? []) > 0
+                    || (int) ($sharedDeliverySync['imported'] ?? 0) > 0
+                    || (int) ($sharedDeliverySync['unchanged'] ?? 0) > 0) {
+                    try {
+                        $receiveBuild = cms_multilingual_process_queue($translationDb, 100);
+                        cms_multilingual_build_locale_map($translationDb);
+                        $languageSyncSummary .= ' پردازش پس از دریافت: '
+                            . (int) ($receiveBuild['processed'] ?? 0) . ' انجام‌شده، '
+                            . (int) ($receiveBuild['failed'] ?? 0) . ' ناموفق؛ نقشه زبان‌ها بازبینی شد.';
+                    } catch (Throwable $receiveBuildError) {
+                        $languageSyncSummary .= ' بازسازی خروجی پس از دریافت در صف باقی ماند؛ جزئیات در گزارش سرور ثبت شد.';
+                        error_log('Post-receive multilingual build failed: ' . get_class($receiveBuildError));
+                    }
+                }
+            } catch (Throwable $languageDbError) {
+                $languageSyncSummary = ' اتصال به پایگاه داده چندزبانه ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
+                error_log('Manual multilingual receive could not open database: ' . get_class($languageDbError));
             }
             cms_order_chatgpt_storage_bootstrap();
             $moduleState = cms_module_state_read();
