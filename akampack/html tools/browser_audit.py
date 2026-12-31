@@ -50,12 +50,12 @@ SNAPSHOT_SCRIPT = r"""
   const textSamples = Array.from(document.querySelectorAll("h1,h2,h3,p,a,button,li,label"))
     .filter(el => (el.innerText || "").trim()).slice(0, 250).map(el => {
       const text = (el.innerText || "").slice(0, 300);
-      const rtl = (text.match(/[\\u0590-\\u08FF]/g) || []).length;
+      const rtl = (text.match(/[\u0590-\u08FF]/g) || []).length;
       const latin = (text.match(/[A-Za-z]/g) || []).length;
       const style = getComputedStyle(el);
       return {tag:el.tagName.toLowerCase(), id:el.id||"", classes:Array.from(el.classList||[]).slice(0,8),
         direction:style.direction, lang:el.lang||el.closest("[lang]")?.lang||document.documentElement.lang||"",
-        rtlCharacters:rtl, latinCharacters:latin, mixedScript:rtl>0 && latin>0, text:text.replace(/\\s+/g," ").trim().slice(0,120)};
+        rtlCharacters:rtl, latinCharacters:latin, mixedScript:rtl>0 && latin>0, text:text.replace(/\s+/g," ").trim().slice(0,120)};
     });
   const fontFaces = document.fonts ? Array.from(document.fonts).map(f => ({
     family:f.family, weight:f.weight, style:f.style, status:f.status
@@ -63,7 +63,7 @@ SNAPSHOT_SCRIPT = r"""
   const fontChecks = [];
   for (const family of new Set([getComputedStyle(document.body).fontFamily, ...Array.from(document.querySelectorAll("h1,h2,p,button")).slice(0,30).map(el=>getComputedStyle(el).fontFamily)])) {
     const first = (family.split(",")[0]||"").trim().replace(/^['"]|['"]$/g,"");
-    if(first) fontChecks.push({family:first, regular:document.fonts ? document.fonts.check("16px \\""+first+"\\"") : null});
+    if(first) fontChecks.push({family:first, regular:document.fonts ? document.fonts.check('16px "'+first+'"') : null});
   }
   const overflow = Array.from(document.querySelectorAll("body *")).filter(el => {
     const s = getComputedStyle(el);
