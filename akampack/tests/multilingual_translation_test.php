@@ -121,11 +121,14 @@ $assert(str_contains($noticeBody, 'Track only translation-relevant source conten
     && !str_contains($noticeBody, 'کلیدواژه سئو برای ترجمه')
     && !str_contains($noticeBody, 'توضیحات سئو برای ترجمه'),
     'SEO-only changes stay outside translation notices and do not alter their source fingerprint');
+$aggregateStart = strpos($service, 'function cms_multilingual_publish_queued_translation_notices(');
+$aggregateEnd = $aggregateStart === false ? false : strpos($service, "\nfunction ", $aggregateStart + 10);
+$aggregateSource = $aggregateStart === false ? '' : substr($service, $aggregateStart, $aggregateEnd === false ? null : $aggregateEnd - $aggregateStart);
 $assert(str_contains($noticeBody, "'translation-notices/' . \$locale . '/' . \$contentId . '.txt'")
-    && str_contains($noticeBody, "'/translation-notices/multilingual-' . \$locale . '.txt'")
-    && str_contains($noticeBody, 'consolidated multilingual-')
-    && str_contains($noticeBody, "'DELETE'")
-    && str_contains($noticeBody, 'Remove legacy per-page notice files only after the consolidated file is confirmed')
+    && str_contains($aggregateSource, "'/translation-notices/multilingual-' . \$locale . '.txt'")
+    && str_contains($aggregateSource, 'consolidated multilingual-')
+    && str_contains($aggregateSource, "'DELETE'")
+    && str_contains($aggregateSource, 'Remove legacy per-page notice files only after the consolidated file is confirmed')
     && str_contains($githubAdmin, 'CASE WHEN notice.source_fingerprint = SHA2(CONCAT(source.source_hash, CHAR(31),')
     && str_contains($githubAdmin, "COALESCE(source.excerpt, '')), 256)")
     && str_contains($githubAdmin, "multilingual-' . \$locale")
