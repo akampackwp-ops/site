@@ -166,7 +166,7 @@ def build_visual_profile(review_path: Path, json_path: Path, markdown_path: Path
     avoid_counts = Counter(value for item in annotated for value in item["avoid"])
     profile = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": "explicit human annotations in visual-review.json; no image inference",
+        "source": "human annotations plus separately labeled, user-pasted multimodal model observations",
         "reference_images_total": len(reference_entries),
         "reference_images_annotated": len(annotated),
         "positive_examples_rating_4_or_5": len(positive),
