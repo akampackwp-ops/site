@@ -523,3 +523,44 @@ python .\\html_tools.py scenario-run about.html --scenario ".\\output\\pages\\ab
 عملیات مجاز محدود به `click`، `fill`، `check`، `uncheck`، `select_option`، `expect_visible`، `expect_hidden`، `expect_text`، `expect_attribute` و `wait_for` است. selector و مقدار هر مرحله باید صریحاً در فایل سناریو مشخص شود. اگر یک مرحله شکست بخورد، اجرا متوقف می‌شود.
 
 **محدودیت ایمنی مهم:** ارسال فرم، کلیک روی کنترل submit/reset/file، ناوبری خارجی و کلیک‌های تصادفی پشتیبانی نمی‌شوند. آزمون را روی محیط محلی یا staging و با داده آزمایشی اجرا کنید؛ اجرای سناریو ممکن است state رابط را تغییر دهد. سناریوی تأییدشده را فقط پس از بازبینی انسانی به کار ببرید. عبور سناریو صرفاً همان مراحل را در همان اجرا ثابت می‌کند و مجوز انتشار یا تأیید کامل محصول نیست.
+
+
+### اجرای همان سناریو در دسکتاپ، تبلت و موبایل
+
+فرمان `scenario-run` به‌صورت پیش‌فرض هر سناریو را در سه context مستقل Chromium اجرا می‌کند:
+
+- دسکتاپ: 1440×1000
+- تبلت: 768×1024
+- موبایل: 390×844
+
+برای نمونه، سناریوی زیر علاوه بر بازکردن منوی موبایل، جهت سند و مقدار واقعی ورودی را بررسی می‌کند:
+
+~~~json
+{
+  "steps": [
+    {"action": "expect_document", "property": "dir", "expected": "rtl"},
+    {"action": "click", "selector": "[data-testid='mobile-menu-toggle']"},
+    {"action": "expect_visible", "selector": "[data-testid='mobile-menu']"},
+    {"action": "fill", "selector": "input[name='q']", "value": "sample"},
+    {"action": "expect_value", "selector": "input[name='q']", "expected": "sample"}
+  ]
+}
+~~~
+
+در صورت نیاز می‌توانید اندازه‌ها را در خود فایل سناریو تعریف کنید:
+
+~~~json
+{
+  "viewports": [
+    {"name": "desktop-wide", "width": 1920, "height": 1080},
+    {"name": "mobile-small", "width": 360, "height": 800}
+  ],
+  "steps": [
+    {"action": "expect_document", "property": "lang", "expected": "fa"}
+  ]
+}
+~~~
+
+برای هر اندازه یک تصویر مستقل مانند `about.desktop.scenario.png`، `about.tablet.scenario.png` و `about.mobile.scenario.png` ساخته می‌شود. گزارش JSON و Markdown نتیجه هر مرحله، خطاهای JavaScript، خطاهای ناوبری و وضعیت هر viewport را جدا نگه می‌دارند. هر اندازه در context تازه اجرا می‌شود؛ بنابراین state اندازه قبلی به اندازه بعدی منتقل نمی‌شود.
+
+عملیات جدید `expect_value` مقدار زنده input/textarea را می‌خواند و `expect_document` ویژگی `dir` یا `lang` عنصر ریشه سند را کنترل می‌کند. هیچ‌کدام از این آزمون‌ها به‌تنهایی کیفیت بصری، صحت ترجمه یا دسترس‌پذیری کامل را تأیید نمی‌کنند. اگر زبان‌های مختلف مسیر یا محتوای جدا دارند، برای هر URL سناریوی جداگانه اجرا کنید.
