@@ -615,4 +615,61 @@ class PageBuilderTests(unittest.TestCase):
                     validate_spec(raw,"about.html",site)
 
 
+    def test_renders_source_backed_technical_showcase_in_all_variants(self):
+        for variant in ("grid","table","split"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                section={
+                    "type":"technical-showcase","heading":"Technical details",
+                    "body":"Specifications published from reviewed brand documentation.",
+                    "variant":variant,
+                    "items":[
+                        {"label":"Material","value":"LLDPE","source":"facts.md","note":"Documented material"},
+                        {"label":"Layers","value":"5","unit":"layers","source":"facts.md"},
+                        {"label":"Stretch","value":"250","unit":"%","source":"facts.md"}
+                    ]
+                }
+                if variant=="split":
+                    section["image"]={"src":"/media/product.png","alt":"Actual product package"}
+                    section["image_fit"]="contain"
+                raw["sections"].append(section)
+                spec.write_text(json.dumps(raw),encoding="utf-8")
+                result=build_page(out,"about.html",spec,site)
+                html=page.read_text(encoding="utf-8")
+                ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
+                tech_claims=[x for x in ledger["claims"] if x.get("kind")=="technical-specification"]
+                self.assertEqual(len(tech_claims),3)
+                self.assertTrue(all(x["sources"]==["facts.md"] for x in tech_claims))
+                self.assertIn('page-about__section--variant-'+variant,html)
+                self.assertIn("<dt>Material</dt>",html) if variant!="table" else self.assertIn('<th scope="row">Material</th>',html)
+                self.assertIn("LLDPE",html)
+                self.assertNotIn("style=",html)
+                if variant=="split":
+                    self.assertIn('alt="Actual product package"',html)
+                    self.assertIn("page-about__technical-media--contain",html)
+                css=(out/"page-new.css").read_text(encoding="utf-8")
+                self.assertIn(".page-about__technical-grid",css)
+                self.assertIn("@media (max-width:760px)",css)
+
+    def test_technical_showcase_rejects_missing_sources_invalid_specs_and_split_without_image(self):
+        invalid=[
+            {"items":[{"label":"Width","value":"10","source":"missing.md"},{"label":"Height","value":"20","source":"facts.md"}]},
+            {"items":[{"label":"Width","value":"10"},{"label":"Height","value":"20","source":"facts.md"}]},
+            {"items":[{"label":"Width","value":"10","source":"facts.md"}]},
+            {"items":[{"label":"Width","value":"10","source":"facts.md"},{"label":"Height","value":"20","source":"facts.md"}],"variant":"split"},
+            {"items":[{"label":"Width","value":"10","source":"facts.md"},{"label":"Height","value":"20","source":"facts.md"}],"variant":"unknown"},
+            {"items":[{"label":"Width","value":"10","source":"facts.md"},{"label":"Height","value":"20","source":"facts.md"}],"image":{"src":"javascript:alert(1)","alt":"Product"}},
+            {"items":[{"label":"Width","value":"10","source":"facts.md"},{"label":"Height","value":"20","source":"facts.md"}],"image":{"src":"/product.png","alt":" "}}
+        ]
+        for extra in invalid:
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"].append({"type":"technical-showcase","heading":"Specs",**extra})
+                spec.write_text(json.dumps(raw),encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
+
 if __name__=="__main__": unittest.main()
