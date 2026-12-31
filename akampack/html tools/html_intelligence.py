@@ -353,11 +353,11 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         ))
         global_assignments = sorted(set(
             re.findall(r"\b(?:window|globalThis)\s*\.\s*([A-Za-z_$][\w$]*)\s*=", raw)
-            + re.findall(r"\b(?:window|globalThis)\s*\[\s*["']([A-Za-z_$][\w$]*)["']\s*\]\s*=", raw)
+            + re.findall(r'\b(?:window|globalThis)\s*\[\s*["\']([A-Za-z_$][\w$]*)["\']\s*\]\s*=', raw)
         ))
         global_reads = sorted(set(
             re.findall(r"\b(?:window|globalThis)\s*\.\s*([A-Za-z_$][\w$]*)\b", raw)
-            + re.findall(r"\b(?:window|globalThis)\s*\[\s*["']([A-Za-z_$][\w$]*)["']\s*\]", raw)
+            + re.findall(r'\b(?:window|globalThis)\s*\[\s*["\']([A-Za-z_$][\w$]*)["\']\s*\]', raw)
         ))
         # Conservative same-file TDZ/order hints for let/const/class bindings.
         code_only = re.sub(
