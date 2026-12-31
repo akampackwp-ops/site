@@ -702,7 +702,7 @@ $assert($sourceSignature['structure'] === $targetSignature['structure'],
 cms_multilingual_assert_html_translation_structure($sourceHtml, $targetHtml, 'en');
 $assert(true, 'direct HTML structure validator accepts translated text while preserving markup and protected values');
 
-cms_multilingual_assert_html_root_attributes_preserved($sourceShellHtml ?? '<!doctype html><html lang="fa" dir="rtl"><body></body></html>', '<!doctype html><html lang="en" dir="ltr"><body></body></html>', 'en');
+cms_multilingual_assert_html_root_attributes_preserved('<!doctype html><html lang="fa" dir="rtl"><body></body></html>', '<!doctype html><html lang="en" dir="ltr"><body></body></html>', 'en');
 $assert(true, 'English HTML changes only root lang and dir to the expected LTR values');
 $rootAttributeChangeRejected = false;
 try {
