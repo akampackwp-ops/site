@@ -107,6 +107,8 @@ def validate_spec(spec, page_name, site_root):
                 raise ValueError("media-showcase image requires meaningful alt text.")
             if section.get("image_side","start") not in {"start","end"}:
                 raise ValueError("media-showcase image_side must be start or end.")
+            if section.get("image_fit","cover") not in {"cover","contain"}:
+                raise ValueError("media-showcase image_fit must be cover or contain.")
             if "eyebrow" in section and not isinstance(section["eyebrow"],str):
                 raise ValueError("media-showcase eyebrow must be text.")
             source=section.get("source")
@@ -431,7 +433,8 @@ def render_section(section, prefix, index):
         side=section.get("image_side","start")
         out.append(f'<div class="{prefix}__media-showcase {prefix}__media-showcase--image-{side}">')
         image=section["image"]
-        out.append(f'<figure class="{prefix}__media-showcase-media"><img src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async"></figure>')
+        fit_class=f" {prefix}__media-showcase-media--contain" if section.get("image_fit","cover")=="contain" else ""
+        out.append(f'<figure class="{prefix}__media-showcase-media}{fit_class}"><img src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async"></figure>')
         out.append(f'<div class="{prefix}__media-showcase-copy">')
         if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
         out.append(f'<h2>{heading}</h2><p>{body}</p>')
@@ -682,6 +685,8 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 \n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__media-showcase {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,{tokens["grid_gap_px"]}px,64px); min-width:0; }}
 .{prefix}__media-showcase-media {{ min-width:0; margin:0; overflow:hidden; border-radius:{tokens["corner_radius_px"]}px; }}
 .{prefix}__media-showcase-media img {{ display:block; width:100%; height:100%; max-height:620px; min-height:280px; object-fit:cover; }}
+.{prefix}__media-showcase-media--contain {{ background:var(--{prefix}-surface); }}
+.{prefix}__media-showcase-media--contain img {{ object-fit:contain; padding:clamp(8px,2vw,24px); }}
 .{prefix}__media-showcase-copy {{ min-width:0; }}
 .{prefix}__media-showcase-copy h2 {{ margin-block:0 14px; }}
 .{prefix}__media-showcase-copy > p:not(.{prefix}__eyebrow) {{ line-height:{tokens["line_height"]}; }}
