@@ -395,7 +395,7 @@ def build_brand_knowledge(output_dir):
                     "basis": ["same_explicit_heading"] if same_section else ["shared_explicit_terms"],
                     "shared_terms": shared[:12],
                 })
-    conflicted_ids = {candidate_id for conflict in conflicts for candidate_id in conflict["candidate_ids"]}
+    conflicted_ids = {candidate_id for conflict in conflicts if conflict.get("blocking", True) for candidate_id in conflict["candidate_ids"]}
     for item in public_candidates:
         review = review_by_key.get((item["source"]["path"], item["source"]["sha256"], hashlib.sha256(item.get("text", "").encode("utf-8")).hexdigest()))
         if review and review.get("decision") in {"approved", "rejected"}:
