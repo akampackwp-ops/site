@@ -35,7 +35,7 @@ $assert(str_contains($media, 'strlen($ifNoneMatch) <= 8192'),
 $assert(str_contains($mediaHtaccess, 'Cache-Control "public, max-age=0, must-revalidate"')
     && str_contains($mediaHtaccess, 'X-Content-Type-Options "nosniff"'),
     'direct public media files use explicit revalidation and safe MIME handling');
-$assert(str_contains($settings, 'settings.css?v=shared-translations-20261230'),
+$assert(str_contains($settings, 'settings.css?v=languages-panel-cleanup-20261231'),
     'settings cache-busting version changes when the language editor CSS changes');
 
 fwrite(STDOUT, 'Cache contract tests passed (' . $assertions . " assertions).\\n");
