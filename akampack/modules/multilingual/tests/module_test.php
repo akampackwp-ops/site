@@ -232,7 +232,7 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && str_contains($githubPanelSource, 'جزئیات کامل وضعیت')
     && str_contains($githubPanelSource, "'unsent'")
     && str_contains($githubPanelSource, 'AS notice_status')
-    && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;')
+    && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || ($languageWaitingCount + $languageSharedWaitingCount) > 0;')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
     'GitHub dashboard groups translation work into one detailed order per locale and enables Send only for pending notices');
 $translationSendStart = strpos($githubPanelSource, "if (\$action === 'publish_translation_notices')");
