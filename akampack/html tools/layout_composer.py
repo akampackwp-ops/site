@@ -53,7 +53,55 @@ def recommend_variant(section, index, previous_kind=None):
         return None
     return {"variant": choice, "basis": "structural-heuristic", "confidence": "medium", "reason": reason}
 
-def compose_layout(spec, page_name):
+def _tokens(value):
+    import re
+    return {token.lower() for token in re.findall(r"[a-z0-9\\u0600-\\u06ff]+", str(value or "")) if len(token) > 1}
+
+def _visual_guidance(profile, section):
+    if not isinstance(profile, dict):
+        return {"available": False, "reason": "No visual profile supplied."}
+    vision = profile.get("multimodal_vision_profile", {})
+    section_text = " ".join(str(section.get(key, "")) for key in ("type", "heading", "eyebrow", "body"))
+    section_tokens = _tokens(section_text)
+    assets = []
+    for asset in vision.get("brand_visual_assets", []):
+        uses = asset.get("possible_page_uses", [])
+        observations = asset.get("observations", [])
+        evidence_tokens = _tokens(" ".join([*uses, *observations]))
+        overlap = sorted(section_tokens & evidence_tokens)
+        if overlap:
+            assets.append({
+                "asset_key": asset.get("key"),
+                "matched_terms": overlap,
+                "possible_page_uses": uses,
+                "observations": observations,
+                "uncertainties": asset.get("uncertainties", []),
+                "basis": "human-supplied image review notes; keyword overlap only",
+            })
+    positive_traits = vision.get("reference_traits_from_positive_examples", {})
+    traits = {
+        key: [item.get("value") for item in values[:5] if isinstance(item, dict) and item.get("value")]
+        for key, values in positive_traits.items()
+    }
+    return {
+        "available": True,
+        "taste_evidence_level": profile.get("confidence", "unknown"),
+        "positive_reference_traits": traits if profile.get("positive_examples_rating_4_or_5", 0) >= 3 else {},
+        "brand_image_candidates": assets[:5],
+        "brand_image_candidates_note": "Candidates are surfaced only when review-note keywords overlap section wording; they are not semantic image matching or factual verification.",
+        "brand_image_vision_count": vision.get("brand_image_count_with_vision", 0),
+    }
+
+def load_visual_profile(path):
+    if not path:
+        return None
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+def compose_layout(spec, page_name, visual_profile=None):
     if not isinstance(spec, dict) or not isinstance(spec.get("sections"), list) or not spec["sections"]:
         raise ValueError("A page specification with a non-empty sections array is required.")
     sections = spec["sections"]
@@ -74,6 +122,7 @@ def compose_layout(spec, page_name):
                 "current_variant": section.get("variant"),
                 **recommendation,
                 "apply_automatically": False,
+                "visual_guidance": _visual_guidance(visual_profile, section),
             })
         previous_kind = kind
     repeated = []
@@ -89,26 +138,26 @@ def compose_layout(spec, page_name):
             })
     return {
         "page": page_name,
-        "planner": "deterministic-structural-heuristics",
+        "planner": "deterministic-structural-heuristics-with-reviewed-visual-context",
         "non_destructive": True,
         "section_order_changed": False,
         "content_changed": False,
         "recommendations": recommendations,
         "rhythm_reviews": repeated,
         "limitations": [
-            "This planner does not inspect rendered pixels, visual reference images, brand-image semantics, or actual CSS cascade.",
+            "This planner does not inspect rendered pixels or actual CSS cascade. It uses only saved human annotations and user-pasted image-review notes; keyword overlap is not semantic image matching.",
             "It does not invent content, claims, image paths, or section order.",
             "Recommendations are not applied automatically; review them against the design brief and real brand imagery.",
         ],
     }
 
-def write_composition_report(spec_path, page_name, output_dir):
+def write_composition_report(spec_path, page_name, output_dir, visual_profile_path=None):
     source = Path(spec_path)
     try:
         spec = json.loads(source.read_text(encoding="utf-8-sig"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"Cannot read page specification: {exc}") from exc
-    report = compose_layout(spec, page_name)
+    report = compose_layout(spec, page_name, load_visual_profile(visual_profile_path))
     target = Path(output_dir)
     target.mkdir(parents=True, exist_ok=True)
     stem = Path(page_name).stem
