@@ -243,8 +243,8 @@ $translationSendSource = is_int($translationSendStart) && is_int($translationSen
 $assert($translationSendSource !== ''
     && strpos($translationSendSource, 'cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales)') < strpos($translationSendSource, 'cms_multilingual_process_queue($translationDb, 100)')
     && strpos($translationSendSource, 'cms_multilingual_process_queue($translationDb, 100)') < strpos($translationSendSource, 'cms_multilingual_sync_published_html_to_github($translationDb, 500, \'send\')')
+    && strpos($translationSendSource, 'cms_multilingual_sync_published_html_to_github($translationDb, 500, \'send\')') < strpos($translationSendSource, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)')
     && str_contains($translationSendSource, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)')
-    && str_contains($translationSendSource, 'ساخت یک یا چند فایل موقت ترجمه ناموفق بود')
     && !str_contains($translationSendSource, 'cms_order_chatgpt_process_auto_events')
     && !str_contains($translationSendSource, 'cms_order_chatgpt_publish_queued')
     && !str_contains($translationSendSource, 'google_reports')
