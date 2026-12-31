@@ -2735,6 +2735,54 @@ function cms_multilingual_locale_queue_status(PDO $pdo): array
 }
 
 /**
+ * Rebuild and validate the current locale-specific shared header/footer before
+ * a locale is exposed. Mirrored Persian fragments are never accepted as a
+ * substitute for the current approved shared translations.
+ */
+function cms_multilingual_locale_shared_html_is_complete(PDO $pdo, string $locale): bool
+{
+    if ($locale === 'fa'
+        || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) {
+        return false;
+    }
+
+    try {
+        $built = cms_multilingual_build_shared_chrome($pdo, $locale, true);
+        if (!is_array($built) || ($built['status'] ?? null) === 'needs_translation') return false;
+        $expectedPaths = [
+            'published/' . $locale . '/_shared/header.html',
+            'published/' . $locale . '/_shared/footer.html',
+        ];
+        if (array_values($built) !== $expectedPaths) return false;
+
+        $root = realpath(dirname(__DIR__, 2));
+        if ($root === false) return false;
+        $publishedRoot = $root . DIRECTORY_SEPARATOR . 'published';
+        $localeRoot = $publishedRoot . DIRECTORY_SEPARATOR . $locale;
+        if (is_link($publishedRoot) || is_link($localeRoot) || !is_dir($localeRoot)) return false;
+        $publishedReal = realpath($publishedRoot);
+        $localeReal = realpath($localeRoot);
+        if (!is_string($publishedReal) || !is_string($localeReal)
+            || !cms_multilingual_path_within($localeReal, $publishedReal)) return false;
+
+        foreach (['header.html' => 'header', 'footer.html' => 'footer'] as $filename => $tag) {
+            $file = $localeRoot . DIRECTORY_SEPARATOR . '_shared' . DIRECTORY_SEPARATOR . $filename;
+            if (is_link($file) || !is_file($file) || !is_readable($file) || filesize($file) > 1_048_576) return false;
+            $realFile = realpath($file);
+            if (!is_string($realFile) || !cms_multilingual_path_within($realFile, $localeReal)) return false;
+            $html = file_get_contents($realFile);
+            if (!is_string($html) || $html === '' || preg_match('//u', $html) !== 1
+                || preg_match('~<' . $tag . '\b~i', $html) !== 1) return false;
+            cms_multilingual_assert_target_html_localized($html, $locale);
+        }
+        return true;
+    } catch (Throwable $exception) {
+        error_log('Multilingual shared HTML readiness check failed for ' . $locale . ': ' . get_class($exception));
+        return false;
+    }
+}
+
+/**
  * Verify the actual published HTML files before a locale can be exposed publicly.
  * Database approval alone is insufficient: source-tree mirroring may preserve an
  * older Persian placeholder at a translated destination path.
@@ -2843,7 +2891,8 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
     $readyLocales = [];
     foreach ($locales as $localeValue) {
         $locale = (string) $localeValue;
-        if (!cms_multilingual_shared_translations_complete($pdo, $locale)) continue;
+        if (!cms_multilingual_shared_translations_complete($pdo, $locale)
+            || !cms_multilingual_locale_shared_html_is_complete($pdo, $locale)) continue;
         $missingEntries->execute(['locale' => $locale]);
         if ((int) $missingEntries->fetchColumn() !== 0) continue;
         $outstandingBuilds->execute(['locale' => $locale]);
@@ -2891,7 +2940,8 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
     $revokedAny = false;
     foreach ($readyLocales as $readyLocaleValue) {
         $readyLocale = (string) $readyLocaleValue;
-        if (cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)) continue;
+        if (cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)
+            && cms_multilingual_locale_shared_html_is_complete($pdo, $readyLocale)) continue;
         $revokeReady->execute(['locale' => $readyLocale]);
         $revokedAny = $revokedAny || $revokeReady->rowCount() === 1;
     }
