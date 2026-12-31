@@ -71,6 +71,38 @@ class PageBuilderTests(unittest.TestCase):
             self.assertIn("page-about__split-image--left .page-about__split-copy",css)
             self.assertIn("grid-template-columns:1fr",css)
 
+    def test_builds_accessible_keyboard_operable_tabs_and_scoped_js(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"].append({"type":"tabs","heading":"Details","items":[
+                {"title":"Overview","body":"First panel content"},
+                {"title":"Specifications","body":"Second panel content"}]})
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            result=build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            js=(out/"page-new.js").read_text(encoding="utf-8")
+            self.assertIn('role="tablist"',html)
+            self.assertIn('aria-selected="true"',html)
+            self.assertIn('aria-controls="page-about-tabs-4-panel-1"',html)
+            self.assertIn('role="tabpanel"',html)
+            self.assertIn(' hidden>',html)
+            self.assertIn('ArrowRight',js)
+            self.assertIn('event.key === "Home"',js)
+            self.assertIn('page-about-tabs-',js)
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn("page-about__tab:focus-visible",css)
+            self.assertEqual(result["sections"],4)
+
+    def test_rejects_tabs_with_fewer_than_two_or_incomplete_panels(self):
+        cases=[
+            {"type":"tabs","heading":"Tabs","items":[{"title":"Only","body":"Panel"}]},
+            {"type":"tabs","heading":"Tabs","items":[{"title":"One","body":"Panel"},{"title":"Two","body":" "}]}
+        ]
+        for section in cases:
+            with self.subTest(section=section), self.assertRaises(ValueError):
+                validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html","")
+
     def test_renders_gallery_and_accessible_comparison_table(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
