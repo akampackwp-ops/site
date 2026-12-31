@@ -156,6 +156,21 @@ $assert(str_contains($structuredMirror, '"inLanguage":"ru"')
     && str_contains($structuredMirror, '"url":"https://example.test/"')
     && str_contains($structuredMirror, '<main>متن</main>'),
     'mirrored JSON-LD updates only its language metadata and preserves source text and unrelated URLs');
+$existingTranslatedHtml = '<!doctype html><html lang="en" dir="ltr" data-cms-source-id="01ARZ3NDEKTSV4RRFFQ69G5FAV"><body><main><h1>Translated page content</h1></main></body></html>';
+$sourceMirrorHtml = '<!doctype html><html lang="fa" dir="rtl" data-cms-source-id="01ARZ3NDEKTSV4RRFFQ69G5FAV"><body><main><h1>محتوای فارسی جدید</h1></main></body></html>';
+$preservedTranslatedHtml = cms_multilingual_prepare_mirrored_html(
+    $sourceMirrorHtml, $existingTranslatedHtml, 'ru', 'product/index.html', 'ru', 'https://example.test'
+);
+$assert(str_contains($preservedTranslatedHtml, '<html lang="ru" dir="ltr"')
+    && str_contains($preservedTranslatedHtml, 'Translated page content')
+    && !str_contains($preservedTranslatedHtml, 'محتوای فارسی جدید'),
+    'locale mirroring preserves existing translated body content and only normalizes document locale metadata');
+$freshMirrorHtml = cms_multilingual_prepare_mirrored_html(
+    $sourceMirrorHtml, null, 'ru', 'product/index.html', 'ru', 'https://example.test'
+);
+$assert(str_contains($freshMirrorHtml, '<html lang="ru" dir="ltr"')
+    && str_contains($freshMirrorHtml, 'محتوای فارسی جدید'),
+    'a missing locale HTML file is initialized from the Persian source with target language metadata');
 $publicCss = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/public.css');
 $typographyCss = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/typography.css');
 $assert(str_contains($publicCss, 'html[dir="ltr"] body.public-site')
@@ -167,6 +182,8 @@ $assert(str_contains($syncSource, 'Create source-derived translation HTML draft'
     && str_contains($syncSource, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
     && str_contains($syncSource, 'pending_body_html_path')
     && str_contains($syncSource, 'cms_multilingual_content_translation_file_path')
+    && str_contains($syncSource, 'cms_multilingual_prepare_mirrored_html')
+    && str_contains($syncSource, '$existingHtml')
     && str_contains($syncSource, 'Sync same-name Persian translation source HTML')
     && str_contains($syncSource, 'Publish reviewed locale HTML')
     && str_contains($service, 'فایل HTML مقصد برای ترجمه:'),
