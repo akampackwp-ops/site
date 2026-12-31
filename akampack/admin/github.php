@@ -567,17 +567,29 @@ $languageReviewPromptLines = [
     'این دستورکار برای هر سایت عمومی است و هیچ نام شرکت، نام برند، محصول، نشانی، شعار یا مشخصه تجاری ثابتی را از کد یا دستورکار فرض نکن. پیش از ترجمه، پوشه docs-brand را در پوشه ریشه همین سایت پیدا کن؛ اگر سایت در زیرپوشه مخزن قرار دارد، docs-brand نیز زیر همان پوشه است. فایل‌های مرتبط با هویت برند، نام رسمی شرکت، محصولات، اصطلاحات تخصصی، لحن و اطلاعات تماس را کامل بخوان؛ فقط اطلاعات مستند همان فایل‌ها را به کار ببر. اگر docs-brand یا اطلاعات لازم در دسترس نیست، حدس نزن و موضوع را گزارش کن. کدهای فنی، واحدها و مقادیر را دقیقاً مطابق منبع و مستندات حفظ کن. در متن همه زبان‌های مقصد از رقم لاتین 0 تا 9 استفاده کن؛ به‌ویژه در انگلیسی و روسی تبدیل رقم به شکل محلی ممنوع است. هیچ استاندارد، گواهی یا ادعای جدیدی اضافه نکن.',
     'نشانگر اثرانگشت منبع هر صفحه را با نام فنی و مقدار دقیق درج‌شده در سفارش همان صفحه، در ابتدای فایل HTML موقت مقصد حفظ یا به‌روز کن؛ نام یا مقدار آن را تغییر نده، حدس نزن، حذف نکن و بین صفحات یا زبان‌ها جابه‌جا نکن.',
     'با حوصله، مرحله‌ای و با دقت کار کن؛ سرعت را فدای کیفیت نکن و تلاش نکن همه صفحات را در یک پاسخ یا یک مرحله تمام کنی. می‌توانی کار را به تعداد زیادی مرحله تقسیم کنی، مثلاً «مرحله 1 از 20 تمام شد»، سپس در مراحل بعدی ادامه بدهی. در هر مرحله فقط تعداد صفحاتی را انجام بده که امکان بررسی دقیق ساختار، ترجمه همه متن‌ها و کنترل کیفیتشان وجود دارد. پس از هر مرحله پیشرفت، فایل‌های انجام‌شده، باقی‌مانده و هر مانع را شفاف گزارش کن. قبل از اعلام اتمام، همه صفحات و همه متن‌ها از جمله alt و ویژگی‌های دسترس‌پذیری را بازبینی کن.',
+    'اجزای مشترک سربرگ، منو، پابرگ و متن‌های عمومی از ترجمه‌های تأییدشده SQL ساخته می‌شوند؛ فایل‌های published/{locale}/_shared/header.html و footer.html را مستقیماً ویرایش نکن. برای موارد مشترکِ فهرست‌شده، فقط متن ترجمه‌شده را در JSON با کلید component_key و source_hash دقیق برگردان؛ کلید و هش را تغییر نده. خروجی JSON پس از ترجمه از بخش «ثبت ترجمه‌های مشترک» در تنظیمات زبان‌ها وارد می‌شود. این موارد را با HTML صفحات مخلوط نکن و برایشان فایل جدید نساز.',
     '',
     'زبان فارسی و عربی RTL هستند؛ انگلیسی، روسی و سایر زبان‌های غیر RTL باید LTR باشند. ویژگی lang و dir سند مقصد را متناسب با زبان تنظیم کن. SEO خارج از این فرایند است.',
     '',
     '## موارد نیازمند ترجمه یا به‌روزرسانی'
 ];
 $languageLocaleNames = ['en' => 'انگلیسی', 'ar' => 'عربی', 'ru' => 'روسی', 'zh-CN' => 'چینی', 'fr-FR' => 'فرانسوی', 'tr-TR' => 'ترکی'];
-foreach ($languageReviewsByLocale as $locale => $reviews) {
+$promptLocales = array_values(array_unique(array_merge(
+    array_keys($languageReviewsByLocale),
+    array_keys($languageSharedReviewsByLocale)
+)));
+sort($promptLocales);
+foreach ($promptLocales as $locale) {
+    $reviews = $languageReviewsByLocale[$locale] ?? [];
+    $sharedReviews = $languageSharedReviewsByLocale[$locale] ?? [];
     $languageReviewPromptLines[] = '';
     $languageReviewPromptLines[] = '### ' . ($languageLocaleNames[$locale] ?? $locale) . ' · سفارش multilingual-' . $locale;
-    $languageReviewPromptLines[] = 'فایل سفارش در GitHub: sites/' . (defined('CMS_SITE_ID') ? CMS_SITE_ID : '[site-id]')
-        . '/translation-notices/multilingual-' . $locale . '.txt';
+    if ($reviews !== []) {
+        $languageReviewPromptLines[] = 'فایل سفارش در GitHub: sites/' . (defined('CMS_SITE_ID') ? CMS_SITE_ID : '[site-id]')
+            . '/translation-notices/multilingual-' . $locale . '.txt';
+    } else {
+        $languageReviewPromptLines[] = 'در این زبان فعلاً صفحه یا مقاله معوقی برای فایل HTML وجود ندارد؛ فقط موارد مشترک زیر را بررسی کن.';
+    }
     foreach ($reviews as $review) {
         $type = (string) ($review['content_type'] ?? '') === 'article' ? 'article' : 'page';
         $sourceSlug = (string) ($review['source_slug'] ?? '');
@@ -601,6 +613,28 @@ foreach ($languageReviewsByLocale as $locale => $reviews) {
             . ' | فایل HTML مقصد برای ترجمه: ' . $draftPath
             . ' | اثر انگشت منبع: ' . $sourceFingerprint
             . ' | وضعیت: ' . (($review['status'] ?? '') === 'draft' ? 'ترجمه اولیه' : 'منبع تغییر کرده؛ بازبینی و همگام‌سازی کامل سکشن‌های تغییرکرده');
+    }
+    if ($sharedReviews !== []) {
+        $languageReviewPromptLines[] = 'اجزای مشترک نیازمند ترجمه یا بازبینی (این موارد در SQL ذخیره می‌شوند و فایل HTML مشترک را مستقیم ویرایش نکن):';
+        $sharedPayload = [];
+        foreach ($sharedReviews as $sharedReview) {
+            $key = (string) ($sharedReview['component_key'] ?? '');
+            $sourceHash = (string) ($sharedReview['source_hash'] ?? '');
+            $sourceText = (string) ($sharedReview['source'] ?? '');
+            $languageReviewPromptLines[] = '- component_key: ' . $key
+                . ' | source_hash: ' . $sourceHash
+                . ' | متن فارسی: ' . json_encode($sourceText, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            $sharedPayload[] = [
+                'component_key' => $key,
+                'source_hash' => $sourceHash,
+                'translation' => '<متن ترجمه‌شده>',
+            ];
+        }
+        $languageReviewPromptLines[] = 'خروجی این بخش را فقط به شکل JSON معتبر و بدون Markdown برگردان؛ مقدار locale دقیقاً همین زبان باشد و همه کلیدها حفظ شوند:';
+        $languageReviewPromptLines[] = json_encode(
+            ['locale' => $locale, 'translations' => $sharedPayload],
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+        );
     }
 }
 $languageReviewPrompt = implode("\n", $languageReviewPromptLines);
