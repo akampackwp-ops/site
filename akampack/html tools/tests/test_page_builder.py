@@ -25,6 +25,41 @@ class PageBuilderTests(unittest.TestCase):
         sp=root/"spec.json"; sp.write_text(json.dumps(spec),encoding="utf-8")
         return out,site,sp,page
 
+    def test_applies_brand_color_and_typography_tokens(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["design_tokens"].update({
+                "color_primary":"#123456","color_on_primary":"#ffffff",
+                "color_text":"#17202a","color_surface":"#f7f8fa",
+                "color_muted":"#667788","color_border":"#ccddee",
+                "font_family":"Inter, Arial, sans-serif",
+                "font_size_px":18,"line_height":1.8})
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            build_page(out,"about.html",spec,site)
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            for expected in ("--page-about-primary:#123456","--page-about-text:#17202a",
+                             "--page-about-surface:#f7f8fa","--page-about-border:#ccddee",
+                             "font-family:Inter, Arial, sans-serif","font-size:18px","line-height:1.8"):
+                self.assertIn(expected,css)
+
+    def test_rejects_unsafe_brand_design_tokens(self):
+        invalid=[
+            {"color_primary":"red"},
+            {"color_text":"#12345;body{display:none}"},
+            {"font_family":"Arial;body{display:none}"},
+            {"font_size_px":99},
+            {"line_height":0.5}
+        ]
+        for tokens in invalid:
+            with self.subTest(tokens=tokens), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["design_tokens"].update(tokens)
+                spec.write_text(json.dumps(raw),encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
     def test_builds_semantic_escaped_html_and_scoped_css(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
