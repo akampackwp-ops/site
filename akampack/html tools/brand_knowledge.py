@@ -151,10 +151,10 @@ def review_brand_knowledge(output_dir, candidate_id, decision, reason):
         raise ValueError("Candidate belongs to an unresolved blocking conflict; resolve the conflict first.")
     source = candidate.get("source", {})
     docs = _load_docs(out / "brand-docs-index.json")
-    current = next((doc for doc in docs if isinstance(doc, dict) and "docs-brand/" + str(doc.get("path", "")).replace("\\\\", "/").lstrip("/") == source.get("path")), None)
+    current = next((doc for doc in docs if isinstance(doc, dict) and "docs-brand/" + str(doc.get("path", "")).replace("\\", "/").lstrip("/") == source.get("path")), None)
     if not current or not isinstance(current.get("text"), str):
         raise ValueError("Source is unavailable. Rebuild brand-knowledge before reviewing.")
-    current_hash = _source_hash(str(current.get("path", "")).replace("\\\\", "/").lstrip("/"), current["text"])
+    current_hash = _source_hash(str(current.get("path", "")).replace("\\", "/").lstrip("/"), current["text"])
     if current_hash != source.get("sha256"):
         raise ValueError("Source changed. Rebuild brand-knowledge before reviewing this candidate.")
     review_path = out / "brand-knowledge-reviews.json"
