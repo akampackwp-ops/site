@@ -54,6 +54,10 @@ def build_content_blueprint(output_dir,page_name):
     if not architecture: raise SystemExit(f"Page architecture not found: {architecture_path}. Run page-architecture first.")
     docs=_load(out/"brand-docs-index.json",[])
     if not isinstance(docs,list): docs=[]
+    knowledge=_load(out/"brand-knowledge.json",{})
+    if not isinstance(knowledge,dict): knowledge={}
+    knowledge_candidates=knowledge.get("candidates",[]) if isinstance(knowledge.get("candidates",[]),list) else []
+    knowledge_conflicts=knowledge.get("conflicts",[]) if isinstance(knowledge.get("conflicts",[]),list) else []
     page=architecture.get("page",{})
     page_terms=_tokens(" ".join(str(page.get(k,"")) for k in ("goal","audience","primary_action")))
     sections=[]
@@ -61,23 +65,49 @@ def build_content_blueprint(output_dir,page_name):
         sid=section.get("id",""); aliases=_tokens(" ".join(ALIASES.get(sid,[])))
         query_terms=page_terms | _tokens(section.get("purpose","")) | _tokens(" ".join(section.get("content_inputs",[])))
         excerpts=_rank_sources(docs,query_terms,aliases)
+        section_query=_tokens(section.get("purpose","")+" "+" ".join(section.get("content_inputs",[])))
+        relevant_candidates=[]
+        for candidate in knowledge_candidates:
+            if not isinstance(candidate,dict): continue
+            overlap=sorted(_tokens(candidate.get("text","")).intersection(section_query | aliases))
+            if overlap:
+                relevant_candidates.append({
+                    "candidate_id":candidate.get("candidate_id"),
+                    "category":candidate.get("category"),
+                    "text":candidate.get("text"),
+                    "source":candidate.get("source",{}),
+                    "review_status":candidate.get("review_status","unverified_candidate"),
+                    "matched_terms":overlap,
+                    "approval":False
+                })
+        candidate_ids={item.get("candidate_id") for item in relevant_candidates}
+        relevant_conflicts=[{
+            "conflict_id":conflict.get("conflict_id"),
+            "candidate_ids":conflict.get("candidate_ids",[]),
+            "source_paths":conflict.get("source_paths",[]),
+            "status":conflict.get("status"),
+            "blocking":True
+        } for conflict in knowledge_conflicts if candidate_ids.intersection(set(conflict.get("candidate_ids",[])))]
         sections.append({
           "section_id":sid,"role":section.get("role"),"purpose":section.get("purpose"),"priority":section.get("priority"),
           "source_evidence":excerpts,
-          "evidence_status":"source_excerpts_available_for_review" if excerpts else "no_relevant_source_excerpt_found",
+          "knowledge_candidates":relevant_candidates,
+          "knowledge_conflicts":relevant_conflicts,
+          "evidence_status":"conflicts_require_human_resolution" if relevant_conflicts else ("source_excerpts_available_for_review" if excerpts or relevant_candidates else "no_relevant_source_excerpt_found"),
           "copywriting_instructions":[
             "Write for the stated audience and this section's single purpose.",
             "Use only claims supported by cited source documents; preserve exact units, qualifiers and conditions.",
             "Do not turn an excerpt into a stronger promise than the source makes.",
             "Prefer concrete, differentiated information over generic marketing phrases.",
             "If sources do not answer a necessary question, record a content gap and ask for evidence.",
+            "Review the brand-knowledge candidate ledger; candidates are unverified, and any related unresolved conflict blocks use of that claim until a human resolves it.",
             "Do not repeat the same claim or benefit in multiple sections; assign it one primary location."],
           "draft_slots":[{"purpose":"heading","text":"","source_paths":[]},{"purpose":"supporting_copy","text":"","source_paths":[]},{"purpose":"proof_or_detail","text":"","source_paths":[]}],
           "human_review_required":True})
     blueprint={
       "schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),
       "page":page,"status":"evidence_pack_not_final_copy",
-      "source_policy":{"only_authoritative_brand_source":"docs-brand","excerpt_policy":"Verbatim paragraph excerpts are search aids, not approved claims or finished copy.","no_source_no_claim":True,"no_automatic_fact_extraction":True},
+      "source_policy":{"only_authoritative_brand_source":"docs-brand","excerpt_policy":"Verbatim paragraph excerpts are search aids, not approved claims or finished copy.","no_source_no_claim":True,"no_automatic_fact_extraction":False,"candidate_extraction_is_heuristic":True,"brand_knowledge_review_status":knowledge.get("status","not_generated"),"conflicts_block_claim_use":True},
       "sections":sections,
       "global_editorial_rules":[
         "Every factual statement, proper company name, number, product specification, certification and guarantee must link to a docs-brand source path.",
@@ -99,6 +129,10 @@ def build_content_blueprint(output_dir,page_name):
             for item in section["source_evidence"]:
                 lines += [f"- Source: {item['source_path']}",f"  - Matched terms: {', '.join(item['matched_terms'])}",f"  - Excerpt: {item['excerpt']}"]
         else: lines.append("- No matching source paragraph. Treat factual copy as a content gap.")
+        if section["knowledge_candidates"]:
+            lines += ["","Knowledge candidates (UNVERIFIED):"] + [f"- {item['candidate_id']}: {item['text']} — {item['source'].get('path','')}" for item in section["knowledge_candidates"]]
+        if section["knowledge_conflicts"]:
+            lines += ["","BLOCKING CONFLICTS — do not use these claims until human resolution:"] + [f"- {item['conflict_id']}: {', '.join(item['source_paths'])}" for item in section["knowledge_conflicts"]]
         lines += ["","Draft slots (fill only after interpreting sources):","- Heading: [draft + source paths]","- Supporting copy: [draft + source paths]","- Proof/detail: [draft + source paths]"]
     lines += ["","## Editorial safeguards"]+["- "+x for x in blueprint["global_editorial_rules"]]
     lines += ["","HTML generation remains disabled until every factual claim is sourced and copy is reviewed."]
