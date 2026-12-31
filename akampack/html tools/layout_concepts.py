@@ -8,17 +8,17 @@ CONCEPTS = {
     "narrative": {
         "title": "Narrative-led",
         "purpose": "Lead with the story and supporting explanation, keeping the reading flow calm.",
-        "variants": {"hero": "centered", "split": "copy-dominant", "cards": "editorial", "stats": "inline", "testimonials": "minimal", "product-showcase": "grid", "media-showcase": "balanced"},
+        "variants": {"hero": "centered", "split": "copy-dominant", "cards": "editorial", "stats": "inline", "testimonials": "minimal", "product-showcase": "grid", "media-showcase": "balanced", "technical-showcase": "grid"},
     },
     "image-led": {
         "title": "Image-led",
         "purpose": "Give supplied imagery more visual weight without assigning new assets.",
-        "variants": {"hero": "split", "split": "image-dominant", "cards": "standard", "stats": "boxed", "testimonials": "cards", "product-showcase": "horizontal", "media-showcase": "image-dominant"},
+        "variants": {"hero": "split", "split": "image-dominant", "cards": "standard", "stats": "boxed", "testimonials": "cards", "product-showcase": "horizontal", "media-showcase": "image-dominant", "technical-showcase": "split"},
     },
     "conversion": {
         "title": "Decision-led",
         "purpose": "Favor compact scanning, clear proof points, and the page's existing action.",
-        "variants": {"hero": "minimal", "split": "balanced", "cards": "compact", "stats": "featured", "testimonials": "featured", "product-showcase": "grid", "media-showcase": "overlap"},
+        "variants": {"hero": "minimal", "split": "balanced", "cards": "compact", "stats": "featured", "testimonials": "featured", "product-showcase": "grid", "media-showcase": "overlap", "technical-showcase": "table"},
     },
 }
 
@@ -47,6 +47,8 @@ def generate_concepts(spec, page_name):
                 changes.append({"section_index": index, "section_type": kind, "from": section["variant"], "to": section["variant"], "status": "preserved-explicit-choice", "reason": "An explicit source variant is respected in every concept."})
                 continue
             if kind == "hero" and proposed == "split" and not section.get("image"):
+                continue
+            if kind == "technical-showcase" and proposed == "split" and not section.get("image"):
                 continue
             section["variant"] = proposed
             changes.append({"section_index": index, "section_type": kind, "from": None, "to": proposed, "status": "proposed", "reason": definition["purpose"]})
