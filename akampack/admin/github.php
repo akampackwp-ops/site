@@ -480,6 +480,8 @@ try {
 
 $orders = [];
 $languageReviews = [];
+$languageSharedReviewsByLocale = [];
+$reviewDb = null;
 try {
     // Dashboard reads only local state. Do not reconcile SEO or contact GitHub on GET.
     $orders = cms_order_chatgpt_local_orders();
@@ -538,6 +540,20 @@ foreach ($languageReviews as $review) {
     $languageReviewsByLocale[$locale][] = $review;
 }
 ksort($languageReviewsByLocale);
+if ($reviewDb instanceof PDO && function_exists('cms_multilingual_shared_translation_review')) {
+    foreach (cms_multilingual_languages($reviewDb) as $language) {
+        $locale = (string) ($language['locale'] ?? '');
+        if ($locale === '' || !empty($language['is_source']) || (int) ($language['is_enabled'] ?? 0) !== 1) continue;
+        try {
+            $sharedReviews = cms_multilingual_shared_translation_review($reviewDb, $locale);
+            if ($sharedReviews !== []) $languageSharedReviewsByLocale[$locale] = $sharedReviews;
+        } catch (Throwable $sharedReviewError) {
+            error_log('Shared multilingual review list unavailable for ' . $locale . ': ' . get_class($sharedReviewError));
+        }
+    }
+}
+ksort($languageSharedReviewsByLocale);
+$languageSharedWaitingCount = array_sum(array_map('count', $languageSharedReviewsByLocale));
 $languageWaitingCount = count(array_filter($languageReviews, static fn(array $review): bool => ($review['notice_status'] ?? 'pending') !== 'sent'));
 $languageReviewPromptLines = [
     '# دستورکار عمومی ترجمه HTML سایت',
