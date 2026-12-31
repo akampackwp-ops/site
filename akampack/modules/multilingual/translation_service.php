@@ -7660,7 +7660,12 @@ function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $l
         if (!cms_multilingual_locale_is_valid_target($locale)) continue;
         $remotePath = cms_multilingual_shared_translation_delivery_path($locale);
         try {
-            $remote = cms_github_workspace_request('GET', $remotePath);
+            try {
+                $remote = cms_github_workspace_request('GET', $remotePath);
+            } catch (CmsGitHubNotFoundException) {
+                // No delivery file is the normal idle state for an enabled locale.
+                continue;
+            }
             if ($remote === []) continue;
             $summary['checked']++;
             $processed++;
@@ -7698,7 +7703,12 @@ function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $l
                 'message' => 'Consume validated shared translation delivery ' . $locale,
                 'sha' => $sha,
             ]);
-            if (cms_github_workspace_request('GET', $remotePath) !== []) {
+            try {
+                $remainingDelivery = cms_github_workspace_request('GET', $remotePath);
+            } catch (CmsGitHubNotFoundException) {
+                $remainingDelivery = [];
+            }
+            if ($remainingDelivery !== []) {
                 throw new RuntimeException('حذف فایل تحویل ترجمه مشترک پس از ثبت موفق تأیید نشد.');
             }
             $summary['deleted']++;
