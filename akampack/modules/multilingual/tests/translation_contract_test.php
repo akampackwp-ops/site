@@ -44,6 +44,7 @@ $assert(str_contains($noticeSource, '$needsDraftBuild')
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
 $settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
+$sharedTranslationSave = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/shared-translation-save.php');
 $draftDownload = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/multilingual-draft.php');
 $translationsLanding = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/translations.php');
 $workerStart = strpos($service, 'function cms_multilingual_process_queue_unlocked');
@@ -345,12 +346,15 @@ $assert(str_contains($translationsLanding, "/admin/settings.php?tab=languages")
     'translations menu opens the correct language tab and verified promotion clears and retires the private draft');
 $assert(!str_contains($settingsContent, 'shared-translation-panel')
     && !str_contains($settingsContent, 'shared-translation-save.php')
-    && !is_file(dirname(__DIR__, 3) . '/admin/shared-translation-save.php')
     && str_contains($settingsContent, "['pages' => 0, 'articles' => 0]")
+    && str_contains($sharedTranslationSave, "cms_require_permission('settings.manage')")
+    && str_contains($sharedTranslationSave, 'cms_csrf_valid')
+    && str_contains($sharedTranslationSave, 'source_hash')
+    && str_contains($service, 'function cms_multilingual_shared_translation_approve')
     && str_contains($service, 'function cms_multilingual_shared_translations_complete')
     && str_contains($service, 'function cms_multilingual_build_shared_chrome')
     && str_contains($service, 'cms_multilingual_build_shared_chrome($pdo, $locale'),
-    'manual shared translation editor is removed while required localized header/footer building and readiness validation remain active');
+    'manual shared translation editor is removed while the protected internal translation service and localized header/footer builder remain available');
 
 
 
