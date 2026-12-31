@@ -747,6 +747,33 @@ if ($canServe) {
                 $routePath = implode('/', $encoded);
                 return $prefixPath . '/' . ($routePath !== '' ? $routePath . '/' : '');
             };
+            // Existing builder links may still point to a locale homepage. Rewrite
+            // each known hreflang anchor to the matching published page identity.
+            $languageSwitcher = preg_replace_callback(
+                '~<a\\b([^>]*)>~i',
+                static function (array $match) use ($normalizeSwitcherLocale, $resolveLocalePageHref, $localePrefixMap): string {
+                    $attributes = $match[1];
+                    if (preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $attributes, $languageMatch) !== 1) {
+                        return $match[0];
+                    }
+                    $targetLocale = $normalizeSwitcherLocale((string) $languageMatch[1]);
+                    $targetPrefix = $targetLocale === 'fa' ? '' : array_search($targetLocale, $localePrefixMap, true);
+                    if (!is_string($targetPrefix)) return $match[0];
+                    $targetHref = htmlspecialchars(
+                        $resolveLocalePageHref($targetLocale, $targetPrefix),
+                        ENT_QUOTES | ENT_SUBSTITUTE,
+                        'UTF-8'
+                    );
+                    $nextAttributes = preg_replace(
+                        '~\\bhref\\s*=\\s*(["\\x27])[^"\\x27]*\\1~i',
+                        'href="' . $targetHref . '"',
+                        $attributes,
+                        1
+                    );
+                    return '<a' . (is_string($nextAttributes) ? $nextAttributes : $attributes) . '>';
+                },
+                $languageSwitcher
+            ) ?? $languageSwitcher;
             $languageLabels = [
                 'fa' => [
                     'fa' => 'فارسی', 'en' => 'انگلیسی', 'ar' => 'عربی',
