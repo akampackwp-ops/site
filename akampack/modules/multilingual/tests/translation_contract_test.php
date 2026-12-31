@@ -180,10 +180,10 @@ $assert(str_contains($githubAdmin, '$draftBuildFailed')
     && str_contains($githubAdmin, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)'),
     'aggregate translation orders are withheld until private drafts and exact temporary GitHub HTML files are ready');
 
-$translationActionStart = strpos($githubAdmin, "if ($action === 'publish_translation_notices')");
-$translationActionEnd = strpos($githubAdmin, "elseif ($action === 'publish_queued_orders')", (int) $translationActionStart);
+$translationActionStart = strpos($githubAdmin, "if (\$action === 'publish_translation_notices')");
+$translationActionEnd = strpos($githubAdmin, "elseif (\$action === 'publish_queued_orders')", (int) $translationActionStart);
 $genericActionStart = $translationActionEnd;
-$genericActionEnd = strpos($githubAdmin, "elseif ($action === 'refresh_all_orders')", (int) $genericActionStart);
+$genericActionEnd = strpos($githubAdmin, "elseif (\$action === 'refresh_all_orders')", (int) $genericActionStart);
 $translationActionSource = $translationActionStart !== false && $translationActionEnd !== false
     ? substr($githubAdmin, $translationActionStart, $translationActionEnd - $translationActionStart) : '';
 $genericActionSource = $genericActionStart !== false && $genericActionEnd !== false
