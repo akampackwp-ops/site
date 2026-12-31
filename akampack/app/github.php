@@ -539,9 +539,13 @@ function cms_github_connection_status(): array
     $config = cms_github_config_read();
     $token = cms_github_decrypt_token(is_array($config['token'] ?? null) ? $config['token'] : []);
     $backoff = cms_github_api_backoff_update(static fn(array $state): array => $state, false);
+    $repositorySettings = cms_github_repository_settings();
     return [
         'connected' => $token !== '',
         'account' => is_string($config['account'] ?? null) ? (string) $config['account'] : '',
+        'repository' => $repositorySettings['repository'],
+        'branch' => $repositorySettings['branch'],
+        'repository_verified_at' => is_string($config['repository_verified_at'] ?? null) ? (string) $config['repository_verified_at'] : '',
         'updated_at' => is_string($config['updated_at'] ?? null) ? (string) $config['updated_at'] : '',
         'last_checked_at' => is_string($config['last_checked_at'] ?? null) ? (string) $config['last_checked_at'] : '',
         'api_retry_after' => max(0, (int) ($backoff['retry_after'] ?? 0)),
@@ -1201,7 +1205,7 @@ function cms_github_workspace_request(string $method, string $path, array $paylo
 {
     $settings = cms_github_repository_settings();
     if ($settings['repository'] === '') {
-        throw new RuntimeException('مخزن مرکزی ثابت GitHub در دسترس نیست.');
+        throw new RuntimeException('تنظیم مخزن و شاخه GitHub این سایت کامل نیست.');
     }
     return cms_github_api_request($settings['repository'], $settings['branch'], $method, $path, $payload);
 }
