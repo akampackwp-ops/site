@@ -219,7 +219,6 @@ def apply_change_plan(output_root, plan_path, approved=False):
             except FileNotFoundError:
                 pass
         raise
-            raise
     try:
         for rel, temp in staged.items():
             os.replace(temp, out / rel)
