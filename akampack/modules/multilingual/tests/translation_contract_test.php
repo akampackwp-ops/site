@@ -106,6 +106,14 @@ $assert($receiveSource !== ''
     && str_contains($receiveSource, 'cms_multilingual_build_homepage_map($pdo);')
     && str_contains($service, 'cms_multilingual_build_page_identity_map($pdo);'),
     'receiving translated HTML refreshes public route and same-page identity maps after new files arrive');
+$saveLanguageStart = strpos($service, 'function cms_multilingual_save_language(');
+$saveLanguageEnd = is_int($saveLanguageStart) ? strpos($service, "\nfunction ", $saveLanguageStart + 10) : false;
+$saveLanguageSource = is_int($saveLanguageStart) && is_int($saveLanguageEnd)
+    ? substr($service, $saveLanguageStart, $saveLanguageEnd - $saveLanguageStart) : '';
+$assert($saveLanguageSource !== ''
+    && str_contains($saveLanguageSource, 'SELECT locale FROM mod_multilingual_languages WHERE url_prefix = :prefix AND locale <> :locale LIMIT 1')
+    && strpos($saveLanguageSource, '$prefixLocaleOwner->fetchColumn()') < strpos($saveLanguageSource, 'INSERT INTO mod_multilingual_languages'),
+    'language saves reject another locale owning the same URL prefix before the upsert can overwrite its row');
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
