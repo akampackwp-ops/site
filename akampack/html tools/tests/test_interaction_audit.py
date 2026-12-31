@@ -344,6 +344,31 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertNotIn("choice-fieldset-without-legend", codes)
         self.assertNotIn("fieldset-without-legend", codes)
 
+
+    def test_reports_multiple_current_form_steps(self):
+        issues = collect_interaction_issues({"forms": [{"id": "wizard", "fields": [], "fieldsetGroups": [],
+            "stepIndicators": [
+                {"visible": True, "ariaCurrent": "step"},
+                {"visible": True, "ariaCurrent": "step"}
+            ]}]}, [], [])
+        self.assertIn("multiple-current-form-steps", [x["code"] for x in issues])
+
+    def test_reports_progressbar_without_accessible_name_and_bad_range(self):
+        issues = collect_interaction_issues({"forms": [{"id": "wizard", "fields": [], "fieldsetGroups": [],
+            "stepIndicators": [{"visible": True, "role": "progressbar", "accessibleName": False,
+                                "valueNow": 120, "valueMin": 0, "valueMax": 100}]}]}, [], [])
+        codes = [x["code"] for x in issues]
+        self.assertIn("form-progressbar-no-accessible-name", codes)
+        self.assertIn("form-progressbar-value-out-of-range", codes)
+
+    def test_accepts_named_progressbar_with_valid_range(self):
+        issues = collect_interaction_issues({"forms": [{"id": "wizard", "fields": [], "fieldsetGroups": [],
+            "stepIndicators": [{"visible": True, "role": "progressbar", "accessibleName": True,
+                                "valueNow": 2, "valueMin": 1, "valueMax": 4}]}]}, [], [])
+        codes = [x["code"] for x in issues]
+        self.assertNotIn("form-progressbar-no-accessible-name", codes)
+        self.assertNotIn("form-progressbar-value-out-of-range", codes)
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
