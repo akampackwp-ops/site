@@ -27,6 +27,16 @@ class VisualProfileTests(unittest.TestCase):
             self.assertEqual(entry["rating"], 5)
             self.assertEqual(entry["composition"], ["asymmetric"])
             self.assertEqual(entry["notes"], "good")
+            review.write_text(json.dumps({"entries": {
+                "references:a.webp": {
+                    "rating": 5, "composition": ["asymmetric"],
+                    "pixel_analysis": {"average_luminance": 123.4},
+                    "spatial_analysis": {"grid_size": 4}
+                }
+            }}), encoding="utf-8")
+            preserved = ensure_review_template(index, review)["entries"]["references:a.webp"]
+            self.assertEqual(preserved["pixel_analysis"]["average_luminance"], 123.4)
+            self.assertEqual(preserved["spatial_analysis"]["grid_size"], 4)
             self.assertIn("brand_images:factory.jpg", result["entries"])
 
     def test_profile_uses_only_positive_human_annotations(self):
