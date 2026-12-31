@@ -292,6 +292,13 @@ def design_brief_command(args):
     from design_brief import build_design_brief
     result = build_design_brief(TOOL_DIR / "output", name, args.goal or "", args.audience or "", args.action or "")
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "readiness": result["brief"]["readiness"]}, ensure_ascii=False, indent=2))
+
+def page_architecture_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from page_architecture import build_page_architecture
+    result = build_page_architecture(TOOL_DIR / "output", name, args.goal or "", args.audience or "", args.action or "")
+    print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["plan"]["status"], "readiness": result["plan"]["readiness"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -311,6 +318,12 @@ def main():
     p.add_argument("--audience", help="Primary audience.")
     p.add_argument("--action", help="Primary conversion action.")
     p.set_defaults(func=design_brief_command)
+    p = sub.add_parser("page-architecture", help="Propose reviewable page structure and evidence-based image candidates.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--goal", help="Override page goal.")
+    p.add_argument("--audience", help="Override primary audience.")
+    p.add_argument("--action", help="Override primary conversion action.")
+    p.set_defaults(func=page_architecture_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
