@@ -563,4 +563,52 @@ class PageBuilderTests(unittest.TestCase):
             css=out/"page-new.css"; css.write_text("/* about.html */\n.user-edit\n/* END about.html */\n")
             with self.assertRaises(SystemExit): build_page(out,"about.html",spec,site)
 
+
+    def test_renders_source_backed_responsive_media_showcase(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"].append({
+                "type":"media-showcase","heading":"A closer look","eyebrow":"Our approach",
+                "body":"A carefully documented explanation of the company approach.",
+                "source":"facts.md","image":{"src":"/media/real-factory.jpg","alt":"Team working on the production line"},
+                "image_side":"end","variant":"overlap",
+                "highlights":[{"title":"Focus","body":"A documented capability."},
+                              {"title":"Process","body":"A documented process."}],
+                "href":"/contact","cta_label":"Talk to our team"
+            })
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            result=build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn('page-about__section--media-showcase',html)
+            self.assertIn('page-about__section--variant-overlap',html)
+            self.assertIn('alt="Team working on the production line"',html)
+            self.assertIn('class="page-about__media-showcase-highlights"',html)
+            self.assertIn('href="/contact"',html)
+            self.assertIn("media-showcase",json.dumps(result["claims"]))
+            self.assertIn(".page-about__section--variant-overlap .page-about__media-showcase-copy",css)
+            self.assertIn("@media (max-width:760px)",css)
+            self.assertNotIn("style=",html)
+
+    def test_media_showcase_requires_safe_image_source_and_valid_content(self):
+        invalid=[
+            {"body":"Text","source":"facts.md","image":{"src":"javascript:alert(1)","alt":"Factory"}},
+            {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":" "}},
+            {"body":" ","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"}},
+            {"body":"Text","source":"../outside.md","image":{"src":"/x.jpg","alt":"Factory"}},
+            {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"image_side":"left"},
+            {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"highlights":[{"title":"Only title"}]},
+            {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"href":"/contact"},
+            {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"href":"/contact","cta_label":" "}
+        ]
+        for extra in invalid:
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"].append({"type":"media-showcase","heading":"Showcase",**extra})
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
+
 if __name__=="__main__": unittest.main()
