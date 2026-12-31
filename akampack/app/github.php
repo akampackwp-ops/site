@@ -1099,16 +1099,25 @@ function cms_github_import_legacy_token(string $token): bool
 
 function cms_github_repository_settings(): array
 {
-    // One fixed private repository is shared by every module and every order.
-    return ['repository' => 'akampackwp-ops/site', 'branch' => 'main'];
+    $config = cms_github_config_read();
+    $repository = trim((string) ($config['repository'] ?? ''));
+    $branch = trim((string) ($config['branch'] ?? ''));
+    if ($repository === '') $repository = 'akampackwp-ops/site';
+    if ($branch === '') $branch = 'main';
+    return ['repository' => $repository, 'branch' => $branch];
 }
 
 function cms_github_repository_settings_save(string $repository, string $branch, bool $verify = true, bool $bypassBackoff = false): array
 {
     $repository = trim($repository);
     $branch = trim($branch);
-    if ($repository !== 'akampackwp-ops/site' || $branch !== 'main') {
-        throw new InvalidArgumentException('مخزن و شاخه سفارش‌ها ثابت هستند و امکان تغییر آن‌ها وجود ندارد.');
+    if (preg_match('/\\A[A-Za-z0-9_.-]{1,100}\\/[A-Za-z0-9_.-]{1,100}\\z/D', $repository) !== 1
+        || array_intersect(explode('/', $repository), ['.', '..'])
+        || $branch === '' || strlen($branch) > 120
+        || preg_match('/[\\x00-\\x20~^:?*\\\\]/', $branch) === 1
+        || str_starts_with($branch, '/') || str_ends_with($branch, '/')
+        || str_contains($branch, '..') || str_contains($branch, '@{') || str_contains($branch, '//')) {
+        throw new InvalidArgumentException('نام مخزن یا شاخه GitHub معتبر نیست.');
     }
     $token = cms_github_token();
     if ($token === '') {
@@ -1170,14 +1179,21 @@ function cms_github_git_blob_read(string $sha, string $sourcePath): array
         throw new InvalidArgumentException('خواندن blob فقط برای فایل متعلق به سایت جاری مجاز است.');
     }
     $settings = cms_github_repository_settings();
-    if ($settings['repository'] !== 'akampackwp-ops/site' || $settings['branch'] !== 'main') {
-        throw new RuntimeException('مخزن مرکزی ثابت GitHub در دسترس نیست.');
+    $config = cms_github_config_read();
+    if ($settings['repository'] === '' || $settings['branch'] === ''
+        || ($config['repository'] ?? '') !== $settings['repository']
+        || ($config['branch'] ?? '') !== $settings['branch']
+        || empty($config['repository_verified_at'])) {
+        throw new RuntimeException('مخزن و شاخه GitHub این سایت تأیید نشده‌اند.');
     }
     $token = cms_github_token();
     if ($token === '') {
         throw new RuntimeException('اتصال مرکزی GitHub در دسترس نیست.');
     }
-    $url = 'https://api.github.com/repos/akampackwp-ops/site/git/blobs/' . rawurlencode($sha);
+    $parts = explode('/', $settings['repository'], 2);
+    if (count($parts) !== 2) throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
+    $url = 'https://api.github.com/repos/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1])
+        . '/git/blobs/' . rawurlencode($sha);
     return cms_github_http_request('GET', $url, $token, [], 20 * 1024 * 1024);
 }
 
@@ -1195,13 +1211,14 @@ function cms_github_api_request(string $repository, string $branch, string $meth
     $repository = trim($repository);
     $branch = trim($branch);
     $method = strtoupper($method);
-    if ($repository !== 'akampackwp-ops/site' || $branch !== 'main') {
-        throw new InvalidArgumentException('همه سفارش‌ها باید از مخزن مرکزی ثابت استفاده کنند.');
+    if (preg_match('/\\A[A-Za-z0-9_.-]{1,100}\\/[A-Za-z0-9_.-]{1,100}\\z/D', $repository) !== 1
+        || array_intersect(explode('/', $repository), ['.', '..'])) {
+        throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
     }
-    if (preg_match('/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/D', $repository) !== 1
-        || array_intersect(explode('/', $repository), ['.', '..'])
-        || $branch === '' || strlen($branch) > 120
-        || preg_match('/[\\x00-\\x20~^:?*\\\\]/', $branch)) {
+    if ($branch === '' || strlen($branch) > 120
+        || preg_match('/[\\x00-\\x20~^:?*\\\\]/', $branch) === 1
+        || str_starts_with($branch, '/') || str_ends_with($branch, '/')
+        || str_contains($branch, '..') || str_contains($branch, '@{') || str_contains($branch, '//')) {
         throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     }
     $siteFolderName = basename(dirname(__DIR__));
