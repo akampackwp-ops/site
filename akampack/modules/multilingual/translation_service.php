@@ -7639,6 +7639,51 @@ function cms_multilingual_shared_translation_delivery_path(string $locale): stri
     return 'sites/' . CMS_SITE_ID . '/translation-notices/shared-translations/multilingual-' . $locale . '.json';
 }
 
+/** Build the shared-string section used by both the aggregate order and the ChatGPT prompt. */
+function cms_multilingual_shared_translation_notice_block(string $locale, array $reviews): string
+{
+    if ($reviews === []) return '';
+    $deliveryPath = cms_multilingual_shared_translation_delivery_path($locale);
+    $lines = [
+        '## اجزای مشترک سربرگ، منو، پابرگ و متن‌های عمومی',
+        'این موارد در SQL ذخیره می‌شوند؛ فایل‌های published/' . $locale . '/_shared/header.html و footer.html را مستقیم ویرایش نکن.',
+        'فایل تحویل JSON را فقط در این مسیر بساز یا به‌روزرسانی کن: ' . $deliveryPath,
+        'فایل باید UTF-8 بدون BOM و JSON معتبر بدون Markdown باشد. CMS پس از اعتبارسنجی و ثبت موفق، فایل تحویل را حذف می‌کند.',
+        'همه موارد فهرست‌شده را در یک بسته کامل قرار بده و component_key و source_hash را دقیقاً حفظ کن.',
+    ];
+    $payload = [];
+    $seen = [];
+    foreach ($reviews as $review) {
+        if (!is_array($review)
+            || !is_string($review['component_key'] ?? null)
+            || !is_string($review['source_hash'] ?? null)
+            || !is_string($review['source'] ?? null)) {
+            throw new InvalidArgumentException('یکی از موارد دستورکار اجزای مشترک معتبر نیست.');
+        }
+        $key = (string) $review['component_key'];
+        $sourceHash = (string) $review['source_hash'];
+        if ($key === '' || isset($seen[$key])
+            || preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1) {
+            throw new InvalidArgumentException('کلید یا اثرانگشت یکی از اجزای مشترک معتبر نیست.');
+        }
+        $seen[$key] = true;
+        $lines[] = '- component_key: ' . $key
+            . ' | source_hash: ' . $sourceHash
+            . ' | متن فارسی: ' . json_encode((string) $review['source'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $payload[] = [
+            'component_key' => $key,
+            'source_hash' => $sourceHash,
+            'translation' => '<متن ترجمه‌شده>',
+        ];
+    }
+    $lines[] = 'محتوای فایل JSON تحویل دقیقاً با این ساختار باشد و متن ترجمه‌شده جایگزین placeholder شود:';
+    $lines[] = json_encode(
+        ['locale' => $locale, 'translations' => $payload],
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+    );
+    return implode("\n", $lines);
+}
+
 /** Receive one GitHub JSON delivery per enabled locale and consume it only after validation. */
 function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $limit = 100): array
 {
