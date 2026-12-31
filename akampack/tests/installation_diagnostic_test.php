@@ -95,6 +95,10 @@ $assert(!preg_match('/\\b(?:INSERT\\s+INTO|UPDATE\\s+|DELETE\\s+FROM|REPLACE\\s+
 $assert(str_contains((string) $runner, 'cms_migration_build_plan($manifest, $rows)'), 'diagnostic validates migration history and checksums');
 $assert(str_contains((string) $runner, 'cms_migration_navigation_appearance_schema_state($pdo)'), 'diagnostic inspects migration 019 schema postcondition');
 $assert(str_contains((string) $runner, 'cms_migration_media_original_filename_database_state($pdo)'), 'diagnostic inspects migration 020 schema postcondition');
+$assert(str_contains((string) $runner, 'cms_migration_content_robots_state($pdo)')
+    && str_contains((string) $runner, 'cms_migration_media_content_sha256_database_state($pdo)')
+    && str_contains((string) $runner, 'cms_migration_site_favicon_database_state($pdo)'),
+    'read-only installation diagnostics inspect migrations 021 through 023, including the media digest and saved favicon schema');
 $assert(!str_contains((string) $runner, "GET_LOCK(") && !str_contains((string) $runner, 'RELEASE_LOCK('), 'diagnostic never acquires or releases migration locks');
 $assert(!preg_match('/\b(?:mkdir|fopen|file_put_contents|chmod|unlink|link|rename)\s*\(/', (string) $runner), 'diagnostic runner does not mutate filesystem state');
 $assert(str_contains((string) $runner, 'was not executed') && str_contains((string) $runner, 'Credentials and SQL values are not printed'), 'diagnostic does not execute config or expose credentials');

@@ -156,6 +156,21 @@ if (cms_migration_media_content_sha256_column_state(null) !== 'missing'
     throw new RuntimeException('Media SHA-256 migration schema-state checks failed.');
 }
 
+$faviconColumnPresent = ['COLUMN_TYPE' => 'char(26)', 'IS_NULLABLE' => 'YES', 'COLUMN_DEFAULT' => null, 'EXTRA' => ''];
+$faviconColumnCases = [
+    ['missing favicon column', null, 'missing'],
+    ['exact nullable ULID column', $faviconColumnPresent, 'present'],
+    ['wrong column type', array_merge($faviconColumnPresent, ['COLUMN_TYPE' => 'varchar(26)']), 'inconsistent'],
+    ['non-nullable column', array_merge($faviconColumnPresent, ['IS_NULLABLE' => 'NO']), 'inconsistent'],
+    ['unexpected default', array_merge($faviconColumnPresent, ['COLUMN_DEFAULT' => '']), 'inconsistent'],
+    ['unexpected generated column', array_merge($faviconColumnPresent, ['EXTRA' => 'VIRTUAL GENERATED']), 'inconsistent'],
+];
+foreach ($faviconColumnCases as [$label, $column, $expected]) {
+    if (cms_migration_site_favicon_column_state($column) !== $expected) {
+        throw new RuntimeException('Migration 023 favicon schema-state test failed: ' . $label);
+    }
+}
+
 $makeMigration = static function (string $version, string $sql): array {
     return ['version' => $version, 'checksum' => hash('sha256', $sql), 'sql' => $sql];
 };
