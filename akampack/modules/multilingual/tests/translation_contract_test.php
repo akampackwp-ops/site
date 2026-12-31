@@ -34,8 +34,11 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, "'translation-requested'")
     && str_contains($noticeSource, '$queueDraftBuild->execute')
     && str_contains($noticeSource, "'draft_builds_queued'")
-    && str_contains($noticeSource, 'cms_multilingual_content_translation_file_path'),
-    'each locale notice also queues generation of the matching private HTML translation draft');
+    && str_contains($noticeSource, 'cms_multilingual_content_translation_file_path')
+    && str_contains($noticeSource, 'akampack/docs-brand/README.md')
+    && !str_contains($noticeSource, 'وطن گسترده ایرانیان')
+    && !str_contains($noticeSource, 'آکام‌پک'),
+    'each locale notice queues its private HTML draft and reads brand identity only from the active docs-brand reference');
 
 $assert(str_contains($noticeSource, '$needsDraftBuild')
     && str_contains($noticeSource, 'Never rebuild an already-pending private draft during a routine settings save.')
@@ -57,6 +60,8 @@ $assert($aggregatePublisher !== ''
     && str_contains($aggregatePublisher, "source.status = 'published'")
     && str_contains($aggregatePublisher, "implode")
     && str_contains($aggregatePublisher, "'DELETE'")
+    && str_contains($aggregatePublisher, 'catch (CmsGitHubNotFoundException $missingAggregate)')
+    && str_contains($aggregatePublisher, "require_once dirname(__DIR__, 2) . '/app/github.php';")
     && str_contains($githubApiSource, "multilingual-[a-z]{2,3}"),
     'GitHub publishes one current-source consolidated text order per locale and safely retires superseded per-page notice files');
 
