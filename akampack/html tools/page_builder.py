@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -23,6 +23,20 @@ def slug_for(name):
     stem=Path(name).stem.lower()
     slug=re.sub(r"[^a-z0-9_-]+","-",stem).strip("-")
     return slug or "page"
+def validate_brand_source(source, site_root):
+    normalized=source.replace("\\\\","/") if isinstance(source,str) else ""
+    if (not normalized or normalized.startswith("/") or re.match(r"^[A-Za-z]:",normalized) or
+        ".." in Path(normalized).parts):
+        raise ValueError("Brand source must be a relative docs-brand path.")
+    if not site_root:
+        raise ValueError("A configured site root is required to verify docs-brand sources.")
+    docs_root=(Path(site_root).resolve()/"docs-brand").resolve()
+    candidate=(docs_root/normalized).resolve()
+    try: candidate.relative_to(docs_root)
+    except ValueError: raise ValueError("Brand source resolves outside docs-brand.")
+    if not candidate.is_file():
+        raise ValueError(f"Brand source not found in docs-brand: {source}")
+    return normalized
 def validate_spec(spec, page_name, site_root):
     if not isinstance(spec,dict): raise ValueError("Specification root must be an object.")
     title=spec.get("title")
@@ -169,6 +183,41 @@ def validate_spec(spec, page_name, site_root):
                 values=row.get("values")
                 if not isinstance(values,list) or len(values)!=len(columns) or any(not isinstance(v,str) for v in values):
                     raise ValueError("Each comparison row must have one text value per column.")
+        if kind=="cards":
+            items=section.get("items")
+            if not isinstance(items,list) or not 2<=len(items)<=12:
+                raise ValueError("cards requires between two and twelve items.")
+            if section.get("layout","grid") not in {"grid","stack"}:
+                raise ValueError("cards layout must be grid or stack.")
+            columns=section.get("columns",3)
+            if not isinstance(columns,int) or isinstance(columns,bool) or not 2<=columns<=4:
+                raise ValueError("cards columns must be an integer from two to four.")
+            for item in items:
+                if not isinstance(item,dict) or not all(isinstance(item.get(key),str) and item[key].strip() for key in ("title","body")):
+                    raise ValueError("Each card requires a title and body.")
+                if "eyebrow" in item and not isinstance(item["eyebrow"],str):
+                    raise ValueError("Card eyebrow must be text.")
+                if item.get("image") is not None:
+                    image=item["image"]
+                    if not isinstance(image,dict): raise ValueError("Card image must be an object.")
+                    safe_url(image.get("src"),image=True)
+                    if not isinstance(image.get("alt"),str) or not image["alt"].strip():
+                        raise ValueError("Card images require meaningful alt text.")
+                if bool(item.get("href")) != bool(item.get("cta_label")):
+                    raise ValueError("Card href and cta_label must be provided together.")
+                if item.get("href"): safe_url(item["href"])
+                if item.get("cta_label") is not None and not isinstance(item["cta_label"],str):
+                    raise ValueError("Card cta_label must be text.")
+        if kind=="stats":
+            items=section.get("items")
+            if not isinstance(items,list) or not 2<=len(items)<=8:
+                raise ValueError("stats requires between two and eight items.")
+            for item in items:
+                if not isinstance(item,dict) or not all(isinstance(item.get(key),str) and item[key].strip() for key in ("value","label","source")):
+                    raise ValueError("Each stat requires value, label, and a docs-brand source path.")
+                if "detail" in item and not isinstance(item["detail"],str):
+                    raise ValueError("Stat detail must be text.")
+                validate_brand_source(item["source"],site_root)
         if kind=="feature-grid":
             items=section.get("items")
             if not isinstance(items,list) or not items: raise ValueError("feature-grid requires items.")
@@ -336,6 +385,29 @@ def render_section(section, prefix, index):
             for value in row["values"]: out.append(f'<td>{esc(value)}</td>')
             out.append("</tr>")
         out.append("</tbody></table></div>")
+    elif kind=="cards":
+        layout=section.get("layout","grid")
+        columns=section.get("columns",3)
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__cards {prefix}__cards--{layout} {prefix}__cards--cols-{columns}">')
+        for item in section["items"]:
+            out.append(f'<article class="{prefix}__card">')
+            if item.get("image"):
+                image=item["image"]
+                out.append(f'<img class="{prefix}__card-image" src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async">')
+            out.append(f'<div class="{prefix}__card-content">')
+            if item.get("eyebrow"): out.append(f'<p class="{prefix}__card-eyebrow">{esc(item["eyebrow"])}</p>')
+            out.append(f'<h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p>')
+            if item.get("href"):
+                out.append(f'<a class="{prefix}__card-link" href="{esc(safe_url(item["href"]))}">{esc(item["cta_label"])}</a>')
+            out.append("</div></article>")
+        out.append("</div>")
+    elif kind=="stats":
+        out.append(f'<h2>{heading}</h2><dl class="{prefix}__stats">')
+        for item in section["items"]:
+            out.append(f'<div class="{prefix}__stat"><dt>{esc(item["label"])}</dt><dd><strong>{esc(item["value"])}</strong>')
+            if item.get("detail"): out.append(f'<span>{esc(item["detail"])}</span>')
+            out.append("</dd></div>")
+        out.append("</dl>")
     elif kind=="feature-grid":
         out.append(f"<h2>{heading}</h2><div class=\"{prefix}__grid\">")
         for item in section["items"]:
@@ -392,7 +464,27 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     meta.extend(render_section(section,prefix,i) for i,section in enumerate(spec["sections"],1))
     meta += ['</main>','</body>','</html>','']
     tokens=spec["design_tokens"]
-    css=f"""\n.{prefix} {{ --{prefix}-primary:{tokens["color_primary"]}; --{prefix}-on-primary:{tokens["color_on_primary"]}; --{prefix}-text:{tokens["color_text"]}; --{prefix}-surface:{tokens["color_surface"]}; --{prefix}-muted:{tokens["color_muted"]}; --{prefix}-border:{tokens["color_border"]}; width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; color:var(--{prefix}-text); background:var(--{prefix}-surface); font-family:{tokens["font_family"]}; font-size:{tokens["font_size_px"]}px; line-height:{tokens["line_height"]}; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid var(--{prefix}-border); padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__group {{ min-width:0; }}
+    css=f"""\n.{prefix} {{ --{prefix}-primary:{tokens["color_primary"]}; --{prefix}-on-primary:{tokens["color_on_primary"]}; --{prefix}-text:{tokens["color_text"]}; --{prefix}-surface:{tokens["color_surface"]}; --{prefix}-muted:{tokens["color_muted"]}; --{prefix}-border:{tokens["color_border"]}; width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; color:var(--{prefix}-text); background:var(--{prefix}-surface); font-family:{tokens["font_family"]}; font-size:{tokens["font_size_px"]}px; line-height:{tokens["line_height"]}; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}
+.{prefix}__cards {{ display:grid; gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__cards--grid {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
+.{prefix}__cards--cols-2 {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+.{prefix}__cards--cols-3 {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
+.{prefix}__cards--cols-4 {{ grid-template-columns:repeat(4,minmax(0,1fr)); }}
+.{prefix}__cards--stack {{ display:flex; flex-direction:column; }}
+.{prefix}__card {{ display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; background:var(--{prefix}-surface); }}
+.{prefix}__card-image {{ display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }}
+.{prefix}__card-content {{ display:flex; flex:1; flex-direction:column; align-items:flex-start; padding:20px; }}
+.{prefix}__card-eyebrow {{ margin:0 0 8px; color:var(--{prefix}-muted); font-size:.875em; }}
+.{prefix}__card-content h3 {{ margin:0 0 10px; }}
+.{prefix}__card-content p {{ margin:0 0 16px; }}
+.{prefix}__card-link {{ margin-block-start:auto; color:var(--{prefix}-primary); font-weight:600; text-underline-offset:3px; }}
+.{prefix}__stats {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:{tokens["grid_gap_px"]}px; margin:0; }}
+.{prefix}__stat {{ min-width:0; padding:20px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}
+.{prefix}__stat dt {{ color:var(--{prefix}-muted); }}
+.{prefix}__stat dd {{ display:flex; flex-direction:column; gap:4px; margin:8px 0 0; }}
+.{prefix}__stat strong {{ color:var(--{prefix}-primary); font-size:clamp(1.5rem,3vw,2.5rem); line-height:1.2; }}
+.{prefix}__stat span {{ color:var(--{prefix}-muted); font-size:.9em; }}
+\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid var(--{prefix}-border); padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__group {{ min-width:0; }}
 .{prefix}__group--grid {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}
 .{prefix}__group--stack {{ display:flex; flex-direction:column; gap:{tokens["grid_gap_px"]}px; }}
 .{prefix}__group--cols-1 {{ grid-template-columns:1fr; }}
@@ -407,7 +499,7 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__tab[aria-selected="true"] {{ border-color:currentColor; font-weight:700; }}
 .{prefix}__tab:focus-visible, .{prefix}__tab-panel:focus-visible {{ outline:2px solid currentColor; outline-offset:3px; }}
 .{prefix}__tab-panel {{ padding-block:18px; line-height:1.8; }}
-.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
+.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid, .{prefix}__cards--grid {{ grid-template-columns:1fr; }} }}\n"""
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
     def appearance_rules(items, parent_index=""):
