@@ -101,6 +101,11 @@ $assert(str_contains($noticeSource, 'اثر انگشت نسخه محتوای ف�
     && str_contains($service, "str_contains(\$noticeContent, 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . \$artifact['source_fingerprint'])"),
     'the notice fingerprint label matches the delivery handler so completed translation notices can close');
 
+$assert(!str_contains($noticeSource, 'cms_multilingual_build_source_entry(')
+    && str_contains($noticeSource, 'if (!$sourceOutputValid)')
+    && str_contains($noticeSource, 'برای جلوگیری از بازنویسی خودکار'),
+    'translation notice creation verifies the existing Persian HTML and never rebuilds or overwrites the published source');
+
 $assert(str_contains($noticeSource, '$needsDraftBuild')
     && str_contains($noticeSource, 'Never rebuild an already-pending private draft during a routine settings save.')
     && str_contains($noticeSource, 'pending_body_html_path'),
