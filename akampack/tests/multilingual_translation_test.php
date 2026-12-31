@@ -15,6 +15,7 @@ $publishedRules = (string) file_get_contents($siteRoot . '/published/.htaccess')
 $module = (string) file_get_contents($siteRoot . '/modules/multilingual/module.php');
 $static = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents($siteRoot . '/static.php'));
 $settings = (string) file_get_contents($siteRoot . '/admin/settings.php');
+$githubAdmin = (string) file_get_contents($siteRoot . '/admin/github.php');
 $draftEndpoint = (string) file_get_contents($siteRoot . '/admin/multilingual-draft.php');
 
 $documentBuilderStart = strpos($service, 'function cms_multilingual_build_document(');
@@ -107,19 +108,31 @@ $assert(str_contains($service, "seo_description, seo_keyword, robots, source_has
     && str_contains($service, 'cms_multilingual_strip_chatbot_runtime_widget($sourceBytes)'),
     'source SEO keywords and featured-image metadata flow into generated locale mirrors while runtime chatbot markup is excluded');
 
-$assert(str_contains($service, 'عنوان سئو برای ترجمه')
-    && str_contains($service, 'کلیدواژه سئو برای ترجمه')
-    && str_contains($service, 'توضیحات سئو برای ترجمه')
-    && str_contains($service, 'title و og:title و twitter:title و headline')
-    && str_contains($service, 'meta description و og:description و twitter:description')
-    && str_contains($service, 'meta name=keywords')
-    && str_contains($service, 'og:image:alt')
-    && str_contains($service, 'twitter:image:alt')
-    && str_contains($service, 'caption شیء ImageObject در JSON-LD')
-    && str_contains($service, 'URL تصویر، فایل تصویر و شناسه رسانه را دقیقاً حفظ کن')
-    && str_contains($service, 'robots، canonical، hreflang')
-    && !str_contains($service, 'اطلاعات و امتیاز سئو خارج از این فرایند'),
-    'manual translation notices cover every SEO title/description/keyword surface and featured-image alt/schema caption while protecting image URLs, canonical, hreflang and robots');
+$noticeStart = strpos($service, 'function cms_multilingual_publish_translation_notices(');
+$noticeEnd = strpos($service, 'function cms_multilingual_publish_queued_translation_notices(', $noticeStart === false ? 0 : $noticeStart);
+$noticeBody = $noticeStart !== false && $noticeEnd !== false
+    ? substr($service, $noticeStart, $noticeEnd - $noticeStart) : '';
+$githubAdmin = (string) file_get_contents($siteRoot . '/admin/github.php');
+$assert(str_contains($noticeBody, 'Track only translation-relevant source content')
+    && str_contains($noticeBody, "source['excerpt']")
+    && !str_contains($noticeBody, 'seo_title')
+    && !str_contains($noticeBody, 'seo_keyword')
+    && !str_contains($noticeBody, 'seo_description')
+    && !str_contains($noticeBody, 'عنوان سئو برای ترجمه')
+    && !str_contains($noticeBody, 'کلیدواژه سئو برای ترجمه')
+    && !str_contains($noticeBody, 'توضیحات سئو برای ترجمه'),
+    'SEO-only changes stay outside translation notices and do not alter their source fingerprint');
+$assert(str_contains($noticeBody, "'translation-notices/' . \$locale . '/' . \$contentId . '.txt'")
+    && str_contains($noticeBody, "'/translation-notices/multilingual-' . \$locale . '.txt'")
+    && str_contains($noticeBody, 'consolidated multilingual-')
+    && str_contains($noticeBody, "'DELETE'")
+    && str_contains($noticeBody, 'Remove legacy per-page notice files only after the consolidated file is confirmed')
+    && str_contains($githubAdmin, 'CASE WHEN notice.source_fingerprint = SHA2(CONCAT(source.source_hash, CHAR(31),')
+    && str_contains($githubAdmin, 'multilingual-\' . \$locale')
+    && str_contains($githubAdmin, 'جزئیات کامل وضعیت')
+    && str_contains($githubAdmin, 'HTML فارسی:')
+    && str_contains($githubAdmin, 'HTML مقصد:'),
+    'translation notices are consolidated per locale, legacy files are removed only after confirmation, and the dashboard exposes every source/destination path');
 
 $sourceIdentity = '01MASTFVG6F7CN3VKF72N2H3XY';
 $assert(cms_multilingual_mirror_destination_relative_path(
