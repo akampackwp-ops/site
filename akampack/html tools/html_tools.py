@@ -306,6 +306,13 @@ def content_blueprint_command(args):
     from content_blueprint import build_content_blueprint
     result = build_content_blueprint(TOOL_DIR / "output", name)
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["blueprint"]["status"], "sections": len(result["blueprint"]["sections"]), "readiness": result["blueprint"]["readiness"]}, ensure_ascii=False, indent=2))
+
+def writing_packet_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from writing_packet import build_writing_packet
+    result = build_writing_packet(TOOL_DIR / "output", name, args.language or "fa", args.tone or "")
+    print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["packet"]["status"], "sections": len(result["packet"]["sections"]), "approval": result["packet"]["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -334,6 +341,11 @@ def main():
     p = sub.add_parser("content-blueprint", help="Collect traceable brand-source excerpts for each page section.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.set_defaults(func=content_blueprint_command)
+    p = sub.add_parser("writing-packet", help="Compile source-bounded writing instructions and claim ledger schema.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--language", default="fa", help="Content language code.")
+    p.add_argument("--tone", help="Tone only when supported by approved brand guidance.")
+    p.set_defaults(func=writing_packet_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
