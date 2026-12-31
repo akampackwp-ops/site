@@ -418,7 +418,7 @@ $assert(!str_contains($settingsContent, 'admin/multilingual-draft.php?source_id=
     && str_contains($draftDownload, "cms_require_permission('settings.manage')")
     && str_contains($draftDownload, 'Content-Disposition: attachment')
     && str_contains($draftDownload, 'is_link($current)')
-    && !str_contains($draftDownload, "in_array($locale, ['ar', 'en'], true)")
+    && !str_contains($draftDownload, "in_array(\$locale, ['ar', 'en'], true)")
     && str_contains($draftDownload, 'language.is_enabled = 1')
     && str_contains($draftDownload, 'language.is_source = 0')
     && str_contains($draftDownload, 'Cache-Control: private, no-store'),
