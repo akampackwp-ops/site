@@ -511,6 +511,19 @@ def browser_audit_command(args):
     result = run_browser_audit(target, workspace_root() / "output" / "pages", name, args.executable, args.timeout)
     print(json.dumps({"json": result["json_path"], "markdown": result["markdown_path"], "summary": result["summary"], "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
+def browser_fix_draft_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    audit = Path(args.audit).expanduser().resolve() if args.audit else workspace_root() / "output" / "pages" / f"{Path(name).stem}.browser-audit.json"
+    from browser_fix_draft import build_browser_fix_draft
+    result = build_browser_fix_draft(audit, name, workspace_root() / "output", args.output_dir)
+    print(json.dumps({
+        "json": result["json_path"], "markdown": result["markdown_path"],
+        "findings": result["finding_count"], "status": result["status"],
+        "source_files_modified": False, "approval_required": True
+    }, ensure_ascii=False, indent=2))
+
+
 def visual_compare_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -743,6 +756,11 @@ def main():
     p.add_argument("--executable", help="Optional Chromium executable path.")
     p.add_argument("--timeout", type=int, default=30000, help="Navigation timeout in milliseconds.")
     p.set_defaults(func=browser_audit_command)
+    p = sub.add_parser("browser-fix-draft", help="Create a human-reviewable CSS correction brief from browser-audit evidence; never writes patches.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--audit", help="Browser-audit JSON; defaults to output/pages/<page>.browser-audit.json.")
+    p.add_argument("--output-dir", help="Optional report directory; defaults to output/pages.")
+    p.set_defaults(func=browser_fix_draft_command)
     p = sub.add_parser("visual-compare", help="Assemble browser captures and positively reviewed references into a multimodal comparison packet.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--audit", help="Optional browser-audit JSON path.")
