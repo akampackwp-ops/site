@@ -1633,7 +1633,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
             foreach ($measurementMatches as $measurementMatch) {
                 $number = (string) ($measurementMatch['number'] ?? '');
                 $unit = cms_multilingual_measurement_unit_key((string) ($measurementMatch['unit'] ?? ''));
-                if (strtolower(explode('-', $locale)[0]) === 'en') {
+                if ($locale !== '' && strtolower(explode('-', $locale)[0]) !== 'fa') {
                     $number = strtr($number, ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9','٫'=>'.','٬'=>',','−'=>'-']);
                 }
                 $measurementSequence[] = $number . "\0" . $unit;
@@ -1647,7 +1647,7 @@ function cms_multilingual_protected_translation_tokens(string $value, string $lo
         foreach ($matches[0] as $match) {
             $token = (string) $match[0];
             if ($kind === 'number') {
-                if (strtolower(explode('-', $locale)[0]) === 'en') {
+                if ($locale !== '' && strtolower(explode('-', $locale)[0]) !== 'fa') {
                     $token = strtr($token, ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9','٫'=>'.','٬'=>',','−'=>'-']);
                 }
                 $numberSequence[] = $token;
@@ -1697,7 +1697,7 @@ function cms_multilingual_arabic_technical_codes_are_spaced(string $text): bool
 function cms_multilingual_translation_preserves_protected_tokens(string $source, string $translation, string $locale = ''): bool
 {
     if (preg_match('//u', $source) !== 1 || preg_match('//u', $translation) !== 1) return false;
-    if (strtolower(explode('-', $locale)[0]) === 'en'
+    if ($locale !== '' && strtolower(explode('-', $locale)[0]) !== 'fa'
         && preg_match('/[۰-۹٠-٩]/u', $translation) === 1) return false;
     if (strtolower(explode('-', $locale)[0]) === 'ar'
         && !cms_multilingual_arabic_technical_codes_are_spaced($translation)) return false;
@@ -1899,7 +1899,7 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
             . ($diagnostic !== '' ? ' محل و نمونه: ' . $diagnostic : '')
         );
     }
-    if ($baseLocale === 'en' && preg_match('/[۰-۹٠-٩]/u', $checkedText) === 1) {
+    if (preg_match('/[۰-۹٠-٩]/u', $checkedText) === 1) {
         $diagnostic = '';
         $digitPattern = '/[۰-۹٠-٩]/u';
         foreach (($textResult['nodes'] ?? []) as $node) {
@@ -1917,7 +1917,7 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
             }
         }
         throw new DomainException(
-            'در خروجی انگلیسی رقم فارسی یا عربی باقی مانده است؛ همه اعداد باید با رقم لاتین نوشته شوند.'
+            'در خروجی زبان مقصد رقم فارسی یا عربی‌هندی باقی مانده است؛ همه اعداد باید با رقم لاتین 0 تا 9 نوشته شوند.'
             . ($diagnostic !== '' ? ' محل و نمونه: ' . $diagnostic : '')
         );
     }
