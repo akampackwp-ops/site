@@ -7787,7 +7787,23 @@ function cms_multilingual_refresh_sent_aggregate_order(PDO $pdo, string $locale)
     if ($sharedReviews !== []) $body .= "\n\n" . cms_multilingual_shared_translation_notice_block($locale, $sharedReviews) . "\n";
     $encoded = is_string($existing['content'] ?? null) ? (string) $existing['content'] : '';
     $existingBody = $encoded !== '' ? base64_decode($encoded, true) : false;
-    if (is_string($existingBody) && hash_equals($body, $existingBody)) return ['status' => 'unchanged'];
+    if (is_string($existingBody) && hash_equals($body, $existingBody)) {
+        if ($rows !== []) {
+            $updateNoticeSha = $pdo->prepare(
+                "UPDATE mod_multilingual_translation_notices
+                 SET github_sha = :github_sha
+                 WHERE locale = :locale AND notice_path = :notice_path AND status = 'sent'"
+            );
+            foreach ($rows as $row) {
+                $updateNoticeSha->execute([
+                    'github_sha' => $existingSha,
+                    'locale' => $locale,
+                    'notice_path' => (string) $row['notice_path'],
+                ]);
+            }
+        }
+        return ['status' => 'unchanged'];
+    }
     $written = cms_github_workspace_request('PUT', $aggregatePath, [
         'message' => 'Refresh remaining multilingual-' . $locale . ' translation order',
         'content' => base64_encode($body),
