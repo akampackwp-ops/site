@@ -248,6 +248,31 @@ class InteractionAuditTests(unittest.TestCase):
         ]}]}, [], [])
         self.assertNotIn("invalid-form-control-without-associated-text", [x["code"] for x in issues])
 
+
+    def test_reports_error_summary_without_field_links(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaInvalid": "true"}
+        ], "errorSummaries": [{"id": "form-errors", "text": "Please correct the highlighted fields.", "linkedFieldIds": [], "missingTargets": []}]}]}, [], [])
+        self.assertIn("form-error-summary-without-field-links", [x["code"] for x in issues])
+
+    def test_reports_error_summary_link_to_missing_target(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [],
+            "errorSummaries": [{"id": "form-errors", "text": "Email is invalid.", "linkedFieldIds": [], "missingTargets": ["email-field"]}]}]}, [], [])
+        self.assertIn("form-error-summary-link-target-missing", [x["code"] for x in issues])
+
+    def test_reports_invalid_field_not_linked_from_summary(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaInvalid": "true"},
+            {"id": "phone", "visible": True, "disabled": False, "ariaInvalid": "true"}
+        ], "errorSummaries": [{"id": "form-errors", "text": "Email needs attention.", "linkedFieldIds": ["email"], "missingTargets": []}]}]}, [], [])
+        self.assertIn("invalid-field-not-linked-from-error-summary", [x["code"] for x in issues])
+
+    def test_accepts_error_summary_with_valid_field_link(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaInvalid": "true"}
+        ], "errorSummaries": [{"id": "form-errors", "text": "Email is invalid.", "linkedFieldIds": ["email"], "missingTargets": []}]}]}, [], [])
+        self.assertFalse(any(x["code"] in {"form-error-summary-without-field-links", "form-error-summary-link-target-missing", "invalid-field-not-linked-from-error-summary"} for x in issues))
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
