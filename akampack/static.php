@@ -949,17 +949,31 @@ if ($canServe) {
             $pageSourceIdentity = strtoupper($pageIdentityMatch[1]);
         }
         $pageIdentityRoutes = [];
+        $pageIdentityMap = null;
         $pageIdentityMapFile = $published . DIRECTORY_SEPARATOR . 'locale-page-map.html';
-        if ($pageSourceIdentity !== '' && !is_link($pageIdentityMapFile)
-            && is_file($pageIdentityMapFile) && filesize($pageIdentityMapFile) <= 8_388_608
-            && is_readable($pageIdentityMapFile)) {
+        if (!is_link($pageIdentityMapFile) && is_file($pageIdentityMapFile)
+            && filesize($pageIdentityMapFile) <= 8_388_608 && is_readable($pageIdentityMapFile)) {
             $pageIdentityMapRaw = file_get_contents($pageIdentityMapFile);
-            $pageIdentityMap = is_string($pageIdentityMapRaw) ? json_decode($pageIdentityMapRaw, true) : null;
-            if (is_array($pageIdentityMap) && ($pageIdentityMap['schema'] ?? null) === 1
-                && is_array($pageIdentityMap['pages'] ?? null)
-                && is_array($pageIdentityMap['pages'][$pageSourceIdentity] ?? null)) {
-                $pageIdentityRoutes = $pageIdentityMap['pages'][$pageSourceIdentity];
+            $decodedPageIdentityMap = is_string($pageIdentityMapRaw) ? json_decode($pageIdentityMapRaw, true) : null;
+            if (is_array($decodedPageIdentityMap) && ($decodedPageIdentityMap['schema'] ?? null) === 1
+                && is_array($decodedPageIdentityMap['pages'] ?? null)) {
+                $pageIdentityMap = $decodedPageIdentityMap;
             }
+        }
+        if ($pageSourceIdentity === '' && is_array($pageIdentityMap)) {
+            $currentLocaleRelative = is_string($realFile) && is_string($localeRootReal)
+                ? str_replace(DIRECTORY_SEPARATOR, '/', substr($realFile, strlen($localeRootReal) + 1)) : '';
+            foreach ($pageIdentityMap['pages'] as $candidateIdentity => $candidateRoutes) {
+                if (is_string($candidateIdentity) && preg_match('/\\A[A-Z0-9]{26}\\z/D', $candidateIdentity) === 1
+                    && is_array($candidateRoutes) && ($candidateRoutes[$locale] ?? null) === $currentLocaleRelative) {
+                    $pageSourceIdentity = $candidateIdentity;
+                    break;
+                }
+            }
+        }
+        if ($pageSourceIdentity !== '' && is_array($pageIdentityMap)
+            && is_array($pageIdentityMap['pages'][$pageSourceIdentity] ?? null)) {
+            $pageIdentityRoutes = $pageIdentityMap['pages'][$pageSourceIdentity];
         }
         $resolveFallbackHref = static function (string $targetLocale, string $fallbackHref) use ($pageIdentityRoutes): string {
             $relative = $pageIdentityRoutes[$targetLocale] ?? null;
