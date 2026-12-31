@@ -300,6 +300,16 @@ def prepare(args):
 
 def brand_knowledge_command(args):
     ensure_workspace()
+    config = active_project_config()
+    site_value = config.get("site_root")
+    if not site_value:
+        raise SystemExit("No active site is configured. Run select-site or init first.")
+    docs_root = Path(site_value).expanduser().resolve() / "docs-brand"
+    if not docs_root.is_dir():
+        raise SystemExit(f"Brand documents folder not found: {docs_root}")
+    # Refresh the source index before rebuilding the knowledge ledger so this
+    # command never silently reviews stale document text.
+    write_json(workspace_root() / "output" / "brand-docs-index.json", read_brand_docs(docs_root))
     from brand_knowledge import build_brand_knowledge
     result = build_brand_knowledge(workspace_root() / "output")
     summary = result["knowledge"]["summary"]
