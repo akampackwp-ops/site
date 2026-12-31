@@ -689,7 +689,7 @@ def browser_compare_command(args):
     after = Path(args.after).expanduser().resolve() if args.after else workspace_root() / "output" / "pages" / f"{Path(name).stem}.browser-audit.json"
     from browser_regression import compare_browser_audits
     result = compare_browser_audits(before, after, workspace_root() / "output" / "pages", name)
-    print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
+    print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "gallery": result.get("gallery_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
