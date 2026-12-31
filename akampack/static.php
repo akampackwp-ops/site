@@ -156,6 +156,54 @@ if (!is_string($locale)
     http_response_code(400);
     exit('مسیر خروجی معتبر نیست.');
 }
+// Resolve translated page/article slug aliases before the authoritative route map;
+// otherwise a renamed slug would be rejected as a missing route before its 301 is read.
+if ($moduleActive && in_array($type, ['page', 'article'], true)
+    && preg_match('/\\A[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*\\z/uD', $slug) === 1) {
+    $slugRedirectFile = $published . DIRECTORY_SEPARATOR . $locale . DIRECTORY_SEPARATOR . '_redirects.html';
+    if (!is_link($slugRedirectFile) && is_file($slugRedirectFile)
+        && filesize($slugRedirectFile) <= 1_048_576 && is_readable($slugRedirectFile)) {
+        $slugRedirectRaw = file_get_contents($slugRedirectFile);
+        $slugRedirects = is_string($slugRedirectRaw) ? json_decode($slugRedirectRaw, true) : null;
+        if (is_array($slugRedirects) && !array_is_list($slugRedirects)) {
+            $redirectTypes = $type === 'article' ? ['article'] : ['page', 'article'];
+            foreach ($redirectTypes as $redirectType) {
+                $slugRedirect = $slugRedirects[$redirectType . ':' . $slug] ?? null;
+                if (!is_array($slugRedirect)) continue;
+                $redirectStatus = $slugRedirect['status'] ?? null;
+                if ($redirectStatus === 410) {
+                    http_response_code(410);
+                    header('X-Robots-Tag: noindex, nofollow', true);
+                    header('Cache-Control: public, max-age=0, must-revalidate', true);
+                    exit('این مسیر دیگر منتشر نمی‌شود.');
+                }
+                $redirectSlug = $slugRedirect['slug'] ?? null;
+                if (!in_array($redirectStatus, [301, 302], true)
+                    || !is_string($redirectSlug)
+                    || preg_match('/\\A[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*\\z/uD', $redirectSlug) !== 1
+                    || $redirectSlug === $slug) {
+                    continue;
+                }
+                $redirectPrefix = '';
+                foreach ($localePrefixMap as $candidatePrefix => $candidateLocale) {
+                    if ($candidateLocale === $locale) {
+                        $redirectPrefix = (string) $candidatePrefix;
+                        break;
+                    }
+                }
+                $redirectBasePath = str_replace('\\\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/static.php')));
+                $redirectBasePath = $redirectBasePath === '/' || $redirectBasePath === '.'
+                    ? '' : rtrim($redirectBasePath, '/');
+                $redirectTarget = $redirectBasePath . '/'
+                    . ($redirectPrefix !== '' ? $redirectPrefix . '/' : '')
+                    . ($redirectType === 'article' ? 'article/' : '')
+                    . rawurlencode($redirectSlug) . '/';
+                header('Location: ' . $appendRequestQuery($redirectTarget), true, (int) $redirectStatus);
+                exit;
+            }
+        }
+    }
+}
 // Root-level page slugs resolve from the route manifest. Articles retain their
 // explicit /article/ route; old root-level article URLs are redirected below.
 $legacyRootArticleRequest = false;
