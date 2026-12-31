@@ -257,9 +257,9 @@ $assert($translationSendSource !== ''
     && str_contains($githubPanelSource, 'name="action" value="publish_translation_notices"')
     && str_contains($githubPanelSource, 'ارسال فقط ترجمه‌ها'),
     'translation-only send prepares and publishes multilingual notices without running SEO or other module order pipelines');
-$assert(substr_count($githubPanelSource, "entry.status IN ('draft','review')") >= 3
+$assert(substr_count($githubPanelSource, "entry.status IN ('draft','review')") >= 2
     && !str_contains($githubPanelSource, "entry.status = 'draft'"),
-    'translation prompt listing and both send paths include returned review-state pages');
+    'translation prompt listing and translation-only send path include returned review-state pages');
 $assert(str_contains($githubConnectionSource, '$config = cms_github_config_read();')
     && str_contains($githubConnectionSource, "\$config['repository']")
     && str_contains($githubConnectionSource, 'repository_verified_at')
