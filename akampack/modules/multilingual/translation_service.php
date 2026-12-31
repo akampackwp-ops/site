@@ -639,6 +639,18 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     require_once dirname(__DIR__, 2) . '/app/github.php';
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $siteFolderName = basename($root);
+    if (preg_match('/\\A[A-Za-z0-9_.-]+\\z/D', $siteFolderName) !== 1
+        || in_array($siteFolderName, ['.', '..'], true)) {
+        throw new RuntimeException('نام پوشه ریشه سایت برای مسیر GitHub معتبر نیست.');
+    }
+    $siteRemotePrefix = $siteFolderName . '/';
+    $prefixLegacyArtifacts = $pdo->prepare(
+        "UPDATE mod_multilingual_github_artifacts
+         SET html_path = CONCAT(:prefix, html_path)
+         WHERE html_path LIKE 'published/%'"
+    );
+    $prefixLegacyArtifacts->execute(['prefix' => $siteRemotePrefix]);
 
     $rows = $pdo->query(
         "SELECT html_path, NULL AS pending_body_html_path, html_hash,
@@ -678,11 +690,11 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         $contentType = in_array($rowType, ['page', 'article'], true)
             ? $rowType : ($pathType !== '' ? $pathType : 'page');
         if ($pathType !== '' && $pathType !== $contentType) continue;
-        $knownPaths[$path] = true;
+        $knownPaths[$siteRemotePrefix . $path] = true;
         $canonicalPath = cms_multilingual_content_html_path($matches[1], $contentType, $matches[3]);
-        $knownPaths[$canonicalPath] = true;
+        $knownPaths[$siteRemotePrefix . $canonicalPath] = true;
         $draftPath = cms_multilingual_content_translation_file_path($matches[1], $contentType, $matches[3]);
-        $knownPaths[$draftPath] = true;
+        $knownPaths[$siteRemotePrefix . $draftPath] = true;
         $hash = (string) ($row['html_hash'] ?? '');
         if (preg_match('/\A[a-f0-9]{64}\z/D', $hash) !== 1) continue;
         $currentSourceHash = (string) ($row['current_source_hash'] ?? '');
@@ -749,8 +761,10 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     foreach ($active as $relativePath => $artifact) {
         $expectedHash = $artifact['hash'];
         $isSource = $artifact['is_source'];
-        $remotePath = (!$isSource && !empty($artifact['is_pending']))
+        $remoteRelativePath = (!$isSource && !empty($artifact['is_pending']))
             ? (string) $artifact['draft_path'] : (string) $relativePath;
+        $remotePath = $siteRemotePrefix . $remoteRelativePath;
+        $remotePublishedPath = $siteRemotePrefix . (string) $relativePath;
         if (($direction === 'send' && !$isSource && empty($artifact['is_pending']))
             || ($direction === 'receive' && $isSource)) {
             continue;
@@ -774,7 +788,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 // exact path named in the notice. Its absence before that edit is normal.
                 // Do not let this expected 404 abort the explicit Send action before
                 // the consolidated locale order can be published.
-                if (empty($artifact['is_pending']) || $remotePath === $relativePath) {
+                if (empty($artifact['is_pending']) || $remotePath === $remotePublishedPath) {
                     throw $missingDraft;
                 }
                 $existing = [];
@@ -876,6 +890,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         . '/page/' . $translatedSlug . '/index.html';
                 }
                 $publishedFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $publishedRelativePath);
+                $publishedRemotePath = $siteRemotePrefix . $publishedRelativePath;
                 if (is_link($publishedFile)
                     || (file_exists($publishedFile) && !is_file($publishedFile))) {
                     throw new RuntimeException('مسیر نامک ترجمه‌شده با فایل یا پیوند نامعتبر برخورد دارد: ' . $publishedRelativePath);
@@ -983,9 +998,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         }
                     }
                     $upsert->execute(['path' => $remotePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
-                    if ($remotePath !== $publishedRelativePath) {
+                    if ($remotePath !== $publishedRemotePath) {
                         try {
-                            $publishedExisting = cms_github_workspace_request('GET', $publishedRelativePath);
+                            $publishedExisting = cms_github_workspace_request('GET', $publishedRemotePath);
                         } catch (CmsGitHubNotFoundException $missingPublishedPath) {
                             $publishedExisting = [];
                         }
@@ -998,9 +1013,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             && preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedExisting['sha']) === 1) {
                             $publishedPayload['sha'] = $publishedExisting['sha'];
                         }
-                        $publishedWritten = cms_github_workspace_request('PUT', $publishedRelativePath, $publishedPayload);
+                        $publishedWritten = cms_github_workspace_request('PUT', $publishedRemotePath, $publishedPayload);
                         $publishedSha = $publishedWritten['content']['sha'] ?? null;
-                        if (($publishedWritten['content']['path'] ?? null) !== $publishedRelativePath
+                        if (($publishedWritten['content']['path'] ?? null) !== $publishedRemotePath
                             || !is_string($publishedSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedSha) !== 1) {
                             throw new RuntimeException('ثبت HTML ترجمه‌شده در مسیر انتشار GitHub تأیید نشد: ' . $publishedRelativePath);
                         }
@@ -1023,9 +1038,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                                 // The first publication has no old canonical file to remove.
                             }
                             $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
-                                ->execute(['path' => $relativePath]);
+                                ->execute(['path' => $siteRemotePrefix . $relativePath]);
                         }
-                        $upsert->execute(['path' => $publishedRelativePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
+                        $upsert->execute(['path' => $publishedRemotePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
                     }
                     $pulled[] = $remotePath;
                 } else {
