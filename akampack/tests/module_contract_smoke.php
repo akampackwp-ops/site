@@ -541,11 +541,12 @@ $assert($translationNoticeSource !== ''
 $sourceBuildPosition = strpos($translationNoticeSource, 'cms_multilingual_build_source_entry($pdo, $contentId)');
 $sourceVerifyPosition = strpos($translationNoticeSource, '$sourceOutputQuery =');
 $noticeWritePosition = strpos($translationNoticeSource, "$" . "noticePath = 'sites/'");
-$assert($sourceBuildPosition !== false && $sourceVerifyPosition !== false && $noticeWritePosition !== false
+$assert($sourceBuildPosition === false && $sourceVerifyPosition !== false && $noticeWritePosition !== false
     && $sourceVerifyPosition < $noticeWritePosition
     && str_contains($translationNoticeSource, 'hash_file(\'sha256\', $sourceFile)')
+    && str_contains($translationNoticeSource, 'if (!$sourceOutputValid)')
     && !str_contains($translationNoticeSource, 'cms_github_workspace_request'),
-    'the Persian source HTML and local output hash are verified before a plain-text notice is queued without a GitHub request');
+    'the Persian source HTML and local output hash are verified without rebuilding source HTML before a plain-text notice is queued');
 $assert(str_contains($translationNoticeSource, 'INSERT INTO mod_multilingual_entries')
     && str_contains($translationNoticeSource, "'draft', :html_path")
     && str_contains($translationNoticeSource, 'html_path')
