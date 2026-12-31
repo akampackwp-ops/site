@@ -33,8 +33,10 @@ $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '
 $assert(($manifest['version'] ?? '') === '1.18.84', 'direct HTML migration version is explicit');
 $assert(str_contains($settingsSource, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo);')
     && str_contains($settingsSource, '$mirrorSyncFailed')
-    && substr_count($settingsSource, "cms_security_audit_log('multilingual_target_languages_updated'") === 1,
-    'saving language settings refreshes mirrored HTML even when enabled checkboxes are unchanged and audits once');
+    && substr_count($settingsSource, "cms_security_audit_log('multilingual_target_languages_updated'") === 1
+    && str_contains($settingsSource, 'cms_multilingual_seed_supported_languages($pdo);')
+    && strpos($settingsSource, 'cms_multilingual_seed_supported_languages($pdo);') < strpos($settingsSource, '$currentByLocale = []'),
+    'saving language settings refreshes mirrored HTML, restores missing catalog rows before reading checkbox state and audits once');
 $assert(str_contains($styleCssSource, '.hem2-language-option { display: flex; flex-direction: row; direction: inherit;')
     && str_contains($styleCssSource, 'html[dir="ltr"] .hem2-language-option::after')
     && str_contains($staticSource, "'ru' => [")
