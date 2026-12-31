@@ -163,7 +163,7 @@ $assert(str_contains($service, 'function cms_multilingual_locale_public_html_is_
     && str_contains($localeMapSource, 'cms_multilingual_shared_translations_complete($pdo, $readyLocale)')
     && str_contains($localeMapSource, 'cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)')
     && str_contains($localeMapSource, 'cms_multilingual_locale_shared_html_is_complete($pdo, $readyLocale)')
-    && str_contains($localeMapSource, "if (is_file($pendingPath) && !@unlink($pendingPath))")
+    && str_contains($localeMapSource, 'if (is_file($pendingPath) && !@unlink($pendingPath))')
     && str_contains($service, 'FROM content_items c')
     && str_contains($service, 'LEFT JOIN mod_multilingual_entries e')
     && str_contains($service, '!isset($row[\'translation_id\'])')
