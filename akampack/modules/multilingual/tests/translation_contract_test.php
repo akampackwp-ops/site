@@ -658,6 +658,13 @@ $assert(count($accessibilityTextNodes['nodes']) >= 5
     && ($inputValueNodes[0]['source'] ?? '') === 'ارسال فارسی'
     && $accessibilityRejected,
     'SVG title/description, textarea and noscript text plus accessibility/data tooltip attributes are included in translation validation');
+$visibleInputSourceSignature = cms_multilingual_html_protected_signature('<input type="submit" value="ارسال">', 'en');
+$visibleInputTargetSignature = cms_multilingual_html_protected_signature('<input type="submit" value="Send">', 'en');
+$hiddenInputSourceSignature = cms_multilingual_html_protected_signature('<input type="hidden" value="secret-id">', 'en');
+$hiddenInputChangedSignature = cms_multilingual_html_protected_signature('<input type="hidden" value="changed-id">', 'en');
+$assert($visibleInputSourceSignature['structure'] === $visibleInputTargetSignature['structure']
+    && $hiddenInputSourceSignature['structure'] !== $hiddenInputChangedSignature['structure'],
+    'visible input values are translatable while hidden technical input values remain structurally protected');
 
 foreach (['cms_multilingual_collect_segments', 'cms_multilingual_apply_segment_memory',
     'cms_multilingual_export_package', 'cms_multilingual_import_package',
