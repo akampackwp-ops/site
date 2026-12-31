@@ -423,7 +423,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } elseif ($action === 'disconnect_github') {
             if (($_POST['confirm_disconnect'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال، تأیید صریح لازم است.');
             cms_github_connection_disconnect();
-            $notice = 'توکن مرکزی GitHub حذف شد. تنظیم مخزن برای اتصال بعدی باقی می‌ماند.';
+            $notice = 'توکن GitHub حذف شد. تنظیم مخزن و شاخه برای اتصال بعدی باقی می‌ماند.';
             cms_security_audit_log('github_connection_removed', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } else {
             throw new InvalidArgumentException('عملیات درخواستی معتبر نیست.');
