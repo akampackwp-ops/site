@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from brand_knowledge import build_brand_knowledge, review_brand_knowledge
+from brand_knowledge import build_brand_knowledge, review_brand_knowledge, resolve_brand_conflict
 import html_tools
 
 
@@ -149,6 +149,49 @@ class BrandKnowledgeTests(unittest.TestCase):
                 review_brand_knowledge(out, "F0001", "approved", "short")
             with self.assertRaisesRegex(ValueError, "unresolved blocking conflict"):
                 review_brand_knowledge(out, "F0001", "approved", "This source was independently verified.")
+
+
+    def test_conflict_resolution_is_explicit_and_source_bound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            docs = [
+                {"path": "capacity-a.md", "text": "ظرفیت تولید روزانه این مجموعه ۲۰ تن است."},
+                {"path": "capacity-b.md", "text": "ظرفیت تولید روزانه این مجموعه ۳۰ تن است."},
+            ]
+            index = out / "brand-docs-index.json"
+            index.write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8")
+            first = build_brand_knowledge(out)["knowledge"]
+            conflict = first["conflicts"][0]
+            with self.assertRaisesRegex(ValueError, "at least 20"):
+                resolve_brand_conflict(out, conflict["conflict_id"], "distinguish", "too short")
+            record = resolve_brand_conflict(
+                out, conflict["conflict_id"], "distinguish",
+                "The values refer to different product lines and operating conditions.",
+            )
+            self.assertEqual(record["decision"], "distinguish")
+            rebuilt = build_brand_knowledge(out)["knowledge"]
+            self.assertEqual(rebuilt["conflicts"][0]["status"], "resolved")
+            self.assertFalse(rebuilt["conflicts"][0]["blocking"])
+            docs[1]["text"] = "ظرفیت تولید روزانه این مجموعه ۴۰ تن است."
+            index.write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8")
+            changed = build_brand_knowledge(out)["knowledge"]
+            self.assertEqual(changed["conflicts"][0]["status"], "requires_human_resolution")
+            self.assertTrue(changed["conflicts"][0]["blocking"])
+
+    def test_conflict_preference_requires_a_real_member_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "a.md", "text": "ظرفیت تولید روزانه این مجموعه ۲۰ تن است."},
+                {"path": "b.md", "text": "ظرفیت تولید روزانه این مجموعه ۳۰ تن است."},
+            ], ensure_ascii=False), encoding="utf-8")
+            conflict = build_brand_knowledge(out)["knowledge"]["conflicts"][0]
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                resolve_brand_conflict(
+                    out, conflict["conflict_id"], "prefer_first",
+                    "The first source is signed and covers current production.",
+                    selected_candidate_id="F9999",
+                )
 
 
 
