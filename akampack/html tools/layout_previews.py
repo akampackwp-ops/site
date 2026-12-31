@@ -77,7 +77,9 @@ def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=F
             css_file=target/"preview.css"
             css_file.write_text(css,encoding="utf-8")
             js_file=None
-            js_lines=js_block.splitlines()\n            has_js=len(js_lines)>2 and any(line.strip() for line in js_lines[1:-1])\n            if has_js:
+            js_lines=js_block.splitlines()
+            has_js=len(js_lines)>2 and any(line.strip() for line in js_lines[1:-1])
+            if has_js:
                 js_file=target/"preview.js"
                 js_file.write_text(js_block,encoding="utf-8")
             preview_html=_preview_document(generated_html,"preview.css","preview.js" if js_file else None)
