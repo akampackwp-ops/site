@@ -62,6 +62,20 @@ $assert(str_contains($arabicMetadata, '<html lang="ar" dir="rtl">')
     && str_contains($arabicMetadata, 'rel="canonical" href="https://example.com/ar/blog/"')
     && str_contains($arabicMetadata, 'property="og:url" content="https://example.com/ar/blog/"'),
     'mirrored Arabic HTML receives RTL language metadata and preserves the Persian source directory name in its canonical URL');
+
+$mirrorIdentity = '01MASTFVG6F7CN3VKF72N2H3XY';
+$mirrorSourceHtml = '<!doctype html><html data-cms-source-id="' . $mirrorIdentity . '" lang="fa" dir="rtl"><head><link rel="canonical" href="https://example.com/fa/source/"></head><body><main id="source-layout"><h1>متن فارسی منبع</h1></main></body></html>';
+$existingRussianHtml = '<!doctype html><html data-cms-source-id="' . $mirrorIdentity . '" lang="fa" dir="rtl"><head><link rel="canonical" href="https://example.com/ru/old-slug/"></head><body><main id="translated-layout"><h1>Russian translated content</h1><p>Preserve this translation exactly.</p></main></body></html>';
+$preservedRussianHtml = cms_multilingual_prepare_mirrored_html(
+    $mirrorSourceHtml, $existingRussianHtml, 'ru', 'translated/index.html', 'ru', 'https://example.com'
+);
+$assert(str_contains($preservedRussianHtml, '<html data-cms-source-id="' . $mirrorIdentity . '" lang="ru" dir="ltr">')
+    && str_contains($preservedRussianHtml, 'Russian translated content')
+    && str_contains($preservedRussianHtml, 'Preserve this translation exactly.')
+    && str_contains($preservedRussianHtml, 'id="translated-layout"')
+    && !str_contains($preservedRussianHtml, 'متن فارسی منبع')
+    && str_contains($preservedRussianHtml, 'rel="canonical" href="https://example.com/ru/translated/"'),
+    'mirroring an existing Russian page changes locale metadata and canonical only while preserving its translated HTML body and structure');
 $structuredSource = '<!doctype html><html lang="fa" dir="rtl"><head><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","headline":"عنوان فارسی","url":"https://example.com/","inLanguage":"fa","mainEntity":{"@type":"Organization","url":"https://example.com/company"}}</script></head><body><main id="preserve-me"><h1>متن مبدأ</h1></main></body></html>';
 foreach ([
     'en' => 'ltr',
