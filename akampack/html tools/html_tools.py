@@ -168,6 +168,20 @@ def prepare(args):
     intelligence = analyze(site_root, base_root, TOOL_DIR)
     from visual_catalog import build_visual_catalog
     visual_catalog = build_visual_catalog(TOOL_DIR, image_metadata)
+    from visual_profile import ensure_review_template, build_visual_profile
+    review_path = out / "visual-review.json"
+    ensure_review_template(out / "visual-input-index.json", review_path)
+    visual_profile = build_visual_profile(
+        review_path, out / "visual-profile.json", out / "VISUAL_TASTE_PROFILE.md"
+    )
+    print("Visual taste profile:")
+    print(json.dumps({
+        "annotated_references": visual_profile["reference_images_annotated"],
+        "positive_examples": visual_profile["positive_examples_rating_4_or_5"],
+        "evidence_level": visual_profile["confidence"],
+        "review_file": str(review_path),
+        "profile_report": str(out / "VISUAL_TASTE_PROFILE.md")
+    }, ensure_ascii=False, indent=2))
     print("Visual review catalog:")
     print(json.dumps({
         "references": visual_catalog["reference_count"],
@@ -183,6 +197,24 @@ def prepare(args):
     if not image_files:
         print("NOTE: no company images found yet; add them to images/ and prepare again.")
 
+
+
+def visual_profile_command(args):
+    ensure_workspace()
+    out = TOOL_DIR / "output"
+    index_path = out / "visual-input-index.json"
+    if not index_path.exists():
+        raise SystemExit("Visual catalog not found. Run prepare first.")
+    from visual_profile import ensure_review_template, build_visual_profile
+    review_path = out / "visual-review.json"
+    ensure_review_template(index_path, review_path)
+    profile = build_visual_profile(review_path, out / "visual-profile.json", out / "VISUAL_TASTE_PROFILE.md")
+    print(json.dumps({
+        "annotated_references": profile["reference_images_annotated"],
+        "positive_examples": profile["positive_examples_rating_4_or_5"],
+        "evidence_level": profile["confidence"],
+        "report": str(out / "VISUAL_TASTE_PROFILE.md")
+    }, ensure_ascii=False, indent=2))
 
 def page_asset_files():
     out = TOOL_DIR / "output"
@@ -265,6 +297,8 @@ def main():
     p.add_argument("--site-root", help="Override configured new-site folder.")
     p.add_argument("--base-site", help="Override configured base-site folder.")
     p.set_defaults(func=prepare)
+    p = sub.add_parser("visual-profile", help="Rebuild visual taste profile from your explicit image reviews.")
+    p.set_defaults(func=visual_profile_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
