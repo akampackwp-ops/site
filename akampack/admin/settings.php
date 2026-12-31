@@ -529,13 +529,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 error_log('Multilingual route map refresh after language save failed: ' . $mapError->getMessage());
                 throw $mapError;
             }
+            // Re-run the safe source mirror on every explicit language save. This
+            // repairs stale lang/dir/canonical/JSON-LD metadata in already-enabled
+            // locales even when their checkboxes did not change, while preserving
+            // any existing translated body and non-identical HTML.
+            $mirrorSyncFailed = false;
+            try {
+                cms_multilingual_sync_source_tree_to_enabled_locales($pdo);
+            } catch (Throwable $mirrorError) {
+                $mirrorSyncFailed = true;
+                error_log('Multilingual HTML mirror refresh after language save failed: ' . get_class($mirrorError) . ' / ' . $mirrorError->getMessage());
+            }
             $notice = 'زبان‌ها ذخیره شدند؛ ' . $queuedNoticeCount . ' اعلان ترجمه و '
                 . $queuedDraftBuildCount . ' پیش‌نویس HTML برای ساخت در صف قرار گرفت.';
             if ($reconciliationFailures !== []) {
                 $notice .= ' برای ' . count(array_unique($reconciliationFailures)) . ' مورد خطا رخ داد؛ گزارش سرور را بررسی کنید.';
             }
-            cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
-
+            if ($mirrorSyncFailed) {
+                $notice .= ' همگام‌سازی HTML زبان‌ها کامل نشد؛ جزئیات در گزارش سرور ثبت شد.';
+            }
             cms_security_audit_log('multilingual_target_languages_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } catch (InvalidArgumentException $exception) {
             $error = $exception->getMessage();
