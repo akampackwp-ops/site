@@ -33,6 +33,26 @@ class ContentBlueprintTests(unittest.TestCase):
    self.assertEqual(section["knowledge_conflicts"][0]["conflict_id"],"C0001")
    self.assertFalse(section["knowledge_candidates"][0]["approval"])
 
+
+ def test_resolved_conflict_is_not_a_page_blocker_and_approved_fact_is_carried(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); pages=out/"pages"; pages.mkdir()
+   (pages/"p.design-brief.json").write_text(json.dumps({"page":{"goal":"Industrial film"}}),encoding="utf-8")
+   (pages/"p.page-architecture.json").write_text(json.dumps({"page":{"filename":"p.html","goal":"Industrial film"},"section_map":[{"id":"offer","role":"offer","purpose":"film product specifications","content_inputs":[]}]}),encoding="utf-8")
+   (out/"brand-docs-index.json").write_text("[]",encoding="utf-8")
+   (out/"brand-knowledge.json").write_text(json.dumps({
+    "status":"review_required",
+    "candidates":[{"candidate_id":"F0001","text":"Industrial film thickness is 20 micron.","category":"product_specification","source":{"path":"docs-brand/a.md","line":2},"subject_context":["Products","Industrial film"],"scope_signals":[{"type":"operating_condition","explicit_terms":["industrial"]}],"review_status":"approved","approval":True}],
+    "conflicts":[{"conflict_id":"C0001","candidate_ids":["F0001","F0002"],"source_paths":["docs-brand/a.md","docs-brand/b.md"],"status":"resolved","resolution":{"decision":"prefer_first"},"blocking":False}]
+   }),encoding="utf-8")
+   result=build_content_blueprint(out,"p.html")["blueprint"]
+   section=result["sections"][0]
+   self.assertEqual(section["evidence_status"],"source_excerpts_available_for_review")
+   self.assertTrue(section["knowledge_candidates"][0]["approval"])
+   self.assertEqual(section["knowledge_candidates"][0]["subject_context"],["Products","Industrial film"])
+   self.assertFalse(section["knowledge_conflicts"][0]["blocking"])
+
+
  def test_no_source_means_gap_not_fabrication(self):
   with tempfile.TemporaryDirectory() as tmp:
    out=Path(tmp); pages=out/"pages"; pages.mkdir()
