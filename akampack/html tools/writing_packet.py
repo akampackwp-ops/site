@@ -24,9 +24,37 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
         evidence=[]
         for item in section.get("source_evidence",[]):
             evidence.append({"source_id":f"S{len(evidence)+1:02d}","path":item.get("source_path"),"verbatim_excerpt":item.get("excerpt"),"review_status":"unverified_excerpt"})
+        blocking_ids = {
+            candidate_id
+            for conflict in section.get("knowledge_conflicts", [])
+            if conflict.get("blocking", True)
+            for candidate_id in conflict.get("candidate_ids", [])
+        }
+        knowledge_candidates = []
+        for candidate in section.get("knowledge_candidates", []):
+            if not isinstance(candidate, dict):
+                continue
+            candidate_id = candidate.get("candidate_id")
+            source = candidate.get("source", {})
+            usable = candidate.get("approval") is True and candidate_id not in blocking_ids
+            knowledge_candidates.append({
+                "candidate_id": candidate_id,
+                "text": candidate.get("text"),
+                "category": candidate.get("category"),
+                "source_path": source.get("path"),
+                "source_line": source.get("line"),
+                "subject_context": candidate.get("subject_context", []),
+                "scope_signals": candidate.get("scope_signals", []),
+                "relationship_status": candidate.get("relationship_status", "not_scored"),
+                "human_review_status": candidate.get("review_status", "unverified_candidate"),
+                "use_status": "human_approved_relevant_candidate_requires_claim_level_citation" if usable else "research_only_do_not_publish_as_fact",
+                "approval": usable,
+            })
         sections.append({
           "section_id":section.get("section_id"),"role":section.get("role"),"purpose":section.get("purpose"),
           "priority":section.get("priority"),"evidence":evidence,
+          "brand_knowledge_candidates":knowledge_candidates,
+          "knowledge_conflicts":section.get("knowledge_conflicts", []),
           "writing_task":"Create a differentiated draft for this section using only reviewed evidence.",
           "draft":{"heading":"","body":"","supporting_detail":"","cta_label":""},
           "claim_ledger":[],"open_questions":[],"visual_length_budget":{"status":"not_estimated","instruction":"Designer must provide available line/character budget after selecting layout; do not invent a limit."},
@@ -50,6 +78,9 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
       "writer_instructions":[
         "Write original, specific, persuasive copy; do not imitate generic template language or repeat the same benefit across sections.",
         "Use only evidence excerpts marked as reviewed by the human editor. Current excerpts are unverified research aids, not approved facts.",
+        "Use brand_knowledge_candidates only as scoped, source-linked fact candidates. A candidate marked human_approved_relevant_candidate_requires_claim_level_citation may be considered, but every sentence still needs its own exact source path and qualifier check.",
+        "Never transfer a product specification across product pages based only on a shared keyword, heading, category or similarity score. Confirm the product identity, application and operating conditions in the cited source.",
+        "Candidates marked research_only_do_not_publish_as_fact must remain research notes or open questions; do not turn them into factual copy.",
         "Every factual claim, number, unit, company name, product specification, certificate, guarantee, customer reference and comparative statement must have a claim-ledger entry with exact source path.",
         "Never infer facts from images, visual analysis, reference websites, filenames, base-site code or industry convention.",
         "Do not invent metrics, testimonials, awards, certifications, customer names, delivery times, market position or superlatives.",
