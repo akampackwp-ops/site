@@ -22,6 +22,10 @@ class SitemapAuditTests(unittest.TestCase):
     def test_classify_url_uses_explicit_language_prefixes(self):
         self.assertEqual(audit.classify_url("https://akampack.com/en/stretch-film/"), ("en", "/stretch-film/"))
         self.assertEqual(audit.classify_url("https://akampack.com/ar/stretch-film/"), ("ar", "/stretch-film/"))
+        self.assertEqual(audit.classify_url("https://akampack.com/ru/stretch-film/"), ("ru", "/stretch-film/"))
+        self.assertEqual(audit.classify_url("https://akampack.com/fr/stretch-film/"), ("fr-FR", "/stretch-film/"))
+        self.assertEqual(audit.classify_url("https://akampack.com/tr/stretch-film/"), ("tr-TR", "/stretch-film/"))
+        self.assertEqual(audit.classify_url("https://akampack.com/zh/stretch-film/"), ("zh-CN", "/stretch-film/"))
         self.assertEqual(audit.classify_url("https://akampack.com/stretch-film/"), ("fa", "/stretch-film/"))
 
     def test_sitemap_url_allowlist_rejects_http_and_foreign_hosts(self):
@@ -73,9 +77,26 @@ class SitemapAuditTests(unittest.TestCase):
             {"url": "https://akampack.com/ar/film/", "lastmod": "", "source_sitemap": "x"},
         ]
         result = audit.build_inventory(rows)
-        self.assertEqual(result["language_counts"], {"fa": 1, "en": 1, "ar": 1})
+        self.assertEqual(result["language_counts"], {
+            "fa": 1, "en": 1, "ar": 1, "ru": 0, "fr-FR": 0, "tr-TR": 0, "zh-CN": 0,
+        })
         self.assertEqual(result["route_groups"][0]["languages_found"], ["ar", "en", "fa"])
         self.assertTrue(result["route_groups"][0]["review_required"])
+
+    def test_inventory_recognizes_all_configured_locale_prefixes_and_directions(self):
+        rows = [
+            {"url": "https://akampack.com/ru/product/", "lastmod": "", "source_sitemap": "x"},
+            {"url": "https://akampack.com/fr/product/", "lastmod": "", "source_sitemap": "x"},
+            {"url": "https://akampack.com/tr/product/", "lastmod": "", "source_sitemap": "x"},
+            {"url": "https://akampack.com/zh/product/", "lastmod": "", "source_sitemap": "x"},
+        ]
+        result = audit.build_inventory(rows)
+        by_url = {row["url"]: row for row in result["urls"]}
+        self.assertEqual(by_url["https://akampack.com/ru/product/"]["direction"], "ltr")
+        self.assertEqual(by_url["https://akampack.com/fr/product/"]["language"], "fr-FR")
+        self.assertEqual(by_url["https://akampack.com/tr/product/"]["language"], "tr-TR")
+        self.assertEqual(by_url["https://akampack.com/zh/product/"]["language"], "zh-CN")
+        self.assertEqual(result["language_counts"]["ru"], 1)
 
     def test_inventory_flags_non_https_source_urls(self):
         result = audit.build_inventory([{
@@ -164,7 +185,7 @@ class SitemapAuditTests(unittest.TestCase):
             "canonical_url": "https://akampack.com/de/demo-product/",
         })
         links = audit.build_hreflang_links(records, "demo-product-01")
-        self.assertEqual([item["hreflang"] for item in links], ["fa", "en", "ar", "x-default"])
+        self.assertEqual([item["hreflang"] for item in links], ["fa-IR", "en", "ar", "x-default"])
         self.assertEqual(links[-1]["href"], "https://akampack.com/demo-product/")
 
     def test_hreflang_rejects_untrusted_and_unverified_urls(self):
