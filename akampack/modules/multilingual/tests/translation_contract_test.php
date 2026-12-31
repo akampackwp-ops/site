@@ -103,8 +103,9 @@ $receiveSource = is_int($receiveStart) && is_int($receiveEnd)
     ? substr($service, $receiveStart, $receiveEnd - $receiveStart) : '';
 $assert($receiveSource !== ''
     && str_contains($receiveSource, 'if ($direction !== \'send\')')
-    && str_contains($receiveSource, 'cms_multilingual_build_page_identity_map($pdo);'),
-    'receiving translated HTML refreshes the same-page route map after new files arrive');
+    && str_contains($receiveSource, 'cms_multilingual_build_homepage_map($pdo);')
+    && str_contains($service, 'cms_multilingual_build_page_identity_map($pdo);'),
+    'receiving translated HTML refreshes public route and same-page identity maps after new files arrive');
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
