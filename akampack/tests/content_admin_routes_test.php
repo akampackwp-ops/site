@@ -85,6 +85,10 @@ $assert(str_contains($create, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'crea
 $assert(str_contains($edit, 'cms_csrf_valid($_POST[\'csrf\'] ?? null)'), 'edit route validates CSRF');
 $assert(str_contains($create, 'cms_content_repository_create($pdo, (int) $actor[\'id\']'), 'author comes from authenticated session');
 $assert(str_contains($edit, 'cms_content_repository_update($pdo, (int) $actor[\'id\'], $id, (string) $postedHash'), 'edit route passes the authenticated actor to the optimistic repository update');
+$assert(str_contains($edit, "if (function_exists('cms_multilingual_build_source_entry'))")
+    && str_contains($edit, 'cms_multilingual_build_source_entry($pdo, $id);')
+    && !str_contains($edit, "if (\$formStatus === 'published' && function_exists('cms_multilingual_build_source_entry'))"),
+    'editing a published page as a draft still withdraws stale multilingual HTML and page routes');
 $assert(str_contains($repository, 'int $actorId') && str_contains($repository, "cms_authorization_lock_permission(\$pdo, \$actorId, 'content.manage')"), 'content repository accepts actor identity and revalidates mutation permission inside transactions');
 $assert(str_contains($repository, 'function cms_content_repository_delete(') && str_contains($repository, 'int $actorId'), 'content deletion requires an explicit authenticated actor');
 $assert(str_contains($create, 'cms_content_repository_create($pdo, (int) $actor[\'id\']'), 'draft creation supplies the authenticated actor identity');
