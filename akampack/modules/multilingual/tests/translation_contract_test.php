@@ -165,7 +165,7 @@ $assert(str_contains($service, 'function cms_multilingual_locale_public_html_is_
     && str_contains($localeMapSource, 'cms_multilingual_locale_shared_html_is_complete($pdo, $readyLocale)')
     && str_contains($service, 'FROM content_items c')
     && str_contains($service, 'LEFT JOIN mod_multilingual_entries e')
-    && str_contains($service, "!isset($row['translation_id'])")
+    && str_contains($service, '!isset($row[\'translation_id\'])')
     && str_contains($service, 'cms_multilingual_assert_target_html_localized($html, $locale)')
     && str_contains($service, '$expectedDirection = cms_multilingual_locale_direction($locale)'),
     'locale readiness and public routes require current translated page HTML and freshly rebuilt localized shared header/footer');
