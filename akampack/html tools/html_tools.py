@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
-WORKSPACE_DIRS = ("references", "images", "output")
+WORKSPACE_DIRS = ("references", "output")
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".svg"}
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
 MAX_DOC_BYTES = 2_000_000
@@ -123,13 +123,13 @@ def init_workspace(args):
         "site_root": str(Path(args.site_root).expanduser().resolve()) if args.site_root else "",
         "base_site_root": str(Path(args.base_site).expanduser().resolve()) if args.base_site else str(TOOL_DIR.parent.resolve()),
         "brand_docs_relative": "docs-brand",
-        "reference_dir": "references", "image_dir": "images", "output_dir": "output",
+        "reference_dir": "references", "image_dir": "media", "output_dir": "output",
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     write_json(TOOL_DIR / "project.json", config)
     print(f"Workspace ready: {TOOL_DIR}")
     print(f"Project config: {TOOL_DIR / 'project.json'}")
-    print("Add visual references to references/ and company images to images/.")
+    print("Add design references to references/; company images are read directly from the selected site media/ folder.")
 
 def prepare(args):
     ensure_workspace()
