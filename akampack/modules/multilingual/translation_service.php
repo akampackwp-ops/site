@@ -4,9 +4,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/section_reconciliation.php';
 
 /**
- * Publish one small plain-text GitHub notice per target locale. This is deliberately
- * outside order-chatgpt: no JSON order, delivery, status or private outbox is created.
- * Repeated source changes update the same notice file until the translation is handled.
+ * Queue one local plain-text review record per source and target locale.
+ * The explicit GitHub Send action aggregates all open records into one
+ * multilingual-[locale].txt file; no JSON order, delivery or private outbox is created.
+ * Repeated source changes update the same local record until the translation is handled.
  */
 /**
  * Persist section-level translation revisions without reviving the retired
