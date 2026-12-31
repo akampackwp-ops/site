@@ -8,7 +8,7 @@
 - تولید بدون شناخت رفرنس، تصاویر واقعی، CSS/JS عمومی، صفحات منتشرشده و قواعد CMS مجاز نیست.
 
 ## فاز ۱ ـ معماری، ایمنی و تنظیم پروژه (۱ تا ۱۰)
-1. تثبیت ساختار workspace و جداسازی references، images، output و pages.
+1. تثبیت ساختار workspace مستقل برای هر سایت در workspaces/<site-folder>؛ رفرنس‌ها و خروجی‌ها جدا و تصاویر واقعی مستقیماً از site/media خوانده شوند.
 2. تعریف project.json نسخه‌دار و مسیرهای قابل تنظیم برای پروژه جدید و سایت پایه.
 3. تشخیص خودکار docs-brand، docs-cms، assets و published/fa با امکان override.
 4. اعتبارسنجی مسیرها و جلوگیری از path traversal و symlink escape.
