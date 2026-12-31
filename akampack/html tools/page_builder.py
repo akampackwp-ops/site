@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "media-showcase", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "media-showcase", "technical-showcase", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -301,6 +301,30 @@ def validate_spec(spec, page_name, site_root):
                 if bool(item.get("href")) != bool(item.get("cta_label")):
                     raise ValueError("Product href and cta_label must be provided together.")
                 if item.get("href"): safe_url(item["href"])
+        if kind=="technical-showcase":
+            items=section.get("items")
+            if not isinstance(items,list) or not 2<=len(items)<=16:
+                raise ValueError("technical-showcase requires between two and sixteen specifications.")
+            variant=section.get("variant","grid")
+            if variant not in {"grid","table","split"}:
+                raise ValueError("technical-showcase variant must be grid, table, or split.")
+            for item in items:
+                if not isinstance(item,dict) or not all(isinstance(item.get(key),str) and item[key].strip() for key in ("label","value","source")):
+                    raise ValueError("Each technical specification requires label, value, and a docs-brand source path.")
+                validate_brand_source(item["source"],site_root)
+                for optional in ("unit","note"):
+                    if optional in item and not isinstance(item[optional],str):
+                        raise ValueError(f"Technical specification {optional} must be text.")
+            image=section.get("image")
+            if image is not None:
+                if not isinstance(image,dict): raise ValueError("Technical showcase image must be an object.")
+                safe_url(image.get("src"),image=True)
+                if not isinstance(image.get("alt"),str) or not image["alt"].strip():
+                    raise ValueError("Technical showcase images require meaningful alt text.")
+            if variant=="split" and image is None:
+                raise ValueError("technical-showcase split variant requires an image.")
+            if section.get("image_fit","cover") not in {"cover","contain"}:
+                raise ValueError("technical-showcase image_fit must be cover or contain.")
         if kind=="feature-grid":
             items=section.get("items")
             if not isinstance(items,list) or not items: raise ValueError("feature-grid requires items.")
@@ -404,6 +428,12 @@ def validate_spec(spec, page_name, site_root):
             highlights="; ".join(f'{item["title"]}: {item["body"]}' for item in section.get("highlights",[]))
             compiled_claims.append({"text":summary+("; "+highlights if highlights else ""),
                 "sources":[section["source"]],"kind":"media-showcase"})
+        elif section.get("type")=="technical-showcase":
+            for item in section.get("items",[]):
+                text_value=f'{item["label"]}: {item["value"]}'
+                if item.get("unit"): text_value+=f' {item["unit"]}'
+                if item.get("note"): text_value+=f' ({item["note"]})'
+                compiled_claims.append({"text":text_value,"sources":[item["source"]],"kind":"technical-specification"})
     return {"title":title.strip(),"lang":lang,"dir":direction,"description":description,
             "canonical":canonical,"robots":robots.replace(" ","").lower(),"og_image":og_image,
             "alternates":alternates,"sections":sections,"claims":compiled_claims,"design_tokens":design}
@@ -566,6 +596,33 @@ def render_section(section, prefix, index):
                 out.append(f'<a class="{prefix}__product-link" href="{esc(safe_url(item["href"]))}">{esc(item["cta_label"])}</a>')
             out.append("</div></article>")
         out.append("</div>")
+    elif kind=="technical-showcase":
+        out.append(f'<h2>{heading}</h2>')
+        if body: out.append(f'<p class="{prefix}__technical-intro">{body}</p>')
+        image=section.get("image")
+        if section.get("variant","grid")=="table":
+            out.append(f'<div class="{prefix}__technical-table-wrap"><table class="{prefix}__technical-table"><tbody>')
+            for item in section["items"]:
+                value=esc(item["value"])+(f' {esc(item["unit"])}' if item.get("unit") else "")
+                note=f'<small>{esc(item["note"])}</small>' if item.get("note") else ""
+                out.append(f'<tr><th scope="row">{esc(item["label"])}</th><td><strong>{value}</strong>{note}</td></tr>')
+            out.append("</tbody></table></div>")
+        elif section.get("variant","grid")=="split":
+            fit_class=f" {prefix}__technical-media--contain" if section.get("image_fit","cover")=="contain" else ""
+            out.append(f'<div class="{prefix}__technical-split"><figure class="{prefix}__technical-media{fit_class}"><img src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async"></figure>')
+            out.append(f'<dl class="{prefix}__technical-grid">')
+            for item in section["items"]:
+                value=esc(item["value"])+(f' {esc(item["unit"])}' if item.get("unit") else "")
+                note=f'<small>{esc(item["note"])}</small>' if item.get("note") else ""
+                out.append(f'<div class="{prefix}__technical-item"><dt>{esc(item["label"])}</dt><dd>{value}{note}</dd></div>')
+            out.append("</dl></div>")
+        else:
+            out.append(f'<dl class="{prefix}__technical-grid">')
+            for item in section["items"]:
+                value=esc(item["value"])+(f' {esc(item["unit"])}' if item.get("unit") else "")
+                note=f'<small>{esc(item["note"])}</small>' if item.get("note") else ""
+                out.append(f'<div class="{prefix}__technical-item"><dt>{esc(item["label"])}</dt><dd>{value}{note}</dd></div>')
+            out.append("</dl>")
     elif kind=="feature-grid":
         out.append(f"<h2>{heading}</h2><div class=\"{prefix}__grid\">")
         for item in section["items"]:
@@ -683,6 +740,24 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__stat strong {{ color:var(--{prefix}-primary); font-size:clamp(1.5rem,3vw,2.5rem); line-height:1.2; }}
 .{prefix}__stat span {{ color:var(--{prefix}-muted); font-size:.9em; }}
 \n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__media-showcase {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,{tokens["grid_gap_px"]}px,64px); min-width:0; }}
+.{prefix}__technical-intro {{ max-width:72ch; line-height:{tokens["line_height"]}; }}
+.{prefix}__technical-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:12px; margin:24px 0 0; }}
+.{prefix}__technical-item {{ min-width:0; padding:16px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; background:var(--{prefix}-surface); }}
+.{prefix}__technical-item dt {{ color:var(--{prefix}-muted); font-size:.92em; margin-block-end:8px; }}
+.{prefix}__technical-item dd {{ margin:0; font-weight:700; overflow-wrap:anywhere; }}
+.{prefix}__technical-item small {{ display:block; margin-block-start:6px; color:var(--{prefix}-muted); font-weight:400; line-height:1.5; }}
+.{prefix}__technical-table-wrap {{ max-width:100%; overflow-x:auto; margin-block-start:20px; }}
+.{prefix}__technical-table {{ width:100%; border-collapse:collapse; text-align:start; }}
+.{prefix}__technical-table th, .{prefix}__technical-table td {{ padding:13px 16px; border-block-end:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}
+.{prefix}__technical-table th {{ width:34%; font-weight:600; color:var(--{prefix}-muted); }}
+.{prefix}__technical-table td strong {{ font-weight:700; }}
+.{prefix}__technical-table td small {{ display:block; margin-block-start:5px; color:var(--{prefix}-muted); }}
+.{prefix}__technical-split {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:{tokens["grid_gap_px"]}px; align-items:center; }}
+.{prefix}__technical-media {{ min-width:0; margin:0; overflow:hidden; border-radius:{tokens["corner_radius_px"]}px; }}
+.{prefix}__technical-media img {{ display:block; width:100%; max-height:560px; min-height:240px; object-fit:cover; }}
+.{prefix}__technical-media--contain {{ background:var(--{prefix}-surface); }}
+.{prefix}__technical-media--contain img {{ object-fit:contain; padding:clamp(8px,2vw,24px); }}
+@media (max-width:760px) {{ .{prefix}__technical-split {{ grid-template-columns:minmax(0,1fr); gap:18px; }} .{prefix}__technical-media img {{ min-height:0; max-height:none; aspect-ratio:4/3; }} }}
 .{prefix}__media-showcase-media {{ min-width:0; margin:0; overflow:hidden; border-radius:{tokens["corner_radius_px"]}px; }}
 .{prefix}__media-showcase-media img {{ display:block; width:100%; height:100%; max-height:620px; min-height:280px; object-fit:cover; }}
 .{prefix}__media-showcase-media--contain {{ background:var(--{prefix}-surface); }}
