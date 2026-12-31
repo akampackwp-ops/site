@@ -86,6 +86,7 @@ class MarkupScan(HTMLParser):
         self.duplicate_class_tokens, self.structural_classes = [], []
         self._in_jsonld = False
         self._jsonld_buffer = []
+        self._in_head = False
         self.title = ""
         self._in_title = False
         self._heading = None
@@ -97,6 +98,8 @@ class MarkupScan(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "head":
+            self._in_head = True
         self.tags[tag] += 1
         for attr_name in a:
             if attr_name.lower().startswith('data-'):
@@ -161,6 +164,7 @@ class MarkupScan(HTMLParser):
                         "src": a[attr], "type": a.get("type", ""),
                         "async": "async" in a, "defer": "defer" in a,
                         "nomodule": "nomodule" in a,
+                        "placement": "head" if self._in_head else "body-or-after-head",
                     })
 
     def handle_data(self, data):
@@ -174,6 +178,8 @@ class MarkupScan(HTMLParser):
             self.links[-1]["text"] += data
 
     def handle_endtag(self, tag):
+        if tag == "head":
+            self._in_head = False
         if tag == "script" and self._in_jsonld:
             raw_jsonld = "".join(self._jsonld_buffer).strip()
             try:
@@ -343,6 +349,44 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "class_literals": class_names,
             "dom_ready_hooks": bool(re.search(r"DOMContentLoaded|readyState", raw)),
         }
+    # Estimate browser scheduling semantics and flag obvious DOM-ready ordering risks.
+    execution_timing = {}
+    for page_name, loads in page_loads.items():
+        page_entries = []
+        for load in loads:
+            rel = load.get("resolved_asset")
+            script_type = (load.get("type") or "").strip().lower()
+            is_module = script_type == "module"
+            is_async = bool(load.get("async"))
+            is_defer = bool(load.get("defer"))
+            nomodule = bool(load.get("nomodule"))
+            if is_async:
+                scheduling = "async-independent-completion-order"
+            elif is_module:
+                scheduling = "module-deferred-by-default"
+            elif is_defer:
+                scheduling = "defer-document-order-after-parse"
+            elif nomodule:
+                scheduling = "nomodule-classic-when-supported-browser-allows"
+            else:
+                scheduling = "classic-parser-blocking"
+            info = file_summaries.get(rel, {}) if rel else {}
+            has_dom_queries = bool(info.get("dom_selectors"))
+            has_ready_hook = bool(info.get("dom_ready_hooks"))
+            placement = load.get("placement", "unknown")
+            risks = []
+            if scheduling == "classic-parser-blocking" and placement == "head" and has_dom_queries and not has_ready_hook:
+                risks.append("head_blocking_script_queries_dom_without_detected_ready_guard")
+            if is_async and has_dom_queries and not has_ready_hook:
+                risks.append("async_script_queries_dom_without_detected_ready_guard")
+            if is_async and len(loads) > 1:
+                risks.append("async_completion_order_may_differ_from_html_order")
+            page_entries.append({
+                "src": load.get("src"), "resolved_asset": rel, "html_order": load.get("html_order"),
+                "placement": placement, "scheduling": scheduling, "has_literal_dom_queries": has_dom_queries,
+                "has_detected_dom_ready_hook": has_ready_hook, "review_flags": risks,
+            })
+        execution_timing[page_name] = page_entries
     # Match only simple literal selectors against static HTML on pages loading the script.
     selector_matches = {}
     for page_name, loads in page_loads.items():
@@ -411,6 +455,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "schema_version": 1, "status": "static_dependency_inference_requires_review",
         "pages": page_loads, "javascript_assets": file_summaries,
         "selector_markup_matches": selector_matches,
+        "script_execution_timing": execution_timing,
         "potential_interaction_conflicts": interaction_conflicts,
         "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
         "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
@@ -420,6 +465,8 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "Computed paths, bundler manifests, dynamic imports, aliases, minified or generated runtime wiring may be missed.",
             "Bare module specifiers are recorded but not resolved because package metadata and bundler configuration are not interpreted.",
             "A script loading edge or selector string does not prove runtime execution, ownership, or successful interaction.",
+            "Execution timing is inferred from script attributes and rough DOM-ready text patterns; it is not a full JavaScript control-flow analysis.",
+            "A missing detected DOM-ready hook does not prove an error: scripts may run after markup, use delegated events, or initialize through another framework.",
             "JavaScript is read as text only and is never executed by this static analysis."
         ]
     }
