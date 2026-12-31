@@ -58,6 +58,30 @@ class BuildAuthorizationTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "specification changed"):
                 validate_build_authorization(root, "about.html", spec, approval_path)
 
+
+    def test_brand_source_change_invalidates_human_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec, quality = self.fixture(root)
+            site = root / "site"
+            docs = site / "docs-brand"
+            docs.mkdir(parents=True)
+            source = docs / "facts.md"
+            source.write_text("Capacity: 20 units.", encoding="utf-8")
+            spec.write_text(json.dumps({
+                "title": "About",
+                "claims": [{"text": "Capacity: 20 units.", "sources": ["facts.md"]}]
+            }), encoding="utf-8")
+            result = create_approval_template(root, "about.html", spec, site_root=site)
+            approval_path = Path(result["approval_template"])
+            approval = json.loads(approval_path.read_text(encoding="utf-8"))
+            approval["human_review"] = {key: True for key in REQUIRED_REVIEWS}
+            approval["reviewer"] = "Reviewer"
+            approval_path.write_text(json.dumps(approval), encoding="utf-8")
+            source.write_text("Capacity: 30 units.", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "docs-brand sources changed"):
+                validate_build_authorization(root, "about.html", spec, approval_path, site)
+
     def test_quality_errors_block_even_if_all_human_flags_are_true(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
