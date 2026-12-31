@@ -130,6 +130,24 @@ $assert($saveLanguageSource !== ''
     && str_contains($saveLanguageSource, 'WHERE locale = :locale')
     && !str_contains($saveLanguageSource, 'ON DUPLICATE KEY UPDATE url_prefix'),
     'language saves update only the selected locale and cannot overwrite another row on a prefix collision');
+$russianMigrationStart = strpos($service, 'function cms_multilingual_migrate_legacy_russian_locale(PDO $pdo): bool');
+$russianMigrationEnd = is_int($russianMigrationStart) ? strpos($service, "\nfunction cms_multilingual_seed_supported_languages", $russianMigrationStart + 10) : false;
+$russianMigrationSource = is_int($russianMigrationStart) && is_int($russianMigrationEnd)
+    ? substr($service, $russianMigrationStart, $russianMigrationEnd - $russianMigrationStart) : '';
+$seedLanguagesStart = strpos($service, 'function cms_multilingual_seed_supported_languages(PDO $pdo): int');
+$seedLanguagesEnd = is_int($seedLanguagesStart) ? strpos($service, "\nfunction ", $seedLanguagesStart + 10) : false;
+$seedLanguagesSource = is_int($seedLanguagesStart) && is_int($seedLanguagesEnd)
+    ? substr($service, $seedLanguagesStart, $seedLanguagesEnd - $seedLanguagesStart) : '';
+$assert($russianMigrationSource !== ''
+    && str_contains($russianMigrationSource, "WHERE locale = 'ru-RU'")
+    && str_contains($russianMigrationSource, "WHERE locale = 'ru'")
+    && str_contains($russianMigrationSource, "published/ru-RU/")
+    && str_contains($russianMigrationSource, '$hasLegacyRow')
+    && str_contains($russianMigrationSource, 'hash_equals($oldHash, $newHash)')
+    && str_contains($seedLanguagesSource, 'cms_multilingual_migrate_legacy_russian_locale($pdo);')
+    && strpos($seedLanguagesSource, 'cms_multilingual_migrate_legacy_russian_locale($pdo);') < strpos($seedLanguagesSource, 'INSERT IGNORE'),
+    'legacy Russian rows, redirect aliases and ru-RU HTML paths are reconciled safely before the canonical ru checkbox is seeded');
+
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
