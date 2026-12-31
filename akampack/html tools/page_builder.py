@@ -7,10 +7,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-CSS_FILES = {
-    "page-new.css": ("/* {name} */", "/* END {name} */"),
-    "rtl-new.css": ("/* {name} */", "/* END {name} */"),
-}
 SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta"}
 def esc(value):
     return html.escape(str(value), quote=True)
@@ -32,6 +28,7 @@ def validate_spec(spec, page_name, site_root):
     title=spec.get("title")
     if not isinstance(title,str) or not title.strip(): raise ValueError("A non-empty page title is required.")
     lang=spec.get("lang","fa")
+    if not isinstance(lang,str): raise ValueError("lang must be a language-tag string.")
     direction=spec.get("dir","rtl" if lang in {"fa","ar","he","ur"} else "ltr")
     if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*",lang): raise ValueError("Invalid language tag.")
     if direction not in {"ltr","rtl"}: raise ValueError("dir must be ltr or rtl.")
@@ -83,10 +80,19 @@ def validate_spec(spec, page_name, site_root):
             if (not isinstance(source,str) or not normalized or normalized.startswith("/") or
                 re.match(r"^[A-Za-z]:",normalized) or ".." in Path(normalized).parts):
                 raise ValueError("Claim source must be a relative docs-brand path.")
-            if not (root/"docs-brand"/normalized).is_file():
+            docs_root=(root/"docs-brand").resolve()
+            candidate=(docs_root/normalized).resolve()
+            try: candidate.relative_to(docs_root)
+            except ValueError: raise ValueError("Claim source resolves outside docs-brand.")
+            if not candidate.is_file():
                 raise ValueError(f"Claim source not found in docs-brand: {source}")
-    return {"title":title.strip(),"lang":lang,"dir":direction,"description":spec.get("description",""),
-            "canonical":spec.get("canonical",""),"sections":sections,"claims":claims}
+    description=spec.get("description","")
+    canonical=spec.get("canonical","")
+    if not isinstance(description,str) or not isinstance(canonical,str):
+        raise ValueError("description and canonical must be strings.")
+    if canonical: safe_url(canonical,image=True)
+    return {"title":title.strip(),"lang":lang,"dir":direction,"description":description,
+            "canonical":canonical,"sections":sections,"claims":claims}
 def render_section(section, prefix, index):
     kind=section["type"]; heading=esc(section["heading"]); body=esc(section.get("body",""))
     classes=f"{prefix}__section {prefix}__section--{kind}"
@@ -124,7 +130,11 @@ def render_section(section, prefix, index):
     out.append("</section>")
     return "\n".join(out)
 def build_page(output_dir, page_name, spec_path, site_root=""):
-    out=Path(output_dir); pages=out/"pages"; page=pages/page_name
+    if Path(page_name).name!=page_name or not page_name.lower().endswith(".html"):
+        raise SystemExit("Page name must be a simple HTML filename.")
+    out=Path(output_dir).resolve(); pages=out/"pages"; page=pages/page_name
+    try: page.resolve().relative_to(pages.resolve())
+    except ValueError: raise SystemExit("Page target escapes output/pages.")
     if not page.is_file(): raise SystemExit(f"Page skeleton missing; run add-page first: {page}")
     try: raw=json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
     except (OSError,json.JSONDecodeError) as exc: raise SystemExit(f"Cannot read page specification: {exc}") from exc
