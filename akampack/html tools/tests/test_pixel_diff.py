@@ -13,11 +13,11 @@ from browser_regression import compare_browser_audits
 
 
 def _png(width, height, pixel):
-    rows = b"".join(b"\\x00" + bytes(pixel(x, y)) for y in range(height) for x in range(width))
+    rows = b"".join(b"\x00" + bytes(pixel(x, y)) for y in range(height) for x in range(width))
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", binascii.crc32(kind + data) & 0xffffffff)
-    return b"\\x89PNG\\r\\n\\x1a\\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
 class PixelDiffTests(unittest.TestCase):
