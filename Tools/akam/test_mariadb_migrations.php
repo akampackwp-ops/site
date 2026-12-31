@@ -1190,6 +1190,21 @@ try {
             && ($restoredRussian['url_prefix'] ?? '') === 'ru'
             && (int) ($restoredRussian['is_enabled'] ?? 1) === 0,
             'supported locale catalog restores a manually deleted inactive Russian row with its canonical URL prefix');
+        $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = 'ru' WHERE locale = 'tr-TR'");
+        $prefixCollisionRejected = false;
+        try {
+            cms_multilingual_save_language($pdo, [
+                'locale' => 'ru', 'url_prefix' => 'ru', 'native_name' => 'Русский',
+                'english_name' => 'Russian', 'direction' => 'ltr', 'robots' => 'index,follow', 'enabled' => true,
+            ], false);
+        } catch (InvalidArgumentException) {
+            $prefixCollisionRejected = true;
+        }
+        $prefixCollisionOwner = $pdo->query("SELECT locale FROM mod_multilingual_languages WHERE url_prefix = 'ru' LIMIT 1")->fetchColumn();
+        $canonicalRussianRows = (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_languages WHERE locale = 'ru'")->fetchColumn();
+        $assert($prefixCollisionRejected && $prefixCollisionOwner === 'tr-TR' && $canonicalRussianRows === 0,
+            'a URL-prefix collision is rejected without silently updating the other locale row');
+        $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = 'tr' WHERE locale = 'tr-TR'");
         // Enabling a previously unavailable target locale must create a durable
         // translation entry, one plain-text notice and a private HTML draft build job.
         cms_multilingual_save_language($pdo, [
