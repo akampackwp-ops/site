@@ -1205,7 +1205,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
         throw new InvalidArgumentException('مخزن یا شاخه GitHub معتبر نیست.');
     }
     if (!in_array($method, ['GET', 'PUT', 'DELETE'], true)
-        || preg_match('#\\A(?:sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/(?:order-chatgpt/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|seo/reports/current\\.json|translation-notices/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?/[0-9A-HJKMNP-TV-Z]{26}\\.txt)|published/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?/(?:(?:page|article)/)?[\\p{L}\\p{M}\\p{N}\\x{200C}-]{1,190}(?:/index\\.html|\\.html))\\z#uD', $path) !== 1) {
+        || preg_match('#\\A(?:sites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/(?:order-chatgpt/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|seo/reports/current\\.json|translation-notices/(?:[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?/[0-9A-HJKMNP-TV-Z]{26}|multilingual-[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)\\.txt)|published/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?/(?:(?:page|article)/)?[\\p{L}\\p{M}\\p{N}\\x{200C}-]{1,190}(?:/index\\.html|\\.html))\\z#uD', $path) !== 1) {
         throw new InvalidArgumentException('مسیر یا روش درخواست GitHub مجاز نیست.');
     }
     foreach (explode('/', $path) as $segment) {
