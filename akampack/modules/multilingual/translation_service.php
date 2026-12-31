@@ -105,6 +105,9 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         )->fetchAll(PDO::FETCH_COLUMN);
     }
     if (!is_array($locales)) throw new RuntimeException('فهرست زبان‌های مقصد معتبر نیست.');
+    $enabledTargetLocale = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+    );
 
     $type = (string) $source['content_type'];
     $sourceSlug = (string) $source['slug'];
@@ -152,6 +155,10 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
             || $locale === 'fa') {
             throw new InvalidArgumentException('زبان مقصد اعلان ترجمه معتبر نیست.');
+        }
+        $enabledTargetLocale->execute(['locale' => $locale]);
+        if ($enabledTargetLocale->fetchColumn() === false) {
+            continue;
         }
         $findEntry->execute(['source_id' => $contentId, 'locale' => $locale]);
         $entry = $findEntry->fetch(PDO::FETCH_ASSOC);
