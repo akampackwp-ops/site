@@ -173,6 +173,17 @@ $assert(str_contains($githubApiSource, 'shared-translations/multilingual-')
 $assert(str_contains($githubAdmin, 'cms_multilingual_receive_shared_translation_deliveries($translationDb, 100)'),
     'the manual GitHub receive action imports validated shared translation deliveries');
 
+$assert(str_contains($service, 'function cms_multilingual_shared_translation_notice_block')
+    && str_contains($service, 'cms_multilingual_shared_translation_notice_block($locale, $sharedReviews)')
+    && str_contains($service, 'if ($validRows === [] && $sharedReviews === []) continue;')
+    && str_contains($service, 'function cms_multilingual_refresh_sent_aggregate_order')
+    && str_contains($service, 'cms_multilingual_refresh_sent_aggregate_order($pdo, $locale)'),
+    'one aggregate locale order includes page, article and shared items and is refreshed or removed after receipt');
+$assert(str_contains($githubAdmin, '+ $languageSharedWaitingCount')
+    && str_contains($githubAdmin, 'translation-notices/multilingual-')
+    && str_contains($githubAdmin, 'تعداد اجزای مشترک'),
+    'the shared component count enables the same aggregate-order send action as page and article items');
+
 $assert(str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
     && str_contains($settingsContent, '$queuedDraftBuildCount')
     && str_contains($settingsContent, '$activeAfterSave')
