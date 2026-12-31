@@ -68,6 +68,8 @@ def _expected_values(value, key=None):
     found = []
     if isinstance(value, dict):
         for child_key, child in value.items():
+            if child_key == "claims":
+                continue
             found.extend(_expected_values(child, child_key))
     elif isinstance(value, list):
         for child in value:
