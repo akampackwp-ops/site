@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta", "split", "steps", "accordion", "gallery", "comparison"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -88,6 +88,13 @@ def validate_spec(spec, page_name, site_root):
                     raise ValueError("Every gallery image requires meaningful alt text.")
                 if "caption" in item and not isinstance(item["caption"],str):
                     raise ValueError("Gallery captions must be strings.")
+        if kind=="tabs":
+            items=section.get("items")
+            if not isinstance(items,list) or len(items)<2:
+                raise ValueError("tabs requires at least two panels.")
+            for item in items:
+                if not isinstance(item,dict) or not isinstance(item.get("title"),str) or not item["title"].strip() or not isinstance(item.get("body"),str) or not item["body"].strip():
+                    raise ValueError("Each tab requires a non-empty title and body.")
         if kind=="comparison":
             columns=section.get("columns")
             label_column=section.get("label_column","Feature")
@@ -217,6 +224,23 @@ def render_section(section, prefix, index):
             if item.get("caption"): out.append(f'<figcaption>{esc(item["caption"])}</figcaption>')
             out.append("</figure>")
         out.append("</div>")
+    elif kind=="tabs":
+        tabs_id=f"{prefix}-tabs-{index}"
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__tabs" data-tabs="{tabs_id}">')
+        out.append(f'<div class="{prefix}__tab-list" role="tablist" aria-label="{heading}">')
+        for tab_index,item in enumerate(section["items"]):
+            tab_id=f"{tabs_id}-tab-{tab_index+1}"
+            panel_id=f"{tabs_id}-panel-{tab_index+1}"
+            selected="true" if tab_index==0 else "false"
+            tabindex="0" if tab_index==0 else "-1"
+            out.append(f'<button class="{prefix}__tab" type="button" role="tab" id="{tab_id}" aria-controls="{panel_id}" aria-selected="{selected}" tabindex="{tabindex}">{esc(item["title"])}</button>')
+        out.append("</div>")
+        for tab_index,item in enumerate(section["items"]):
+            tab_id=f"{tabs_id}-tab-{tab_index+1}"
+            panel_id=f"{tabs_id}-panel-{tab_index+1}"
+            hidden="" if tab_index==0 else " hidden"
+            out.append(f'<section class="{prefix}__tab-panel" role="tabpanel" id="{panel_id}" aria-labelledby="{tab_id}" tabindex="0"{hidden}><p>{esc(item["body"])}</p></section>')
+        out.append("</div>")
     elif kind=="comparison":
         columns=section["columns"]
         out.append(f'<h2>{heading}</h2><div class="{prefix}__table-wrap"><table class="{prefix}__comparison"><thead><tr><th scope="col">{esc(section.get("label_column","Feature"))}</th>')
@@ -283,15 +307,62 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     meta.extend(render_section(section,prefix,i) for i,section in enumerate(spec["sections"],1))
     meta += ['</main>','</body>','</html>','']
     tokens=spec["design_tokens"]
-    css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid currentColor; padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid currentColor; text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
+    css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid currentColor; padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__tabs {{ min-width:0; }}
+.{prefix}__tab-list {{ display:flex; flex-wrap:wrap; gap:8px; border-block-end:1px solid currentColor; }}
+.{prefix}__tab {{ min-height:44px; padding:10px 16px; border:1px solid transparent; border-block-end:3px solid transparent; background:transparent; color:inherit; font:inherit; cursor:pointer; }}
+.{prefix}__tab[aria-selected="true"] {{ border-color:currentColor; font-weight:700; }}
+.{prefix}__tab:focus-visible, .{prefix}__tab-panel:focus-visible {{ outline:2px solid currentColor; outline-offset:3px; }}
+.{prefix}__tab-panel {{ padding-block:18px; line-height:1.8; }}
+.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid currentColor; text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
+    js_text=""
+    if any(section["type"]=="tabs" for section in spec["sections"]):
+        js_path=out/"page-new.js"
+        if not js_path.is_file(): raise SystemExit("Page JS file missing; run add-page first.")
+        existing_js=js_path.read_text(encoding="utf-8")
+        js_start,js_end=("// "+page_name,"// END "+page_name)
+        if existing_js.count(js_start)!=1 or existing_js.count(js_end)!=1:
+            raise SystemExit("Expected exactly one page JS block; run add-page and do not edit its block first.")
+        js_a=existing_js.index(js_start)+len(js_start); js_b=existing_js.index(js_end)
+        if existing_js[js_a:js_b].strip(): raise SystemExit("Page JS block is not empty; refusing to overwrite.")
+        js_code="""
+document.querySelectorAll('[data-tabs^="' + "{prefix}" + '-tabs-"]').forEach((root) => {
+  const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(root.querySelectorAll('[role="tabpanel"]'));
+  if (!tabs.length || tabs.length !== panels.length) return;
+  const activate = (nextIndex, moveFocus = true) => {
+    tabs.forEach((tab, index) => {
+      const active = index === nextIndex;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panels[index].hidden = !active;
+    });
+    if (moveFocus) tabs[nextIndex].focus();
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activate(index, false));
+    tab.addEventListener("keydown", (event) => {
+      let next = index;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      activate(next);
+    });
+  });
+});
+"""
+        js_text=existing_js[:js_a]+"\\n"+js_code+existing_js[js_b:]
     css_path=out/"page-new.css"; css_text=css_path.read_text(encoding="utf-8") if css_path.exists() else ""
     start,end=("/* "+page_name+" */","/* END "+page_name+" */")
     if css_text.count(start)!=1 or css_text.count(end)!=1: raise SystemExit("Expected exactly one empty page CSS block; run add-page and do not edit its block first.")
     a=css_text.index(start)+len(start); b=css_text.index(end)
     if css_text[a:b].strip(): raise SystemExit("Page CSS block is not empty; refusing to overwrite.")
     css_path.write_text(css_text[:a]+"\n"+css+css_text[b:],encoding="utf-8")
+    if js_text: js_path.write_text(js_text,encoding="utf-8")
     page.write_text("\n".join(meta),encoding="utf-8")
     ledger={"schema_version":1,"page":page_name,"generated_at":datetime.now(timezone.utc).isoformat(),
       "claims":spec["claims"],"approval":{"claims_verified":False,"content_approved":False,"visual_approved":False,"html_generation_reviewed":False},
