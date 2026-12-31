@@ -13,6 +13,7 @@ VARIANTS = {
     "media-showcase": {"balanced", "image-dominant", "overlap", "stacked"},
     "technical-showcase": {"grid", "table", "split"},
     "factory-story": {"timeline", "editorial", "process"},
+    "editorial-showcase": {"asymmetric", "diptych", "essay"},
 }
 ITEM_LIST_TYPES = {"cards", "stats", "testimonials", "product-showcase", "gallery", "steps", "accordion", "logo-cloud"}
 
@@ -57,6 +58,18 @@ def recommend_variant(section, index, previous_kind=None):
             choice, reason = "table", "A longer specification list is easier to scan in aligned rows."
         else:
             choice, reason = "grid", "A concise specification set is easier to scan as grouped definition cards."
+    elif kind == "editorial-showcase":
+        image_count = 1 + int(bool(section.get("secondary_image"))) + sum(
+            1 for block in section.get("blocks", []) if isinstance(block, dict) and block.get("image")
+        )
+        if section.get("secondary_image"):
+            choice, reason = "diptych", "Two supplied primary images support a paired editorial composition."
+        elif image_count >= 3:
+            choice, reason = "asymmetric", "Several supplied brand images support an asymmetric magazine-like rhythm."
+        elif len(section.get("blocks", [])) >= 4:
+            choice, reason = "essay", "A longer editorial narrative benefits from a text-led essay structure."
+        else:
+            choice, reason = "asymmetric", "A single strong brand image and concise sourced sections suit an asymmetric opening."
     elif kind == "factory-story":
         chapters = section.get("chapters", [])
         image_count = sum(1 for chapter in chapters if isinstance(chapter, dict) and chapter.get("image"))
