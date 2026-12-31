@@ -408,7 +408,11 @@ file_put_contents($pendingFile, '<!doctype html><!-- akampack-source-fingerprint
 $assert(cms_multilingual_translation_entry_needs_draft($pendingDraftEntry, $draftFreshnessSource, 'en'),
     'a pending draft with an obsolete source fingerprint is rebuilt');
 unlink($pendingFile);
-rmdir($pendingDirectory);
+$cleanupDirectory = $pendingDirectory;
+while ($cleanupDirectory !== $testPrivateRoot && str_starts_with($cleanupDirectory, $testPrivateRoot . DIRECTORY_SEPARATOR)) {
+    if (is_dir($cleanupDirectory) && !is_link($cleanupDirectory)) rmdir($cleanupDirectory);
+    $cleanupDirectory = dirname($cleanupDirectory);
+}
 rmdir($testPrivateRoot);
 
 $assert(cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2 و LDPE', 'Visit number 2 and LDPE', 'en'),
