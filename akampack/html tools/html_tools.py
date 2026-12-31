@@ -197,18 +197,18 @@ def add_page(args):
         if start in content or end in content:
             raise SystemExit(f"Page section marker already exists or is incomplete in {filename}")
     page_path.write_text(
-        "<!doctype html>\\n<html lang=\\"fa\\" dir=\\"rtl\\">\\n"
-        "<head>\\n  <meta charset=\\"utf-8\\">\\n"
-        "  <meta name=\\"viewport\\" content=\\"width=device-width, initial-scale=1\\">\\n"
-        "  <title></title>\\n</head>\\n<body>\\n</body>\\n</html>\\n",
+        '<!doctype html>\n<html lang="fa" dir="rtl">\n'
+        '<head>\n  <meta charset="utf-8">\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '  <title></title>\n</head>\n<body>\n</body>\n</html>\n',
         encoding="utf-8"
     )
     for filename, markers in page_asset_files().items():
         target = TOOL_DIR / "output" / filename
         start, end = (part.format(name=name) for part in markers)
         content = target.read_text(encoding="utf-8")
-        section = f"{start}\\n{end}\\n"
-        target.write_text(content.rstrip() + ("\\n\\n" if content.strip() else "") + section, encoding="utf-8")
+        section = f"{start}\n{end}\n"
+        target.write_text(content.rstrip() + ("\n\n" if content.strip() else "") + section, encoding="utf-8")
     print(f"Created {page_path}")
     print(f"Registered isolated CSS/JS sections for {name} in all *-new asset files.")
 
@@ -223,10 +223,10 @@ def remove_page_sections(args):
             continue
         start, end = (part.format(name=name) for part in markers)
         content = target.read_text(encoding="utf-8")
-        pattern = re.compile(r"(?m)^" + re.escape(start) + r"\\r?\\n.*?^" + re.escape(end) + r"\\r?\\n?", re.S)
+        pattern = re.compile(r"(?m)^" + re.escape(start) + r"\r?\n.*?^" + re.escape(end) + r"\r?\n?", re.S)
         updated, count = pattern.subn("", content)
         if count:
-            target.write_text(updated.lstrip("\\r\\n"), encoding="utf-8")
+            target.write_text(updated.lstrip("\r\n"), encoding="utf-8")
             removed.append(filename)
     page_path = TOOL_DIR / "output" / "pages" / name
     if args.delete_html and page_path.exists():
