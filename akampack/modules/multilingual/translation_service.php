@@ -962,31 +962,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             || !cms_multilingual_path_within(realpath($redirectFile) ?: '', $root)) {
                             throw new RuntimeException('فایل تغییر مسیر نامک ترجمه‌شده ساخته یا تأیید نشد.');
                         }
-                        $redirectContent = file_get_contents($redirectFile);
-                        if (!is_string($redirectContent) || $redirectContent === '' || strlen($redirectContent) > 1_048_576) {
-                            throw new RuntimeException('محتوای تغییر مسیر نامک ترجمه‌شده معتبر نیست.');
-                        }
-                        try {
-                            $remoteRedirect = cms_github_workspace_request('GET', $redirectRelativePath);
-                        } catch (CmsGitHubNotFoundException $missingRedirect) {
-                            $remoteRedirect = [];
-                        }
-                        $redirectPayload = [
-                            'message' => 'Update translated locale slug redirects ' . (string) $artifact['locale'],
-                            'content' => base64_encode($redirectContent),
-                            'branch' => 'main',
-                        ];
-                        if (is_string($remoteRedirect['sha'] ?? null)
-                            && preg_match('/\\A[a-f0-9]{40}\\z/iD', $remoteRedirect['sha']) === 1) {
-                            $redirectPayload['sha'] = $remoteRedirect['sha'];
-                        }
-                        $redirectWritten = cms_github_workspace_request('PUT', $redirectRelativePath, $redirectPayload);
-                        $redirectSha = $redirectWritten['content']['sha'] ?? null;
-                        if (($redirectWritten['content']['path'] ?? null) !== $redirectRelativePath
-                            || !is_string($redirectSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $redirectSha) !== 1) {
-                            throw new RuntimeException('ثبت تغییر مسیر نامک ترجمه‌شده در GitHub تأیید نشد.');
-                        }
-                        $knownPaths[$redirectRelativePath] = true;
                     }
                     if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
                         try {
@@ -1026,6 +1001,33 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         if (($publishedWritten['content']['path'] ?? null) !== $publishedRelativePath
                             || !is_string($publishedSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedSha) !== 1) {
                             throw new RuntimeException('ثبت HTML ترجمه‌شده در مسیر انتشار GitHub تأیید نشد: ' . $publishedRelativePath);
+                        }
+                        if ($slugChanged) {
+                            $redirectContent = file_get_contents($redirectFile);
+                            if (!is_string($redirectContent) || $redirectContent === '' || strlen($redirectContent) > 1_048_576) {
+                                throw new RuntimeException('محتوای تغییر مسیر نامک ترجمه‌شده معتبر نیست.');
+                            }
+                            try {
+                                $remoteRedirect = cms_github_workspace_request('GET', $redirectRelativePath);
+                            } catch (CmsGitHubNotFoundException $missingRedirect) {
+                                $remoteRedirect = [];
+                            }
+                            $redirectPayload = [
+                                'message' => 'Update translated locale slug redirects ' . (string) $artifact['locale'],
+                                'content' => base64_encode($redirectContent),
+                                'branch' => 'main',
+                            ];
+                            if (is_string($remoteRedirect['sha'] ?? null)
+                                && preg_match('/\\A[a-f0-9]{40}\\z/iD', $remoteRedirect['sha']) === 1) {
+                                $redirectPayload['sha'] = $remoteRedirect['sha'];
+                            }
+                            $redirectWritten = cms_github_workspace_request('PUT', $redirectRelativePath, $redirectPayload);
+                            $redirectSha = $redirectWritten['content']['sha'] ?? null;
+                            if (($redirectWritten['content']['path'] ?? null) !== $redirectRelativePath
+                                || !is_string($redirectSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $redirectSha) !== 1) {
+                                throw new RuntimeException('ثبت تغییر مسیر نامک ترجمه‌شده در GitHub تأیید نشد.');
+                            }
+                            $knownPaths[$redirectRelativePath] = true;
                         }
                         if ($slugChanged) {
                             try {
