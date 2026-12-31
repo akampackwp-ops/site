@@ -25,6 +25,32 @@ $assert(cms_multilingual_language_display_name('tr-TR', 'ru', 'Русский') 
     && cms_multilingual_language_display_name('zh-CN', 'ru', 'Русский') === '俄语',
     'shared language labels are localized for Turkish and Chinese target pages');
 
+$sharedReviewSource = ['key' => 'nav:primary_label', 'source' => 'ناوبری اصلی'];
+$sharedReviewHash = hash('sha256', $sharedReviewSource['source']);
+$missingSharedReview = cms_multilingual_shared_translation_review_from_rows([$sharedReviewSource], [], 'en');
+$assert(count($missingSharedReview) === 1
+    && ($missingSharedReview[0]['reason'] ?? '') === 'missing'
+    && ($missingSharedReview[0]['source_hash'] ?? '') === $sharedReviewHash,
+    'shared translation review exposes missing registered UI strings with their exact source hash');
+$validSharedRow = [[
+    'component_key' => 'nav:primary_label',
+    'source_hash' => $sharedReviewHash,
+    'translation' => 'Primary navigation',
+    'status' => 'approved',
+]];
+$assert(cms_multilingual_shared_translation_review_from_rows([$sharedReviewSource], $validSharedRow, 'en') === [],
+    'a current approved shared translation is not counted as pending');
+$staleSharedRow = $validSharedRow;
+$staleSharedRow[0]['source_hash'] = str_repeat('0', 64);
+$staleSharedReview = cms_multilingual_shared_translation_review_from_rows([$sharedReviewSource], $staleSharedRow, 'en');
+$assert(count($staleSharedReview) === 1 && ($staleSharedReview[0]['reason'] ?? '') === 'source-changed',
+    'shared translation review reopens a translation when its Persian source changes');
+$nonLatinSharedRow = $validSharedRow;
+$nonLatinSharedRow[0]['translation'] = 'Primary navigation ۲';
+$nonLatinSharedReview = cms_multilingual_shared_translation_review_from_rows([$sharedReviewSource], $nonLatinSharedRow, 'en');
+$assert(count($nonLatinSharedReview) === 1 && ($nonLatinSharedReview[0]['reason'] ?? '') === 'invalid-language-or-digits',
+    'shared translations with non-ASCII digits are rejected before publication');
+
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_notices(');
 $noticeEnd = is_int($noticeStart) ? strpos($service, "\nfunction ", $noticeStart + 10) : false;
