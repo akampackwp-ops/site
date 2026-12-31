@@ -5432,9 +5432,8 @@ function cms_multilingual_record_equivalent_slug_aliases(
             'source_id' => $sourceId,
         ]);
         if ($collision->fetchColumn() !== false) continue;
-        $aliasFile = $publicRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR
-            . $locale . DIRECTORY_SEPARATOR . $contentType . DIRECTORY_SEPARATOR
-            . $aliasSlug . DIRECTORY_SEPARATOR . 'index.html';
+        $aliasRelativePath = cms_multilingual_content_html_path($locale, $contentType, $aliasSlug);
+        $aliasFile = $publicRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $aliasRelativePath);
         $oldEntrySlug = (string) ($entry['slug'] ?? '');
         if (is_link($aliasFile) || (is_file($aliasFile) && $aliasSlug !== $oldEntrySlug)) continue;
         cms_multilingual_record_slug_redirect($publicRoot, $locale, $contentType, $aliasSlug, $targetSlug);
