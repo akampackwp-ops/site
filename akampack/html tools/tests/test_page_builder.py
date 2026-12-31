@@ -332,6 +332,50 @@ class PageBuilderTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html",site)
 
+    def test_renders_logo_cloud_and_source_verified_testimonials(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"] += [
+                {"type":"logo-cloud","heading":"Our partners","items":[
+                    {"name":"Partner One","src":"/media/partner-one.svg","alt":"Partner One logo","href":"https://partner-one.example"},
+                    {"name":"Partner Two","src":"/media/partner-two.svg","alt":"Partner Two logo"}]},
+                {"type":"testimonials","heading":"Customer feedback","items":[
+                    {"quote":"A verified customer statement.","author":"A. Customer",
+                     "role":"Procurement manager","source":"facts.md"}]}
+            ]
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn('class="page-about__logo-cloud"',html)
+            self.assertIn('alt="Partner One logo"',html)
+            self.assertIn('aria-label="Partner One"',html)
+            self.assertIn('<blockquote><p>A verified customer statement.</p></blockquote>',html)
+            self.assertIn('<cite>A. Customer</cite>',html)
+            self.assertIn(".page-about__logo-cloud img",css)
+            self.assertIn(".page-about__testimonial blockquote p",css)
+            self.assertNotIn("style=",html)
+
+    def test_rejects_unsafe_logos_and_unverified_testimonials(self):
+        cases=[
+            {"type":"logo-cloud","heading":"Logos","items":[
+                {"name":"One","src":"javascript:alert(1)","alt":"Logo"},
+                {"name":"Two","src":"/two.svg","alt":"Logo"}]},
+            {"type":"logo-cloud","heading":"Logos","items":[
+                {"name":"One","src":"/one.svg","alt":" "},
+                {"name":"Two","src":"/two.svg","alt":"Logo"}]},
+            {"type":"testimonials","heading":"Quotes","items":[
+                {"quote":"A claim with no source","source":"not-present.md"}]}
+        ]
+        for section in cases:
+            with self.subTest(kind=section["type"]), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"].append(section)
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
     def test_renders_gallery_and_accessible_comparison_table(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
