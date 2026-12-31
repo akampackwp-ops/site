@@ -133,22 +133,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 foreach ($reviewLocalesBySource as $sourceId => $locales) {
                     cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales);
                 }
-                // Notice creation queues newly missing/stale private drafts; all drafts and exact temp files must be ready before publishing any order.
-                $translationBuild = cms_multilingual_process_queue($translationDb, 100);
-                // Shared-chrome jobs may correctly wait for the shared JSON delivery; only unfinished page/article entry jobs block HTML orders.
-                $draftBuildCheck = $translationDb->query(
-                    "SELECT COUNT(*)
-                     FROM mod_multilingual_build_queue queue
-                     INNER JOIN mod_multilingual_languages language
-                       ON language.locale = queue.locale AND language.is_enabled = 1 AND language.is_source = 0
-                     INNER JOIN content_items source
-                       ON source.public_id = queue.target_key AND source.status = 'published'
-                     WHERE queue.target_type = 'entry'
-                       AND queue.status IN ('pending','processing','failed')"
-                );
-                $draftBuildFailed = (int) $draftBuildCheck->fetchColumn() > 0;
-                $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
-                $draftSyncFailed = ($languageSync['failed'] ?? []) !== [];
+                if ($openReviews !== []) {
+                    // Notice creation queues newly missing/stale private drafts; only page/article work needs HTML synchronization.
+                    $translationBuild = cms_multilingual_process_queue($translationDb, 100);
+                    // Shared-chrome jobs may correctly wait for the shared JSON delivery; only unfinished page/article entry jobs block HTML orders.
+                    $draftBuildCheck = $translationDb->query(
+                        "SELECT COUNT(*)
+                         FROM mod_multilingual_build_queue queue
+                         INNER JOIN mod_multilingual_languages language
+                           ON language.locale = queue.locale AND language.is_enabled = 1 AND language.is_source = 0
+                         INNER JOIN content_items source
+                           ON source.public_id = queue.target_key AND source.status = 'published'
+                         WHERE queue.target_type = 'entry'
+                           AND queue.status IN ('pending','processing','failed')"
+                    );
+                    $draftBuildFailed = (int) $draftBuildCheck->fetchColumn() > 0;
+                    $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
+                    $draftSyncFailed = ($languageSync['failed'] ?? []) !== [];
+                } else {
+                    // Shared-only locale orders do not depend on any page HTML draft or source-file sync.
+                    $translationBuild = ['processed' => 0, 'failed' => 0, 'remaining' => 0];
+                    $languageSync = ['synced' => [], 'failed' => []];
+                    $draftBuildFailed = false;
+                    $draftSyncFailed = false;
+                }
                 if ($draftBuildFailed || $draftSyncFailed) {
                     $languageNotices = ['published' => [], 'unchanged' => [], 'failed' => ['drafts-not-ready']];
                 } else {
