@@ -672,6 +672,67 @@ class PageBuilderTests(unittest.TestCase):
                     validate_spec(raw,"about.html",site)
 
 
+    def test_editorial_showcase_renders_variants_images_and_claim_sources(self):
+        for variant in ("asymmetric","diptych","essay"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                section={
+                    "type":"editorial-showcase","heading":"A closer perspective",
+                    "eyebrow":"Inside the work","lead":"A concise editorial statement.",
+                    "intro":"A sourced introduction that frames the story.",
+                    "source":"facts.md","variant":variant,"image_fit":"contain",
+                    "image":{"src":"/media/main.jpg","alt":"Actual brand production detail"},
+                    "blocks":[
+                        {"title":"Craft","body":"A documented account of the craft.","source":"facts.md","image":{"src":"/media/detail.jpg","alt":"Close view of a product detail"}},
+                        {"title":"People","body":"A documented account of the people and process.","source":"facts.md"}
+                    ]
+                }
+                if variant=="diptych":
+                    section["secondary_image"]={"src":"/media/secondary.jpg","alt":"Second real brand photograph"}
+                raw["sections"].append(section)
+                spec.write_text(json.dumps(raw),encoding="utf-8")
+                result=build_page(out,"about.html",spec,site)
+                html=page.read_text(encoding="utf-8")
+                ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
+                claims=[x for x in ledger["claims"] if x.get("kind","").startswith("editorial-showcase")]
+                self.assertEqual(len(claims),3)
+                self.assertTrue(all(x["sources"]==["facts.md"] for x in claims))
+                self.assertIn("page-about__editorial-layout--"+variant,html)
+                self.assertIn('alt="Actual brand production detail"',html)
+                self.assertIn('alt="Close view of a product detail"',html)
+                self.assertIn("A concise editorial statement.",html)
+                if variant=="diptych":
+                    self.assertIn('alt="Second real brand photograph"',html)
+                self.assertNotIn("style=",html)
+                css=(out/"page-new.css").read_text(encoding="utf-8")
+                self.assertIn(".page-about__editorial-layout--"+variant,css)
+                self.assertIn("@media (max-width:760px)",css)
+
+    def test_editorial_showcase_rejects_missing_sources_images_and_invalid_variants(self):
+        base={
+            "type":"editorial-showcase","heading":"Editorial","intro":"Intro",
+            "source":"facts.md","image":{"src":"/media/main.jpg","alt":"Main image"},
+            "blocks":[{"title":"One","body":"First","source":"facts.md"},{"title":"Two","body":"Second","source":"facts.md"}]
+        }
+        invalid=[]
+        x=json.loads(json.dumps(base)); x["source"]="../outside.md"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["blocks"][0]["source"]="missing.md"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["image"]["src"]="javascript:alert(1)"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["image"]["alt"]=" "; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["blocks"]=[x["blocks"][0]]; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["variant"]="unknown"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["variant"]="diptych"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["secondary_image"]={"src":"/media/two.jpg","alt":" "}; invalid.append(x)
+        for section in invalid:
+            with self.subTest(section=section), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"].append(section)
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
+
     def test_factory_story_renders_three_variants_and_tracks_each_source(self):
         for variant in ("timeline","editorial","process"):
             with self.subTest(variant=variant), tempfile.TemporaryDirectory() as td:
