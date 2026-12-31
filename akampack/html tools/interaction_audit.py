@@ -5,6 +5,101 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
+def summarize_interaction_dependencies(inventory):
+    """Build an observed DOM interaction graph from explicit semantic relationships."""
+    nodes = {}
+    edges = []
+
+    def add_node(node_id, kind, label="", details=None):
+        if not node_id:
+            return
+        current = nodes.setdefault(node_id, {"id": node_id, "kind": kind, "label": label, "details": details or {}})
+        if not current.get("label") and label:
+            current["label"] = label
+        return node_id
+
+    def add_edge(source, target, relation, evidence):
+        if source and target:
+            edges.append({"from": source, "to": target, "relation": relation, "evidence": evidence})
+
+    controls = inventory.get("controls", [])
+    for index, control in enumerate(controls):
+        node_id = control.get("id") or "control:" + str(index) + ":" + "|".join(
+            [str(control.get("tag", "")), str(control.get("role", "")), str(control.get("name", ""))]
+        )
+        add_node(node_id, "control", control.get("name", ""), {
+            "tag": control.get("tag", ""), "role": control.get("role", ""),
+            "visible": control.get("visible"), "disabled": control.get("disabled"),
+            "tabIndex": control.get("tabIndex")
+        })
+        target = control.get("controls")
+        if target:
+            add_node("element:" + str(target), "controlled-element", target)
+            add_edge(node_id, "element:" + str(target), "aria-controls", "aria-controls attribute")
+    for index, form in enumerate(inventory.get("forms", [])):
+        form_id = form.get("id") or "form:" + str(index) + ":" + str(form.get("action", ""))
+        add_node(form_id, "form", form.get("name") or form.get("action", ""), {
+            "action": form.get("action", ""), "method": form.get("method", "get")
+        })
+        for field in form.get("fields", []):
+            field_id = "form-field:" + form_id + ":" + str(field.get("name", ""))
+            add_node(field_id, "form-field", field.get("name", ""), {
+                "type": field.get("type", ""), "required": field.get("required"),
+                "disabled": field.get("disabled")
+            })
+            add_edge(form_id, field_id, "contains-field", "form.elements inventory")
+    for index, trigger in enumerate(inventory.get("modal_triggers", [])):
+        trigger_id = "modal-trigger:" + str(index) + ":" + str(trigger.get("target", ""))
+        target_id = "element:" + str(trigger.get("target", ""))
+        add_node(trigger_id, "modal-trigger", trigger.get("label", ""))
+        if trigger.get("target"):
+            add_node(target_id, "modal-target", trigger.get("target"))
+            add_edge(trigger_id, target_id, "opens-target", "data-open attribute")
+    for index, dialog in enumerate(inventory.get("dialogs", [])):
+        dialog_id = "dialog:" + str(dialog.get("id") or index)
+        add_node(dialog_id, "dialog", dialog.get("id", ""), {
+            "open": dialog.get("open"), "modal": dialog.get("modal")
+        })
+    for index, gallery in enumerate(inventory.get("galleries", [])):
+        gallery_id = "gallery:" + str(index) + ":" + str(gallery.get("className", ""))
+        add_node(gallery_id, "gallery", gallery.get("className", ""), {
+            "images": gallery.get("images", 0), "images_without_alt": gallery.get("images_without_alt", 0),
+            "captions": gallery.get("captions", 0)
+        })
+    for index, detail in enumerate(inventory.get("details", [])):
+        detail_id = "details:" + str(index)
+        add_node(detail_id, "details", detail.get("summary", ""), {"open": detail.get("open")})
+    for index, link in enumerate(inventory.get("links", [])):
+        href = str(link.get("href", ""))
+        if href.startswith("#") and len(href) > 1:
+            target = "element:" + href[1:]
+            add_node("link:" + str(index), "fragment-link", link.get("text", ""), {"href": href})
+            add_node(target, "fragment-target", href[1:])
+            add_edge("link:" + str(index), target, "fragment-navigation", "same-page fragment href")
+    target_counts = {}
+    for edge in edges:
+        target_counts[edge["to"]] = target_counts.get(edge["to"], 0) + 1
+    shared_targets = [
+        {"target": target, "reference_count": count,
+         "relations": sorted({edge["relation"] for edge in edges if edge["to"] == target})}
+        for target, count in target_counts.items() if count > 1
+    ]
+    relation_counts = {}
+    for edge in edges:
+        relation_counts[edge["relation"]] = relation_counts.get(edge["relation"], 0) + 1
+    return {
+        "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
+        "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
+        "shared_targets": sorted(shared_targets, key=lambda item: (-item["reference_count"], item["target"])),
+        "relation_counts": dict(sorted(relation_counts.items())),
+        "limitations": [
+            "Only explicit DOM relationships exposed by attributes and the interaction inventory are represented.",
+            "Runtime event listeners, dynamically attached handlers, framework component ownership and JavaScript import graphs are not inferred.",
+            "A graph edge documents a declared relationship; it does not prove that the interaction works. Use reversible probes and end-to-end tests for behavior."
+        ]
+    }
+
+
 def collect_interaction_issues(inventory, probes, page_errors, navigation_error=None):
     issues=[]
     for link in inventory.get("links",[]):
@@ -130,8 +225,9 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
         finally: browser.close()
     snap=snapshots[0]; inv=snap["inventory"]
     issues=collect_interaction_issues(inv,snap["reversible_probes"],snap["page_errors"],snap.get("navigation_error"))
+    dependency_graph = summarize_interaction_dependencies(inv)
     result={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"target":value,
-      "status":"interaction_observation_requires_human_review","inventory":inv,"reversible_probes":snap["reversible_probes"],
+      "status":"interaction_observation_requires_human_review","inventory":inv,"dependency_graph":dependency_graph,"reversible_probes":snap["reversible_probes"],
       "keyboard_focus_sequence":snap["keyboard_focus_sequence"],"console_errors":snap["console_errors"],
       "page_errors":snap["page_errors"],"failed_requests":snap["failed_requests"],"issues":issues,
       "summary":{"links":len(inv.get("links",[])),"controls":len(inv.get("controls",[])),"forms":len(inv.get("forms",[])),"modal_triggers":len(inv.get("modal_triggers",[])),"dialogs":len(inv.get("dialogs",[])),"galleries":len(inv.get("galleries",[])),
@@ -143,7 +239,16 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
     stem=Path(page_name or urlparse(value).path or "page").stem or "page"
     jp=out/f"{stem}.interaction-audit.json"; mp=out/f"{stem}.interaction-audit.md"
     jp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    lines=[f"# Interaction audit: {page_name or value}","",f"- Links: {result['summary']['links']}",f"- Controls: {result['summary']['controls']}",f"- Forms: {result['summary']['forms']}",f"- Keyboard focus steps observed: {result['summary']['keyboard_steps_observed']}",f"- Errors: {result['summary']['errors']}",f"- Warnings: {result['summary']['warnings']}",""]
+    lines=[f"# Interaction audit: {page_name or value}","",
+      "## Interaction dependency graph",
+      f"- Graph nodes: {len(dependency_graph['nodes'])}",
+      f"- Declared relationships: {len(dependency_graph['edges'])}",
+      f"- Shared targets: {len(dependency_graph['shared_targets'])}"]
+    for edge in dependency_graph["edges"][:100]:
+        lines.append(f"- {edge['from']} --{edge['relation']}--> {edge['to']} ({edge['evidence']})")
+    for note in dependency_graph["limitations"]:
+        lines.append(f"- Limitation: {note}")
+    lines += ["",f"- Links: {result['summary']['links']}",f"- Controls: {result['summary']['controls']}",f"- Forms: {result['summary']['forms']}",f"- Keyboard focus steps observed: {result['summary']['keyboard_steps_observed']}",f"- Errors: {result['summary']['errors']}",f"- Warnings: {result['summary']['warnings']}",""]
     for issue in issues: lines.append(f"- **{issue['severity'].upper()} · {issue['code']}** — {issue.get('message') or issue.get('element')}")
     lines += ["","## Safety","- No forms were submitted; no arbitrary buttons or links were activated.","- Native details elements were toggled and immediately restored.","- Only native button tabs inside data-tabs roots were clicked; the original tab selection was restored.","- Native dialogs were opened and closed where initially closed; custom data-open triggers were inventoried but never activated.","- Gallery images, alt text and captions were inventoried without clicking image links.","","Human review is required; this report does not grant release approval."]
     mp.write_text("\n".join(lines)+"\n",encoding="utf-8")
