@@ -410,9 +410,7 @@ def layout_previews_command(args):
     site_root = args.site_root or config.get("site_root", "")
     from layout_previews import build_layout_previews
     result = build_layout_previews(args.report, TOOL_DIR / "output" / "previews",
-                                   site_root=site_root, overwrite=args.overwrite)
-    if result["page"] != name:
-        raise SystemExit(f"Concept report page mismatch: expected {name}, got {result['page']}.")
+                                   site_root=site_root, overwrite=args.overwrite, expected_page=name)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 def build_page_command(args):
