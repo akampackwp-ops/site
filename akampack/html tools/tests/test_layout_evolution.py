@@ -20,7 +20,7 @@ class LayoutEvolutionTests(unittest.TestCase):
         fp=self.root/"feedback.json"; fp.write_text(json.dumps(feedback),encoding="utf-8")
         result=compose_evolved_layout(self.source_path,self.concepts["json_path"],fp,self.root/"evolved","company.html")
         evolved=json.loads(Path(result["evolved_spec"]).read_text(encoding="utf-8"))
-        self.assertEqual([x["variant"] for x in evolved["sections"]],["centered","standard",None])
+        self.assertEqual([x.get("variant") for x in evolved["sections"]],["centered","standard",None])
         self.assertEqual([{k:v for k,v in x.items() if k!="variant"} for x in evolved["sections"]],
                          [{k:v for k,v in x.items() if k!="variant"} for x in self.source["sections"]])
         self.assertTrue(result["preservation"]["content_and_metadata_unchanged"])
