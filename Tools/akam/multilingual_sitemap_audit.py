@@ -18,8 +18,24 @@ from pathlib import Path
 
 SITE_HOST = "akampack.com"
 DEFAULT_SITEMAP = "https://akampack.com/sitemap_index.xml"
-LANGUAGES = {"fa": "rtl", "en": "ltr", "ar": "rtl"}
-PREFIX_LANGUAGES = {"en": "en", "ar": "ar", "fa": "fa"}
+LANGUAGES = {
+    "fa": "rtl",
+    "en": "ltr",
+    "ar": "rtl",
+    "ru": "ltr",
+    "fr-FR": "ltr",
+    "tr-TR": "ltr",
+    "zh-CN": "ltr",
+}
+PREFIX_LANGUAGES = {
+    "fa": "fa",
+    "en": "en",
+    "ar": "ar",
+    "ru": "ru",
+    "fr": "fr-FR",
+    "tr": "tr-TR",
+    "zh": "zh-CN",
+}
 USER_AGENT = "AkamPack-Multilingual-Audit/1.0"
 MAX_SITEMAPS = 200
 MAX_SITEMAP_BYTES = 20_000_000
@@ -56,7 +72,7 @@ def classify_url(url: str) -> tuple[str, str]:
     return language, route_key
 
 
-LANGUAGE_HREFLANG = {"fa": "fa-IR", "en": "en", "ar": "ar"}
+LANGUAGE_HREFLANG = {\n    "fa": "fa-IR",\n    "en": "en",\n    "ar": "ar",\n    "ru": "ru",\n    "fr-FR": "fr-FR",\n    "tr-TR": "tr-TR",\n    "zh-CN": "zh-CN",\n}
 HREFLANG_LANGUAGE = {value: key for key, value in LANGUAGE_HREFLANG.items()}
 
 
@@ -309,7 +325,7 @@ def validate_locale_content(record: dict) -> list[str]:
     errors = []
     locale = record.get("locale")
     if locale not in LANGUAGES:
-        errors.append("locale must be fa, en, or ar")
+        errors.append("locale must be one of the configured AkamPack locales")
     if not isinstance(record.get("translation_group_id"), str) or not record.get("translation_group_id", "").strip():
         errors.append("translation_group_id is required")
     for field in CONTENT_FIELDS:
@@ -367,8 +383,8 @@ def build_hreflang_links(records: list[dict], requested_group: str) -> list[dict
         ):
             valid[locale] = normalize_url(url)
     links = [
-        {"hreflang": locale, "href": valid[locale]}
-        for locale in ("fa", "en", "ar") if locale in valid
+        {"hreflang": LANGUAGE_HREFLANG[locale], "href": valid[locale]}
+        for locale in LANGUAGE_HREFLANG if locale in valid
     ]
     if "fa" in valid:
         links.append({"hreflang": "x-default", "href": valid["fa"]})
