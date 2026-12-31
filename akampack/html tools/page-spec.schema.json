@@ -638,6 +638,7 @@
               }
             },
             "children": {
+              "description": "Child components may include optional column_span, row_span, and mobile_order integer placement properties (1–12); placement is available only in grid groups.",
               "type": "array",
               "minItems": 1,
               "maxItems": 12,
