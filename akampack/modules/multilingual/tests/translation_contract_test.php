@@ -105,6 +105,7 @@ $settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/sett
 $sharedTranslationSave = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/shared-translation-save.php');
 $draftDownload = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/multilingual-draft.php');
 $translationsLanding = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/translations.php');
+$githubAdmin = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/github.php');
 $workerStart = strpos($service, 'function cms_multilingual_process_queue_unlocked');
 $workerEnd = is_int($workerStart) ? strpos($service, "\nfunction ", $workerStart + 10) : false;
 $workerSource = is_int($workerStart) && is_int($workerEnd)
@@ -114,6 +115,24 @@ $assert($workerSource !== ''
     && str_contains($service, 'سکشن‌های دارای revision جدید و نیازمند ترجمه:')
     && str_contains($sectionMemory, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
+
+$assert(str_contains($sharedTranslationSave, 'translations_json')
+    && str_contains($sharedTranslationSave, 'json_decode($batchRaw, true, 512, JSON_THROW_ON_ERROR)')
+    && str_contains($sharedTranslationSave, '$pdo->beginTransaction()')
+    && str_contains($sharedTranslationSave, '$pdo->rollBack()')
+    && str_contains($sharedTranslationSave, 'count($payload[\'translations\']) > 500'),
+    'shared translation batch import validates the full JSON payload and saves all approved strings atomically');
+$assert(str_contains($settingsContent, 'language-shared-import')
+    && str_contains($settingsContent, 'shared-translation-save.php')
+    && str_contains($settingsContent, 'name="translations_json"')
+    && str_contains($settingsContent, 'cms_multilingual_shared_translation_review'),
+    'language settings expose one batch import form for missing and stale shared strings');
+$assert(str_contains($githubAdmin, 'cms_multilingual_shared_translation_review($reviewDb, $locale)')
+    && str_contains($githubAdmin, '$languageSharedWaitingCount')
+    && str_contains($githubAdmin, 'component_key')
+    && str_contains($githubAdmin, 'source_hash')
+    && str_contains($githubAdmin, 'JSON معتبر'),
+    'the GitHub translation prompt and unified content counter include shared UI translation gaps');
 
 $assert(str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
     && str_contains($settingsContent, '$queuedDraftBuildCount')
