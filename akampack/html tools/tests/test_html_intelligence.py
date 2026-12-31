@@ -10,6 +10,45 @@ from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
+    def test_javascript_graph_matches_literal_selectors_to_page_markup(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.js").write_text(
+                'document.getElementById("menu"); document.querySelector(".nav-item"); '
+                'document.querySelector("[data-toggle]"); document.querySelector("#missing");',
+                encoding="utf-8"
+            )
+            pages = {
+                "home.html": {
+                    "script_refs": [{"src": "/main.js"}],
+                    "ids": {"menu": 1}, "classes": {"nav-item": 2},
+                    "data_attributes": {"data-toggle": 1}
+                }
+            }
+            graph = build_javascript_dependency_graph(pages, {"main.js": {}}, root)
+        matches = graph["selector_markup_matches"]["home.html"]["main.js"]
+        by_selector = {item["selector"]: item for item in matches}
+        self.assertEqual(by_selector["menu"]["status"], "matched")
+        self.assertEqual(by_selector[".nav-item"]["markup_match_count"], 2)
+        self.assertEqual(by_selector["[data-toggle]"]["status"], "matched")
+        self.assertEqual(by_selector["#missing"]["status"], "not-found")
+
+    def test_javascript_graph_marks_complex_selectors_not_evaluated(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.js").write_text('document.querySelector("main .card > a");', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"page.html": {"script_refs": [{"src": "/main.js"}], "ids": {}, "classes": {}}},
+                {"main.js": {}}, root
+            )
+        self.assertEqual(graph["selector_markup_matches"]["page.html"]["main.js"][0]["status"], "not-evaluated")
+
     def test_javascript_dependency_graph_resolves_page_scripts_and_relative_modules(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
