@@ -47,6 +47,23 @@ def validate_spec(spec, page_name, site_root):
             paragraphs=section.get("paragraphs",[])
             if not isinstance(paragraphs,list) or any(not isinstance(p,str) for p in paragraphs):
                 raise ValueError("prose paragraphs must be a list of strings.")
+        appearance=section.get("appearance")
+        if appearance is not None:
+            if not isinstance(appearance,dict):
+                raise ValueError("section appearance must be an object.")
+            allowed_appearance={"background","color","border_color","padding_block_px","padding_inline_px","content_width_px","text_align","radius_px","border_width_px"}
+            unknown=set(appearance)-allowed_appearance
+            if unknown:
+                raise ValueError("Unsupported section appearance properties: "+", ".join(sorted(unknown)))
+            for key in ("background","color","border_color"):
+                if key in appearance and (not isinstance(appearance[key],str) or not re.fullmatch(r"#[0-9a-fA-F]{6}",appearance[key])):
+                    raise ValueError(f"appearance.{key} must be a six-digit hexadecimal color.")
+            for key,minimum,maximum in (("padding_block_px",0,160),("padding_inline_px",0,120),
+                                        ("content_width_px",320,1600),("radius_px",0,40),("border_width_px",0,8)):
+                if key in appearance and (not isinstance(appearance[key],int) or isinstance(appearance[key],bool) or not minimum<=appearance[key]<=maximum):
+                    raise ValueError(f"appearance.{key} must be an integer from {minimum} to {maximum}.")
+            if "text_align" in appearance and appearance["text_align"] not in {"start","center","end","justify"}:
+                raise ValueError("appearance.text_align must be start, center, end, or justify.")
         if kind=="hero" and section.get("image") is not None:
             image=section["image"]
             if not isinstance(image,dict): raise ValueError("Hero image must be an object.")
@@ -240,7 +257,8 @@ def validate_spec(spec, page_name, site_root):
 def render_section(section, prefix, index):
     kind=section["type"]; heading=esc(section["heading"]); body=esc(section.get("body",""))
     classes=f"{prefix}__section {prefix}__section--{kind}"
-    out=[f'<section class="{classes}" id="{prefix}-section-{index}">']
+    appearance_class=f" {prefix}__section--appearance-{str(index).replace('-', '-')}" if section.get("appearance") else ""
+    out=[f'<section class="{classes}{appearance_class}" id="{prefix}-section-{index}">']
     if kind=="hero":
         if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
         out.append(f'<div class="{prefix}__hero-copy"><h1>{heading}</h1>')
@@ -392,6 +410,30 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
+    def appearance_rules(items, parent_index=""):
+        rules=[]
+        for item_index,item in enumerate(items,1):
+            item_path=f"{parent_index}-{item_index}" if parent_index else str(item_index)
+            appearance=item.get("appearance")
+            if appearance:
+                declarations=[]
+                mapping={"background":"background-color","color":"color","border_color":"border-color",
+                         "padding_block_px":"padding-block","padding_inline_px":"padding-inline",
+                         "content_width_px":"max-width","text_align":"text-align",
+                         "radius_px":"border-radius","border_width_px":"border-width"}
+                for key,value in appearance.items():
+                    css_value=f"{value}px" if key.endswith("_px") else value
+                    declarations.append(f"{mapping[key]}:{css_value}")
+                if "border_color" in appearance or "border_width_px" in appearance:
+                    declarations.append("border-style:solid")
+                if "content_width_px" in appearance:
+                    declarations.append("margin-inline:auto")
+                suffix=item_path.replace("-","-")
+                rules.append(f".{prefix}__section--appearance-{suffix} {{ {';'.join(declarations)} }}")
+            if item.get("type")=="group":
+                rules.extend(appearance_rules(item.get("children",[]),item_path))
+        return rules
+    css += "\\n".join(appearance_rules(spec["sections"])) + "\\n"
     for group_index,section in enumerate(spec["sections"],1):
         if section.get("type")!="group":
             continue
