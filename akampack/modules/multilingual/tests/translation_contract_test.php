@@ -163,7 +163,7 @@ $structuredMirror = cms_multilingual_rewrite_mirrored_document_locale(
     $structuredMirrorSource, 'ru', 'product/index.html', 'ru', 'https://example.test'
 );
 $assert(str_contains($structuredMirror, '"inLanguage":"ru"')
-    && str_contains($structuredMirror, '"url":"https://example.test/"')
+    && str_contains($structuredMirror, '"url":"https://example.test/ru/product/"')
     && str_contains($structuredMirror, '<main>متن</main>'),
     'mirrored JSON-LD updates only its language metadata and preserves source text and unrelated URLs');
 $existingTranslatedHtml = '<!doctype html><html lang="en" dir="ltr" data-cms-source-id="01ARZ3NDEKTSV4RRFFQ69G5FAV"><body><main><h1>Translated page content</h1></main></body></html>';
