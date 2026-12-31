@@ -14,10 +14,16 @@ $assert(cms_multilingual_locale_is_valid_target('ru-RU')
     && !cms_multilingual_locale_is_valid_target('fa'),
     'configured non-source locales are accepted by the shared HTML translation pipeline');
 $assert(cms_multilingual_locale_direction('ar') === 'rtl'
+    && cms_multilingual_locale_direction('ru') === 'ltr'
     && cms_multilingual_locale_direction('ru-RU') === 'ltr'
+    && cms_multilingual_locale_direction('fr-FR') === 'ltr'
+    && cms_multilingual_locale_direction('tr-TR') === 'ltr'
     && cms_multilingual_locale_direction('zh-CN') === 'ltr'
     && cms_multilingual_locale_direction('fa') === 'rtl',
-    'target HTML direction is selected from the locale language subtag');
+    'target HTML direction is selected from the canonical locale language subtag');
+$assert(cms_multilingual_language_display_name('tr-TR', 'ru', 'Русский') === 'Rusça'
+    && cms_multilingual_language_display_name('zh-CN', 'ru', 'Русский') === '俄语',
+    'shared language labels are localized for Turkish and Chinese target pages');
 
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_notices(');
