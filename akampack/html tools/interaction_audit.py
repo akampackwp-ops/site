@@ -145,6 +145,8 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
         for field in form.get("fields", []):
             if field.get("visible") and not field.get("disabled") and field.get("required") and not field.get("hasAccessibleName"):
                 issues.append({"severity":"error","code":"required-form-control-no-accessible-name","form":form.get("id") or form.get("index"),"element":field})
+            elif field.get("visible") and not field.get("disabled") and not field.get("hasAccessibleName"):
+                issues.append({"severity":"error","code":"form-control-no-accessible-name","form":form.get("id") or form.get("index"),"element":field})
             if field.get("visible") and not field.get("disabled"):
                 for reference in field.get("ariaDescribedbyTargets", []):
                     if reference.get("exists") is False:
