@@ -3315,6 +3315,16 @@ function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOut
         }
     }
 
+    // url_prefix is also unique in the languages table. MySQL's generic
+    // ON DUPLICATE KEY UPDATE would otherwise update the other locale row when
+    // this unique key collides, making the requested checkbox appear to vanish.
+    $prefixLocaleOwner = $pdo->prepare(
+        'SELECT locale FROM mod_multilingual_languages WHERE url_prefix = :prefix AND locale <> :locale LIMIT 1'
+    );
+    $prefixLocaleOwner->execute(['prefix' => $urlPrefix, 'locale' => $locale]);
+    if ($prefixLocaleOwner->fetchColumn() !== false) {
+        throw new InvalidArgumentException('این پیشوند در حال حاضر به زبان دیگری اختصاص دارد.');
+    }
     $prefixAliasOwner = $pdo->prepare(
         'SELECT locale FROM mod_multilingual_prefix_redirects WHERE old_prefix = :prefix AND locale <> :locale LIMIT 1'
     );
