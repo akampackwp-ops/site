@@ -30,6 +30,11 @@ $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_n
 $noticeEnd = is_int($noticeStart) ? strpos($service, "\nfunction ", $noticeStart + 10) : false;
 $noticeSource = is_int($noticeStart) && is_int($noticeEnd)
     ? substr($service, $noticeStart, $noticeEnd - $noticeStart) : '';
+$assert(str_contains($noticeSource, 'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1')
+    && str_contains($noticeSource, "$enabledTargetLocale->execute(['locale' => $locale])")
+    && str_contains($noticeSource, '$enabledTargetLocale->fetchColumn() === false'),
+    'explicit locale lists are filtered against enabled non-source languages before translation entries or notices are queued');
+
 $assert($noticeSource !== ''
     && str_contains($noticeSource, "'translation-requested'")
     && str_contains($noticeSource, '$queueDraftBuild->execute')
