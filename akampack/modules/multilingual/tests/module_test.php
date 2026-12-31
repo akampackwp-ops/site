@@ -215,13 +215,13 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
     'GitHub dashboard groups translation work into one detailed order per locale and enables Send only for pending notices');
 $assert(str_contains($githubConnectionSource, '$config = cms_github_config_read();')
-    && str_contains($githubConnectionSource, '$config[\\'repository\\']')
+    && str_contains($githubConnectionSource, "\$config['repository']")
     && str_contains($githubConnectionSource, 'repository_verified_at')
-    && !str_contains($githubConnectionSource, "if ($repository !== 'akampackwp-ops/site' || $branch !== 'main')")
+    && !str_contains($githubConnectionSource, "if (\$repository !== 'akampackwp-ops/site' || \$branch !== 'main')")
     && str_contains($settingsSource, 'name="github_repository"')
     && str_contains($settingsSource, 'name="github_branch"')
-    && str_contains($githubPanelSource, "'مخزن: ' . $repositorySettings['repository']")
-    && str_contains($githubPanelSource, "'شاخه: ' . $repositorySettings['branch']")
+    && str_contains($githubPanelSource, "'مخزن: ' . \$repositorySettings['repository']")
+    && str_contains($githubPanelSource, "'شاخه: ' . \$repositorySettings['branch']")
     && str_contains($githubPanelSource, '$siteRepositoryFolder'),
     'GitHub repository and branch are configurable, verified and reused dynamically in generated prompts');
 $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool')
