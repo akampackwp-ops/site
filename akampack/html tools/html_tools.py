@@ -343,6 +343,29 @@ def review_brand_knowledge_command(args):
     }, ensure_ascii=False, indent=2))
 
 
+def resolve_brand_conflict_command(args):
+    active_root = ensure_workspace()
+    config = active_project_config()
+    site_value = config.get("site_root")
+    if not site_value:
+        raise SystemExit("No active site is configured. Run select-site or init first.")
+    docs_root = Path(site_value).expanduser().resolve() / "docs-brand"
+    if not docs_root.is_dir():
+        raise SystemExit(f"Brand documents folder not found: {docs_root}")
+    from brand_knowledge import build_brand_knowledge, resolve_brand_conflict
+    out = active_root / "output"
+    write_json(out / "brand-docs-index.json", read_brand_docs(docs_root))
+    build_brand_knowledge(out)
+    record = resolve_brand_conflict(out, args.conflict_id, args.decision, args.reason, args.selected_candidate)
+    result = build_brand_knowledge(out)
+    print(json.dumps({
+        "resolution": record,
+        "remaining_blocking_conflicts": sum(1 for item in result["knowledge"]["conflicts"] if item.get("blocking", True)),
+        "knowledge_file": result["json"],
+        "resolution_ledger": str(out / "brand-knowledge-conflict-resolutions.json"),
+    }, ensure_ascii=False, indent=2))
+
+
 def visual_profile_command(args):
     active_root = ensure_workspace()
     out = active_root / "output"
@@ -678,6 +701,12 @@ def main():
     p.add_argument("decision", choices=("approved", "rejected"))
     p.add_argument("--reason", required=True, help="Human review rationale (at least 12 characters).")
     p.set_defaults(func=review_brand_knowledge_command)
+    p = sub.add_parser("resolve-brand-conflict", help="Resolve a potential numeric conflict with a source-bound human decision.")
+    p.add_argument("conflict_id", help="Conflict ID from brand-knowledge.json, e.g. C0001.")
+    p.add_argument("decision", choices=("distinguish", "prefer_first", "prefer_second", "neither_verified"))
+    p.add_argument("--reason", required=True, help="Explain the evidence or scope distinction (at least 20 characters).")
+    p.add_argument("--selected-candidate", help="Optional explicit candidate ID for prefer_first/prefer_second.")
+    p.set_defaults(func=resolve_brand_conflict_command)
     p = sub.add_parser("content-blueprint", help="Collect traceable brand-source excerpts for each page section.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.set_defaults(func=content_blueprint_command)
