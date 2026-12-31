@@ -55,5 +55,26 @@ class BrowserAuditTests(unittest.TestCase):
         self.assertEqual(summary["text_clipping_candidates"]["mobile"], 1)
         self.assertEqual(summary["small_touch_targets"]["mobile"], 1)
 
+    def test_summary_prioritizes_floating_overlaps_and_layout_candidates(self):
+        summary = summarize_snapshots([
+            {"name": "mobile", "snapshot": {
+                "horizontalOverflow": True,
+                "sections": [], "brokenImages": [{"src": "broken.webp"}],
+                "fonts": {"status": "loaded"},
+                "layoutDiagnostics": {
+                    "textClippingCandidates": [{"id": "title"}],
+                    "smallTouchTargets": [{"id": "menu"}],
+                    "floatingControlOverlaps": [{"floating": {"id": "sticky-cta"}, "other": {"id": "menu"}}]
+                }
+            }, "page_errors": [], "failed_requests": []}
+        ])
+        self.assertEqual(summary["floating_control_overlaps"]["mobile"], 1)
+        self.assertEqual(
+            [x["type"] for x in summary["priority_findings"]],
+            ["horizontal-overflow", "broken-images", "floating-control-overlap",
+             "text-clipping-candidate", "small-touch-target"]
+        )
+        self.assertEqual(summary["priority_findings"][0]["priority"], "high")
+
 if __name__ == "__main__":
     unittest.main()
