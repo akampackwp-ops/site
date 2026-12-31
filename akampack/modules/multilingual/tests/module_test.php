@@ -31,7 +31,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.118', 'published page identity routing migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.119', 'published page identity routing migration version is explicit');
 $assert(str_contains($githubPanelSource, 'مسیر انتشار مقصد:')
     && str_contains($githubPanelSource, 'فایل HTML مقصد برای ترجمه:')
     && str_contains($githubPanelSource, 'اثر انگشت منبع:')
