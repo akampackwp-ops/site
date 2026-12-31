@@ -297,8 +297,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             . count($sharedDeliverySync['failed'] ?? []) . ' خطا.'
                             . ' سفارش تجمیعی: ' . (int) ($sharedDeliverySync['orders_updated'] ?? 0) . ' به‌روزرسانی، '
                             . (int) ($sharedDeliverySync['orders_deleted'] ?? 0) . ' حذف پس از تکمیل، '
-                            . (int) ($sharedDeliverySync['orders_unchanged'] ?? 0) . ' بدون تغییر.'
-                            . ((int) ($sharedDeliverySync['imported'] ?? 0) > 0 ? ' بازسازی سربرگ، پابرگ و خروجی زبان در صف پردازش قرار گرفت.' : '');
+                            . (int) ($sharedDeliverySync['orders_unchanged'] ?? 0) . ' بدون تغییر.';
+                    }
+                    if (count($languageSync['pulled'] ?? []) > 0 || (int) ($sharedDeliverySync['imported'] ?? 0) > 0) {
+                        try {
+                            $receiveBuild = cms_multilingual_process_queue($translationDb, 100);
+                            cms_multilingual_build_locale_map($translationDb);
+                            $languageSyncSummary .= ' پردازش پس از دریافت: '
+                                . (int) ($receiveBuild['processed'] ?? 0) . ' انجام‌شده، '
+                                . (int) ($receiveBuild['failed'] ?? 0) . ' ناموفق؛ نقشه زبان‌ها بازبینی شد.';
+                        } catch (Throwable $receiveBuildError) {
+                            $languageSyncSummary .= ' بازسازی خروجی پس از دریافت در صف باقی ماند؛ جزئیات در گزارش سرور ثبت شد.';
+                            error_log('Post-receive multilingual build failed: ' . get_class($receiveBuildError));
+                        }
                     }
                 } catch (Throwable $sharedDeliveryError) {
                     $languageSyncSummary .= ' دریافت ترجمه اجزای مشترک ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
