@@ -572,7 +572,7 @@ class PageBuilderTests(unittest.TestCase):
                 "type":"media-showcase","heading":"A closer look","eyebrow":"Our approach",
                 "body":"A carefully documented explanation of the company approach.",
                 "source":"facts.md","image":{"src":"/media/real-factory.jpg","alt":"Team working on the production line"},
-                "image_side":"end","variant":"overlap",
+                "image_side":"end","image_fit":"contain","variant":"overlap",
                 "highlights":[{"title":"Focus","body":"A documented capability."},
                               {"title":"Process","body":"A documented process."}],
                 "href":"/contact","cta_label":"Talk to our team"
@@ -584,6 +584,7 @@ class PageBuilderTests(unittest.TestCase):
             self.assertIn('page-about__section--media-showcase',html)
             self.assertIn('page-about__section--variant-overlap',html)
             self.assertIn('alt="Team working on the production line"',html)
+            self.assertIn('class="page-about__media-showcase-media page-about__media-showcase-media--contain"',html)
             self.assertIn('class="page-about__media-showcase-highlights"',html)
             self.assertIn('href="/contact"',html)
             ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
@@ -600,6 +601,7 @@ class PageBuilderTests(unittest.TestCase):
             {"body":" ","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"}},
             {"body":"Text","source":"../outside.md","image":{"src":"/x.jpg","alt":"Factory"}},
             {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"image_side":"left"},
+            {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"image_fit":"stretch"},
             {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"highlights":[{"title":"Only title"}]},
             {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"href":"/contact"},
             {"body":"Text","source":"facts.md","image":{"src":"/x.jpg","alt":"Factory"},"href":"/contact","cta_label":" "}
