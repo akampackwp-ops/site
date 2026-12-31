@@ -45,6 +45,35 @@ def _rank_sources(documents, query_terms, aliases, limit=5):
         if len(chosen)>=limit: break
     return chosen
 
+def _candidate_fit(candidate, page_terms, section_terms, aliases):
+    """Conservative relevance check; keyword overlap is navigation, never proof."""
+    statement_terms = _tokens(candidate.get("text", ""))
+    heading_terms = _tokens(" ".join(candidate.get("subject_context", [])))
+    requested = section_terms | aliases
+    statement_hits = sorted(statement_terms & requested)
+    heading_hits = sorted(heading_terms & requested)
+    page_hits = sorted((statement_terms | heading_terms) & page_terms)
+    category = candidate.get("category", "general_statement")
+    product_specific = category == "product_specification"
+    # Product claims need more than a generic shared word: at least two
+    # section-specific statement matches and one page-subject match.
+    if product_specific:
+        eligible = len(statement_hits) >= 2 and bool(page_hits)
+    else:
+        eligible = bool(statement_hits) or len(heading_hits) >= 2
+    if not eligible:
+        return None
+    return {
+        "relationship_status": "strong_context_match" if len(statement_hits) >= 2 and page_hits else "contextual_match_requires_human_check",
+        "statement_match_terms": statement_hits,
+        "heading_match_terms": heading_hits,
+        "page_subject_match_terms": page_hits,
+        "product_specific": product_specific,
+        "approval_usable": candidate.get("approval") is True and len(statement_hits) >= 2 and bool(page_hits),
+        "policy": "Relevance is a navigation aid only; human review must confirm product, application, conditions and source meaning.",
+    }
+
+
 def build_content_blueprint(output_dir,page_name):
     out=Path(output_dir); stem=Path(page_name).stem
     brief_path=out/"pages"/(stem+".design-brief.json")
@@ -69,10 +98,8 @@ def build_content_blueprint(output_dir,page_name):
         relevant_candidates=[]
         for candidate in knowledge_candidates:
             if not isinstance(candidate,dict): continue
-            text_overlap=sorted(_tokens(candidate.get("text","")).intersection(section_query | aliases))
-            context_overlap=sorted(_tokens(" ".join(candidate.get("subject_context",[]))).intersection(section_query | aliases))
-            overlap=sorted(set(text_overlap + context_overlap))
-            if overlap:
+            fit = _candidate_fit(candidate, page_terms, section_query, aliases)
+            if fit:
                 relevant_candidates.append({
                     "candidate_id":candidate.get("candidate_id"),
                     "category":candidate.get("category"),
@@ -81,10 +108,8 @@ def build_content_blueprint(output_dir,page_name):
                     "subject_context":candidate.get("subject_context",[]),
                     "scope_signals":candidate.get("scope_signals",[]),
                     "review_status":candidate.get("review_status","unverified_candidate"),
-                    "matched_terms":overlap,
-                    "match_basis":["statement_terms"] if text_overlap else [],
-                    "context_match_terms":context_overlap,
-                    "approval":candidate.get("approval") is True
+                    **fit,
+                    "approval":fit["approval_usable"]
                 })
         candidate_ids={item.get("candidate_id") for item in relevant_candidates}
         relevant_conflicts=[{
@@ -100,6 +125,7 @@ def build_content_blueprint(output_dir,page_name):
           "source_evidence":excerpts,
           "knowledge_candidates":relevant_candidates,
           "knowledge_conflicts":relevant_conflicts,
+          "claim_assignment_policy":"Candidates appear only when source wording and page/section terms pass conservative relevance checks. Product specifications require multiple section-specific matches and a page-subject match. This is not proof of applicability; human verification remains mandatory.",
           "evidence_status":"conflicts_require_human_resolution" if any(item.get("blocking") for item in relevant_conflicts) else ("source_excerpts_available_for_review" if excerpts or relevant_candidates else "no_relevant_source_excerpt_found"),
           "copywriting_instructions":[
             "Write for the stated audience and this section's single purpose.",
