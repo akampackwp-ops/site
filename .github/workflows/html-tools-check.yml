@@ -30,6 +30,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Compile Python modules
-        run: python -m py_compile "akampack/html tools/html_tools.py" "akampack/html tools/html_intelligence.py" "akampack/html tools/image_metadata.py" "akampack/html tools/visual_catalog.py"
+        run: python -m py_compile "akampack/html tools/html_tools.py" "akampack/html tools/html_intelligence.py" "akampack/html tools/image_metadata.py" "akampack/html tools/visual_catalog.py" "akampack/html tools/visual_profile.py"
       - name: Run HTML tools unit tests
         run: python -m unittest discover -s "akampack/html tools/tests" -p "test_*.py" -v
