@@ -142,6 +142,9 @@
           },
           {
             "$ref": "#/$defs/comparison"
+          },
+          {
+            "$ref": "#/$defs/tabs"
           }
         ]
       }
@@ -520,6 +523,31 @@
         }
       },
       "additionalProperties": false
+    },
+    "tabs": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "tabs"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/textItem"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "additionalProperties": true
