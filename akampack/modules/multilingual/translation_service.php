@@ -2934,6 +2934,85 @@ function cms_multilingual_shared_translations_complete(PDO $pdo, string $locale)
     return true;
 }
 
+/** Return every missing, stale or invalid shared translation for one target locale. */
+function cms_multilingual_shared_translation_review_from_rows(array $sources, array $translationRows, string $locale): array
+{
+    if (!cms_multilingual_locale_is_valid_target($locale)) {
+        throw new InvalidArgumentException('زبان مقصد برای بررسی ترجمه مشترک معتبر نیست.');
+    }
+    $translations = [];
+    foreach ($translationRows as $row) {
+        if (!is_array($row) || !is_string($row['component_key'] ?? null)) continue;
+        $translations[(string) $row['component_key']] = $row;
+    }
+    $reviews = [];
+    foreach ($sources as $source) {
+        if (!is_array($source)) continue;
+        $key = is_string($source['key'] ?? null) ? (string) $source['key'] : '';
+        $value = is_string($source['source'] ?? null) ? (string) $source['source'] : '';
+        if ($key === '' || $value === '' || !cms_multilingual_shared_key_is_registered($key)) continue;
+        $sourceHash = hash('sha256', $value);
+        $row = $translations[$key] ?? null;
+        $translation = is_array($row) && is_string($row['translation'] ?? null)
+            ? (string) $row['translation'] : '';
+        $reason = '';
+        if (!is_array($row)) {
+            $reason = 'missing';
+        } elseif (!is_string($row['source_hash'] ?? null)
+            || !hash_equals($sourceHash, (string) $row['source_hash'])) {
+            $reason = 'source-changed';
+        } elseif (($row['status'] ?? '') !== 'approved') {
+            $reason = 'not-approved';
+        } elseif (trim($translation) === '') {
+            $reason = 'empty';
+        } else {
+            try {
+                cms_multilingual_assert_target_html_localized($translation, $locale);
+            } catch (Throwable) {
+                $reason = 'invalid-language-or-digits';
+            }
+            if ($reason === '' && cms_multilingual_translation_is_source_copy($value, $translation, $locale)) {
+                $reason = 'source-copy';
+            }
+            if ($reason === '' && !cms_multilingual_translation_preserves_protected_tokens($value, $translation, $locale)) {
+                $reason = 'protected-token-mismatch';
+            }
+        }
+        if ($reason !== '') {
+            $reviews[] = [
+                'component_key' => $key,
+                'source' => $value,
+                'source_hash' => $sourceHash,
+                'translation' => $translation,
+                'reason' => $reason,
+            ];
+        }
+    }
+    return $reviews;
+}
+
+/** Load the current shared-translation review list for one enabled target locale. */
+function cms_multilingual_shared_translation_review(PDO $pdo, string $locale): array
+{
+    if (!cms_multilingual_locale_is_valid_target($locale)) {
+        throw new InvalidArgumentException('زبان مقصد برای بررسی ترجمه مشترک معتبر نیست.');
+    }
+    $enabled = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+    );
+    $enabled->execute(['locale' => $locale]);
+    if ($enabled->fetchColumn() === false) return [];
+    $statement = $pdo->prepare(
+        'SELECT component_key, source_hash, translation, status FROM mod_multilingual_shared WHERE locale = :locale'
+    );
+    $statement->execute(['locale' => $locale]);
+    return cms_multilingual_shared_translation_review_from_rows(
+        cms_multilingual_shared_sources($pdo),
+        $statement->fetchAll(PDO::FETCH_ASSOC),
+        $locale
+    );
+}
+
 /** Summarize only current translation work and public-output jobs for the language settings panel. */
 function cms_multilingual_locale_queue_status(PDO $pdo): array
 {
