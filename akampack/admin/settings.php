@@ -814,25 +814,6 @@ $activeLanguageCount = count(array_filter(
     static fn (string $locale): bool => !empty($languageOptions[$locale]['is_enabled'])
 ));
 $activeLanguageCountFa = strtr((string) $activeLanguageCount, ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹']);
-$sharedTranslationReviewsByLocale = [];
-if ($multilingualEnabled) {
-    foreach ($languageOptions as $locale => $language) {
-        if ((int) ($language['is_enabled'] ?? 0) !== 1 || !empty($language['is_source'])) continue;
-        try {
-            $sharedReviews = cms_multilingual_shared_translation_review($pdo, (string) $locale);
-            if ($sharedReviews !== []) $sharedTranslationReviewsByLocale[(string) $locale] = $sharedReviews;
-        } catch (Throwable $sharedReviewError) {
-            error_log('Shared translation settings review failed for ' . (string) $locale . ': ' . get_class($sharedReviewError));
-        }
-    }
-}
-$sharedTranslationTotalCount = array_sum(array_map('count', $sharedTranslationReviewsByLocale));
-$sharedTranslationLocaleOptions = array_keys($sharedTranslationReviewsByLocale);
-$sharedTranslationSelectedLocale = is_string($_GET['shared_locale'] ?? null)
-    && in_array($_GET['shared_locale'], $sharedTranslationLocaleOptions, true)
-    ? (string) $_GET['shared_locale'] : (string) ($sharedTranslationLocaleOptions[0] ?? '');
-$sharedTranslationSavedCount = max(0, (int) ($_GET['shared_count'] ?? 0));
-$sharedTranslationError = is_string($_GET['shared_error'] ?? null) ? (string) $_GET['shared_error'] : '';
 $maintenanceActions = ['create_backup', 'optimize_database', 'purge_revisions', 'purge_module_data'];
 $updateState = cms_update_current_version();
 $updateReleases = cms_update_release_list();
