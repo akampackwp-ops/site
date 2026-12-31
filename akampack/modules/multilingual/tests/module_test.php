@@ -201,7 +201,7 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
     'GitHub dashboard shows translation work in the unified orders list, marks unsent items grey and enables Send only for pending notices');
-$assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true, bool $syncNotices = true): bool')
+$assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool')
     && str_contains($serviceSource, "'fa'")
     && str_contains($serviceSource, 'cms_multilingual_store_source_output(')
     && str_contains($serviceSource, 'data-cms-source-id')
