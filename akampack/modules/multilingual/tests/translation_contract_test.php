@@ -124,6 +124,9 @@ $assert(!str_contains($noticeSource, 'cms_multilingual_build_source_entry(')
     && str_contains($noticeSource, 'if (!$sourceOutputValid)')
     && str_contains($noticeSource, 'برای جلوگیری از بازنویسی خودکار'),
     'translation notice creation verifies the existing Persian HTML and never rebuilds or overwrites the published source');
+$assert(strpos($noticeSource, 'if (!$sourceOutputValid)') < strpos($noticeSource, '$queueDraftBuild->execute')
+    && strpos($noticeSource, 'if (!$sourceOutputValid)') < strpos($noticeSource, '$insertEntry->execute'),
+    'a mismatched Persian source file is rejected before any translation entry or build-queue record is written');
 
 $assert(str_contains($noticeSource, '$needsDraftBuild')
     && str_contains($noticeSource, 'Never rebuild an already-pending private draft during a routine settings save.')
