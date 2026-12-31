@@ -556,6 +556,8 @@ $languageLocaleNames = ['en' => 'انگلیسی', 'ar' => 'عربی', 'ru' => '�
 foreach ($languageReviewsByLocale as $locale => $reviews) {
     $languageReviewPromptLines[] = '';
     $languageReviewPromptLines[] = '### ' . $languageLocaleNames[$locale] . ' · سفارش multilingual-' . $locale;
+    $languageReviewPromptLines[] = 'فایل سفارش در GitHub: sites/' . (defined('CMS_SITE_ID') ? CMS_SITE_ID : '[site-id]')
+        . '/translation-notices/multilingual-' . $locale . '.txt';
     foreach ($reviews as $review) {
         $type = (string) ($review['content_type'] ?? '') === 'article' ? 'article' : 'page';
         $sourceSlug = (string) ($review['source_slug'] ?? '');
