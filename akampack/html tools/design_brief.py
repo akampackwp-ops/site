@@ -45,7 +45,7 @@ def build_design_brief(output_dir, page_name, goal="", audience="", primary_acti
     stem = Path(page_name).stem
     jp, mp = out / "pages" / (stem + ".design-brief.json"), out / "pages" / (stem + ".design-brief.md")
     jp.parent.mkdir(parents=True, exist_ok=True)
-    jp.write_text(json.dumps(brief, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    jp.write_text(json.dumps(brief, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = ["# Design brief: " + page_name, "", "- Goal: " + (goal or "[Define page goal]"), "- Audience: " + (audience or "[Define audience]"),
       "- Primary action: " + (primary_action or "[Define action]"), "- Visual evidence: " + confidence, "- Positive references: " + str(len(refs)), "", "## Brand source documents"]
     lines += ["- docs-brand/" + x["path"] for x in docs] or ["- No indexed brand documents; do not write factual claims."]
@@ -63,5 +63,5 @@ def build_design_brief(output_dir, page_name, goal="", audience="", primary_acti
       "6. Verify existing shared CSS/JS before adding code.", "", "## Guardrails"]
     lines += ["- " + x for x in brief["hard_constraints"]]
     lines += ["", "Final HTML is not approved by this planning brief."]
-    mp.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    mp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"json": str(jp), "markdown": str(mp), "brief": brief}
