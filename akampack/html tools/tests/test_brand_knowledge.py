@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from brand_knowledge import build_brand_knowledge
+from brand_knowledge import build_brand_knowledge, review_brand_knowledge
 import html_tools
 
 
@@ -112,6 +112,44 @@ class BrandKnowledgeTests(unittest.TestCase):
             ], ensure_ascii=False), encoding="utf-8")
             result = build_brand_knowledge(out)["knowledge"]
             self.assertEqual([item["source"]["line"] for item in result["candidates"]], [1, 1, 2])
+
+    def test_human_review_is_persisted_only_for_exact_source_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            docs = [{"path": "company.md", "text": "این شرکت در سال ۱۴۰۰ تأسیس شده و فیلم بسته‌بندی تولید می‌کند."}]
+            index = out / "brand-docs-index.json"
+            index.write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8")
+            first = build_brand_knowledge(out)["knowledge"]
+            candidate = first["candidates"][0]
+            record = review_brand_knowledge(out, candidate["candidate_id"], "approved", "Verified against the signed company profile.")
+            self.assertEqual(record["source_sha256"], candidate["source"]["sha256"])
+            rebuilt = build_brand_knowledge(out)["knowledge"]
+            reviewed = next(item for item in rebuilt["candidates"] if item["candidate_id"] == candidate["candidate_id"])
+            self.assertEqual(reviewed["review_status"], "approved")
+            self.assertTrue(reviewed["approval"])
+            self.assertEqual(rebuilt["summary"]["approved_candidate_count"], 1)
+            docs[0]["text"] += " ظرفیت تولید روزانه ۲۰ تن است."
+            index.write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8")
+            changed = build_brand_knowledge(out)["knowledge"]
+            stale = next(item for item in changed["candidates"] if item["candidate_id"] == candidate["candidate_id"])
+            self.assertEqual(stale["review_status"], "unverified_candidate")
+            self.assertFalse(stale["approval"])
+            with self.assertRaisesRegex(ValueError, "Source changed"):
+                review_brand_knowledge(out, candidate["candidate_id"], "approved", "Attempt stale source approval.")
+
+    def test_review_requires_reason_and_blocks_unresolved_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "a.md", "text": "ظرفیت تولید روزانه این مجموعه ۲۰ تن است."},
+                {"path": "b.md", "text": "ظرفیت تولید روزانه این مجموعه ۳۰ تن است."},
+            ], ensure_ascii=False), encoding="utf-8")
+            build_brand_knowledge(out)
+            with self.assertRaisesRegex(ValueError, "at least 12"):
+                review_brand_knowledge(out, "F0001", "approved", "short")
+            with self.assertRaisesRegex(ValueError, "unresolved blocking conflict"):
+                review_brand_knowledge(out, "F0001", "approved", "This source was independently verified.")
+
 
 
 if __name__ == "__main__":
