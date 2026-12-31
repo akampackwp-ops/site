@@ -1,0 +1,202 @@
+"""Optional real-browser responsive audit using Playwright Chromium; read-only."""
+from __future__ import annotations
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+VIEWPORTS = {
+    "desktop": {"width": 1440, "height": 1000},
+    "tablet": {"width": 768, "height": 1024},
+    "mobile": {"width": 390, "height": 844},
+}
+SNAPSHOT_SCRIPT = r"""
+() => {
+  const round = n => Math.round(n * 100) / 100;
+  const rect = el => { const r = el.getBoundingClientRect(); return {
+    x: round(r.x), y: round(r.y), width: round(r.width), height: round(r.height),
+    top: round(r.top), right: round(r.right), bottom: round(r.bottom), left: round(r.left)
+  }; };
+  const describe = el => ({
+    tag: el.tagName.toLowerCase(), id: el.id || "",
+    classes: Array.from(el.classList || []).slice(0, 12),
+    text: (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 180),
+    rect: rect(el), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth,
+    scrollHeight: el.scrollHeight, clientHeight: el.clientHeight,
+    overflowX: getComputedStyle(el).overflowX,
+    overflowY: getComputedStyle(el).overflowY,
+    fontFamily: getComputedStyle(el).fontFamily,
+    fontSize: getComputedStyle(el).fontSize,
+    lineHeight: getComputedStyle(el).lineHeight,
+    display: getComputedStyle(el).display,
+    position: getComputedStyle(el).position
+  });
+  const candidates = Array.from(document.querySelectorAll(
+    "main, header, footer, section, article, [class*='hero'], [class*='container'], [class*='wrapper'], h1, h2"
+  )).slice(0, 250);
+  const images = Array.from(document.images).map(img => ({
+    src: img.currentSrc || img.src, alt: img.alt || "",
+    complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight,
+    rect: rect(img), loading: img.loading
+  })).slice(0, 200);
+  const overflow = Array.from(document.querySelectorAll("body *")).filter(el => {
+    const s = getComputedStyle(el);
+    return (s.overflowX === "hidden" || s.overflowX === "clip") &&
+      (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2);
+  }).slice(0, 100).map(describe);
+  const root = document.documentElement;
+  return {
+    url: location.href, title: document.title, lang: root.lang || "",
+    direction: getComputedStyle(root).direction,
+    viewport: {width: innerWidth, height: innerHeight, devicePixelRatio},
+    document: {scrollWidth: root.scrollWidth, clientWidth: root.clientWidth,
+      scrollHeight: root.scrollHeight, clientHeight: root.clientHeight},
+    horizontalOverflow: root.scrollWidth > root.clientWidth + 2,
+    fonts: {status: document.fonts ? document.fonts.status : "unsupported",
+      bodyFont: getComputedStyle(document.body).fontFamily,
+      bodyFontSize: getComputedStyle(document.body).fontSize},
+    sections: candidates.map(describe),
+    images,
+    brokenImages: images.filter(x => x.complete && x.naturalWidth === 0),
+    clippedOverflowCandidates: overflow
+  };
+}
+"""
+
+def _normalize_url(value):
+    parsed = urlparse(str(value))
+    if parsed.scheme in {"http", "https", "file"}:
+        return str(value)
+    path = Path(value).expanduser().resolve()
+    if not path.is_file():
+        raise SystemExit(f"Browser audit target is neither an HTTP(S)/file URL nor an existing HTML file: {value}")
+    return path.as_uri()
+
+def summarize_snapshots(snapshots):
+    return {
+        "viewport_count": len(snapshots),
+        "horizontal_overflow_viewports": [x["name"] for x in snapshots if x["snapshot"].get("horizontalOverflow")],
+        "broken_images": [
+            {"viewport": x["name"], **image}
+            for x in snapshots for image in x["snapshot"].get("brokenImages", [])
+        ],
+        "section_counts": {x["name"]: len(x["snapshot"].get("sections", [])) for x in snapshots},
+        "font_status": {x["name"]: x["snapshot"].get("fonts", {}).get("status") for x in snapshots},
+        "page_errors": sum(len(x.get("page_errors", [])) for x in snapshots),
+        "failed_requests": sum(len(x.get("failed_requests", [])) for x in snapshots),
+    }
+
+def run_browser_audit(target, output_dir, page_name=None, executable_path=None, timeout_ms=30000):
+    url = _normalize_url(target)
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        raise SystemExit(
+            "Playwright is not installed. Install it with: python -m pip install playwright "
+            "and then run: python -m playwright install chromium."
+        ) from exc
+
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    stem = Path(page_name or urlparse(url).path or "page").stem or "page"
+    snapshots = []
+    with sync_playwright() as playwright:
+        launch = {"headless": True}
+        if executable_path:
+            launch["executable_path"] = str(Path(executable_path).expanduser().resolve())
+        browser = playwright.chromium.launch(**launch)
+        try:
+            for name, viewport in VIEWPORTS.items():
+                page = browser.new_page(viewport=viewport, device_scale_factor=1)
+                console_errors, page_errors, failed_requests = [], [], []
+                page.on("console", lambda msg, bucket=console_errors: bucket.append(msg.text[:500]) if msg.type == "error" else None)
+                page.on("pageerror", lambda exc, bucket=page_errors: bucket.append(str(exc)[:1000]))
+                page.on("requestfailed", lambda req, bucket=failed_requests: bucket.append({
+                    "url": req.url[:1000], "failure": (req.failure or "request failed")[:500]
+                }))
+                navigation_error = None
+                try:
+                    page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=min(timeout_ms, 6000))
+                    except Exception:
+                        pass
+                    try:
+                        page.evaluate("""() => Promise.race([
+                          document.fonts ? document.fonts.ready : Promise.resolve(),
+                          new Promise(resolve => setTimeout(resolve, 2500))
+                        ])""")
+                    except Exception:
+                        pass
+                    snapshot = page.evaluate(SNAPSHOT_SCRIPT)
+                except Exception as exc:
+                    navigation_error = str(exc)[:1500]
+                    snapshot = {"url": url, "viewport": viewport, "horizontalOverflow": None,
+                                "sections": [], "images": [], "brokenImages": [], "fonts": {"status": "unknown"}}
+                screenshot = out / f"{stem}.{name}.png"
+                if not navigation_error:
+                    try:
+                        page.screenshot(path=str(screenshot), full_page=True, animations="disabled")
+                    except Exception as exc:
+                        navigation_error = f"Screenshot failed: {exc}"[:1500]
+                snapshots.append({
+                    "name": name, "viewport": viewport, "snapshot": snapshot,
+                    "screenshot": str(screenshot) if screenshot.is_file() else None,
+                    "navigation_error": navigation_error, "console_errors": console_errors[:100],
+                    "page_errors": page_errors[:100], "failed_requests": failed_requests[:100]
+                })
+                page.close()
+        finally:
+            browser.close()
+
+    summary = summarize_snapshots(snapshots)
+    result = {
+        "schema_version": 1, "generated_at": datetime.now(timezone.utc).isoformat(),
+        "status": "real_browser_observation_requires_human_visual_review",
+        "target": url, "browser": "Chromium via Playwright", "snapshots": snapshots,
+        "summary": summary,
+        "limitations": [
+            "Screenshots and DOM measurements are real browser observations at the specified viewport sizes, not a full visual design judgement.",
+            "The audit does not compare screenshots to references with semantic vision and does not automatically repair layout.",
+            "A successful page load does not prove all interactions, accessibility, SEO, performance or content accuracy.",
+            "Some lazy-loaded content may require scrolling or interaction and may not appear in the captured first render.",
+            "The tool does not modify source HTML, CSS, JavaScript or shared assets."
+        ],
+        "approval": {
+            "human_reviewed_all_screenshots": False, "responsive_layout_approved": False,
+            "visual_reference_match_approved": False, "html_generation_authorized": False
+        }
+    }
+    json_path = out / f"{stem}.browser-audit.json"
+    md_path = out / f"{stem}.browser-audit.md"
+    json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    lines = [
+        f"# Browser audit: {page_name or url}", "",
+        "- Status: Chromium observations captured; human visual review required",
+        f"- Target: {url}", f"- Horizontal overflow: {', '.join(summary['horizontal_overflow_viewports']) or 'not detected'}",
+        f"- Broken images: {len(summary['broken_images'])}",
+        f"- Browser page errors: {summary['page_errors']}",
+        f"- Failed requests: {summary['failed_requests']}", ""
+    ]
+    for item in snapshots:
+        snap = item["snapshot"]
+        lines += [
+            f"## {item['name']} · {item['viewport']['width']}×{item['viewport']['height']}",
+            f"- Screenshot: {item['screenshot'] or '[not captured]'}",
+            f"- Document width: {snap.get('document', {}).get('scrollWidth', 'unknown')} / viewport {item['viewport']['width']}",
+            f"- Sections/elements observed: {len(snap.get('sections', []))}",
+            f"- Font loading: {snap.get('fonts', {}).get('status', 'unknown')}",
+            f"- Console errors: {len(item['console_errors'])}; page errors: {len(item['page_errors'])}",
+            f"- Failed requests: {len(item['failed_requests'])}"
+        ]
+        if item.get("navigation_error"):
+            lines.append(f"- Navigation/screenshot issue: {item['navigation_error']}")
+    lines += ["", "## Required human review",
+              "- Open all three screenshots and inspect composition, text wrapping, spacing, crop, hierarchy and mobile navigation.",
+              "- Compare with the approved references; this report does not calculate semantic visual similarity.",
+              "- Confirm any detected issue before editing code.",
+              "", "No visual approval or HTML-generation authorization is granted."]
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    result["json_path"] = str(json_path)
+    result["markdown_path"] = str(md_path)
+    return result
