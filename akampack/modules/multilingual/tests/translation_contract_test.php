@@ -142,7 +142,7 @@ $assert(str_contains($githubAdmin, 'cms_multilingual_shared_translation_review($
     'the GitHub prompt includes shared UI gaps and one exact locale-scoped delivery path');
 $assert(str_contains($service, 'function cms_multilingual_shared_translation_approve_batch')
     && str_contains($service, 'function cms_multilingual_receive_shared_translation_deliveries')
-    && str_contains($service, "cms_github_workspace_request('DELETE', $remotePath")
+    && str_contains($service, "cms_github_workspace_request('DELETE', ")
     && str_contains($service, 'cms_multilingual_assert_target_html_localized($translation, $locale)'),
     'shared JSON deliveries are validated, atomically approved and consumed only after successful import');
 $assert(str_contains($githubApiSource, 'shared-translations/multilingual-')
