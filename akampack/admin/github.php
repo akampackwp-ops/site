@@ -226,9 +226,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $languageSyncSummary = '';
             try {
                 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
-                $languageSync = cms_multilingual_sync_published_html_to_github(cms_auth_db(), 500, 'receive');
+                $translationDb = cms_auth_db();
+                $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'receive');
                 $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها: ' . count($languageSync['synced'] ?? [])
                     . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت.';
+                try {
+                    $sharedDeliverySync = cms_multilingual_receive_shared_translation_deliveries($translationDb, 100);
+                    if ((int) ($sharedDeliverySync['checked'] ?? 0) > 0 || ($sharedDeliverySync['failed'] ?? []) !== []) {
+                        $languageSyncSummary .= ' تحویل اجزای مشترک: '
+                            . (int) ($sharedDeliverySync['imported'] ?? 0) . ' ترجمه ثبت، '
+                            . (int) ($sharedDeliverySync['unchanged'] ?? 0) . ' بدون تغییر، '
+                            . (int) ($sharedDeliverySync['deleted'] ?? 0) . ' فایل تحویل مصرف‌شده، '
+                            . count($sharedDeliverySync['failed'] ?? []) . ' خطا.';
+                    }
+                } catch (Throwable $sharedDeliveryError) {
+                    $languageSyncSummary .= ' دریافت ترجمه اجزای مشترک ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
+                    error_log('Manual shared translation delivery receive failed: ' . get_class($sharedDeliveryError));
+                }
             } catch (Throwable $languageSyncError) {
                 $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
                 error_log('Manual multilingual HTML receive failed: ' . get_class($languageSyncError));
