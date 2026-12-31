@@ -74,5 +74,18 @@ class LayoutConceptTests(unittest.TestCase):
         variants={x["id"]:x["spec"]["sections"][1].get("variant") for x in result["concepts"]}
         self.assertEqual(variants,{"narrative":"grid","image-led":"split","conversion":"table"})
 
+
+    def test_factory_story_concepts_offer_distinct_story_structures(self):
+        spec={"sections":[
+            {"type":"hero","heading":"Welcome"},
+            {"type":"factory-story","heading":"Our story","source":"facts.md",
+             "image":{"src":"/media/factory.jpg","alt":"Factory"},
+             "chapters":[{"title":"A","body":"One","source":"facts.md"},{"title":"B","body":"Two","source":"facts.md"}]}
+        ]}
+        result=generate_concepts(spec,"about.html")
+        variants={item["id"]:item["spec"]["sections"][1].get("variant") for item in result["concepts"]}
+        self.assertEqual(variants,{"narrative":"timeline","image-led":"editorial","conversion":"process"})
+        self.assertNotIn("variant",spec["sections"][1])
+
 if __name__=="__main__":
     unittest.main()
