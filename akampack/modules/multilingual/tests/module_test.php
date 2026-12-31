@@ -282,6 +282,7 @@ $assert(str_contains($githubPanelSource, 'grid-template-columns:repeat(4,minmax(
     && str_contains($githubPanelSource, 'سفارش ترجمه')
     && str_contains($githubPanelSource, 'cms-translated-slug')
     && str_contains($githubPanelSource, 'مسیر موقت کاری')
+    && str_contains($githubPanelSource, 'زیر پوشه واقعی ریشه همین سایت')
     && str_contains($githubPanelSource, '$moduleSummaryIndex === 2')
     && str_contains($githubPanelSource, 'حفظ طول بصری متن فارسی')
     && str_contains($githubPanelSource, 'رقم لاتین 0 تا 9')
