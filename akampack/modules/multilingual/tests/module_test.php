@@ -214,6 +214,9 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
     'GitHub dashboard groups translation work into one detailed order per locale and enables Send only for pending notices');
+$assert(substr_count($githubPanelSource, "entry.status IN ('draft','review')") === 2
+    && !str_contains($githubPanelSource, "entry.status = 'draft'"),
+    'both translation prompt listing and send action include returned review-state pages');
 $assert(str_contains($githubConnectionSource, '$config = cms_github_config_read();')
     && str_contains($githubConnectionSource, "\$config['repository']")
     && str_contains($githubConnectionSource, 'repository_verified_at')
