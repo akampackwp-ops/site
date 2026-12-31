@@ -2302,6 +2302,11 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
     if (is_link($source) || !is_dir($source) || !cms_multilingual_path_within(realpath($source) ?: '', $root)) {
         throw new RuntimeException('پوشه خروجی فارسی برای همگام‌سازی معتبر نیست.');
     }
+    $pageIdentityMapPath = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-page-map.html';
+    if (is_link($pageIdentityMapPath)) throw new RuntimeException('نقشه هویت صفحات چندزبانه symlink است.');
+    if (is_file($pageIdentityMapPath) && !@unlink($pageIdentityMapPath)) {
+        throw new RuntimeException('نقشه قبلی هویت صفحات چندزبانه پاک نشد.');
+    }
     $pageIdentityRoutes = [];
     $sourceIdentityIterator = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
