@@ -97,6 +97,14 @@ $legacyDestination = cms_multilingual_mirror_destination_relative_path(
 );
 $assert($legacyDestination === 'translated-english/index.html',
     'a translated slug remains the destination for its stable source page identity');
+$receiveStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github(');
+$receiveEnd = is_int($receiveStart) ? strpos($service, "\\nfunction ", $receiveStart + 10) : false;
+$receiveSource = is_int($receiveStart) && is_int($receiveEnd)
+    ? substr($service, $receiveStart, $receiveEnd - $receiveStart) : '';
+$assert($receiveSource !== ''
+    && str_contains($receiveSource, "if ($direction !== 'send')")
+    && str_contains($receiveSource, 'cms_multilingual_build_page_identity_map($pdo);'),
+    'receiving translated HTML refreshes the same-page route map after new files arrive');
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
