@@ -62,10 +62,10 @@ class BrandKnowledgeTests(unittest.TestCase):
             workspace = root / "workspace"
             output = workspace / "output"
             output.mkdir(parents=True)
-            with patch.object(html_tools, "ensure_workspace"), \\
-                 patch.object(html_tools, "workspace_root", return_value=workspace), \\
-                 patch.object(html_tools, "active_project_config", return_value={"site_root": str(site)}), \\
-                 contextlib.redirect_stdout(io.StringIO()):
+            with (patch.object(html_tools, "ensure_workspace"),
+                  patch.object(html_tools, "workspace_root", return_value=workspace),
+                  patch.object(html_tools, "active_project_config", return_value={"site_root": str(site)}),
+                  contextlib.redirect_stdout(io.StringIO())):
                 html_tools.brand_knowledge_command(SimpleNamespace())
             indexed = json.loads((output / "brand-docs-index.json").read_text(encoding="utf-8"))
             ledger = json.loads((output / "brand-knowledge.json").read_text(encoding="utf-8"))
