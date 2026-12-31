@@ -80,8 +80,18 @@ $assert($syncSource !== ''
     'HTML sync UNION branches expose the same ten columns in the same order, including the pending draft path');
 $assert($mirrorSource !== ''
     && str_contains($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);')
-    && strpos($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);') < strpos($mirrorSource, '$source = $root'),
-    'stable source IDs are embedded in legacy Persian HTML before translated destination paths are matched');
+    && strpos($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);') < strpos($mirrorSource, '$source = $root')
+    && str_contains($mirrorSource, '$preferredIdentityByPath[$targetRelative] ?? null'),
+    'stable source IDs are embedded in legacy Persian HTML and legacy translated files are matched through their trusted database paths');
+$identityForLegacyPath = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+$legacyDestination = cms_multilingual_mirror_destination_relative_path(
+    'source-persian/index.html',
+    $identityForLegacyPath,
+    [$identityForLegacyPath => ['translated-english/index.html']],
+    [$identityForLegacyPath => 'translated-english/index.html']
+);
+$assert($legacyDestination === 'translated-english/index.html',
+    'a translated slug remains the destination for its stable source page identity');
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
