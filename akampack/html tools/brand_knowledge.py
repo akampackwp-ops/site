@@ -103,7 +103,7 @@ def _extract(doc):
         raw_start = boundaries[index]
         raw_end = boundaries[index + 1]
         raw = text[raw_start:raw_end]
-        sentence = re.sub(r"^\\s{0,3}(?:#{1,6}\\s*|[-*+]\\s+|\\d+[.)]\\s+)", "", raw).strip()
+        sentence = re.sub(r"^\s{0,3}(?:#{1,6}\s*|[-*+]\s+|\d+[.)]\s+)", "", raw).strip()
         if len(sentence) < 18:
             continue
         folded = sentence.casefold()
@@ -112,7 +112,7 @@ def _extract(doc):
         category = _category(sentence)
         if not (numbers or has_signal or category in {"certification_or_standard", "company_identity", "commercial_claim"}):
             continue
-        line_no = text.count("\\n", 0, raw_start) + 1
+        line_no = text.count("\n", 0, raw_start) + 1
         candidates.append({
             "candidate_id": f"F{len(candidates)+1:04d}",
             "text": sentence[:1200],
