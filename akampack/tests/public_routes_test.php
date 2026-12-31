@@ -81,6 +81,13 @@ $assert(str_contains($static, 'Legacy pages without a per-page switcher payload 
     && str_contains($static, '$fallbackAnchors')
     && str_contains($static, '$legacyLanguageSwitcher'),
     'legacy pages without language payloads receive the locale menu without overwriting existing menu markup');
+$assert(str_contains($static, '$switcherLocalePrefixes = $localePrefixMap;')
+    && str_contains($static, 'foreach ($localePendingPrefixes as $pendingPrefix => $pendingLocale)')
+    && str_contains($static, '<details class="hem2-language">')
+    && str_contains($static, '<div class="hem2-language-menu">')
+    && str_contains($static, 'aria-label="')
+    && str_contains($static, '$switcherLocalePrefixes as $prefix => $targetLocale'),
+    'enabled locales awaiting translation remain in the dropdown, hide the current locale and route to the preparation response');
 $assert(str_contains($static, 'Older translated HTML snapshots may still contain local-host hreflang URLs.')
     && str_contains($static, 'cms_seo_host_is_nonproduction($alternateHost)')
     && str_contains($static, '$canonicalBase . $alternatePath'),
