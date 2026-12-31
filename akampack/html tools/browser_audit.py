@@ -157,13 +157,16 @@ SNAPSHOT_SCRIPT = r"""
     }
     if(floatingControlOverlaps.length>=50) break;
   }
-  const visualRegions = candidates.slice(0, 120).map((el, index) => {
+  const visualElements = Array.from(document.querySelectorAll(
+    "main,header,footer,section,article,[class*='hero'],[class*='container'],h1,h2,h3,p,button,a,img,[role=button]"
+  )).slice(0, 250);
+  const visualRegions = visualElements.map((el, index) => {
     const box = rect(el);
     return {
       ...describe(el),
       documentRect: {x:round(box.x+scrollX), y:round(box.y+scrollY), width:box.width, height:box.height},
       regionIndex: index,
-      cssEvidence: index < 100 ? cssEvidence(el) : {matchedRules:[],inlineDeclarations:[]}
+      cssEvidence: index < 120 ? cssEvidence(el) : {matchedRules:[],inlineDeclarations:[]}
     };
   }).filter(item => item.documentRect.width > 0 && item.documentRect.height > 0);
   const root = document.documentElement;
