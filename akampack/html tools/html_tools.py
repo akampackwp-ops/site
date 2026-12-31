@@ -104,6 +104,12 @@ def prepare(args):
     asset_files = inventory(assets_root)
     ref_files = inventory(refs)
     image_files = inventory(imgs, IMAGE_EXTENSIONS)
+    from image_metadata import image_metadata
+    for item in ref_files:
+        if Path(item["path"]).suffix.lower() in IMAGE_EXTENSIONS:
+            item["image_metadata"] = image_metadata(refs / item["path"])
+    for item in image_files:
+        item["image_metadata"] = image_metadata(imgs / item["path"])
     font_files = [x for x in asset_files if "/fonts/" in ("/" + x["path"].lower())]
     asset_names = {x["path"].lower() for x in asset_files}
     core = ["style.css", "rtl.css", "script.js", "page.css", "page.js", "site.css", "site.js", "typography.css", "content-renderer.css"]
