@@ -153,7 +153,9 @@ try {
         null,
         ['locale' => $locale]
     );
-    $errorCode = $exception instanceof DomainException ? 'stale' : 'invalid';
+    $errorCode = str_contains($exception->getMessage(), 'متن فارسی یکی از مؤلفه‌ها تغییر کرده')
+        || str_contains($exception->getMessage(), 'متن فارسی این مؤلفه تغییر کرده')
+        ? 'stale' : 'invalid';
     header('Location: ' . CMS_BASE_PATH . '/admin/settings.php?tab=languages&shared_error=' . $errorCode, true, 303);
     exit;
 }
