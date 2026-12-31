@@ -144,13 +144,18 @@ $assert(!str_contains($sharedTranslationSave, 'translations_json')
     && !str_contains($settingsContent, 'language-shared-import')
     && !str_contains($settingsContent, 'sharedTranslationReviewsByLocale'),
     'shared translation delivery is not exposed through a manual language-settings import');
+$sharedNoticeStart = strpos($service, 'function cms_multilingual_shared_translation_notice_block(');
+$sharedNoticeEnd = is_int($sharedNoticeStart) ? strpos($service, "\nfunction ", $sharedNoticeStart + 10) : false;
+$sharedNoticeSource = is_int($sharedNoticeStart) && is_int($sharedNoticeEnd)
+    ? substr($service, $sharedNoticeStart, $sharedNoticeEnd - $sharedNoticeStart) : '';
 $assert(str_contains($githubAdmin, 'cms_multilingual_shared_translation_review($reviewDb, $locale)')
     && str_contains($githubAdmin, '$languageSharedWaitingCount')
-    && str_contains($githubAdmin, 'component_key')
-    && str_contains($githubAdmin, 'source_hash')
-    && str_contains($githubAdmin, 'cms_multilingual_shared_translation_delivery_path($locale)')
-    && str_contains($githubAdmin, 'فایل تحویل JSON دقیقاً در این مسیر GitHub'),
-    'the GitHub prompt includes shared UI gaps and one exact locale-scoped delivery path');
+    && str_contains($githubAdmin, 'cms_multilingual_shared_translation_notice_block($locale, $sharedReviews)')
+    && str_contains($sharedNoticeSource, 'component_key')
+    && str_contains($sharedNoticeSource, 'source_hash')
+    && str_contains($sharedNoticeSource, 'cms_multilingual_shared_translation_delivery_path($locale)')
+    && str_contains($sharedNoticeSource, 'فایل تحویل JSON را فقط در این مسیر بساز یا به‌روزرسانی کن'),
+    'the GitHub prompt includes shared UI gaps and one canonical exact locale-scoped delivery path');
 $assert(str_contains($service, 'function cms_multilingual_shared_translation_approve_batch')
     && str_contains($service, 'function cms_multilingual_receive_shared_translation_deliveries')
     && str_contains($service, "cms_github_workspace_request('DELETE', ")
