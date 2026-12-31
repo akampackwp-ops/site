@@ -146,7 +146,7 @@ class MarkupScan(HTMLParser):
             self.headings.append({"tag": self._heading[0], "text": self._heading[1].strip()})
             self._heading = None
 
-def collect_docs(docs_root: Path):
+def collect_docs(docs_root: Path, base_root: Path):
     cms, seo, seen = [], [], set()
     if not docs_root.is_dir():
         return cms, seo, {"found": False, "root": str(docs_root)}
@@ -199,7 +199,7 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
     docs_root = base_root.parent / "docs-cms"
     published = base_root / "published" / "fa"
     assets = base_root / "assets"
-    cms_docs, seo_docs, docs_status = collect_docs(docs_root)
+    cms_docs, seo_docs, docs_status = collect_docs(docs_root, base_root)
 
     css_files, js_files, asset_inventory = {}, {}, []
     css_classes, css_ids, css_vars = set(), set(), set()
