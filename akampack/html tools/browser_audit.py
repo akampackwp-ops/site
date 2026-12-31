@@ -208,6 +208,18 @@ def summarize_snapshots(snapshots):
         "text_clipping_candidates": {x["name"]: len(x["snapshot"].get("layoutDiagnostics", {}).get("textClippingCandidates", [])) for x in snapshots},
         "small_touch_targets": {x["name"]: len(x["snapshot"].get("layoutDiagnostics", {}).get("smallTouchTargets", [])) for x in snapshots},
         "floating_control_overlaps": {x["name"]: len(x["snapshot"].get("layoutDiagnostics", {}).get("floatingControlOverlaps", [])) for x in snapshots},
+        "css_rule_evidence": {
+            x["name"]: sum(
+                len(item.get("cssEvidence", {}).get("matchedRules", []))
+                for key in ("textClippingCandidates", "smallTouchTargets")
+                for item in x["snapshot"].get("layoutDiagnostics", {}).get(key, [])
+            ) + sum(
+                len(part.get("cssEvidence", {}).get("matchedRules", []))
+                for pair in x["snapshot"].get("layoutDiagnostics", {}).get("floatingControlOverlaps", [])
+                for part in (pair.get("floating", {}), pair.get("other", {}))
+            )
+            for x in snapshots
+        },
         "priority_findings": (
             [{"viewport": x["name"], "priority": "high", "type": "horizontal-overflow", "count": 1}
              for x in snapshots if x["snapshot"].get("horizontalOverflow")]
