@@ -531,25 +531,45 @@ $languageChangedCount = count(array_filter($languageReviews, static function (ar
         || !is_string($review['source_meta_hash'] ?? null)
         || !hash_equals($sourceMetaHash, (string) $review['source_meta_hash']);
 }));
+$languageReviewsByLocale = [];
+foreach ($languageReviews as $review) {
+    $locale = (string) ($review['locale'] ?? '');
+    if (!in_array($locale, ['en', 'ar', 'ru'], true)) continue;
+    $languageReviewsByLocale[$locale][] = $review;
+}
+ksort($languageReviewsByLocale);
 $languageReviewCount = count($languageReviews);
 $languageWaitingCount = count(array_filter($languageReviews, static fn(array $review): bool => ($review['notice_status'] ?? 'pending') !== 'sent'));
 $languageReviewPromptLines = [
-    '# دستورکار ترجمه HTML آکام‌پک',
+    '# دستورکار یکپارچه ترجمه HTML آکام‌پک',
     'مخزن akampackwp-ops/site، شاخه main.',
-    'اعلان‌های ترجمه را از مسیر sites/' . (defined('CMS_SITE_ID') ? CMS_SITE_ID : '[site-id]') . '/translation-notices/ بخوان و فقط موارد معوق همین سایت و زبان‌های فعال را پردازش کن.',
-    'برای هر مورد، HTML کامل و فعلی فارسی و HTML مقصد را از مسیرهای دقیق اعلان باز کن. اگر هر بخشی از یک سکشن مانند hero تغییر کرده است، ابتدا کل سکشن متناظر در HTML مقصد را با نسخه کامل همان سکشن از HTML فارسی فعلی جایگزین کن؛ اصلاح چند متن یا patch کردن چند تگ کافی نیست. تمام تگ‌ها، ترتیب عناصر، id، class، data-*، ویژگی‌ها، لینک‌ها، منابع رسانه‌ای و ساختار جدید سکشن باید از منبع فارسی تازه منتقل شوند. فقط پس از جایگزینی کامل، متن قابل‌مشاهده و ویژگی‌های متنی دسترس‌پذیری همان سکشن را ترجمه کن. سکشن‌های بدون تغییر را دست‌نخورده نگه دار.',
-    'هیچ ساختار، کلاس، شناسه، لینک یا منبع رسانه‌ای جدیدی از خودت نساز. متن فارسی نباید در متن قابل‌مشاهده یا ویژگی‌های متنی مقصد باقی بماند. در برگه‌های صفحه‌ساز، طول بصری متن ترجمه‌شده را تا حد ممکن دقیقاً برابر متن فارسی نگه دار؛ طول تیترها، توضیحات، کارت‌ها و به‌ویژه متن دکمه‌ها باید با نمونه فارسی هم‌اندازه باشد تا شکست خط، ارتفاع سکشن، عرض و ابعاد دکمه‌ها و چیدمان صفحه تغییر نکند. متن دکمه را کوتاه و هم‌اندازه متن اصلی انتخاب کن و اجازه نده دکمه یا تیتر به خط اضافه برود. نام رسمی شرکت «گروه شرکت وطن گسترده ایرانیان پارسیان» و «وطن گسترده ایرانیان» است؛ «وطن گستر» غلط است. کدهای PE، LDPE، LLDPE و HDPE و مقادیر فنی را دقیق حفظ کن. در تمام زبان‌های مقصد، همه اعداد را الزاماً با رقم لاتین 0 تا 9 بنویس؛ هرگز رقم فارسی یا عربی به‌کار نبر. سئو خارج از این فرایند است.',
+    'برای هر زبان فقط یک سفارش تجمیعی با شناسه ثابت multilingual-en، multilingual-ar یا multilingual-ru در نظر بگیر. همه موارد همان زبان را در همین نوبت انجام بده؛ موردی را جا نینداز.',
+    'فقط فایل‌های فهرست‌شده در بخش موارد معوق را ترجمه یا به‌روزرسانی کن. مسیر HTML فارسی و مقصد را دقیقاً از همین فهرست بردار. ابتدا HTML کامل و فعلی فارسی و HTML مقصد را باز کن.',
+    'اگر هر بخشی از یک سکشن مانند hero تغییر کرده است، کل سکشن متناظر در HTML مقصد را با نسخه کامل همان سکشن از HTML فارسی فعلی جایگزین کن؛ patch چند متن یا چند تگ کافی نیست. تمام تگ‌ها، ترتیب عناصر، id، class، data-*، ویژگی‌ها، لینک‌ها، منابع رسانه‌ای و ساختار جدید سکشن باید از منبع فارسی تازه منتقل شوند. سپس فقط متن قابل‌مشاهده و ویژگی‌های متنی دسترس‌پذیری همان سکشن را ترجمه کن. سکشن‌های بدون تغییر را دست‌نخورده نگه دار.',
+    'هیچ ساختار، کلاس، شناسه، لینک، URL یا منبع رسانه‌ای جدیدی نساز و هیچ‌کدام را تغییر نده. متن فارسی نباید در متن قابل‌مشاهده یا ویژگی‌های متنی مقصد باقی بماند. در صفحات صفحه‌ساز طول بصری ترجمه را هم‌اندازه متن فارسی نگه دار؛ تیتر، توضیح، کارت و به‌ویژه دکمه نباید خط اضافه بگیرد یا ابعاد چیدمان را تغییر دهد.',
+    'نام رسمی شرکت «گروه شرکت وطن گسترده ایرانیان پارسیان» و «وطن گسترده ایرانیان» است؛ «وطن گستر» غلط است. آکام‌پک نام برند است. کدهای PE، LDPE، LLDPE و HDPE، واحدها و مقادیر فنی را دقیق حفظ کن. در همه زبان‌های مقصد فقط رقم لاتین 0 تا 9 استفاده کن. هیچ استاندارد یا گواهی جدیدی اضافه نکن.',
+    'زبان فارسی و عربی RTL هستند؛ انگلیسی، روسی و سایر زبان‌های غیر RTL باید LTR باشند. ویژگی lang و dir سند مقصد را متناسب با زبان تنظیم کن. SEO خارج از این فرایند است.',
     '',
-    '## موارد منتظر بررسی'
+    '## موارد نیازمند ترجمه یا به‌روزرسانی'
 ];
-foreach ($languageReviews as $review) {
-    if (($review['notice_status'] ?? 'pending') === 'sent') continue;
-    $languageReviewPromptLines[] = '- ' . (string) ($review['title'] ?? 'محتوای بدون عنوان')
-        . ' | ' . strtoupper((string) ($review['locale'] ?? ''))
-        . ' | ' . (($review['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه')
-        . ' | source_content_id=' . (string) ($review['source_content_id'] ?? '')
-        . ' | مقصد=' . (string) ($review['html_path'] ?? '')
-        . ' | وضعیت=' . (($review['status'] ?? '') === 'draft' ? 'در انتظار ترجمه' : 'منبع تغییر کرده؛ نیازمند بازبینی');
+$languageLocaleNames = ['en' => 'انگلیسی', 'ar' => 'عربی', 'ru' => 'روسی'];
+foreach ($languageReviewsByLocale as $locale => $reviews) {
+    $languageReviewPromptLines[] = '';
+    $languageReviewPromptLines[] = '### ' . $languageLocaleNames[$locale] . ' · سفارش multilingual-' . $locale;
+    foreach ($reviews as $review) {
+        $type = (string) ($review['content_type'] ?? '') === 'article' ? 'article' : 'page';
+        $sourceSlug = (string) ($review['source_slug'] ?? '');
+        $sourcePath = function_exists('cms_multilingual_content_html_path')
+            ? cms_multilingual_content_html_path('fa', $type, $sourceSlug)
+            : 'published/fa/' . $type . '/' . $sourceSlug . '/index.html';
+        $targetPath = (string) ($review['html_path'] ?? '');
+        $languageReviewPromptLines[] = '- عنوان: ' . (string) ($review['title'] ?? 'محتوای بدون عنوان')
+            . ' | نوع: ' . ($type === 'article' ? 'مقاله' : 'برگه')
+            . ' | شناسه محتوا: ' . (string) ($review['source_content_id'] ?? '')
+            . ' | HTML فارسی: ' . $sourcePath
+            . ' | HTML مقصد: ' . $targetPath
+            . ' | وضعیت: ' . (($review['status'] ?? '') === 'draft' ? 'ترجمه اولیه' : 'منبع تغییر کرده؛ بازبینی و همگام‌سازی کامل سکشن‌های تغییرکرده');
+    }
 }
 $languageReviewPrompt = implode("\n", $languageReviewPromptLines);
 
@@ -1004,9 +1024,52 @@ foreach (array_keys($moduleDefinitions) as $returnedModule) {
 }
 ?>
 <?php if (!$visibleOrders && $languageReviews === []): ?><div class="github-empty">سفارش باز یا ناموفقی برای نمایش وجود ندارد.</div><?php else: ?>
-<?php foreach ($languageReviews as $languageReview): ?>
-<?php $languageNoticeSent = ($languageReview['notice_status'] ?? 'pending') === 'sent'; ?>
-<article class="github-order"><span class="github-order-icon" aria-hidden="true">文</span><div class="github-order-copy"><strong><?= cms_escape((string) ($languageReview['title'] ?? 'محتوای بدون عنوان')) ?></strong><small>سفارش ترجمه جدید · <?= cms_escape(strtoupper((string) ($languageReview['locale'] ?? ''))) ?> · <?= ($languageReview['content_type'] ?? '') === 'article' ? 'مقاله' : 'صفحه' ?></small><small dir="ltr"><?= cms_escape((string) ($languageReview['html_path'] ?? 'مسیر HTML هنوز تعیین نشده')) ?></small></div><div class="github-order-side"><span class="github-order-state <?= $languageNoticeSent ? 'pending' : 'unsent' ?>"><?= $languageNoticeSent ? 'ارسال شده' : 'ارسال نشده' ?></span></div></article>
+<?php foreach ($languageReviewsByLocale as $locale => $localeReviews): ?>
+<?php
+$localeWaiting = count(array_filter($localeReviews, static fn(array $review): bool => ($review['notice_status'] ?? 'pending') !== 'sent'));
+$localeStateClass = $localeWaiting > 0 ? 'unsent' : 'pending';
+$localeStateLabel = $localeWaiting > 0 ? 'ارسال نشده' : 'ارسال شده';
+$localeOrderId = 'multilingual-' . $locale;
+$localeOrderDetailsCount = count($localeReviews);
+$localeGithubUrl = '';
+if (!empty($repositorySettings['repository'])) {
+    $repoPartsForLocale = explode('/', (string) $repositorySettings['repository']);
+    $localeGithubUrl = 'https://github.com/' . rawurlencode($repoPartsForLocale[0] ?? '') . '/'
+        . rawurlencode($repoPartsForLocale[1] ?? '') . '/tree/'
+        . rawurlencode((string) ($repositorySettings['branch'] ?? 'main')) . '/'
+        . implode('/', array_map('rawurlencode', ['sites', (string) (defined('CMS_SITE_ID') ? CMS_SITE_ID : ''), 'translation-notices', $locale]));
+}
+?>
+<article class="github-order">
+<span class="github-order-icon" aria-hidden="true">文</span>
+<div class="github-order-copy">
+<strong dir="ltr"><?= cms_escape($localeOrderId) ?></strong>
+<small>سفارش یکپارچه ترجمه <?= cms_escape($languageLocaleNames[$locale] ?? strtoupper($locale)) ?> · <?= $localeOrderDetailsCount ?> مورد</small>
+<details>
+<summary>جزئیات کامل وضعیت (<?= $localeOrderDetailsCount ?> مورد)</summary>
+<p><strong>شناسه سفارش:</strong> <span dir="ltr"><?= cms_escape($localeOrderId) ?></span></p>
+<?php foreach ($localeReviews as $localeReview): ?>
+<?php
+$localeType = (string) ($localeReview['content_type'] ?? '') === 'article' ? 'article' : 'page';
+$localeSourceSlug = (string) ($localeReview['source_slug'] ?? '');
+$localeSourcePath = function_exists('cms_multilingual_content_html_path')
+    ? cms_multilingual_content_html_path('fa', $localeType, $localeSourceSlug)
+    : 'published/fa/' . $localeType . '/' . $localeSourceSlug . '/index.html';
+?>
+<div class="github-order-detail">
+<strong><?= cms_escape((string) ($localeReview['title'] ?? 'محتوای بدون عنوان')) ?></strong>
+<small><?= $localeType === 'article' ? 'مقاله' : 'برگه' ?> · <?= ($localeReview['notice_status'] ?? 'pending') === 'sent' ? 'اعلان قبلی ارسال شده؛ منبع نیازمند بازبینی مجدد' : 'در انتظار ترجمه یا به‌روزرسانی' ?></small>
+<p><strong>HTML فارسی:</strong> <span dir="ltr"><?= cms_escape($localeSourcePath) ?></span></p>
+<p><strong>HTML مقصد:</strong> <span dir="ltr"><?= cms_escape((string) ($localeReview['html_path'] ?? 'مسیر مقصد تعیین نشده')) ?></span></p>
+</div>
+<?php endforeach; ?>
+</details>
+</div>
+<div class="github-order-side">
+<span class="github-order-state <?= $localeStateClass ?>"><?= $localeStateLabel ?></span>
+<?php if ($localeWaiting === 0 && $localeGithubUrl !== ''): ?><a class="github-order-view" href="<?= cms_escape($localeGithubUrl) ?>" target="_blank" rel="noopener noreferrer">مشاهده GitHub</a><?php endif; ?>
+</div>
+</article>
 <?php endforeach; ?>
 <?php foreach ($visibleOrders as $order): $state = (string) ($order['status'] ?? 'pending'); $stateLabel = ($state === 'pending' && !cms_order_chatgpt_commit_is_valid($order['github_commit'] ?? null)) ? 'ارسال تأییدنشده' : ($labels[$state] ?? $state); $module = (string) ($order['module'] ?? ''); $orderId=(string)($order['order_id']??''); $orderPath=is_string($order['order_path']??null)?(string)$order['order_path']:'';if(empty($order['is_returned_orphan'])&&!str_starts_with($orderPath,'akampack/order-chatgpt/')&&!str_starts_with($orderPath,'.kaveh/'))$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$orderId.'.json'; $repoParts=explode('/',(string)$repositorySettings['repository']); $orderUrl=$repositorySettings['repository']!==''&&$orderPath!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):''; $contentQueued=$state!=='returned'&&(!empty($order['local_outbox'])||in_array($state,['queued','send_failed'],true)); $canViewOrder=empty($order['is_returned_orphan'])&&$orderUrl!==''&&!$contentQueued&&!in_array($state,['failed'],true); ?>
 <?php $slotFilename=$order['remote_order_filename']??null;$slotRequestId=is_string($order['request_id']??null)?$order['request_id']:null;$slotPrefix=cms_order_chatgpt_readable_order_prefix($module,$slotRequestId);$slotNumberPattern=in_array($module,['content_studio','google_reports'],true)?'[1-5]':'[1-9][0-9]{0,8}';if(is_string($slotFilename)&&preg_match('/\\A'.preg_quote($slotPrefix,'/').'-'.$slotNumberPattern.'\\.json\\z/D',$slotFilename)===1){$orderPath=cms_order_chatgpt_remote_directory($module,'orders').'/'.$slotFilename;$orderUrl=$repositorySettings['repository']!==''?'https://github.com/'.rawurlencode($repoParts[0]??'').'/'.rawurlencode($repoParts[1]??'').'/blob/'.rawurlencode((string)$repositorySettings['branch']).'/'.implode('/',array_map('rawurlencode',explode('/',$orderPath))):'';$displayOrderId=substr($slotFilename,0,-5);}else{$displayOrderId=!empty($order['is_returned_orphan'])&&is_string($order['returned_source_file']??null)&&$order['returned_source_file']!==''?(string)$order['returned_source_file']:$orderId;}$readableDate=cms_github_order_readable_datetime($order['created_at']??null);$displaySummary=!empty($order['is_returned_orphan'])?(($moduleLabels[$module]??$module).' · فایل مرجوعی بدون سفارش'):($module==='content_studio'?'سفارش تولید مقاله':($module==='google_reports'?'سفارش تحلیل گوگل':(($moduleLabels[$module]??$module).' · '.(string)($order['task_title']??'سفارش ChatGPT')))); ?><article class="github-order"><span class="github-order-icon" aria-hidden="true">↗</span><div class="github-order-copy"><strong dir="ltr"><?= cms_escape($displayOrderId) ?></strong><small><?= cms_escape($displaySummary) ?><?php if($readableDate!==''):?> <?=cms_escape($readableDate)?><?php endif;?></small>
