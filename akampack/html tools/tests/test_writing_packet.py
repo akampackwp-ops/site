@@ -29,6 +29,18 @@ class WritingPacketTests(unittest.TestCase):
    self.assertFalse(packet["approval"]["conflicts_resolved"])
    self.assertFalse(packet["approval"]["html_generation_authorized"])
 
+
+ def test_resolved_conflicts_are_not_active_writing_blockers(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); pages=out/"pages"; pages.mkdir()
+   (pages/"p.design-brief.json").write_text(json.dumps({"page":{"goal":"Explain","audience":"buyers"}}),encoding="utf-8")
+   (pages/"p.page-architecture.json").write_text(json.dumps({"page":{"goal":"Explain","audience":"buyers"},"section_map":[{"id":"offer"}]}),encoding="utf-8")
+   (pages/"p.content-blueprint.json").write_text(json.dumps({"sections":[{"section_id":"offer","role":"offer","purpose":"Explain offer","priority":"required","source_evidence":[]}]}),encoding="utf-8")
+   (out/"brand-knowledge.json").write_text(json.dumps({"status":"review_required","summary":{"candidate_count":2,"conflict_count":1},"conflicts":[{"conflict_id":"C0001","status":"resolved","blocking":False}]}),encoding="utf-8")
+   packet=build_writing_packet(out,"p.html")["packet"]
+   self.assertEqual(packet["brand_knowledge_review"]["conflicts"],[])
+   self.assertTrue(packet["approval"]["conflicts_resolved"])
+
  def test_missing_blueprint_stops(self):
   with tempfile.TemporaryDirectory() as tmp:
    with self.assertRaises(SystemExit): build_writing_packet(tmp,"p.html")
