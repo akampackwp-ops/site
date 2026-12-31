@@ -43,6 +43,8 @@ def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=F
     page=report.get("page")
     if not isinstance(page,str) or Path(page).name!=page or not page.lower().endswith(".html"):
         raise ValueError("Concept report contains an invalid page name.")
+    if expected_page and page != expected_page:
+        raise ValueError(f"Concept report page mismatch: expected {expected_page}, got {page}.")
     base=Path(output_dir).expanduser().resolve()/f"{Path(page).stem}.layout-previews"
     if base.exists() and any(base.iterdir()) and not overwrite:
         raise FileExistsError(f"Preview directory already contains files: {base}. Use --overwrite to replace it.")
