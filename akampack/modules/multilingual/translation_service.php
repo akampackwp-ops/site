@@ -7798,6 +7798,21 @@ function cms_multilingual_refresh_sent_aggregate_order(PDO $pdo, string $locale)
         || preg_match('/\A[a-f0-9]{40}\z/iD', (string) $written['content']['sha']) !== 1) {
         throw new RuntimeException('به‌روزرسانی سفارش تجمیعی پس از دریافت ترجمه تأیید نشد.');
     }
+    $newAggregateSha = (string) $written['content']['sha'];
+    if ($rows !== []) {
+        $updateNoticeSha = $pdo->prepare(
+            "UPDATE mod_multilingual_translation_notices
+             SET github_sha = :github_sha
+             WHERE locale = :locale AND notice_path = :notice_path AND status = 'sent'"
+        );
+        foreach ($rows as $row) {
+            $updateNoticeSha->execute([
+                'github_sha' => $newAggregateSha,
+                'locale' => $locale,
+                'notice_path' => (string) $row['notice_path'],
+            ]);
+        }
+    }
     return ['status' => 'updated'];
 }
 
