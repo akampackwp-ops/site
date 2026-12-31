@@ -960,3 +960,34 @@ python .\\html_tools.py build-page about.html --spec ".\\output\\pages\\about.sp
 - ادعاها فقط از نظر وجود فایل منبع کنترل می‌شوند؛ تطبیق معنایی و تأیید صحت همچنان انسانی است.
 - خروجی تا پیش از بررسی محتوا، طراحی، سئو، دسترس‌پذیری و اجرای تست‌های مرورگر، آماده انتشار محسوب نمی‌شود.
 - تولید مستقیم نسخه‌های چندزبانه، سیستم طراحی اختصاصی، کامپوننت‌های تو‌در‌تو و ترکیب آزاد اجزا در مراحل بعدی توسعه قرار دارند.
+
+### مقایسه شواهد سه طرح (Layout Scorecard)
+
+پس از تولید سه پیش‌نمایش مستقل، ابزار می‌تواند یک ماتریس قابل‌اندازه‌گیری بسازد. این گزارش تعداد و توالی headingها، سکشن‌ها، تصاویر و alt، لینک‌ها و دکمه‌ها، شناسه‌های تکراری، حجم HTML/CSS، تعداد بلوک‌های CSS، media queryها و چند شاخص پایه پیاده‌سازی را کنار هم قرار می‌دهد.
+
+برای هر طرح ابتدا مرورگر را جداگانه اجرا کنید و گزارش‌های دسترس‌پذیری را نیز بسازید. سپس یک فایل اختیاری شواهد مانند نمونه زیر آماده کنید:
+
+~~~json
+{
+  "narrative": {
+    "browser_audit": "output/pages/narrative.browser-audit.json",
+    "accessibility_audit": "output/pages/narrative.accessibility-audit.json"
+  },
+  "image-led": {
+    "browser_audit": "output/pages/image-led.browser-audit.json",
+    "accessibility_audit": "output/pages/image-led.accessibility-audit.json"
+  },
+  "conversion": {
+    "browser_audit": "output/pages/conversion.browser-audit.json",
+    "accessibility_audit": "output/pages/conversion.accessibility-audit.json"
+  }
+}
+~~~
+
+اجرای گزارش:
+
+~~~powershell
+python .\\html_tools.py layout-scorecard about.html --manifest .\\output\\previews\\about.layout-previews\\preview-manifest.json --evidence .\\output\\pages\\about.layout-evidence.json
+~~~
+
+پارامتر --evidence اختیاری است؛ در نبود آن، گزارش فقط اندازه‌گیری‌های ایستا را نشان می‌دهد و صریحاً کمبود شواهد مرورگر/دسترس‌پذیری را اعلام می‌کند. هیچ امتیاز کیفیت یا برنده خودکاری تولید نمی‌شود؛ تراکم متن، تعداد CSS یا تعداد تصاویر به‌تنهایی معیار کیفیت طراحی نیستند. انتخاب نهایی باید پس از مشاهده واقعی هر سه طرح در دسکتاپ، تبلت و موبایل و مقایسه با تصاویر مرجع انجام شود. این دستور فقط گزارش تولید می‌کند و HTML، CSS، JavaScript یا فایل‌های CMS را تغییر نمی‌دهد.
