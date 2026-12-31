@@ -300,6 +300,19 @@ class InteractionAuditTests(unittest.TestCase):
                                 "missingTargets": [], "outsideFormTargets": ["other-form-field"]}]}]}, [], [])
         self.assertIn("form-error-summary-link-outside-form", [x["code"] for x in issues])
 
+
+    def test_optional_form_control_without_accessible_name_is_error(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [
+            {"id": "nickname", "visible": True, "disabled": False, "required": False, "hasAccessibleName": False}
+        ]}]}, [], [])
+        self.assertIn("form-control-no-accessible-name", [x["code"] for x in issues])
+
+    def test_optional_form_control_with_accessible_name_is_accepted(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [
+            {"id": "nickname", "visible": True, "disabled": False, "required": False, "hasAccessibleName": True}
+        ]}]}, [], [])
+        self.assertNotIn("form-control-no-accessible-name", [x["code"] for x in issues])
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
