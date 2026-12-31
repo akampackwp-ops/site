@@ -3,9 +3,12 @@
 این سند قرارداد URLهای وب‌سایت آکام‌پک و قواعد زبانی/اصطلاحات برند برای ترجمه را نگه می‌دارد. معماری ماژول چندزبانه، ذخیره‌سازی ترجمه، Worker و تولید HTML در docs-cms/website-development/php-managed-website/ مستند شده‌اند.
 
 ## مسیرهای زبان
-- فارسی: ریشه دامنه، https://akampack.com/
-- انگلیسی: https://akampack.com/en/
-- عربی: https://akampack.com/ar/
+- فارسی: ریشه دامنه، https://akampack.com/ (RTL)
+- انگلیسی: https://akampack.com/en/ (LTR)
+- عربی: https://akampack.com/ar/ (RTL)
+- روسی: https://akampack.com/ru/ (LTR)
+
+فهرست زبان‌های فعال و پیشوندهای واقعی باید از تنظیمات زبان‌های همین نصب تأیید شوند؛ این سند به‌تنهایی مجوز فعال‌سازی زبان یا ساخت URL تازه نیست.
 
 ## قواعد حفظ URL
 - پیشوندهای فعلی /en/ و /ar/ حفظ شوند.
