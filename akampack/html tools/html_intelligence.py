@@ -539,8 +539,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             rel = load["resolved_asset"]
             info = file_summaries[rel]
             for channel, keys in (
-                ("localStorage", info.get("storage_writes", [])),
-                ("sessionStorage", info.get("storage_writes", [])),
+                ("webStorage", info.get("storage_writes", [])),
                 ("dataset", info.get("dataset_writes", [])),
             ):
                 for key in keys:
@@ -550,8 +549,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                         "async": load.get("async", False), "module": (load.get("type") or "").lower() == "module"
                     })
             for channel, keys in (
-                ("localStorage", info.get("storage_reads", [])),
-                ("sessionStorage", info.get("storage_reads", [])),
+                ("webStorage", info.get("storage_reads", [])),
                 ("dataset", info.get("dataset_properties", [])),
             ):
                 for key in keys:
