@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -88,6 +88,23 @@ def validate_spec(spec, page_name, site_root):
                     raise ValueError("Every gallery image requires meaningful alt text.")
                 if "caption" in item and not isinstance(item["caption"],str):
                     raise ValueError("Gallery captions must be strings.")
+        if kind=="group":
+            children=section.get("children")
+            if not isinstance(children,list) or not children:
+                raise ValueError("group requires at least one child component.")
+            if len(children)>12:
+                raise ValueError("group supports at most twelve child components.")
+            allowed_children=SAFE_TAGS-{"hero","group"}
+            for child in children:
+                if not isinstance(child,dict) or child.get("type") not in allowed_children:
+                    raise ValueError("group children must be supported non-hero components; nested groups and hero are not allowed.")
+                validate_spec({"title":"Nested component validation","sections":[
+                    {"type":"hero","heading":"Validation root"},child]},page_name,site_root)
+            if section.get("layout","grid") not in {"grid","stack"}:
+                raise ValueError("group layout must be grid or stack.")
+            columns=section.get("columns",2)
+            if not isinstance(columns,int) or isinstance(columns,bool) or not 1<=columns<=4:
+                raise ValueError("group columns must be an integer from one to four.")
         if kind=="tabs":
             items=section.get("items")
             if not isinstance(items,list) or len(items)<2:
@@ -224,6 +241,13 @@ def render_section(section, prefix, index):
             if item.get("caption"): out.append(f'<figcaption>{esc(item["caption"])}</figcaption>')
             out.append("</figure>")
         out.append("</div>")
+    elif kind=="group":
+        layout=section.get("layout","grid")
+        columns=section.get("columns",2)
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__group {prefix}__group--{layout}" style="--{prefix}-group-columns:{columns}">')
+        for child_index,child in enumerate(section["children"],1):
+            out.append(render_section(child,prefix,f"{index}-{child_index}"))
+        out.append("</div>")
     elif kind=="tabs":
         tabs_id=f"{prefix}-tabs-{index}"
         out.append(f'<h2>{heading}</h2><div class="{prefix}__tabs" data-tabs="{tabs_id}">')
@@ -307,7 +331,12 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     meta.extend(render_section(section,prefix,i) for i,section in enumerate(spec["sections"],1))
     meta += ['</main>','</body>','</html>','']
     tokens=spec["design_tokens"]
-    css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid currentColor; padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__tabs {{ min-width:0; }}
+    css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid currentColor; padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__group {{ min-width:0; }}
+.{prefix}__group--grid {{ display:grid; grid-template-columns:repeat(var(--{prefix}-group-columns),minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__group--stack {{ display:flex; flex-direction:column; gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__group > .{prefix}__section {{ min-width:0; margin-block:0; }}
+@media (max-width:760px) {{ .{prefix}__group--grid {{ grid-template-columns:1fr; }} }}
+.{prefix}__tabs {{ min-width:0; }}
 .{prefix}__tab-list {{ display:flex; flex-wrap:wrap; gap:8px; border-block-end:1px solid currentColor; }}
 .{prefix}__tab {{ min-height:44px; padding:10px 16px; border:1px solid transparent; border-block-end:3px solid transparent; background:transparent; color:inherit; font:inherit; cursor:pointer; }}
 .{prefix}__tab[aria-selected="true"] {{ border-color:currentColor; font-weight:700; }}
