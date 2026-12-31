@@ -335,6 +335,14 @@ def layout_audit_command(args):
     from layout_audit import audit_layout
     result = audit_layout(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "sections": len(result["sections"]), "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
+def browser_audit_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    target = args.target or str(TOOL_DIR / "output" / "pages" / name)
+    from browser_audit import run_browser_audit
+    result = run_browser_audit(target, TOOL_DIR / "output" / "pages", name, args.executable, args.timeout)
+    print(json.dumps({"json": result["json_path"], "markdown": result["markdown_path"], "summary": result["summary"], "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -377,6 +385,12 @@ def main():
     p.add_argument("--html", help="HTML source path; defaults to output/pages/<name>.")
     p.add_argument("--css", action="append", help="CSS source path; repeat for multiple files. Defaults to base-site style.css, rtl.css and page.css.")
     p.set_defaults(func=layout_audit_command)
+    p = sub.add_parser("browser-audit", help="Capture real Chromium screenshots and responsive DOM diagnostics at desktop, tablet and mobile sizes.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--target", help="HTTP(S) URL or local HTML file; defaults to output/pages/<name>.")
+    p.add_argument("--executable", help="Optional Chromium executable path.")
+    p.add_argument("--timeout", type=int, default=30000, help="Navigation timeout in milliseconds.")
+    p.set_defaults(func=browser_audit_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
