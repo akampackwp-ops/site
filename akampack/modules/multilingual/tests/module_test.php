@@ -224,7 +224,8 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && str_contains($githubPanelSource, "'multilingual-' . \$locale")
     && str_contains($githubPanelSource, 'سفارش ترجمه')
     && str_contains($githubPanelSource, 'نیازمند ترجمه: <?= $languageUnsentCount ?>')
-    && str_contains($githubPanelSource, 'ارسال‌شده: <?= $languageSentCount ?>')
+    && str_contains($githubPanelSource, 'سفارش ارسال‌شده: <?= $languageSentCount ?>')
+     && str_contains($githubPanelSource, 'اجزای مشترک معوق')
     && str_contains($githubPanelSource, 'اولویت مطلق')
     && str_contains($githubPanelSource, 'در مقالات آزادی بیشتری')
     && str_contains($githubPanelSource, 'viewport یکسان')
@@ -238,7 +239,7 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && str_contains($githubPanelSource, 'AS notice_status')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders;')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
-    'GitHub dashboard groups translation work into one detailed order per locale and enables Send only for pending notices');
+    'GitHub dashboard groups page and shared translation work into one order per locale and separates translation sending from other orders');
 $translationSendStart = strpos($githubPanelSource, "if (\$action === 'publish_translation_notices')");
 $translationSendEnd = is_int($translationSendStart)
     ? strpos($githubPanelSource, "} elseif (\$action === 'publish_queued_orders')", $translationSendStart) : false;
