@@ -104,7 +104,7 @@ class LayoutComposerTests(unittest.TestCase):
             {"type":"technical-showcase","heading":"Specs","items":[{},{},{},{},{},{}]}
         ]},"product.html")
         self.assertEqual(with_image["recommendations"][1]["variant"],"split")
-        self.assertEqual(without_image["recommendations"][1]["recommended_variant"],"table")
+        self.assertEqual(without_image["recommendations"][1]["variant"],"table")
 
 if __name__=="__main__":
     unittest.main()
