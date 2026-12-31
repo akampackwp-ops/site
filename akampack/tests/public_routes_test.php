@@ -77,9 +77,10 @@ $assert(str_contains($static, '$openGraphUrlTag')
     && str_contains($static, '$canonicalUrl'),
     'Open Graph URL metadata is synchronized with the canonical URL selected for the current public route');
 $assert(str_contains($static, 'Keep a root WebPage/WebDocument JSON-LD URL aligned with the route')
+    && str_contains($static, "\$structuredData['@type'] ?? null) !== 'WebPage'")
     && str_contains($static, "\$structuredData['url'] = \$canonicalUrl;")
     && str_contains($static, 'JSON_HEX_TAG'),
-    'root structured-data URLs follow the current canonical route without rewriting nested image URLs');
+    'only root WebPage structured-data URLs follow the current canonical route');
 $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
