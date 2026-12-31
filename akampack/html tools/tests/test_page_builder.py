@@ -46,6 +46,40 @@ class PageBuilderTests(unittest.TestCase):
             ledger=json.loads(Path(result["claim_ledger"]).read_text())
             self.assertFalse(ledger["approval"]["claims_verified"])
 
+    def test_composes_split_steps_and_native_accordion(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"] += [
+                {"type":"split","heading":"Our approach","body":"A careful process",
+                 "image":{"src":"/media/process.jpg","alt":"Production process"},"image_side":"left"},
+                {"type":"steps","heading":"How it works","items":[
+                    {"title":"First","body":"Start here"},{"title":"Second","body":"Continue here"}]},
+                {"type":"accordion","heading":"Common questions","items":[
+                    {"title":"Question one?","body":"Answer one."},{"title":"Question two?","body":"Answer two."}]}
+            ]
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            result=build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            self.assertIn('class="page-about__split',html)
+            self.assertIn("<ol class=",html)
+            self.assertIn("<details",html)
+            self.assertIn("<summary>",html)
+            self.assertEqual(result["sections"],6)
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn("page-about__accordion-item",css)
+            self.assertIn("grid-template-columns:1fr",css)
+
+    def test_rejects_malformed_composite_components(self):
+        cases=[
+            {"type":"split","heading":"Split","body":"Text","image":{"src":"/x.jpg","alt":""}},
+            {"type":"steps","heading":"Steps","items":[{"title":"Only","body":"One"}]},
+            {"type":"accordion","heading":"FAQ","items":[{"title":"Missing body"}]}
+        ]
+        for section in cases:
+            with self.subTest(kind=section["type"]), self.assertRaises(ValueError):
+                validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html","")
+
     def test_rejects_unsupported_url_scheme_and_missing_image_alt(self):
         base={"title":"T","sections":[{"type":"hero","heading":"H","href":"javascript:alert(1)","cta_label":"Go"}]}
         with self.assertRaises(ValueError): validate_spec(base,"about.html","")
