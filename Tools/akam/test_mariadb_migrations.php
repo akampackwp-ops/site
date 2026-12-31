@@ -2235,7 +2235,8 @@ try {
             "SELECT c.public_id, c.content_type, c.slug, e.id AS translation_id, e.status,
                     e.equivalence_verified, e.source_hash, c.source_hash AS current_source_hash,
                     e.source_meta_hash,
-                    SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256) AS current_meta_hash
+                    SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256) AS current_meta_hash,
+                    e.html_path
              FROM content_items c
              LEFT JOIN mod_multilingual_entries e
                ON e.source_content_id = c.public_id AND e.locale = 'en'
@@ -2245,6 +2246,12 @@ try {
                     OR e.source_hash <> c.source_hash OR e.source_meta_hash IS NULL
                     OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
         )->fetchAll(PDO::FETCH_ASSOC);
+        $localeReadinessDiagnostic = [
+            'entries_complete' => cms_multilingual_locale_public_html_is_complete($pdo, 'en'),
+            'shared_translations_complete' => cms_multilingual_shared_translations_complete($pdo, 'en'),
+            'shared_html_complete' => cms_multilingual_locale_shared_html_is_complete($pdo, 'en'),
+            'missing_or_stale' => $localeReadinessDiagnostics,
+        ];
         $pdo->exec("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale = 'en'");
         cms_multilingual_build_locale_map($pdo);
         cms_multilingual_build_sitemap($pdo);
@@ -2257,8 +2264,8 @@ try {
             && ($localeRedirects['en'] ?? null) === 'eng'
             && isset($renamedSitemap[$renamedArticleUrl])
             && ($renamedSitemap[$sourceArticleUrl]['en'] ?? null) === $renamedArticleUrl,
-            'after readiness is restored, the new prefix, old-prefix redirect and reciprocal sitemap hreflang are published together; incomplete='
-                . json_encode($localeReadinessDiagnostics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            'after readiness is restored, the new prefix, old-prefix redirect and reciprocal sitemap hreflang are published together; readiness='
+                . json_encode($localeReadinessDiagnostic, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         $preservedEnglishRows = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = 'en'"
