@@ -3178,3 +3178,36 @@ html[lang="fa"] {
   .hero.hero-portraits[data-section-id="section-09"] .portrait-track,
   .hero.hero-portraits[data-section-id="section-09"] .portrait-track>.portrait img{transition:none!important}
 }
+
+
+/* LTR locale adaptations: keep the Persian layout untouched and correct only
+   the few legacy physical-direction rules in the shared page stylesheet. */
+@media(min-width:761px){
+  html[dir="ltr"] .media .wrap{flex-direction:row}
+}
+html[dir="ltr"] .hero-foot b{
+  padding-right:0;
+  padding-left:14px;
+  border-right:0;
+  border-left:3px solid #1684d5;
+}
+html[dir="ltr"] .hero.hero-portraits[data-section-id="section-09"] .portrait-track>.portrait figcaption{
+  direction:ltr;
+}
+@media(max-width:760px){
+  html[dir="ltr"] .hero.hero-portraits .hero-foot>span,
+  html[dir="ltr"] .hero.hero-portraits .hero-foot>b{
+    direction:ltr;
+    text-align:start;
+  }
+  html[dir="ltr"] .hero.hero-portraits .hero-foot>b{text-align:end}
+}
+@media(max-width:600px){
+  html[dir="ltr"] .one-intro>.wrap,
+  html[dir="ltr"] .one-intro .eyebrow,
+  html[dir="ltr"] .one-intro h1,
+  html[dir="ltr"] .one-intro .one-lead,
+  html[dir="ltr"] .one-intro .one-index{
+    text-align:start;
+  }
+}
