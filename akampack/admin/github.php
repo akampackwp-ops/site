@@ -521,16 +521,6 @@ try {
     $error = $error !== '' ? $error : 'فهرست سفارش‌ها قابل خواندن نیست.';
 }
 
-$languageChangedCount = count(array_filter($languageReviews, static function (array $review): bool {
-    $sourceMetaHash = hash(
-        'sha256',
-        (string) ($review['title'] ?? '') . "\x1f" . (string) ($review['source_slug'] ?? '')
-            . "\x1f" . (string) ($review['source_excerpt'] ?? '')
-    );
-    return !hash_equals((string) ($review['source_hash'] ?? ''), (string) ($review['current_source_hash'] ?? ''))
-        || !is_string($review['source_meta_hash'] ?? null)
-        || !hash_equals($sourceMetaHash, (string) $review['source_meta_hash']);
-}));
 $languageReviewsByLocale = [];
 foreach ($languageReviews as $review) {
     $locale = (string) ($review['locale'] ?? '');
@@ -538,7 +528,6 @@ foreach ($languageReviews as $review) {
     $languageReviewsByLocale[$locale][] = $review;
 }
 ksort($languageReviewsByLocale);
-$languageReviewCount = count($languageReviews);
 $languageWaitingCount = count(array_filter($languageReviews, static fn(array $review): bool => ($review['notice_status'] ?? 'pending') !== 'sent'));
 $languageReviewPromptLines = [
     '# دستورکار یکپارچه ترجمه HTML آکام‌پک',
