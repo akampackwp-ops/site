@@ -313,7 +313,11 @@ def _rank_css_cause_candidates(style_changes, before_regions, after_regions, lim
                 "category": category,
                 "label": spec["label"],
                 "score": min(100, score),
-                "confidence": "medium" if len(matched) >= 2 and old and new else "low",
+                "confidence": "medium" if old and new and (
+                    len(matched) >= 2 or (
+                        old.get("matched_css_rules") and new.get("matched_css_rules")
+                    )
+                ) else "low",
                 "changed_properties": [
                     item for item in change.get("properties", [])
                     if str(item.get("property", "")).lower() in matched
