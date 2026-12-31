@@ -66,10 +66,42 @@ def read_brand_docs(root):
 def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-def ensure_workspace():
+def active_project_config():
+    path = TOOL_DIR / "project.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def workspace_root():
+    """Return the isolated workspace selected by the root-level active project pointer."""
+    config = active_project_config()
+    raw = config.get("workspace_dir")
+    if not raw:
+        return TOOL_DIR
+    candidate = Path(raw).expanduser().resolve()
+    workspaces = (TOOL_DIR / "workspaces").resolve()
+    if candidate.parent != workspaces:
+        raise SystemExit("Configured workspace path is outside the managed workspaces directory.")
+    return candidate
+
+
+def project_workspace_for(folder_name):
+    root = (TOOL_DIR / "workspaces").resolve()
+    candidate = (root / folder_name).resolve()
+    if candidate.parent != root:
+        raise SystemExit("Unsafe project workspace name.")
+    return candidate
+
+
+def ensure_workspace(root=None):
+    active_root = Path(root).resolve() if root else workspace_root()
     for name in WORKSPACE_DIRS:
-        (TOOL_DIR / name).mkdir(parents=True, exist_ok=True)
-    (TOOL_DIR / "output" / "pages").mkdir(parents=True, exist_ok=True)
+        (active_root / name).mkdir(parents=True, exist_ok=True)
+    (active_root / "output" / "pages").mkdir(parents=True, exist_ok=True)
+    return active_root
 
 def resolve_site_root(folder_name, sites_root):
     """Resolve a simple site-folder name beneath an explicitly selected sites root."""
@@ -88,15 +120,15 @@ def resolve_site_root(folder_name, sites_root):
 
 
 def select_site(args):
-    ensure_workspace()
     sites_root = Path(args.sites_root).expanduser().resolve() if args.sites_root else TOOL_DIR.parent.parent.resolve()
     site_root = resolve_site_root(args.folder_name, sites_root)
     base_root = Path(args.base_site).expanduser().resolve() if args.base_site else TOOL_DIR.parent.resolve()
     docs_root, media_root = site_root / "docs-brand", site_root / "media"
     if not docs_root.is_dir():
         raise SystemExit(f"Brand documents folder not found: {docs_root}")
+    project_workspace = project_workspace_for(args.folder_name.strip())
     config_path = TOOL_DIR / "project.json"
-    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    config = active_project_config()
     config.update({
         "site_folder_name": args.folder_name.strip(),
         "site_root": str(site_root),
@@ -105,20 +137,25 @@ def select_site(args):
         "brand_media_relative": "media",
         "brand_media_root": str(media_root),
         "reference_dir": "references", "image_dir": "media", "output_dir": "output",
+        "workspace_dir": str(project_workspace),
         "selected_at": datetime.now(timezone.utc).isoformat()
     })
+    ensure_workspace(project_workspace)
+    write_json(project_workspace / "project.json", config)
     write_json(config_path, config)
     print(f"Selected site: {args.folder_name.strip()}")
     print(f"Site root: {site_root}")
     print(f"Brand documents: {docs_root}")
     print(f"Brand images: {media_root} ({'found' if media_root.is_dir() else 'not created yet'})")
     print(f"Shared technical reference: {base_root}")
-    print(f"Project config: {config_path}")
+    print(f"Project workspace: {project_workspace}")
+    print(f"Project config: {project_workspace / 'project.json'}")
+    print(f"Active project pointer: {config_path}")
     print("Next: python html_tools.py prepare")
 
 
 def init_workspace(args):
-    ensure_workspace()
+    root = ensure_workspace(workspace_root())
     config = {
         "site_root": str(Path(args.site_root).expanduser().resolve()) if args.site_root else "",
         "base_site_root": str(Path(args.base_site).expanduser().resolve()) if args.base_site else str(TOOL_DIR.parent.resolve()),
@@ -127,14 +164,14 @@ def init_workspace(args):
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     write_json(TOOL_DIR / "project.json", config)
-    print(f"Workspace ready: {TOOL_DIR}")
+    print(f"Workspace ready: {root}")
     print(f"Project config: {TOOL_DIR / 'project.json'}")
     print("Add design references to references/; company images are read directly from the selected site media/ folder.")
 
 def prepare(args):
     ensure_workspace()
     config_path = TOOL_DIR / "project.json"
-    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    config = active_project_config()
     site_value = args.site_root or config.get("site_root")
     base_value = args.base_site or config.get("base_site_root") or str(TOOL_DIR.parent)
     if not site_value:
@@ -145,7 +182,8 @@ def prepare(args):
         raise SystemExit(f"Site folder does not exist: {site_root}")
     if not assets_root.is_dir():
         raise SystemExit(f"Shared assets folder not found: {assets_root}")
-    refs, out = TOOL_DIR / "references", TOOL_DIR / "output"
+    active_root = ensure_workspace()
+    refs, out = active_root / "references", active_root / "output"
     brand_docs = read_brand_docs(docs_root)
     asset_files = inventory(assets_root)
     ref_files = inventory(refs)
@@ -212,9 +250,9 @@ def prepare(args):
         if not target.exists():
             target.write_text(content, encoding="utf-8")
     from html_intelligence import analyze
-    intelligence = analyze(site_root, base_root, TOOL_DIR)
+    intelligence = analyze(site_root, base_root, active_root)
     from visual_catalog import build_visual_catalog
-    visual_catalog = build_visual_catalog(TOOL_DIR, image_metadata, brand_images_root=media_root)
+    visual_catalog = build_visual_catalog(active_root, image_metadata, brand_images_root=media_root)
     from visual_profile import ensure_review_template, build_visual_profile
     review_path = out / "visual-review.json"
     ensure_review_template(out / "visual-input-index.json", review_path)
@@ -247,8 +285,8 @@ def prepare(args):
 
 
 def visual_profile_command(args):
-    ensure_workspace()
-    out = TOOL_DIR / "output"
+    active_root = ensure_workspace()
+    out = active_root / "output"
     index_path = out / "visual-input-index.json"
     if not index_path.exists():
         raise SystemExit("Visual catalog not found. Run prepare first.")
@@ -264,7 +302,7 @@ def visual_profile_command(args):
     }, ensure_ascii=False, indent=2))
 
 def page_asset_files():
-    out = TOOL_DIR / "output"
+    out = workspace_root() / "output"
     return {
         "style-new.css": ("/* {name} */", "/* END {name} */"),
         "rtl-new.css": ("/* {name} */", "/* END {name} */"),
@@ -280,7 +318,7 @@ def validate_page_name(value):
     return name
 
 def add_page(args):
-    ensure_workspace()
+    active_root = ensure_workspace()
     name = validate_page_name(args.name)
     page_path = TOOL_DIR / "output" / "pages" / name
     if page_path.exists():
