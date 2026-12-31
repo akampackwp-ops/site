@@ -86,13 +86,24 @@ def validate_spec(spec, page_name, site_root):
             except ValueError: raise ValueError("Claim source resolves outside docs-brand.")
             if not candidate.is_file():
                 raise ValueError(f"Claim source not found in docs-brand: {source}")
+    tokens=spec.get("design_tokens",{})
+    if not isinstance(tokens,dict): raise ValueError("design_tokens must be an object.")
+    design={"content_width_px":1200,"corner_radius_px":8,"grid_gap_px":20}
+    for key,default in list(design.items()):
+        value=tokens.get(key,default)
+        if not isinstance(value,int) or isinstance(value,bool):
+            raise ValueError(f"design_tokens.{key} must be an integer.")
+        design[key]=value
+    if not 960<=design["content_width_px"]<=1600: raise ValueError("content_width_px must be between 960 and 1600.")
+    if not 0<=design["corner_radius_px"]<=32: raise ValueError("corner_radius_px must be between 0 and 32.")
+    if not 8<=design["grid_gap_px"]<=48: raise ValueError("grid_gap_px must be between 8 and 48.")
     description=spec.get("description","")
     canonical=spec.get("canonical","")
     if not isinstance(description,str) or not isinstance(canonical,str):
         raise ValueError("description and canonical must be strings.")
     if canonical: safe_url(canonical,image=True)
     return {"title":title.strip(),"lang":lang,"dir":direction,"description":description,
-            "canonical":canonical,"sections":sections,"claims":claims}
+            "canonical":canonical,"sections":sections,"claims":claims,"design_tokens":design}
 def render_section(section, prefix, index):
     kind=section["type"]; heading=esc(section["heading"]); body=esc(section.get("body",""))
     classes=f"{prefix}__section {prefix}__section--{kind}"
@@ -153,7 +164,7 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     meta += ['</head>','<body>',f'<main class="{prefix}" id="{prefix}">']
     meta.extend(render_section(section,prefix,i) for i,section in enumerate(spec["sections"],1))
     meta += ['</main>','</body>','</html>','']
-    css=f"""\n.{prefix} {{ width:min(100% - 32px, 1240px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:7px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:7px; text-decoration:none; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
+    tokens=spec["design_tokens"]\n    css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
     css_path=out/"page-new.css"; css_text=css_path.read_text(encoding="utf-8") if css_path.exists() else ""
