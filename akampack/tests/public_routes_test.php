@@ -107,7 +107,7 @@ $assert(!str_contains($rewrite, 'RewriteRule ^article/([^/]+)/?$ $1/ [R=301,L,NE
     && str_contains($rewrite, 'type=article&slug=$2')
     && str_contains($static, "'/article/' . rawurlencode(\$slug)"),
     'Persian and translated articles keep /article/ routes instead of redirecting to page-root URLs');
-$assert(str_contains($seo, "\$type === 'article' ? '/article/' . rawurlencode(\$slug) : '/' . rawurlencode(\$slug)")
+$assert(str_contains($seo, "\$type === 'article' ? '/article/' . rawurlencode(\$slug) . '/' : '/' . rawurlencode(\$slug) . '/'")
     && str_contains($seo, "\$type === 'article' ? 'article/' : ''"),
     'SEO canonical and sitemap URLs distinguish article paths from root-level pages');
 $assert(str_contains($index, "\$entryType === 'article' ? 'article/' : ''"),
