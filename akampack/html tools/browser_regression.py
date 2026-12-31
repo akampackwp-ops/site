@@ -186,7 +186,8 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             heatmap_path = None
             if output_dir:
                 page_stem = Path(page_name or after.get("page") or "page").stem
-                heatmap_path = Path(output_dir) / f"{page_stem}.{name}.pixel-diff.png"
+                safe_viewport = "".join(char if char.isalnum() or char in "-_" else "_" for char in str(name))[:40] or "viewport"
+                heatmap_path = Path(output_dir) / f"{page_stem}.{safe_viewport}.pixel-diff.png"
             pixel_diff = compare_pngs(old["screenshot"], new["screenshot"], heatmap_path=heatmap_path)
             if pixel_diff.get("status") == "dimension_mismatch":
                 changes.append({"metric": "pixel_diff_dimensions", "before": pixel_diff.get("before_dimensions"),
