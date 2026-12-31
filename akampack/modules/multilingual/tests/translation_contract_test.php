@@ -405,7 +405,8 @@ $englishDraft = cms_multilingual_prepare_translation_draft_html(
     $draftFingerprint,
     'translated-page'
 );
-$assert(str_starts_with($englishDraft, '<!doctype html>')
+$assert(str_starts_with($englishDraft, '<!-- akampack-source-fingerprint: ' . $draftFingerprint . ' -->')
+    && str_contains($englishDraft, '<!doctype html>')
     && str_contains($englishDraft, '<html lang="en" dir="ltr">')
     && str_contains($englishDraft, '<!-- akampack-source-fingerprint: ' . $draftFingerprint . ' -->')
     && str_contains($englishDraft, '<!-- cms-translated-slug: translated-page -->')
