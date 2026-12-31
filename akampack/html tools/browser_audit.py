@@ -329,10 +329,120 @@ def summarize_responsive_patterns(snapshots):
     ))
 
 
+def _section_for_element(element, section_regions):
+    """Return the smallest section/article containing an issue element."""
+    rect = element.get("documentRect") or element.get("rect") or {}
+    try:
+        left, top = float(rect.get("x", rect.get("left", 0))), float(rect.get("y", rect.get("top", 0)))
+        right = left + float(rect.get("width", 0))
+        bottom = top + float(rect.get("height", 0))
+    except (TypeError, ValueError):
+        return None
+    if right <= left or bottom <= top:
+        return None
+    matches = []
+    for region in section_regions:
+        box = region.get("documentRect") or region.get("rect") or {}
+        try:
+            x, y = float(box.get("x", box.get("left", 0))), float(box.get("y", box.get("top", 0)))
+            w, h = float(box.get("width", 0)), float(box.get("height", 0))
+        except (TypeError, ValueError):
+            continue
+        if w <= 0 or h <= 0:
+            continue
+        overlap_w = max(0.0, min(right, x + w) - max(left, x))
+        overlap_h = max(0.0, min(bottom, y + h) - max(top, y))
+        overlap = overlap_w * overlap_h
+        element_area = (right - left) * (bottom - top)
+        if overlap > 0 and overlap / element_area >= 0.5:
+            matches.append((w * h, region))
+    return min(matches, key=lambda pair: pair[0])[1] if matches else None
+
+
+def summarize_responsive_sections(snapshots):
+    """Aggregate element-level responsive findings into their containing sections."""
+    grouped = {}
+    for snapshot in snapshots:
+        viewport = snapshot.get("name", "unknown")
+        data = snapshot.get("snapshot", {})
+        layout = data.get("layoutDiagnostics", {})
+        regions = data.get("visualRegions", [])
+        sections = [r for r in regions if str(r.get("tag", "")).lower() in {"section", "article"}]
+        candidates = []
+        candidates.extend(("text-clipping-candidate", item, {"scroll_difference": item.get("scrollDifference")})
+                          for item in layout.get("textClippingCandidates", []))
+        candidates.extend(("small-touch-target", item, {"width": item.get("targetWidth"), "height": item.get("targetHeight")})
+                          for item in layout.get("smallTouchTargets", []))
+        candidates.extend(("floating-control-overlap", pair.get("floating", {}), {
+            "overlap_ratio": pair.get("overlapRatio"), "overlap_width": pair.get("overlapWidth"),
+            "overlap_height": pair.get("overlapHeight"),
+            "other_element": {"id": pair.get("other", {}).get("id", ""),
+                             "tag": pair.get("other", {}).get("tag", ""),
+                             "classes": pair.get("other", {}).get("classes", [])}
+        }) for pair in layout.get("floatingControlOverlaps", []))
+        for kind, element, measurement in candidates:
+            element = element or {}
+            section = _section_for_element(element, sections)
+            if not section:
+                continue
+            sid = str(section.get("id") or "").strip()
+            classes = tuple(str(x) for x in section.get("classes", [])[:4])
+            section_text = " ".join(str(section.get("text") or "").split())[:100]
+            identity = ("id:" + sid) if sid else "|".join((str(section.get("tag", "section")), ".".join(classes), section_text))
+            key = identity
+            entry = grouped.setdefault(key, {
+                "section_identity": identity,
+                "section": {"id": sid, "tag": section.get("tag", "section"),
+                            "classes": list(classes), "text": section_text},
+                "viewports": [], "findings_by_viewport": {}, "issue_types": [],
+                "affected_elements": [], "selectors": [], "sources": [],
+                "css_contexts": []
+            })
+            if viewport not in entry["viewports"]:
+                entry["viewports"].append(viewport)
+            entry["findings_by_viewport"].setdefault(viewport, []).append({
+                "type": kind, "element": {
+                    "id": element.get("id", ""), "tag": element.get("tag", ""),
+                    "classes": element.get("classes", [])[:6],
+                    "text": " ".join(str(element.get("text") or "").split())[:100]
+                }, "measurement": measurement
+            })
+            if kind not in entry["issue_types"]:
+                entry["issue_types"].append(kind)
+            affected = entry["findings_by_viewport"][viewport][-1]["element"]
+            if affected not in entry["affected_elements"]:
+                entry["affected_elements"].append(affected)
+            for rule in (element.get("cssEvidence") or {}).get("matchedRules", [])[:12]:
+                selector, source = rule.get("selector"), rule.get("source")
+                if selector and selector not in entry["selectors"]:
+                    entry["selectors"].append(selector)
+                if source and source not in entry["sources"]:
+                    entry["sources"].append(source)
+                for context in rule.get("context", []):
+                    condition = context.get("condition")
+                    item = {"viewport": viewport, "condition": condition,
+                            "status": context.get("status", "unknown")}
+                    if condition and item not in entry["css_contexts"]:
+                        entry["css_contexts"].append(item)
+    results = []
+    for entry in grouped.values():
+        entry["viewport_count"] = len(entry["viewports"])
+        entry["scope"] = "multiple_viewports" if entry["viewport_count"] > 1 else "single_observed_viewport"
+        entry["finding_count"] = sum(len(items) for items in entry["findings_by_viewport"].values())
+        entry["interpretation"] = (
+            "Section contains diagnostic signals in multiple captured viewports; inspect its affected descendants."
+            if entry["viewport_count"] > 1 else
+            "Section contains a signal in one captured viewport; other viewport states are not certified."
+        )
+        results.append(entry)
+    return sorted(results, key=lambda item: (-item["viewport_count"], -item["finding_count"], item["section_identity"]))
+
+
 def summarize_snapshots(snapshots):
     return {
         "viewport_count": len(snapshots),
         "responsive_patterns": summarize_responsive_patterns(snapshots),
+        "responsive_sections": summarize_responsive_sections(snapshots),
         "horizontal_overflow_viewports": [x["name"] for x in snapshots if x["snapshot"].get("horizontalOverflow")],
         "broken_images": [
             {"viewport": x["name"], **image}
@@ -459,6 +569,24 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
             "visual_reference_match_approved": False, "html_generation_authorized": False
         }
     }
+    section_patterns = summary.get("responsive_sections", [])
+    lines += ["", "## Section-level responsive findings", ""]
+    if not section_patterns:
+        lines.append("- No section-attributed responsive findings were observed in the captured diagnostics.")
+    for section in section_patterns:
+        lines += [
+            f"### {section['section'].get('id') or section['section_identity']}",
+            f"- Viewports: {', '.join(section['viewports'])}",
+            f"- Findings: {section['finding_count']} · types: {', '.join(section['issue_types'])}",
+            f"- Affected descendants: {len(section['affected_elements'])}",
+            f"- CSS selectors: {', '.join(section['selectors'][:12]) or 'not available'}",
+            f"- CSS sources: {', '.join(section['sources'][:8]) or 'not available'}",
+            f"- Interpretation: {section['interpretation']}"
+        ]
+        for viewport, findings in section["findings_by_viewport"].items():
+            for finding in findings[:8]:
+                lines.append(f"  - {viewport}: {finding['type']} · {finding['element'].get('id') or finding['element'].get('tag')} · {finding['measurement']}")
+
     json_path = out / f"{stem}.browser-audit.json"
     md_path = out / f"{stem}.browser-audit.md"
     json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
