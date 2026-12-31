@@ -44,4 +44,19 @@ class ScenarioValidationTests(unittest.TestCase):
             validate_scenario({"steps":[{"action":"expect_visible","selector":"h1"}],
                 "viewports":[{"name":"tiny","width":100,"height":100}]})
 
+    def test_accepts_non_submitting_form_validity_and_reversible_toggle(self):
+        steps,_=validate_scenario({"steps":[
+            {"action":"probe_aria_toggle","selector":"#menu-toggle"},
+            {"action":"expect_form_validity","selector":"form#contact","expected_valid":False}
+        ]})
+        self.assertEqual([x["action"] for x in steps],["probe_aria_toggle","expect_form_validity"])
+
+    def test_rejects_invalid_form_validity_expectation_and_toggle_without_restore(self):
+        for step in [
+            {"action":"expect_form_validity","selector":"form","expected_valid":"false"},
+            {"action":"probe_aria_toggle","selector":"#menu","restore":False}
+        ]:
+            with self.assertRaises(ValueError):
+                validate_scenario({"steps":[step]})
+
 if __name__=="__main__": unittest.main()
