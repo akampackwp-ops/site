@@ -124,9 +124,10 @@ try {
         && str_contains($noticeSource, 'مسیر انتشار مقصد پس از تأیید:')
         && str_contains($noticeSource, 'فایل HTML مقصد برای ترجمه:')
         && str_contains($noticeSource, 'data-translation-excerpt')
-        && str_contains($noticeSource, 'seo_keyword')
-        && str_contains($noticeSource, 'seo_title'),
-        'the multilingual workflow publishes plain-text source-to-destination HTML notices with translatable SEO metadata and no SEO readiness gate');
+        && !str_contains($noticeSource, 'seo_keyword')
+        && !str_contains($noticeSource, 'seo_title')
+        && !str_contains($noticeSource, 'seo_description'),
+        'the multilingual workflow publishes plain-text source-to-destination HTML notices without coupling translation to SEO metadata or readiness');
     $assert(!is_file(dirname(__DIR__) . '/modules/multilingual/order-chatgpt.php')
         && !is_dir(dirname(__DIR__) . '/order-chatgpt/multilingual'),
         'the retired multilingual order adapter and local JSON order directory do not exist');
