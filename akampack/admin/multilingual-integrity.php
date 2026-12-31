@@ -1,0 +1,248 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/assets.php';
+require_once dirname(__DIR__) . '/app/authorization.php';
+require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+
+cms_admin_security_headers();
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+    header('Allow: GET, HEAD');
+    http_response_code(405);
+    exit('روش درخواست مجاز نیست.');
+}
+$actor = cms_require_permission('settings.manage');
+header('Cache-Control: no-store, private, max-age=0, must-revalidate');
+header('Pragma: no-cache');
+
+$report = ['locales' => [], 'source_total' => 0, 'truncated' => false];
+$error = '';
+try {
+    $pdo = cms_auth_db();
+    $languages = cms_multilingual_languages($pdo);
+    $sourceRows = $pdo->query(
+        "SELECT public_id, content_type, source_hash,
+                SHA2(CONCAT(COALESCE(title, ''), CHAR(31), COALESCE(slug, ''), CHAR(31), COALESCE(excerpt, '')), 256) AS meta_hash
+         FROM content_items
+         WHERE status = 'published' AND content_type IN ('page','article')
+         ORDER BY public_id"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $report['source_total'] = count($sourceRows);
+    $limit = 2000;
+    if (count($sourceRows) > $limit) {
+        $sourceRows = array_slice($sourceRows, 0, $limit);
+        $report['truncated'] = true;
+    }
+
+    $entriesQuery = $pdo->prepare(
+        'SELECT id, content_type, status, equivalence_verified, source_hash, source_meta_hash, html_path
+         FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale LIMIT 1'
+    );
+    $queueQuery = $pdo->prepare(
+        "SELECT status, COUNT(*) AS total FROM mod_multilingual_build_queue
+         WHERE locale = :locale AND status IN ('pending','processing','failed') GROUP BY status"
+    );
+    $noticeQuery = $pdo->prepare(
+        "SELECT status, COUNT(*) AS total FROM mod_multilingual_translation_notices
+         WHERE locale = :locale GROUP BY status"
+    );
+    $publishedRootPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'published';
+    $publishedRoot = realpath($publishedRootPath);
+    $publishedRootSafe = $publishedRoot !== false && !is_link($publishedRootPath) && is_dir($publishedRoot);
+
+    foreach ($languages as $language) {
+        $locale = (string) ($language['locale'] ?? '');
+        if ($locale === '' || !empty($language['is_source'])) continue;
+        $counts = [
+            'missing' => 0, 'stale' => 0, 'draft' => 0, 'unverified' => 0,
+            'published_file_ok' => 0, 'published_file_missing' => 0, 'other' => 0,
+            'shared_strings_ok' => false, 'shared_files_ok' => false,
+            'queue_pending' => 0, 'queue_processing' => 0, 'queue_failed' => 0,
+            'notices' => [],
+        ];
+        foreach ($sourceRows as $source) {
+            $entriesQuery->execute(['source_id' => (string) $source['public_id'], 'locale' => $locale]);
+            $entry = $entriesQuery->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($entry)) {
+                $counts['missing']++;
+                continue;
+            }
+            $status = (string) ($entry['status'] ?? '');
+            $fresh = is_string($entry['source_hash'] ?? null)
+                && hash_equals((string) $source['source_hash'], (string) $entry['source_hash'])
+                && is_string($entry['source_meta_hash'] ?? null)
+                && hash_equals((string) $source['meta_hash'], (string) $entry['source_meta_hash']);
+            if (!$fresh) {
+                $counts['stale']++;
+                continue;
+            }
+            if ($status === 'draft') {
+                $counts['draft']++;
+                continue;
+            }
+            if ($status !== 'published') {
+                $counts['other']++;
+                continue;
+            }
+            if ((int) ($entry['equivalence_verified'] ?? 0) !== 1) {
+                $counts['unverified']++;
+                continue;
+            }
+            $relative = str_replace('\\', '/', (string) ($entry['html_path'] ?? ''));
+            $prefix = 'published/' . $locale . '/';
+            if (!$publishedRootSafe || !str_starts_with($relative, $prefix)) {
+                $counts['published_file_missing']++;
+                continue;
+            }
+            $tail = substr($relative, strlen($prefix));
+            if (preg_match('~\A(?:[\p{L}\p{M}\p{N}\x{200C}_-]+/)*index\.html\z~uD', $tail) !== 1
+                || !in_array((string) ($entry['content_type'] ?? ''), ['page','article'], true)
+                || ((string) $source['content_type'] === 'article') !== str_starts_with($tail, 'article/')) {
+                $counts['published_file_missing']++;
+                continue;
+            }
+            $localeRoot = $publishedRoot . DIRECTORY_SEPARATOR . $locale;
+            $file = $publishedRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, substr($relative, strlen('published/')));
+            $realLocale = realpath($localeRoot);
+            $realFile = realpath($file);
+            if (is_link($localeRoot) || is_link($file) || $realLocale === false || $realFile === false
+                || !cms_multilingual_path_within($realLocale, $publishedRoot)
+                || !cms_multilingual_path_within($realFile, $realLocale)
+                || !is_file($realFile) || !is_readable($realFile) || filesize($realFile) > 33_554_432) {
+                $counts['published_file_missing']++;
+                continue;
+            }
+            $html = @file_get_contents($realFile);
+            if (!is_string($html) || $html === '' || preg_match('//u', $html) !== 1) {
+                $counts['published_file_missing']++;
+                continue;
+            }
+            try {
+                cms_multilingual_assert_target_html_localized($html, $locale);
+            } catch (Throwable) {
+                $counts['published_file_missing']++;
+                continue;
+            }
+            $counts['published_file_ok']++;
+        }
+
+        try {
+            $counts['shared_strings_ok'] = cms_multilingual_shared_translations_complete($pdo, $locale);
+        } catch (Throwable $sharedError) {
+            error_log('Multilingual read-only shared translation check failed for ' . $locale . ': ' . get_class($sharedError));
+        }
+        $localeRoot = $publishedRootSafe ? $publishedRoot . DIRECTORY_SEPARATOR . $locale : '';
+        $sharedOk = $publishedRootSafe && !is_link($localeRoot) && is_dir($localeRoot);
+        foreach (['header.html' => 'header', 'footer.html' => 'footer'] as $fileName => $tag) {
+            $file = $localeRoot . DIRECTORY_SEPARATOR . '_shared' . DIRECTORY_SEPARATOR . $fileName;
+            $real = $sharedOk ? realpath($file) : false;
+            if (!$sharedOk || is_link($file) || $real === false || !is_file($real)
+                || !is_readable($real) || filesize($real) > 1_048_576
+                || !cms_multilingual_path_within($real, $localeRoot)) {
+                $sharedOk = false;
+                continue;
+            }
+            $html = @file_get_contents($real);
+            if (!is_string($html) || $html === '' || preg_match('~<' . $tag . '\b~i', $html) !== 1) {
+                $sharedOk = false;
+                continue;
+            }
+            try { cms_multilingual_assert_target_html_localized($html, $locale); }
+            catch (Throwable) { $sharedOk = false; }
+        }
+        $counts['shared_files_ok'] = $sharedOk;
+
+        $queueQuery->execute(['locale' => $locale]);
+        foreach ($queueQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $key = match ((string) $row['status']) {
+                'pending' => 'queue_pending',
+                'processing' => 'queue_processing',
+                'failed' => 'queue_failed',
+                default => null,
+            };
+            if ($key !== null) $counts[$key] = (int) $row['total'];
+        }
+        $noticeQuery->execute(['locale' => $locale]);
+        foreach ($noticeQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $counts['notices'][(string) $row['status']] = (int) $row['total'];
+        }
+        $report['locales'][] = [
+            'locale' => $locale,
+            'native_name' => (string) ($language['native_name'] ?? $locale),
+            'enabled' => (int) ($language['is_enabled'] ?? 0) === 1,
+            'public_ready' => (int) ($language['is_public_ready'] ?? 0) === 1,
+            'counts' => $counts,
+        ];
+    }
+} catch (Throwable $exception) {
+    $error = 'گزارش کامل نشد: ' . $exception->getMessage();
+    error_log('Multilingual integrity report failed: ' . get_class($exception));
+}
+
+?><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سلامت ترجمه‌های چندزبانه</title>
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/assets/typography.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/style-panel1.css')) ?>">
+<link rel="stylesheet" href="<?= cms_escape(cms_asset_url('/admin/assets/admin-common.css')) ?>">
+<style>
+.translation-report{display:grid;gap:16px}
+.translation-report-card{border:1px solid var(--border-color,#ddd);border-radius:7px;padding:16px}
+.translation-report-card header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.translation-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:14px 0}
+.translation-report-grid span{border:1px solid var(--border-color,#ddd);border-radius:6px;padding:9px}
+.translation-report-grid b{display:block;font-size:20px;margin-top:4px}
+.translation-report-state{font-size:13px;color:var(--text-muted,#777)}
+.translation-report-ok{color:#16834a}.translation-report-warn{color:#b45309}
+.translation-report-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.translation-report-actions a{display:inline-block;padding:9px 13px;border:1px solid var(--border-color,#ddd);border-radius:6px;text-decoration:none}
+</style>
+</head>
+<body>
+<?php $adminUser = $actor; $activeSection = 'multilingual-integrity'; $adminTitle = 'سلامت ترجمه‌ها'; require __DIR__ . '/layout-start.php'; ?>
+<main>
+<section class="panel translation-report">
+<header><div><h2>گزارش فقط‌خواندنی زبان‌ها و ترجمه‌ها</h2><p>این صفحه فقط دیتابیس و فایل‌های موجود را می‌خواند؛ هیچ سفارش، صف، ترجمه، فایل یا وضعیت انتشار را تغییر نمی‌دهد.</p></div></header>
+<div class="translation-report-actions">
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/settings.php?tab=languages') ?>">بازگشت به تنظیمات زبان‌ها</a>
+<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/multilingual-integrity.php') ?>">اجرای دوبارهٔ بررسی</a>
+</div>
+<?php if ($error !== ''): ?>
+<div class="notice error" role="alert"><?= cms_escape($error) ?></div>
+<?php else: ?>
+<p class="hint">محتوای مبدأ منتشرشده: <?= (int) $report['source_total'] ?> مورد
+<?php if ($report['truncated']): ?> — برای محدودکردن فشار سرور فقط ۲۰۰۰ مورد نخست بررسی شد.<?php endif; ?></p>
+<?php if ($report['locales'] === []): ?><p class="empty">زبان مقصدی در جدول زبان‌ها ثبت نشده است.</p><?php endif; ?>
+<?php foreach ($report['locales'] as $localeReport): $c = $localeReport['counts']; ?>
+<article class="translation-report-card">
+<header><div><h3><?= cms_escape($localeReport['native_name']) ?> <code dir="ltr"><?= cms_escape($localeReport['locale']) ?></code></h3><p class="translation-report-state"><?= $localeReport['enabled'] ? 'فعال' : 'غیرفعال' ?> · <?= $localeReport['public_ready'] ? 'آمادهٔ مسیریابی عمومی' : 'هنوز برای مسیریابی عمومی آماده نیست' ?></p></div></header>
+<div class="translation-report-grid">
+<span>محتوای مبدأ بررسی‌شده<b><?= (int) $report['source_total'] ?></b></span>
+<span>رکورد ترجمه موجود<b><?= (int) ($report['source_total'] - $c['missing']) ?></b></span>
+<span>بدون ترجمه<b><?= (int) $c['missing'] ?></b></span>
+<span>قدیمی / ناسازگار با مبدأ<b><?= (int) $c['stale'] ?></b></span>
+<span>پیش‌نویس<b><?= (int) $c['draft'] ?></b></span>
+<span>تأیید ساختاری‌نشده<b><?= (int) $c['unverified'] ?></b></span>
+<span>ترجمه منتشرشده و فایل معتبر<b><?= (int) $c['published_file_ok'] ?></b></span>
+<span>فایل منتشرشدهٔ مفقود / نامعتبر<b><?= (int) $c['published_file_missing'] ?></b></span>
+<span>وضعیت‌های دیگر<b><?= (int) $c['other'] ?></b></span>
+<span>صف در انتظار<b><?= (int) $c['queue_pending'] ?></b></span>
+<span>صف در حال پردازش<b><?= (int) $c['queue_processing'] ?></b></span>
+<span>صف ناموفق<b><?= (int) $c['queue_failed'] ?></b></span>
+</div>
+<p class="<?= $c['shared_strings_ok'] ? 'translation-report-ok' : 'translation-report-warn' ?>">رشته‌های مشترک سربرگ/پابرگ: <?= $c['shared_strings_ok'] ? 'ترجمه‌های تأییدشده موجود است' : 'ناقص یا نیازمند بررسی' ?></p>
+<p class="<?= $c['shared_files_ok'] ? 'translation-report-ok' : 'translation-report-warn' ?>">فایل‌های HTML سربرگ و پابرگ: <?= $c['shared_files_ok'] ? 'موجود و از نظر زبان قابل‌قبول' : 'ناقص، مفقود یا نیازمند بررسی' ?></p>
+<?php if ($c['notices'] !== []): ?><p class="translation-report-state">اعلان‌های ترجمه:
+<?php foreach ($c['notices'] as $noticeStatus => $noticeCount): ?><?= cms_escape($noticeStatus) ?>: <?= (int) $noticeCount ?>؛ <?php endforeach; ?></p><?php else: ?><p class="translation-report-state">اعلان ترجمهٔ ثبت‌شده‌ای وجود ندارد.</p><?php endif; ?>
+</article>
+<?php endforeach; ?>
+<p class="hint">«فایل معتبر» در این گزارش به معنی وجود فایل در مسیر امن و عبور از بررسی زبان مقصد است؛ این گزارش جایگزین بازبینی انسانی ترجمه، لینک‌ها و ظاهر صفحه نیست. برای بررسی رشته‌های مشترک، فقط وضعیت ذخیره‌شده خوانده می‌شود و هیچ بازسازی HTML انجام نمی‌گیرد.</p>
+<?php endif; ?>
+</section>
+</main>
+<?php require __DIR__ . '/layout-end.php'; ?>
+</body>
+</html>
