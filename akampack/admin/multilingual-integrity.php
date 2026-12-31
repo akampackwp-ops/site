@@ -200,15 +200,16 @@ try {
         }
 
         $localeRoot = $publishedRootSafe ? $publishedRoot . DIRECTORY_SEPARATOR . $locale : '';
-        $sharedOk = $publishedRootSafe && !is_link($localeRoot) && is_dir($localeRoot);
+        $localeSafe = $publishedRootSafe && !is_link($localeRoot) && is_dir($localeRoot);
+        $sharedOk = $localeSafe;
         if (!$publishedRootSafe) {
             $counts['shared_files_issues'][] = 'پوشه published در مسیر امن و قابل‌خواندن نیست.';
-        } elseif (!$sharedOk) {
+        } elseif (!$localeSafe) {
             $counts['shared_files_issues'][] = 'پوشه خروجی این زبان وجود ندارد یا مسیر آن معتبر نیست.';
         }
         foreach (['header.html' => 'header', 'footer.html' => 'footer'] as $fileName => $tag) {
             $file = $localeRoot . DIRECTORY_SEPARATOR . '_shared' . DIRECTORY_SEPARATOR . $fileName;
-            $real = $sharedOk ? realpath($file) : false;
+            $real = $localeSafe ? realpath($file) : false;
             if (!$sharedOk || is_link($file) || $real === false || !is_file($real)
                 || !is_readable($real) || filesize($real) > 1_048_576
                 || !cms_multilingual_path_within($real, $localeRoot)) {
