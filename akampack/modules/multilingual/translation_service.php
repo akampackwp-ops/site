@@ -860,7 +860,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         $remoteHtml
                     );
                 }
-                $translatedSlug = cms_multilingual_extract_translated_slug($remoteHtml, $locale);
+                $translatedSlug = cms_multilingual_extract_translated_slug($remoteHtml, (string) $artifact['locale']);
                 if ($translatedSlug === null) {
                     if (!empty($artifact['is_pending'])) {
                         throw new RuntimeException('HTML ترجمه‌شده باید نشانگر نامک ترجمه‌شده داشته باشد: ' . $relativePath);
