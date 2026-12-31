@@ -71,6 +71,42 @@ class PageBuilderTests(unittest.TestCase):
             self.assertIn("page-about__split-image--left .page-about__split-copy",css)
             self.assertIn("grid-template-columns:1fr",css)
 
+    def test_renders_gallery_and_accessible_comparison_table(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"] += [
+                {"type":"gallery","heading":"Our work","items":[
+                    {"src":"/media/one.jpg","alt":"First production line","caption":"Line one"},
+                    {"src":"/media/two.jpg","alt":"Second production line","caption":"Line two"}]},
+                {"type":"comparison","heading":"Compare options","label_column":"Attribute",
+                 "columns":["Basic","Advanced"],"rows":[
+                    {"label":"Width","values":["Narrow","Wide"]},
+                    {"label":"Finish","values":["Matte","Gloss"]}]}
+            ]
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            result=build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            self.assertIn('class="page-about__gallery"',html)
+            self.assertIn('alt="First production line"',html)
+            self.assertIn('<table class="page-about__comparison">',html)
+            self.assertIn('<th scope="row">Width</th>',html)
+            self.assertIn('<th scope="col">Attribute</th>',html)
+            self.assertEqual(result["sections"],5)
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn("page-about__table-wrap",css)
+            self.assertIn("overflow-x:auto",css)
+
+    def test_rejects_invalid_gallery_and_comparison_data(self):
+        cases=[
+            {"type":"gallery","heading":"Gallery","items":[{"src":"/x.jpg","alt":" "},{"src":"/y.jpg","alt":"Second"}]},
+            {"type":"comparison","heading":"Compare","columns":["One","Two"],"rows":[{"label":"Size","values":["Only one"]}]},
+            {"type":"comparison","heading":"Compare","columns":["One"],"rows":[{"label":"Size","values":["One"]}]}
+        ]
+        for section in cases:
+            with self.subTest(kind=section["type"]), self.assertRaises(ValueError):
+                validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html","")
+
     def test_rejects_malformed_composite_components(self):
         cases=[
             {"type":"split","heading":"Split","body":"Text","image":{"src":"/x.jpg","alt":""}},
