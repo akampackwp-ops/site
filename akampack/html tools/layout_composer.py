@@ -11,6 +11,7 @@ VARIANTS = {
     "testimonials": {"cards", "featured", "minimal"},
     "product-showcase": {"grid", "horizontal"},
     "media-showcase": {"balanced", "image-dominant", "overlap", "stacked"},
+    "technical-showcase": {"grid", "table", "split"},
 }
 ITEM_LIST_TYPES = {"cards", "stats", "testimonials", "product-showcase", "gallery", "steps", "accordion", "logo-cloud"}
 
@@ -48,6 +49,13 @@ def recommend_variant(section, index, previous_kind=None):
         choice, reason = ("featured", "A single testimonial can act as a focused editorial proof point.") if count == 1 else ("cards", "Multiple testimonials benefit from a repeatable comparison layout.")
     elif kind == "product-showcase":
         choice, reason = ("horizontal", "A single product benefits from a wider image-and-description presentation.") if count == 1 else ("grid", "Multiple products are easier to compare in a consistent grid.")
+    elif kind == "technical-showcase":
+        if section.get("image"):
+            choice, reason = "split", "A supplied technical image can sit alongside the sourced specification list."
+        elif count >= 6:
+            choice, reason = "table", "A longer specification list is easier to scan in aligned rows."
+        else:
+            choice, reason = "grid", "A concise specification set is easier to scan as grouped definition cards."
     elif kind == "split":
         choice, reason = "balanced", "No reviewed visual evidence justifies making either the image or copy dominant."
     else:
