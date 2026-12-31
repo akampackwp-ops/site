@@ -1590,7 +1590,7 @@ function cms_multilingual_measurement_unit_key(string $unit): string
 {
     $unit = strtolower(trim($unit));
     $aliases = [
-        '%' => 'percent', '٪' => 'percent', 'percent' => 'percent', 'percentage' => 'percent',
+        '%' => 'percent', '٪' => 'percent', 'percent' => 'percent', 'percentage' => 'percent', 'процент' => 'percent', 'процента' => 'percent', 'проценты' => 'percent', 'процентов' => 'percent', 'pourcent' => 'percent', 'pourcentage' => 'percent', 'yüzde' => 'percent', '百分比' => 'percent',
         'micron' => 'micron', 'microns' => 'micron', 'micrometer' => 'micron', 'micrometers' => 'micron',
         'micrometre' => 'micron', 'micrometres' => 'micron', 'µm' => 'micron', 'μm' => 'micron',
         'میکرون' => 'micron', 'ميكرون' => 'micron', 'میکرومتر' => 'micron', 'ميكرومتر' => 'micron',
@@ -1619,9 +1619,9 @@ function cms_multilingual_measurement_unit_key(string $unit): string
         'тонна' => 'tonne', 'тонны' => 'tonne', 'тонн' => 'tonne', 'т' => 'tonne',
         'tonne' => 'tonne', 'tonnes' => 'tonne', '吨' => 'tonne',
         'mil' => 'mil', 'mils' => 'mil', 'میل' => 'mil', 'ميل' => 'mil', 'gauge' => 'gauge', 'gauges' => 'gauge', 'گیج' => 'gauge', 'قيج' => 'gauge',
-        '°c' => 'celsius', 'celsius' => 'celsius', 'درجة مئوية' => 'celsius', 'درجة مئويه' => 'celsius',
+        '°c' => 'celsius', 'celsius' => 'celsius', 'درجة مئوية' => 'celsius', 'درجة مئويه' => 'celsius', 'градус цельсия' => 'celsius', 'градуса цельсия' => 'celsius', 'градусы цельсия' => 'celsius', 'градусов цельсия' => 'celsius', 'degré celsius' => 'celsius', 'degrés celsius' => 'celsius', 'derece celsius' => 'celsius', '摄氏度' => 'celsius',
         'درجه سانتی‌گراد' => 'celsius', 'درجه سانتی گراد' => 'celsius',
-        '°f' => 'fahrenheit', 'fahrenheit' => 'fahrenheit', 'درجه فارنهایت' => 'fahrenheit',
+        '°f' => 'fahrenheit', 'fahrenheit' => 'fahrenheit', 'درجه فارنهایت' => 'fahrenheit', 'градус фаренгейта' => 'fahrenheit', 'градуса фаренгейта' => 'fahrenheit', 'градусы фаренгейта' => 'fahrenheit', 'градусов фаренгейта' => 'fahrenheit', 'degré fahrenheit' => 'fahrenheit', 'degrés fahrenheit' => 'fahrenheit', 'derece fahrenheit' => 'fahrenheit', '华氏度' => 'fahrenheit',
         'bar' => 'bar', 'mpa' => 'mpa',
     ];
     return $aliases[$unit] ?? $unit;
