@@ -233,6 +233,39 @@ class MarkupScanTests(unittest.TestCase):
         self.assertEqual(lineage["order_status"], "static-order-compatible-or-overlapping")
         self.assertIn(".menu", lineage["readers"][0]["possible_dom_selectors"])
 
+    def test_javascript_graph_flags_web_storage_value_shape_mismatch(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "write.js").write_text('localStorage.setItem("settings", "plain text");', encoding="utf-8")
+            (root / "read.js").write_text('const settings = JSON.parse(localStorage.getItem("settings"));', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [{"src": "/write.js"}, {"src": "/read.js"}]}},
+                {"write.js": {}, "read.js": {}}, root
+            )
+        lineage = next(item for item in graph["data_lineage"] if item["key_or_property"] == "settings")
+        self.assertEqual(lineage["writer_value_shapes"], ["string-literal"])
+        self.assertEqual(lineage["reader_expected_shapes"], ["json"])
+        self.assertEqual(lineage["value_compatibility"], "possible_value_shape_mismatch")
+
+    def test_javascript_graph_recognizes_json_storage_shape_as_compatible(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "write.js").write_text('localStorage.setItem("settings", JSON.stringify({theme: "dark"}));', encoding="utf-8")
+            (root / "read.js").write_text('const settings = JSON.parse(localStorage.getItem("settings"));', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [{"src": "/write.js"}, {"src": "/read.js"}]}},
+                {"write.js": {}, "read.js": {}}, root
+            )
+        lineage = next(item for item in graph["data_lineage"] if item["key_or_property"] == "settings")
+        self.assertEqual(lineage["writer_value_shapes"], ["json-object"])
+        self.assertEqual(lineage["value_compatibility"], "static_shape_appears_compatible")
+
     def test_javascript_graph_marks_async_data_handoff_order_uncertain(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
