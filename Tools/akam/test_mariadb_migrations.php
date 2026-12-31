@@ -1258,6 +1258,20 @@ try {
                     OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
         );
         $englishMissingEntries->execute();
+        $englishMissingDetails = $pdo->query(
+            "SELECT c.public_id, c.content_type, c.slug,
+                    e.status, e.equivalence_verified, e.source_hash, c.source_hash AS current_source_hash,
+                    e.source_meta_hash,
+                    SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256) AS current_meta_hash
+             FROM content_items c
+             LEFT JOIN mod_multilingual_entries e
+               ON e.source_content_id = c.public_id AND e.locale = 'en'
+             WHERE c.status = 'published'
+               AND (e.id IS NULL OR e.status <> 'published' OR COALESCE(e.equivalence_verified, 0) <> 1
+                    OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
+                    OR e.source_meta_hash IS NULL
+                    OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
+        )->fetchAll(PDO::FETCH_ASSOC);
         $englishOutstanding = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_build_queue
              WHERE locale = 'en' AND status IN ('pending','processing','failed')"
@@ -1271,7 +1285,8 @@ try {
             && $englishMissingCount === 0 && $englishOutstandingCount === 0,
             'English readiness prerequisites: html=' . (int) $englishHtmlComplete
                 . ', shared=' . (int) $englishSharedComplete
-                . ', missing=' . $englishMissingCount . ', builds=' . $englishOutstandingCount);
+                . ', missing=' . $englishMissingCount . ', builds=' . $englishOutstandingCount
+                . ', missing_rows=' . json_encode($englishMissingDetails, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         cms_multilingual_finalize_locale_readiness($pdo);
         $assert((int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn() === 1,
             'English locale becomes public only after its persisted HTML file contains English text and matching LTR metadata');
