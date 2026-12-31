@@ -233,6 +233,22 @@ $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
     'GitHub dashboard groups translation work into one detailed order per locale and enables Send only for pending notices');
+$translationSendStart = strpos($githubPanelSource, "if (\$action === 'publish_translation_notices')");
+$translationSendEnd = is_int($translationSendStart)
+    ? strpos($githubPanelSource, "} elseif (\$action === 'publish_queued_orders')", $translationSendStart) : false;
+$translationSendSource = is_int($translationSendStart) && is_int($translationSendEnd)
+    ? substr($githubPanelSource, $translationSendStart, $translationSendEnd - $translationSendStart) : '';
+$assert($translationSendSource !== ''
+    && str_contains($translationSendSource, 'cms_multilingual_process_queue($translationDb, 100)')
+    && str_contains($translationSendSource, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)')
+    && str_contains($translationSendSource, 'cms_multilingual_sync_published_html_to_github($translationDb, 500, \'send\')')
+    && !str_contains($translationSendSource, 'cms_order_chatgpt_process_auto_events')
+    && !str_contains($translationSendSource, 'cms_order_chatgpt_publish_queued')
+    && !str_contains($translationSendSource, 'google_reports')
+    && !str_contains($translationSendSource, 'content_studio')
+    && str_contains($githubPanelSource, 'name="action" value="publish_translation_notices"')
+    && str_contains($githubPanelSource, 'ارسال فقط ترجمه‌ها'),
+    'translation-only send prepares and publishes multilingual notices without running SEO or other module order pipelines');
 $assert(substr_count($githubPanelSource, "entry.status IN ('draft','review')") === 2
     && !str_contains($githubPanelSource, "entry.status = 'draft'"),
     'both translation prompt listing and send action include returned review-state pages');
