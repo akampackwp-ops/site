@@ -132,6 +132,8 @@ $assert(str_contains($noticeBody, "'/translation-notices/' . \$locale . '/' . \$
     && str_contains($githubAdmin, 'CASE WHEN notice.source_fingerprint = SHA2(CONCAT(source.source_hash, CHAR(31),')
     && str_contains($githubAdmin, "COALESCE(source.excerpt, '')), 256)")
     && str_contains($githubAdmin, "multilingual-' . \$locale")
+    && str_contains($githubAdmin, 'multilingual-[locale]')
+    && str_contains($githubAdmin, 'multilingual-zh-CN')
     && str_contains($githubAdmin, 'جزئیات کامل وضعیت')
     && str_contains($githubAdmin, 'HTML فارسی:')
     && str_contains($githubAdmin, 'HTML مقصد:'),
