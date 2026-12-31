@@ -148,6 +148,21 @@ $assert($russianMigrationSource !== ''
     && strpos($seedLanguagesSource, 'cms_multilingual_migrate_legacy_russian_locale($pdo);') < strpos($seedLanguagesSource, 'INSERT IGNORE'),
     'legacy Russian rows, redirect aliases and ru-RU HTML paths are reconciled safely before the canonical ru checkbox is seeded');
 
+$readinessStart = strpos($service, 'function cms_multilingual_finalize_locale_readiness(PDO $pdo): int');
+$readinessEnd = is_int($readinessStart) ? strpos($service, "\nfunction ", $readinessStart + 10) : false;
+$readinessSource = is_int($readinessStart) && is_int($readinessEnd)
+    ? substr($service, $readinessStart, $readinessEnd - $readinessStart) : '';
+$localeMapStart = strpos($service, 'function cms_multilingual_build_locale_map(PDO $pdo): string');
+$localeMapEnd = is_int($localeMapStart) ? strpos($service, "\nfunction ", $localeMapStart + 10) : false;
+$localeMapSource = is_int($localeMapStart) && is_int($localeMapEnd)
+    ? substr($service, $localeMapStart, $localeMapEnd - $localeMapStart) : '';
+$assert(str_contains($service, 'function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $locale): bool')
+    && str_contains($readinessSource, 'cms_multilingual_locale_public_html_is_complete($pdo, $locale)')
+    && str_contains($localeMapSource, 'cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)')
+    && str_contains($service, 'cms_multilingual_assert_target_html_localized($html, $locale)')
+    && str_contains($service, '$expectedDirection = cms_multilingual_locale_direction($locale)'),
+    'locale readiness and existing public routes require real translated HTML with matching language, direction and no source-language text');
+
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
