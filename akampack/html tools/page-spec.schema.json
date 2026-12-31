@@ -213,6 +213,9 @@
           },
           {
             "$ref": "#/$defs/mediaShowcase"
+          },
+          {
+            "$ref": "#/$defs/technicalShowcase"
           }
         ]
       }
@@ -1153,6 +1156,83 @@
             },
             "cta_label": {
               "type": "string"
+            },
+            "image_fit": {
+              "enum": [
+                "cover",
+                "contain"
+              ],
+              "default": "cover"
+            }
+          }
+        }
+      ]
+    },
+    "technicalSpecItem": {
+      "type": "object",
+      "required": [
+        "label",
+        "value",
+        "source"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:)[^\\\\]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "technicalShowcase": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "technical-showcase"
+            },
+            "body": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/technicalSpecItem"
+              }
+            },
+            "variant": {
+              "enum": [
+                "grid",
+                "table",
+                "split"
+              ]
+            },
+            "image": {
+              "$ref": "#/$defs/imageData"
             },
             "image_fit": {
               "enum": [
