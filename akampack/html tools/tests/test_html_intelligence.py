@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from html_intelligence import MarkupScan, analyze
+from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
@@ -18,6 +18,11 @@ class MarkupScanTests(unittest.TestCase):
         self.assertEqual(parser.headings[0]["text"], "Sample title")
         self.assertEqual(len(parser.assets), 2)
 
+    def test_css_parser_ignores_declaration_strings(self):
+        classes, ids = css_selectors('.wrap, .button:hover { content: ".fake"; } #main { color: red; } :root { --space: 1rem; }')
+        self.assertEqual(classes, {"wrap", "button"})
+        self.assertEqual(ids, {"main"})
+
 
 class IntelligenceTests(unittest.TestCase):
     def test_analyze_builds_indexes_without_modifying_sources(self):
@@ -28,22 +33,29 @@ class IntelligenceTests(unittest.TestCase):
             tool = root / "html tools"
             (base / "assets").mkdir(parents=True)
             (base / "published" / "fa").mkdir(parents=True)
-            (base / "order-chatgpt" / "seo").mkdir(parents=True)
-            (root / "docs-cms" / "website-development").mkdir(parents=True)
+            seo_root = root / "docs-cms" / "website-development" / "php-managed-website" / "order-chatgpt" / "seo"
+            seo_root.mkdir(parents=True)
+            (root / "docs-cms" / "website-development").mkdir(parents=True, exist_ok=True)
             (site / "docs-brand").mkdir(parents=True)
-            (base / "assets" / "style.css").write_text(".wrap { max-width: 1240px; } :root { --space: 1rem; }", encoding="utf-8")
-            (base / "assets" / "site.js").write_text("document.documentElement.dataset.ready='1';", encoding="utf-8")
-            (base / "published" / "fa" / "index.html").write_text('<main class="wrap"><h1>Home</h1></main>', encoding="utf-8")
+            css = ".wrap { max-width: 1240px; } :root { --space: 1rem; }"
+            (base / "assets" / "style.css").write_text(css, encoding="utf-8")
+            (base / "assets" / "site.js").write_text("document.documentElement.dataset.ready='1'; el.classList.add('is-active');", encoding="utf-8")
+            html = '<html><head><title>Home</title><meta name="description" content="Home page"><link rel="canonical" href="/"></head><body><main class="wrap"><h1>Home</h1><img src="/media/a.webp" alt="Product"></main></body></html>'
+            (base / "published" / "fa" / "index.html").write_text(html, encoding="utf-8")
             (root / "docs-cms" / "website-development" / "DEVELOPMENT_STANDARDS.md").write_text("# Rules\nReuse classes.", encoding="utf-8")
-            (base / "order-chatgpt" / "seo" / "SEO_70_STAGE_IMPLEMENTATION.md").write_text("# SEO rules", encoding="utf-8")
+            (seo_root / "README.md").write_text("# SEO rules", encoding="utf-8")
             result = analyze(site, base, tool)
             self.assertEqual(result["published_html_pages"], 1)
             self.assertEqual(result["css_classes"], 1)
+            self.assertEqual(result["seo_documents"], 1)
+            self.assertEqual(result["seo_baseline_pages_without_description"], 0)
             self.assertTrue((tool / "output" / "html-patterns.json").is_file())
             self.assertTrue((tool / "output" / "CMS_CODE_INTELLIGENCE.md").is_file())
             data = json.loads((tool / "output" / "code-intelligence.json").read_text(encoding="utf-8"))
             self.assertIn("wrap", data["css"]["style.css"]["classes"])
-            self.assertEqual((base / "assets" / "style.css").read_text(encoding="utf-8"), ".wrap { max-width: 1240px; } :root { --space: 1rem; }")
+            self.assertIn("is-active", data["dynamic_js_classes"])
+            self.assertNotIn("is-active", [x["class"] for x in data["html_classes_without_css_or_js_match"]])
+            self.assertEqual((base / "assets" / "style.css").read_text(encoding="utf-8"), css)
 
 
 if __name__ == "__main__":
