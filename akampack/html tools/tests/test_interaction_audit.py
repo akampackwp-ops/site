@@ -49,6 +49,25 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertEqual(contracts["data-gallery-item"]["contexts"], ["gallery"])
         self.assertTrue(any(edge["relation"] == "declares-data-attribute" for edge in graph["edges"]))
 
+    def test_reports_tab_groups_with_missing_panel_and_missing_selection(self):
+        issues = collect_interaction_issues({
+            "tab_groups": [
+                {"id": "product-tabs", "tabs": [
+                    {"label": "Details", "controls": "details-panel", "panel_exists": True, "selected": False},
+                    {"label": "Specs", "controls": "missing-panel", "panel_exists": False, "selected": False},
+                    {"label": "FAQ", "controls": "", "panel_exists": False, "selected": False}
+                ]}
+            ]
+        }, [], [])
+        codes = [item["code"] for item in issues]
+        self.assertIn("tab-panel-target-missing", codes)
+        self.assertIn("tab-without-panel-reference", codes)
+        self.assertIn("tab-group-without-selected-tab", codes)
+
+    def test_reports_tab_group_without_any_tab_controls(self):
+        issues = collect_interaction_issues({"tab_groups": [{"id": "empty-tabs", "tabs": []}]}, [], [])
+        self.assertIn("tab-group-without-tabs", [item["code"] for item in issues])
+
     def test_interaction_dependency_graph_is_empty_for_unrelated_inventory(self):
         from interaction_audit import summarize_interaction_dependencies
         graph = summarize_interaction_dependencies({})
