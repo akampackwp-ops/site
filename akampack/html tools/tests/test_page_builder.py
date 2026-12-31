@@ -109,9 +109,9 @@ class PageBuilderTests(unittest.TestCase):
             out,site,spec,page=self.fixture(Path(td))
             with self.assertRaisesRegex(SystemExit, "quality review missing"):
                 build_page(out,"about.html",spec,site,approval_path=out/"pages"/"about.build-approval.json")
-            self.assertIn("<body>\\n</body>",page.read_text(encoding="utf-8"))
+            self.assertIn("<body>\n</body>",page.read_text(encoding="utf-8"))
             css=(out/"page-new.css").read_text(encoding="utf-8")
-            self.assertEqual(css,"/* about.html */\\n/* END about.html */\\n")
+            self.assertEqual(css,"/* about.html */\n/* END about.html */\n")
 
     def test_builds_semantic_escaped_html_and_scoped_css(self):
         with tempfile.TemporaryDirectory() as td:
