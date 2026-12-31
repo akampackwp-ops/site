@@ -68,7 +68,8 @@ def validate_spec(spec, page_name, site_root):
             "stats":{"boxed","inline","featured"},
             "testimonials":{"cards","featured","minimal"},
             "product-showcase":{"grid","horizontal"},
-            "media-showcase":{"balanced","image-dominant","overlap","stacked"}
+            "media-showcase":{"balanced","image-dominant","overlap","stacked"},
+            "technical-showcase":{"grid","table","split"}
         }
         if "variant" in section:
             allowed=variants.get(kind)
