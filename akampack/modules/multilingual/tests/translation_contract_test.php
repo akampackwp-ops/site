@@ -179,6 +179,14 @@ $assert(preg_match('/<html\\b[^>]*\\blang="ru"[^>]*\\bdir="ltr"/', $preservedTra
     && str_contains($preservedTranslatedHtml, 'Translated page content')
     && !str_contains($preservedTranslatedHtml, 'محتوای فارسی جدید'),
     'locale mirroring preserves existing translated body content and only normalizes document locale metadata');
+$legacyTranslatedHtml = '<!doctype html><html lang="en" dir="ltr"><body><main><h1>Legacy translated page</h1></main></body></html>';
+$identityBackfilledHtml = cms_multilingual_prepare_mirrored_html(
+    $sourceMirrorHtml, $legacyTranslatedHtml, 'ru', 'product/index.html', 'ru', 'https://example.test'
+);
+$assert(str_contains($identityBackfilledHtml, 'data-cms-source-id="01ARZ3NDEKTSV4RRFFQ69G5FAV"')
+    && str_contains($identityBackfilledHtml, 'Legacy translated page')
+    && !str_contains($identityBackfilledHtml, 'محتوای فارسی جدید'),
+    'legacy translated HTML receives the stable source ID while its translated body remains untouched');
 $freshMirrorHtml = cms_multilingual_prepare_mirrored_html(
     $sourceMirrorHtml, null, 'ru', 'product/index.html', 'ru', 'https://example.test'
 );
