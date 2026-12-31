@@ -256,7 +256,8 @@ $slugRedirectStart = strpos($static, '// Resolve translated page/article slug al
 $routeMapStart = strpos($static, '// Root-level page slugs resolve from the route manifest.');
 $assert(is_int($slugRedirectStart) && is_int($routeMapStart) && $slugRedirectStart < $routeMapStart
     && str_contains($static, '$redirectTypes')
-    && str_contains($static, 'cms_multilingual_record_slug_redirect'),
+    && str_contains($static, '_redirects.html')
+    && str_contains($static, 'Location: '),
     'translated slug aliases and 410 withdrawals are resolved before the route manifest can return a false 404');
 $assert(str_contains($service, 'function cms_multilingual_build_route_type_map(PDO $pdo)')
     && str_contains($service, 'locale-route-map.html')
