@@ -64,6 +64,17 @@ $assert($sharedBatchSource !== ''
     && str_contains($sharedBatchSource, '$pdo->beginTransaction()')
     && str_contains($sharedBatchSource, '$pdo->rollBack()'),
     'shared translation delivery approval validates current source hashes, target language, Latin digits and protected tokens atomically');
+$sharedReceiveStart = strpos($service, 'function cms_multilingual_receive_shared_translation_deliveries(');
+$sharedReceiveEnd = is_int($sharedReceiveStart) ? strpos($service, "\nfunction ", $sharedReceiveStart + 10) : false;
+$sharedReceiveSource = is_int($sharedReceiveStart) && is_int($sharedReceiveEnd)
+    ? substr($service, $sharedReceiveStart, $sharedReceiveEnd - $sharedReceiveStart) : '';
+$assert($sharedReceiveSource !== ''
+    && str_contains($sharedReceiveSource, 'cms_multilingual_shared_translation_delivery_path($locale)')
+    && substr_count($sharedReceiveSource, 'catch (CmsGitHubNotFoundException)') >= 2
+    && strpos($sharedReceiveSource, 'cms_multilingual_shared_translation_approve_batch($pdo, $locale, $payload[\'translations\'])')
+        < strpos($sharedReceiveSource, "cms_github_workspace_request('DELETE', $remotePath")
+    && str_contains($sharedReceiveSource, '$remainingDelivery !== []'),
+    'shared delivery receiver treats missing files as idle, atomically validates before deletion and verifies successful consumption');
 $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_notices(');
 $noticeEnd = is_int($noticeStart) ? strpos($service, "\nfunction ", $noticeStart + 10) : false;
 $noticeSource = is_int($noticeStart) && is_int($noticeEnd)
