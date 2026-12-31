@@ -1044,6 +1044,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <?php
 $githubConnectionStatus = ['connected' => false, 'account' => '', 'repository' => '', 'branch' => '', 'repository_verified_at' => '', 'updated_at' => '', 'last_checked_at' => ''];
 $githubRepositorySettings = cms_github_repository_settings();
+$githubSiteFolderName = basename(dirname(__DIR__));
 try { $githubConnectionStatus = cms_github_connection_status(); }
 catch (Throwable $exception) { error_log('GitHub connection status unavailable: ' . get_class($exception)); }
 $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
@@ -1066,7 +1067,7 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
             <label>مخزن خصوصی GitHub<input type="text" name="github_repository" dir="ltr" autocomplete="off" spellcheck="false" maxlength="201" value="<?= cms_escape((string) $githubRepositorySettings['repository']) ?>" placeholder="owner/repository" required></label>
             <label>شاخه GitHub<input type="text" name="github_branch" dir="ltr" autocomplete="off" spellcheck="false" maxlength="120" value="<?= cms_escape((string) $githubRepositorySettings['branch']) ?>" placeholder="main" required></label>
         </div>
-        <p class="hint">مخزن و شاخه پس از ذخیره از GitHub بررسی می‌شوند. مخزن باید خصوصی باشد و توکن اتصال مجوز نوشتن داشته باشد.</p>
+        <p class="hint">مخزن و شاخه پس از ذخیره از GitHub بررسی می‌شوند. مخزن باید خصوصی باشد و توکن اتصال مجوز نوشتن داشته باشد. پوشه ریشه سایت در مخزن باید با نام پوشه محلی «<?= cms_escape($githubSiteFolderName) ?>» و فایل app/github.php منطبق باشد.</p>
         <button type="submit" data-save-indicator>ذخیره و تأیید مخزن و شاخه</button>
         <p class="hint">وضعیت تأیید: <?= !empty($githubConnectionStatus['repository_verified_at']) ? 'تأییدشده' : 'نیازمند آزمایش اتصال' ?></p>
     </form>
