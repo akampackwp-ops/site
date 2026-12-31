@@ -309,6 +309,20 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
                 for style_change in attribution.get("computed_style_changes", [])[:12]:
                     values = ", ".join(f"{item['property']}: {item['before']} → {item['after']}" for item in style_change.get("properties", [])[:12])
                     lines.append(f"- Computed style changed · {style_change.get('element')} · {values}")
+                for candidate in attribution.get("likely_css_causes", [])[:5]:
+                    props = ", ".join(
+                        f"{item.get('property')}: {item.get('before')} → {item.get('after')}"
+                        for item in candidate.get("changed_properties", [])[:5]
+                    )
+                    selectors = ", ".join(candidate.get("selectors", [])[:5])
+                    sources = ", ".join(candidate.get("sources", [])[:4])
+                    lines.append(
+                        f"- Likely CSS cause candidate · {candidate.get('label')} · {candidate.get('element')} "
+                        f"· score {candidate.get('score')}/100 · {candidate.get('confidence')} confidence "
+                        f"· properties: {props or 'not captured'} · selectors: {selectors or 'not captured'} "
+                        f"· sources: {sources or 'not captured'} · {candidate.get('reason')} "
+                        f"· hypothesis only; human review required"
+                    )
             elif pixel.get("status") != "unavailable":
                 lines.append(f"- Pixel comparison: {pixel.get('status')} — {pixel.get('reason', '')}")
             for change in row.get("layout_changes", []):
@@ -369,6 +383,26 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
                         )
                         details.append(f'{html.escape(values)}</li>')
                     details.append('</ul><small>Computed values show the browser result; matched rules are candidate evidence, not a complete cascade trace.</small></li>')
+                candidates = attribution.get("likely_css_causes", [])
+                if candidates:
+                    details.append('<li><strong>Ranked likely CSS cause candidates (heuristic):</strong><ol>')
+                    for candidate in candidates[:5]:
+                        props = "; ".join(
+                            f'{item.get("property")}: {item.get("before")} → {item.get("after")}'
+                            for item in candidate.get("changed_properties", [])[:5]
+                        )
+                        selectors = ", ".join(candidate.get("selectors", [])[:5])
+                        sources = ", ".join(candidate.get("sources", [])[:4])
+                        details.append(
+                            f'<li><strong>{html.escape(candidate.get("label", "CSS candidate"))}</strong> · '
+                            f'{html.escape(candidate.get("element", "element"))} · score {candidate.get("score")}/100 · '
+                            f'{html.escape(candidate.get("confidence", "low"))} confidence · '
+                            f'{html.escape(props or "no computed property delta")} · '
+                            f'Selectors: {html.escape(selectors or "not captured")} · '
+                            f'Sources: {html.escape(sources or "not captured")} · '
+                            f'{html.escape(candidate.get("reason", ""))}</li>'
+                        )
+                    details.append('</ol><small>Heuristic hypotheses only. They do not prove CSS causation or identify the winning cascade declaration.</small></li>')
                 if row.get("heatmap_href"):
                     href = html.escape(row["heatmap_href"], quote=True)
                     details.append(f'<li>Difference heatmap (red = sampled pixel change):<br><a href="{href}">Open heatmap</a><br><img class="heatmap" src="{href}" alt="Sampled pixel difference heatmap"></li>')
