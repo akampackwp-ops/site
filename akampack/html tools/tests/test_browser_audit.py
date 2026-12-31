@@ -114,6 +114,40 @@ class BrowserAuditTests(unittest.TestCase):
         summary = summarize_snapshots(snapshots)
         self.assertEqual(len(summary["responsive_patterns"]), 1)
 
+    def test_section_responsive_summary_attributes_descendant_issues(self):
+        from browser_audit import summarize_responsive_sections
+        section = {"tag": "section", "id": "hero", "classes": ["hero"],
+                   "text": "Hero introduction", "documentRect": {"x": 0, "y": 100, "width": 360, "height": 500}}
+        heading = {"tag": "h1", "id": "hero-title", "classes": ["title"],
+                   "text": "Welcome", "rect": {"x": 20, "y": 120, "width": 300, "height": 40},
+                   "scrollDifference": 18,
+                   "cssEvidence": {"matchedRules": [{"selector": ".title", "source": "hero-new.css",
+                       "context": [{"condition": "(max-width: 600px)", "status": "active"}]}]}}
+        snapshots = [
+            {"name": "mobile", "snapshot": {"visualRegions": [section],
+                "layoutDiagnostics": {"textClippingCandidates": [heading]}}},
+            {"name": "tablet", "snapshot": {"visualRegions": [section],
+                "layoutDiagnostics": {"textClippingCandidates": [dict(heading, scrollDifference=8)]}}},
+        ]
+        rows = summarize_responsive_sections(snapshots)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["section"]["id"], "hero")
+        self.assertEqual(rows[0]["viewports"], ["mobile", "tablet"])
+        self.assertEqual(rows[0]["finding_count"], 2)
+        self.assertEqual(rows[0]["selectors"], [".title"])
+        self.assertEqual(rows[0]["scope"], "multiple_viewports")
+
+    def test_section_responsive_summary_ignores_uncontained_elements(self):
+        from browser_audit import summarize_responsive_sections
+        snapshots = [{"name": "mobile", "snapshot": {
+            "visualRegions": [{"tag": "section", "id": "hero",
+                "documentRect": {"x": 0, "y": 0, "width": 100, "height": 100}}],
+            "layoutDiagnostics": {"textClippingCandidates": [{
+                "tag": "h1", "id": "outside", "rect": {"x": 500, "y": 500, "width": 100, "height": 30}
+            }]}
+        }}]
+        self.assertEqual(summarize_responsive_sections(snapshots), [])
+
     def test_responsive_patterns_keep_duplicate_elements_separate_without_ids(self):
         element = {"tag": "button", "classes": ["action"], "text": "Send",
                    "targetWidth": 32, "targetHeight": 36}
