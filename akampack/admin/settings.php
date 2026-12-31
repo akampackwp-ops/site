@@ -432,7 +432,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // The six catalog locales share the same HTML translation-notice and
             // publication pipeline. Existing database values remain authoritative.
             $catalog = [
-                'zh-CN' => ['native_name' => 'چینی ساده‌شده', 'url_prefix' => 'zh', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
+                'zh-CN' => ['native_name' => 'چینی', 'url_prefix' => 'zh', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
                 'ar' => ['native_name' => 'عربی', 'url_prefix' => 'ar', 'english_name' => 'Arabic', 'direction' => 'rtl'],
                 'fr-FR' => ['native_name' => 'فرانسوی', 'url_prefix' => 'fr', 'english_name' => 'French', 'direction' => 'ltr'],
                 'en' => ['native_name' => 'انگلیسی', 'url_prefix' => 'en', 'english_name' => 'English', 'direction' => 'ltr'],
@@ -1139,10 +1139,6 @@ if (($settings['updated_at'] ?? null) === null) {
 <section class="settings-tab-panel" data-settings-panel="languages" <?= $activeSettingsTab === 'languages' ? '' : 'hidden' ?>>
 <div class="language-settings-panel">
 <header><div><h2>زبان‌های سایت</h2><p class="hint">فارسی زبان اصلی است. زبان‌های موردنیاز را انتخاب کن؛ ترجمه محتواهای منتشرشده به‌صورت خودکار در صف قرار می‌گیرد.</p></div><span class="language-count"><?= cms_escape($activeLanguageCountFa) ?> زبان فعال</span></header>
-<section class="panel language-translation-summary" aria-label="ترجمه محتوا">
-<header><h3>ترجمه محتوا</h3><strong><?= cms_escape($formatTranslationCount($translationContentTotal)) ?> مورد</strong></header>
-<p class="hint">برگه‌ها: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['pages'])) ?> · مقاله‌ها: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['articles'])) ?> · اجزای مشترک هدر، فوتر و منو: <?= cms_escape($formatTranslationCount((int) $translationContentCounts['shared'])) ?></p>
-</section>
 <form method="post" class="language-settings-form">
 <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
 <input type="hidden" name="action" value="save_languages">
@@ -1170,37 +1166,13 @@ if (empty($saved['is_enabled'])) {
 ?>
 <label class="language-option">
 <input type="checkbox" name="target_locales[]" value="<?= cms_escape($locale) ?>" <?= !empty($saved['is_enabled']) ? 'checked' : '' ?>>
-<span class="language-option-meta"><strong><?= cms_escape($defaults['native_name']) ?></strong><small dir="ltr"><?= cms_escape($locale) ?></small></span>
-<small class="language-option-status <?= $buildFailed > 0 ? 'has-failure' : (!empty($saved['is_public_ready']) ? 'is-ready' : '') ?>"><?= cms_escape($languageStatusText) ?></small>
+<span class="language-option-meta"><strong><?= cms_escape($defaults['native_name']) ?></strong></span>
 </label>
 <?php endforeach; ?>
 </div>
 <footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit" data-save-indicator>ذخیره زبان‌ها</button></footer>
 </form>
 </div>
-<?php if ($translationDrafts !== []): ?>
-<section class="panel language-drafts-panel">
-<header><h3>پیش‌نویس‌های ترجمهٔ آمادهٔ بازبینی</h3><span><?= count($translationDrafts) ?> مورد</span></header>
-<p class="hint">این فایل‌ها در فضای خصوصی ساخته شده‌اند و تا تأیید و همگام‌سازی، جایگزین نسخهٔ منتشرشده نمی‌شوند.</p>
-<ul>
-<?php foreach ($translationDrafts as $draft): ?>
-<li>
-<div>
-<strong><?= cms_escape((string) ($draft['source_title'] ?? $draft['slug'] ?? 'محتوا')) ?></strong>
-<small><?= ($draft['content_type'] ?? 'page') === 'article' ? 'مقاله' : 'برگه' ?></small>
-<small dir="ltr"><?= cms_escape((string) $draft['locale']) ?></small>
-<?php if (is_string($draft['pending_section_ids'] ?? null) && $draft['pending_section_ids'] !== ''): ?>
-<small>سکشن‌های نیازمند ترجمه: <code dir="ltr"><?= cms_escape((string) $draft['pending_section_ids']) ?></code></small>
-<?php else: ?>
-<small>سکشن‌ها از حافظهٔ تأییدشده آماده‌اند؛ متادیتا و خروجی نهایی نیازمند بازبینی است.</small>
-<?php endif; ?>
-</div>
-<a href="<?= cms_escape(CMS_BASE_PATH . '/admin/multilingual-draft.php?source_id=' . rawurlencode((string) $draft['source_content_id']) . '&locale=' . rawurlencode((string) $draft['locale'])) ?>">دریافت HTML پیش‌نویس</a>
-</li>
-<?php endforeach; ?>
-</ul>
-</section>
-<?php endif; ?>
 
 </section>
 <?php endif; ?>
