@@ -345,11 +345,11 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             r"""(?:classList\.(?:add|remove|toggle|contains)|className\s*=|className\s*\+=)\s*(?:\(\s*)?["']([_a-zA-Z][\w-]*)""", raw
         )))
         function_declarations = sorted(set(
-            re.findall(r"\\bfunction\\s+([A-Za-z_$][\\w$]*)\\s*\\(", raw)
-            + re.findall(r"\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async\\s*)?(?:function\\b|(?:\\([^)]*\\)|[A-Za-z_$][\\w$]*)\\s*=>)", raw)
+            re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(", raw)
+            + re.findall(r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>)", raw)
         ))
         function_calls = sorted(set(
-            re.findall(r"(?<![\\w$.])([A-Za-z_$][\\w$]*)\\s*\\(", raw)
+            re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(", raw)
         ))
         file_summaries[rel] = {
             "imports": imports, "dom_selectors": selectors,
