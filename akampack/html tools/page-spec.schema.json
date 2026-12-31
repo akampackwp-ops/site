@@ -1153,6 +1153,13 @@
             },
             "cta_label": {
               "type": "string"
+            },
+            "image_fit": {
+              "enum": [
+                "cover",
+                "contain"
+              ],
+              "default": "cover"
             }
           }
         }
