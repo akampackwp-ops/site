@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "media-showcase", "technical-showcase", "factory-story", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "media-showcase", "technical-showcase", "factory-story", "editorial-showcase", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -70,7 +70,8 @@ def validate_spec(spec, page_name, site_root):
             "product-showcase":{"grid","horizontal"},
             "media-showcase":{"balanced","image-dominant","overlap","stacked"},
             "technical-showcase":{"grid","table","split"},
-            "factory-story":{"timeline","editorial","process"}
+            "factory-story":{"timeline","editorial","process"},
+            "editorial-showcase":{"asymmetric","diptych","essay"}
         }
         if "variant" in section:
             allowed=variants.get(kind)
@@ -129,6 +130,50 @@ def validate_spec(spec, page_name, site_root):
                     raise ValueError("Factory story date_label must be non-empty text.")
             if "eyebrow" in section and not isinstance(section["eyebrow"],str):
                 raise ValueError("factory-story eyebrow must be text.")
+        if kind=="editorial-showcase":
+            source=section.get("source")
+            validate_brand_source(source,site_root)
+            if not isinstance(section.get("intro"),str) or not section["intro"].strip():
+                raise ValueError("editorial-showcase requires a non-empty intro.")
+            if "lead" in section and (not isinstance(section["lead"],str) or not section["lead"].strip()):
+                raise ValueError("editorial-showcase lead must be non-empty text when supplied.")
+            if "eyebrow" in section and not isinstance(section["eyebrow"],str):
+                raise ValueError("editorial-showcase eyebrow must be text.")
+            image=section.get("image")
+            if not isinstance(image,dict):
+                raise ValueError("editorial-showcase requires a primary image object.")
+            safe_url(image.get("src"),image=True)
+            if not isinstance(image.get("alt"),str) or not image["alt"].strip():
+                raise ValueError("editorial-showcase primary image requires meaningful alt text.")
+            if section.get("image_fit","cover") not in {"cover","contain"}:
+                raise ValueError("editorial-showcase image_fit must be cover or contain.")
+            variant=section.get("variant","asymmetric")
+            if variant not in {"asymmetric","diptych","essay"}:
+                raise ValueError("editorial-showcase variant must be asymmetric, diptych, or essay.")
+            secondary=section.get("secondary_image")
+            if variant=="diptych" and not isinstance(secondary,dict):
+                raise ValueError("editorial-showcase diptych variant requires a secondary_image.")
+            for image_data in (secondary,):
+                if image_data is not None:
+                    if not isinstance(image_data,dict):
+                        raise ValueError("Editorial showcase secondary image must be an object.")
+                    safe_url(image_data.get("src"),image=True)
+                    if not isinstance(image_data.get("alt"),str) or not image_data["alt"].strip():
+                        raise ValueError("Editorial showcase secondary image requires meaningful alt text.")
+            blocks=section.get("blocks")
+            if not isinstance(blocks,list) or not 2<=len(blocks)<=6:
+                raise ValueError("editorial-showcase requires between two and six content blocks.")
+            for block in blocks:
+                if not isinstance(block,dict) or not all(isinstance(block.get(key),str) and block[key].strip() for key in ("title","body","source")):
+                    raise ValueError("Each editorial-showcase block requires title, body, and source.")
+                validate_brand_source(block["source"],site_root)
+                block_image=block.get("image")
+                if block_image is not None:
+                    if not isinstance(block_image,dict):
+                        raise ValueError("Editorial showcase block image must be an object.")
+                    safe_url(block_image.get("src"),image=True)
+                    if not isinstance(block_image.get("alt"),str) or not block_image["alt"].strip():
+                        raise ValueError("Editorial showcase block images require meaningful alt text.")
         if kind=="media-showcase":
             if not isinstance(section.get("body"),str) or not section["body"].strip():
                 raise ValueError("media-showcase requires non-empty body text.")
@@ -466,6 +511,12 @@ def validate_spec(spec, page_name, site_root):
             for index,chapter in enumerate(section.get("chapters",[]),1):
                 compiled_claims.append({"text":f'{index}. {chapter["title"]}: {chapter["body"]}',
                     "sources":[chapter["source"]],"kind":"factory-story-chapter"})
+        elif section.get("type")=="editorial-showcase":
+            compiled_claims.append({"text":f'{section["heading"]}: {section["intro"]}',
+                "sources":[section["source"]],"kind":"editorial-showcase-intro"})
+            for index,block in enumerate(section.get("blocks",[]),1):
+                compiled_claims.append({"text":f'{index}. {block["title"]}: {block["body"]}',
+                    "sources":[block["source"]],"kind":"editorial-showcase-block"})
         elif section.get("type")=="technical-showcase":
             for item in section.get("items",[]):
                 text_value=f'{item["label"]}: {item["value"]}'
@@ -634,6 +685,27 @@ def render_section(section, prefix, index):
                 out.append(f'<a class="{prefix}__product-link" href="{esc(safe_url(item["href"]))}">{esc(item["cta_label"])}</a>')
             out.append("</div></article>")
         out.append("</div>")
+    elif kind=="editorial-showcase":
+        variant=section.get("variant","asymmetric")
+        out.append(f'<div class="{prefix}__editorial-layout {prefix}__editorial-layout--{variant}">')
+        out.append(f'<div class="{prefix}__editorial-opening">')
+        if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
+        if section.get("lead"): out.append(f'<p class="{prefix}__editorial-lead">{esc(section["lead"])}</p>')
+        out.append(f'<p class="{prefix}__editorial-intro">{esc(section["intro"])}</p></div>')
+        image=section["image"]
+        fit_class=f" {prefix}__editorial-image--contain" if section.get("image_fit","cover")=="contain" else ""
+        out.append(f'<figure class="{prefix}__editorial-image{fit_class}"><img src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async"></figure>')
+        if section.get("secondary_image"):
+            secondary=section["secondary_image"]
+            out.append(f'<figure class="{prefix}__editorial-secondary"><img src="{esc(safe_url(secondary["src"],image=True))}" alt="{esc(secondary["alt"])}" loading="lazy" decoding="async"></figure>')
+        out.append(f'<div class="{prefix}__editorial-blocks">')
+        for block_index,block in enumerate(section["blocks"],1):
+            out.append(f'<article class="{prefix}__editorial-block"><span class="{prefix}__editorial-index" aria-hidden="true">{block_index:02d}</span><div><h3>{esc(block["title"])}</h3><p>{esc(block["body"])}</p></div>')
+            if block.get("image"):
+                block_image=block["image"]
+                out.append(f'<figure class="{prefix}__editorial-block-media"><img src="{esc(safe_url(block_image["src"],image=True))}" alt="{esc(block_image["alt"])}" loading="lazy" decoding="async"></figure>')
+            out.append("</article>")
+        out.append("</div></div>")
     elif kind=="factory-story":
         if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
         if section.get("intro"): out.append(f'<p class="{prefix}__factory-intro">{esc(section["intro"])}</p>')
@@ -795,6 +867,33 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__stat strong {{ color:var(--{prefix}-primary); font-size:clamp(1.5rem,3vw,2.5rem); line-height:1.2; }}
 .{prefix}__stat span {{ color:var(--{prefix}-muted); font-size:.9em; }}
 \n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__media-showcase {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,{tokens["grid_gap_px"]}px,64px); min-width:0; }}
+.{prefix}__editorial-layout {{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); grid-template-areas:"opening image" "blocks blocks"; gap:clamp(22px,{tokens["grid_gap_px"]}px,56px); align-items:start; min-width:0; }}
+.{prefix}__editorial-opening {{ grid-area:opening; min-width:0; align-self:center; }}
+.{prefix}__editorial-lead {{ max-width:22ch; margin:0 0 18px; font-size:clamp(1.45rem,3vw,2.5rem); font-weight:650; line-height:1.2; letter-spacing:-.025em; }}
+.{prefix}__editorial-intro {{ max-width:64ch; margin:0; color:var(--{prefix}-muted); font-size:1.05em; line-height:{tokens["line_height"]}; }}
+.{prefix}__editorial-image {{ grid-area:image; min-width:0; margin:0; overflow:hidden; border-radius:{tokens["corner_radius_px"]}px; background:var(--{prefix}-surface); }}
+.{prefix}__editorial-image img {{ display:block; width:100%; height:100%; min-height:300px; max-height:620px; aspect-ratio:4/5; object-fit:cover; }}
+.{prefix}__editorial-image--contain img {{ object-fit:contain; padding:clamp(10px,2vw,28px); }}
+.{prefix}__editorial-secondary {{ grid-area:secondary; min-width:0; margin:0; overflow:hidden; border-radius:{tokens["corner_radius_px"]}px; }}
+.{prefix}__editorial-secondary img {{ display:block; width:100%; height:100%; max-height:420px; aspect-ratio:5/4; object-fit:cover; }}
+.{prefix}__editorial-blocks {{ grid-area:blocks; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,{tokens["grid_gap_px"]}px,44px); min-width:0; }}
+.{prefix}__editorial-block {{ display:grid; grid-template-columns:auto minmax(0,1fr); align-content:start; gap:14px; min-width:0; padding-block-start:18px; border-block-start:1px solid var(--{prefix}-border); }}
+.{prefix}__editorial-index {{ color:var(--{prefix}-primary); font-size:.82em; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.08em; }}
+.{prefix}__editorial-block h3 {{ margin:0 0 9px; font-size:clamp(1.05rem,1.6vw,1.35rem); }}
+.{prefix}__editorial-block p {{ margin:0; line-height:{tokens["line_height"]}; }}
+.{prefix}__editorial-block-media {{ grid-column:2; margin:8px 0 0; overflow:hidden; border-radius:max(0px,{tokens["corner_radius_px"]-2}px); }}
+.{prefix}__editorial-block-media img {{ display:block; width:100%; height:auto; max-height:320px; object-fit:cover; }}
+.{prefix}__editorial-layout--diptych {{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"opening opening" "image secondary" "blocks blocks"; }}
+.{prefix}__editorial-layout--diptych .{prefix}__editorial-image img, .{prefix}__editorial-layout--diptych .{prefix}__editorial-secondary img {{ aspect-ratio:5/4; min-height:220px; }}
+.{prefix}__editorial-layout--essay {{ grid-template-columns:minmax(0,1fr); grid-template-areas:"opening" "image" "blocks"; }}
+.{prefix}__editorial-layout--essay .{prefix}__editorial-opening {{ max-width:78ch; }}
+.{prefix}__editorial-layout--essay .{prefix}__editorial-image img {{ aspect-ratio:16/7; min-height:220px; max-height:520px; }}
+.{prefix}__editorial-layout--essay .{prefix}__editorial-blocks {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+@media (max-width:760px) {{
+  .{prefix}__editorial-layout, .{prefix}__editorial-layout--diptych, .{prefix}__editorial-layout--essay {{ grid-template-columns:minmax(0,1fr); grid-template-areas:"opening" "image" "secondary" "blocks"; gap:20px; }}
+  .{prefix}__editorial-image img, .{prefix}__editorial-layout--diptych .{prefix}__editorial-image img, .{prefix}__editorial-layout--diptych .{prefix}__editorial-secondary img {{ min-height:0; max-height:none; aspect-ratio:4/3; }}
+  .{prefix}__editorial-blocks, .{prefix}__editorial-layout--essay .{prefix}__editorial-blocks {{ grid-template-columns:minmax(0,1fr); gap:18px; }}
+}}
 .{prefix}__factory-intro {{ max-width:76ch; margin:0 0 22px; line-height:{tokens["line_height"]}; }}
 .{prefix}__factory-hero-media {{ margin:0 0 30px; overflow:hidden; border-radius:{tokens["corner_radius_px"]}px; background:var(--{prefix}-surface); }}
 .{prefix}__factory-hero-media img {{ display:block; width:100%; max-height:560px; aspect-ratio:16/7; object-fit:cover; }}
