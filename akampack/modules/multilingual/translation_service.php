@@ -2950,6 +2950,11 @@ function cms_multilingual_build_page_identity_map(PDO $pdo): string
 {
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه سایت برای نقشه هویت صفحات در دسترس نیست.');
+    $mapPath = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'locale-page-map.html';
+    if (is_link($mapPath)) throw new RuntimeException('نقشه هویت صفحات چندزبانه symlink است.');
+    if (is_file($mapPath) && !@unlink($mapPath)) {
+        throw new RuntimeException('نقشه قبلی هویت صفحات چندزبانه پاک نشد.');
+    }
     $pages = [];
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, slug FROM content_items
