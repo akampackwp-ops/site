@@ -41,7 +41,67 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     try {
         $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-        if ($action === 'publish_translation_notices') {
+        if ($action === 'receive_translation_deliveries') {
+            if (function_exists('set_time_limit')) @set_time_limit(90);
+            require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
+            try {
+                $translationDb = cms_auth_db();
+                $languageSync = ['synced' => [], 'pulled' => [], 'failed' => []];
+                $sharedDeliverySync = ['checked' => 0, 'imported' => 0, 'unchanged' => 0, 'deleted' => 0, 'failed' => []];
+                $receiveErrors = [];
+                try {
+                    $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'receive');
+                } catch (Throwable $languageHtmlReceiveError) {
+                    $receiveErrors[] = 'HTML: ' . get_class($languageHtmlReceiveError);
+                    error_log('Translation-only HTML receive failed: ' . get_class($languageHtmlReceiveError));
+                }
+                try {
+                    $sharedDeliverySync = cms_multilingual_receive_shared_translation_deliveries($translationDb, 100);
+                } catch (Throwable $sharedDeliveryError) {
+                    $receiveErrors[] = 'shared JSON: ' . get_class($sharedDeliveryError);
+                    error_log('Translation-only shared delivery receive failed: ' . get_class($sharedDeliveryError));
+                }
+                $receiveBuild = ['processed' => 0, 'failed' => 0];
+                if (count($languageSync['pulled'] ?? []) > 0
+                    || (int) ($sharedDeliverySync['imported'] ?? 0) > 0
+                    || (int) ($sharedDeliverySync['unchanged'] ?? 0) > 0) {
+                    try {
+                        $receiveBuild = cms_multilingual_process_queue($translationDb, 100);
+                        cms_multilingual_build_locale_map($translationDb);
+                    } catch (Throwable $receiveBuildError) {
+                        $receiveErrors[] = 'rebuild: ' . get_class($receiveBuildError);
+                        error_log('Translation-only post-receive rebuild failed: ' . get_class($receiveBuildError));
+                    }
+                }
+                $notice = 'دریافت مستقل ترجمه انجام شد؛ HTML: '
+                    . count($languageSync['pulled'] ?? []) . ' دریافت، '
+                    . count($languageSync['failed'] ?? []) . ' ناموفق؛ اجزای مشترک: '
+                    . (int) ($sharedDeliverySync['imported'] ?? 0) . ' ثبت، '
+                    . (int) ($sharedDeliverySync['unchanged'] ?? 0) . ' بدون تغییر، '
+                    . (int) ($sharedDeliverySync['deleted'] ?? 0) . ' فایل مصرف‌شده؛ بازسازی: '
+                    . (int) ($receiveBuild['processed'] ?? 0) . ' انجام‌شده، '
+                    . (int) ($receiveBuild['failed'] ?? 0) . ' ناموفق؛ '
+                    . count($receiveErrors) . ' خطای مرحله‌ای.';
+                $ajaxExtra = [
+                    'published_count' => count($languageSync['pulled'] ?? []) + (int) ($sharedDeliverySync['imported'] ?? 0),
+                    'failed_count' => count($languageSync['failed'] ?? []) + count($sharedDeliverySync['failed'] ?? []) + count($receiveErrors),
+                    'has_more' => false,
+                ];
+                cms_security_audit_log(
+                    'github_translation_deliveries_received',
+                    (string) $actor['username'],
+                    filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null,
+                    [
+                        'html_pulled' => count($languageSync['pulled'] ?? []),
+                        'shared_imported' => (int) ($sharedDeliverySync['imported'] ?? 0),
+                        'failed' => (int) ($ajaxExtra['failed_count'] ?? 0),
+                    ]
+                );
+            } catch (Throwable $translationReceiveError) {
+                error_log('Translation-only GitHub receive failed: ' . get_class($translationReceiveError));
+                throw new RuntimeException('دریافت مستقل ترجمه ناموفق بود؛ سفارش‌های سئو و ماژول‌های دیگر در این عملیات اجرا نشدند.', 0, $translationReceiveError);
+            }
+        } elseif ($action === 'publish_translation_notices') {
             if (function_exists('set_time_limit')) @set_time_limit(90);
             require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
             try {
