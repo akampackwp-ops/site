@@ -170,6 +170,19 @@ def summarize_snapshots(snapshots):
         "image_crop_candidates": {x["name"]: sum((im.get("cropRatioDelta") or 0) > 0.35 and im.get("objectFit") in {"cover", "fill"} for im in x["snapshot"].get("images", [])) for x in snapshots},
         "text_clipping_candidates": {x["name"]: len(x["snapshot"].get("layoutDiagnostics", {}).get("textClippingCandidates", [])) for x in snapshots},
         "small_touch_targets": {x["name"]: len(x["snapshot"].get("layoutDiagnostics", {}).get("smallTouchTargets", [])) for x in snapshots},
+        "floating_control_overlaps": {x["name"]: len(x["snapshot"].get("layoutDiagnostics", {}).get("floatingControlOverlaps", [])) for x in snapshots},
+        "priority_findings": (
+            [{"viewport": x["name"], "priority": "high", "type": "horizontal-overflow", "count": 1}
+             for x in snapshots if x["snapshot"].get("horizontalOverflow")]
+            + [{"viewport": x["name"], "priority": "high", "type": "broken-images", "count": len(x["snapshot"].get("brokenImages", []))}
+               for x in snapshots if x["snapshot"].get("brokenImages")]
+            + [{"viewport": x["name"], "priority": "high", "type": "floating-control-overlap", "count": len(x["snapshot"].get("layoutDiagnostics", {}).get("floatingControlOverlaps", []))}
+               for x in snapshots if x["snapshot"].get("layoutDiagnostics", {}).get("floatingControlOverlaps")]
+            + [{"viewport": x["name"], "priority": "medium", "type": "text-clipping-candidate", "count": len(x["snapshot"].get("layoutDiagnostics", {}).get("textClippingCandidates", []))}
+               for x in snapshots if x["snapshot"].get("layoutDiagnostics", {}).get("textClippingCandidates")]
+            + [{"viewport": x["name"], "priority": "medium", "type": "small-touch-target", "count": len(x["snapshot"].get("layoutDiagnostics", {}).get("smallTouchTargets", []))}
+               for x in snapshots if x["snapshot"].get("layoutDiagnostics", {}).get("smallTouchTargets")]
+        ),
         "page_errors": sum(len(x.get("page_errors", [])) for x in snapshots),
         "failed_requests": sum(len(x.get("failed_requests", [])) for x in snapshots),
     }
@@ -284,6 +297,12 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
         ]
         if item.get("navigation_error"):
             lines.append(f"- Navigation/screenshot issue: {item['navigation_error']}")
+    lines += ["", "## Prioritized findings"]
+    if summary["priority_findings"]:
+        for finding in summary["priority_findings"]:
+            lines.append(f"- {finding['priority'].upper()} · {finding['viewport']} · {finding['type']} · {finding['count']}")
+    else:
+        lines.append("- No findings matched the current priority rules.")
     lines += ["", "## Required human review",
               "- Open all three screenshots and inspect composition, text wrapping, spacing, crop, hierarchy and mobile navigation.",
               "- Compare with the approved references; this report does not calculate semantic visual similarity.",
