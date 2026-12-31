@@ -407,6 +407,8 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
                 css += f"{child_selector} {{ grid-column:span {column_span}; }}\\n"
             if row_span>1:
                 css += f"{child_selector} {{ grid-row:span {row_span}; }}\\n"
+            if column_span>1 or row_span>1:
+                css += f"@media (max-width:760px) {{ {child_selector} {{ grid-column:auto; grid-row:auto; }} }}\\n"
             if child.get("mobile_order") is not None:
                 css += f"@media (max-width:760px) {{ {child_selector} {{ order:{child['mobile_order']}; }} }}\\n"
     js_text=""
