@@ -588,9 +588,11 @@ $assert(!str_contains($translationService, 'function cms_multilingual_source_met
 $assert(str_contains($translationNoticeSource, 'function cms_multilingual_publish_translation_notices')
     && str_contains($translationNoticeSource, 'translation-notices/')
     && str_contains($translationNoticeSource, 'akampack-source-fingerprint')
-    && str_contains($translationNoticeSource, 'seo_keyword')
+    && !str_contains($translationNoticeSource, 'seo_keyword')
+    && !str_contains($translationNoticeSource, 'seo_title')
+    && !str_contains($translationNoticeSource, 'seo_description')
     && str_contains($translationNoticeSource, 'تصویر شاخص'),
-    'published content uses plain-text source-fingerprinted notices that include SEO and featured-image translation instructions');
+    'published content uses plain-text source-fingerprinted notices with accessible image text but no SEO translation instructions');
 
 $assert(!str_contains($translationNoticeSource, 'order.schema.json')
     && !str_contains($translationNoticeSource, 'delivery.schema.json')
