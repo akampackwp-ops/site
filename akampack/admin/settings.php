@@ -1038,8 +1038,8 @@ if (($settings['updated_at'] ?? null) === null) {
     <?php endif; ?>
     <?php if ($sharedTranslationTotalCount > 0): ?>
         <p class="hint">موارد معوق بر اساس زبان:
-            <?php foreach ($sharedTranslationReviewsByLocale as $locale => $reviews): ?>
-                <strong><?= cms_escape((string) ($languageCatalog[$locale]['native_name'] ?? $locale)) ?>: <?= count($reviews) ?></strong><?= $locale === array_key_last($sharedTranslationLocaleOptions) ? '' : ' · ' ?>
+            <?php $sharedLocaleIndex = 0; $sharedLocaleCount = count($sharedTranslationReviewsByLocale); foreach ($sharedTranslationReviewsByLocale as $locale => $reviews): ?>
+                <strong><?= cms_escape((string) ($languageCatalog[$locale]['native_name'] ?? $locale)) ?>: <?= count($reviews) ?></strong><?= (++$sharedLocaleIndex < $sharedLocaleCount) ? ' · ' : '' ?>
             <?php endforeach; ?>
         </p>
         <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/shared-translation-save.php') ?>" class="language-shared-import-form">
