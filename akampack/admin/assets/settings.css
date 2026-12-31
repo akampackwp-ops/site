@@ -197,13 +197,6 @@
 @media(max-width:520px){.favicon-picker-dialog{padding:10px}.favicon-picker-panel{padding:14px}.favicon-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 
-/* Compact multilingual readiness state beside each language option. */
-.language-option>span.language-option-meta{display:grid;grid-template-columns:minmax(0,1fr);justify-content:start;gap:3px;min-width:0}
-.language-option .language-option-status{margin-inline-start:auto;max-width:45%;color:#71808a;font-size:10px;line-height:1.5;text-align:end;white-space:normal}
-.language-option .language-option-status.is-ready{color:#21834a}
-.language-option .language-option-status.has-failure{color:#b04444}
-
-
 /* Keep the favicon selector visually neutral inside the dark primary form-button rule. */
 .settings-form .favicon-dropzone{
   display:grid;
