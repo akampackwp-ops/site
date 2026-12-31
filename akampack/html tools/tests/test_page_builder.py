@@ -44,7 +44,7 @@ class PageBuilderTests(unittest.TestCase):
             css=(out/"page-new.css").read_text(encoding="utf-8")
             self.assertIn('page-about__section--appearance-2',html)
             self.assertIn('page-about__section--appearance-4-1',html)
-            self.assertIn(".page-about__section--appearance-2 { background-color:#f2f5f8;color:#18202a;padding-block:48px;padding-inline:28px;max-width:1040px;text-align:center;border-radius:12px;border-color:#d1d9e0;border-width:1px;border-style:solid; }",css)
+            self.assertIn(".page-about__section--appearance-2 { background-color:#f2f5f8;color:#18202a;padding-block:48px;padding-inline:28px;max-width:1040px;text-align:center;border-radius:12px;border-color:#d1d9e0;border-width:1px;border-style:solid;margin-inline:auto; }",css)
             self.assertIn(".page-about__section--appearance-4-1 { background-color:#fff4e8;padding-block:20px; }",css)
             self.assertNotIn("style=",html)
             self.assertNotIn("\\\\n",css)
