@@ -748,7 +748,10 @@ if ($canServe) {
                 && is_array($pageIdentityMap['pages'][$pageSourceIdentity] ?? null)) {
                 $pageIdentityRoutes = $pageIdentityMap['pages'][$pageSourceIdentity];
             }
-            $resolveLocalePageHref = static function (string $targetLocale, string $targetPrefix) use ($pageIdentityRoutes): string {
+            $resolveLocalePageHref = static function (string $targetLocale, string $targetPrefix) use ($pageIdentityRoutes, $resolvedSelectedHomepage): string {
+                if ($resolvedSelectedHomepage) {
+                    return $targetPrefix === '' ? '/' : '/' . rawurlencode($targetPrefix) . '/';
+                }
                 $relative = $pageIdentityRoutes[$targetLocale] ?? null;
                 if (!is_string($relative)
                     || preg_match('~\\A(?:[\\p{L}\\p{M}\\p{N}\\x{200C}_-]+/)*index\\.html\\z~uD', $relative) !== 1) {
@@ -975,7 +978,11 @@ if ($canServe) {
             && is_array($pageIdentityMap['pages'][$pageSourceIdentity] ?? null)) {
             $pageIdentityRoutes = $pageIdentityMap['pages'][$pageSourceIdentity];
         }
-        $resolveFallbackHref = static function (string $targetLocale, string $fallbackHref) use ($pageIdentityRoutes): string {
+        $resolveFallbackHref = static function (string $targetLocale, string $fallbackHref) use ($pageIdentityRoutes, $resolvedSelectedHomepage): string {
+            if ($resolvedSelectedHomepage) {
+                $prefixPath = rtrim($fallbackHref, '/');
+                return $prefixPath . '/';
+            }
             $relative = $pageIdentityRoutes[$targetLocale] ?? null;
             if (!is_string($relative)
                 || preg_match('~\\A(?:[\\p{L}\\p{M}\\p{N}\\x{200C}_-]+/)*index\\.html\\z~uD', $relative) !== 1) {
