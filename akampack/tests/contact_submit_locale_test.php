@@ -6,6 +6,19 @@ if (!is_string($source)) {
     throw new RuntimeException('Unable to read contact form endpoint.');
 }
 
+$template = file_get_contents(dirname(__DIR__, 2) . '/theme/elem.html');
+$templateFormCount = is_string($template)
+    ? preg_match_all('/<form\\b[^>]*action="[^"]*contact-submit\\.php"[^>]*>[\\s\\S]*?<\\/form>/i', $template, $templateForms)
+    : false;
+$templateFormsHaveLocale = $templateFormCount === 3
+    && count(array_filter(
+        $templateForms[0],
+        static fn (string $form): bool => strpos($form, 'name="_locale" value="fa"') !== false
+    )) === 3;
+$publishedContact = file_get_contents(dirname(__DIR__) . '/published/fa/ارتباط-با-ما/index.html');
+$publishedContactHasLocale = is_string($publishedContact)
+    && strpos($publishedContact, 'name="_locale" value="fa"') !== false;
+
 $checks = [
     'regional locale tags are accepted' => strpos($source, "[a-z]{2,3}(?:-[a-z0-9]{2,8})*") !== false,
     'regional locale tags are reduced to their primary language for messages' => strpos($source, "explode('-', \$locale, 2)[0]") !== false,
@@ -29,6 +42,8 @@ $checks = [
     'JSON responses encode Unicode safely' => strpos($source, "JSON_UNESCAPED_UNICODE") !== false,
     'mail failure returns an error response' => strpos($source, "if (!\$sent)") !== false,
     'reply-to uses the validated sender email' => strpos($source, "'Reply-To: ' . \$email") !== false,
+    'all Persian theme contact forms submit an explicit locale' => $templateFormsHaveLocale,
+    'published Persian contact form submits an explicit locale' => $publishedContactHasLocale,
 ];
 
 foreach ($checks as $label => $passed) {
