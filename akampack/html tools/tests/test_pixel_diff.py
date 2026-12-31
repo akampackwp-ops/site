@@ -8,7 +8,7 @@ import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pixel_diff import compare_pngs
+from pixel_diff import compare_pngs, _rank_css_cause_candidates
 from browser_regression import compare_browser_audits
 
 
@@ -120,6 +120,53 @@ class PixelDiffTests(unittest.TestCase):
         self.assertEqual(row["status"], "changed_needs_review")
         self.assertFalse(result["approval"]["regression_free"])
         self.assertFalse(result["approval"]["production_ready"])
+
+
+    def test_ranked_css_cause_hypotheses_are_explainable_and_review_only(self):
+        style_changes = [{
+            "element": "main#content", "id": "content",
+            "properties": [
+                {"property": "width", "before": "800px", "after": "600px"},
+                {"property": "font-size", "before": "16px", "after": "18px"},
+                {"property": "color", "before": "rgb(0, 0, 0)", "after": "rgb(20, 20, 20)"},
+            ],
+        }]
+        before = [{
+            "element": "main#content", "id": "content",
+            "matched_css_rules": [{"selector": "#content", "source": "before.css", "declarations": []}],
+        }]
+        after = [{
+            "element": "main#content", "id": "content",
+            "matched_css_rules": [{"selector": ".content", "source": "after.css", "declarations": []}],
+        }]
+        result = _rank_css_cause_candidates(style_changes, before, after)
+        self.assertEqual(result[0]["category"], "width_or_max_width")
+        self.assertEqual(result[0]["confidence"], "medium")
+        self.assertIn("#content", result[0]["selectors"])
+        self.assertIn(".content", result[0]["selectors"])
+        self.assertIn("hypothesis only", result[0]["interpretation"])
+        categories = {item["category"] for item in result}
+        self.assertIn("font_metrics_or_inheritance", categories)
+        self.assertIn("color_or_surface", categories)
+
+    def test_important_declaration_conflict_is_only_a_low_confidence_clue(self):
+        regions = [{
+            "element": "div.card", "matched_css_rules": [
+                {"selector": ".card", "source": "a.css", "declarations": [
+                    {"property": "width", "value": "80%", "important": True}]},
+                {"selector": "#main .card", "source": "b.css", "declarations": [
+                    {"property": "width", "value": "600px", "important": False}]},
+            ],
+        }]
+        result = _rank_css_cause_candidates([], regions, regions)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["category"], "competing_important_declarations")
+        self.assertEqual(result[0]["confidence"], "low")
+        self.assertIn("not a determination", result[0]["interpretation"])
+
+    def test_ranked_css_cause_hypotheses_are_empty_without_measured_style_changes(self):
+        self.assertEqual(_rank_css_cause_candidates([], [], []), [])
+
 
 
 if __name__ == "__main__":
