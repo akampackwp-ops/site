@@ -46,6 +46,9 @@ def ensure_review_template(index_path: Path, review_path: Path):
             "confidence": previous.get("confidence"),
             "notes": previous.get("notes", ""),
             "avoid": previous.get("avoid", []),
+            # Keep machine-derived measurements as provenance, not as human taste votes.
+            "pixel_analysis": previous.get("pixel_analysis"),
+            "spatial_analysis": previous.get("spatial_analysis"),
         }
         for field in FIELDS:
             entry[field] = previous.get(field, [])
