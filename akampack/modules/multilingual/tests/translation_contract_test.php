@@ -173,11 +173,14 @@ $assert(preg_match('/<html\\b[^>]*\\blang="ru"[^>]*\\bdir="ltr"/', $freshMirrorH
     'a missing locale HTML file is initialized from the Persian source with target language metadata');
 $publicCss = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/public.css');
 $typographyCss = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/typography.css');
+$pageCss = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/page.css');
 $assert(str_contains($publicCss, 'html[dir="ltr"] body.public-site')
     && str_contains($publicCss, 'html[dir="rtl"] body.public-site')
     && str_contains($publicCss, 'direction:inherit')
-    && str_contains($typographyCss, 'html[dir="ltr"] body{font-family:DanaDigits'),
-    'public font and language-menu styles follow LTR/RTL direction rather than treating English as the only LTR language');
+    && str_contains($typographyCss, 'html[dir="ltr"] body{font-family:DanaDigits')
+    && str_contains($pageCss, 'html[dir="ltr"] .media .wrap{flex-direction:row}')
+    && str_contains($pageCss, 'html[dir="ltr"] .one-intro>.wrap'),
+    'public fonts, language menu and known legacy layout rules follow the LTR/RTL document direction');
 $assert(str_contains($syncSource, 'Create source-derived translation HTML draft')
     && str_contains($syncSource, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
     && str_contains($syncSource, 'pending_body_html_path')
@@ -186,6 +189,9 @@ $assert(str_contains($syncSource, 'Create source-derived translation HTML draft'
     && str_contains($syncSource, '$existingHtml')
     && str_contains($syncSource, 'Sync same-name Persian translation source HTML')
     && str_contains($syncSource, 'Publish reviewed locale HTML')
+    && str_contains($service, 'cms_asset_version_html($html)')
+    && str_contains($service, 'CMS_PUBLIC_SITE_ORIGIN')
+    && str_contains($service, 'https://akampack.com')
     && str_contains($service, 'فایل HTML مقصد برای ترجمه:'),
     'GitHub Send creates the same-name HTML files and Receive promotes the reviewed file to the canonical published route');
 
