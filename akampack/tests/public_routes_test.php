@@ -30,6 +30,17 @@ $assert(is_string($static) && str_contains($static, '$pathHasSymlink'), 'static 
 $assert(str_contains($static, 'array_slice($segments, 2)'), 'static path checks begin below the locale root');
 $assert(str_contains($static, 'dirname($localeRootReal) === $publishedRootReal'), 'locale output directory must be a direct child of published root');
 $assert(str_contains($static, '$realFile'), 'static output resolves the final file before serving it');
+$assert(str_contains($static, "site-favicon.html")
+    && str_contains($static, "preg_match('~\\\\A<link rel=\"icon\" href=\"/[^\\\"<>]+\" type=\"image/(?:png|jpeg|webp)\">\\\\z~D")
+    && str_contains($static, "preg_replace_callback(\n                '~</head>~i'"),
+    'static delivery accepts only the generated same-origin favicon fragment and injects it into the document head');
+$assert(str_contains($static, '$existingIconPattern')
+    && str_contains($static, '// Always remove stale embedded icons first, including after the setting is cleared.'),
+    'static delivery removes stale page-embedded favicon links before applying the current site-wide selection');
+$assert(strpos($static, '$faviconManifest') !== false
+    && strpos($static, '$etag =') > strpos($static, '$faviconManifest'),
+    'static HTML ETags are calculated after the current favicon manifest has been applied');
+
 $assert(str_contains($static, '$legacyRootArticleRequest = false;')
     && str_contains($static, "\$target = \$basePath . '/' . \$prefix . 'article/' . rawurlencode(\$slug) . '/';")
     && str_contains($static, "header('Location: ' . \$appendRequestQuery(\$target), true, 301)"),
