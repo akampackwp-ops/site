@@ -40,5 +40,20 @@ class BrowserAuditTests(unittest.TestCase):
         self.assertEqual(summary["lazy_load"]["mobile"]["loaded_images"], 7)
         self.assertTrue(summary["lazy_load"]["mobile"]["scroll_restored"])
 
+
+    def test_summary_reports_text_clipping_and_small_targets_per_viewport(self):
+        summary = summarize_snapshots([
+            {"name": "mobile", "snapshot": {
+                "horizontalOverflow": False, "sections": [], "brokenImages": [],
+                "fonts": {"status": "loaded"},
+                "layoutDiagnostics": {
+                    "textClippingCandidates": [{"id": "heading"}],
+                    "smallTouchTargets": [{"id": "menu"}]
+                }
+            }, "page_errors": [], "failed_requests": []}
+        ])
+        self.assertEqual(summary["text_clipping_candidates"]["mobile"], 1)
+        self.assertEqual(summary["small_touch_targets"]["mobile"], 1)
+
 if __name__ == "__main__":
     unittest.main()
