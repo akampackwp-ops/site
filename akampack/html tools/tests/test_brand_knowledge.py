@@ -84,6 +84,35 @@ class BrandKnowledgeTests(unittest.TestCase):
             self.assertEqual(result["summary"]["candidate_count"], 0)
             self.assertEqual(result["summary"]["approved_candidate_count"], 0)
 
+    def test_candidate_ids_are_unique_across_documents_and_conflicts_link_distinct_items(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "capacity-a.md", "text": "ظرفیت تولید روزانه این مجموعه ۲۰ تن است."},
+                {"path": "capacity-b.md", "text": "ظرفیت تولید روزانه این مجموعه ۳۰ تن است."},
+            ], ensure_ascii=False), encoding="utf-8")
+            result = build_brand_knowledge(out)["knowledge"]
+            ids = [item["candidate_id"] for item in result["candidates"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertEqual(result["conflicts"][0]["candidate_ids"], ["F0001", "F0002"])
+            self.assertEqual(
+                {item["candidate_id"] for item in result["candidates"] if item["review_status"] == "conflicted_requires_review"},
+                {"F0001", "F0002"},
+            )
+
+    def test_source_line_numbers_remain_exact_for_multiple_sentences_and_newlines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            text = (
+                "این شرکت در سال ۱۴۰۰ تأسیس شده است. ظرفیت تولید روزانه مجموعه ۲۰ تن است.\\n"
+                "ضخامت محصول ۳۰ میکرون است."
+            )
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "facts.md", "text": text}
+            ], ensure_ascii=False), encoding="utf-8")
+            result = build_brand_knowledge(out)["knowledge"]
+            self.assertEqual([item["source"]["line"] for item in result["candidates"]], [1, 1, 2])
+
 
 if __name__ == "__main__":
     unittest.main()
