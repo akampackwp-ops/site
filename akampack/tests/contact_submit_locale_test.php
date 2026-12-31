@@ -16,8 +16,8 @@ $templateFormsHaveLocale = $templateFormCount === 3
         static fn (string $form): bool => strpos($form, 'name="_locale" value="fa"') !== false
     )) === 3;
 $publishedContact = file_get_contents(dirname(__DIR__) . '/published/fa/ارتباط-با-ما/index.html');
-$publishedContactHasLocale = is_string($publishedContact)
-    && strpos($publishedContact, 'name="_locale" value="fa"') !== false;
+$publishedContactPostsToEndpoint = is_string($publishedContact)
+    && preg_match('/<form\\b[^>]*action="\\/contact-submit\\.php"/i', $publishedContact) === 1;
 
 $checks = [
     'regional locale tags are accepted' => strpos($source, "[a-z]{2,3}(?:-[a-z0-9]{2,8})*") !== false,
@@ -43,7 +43,12 @@ $checks = [
     'mail failure returns an error response' => strpos($source, "if (!\$sent)") !== false,
     'reply-to uses the validated sender email' => strpos($source, "'Reply-To: ' . \$email") !== false,
     'all Persian theme contact forms submit an explicit locale' => $templateFormsHaveLocale,
-    'published Persian contact form submits an explicit locale' => $publishedContactHasLocale,
+    'contact endpoint derives locale from a same-origin page URL when the form has no locale field' =>
+        strpos($source, 'HTTP_REFERER') !== false && strpos($source, 'HTTP_HOST') !== false
+        && strpos($source, 'CMS_BASE_PATH') !== false,
+    'contact endpoint recognizes every configured language family' =>
+        strpos($source, "'fa', 'en', 'ar', 'fr', 'ru', 'tr', 'zh'") !== false,
+    'published Persian contact form posts to the locale-aware endpoint' => $publishedContactPostsToEndpoint,
 ];
 
 foreach ($checks as $label => $passed) {
