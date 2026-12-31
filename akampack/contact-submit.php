@@ -14,10 +14,13 @@ header('Cache-Control: no-store, private, max-age=0');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 $localeInput = is_string($_POST['_locale'] ?? null) ? strtolower(trim($_POST['_locale'])) : '';
-$locale = preg_match('/\\A[a-z]{2,3}\\z/D', $localeInput) === 1 ? $localeInput : 'fa';
-if (!isset($_POST['_locale']) && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null)
-    && preg_match('/\\A\\s*([a-z]{2,3})/i', $_SERVER['HTTP_ACCEPT_LANGUAGE'], $localeMatch) === 1) {
+$locale = preg_match('/\\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\\z/D', $localeInput) === 1 ? $localeInput : '';
+if ($locale === '' && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null)
+    && preg_match('/\\A\\s*([a-z]{2,3}(?:-[a-z0-9]{2,8})*)/i', $_SERVER['HTTP_ACCEPT_LANGUAGE'], $localeMatch) === 1) {
     $locale = strtolower($localeMatch[1]);
+}
+if ($locale === '') {
+    $locale = 'fa';
 }
 $messages = [
     'fa' => [
@@ -77,7 +80,9 @@ $messages = [
         'method' => '不允许使用此请求方法。',
     ],
 ];
-$t = $messages[$locale] ?? $messages['en'];
+// Locale tags such as fa-IR and zh-CN use the primary language for messages.
+$messageLocale = explode('-', $locale, 2)[0];
+$t = $messages[$messageLocale] ?? $messages['en'];
 
 $wantsJson = str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json')
     || strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
