@@ -327,7 +327,8 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
         js_a=existing_js.index(js_start)+len(js_start); js_b=existing_js.index(js_end)
         if existing_js[js_a:js_b].strip(): raise SystemExit("Page JS block is not empty; refusing to overwrite.")
         js_code="""
-document.querySelectorAll('[data-tabs^="' + "{prefix}" + '-tabs-"]').forEach((root) => {
+document.querySelectorAll('[data-tabs]').forEach((root) => {
+  if (!root.dataset.tabs.startsWith("__PAGE_PREFIX__-tabs-")) return;
   const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
   const panels = Array.from(root.querySelectorAll('[role="tabpanel"]'));
   if (!tabs.length || tabs.length !== panels.length) return;
@@ -355,6 +356,7 @@ document.querySelectorAll('[data-tabs^="' + "{prefix}" + '-tabs-"]').forEach((ro
   });
 });
 """
+        js_code=js_code.replace("__PAGE_PREFIX__",prefix)
         js_text=existing_js[:js_a]+"\\n"+js_code+existing_js[js_b:]
     css_path=out/"page-new.css"; css_text=css_path.read_text(encoding="utf-8") if css_path.exists() else ""
     start,end=("/* "+page_name+" */","/* END "+page_name+" */")
