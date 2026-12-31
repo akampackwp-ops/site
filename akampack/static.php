@@ -1153,6 +1153,39 @@ if ($canServe) {
         }
     }
     $canonicalBase = rtrim((string) ($seoSettings['site_url'] ?? ''), '/');
+    // Older translated HTML snapshots may still contain local-host hreflang URLs.
+    // Rewrite only non-production alternate-link hosts to the configured canonical
+    // origin; leave ordinary external alternates and relative links untouched.
+    $canonicalHost = parse_url($canonicalBase, PHP_URL_HOST);
+    if ($canonicalBase !== '' && is_string($canonicalHost)
+        && !cms_seo_host_is_nonproduction($canonicalHost)) {
+        $html = preg_replace_callback(
+            '~<link\\b(?=[^>]*\\brel\\s*=\\s*(["\\x27])alternate\\1)[^>]*>~i',
+            static function (array $match) use ($canonicalBase): string {
+                if (preg_match('~\\bhref\\s*=\\s*(["\\x27])([^"\\x27]+)\\1~i', $match[0], $hrefMatch) !== 1) {
+                    return $match[0];
+                }
+                $href = html_entity_decode($hrefMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $parts = parse_url($href);
+                $alternateHost = is_array($parts) ? ($parts['host'] ?? null) : null;
+                $alternatePath = is_array($parts) ? ($parts['path'] ?? null) : null;
+                if (!is_string($alternateHost) || !cms_seo_host_is_nonproduction($alternateHost)
+                    || !is_string($alternatePath) || $alternatePath === '' || $alternatePath[0] !== '/') {
+                    return $match[0];
+                }
+                $canonicalHref = $canonicalBase . $alternatePath;
+                $safeHref = htmlspecialchars($canonicalHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $updated = preg_replace(
+                    '~(\\bhref\\s*=\\s*)(["\\x27])[^"\\x27]+\\2~i',
+                    '$1"' . $safeHref . '"',
+                    $match[0],
+                    1
+                );
+                return is_string($updated) ? $updated : $match[0];
+            },
+            $html
+        ) ?? $html;
+    }
     $quoteSet = '["' . chr(39) . ']';
     if ($canonicalBase !== '') {
         $localePrefix = '';
