@@ -2162,7 +2162,7 @@ function cms_multilingual_rewrite_mirrored_document_locale(
     // This is metadata-only: titles, descriptions, body text and all markup remain untouched.
     $html = preg_replace_callback(
         '~(<script\b(?=[^>]*\btype\s*=\s*["\']application/ld\+json["\'])[^>]*>)(.*?)(</script\s*>)~is',
-        static function (array $match) use ($locale): string {
+        static function (array $match) use ($locale, $canonical): string {
             try {
                 $payload = json_decode($match[2], true, 64, JSON_THROW_ON_ERROR);
             } catch (Throwable) {
