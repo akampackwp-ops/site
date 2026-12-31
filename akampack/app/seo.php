@@ -384,6 +384,18 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         if (isset($versions['fa'])) $versions['x-default'] = $versions['fa'];
         return $versions;
     };
+    $translationIndexableExists = $multilingualReady
+        ? " OR EXISTS (
+            SELECT 1 FROM mod_multilingual_entries sitemap_translation
+            INNER JOIN mod_multilingual_languages sitemap_language
+                ON sitemap_language.locale = sitemap_translation.locale AND sitemap_language.is_enabled = 1
+            WHERE sitemap_translation.source_content_id = ci.public_id
+              AND sitemap_translation.content_type = ci.content_type
+              AND sitemap_translation.status = 'published'
+              AND sitemap_translation.equivalence_verified = 1
+              AND COALESCE(sitemap_translation.robots, sitemap_language.robots) NOT LIKE 'noindex%'
+        )"
+        : '';
     // Reserve room for every enabled locale's translated URL in each child sitemap.
     $sourceBatchSize = max(1, intdiv(45000, max(1, count($localePrefixes) + 1)));
     $sourceOffset = ($page - 1) * $sourceBatchSize;
@@ -519,15 +531,15 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $pageLastmod = $publishedContentLastmod('page');
         $sourceRobotsSql = $pdo->quote($sourceDefaultRobots);
         $postCount = (int) $pdo->query(
-            "SELECT COUNT(*) FROM content_items
-             WHERE content_type = 'article' AND status = 'published'
-               AND COALESCE(robots, " . $sourceRobotsSql . ") NOT LIKE 'noindex%'"
+            "SELECT COUNT(*) FROM content_items ci
+             WHERE ci.content_type = 'article' AND ci.status = 'published'
+               AND (COALESCE(ci.robots, " . $sourceRobotsSql . ") NOT LIKE 'noindex%'" . $translationIndexableExists . ")"
         )->fetchColumn();
         $pageCountStatement = $pdo->prepare(
-            "SELECT COUNT(*) FROM content_items
-             WHERE content_type = 'page' AND status = 'published'
-               AND COALESCE(robots, " . $sourceRobotsSql . ") NOT LIKE 'noindex%'
-               AND (:home_check = 0 OR id <> :home_id)"
+            "SELECT COUNT(*) FROM content_items ci
+             WHERE ci.content_type = 'page' AND ci.status = 'published'
+               AND (COALESCE(ci.robots, " . $sourceRobotsSql . ") NOT LIKE 'noindex%'" . $translationIndexableExists . ")
+               AND (:home_check = 0 OR ci.id <> :home_id)"
         );
         $pageCountStatement->execute(['home_check' => $homepageId, 'home_id' => $homepageId]);
         $blogPublicId = null;
@@ -638,10 +650,10 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
 
     if ($map === 'post') {
         $statement = $pdo->query(
-            "SELECT id, public_id, slug, robots, COALESCE(updated_at, published_at) AS last_modified
-             FROM content_items WHERE content_type = 'article' AND status = 'published'
-               AND COALESCE(robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
-             ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
+            "SELECT ci.id, ci.public_id, ci.slug, ci.robots, COALESCE(ci.updated_at, ci.published_at) AS last_modified
+             FROM content_items ci WHERE ci.content_type = 'article' AND ci.status = 'published'
+               AND (COALESCE(ci.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'" . $translationIndexableExists . ")
+             ORDER BY ci.published_at DESC, ci.id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
         );
         $rows = [];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
@@ -666,11 +678,11 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
 
     if ($map === 'page') {
         $statement = $pdo->prepare(
-            "SELECT id, public_id, slug, robots, COALESCE(updated_at, published_at) AS last_modified
-             FROM content_items WHERE content_type = 'page' AND status = 'published'
-             AND (:homepage_id_check = 0 OR id <> :homepage_id_exclude)
-             AND COALESCE(robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
-             ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
+            "SELECT ci.id, ci.public_id, ci.slug, ci.robots, COALESCE(ci.updated_at, ci.published_at) AS last_modified
+             FROM content_items ci WHERE ci.content_type = 'page' AND ci.status = 'published'
+             AND (:homepage_id_check = 0 OR ci.id <> :homepage_id_exclude)
+             AND (COALESCE(ci.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'" . $translationIndexableExists . ")
+             ORDER BY ci.published_at DESC, ci.id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
         );
         $statement->execute([
             'homepage_id_check' => $homepageId,
