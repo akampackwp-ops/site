@@ -319,6 +319,22 @@ def brand_knowledge_command(args):
     }, ensure_ascii=False, indent=2))
 
 
+def review_brand_knowledge_command(args):
+    active_root = ensure_workspace()
+    from brand_knowledge import build_brand_knowledge, review_brand_knowledge
+    out = active_root / "output"
+    # Always rebuild first so decisions can only target the currently indexed source.
+    build_brand_knowledge(out)
+    record = review_brand_knowledge(out, args.candidate_id, args.decision, args.reason)
+    result = build_brand_knowledge(out)
+    print(json.dumps({
+        "review": record,
+        "approved_candidate_count": result["knowledge"]["summary"]["approved_candidate_count"],
+        "knowledge_file": result["json"],
+        "review_ledger": str(out / "brand-knowledge-reviews.json"),
+    }, ensure_ascii=False, indent=2))
+
+
 def visual_profile_command(args):
     active_root = ensure_workspace()
     out = active_root / "output"
