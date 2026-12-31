@@ -395,6 +395,29 @@ class InteractionAuditTests(unittest.TestCase):
         issues = collect_interaction_issues(inventory, [], [], focus_sequence=[])
         self.assertNotIn("form-control-not-seen-in-tab-traversal", [x["code"] for x in issues])
 
+
+    def test_reports_unnamed_radiogroup(self):
+        issues = collect_interaction_issues({"forms": [{"id": "survey", "fields": [],
+            "semanticGroups": [{"id": "choices", "role": "radiogroup", "visible": True,
+                                "controlCount": 3, "accessibleName": False}]}]}, [], [])
+        found = [x for x in issues if x["code"] == "semantic-form-group-no-accessible-name"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["severity"], "error")
+
+    def test_reports_unnamed_generic_form_group_as_warning(self):
+        issues = collect_interaction_issues({"forms": [{"id": "survey", "fields": [],
+            "semanticGroups": [{"id": "address", "role": "group", "visible": True,
+                                "controlCount": 2, "accessibleName": False}]}]}, [], [])
+        found = [x for x in issues if x["code"] == "semantic-form-group-no-accessible-name"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["severity"], "warning")
+
+    def test_accepts_named_semantic_form_group(self):
+        issues = collect_interaction_issues({"forms": [{"id": "survey", "fields": [],
+            "semanticGroups": [{"id": "choices", "role": "radiogroup", "visible": True,
+                                "controlCount": 3, "accessibleName": True}]}]}, [], [])
+        self.assertNotIn("semantic-form-group-no-accessible-name", [x["code"] for x in issues])
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
