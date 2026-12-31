@@ -928,8 +928,9 @@ if ($canServe) {
             }
             $segments = explode('/', $relative);
             array_pop($segments);
-            return (str_ends_with($fallbackHref, '/') ? rtrim($fallbackHref, '/') : $fallbackHref)
-                . '/' . implode('/', array_map('rawurlencode', $segments)) . '/';
+            $routePath = implode('/', array_map('rawurlencode', $segments));
+            $prefixPath = rtrim($fallbackHref, '/');
+            return $prefixPath . '/' . ($routePath !== '' ? $routePath . '/' : '');
         };
         $fallbackAnchors = [];
         $appendFallback = static function (string $targetLocale, string $href) use ($locale, $currentFallbackLocale, $normalizeFallbackLocale, $fallbackLabels, $fallbackFlags): string {
