@@ -402,6 +402,19 @@ def layout_concepts_command(args):
     result = write_concepts(args.spec, name, TOOL_DIR / "output" / "pages")
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
+def layout_previews_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    config_path = TOOL_DIR / "project.json"
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    site_root = args.site_root or config.get("site_root", "")
+    from layout_previews import build_layout_previews
+    result = build_layout_previews(args.report, TOOL_DIR / "output" / "previews",
+                                   site_root=site_root, overwrite=args.overwrite)
+    if result["page"] != name:
+        raise SystemExit(f"Concept report page mismatch: expected {name}, got {result['page']}.")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
 def build_page_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -536,6 +549,12 @@ def main():
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--spec", required=True, help="Source page specification JSON.")
     p.set_defaults(func=layout_concepts_command)
+    p = sub.add_parser("layout-previews", help="Build isolated browser previews for the three layout concepts.")
+    p.add_argument("name", help="Target HTML filename matching the concepts report.")
+    p.add_argument("--report", required=True, help="JSON report produced by layout-concepts.")
+    p.add_argument("--site-root", help="Override configured site root for docs-brand claim-source checks.")
+    p.add_argument("--overwrite", action="store_true", help="Replace this page's existing isolated preview directory.")
+    p.set_defaults(func=layout_previews_command)
     p = sub.add_parser("build-page", help="Compile a reviewed structured JSON specification into semantic HTML and isolated page CSS.")
     p.add_argument("name", help="Target HTML filename; create its skeleton first with add-page.")
     p.add_argument("--spec", required=True, help="Structured page specification JSON.")
