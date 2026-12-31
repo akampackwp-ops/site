@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -218,6 +218,27 @@ def validate_spec(spec, page_name, site_root):
                 if "detail" in item and not isinstance(item["detail"],str):
                     raise ValueError("Stat detail must be text.")
                 validate_brand_source(item["source"],site_root)
+        if kind=="logo-cloud":
+            items=section.get("items")
+            if not isinstance(items,list) or not 2<=len(items)<=24:
+                raise ValueError("logo-cloud requires between two and twenty-four items.")
+            for item in items:
+                if not isinstance(item,dict) or not all(isinstance(item.get(key),str) and item[key].strip() for key in ("name","src","alt")):
+                    raise ValueError("Each logo requires a name, image src, and meaningful alt text.")
+                safe_url(item["src"],image=True)
+                if item.get("href"): safe_url(item["href"])
+        if kind=="testimonials":
+            items=section.get("items")
+            if not isinstance(items,list) or not 1<=len(items)<=12:
+                raise ValueError("testimonials requires between one and twelve items.")
+            for item in items:
+                if not isinstance(item,dict) or not all(isinstance(item.get(key),str) and item[key].strip() for key in ("quote","source")):
+                    raise ValueError("Each testimonial requires a quote and a docs-brand source path.")
+                if "author" in item and not isinstance(item["author"],str):
+                    raise ValueError("Testimonial author must be text.")
+                if "role" in item and not isinstance(item["role"],str):
+                    raise ValueError("Testimonial role must be text.")
+                validate_brand_source(item["source"],site_root)
         if kind=="feature-grid":
             items=section.get("items")
             if not isinstance(items,list) or not items: raise ValueError("feature-grid requires items.")
@@ -414,6 +435,26 @@ def render_section(section, prefix, index):
             if item.get("detail"): out.append(f'<span>{esc(item["detail"])}</span>')
             out.append("</dd></div>")
         out.append("</dl>")
+    elif kind=="logo-cloud":
+        out.append(f'<h2>{heading}</h2><ul class="{prefix}__logo-cloud">')
+        for item in section["items"]:
+            out.append("<li>")
+            logo=f'<img src="{esc(safe_url(item["src"],image=True))}" alt="{esc(item["alt"])}" loading="lazy" decoding="async">'
+            if item.get("href"): logo=f'<a href="{esc(safe_url(item["href"]))}" aria-label="{esc(item["name"])}">{logo}</a>'
+            out.append(logo)
+            out.append(f'<span>{esc(item["name"])}</span></li>')
+        out.append("</ul>")
+    elif kind=="testimonials":
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__testimonials">')
+        for item in section["items"]:
+            out.append(f'<figure class="{prefix}__testimonial"><blockquote><p>{esc(item["quote"])}</p></blockquote>')
+            if item.get("author") or item.get("role"):
+                out.append("<figcaption>")
+                if item.get("author"): out.append(f'<cite>{esc(item["author"])}</cite>')
+                if item.get("role"): out.append(f'<span>{esc(item["role"])}</span>')
+                out.append("</figcaption>")
+            out.append("</figure>")
+        out.append("</div>")
     elif kind=="feature-grid":
         out.append(f"<h2>{heading}</h2><div class=\"{prefix}__grid\">")
         for item in section["items"]:
@@ -485,6 +526,19 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__card-content p {{ margin:0 0 16px; }}
 .{prefix}__card-link {{ margin-block-start:auto; color:var(--{prefix}-primary); font-weight:600; text-underline-offset:3px; }}
 .{prefix}__stats {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:{tokens["grid_gap_px"]}px; margin:0; }}
+.{prefix}__logo-cloud {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; margin:0; padding:0; list-style:none; }}
+.{prefix}__logo-cloud li {{ display:flex; min-width:0; min-height:100px; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:12px; text-align:center; }}
+.{prefix}__logo-cloud img {{ display:block; width:auto; max-width:min(100%,180px); height:auto; max-height:64px; object-fit:contain; }}
+.{prefix}__logo-cloud a {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; }}
+.{prefix}__logo-cloud span {{ font-size:.9em; color:var(--{prefix}-muted); }}
+.{prefix}__testimonials {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__testimonial {{ display:flex; flex-direction:column; min-width:0; margin:0; padding:clamp(18px,3vw,28px); border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}
+.{prefix}__testimonial blockquote {{ margin:0; }}
+.{prefix}__testimonial blockquote p {{ margin:0; line-height:1.9; }}
+.{prefix}__testimonial figcaption {{ display:flex; flex-direction:column; gap:3px; margin-block-start:18px; }}
+.{prefix}__testimonial cite {{ font-style:normal; font-weight:700; }}
+.{prefix}__testimonial figcaption span {{ color:var(--{prefix}-muted); font-size:.9em; }}
+
 .{prefix}__stat {{ min-width:0; padding:20px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}
 .{prefix}__stat dt {{ color:var(--{prefix}-muted); }}
 .{prefix}__stat dd {{ display:flex; flex-direction:column; gap:4px; margin:8px 0 0; }}
