@@ -492,3 +492,34 @@ python .\\html_tools.py interaction-audit about.html --target "C:\\path\\to\\abo
 این ممیزی فهرست لینک‌ها، کنترل‌ها، فرم‌ها، عناصر قابل فوکوس، مقصد fragmentها و توالی نمونه‌برداری‌شده Tab را ثبت می‌کند. برای عنصرهای بومی `details/summary` یک تغییر وضعیت موقت انجام می‌دهد و بلافاصله وضعیت قبلی را برمی‌گرداند. خطاهای JavaScript و درخواست‌های ناموفق نیز ثبت می‌شوند.
 
 **ایمنی اجرا:** هیچ فرم یا دکمه‌ای ارسال/فعال نمی‌شود و لینک خارجی باز نمی‌شود؛ زیرا ممکن است عملیات غیرقابل‌بازگشت، خرید، ارسال پیام یا تغییر داده انجام دهند. کنترل‌های `aria-expanded` فقط شناسایی می‌شوند و برای آزمون کامل باید سناریوی اختصاصی و مجاز تعریف شود. این ابزار تست جامع end-to-end نیست و صحت عملکرد منوها، مودال‌ها یا منطق کسب‌وکار را تضمین نمی‌کند. گزارش فقط شواهد مشاهده‌شده را ارائه می‌کند و تأیید انتشار نمی‌دهد.
+
+
+## سناریوهای کنترل‌شده تعاملات
+
+برای آزمون رفتارهای مشخص رابط کاربری، یک فایل JSON سناریو بسازید. نمونه زیر یک منوی موبایل را باز می‌کند، وضعیت قابل مشاهده آن را بررسی می‌کند و سپس یک فیلد جست‌وجو را پر می‌کند:
+
+~~~json
+{
+  "steps": [
+    {"action": "click", "selector": "[data-testid='mobile-menu-toggle']"},
+    {"action": "expect_visible", "selector": "[data-testid='mobile-menu']"},
+    {"action": "fill", "selector": "input[name='q']", "value": "sample"},
+    {"action": "expect_attribute", "selector": "input[name='q']", "attribute": "value", "expected": "sample"}
+  ]
+}
+~~~
+
+فایل را مثلاً در `output/pages/about.scenario.json` ذخیره و اجرا کنید:
+
+~~~powershell
+python .\\html_tools.py scenario-run about.html --scenario ".\\output\\pages\\about.scenario.json" --target "http://akampack.local/about"
+~~~
+
+خروجی:
+- `output/pages/about.scenario-run.json`
+- `output/pages/about.scenario-run.md`
+- `output/pages/about.scenario.png`
+
+عملیات مجاز محدود به `click`، `fill`، `check`، `uncheck`، `select_option`، `expect_visible`، `expect_hidden`، `expect_text`، `expect_attribute` و `wait_for` است. selector و مقدار هر مرحله باید صریحاً در فایل سناریو مشخص شود. اگر یک مرحله شکست بخورد، اجرا متوقف می‌شود.
+
+**محدودیت ایمنی مهم:** ارسال فرم، کلیک روی کنترل submit/reset/file، ناوبری خارجی و کلیک‌های تصادفی پشتیبانی نمی‌شوند. آزمون را روی محیط محلی یا staging و با داده آزمایشی اجرا کنید؛ اجرای سناریو ممکن است state رابط را تغییر دهد. سناریوی تأییدشده را فقط پس از بازبینی انسانی به کار ببرید. عبور سناریو صرفاً همان مراحل را در همان اجرا ثابت می‌کند و مجوز انتشار یا تأیید کامل محصول نیست.
