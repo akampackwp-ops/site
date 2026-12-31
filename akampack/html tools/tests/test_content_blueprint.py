@@ -16,6 +16,23 @@ class ContentBlueprintTests(unittest.TestCase):
    self.assertEqual(section["draft_slots"][0]["text"],"")
    self.assertFalse(result["readiness"]["html_generation_authorized"])
    self.assertFalse(result["quality_checks"]["all_claims_have_source_paths"])
+ def test_brand_knowledge_conflict_is_attached_to_matching_section(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); pages=out/"pages"; pages.mkdir()
+   (pages/"capacity.design-brief.json").write_text(json.dumps({"page":{"goal":"ظرفیت تولید"}}),encoding="utf-8")
+   (pages/"capacity.page-architecture.json").write_text(json.dumps({"page":{"filename":"capacity.html","goal":"ظرفیت تولید"},"section_map":[{"id":"offer","role":"offer","purpose":"ظرفیت تولید روزانه","content_inputs":[]}]}),encoding="utf-8")
+   (out/"brand-docs-index.json").write_text("[]",encoding="utf-8")
+   (out/"brand-knowledge.json").write_text(json.dumps({
+    "status":"review_required",
+    "candidates":[{"candidate_id":"F0001","text":"ظرفیت تولید روزانه این مجموعه ۲۰ تن است.","category":"capacity_or_output","source":{"path":"docs-brand/a.md","line":2},"review_status":"conflicted_requires_review","approval":False}],
+    "conflicts":[{"conflict_id":"C0001","candidate_ids":["F0001","F0002"],"source_paths":["docs-brand/a.md","docs-brand/b.md"],"status":"requires_human_resolution","blocking":True}]
+   },ensure_ascii=False),encoding="utf-8")
+   result=build_content_blueprint(out,"capacity.html")["blueprint"]
+   section=result["sections"][0]
+   self.assertEqual(section["evidence_status"],"conflicts_require_human_resolution")
+   self.assertEqual(section["knowledge_conflicts"][0]["conflict_id"],"C0001")
+   self.assertFalse(section["knowledge_candidates"][0]["approval"])
+
  def test_no_source_means_gap_not_fabrication(self):
   with tempfile.TemporaryDirectory() as tmp:
    out=Path(tmp); pages=out/"pages"; pages.mkdir()
