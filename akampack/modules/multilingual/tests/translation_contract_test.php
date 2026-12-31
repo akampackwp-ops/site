@@ -543,6 +543,10 @@ $assert(str_contains($translationsLanding, "/admin/settings.php?tab=languages")
     && str_contains($service, "pending_body_html_path = IF(:current_source = 1, NULL, pending_body_html_path)")
     && str_contains($service, 'cms_multilingual_purge_generated_file('),
     'translations menu opens the correct language tab and verified promotion clears and retires the private draft');
+$sharedCompleteStart = strpos($service, 'function cms_multilingual_shared_translations_complete(');
+$sharedCompleteEnd = is_int($sharedCompleteStart) ? strpos($service, "\nfunction ", $sharedCompleteStart + 10) : false;
+$sharedCompleteSource = is_int($sharedCompleteStart) && is_int($sharedCompleteEnd)
+    ? substr($service, $sharedCompleteStart, $sharedCompleteEnd - $sharedCompleteStart) : '';
 $assert(!str_contains($settingsContent, 'shared-translation-panel')
     && !str_contains($settingsContent, 'shared-translation-save.php')
     && !str_contains($settingsContent, "['pages' => 0, 'articles' => 0, 'shared' => 0]")
@@ -550,10 +554,11 @@ $assert(!str_contains($settingsContent, 'shared-translation-panel')
     && str_contains($sharedTranslationSave, 'cms_csrf_valid')
     && str_contains($sharedTranslationSave, 'source_hash')
     && str_contains($service, 'function cms_multilingual_shared_translation_approve')
-    && str_contains($service, 'function cms_multilingual_shared_translations_complete')
+    && $sharedCompleteSource !== ''
+    && str_contains($sharedCompleteSource, 'cms_multilingual_assert_target_html_localized((string) $row[\'translation\'], $locale)')
     && str_contains($service, 'function cms_multilingual_build_shared_chrome')
     && str_contains($service, 'cms_multilingual_build_shared_chrome($pdo, $locale'),
-    'manual shared translation editor is removed while the protected internal translation service and localized header/footer builder remain available');
+    'shared chrome is built only from approved translations that pass destination-language and digit validation');
 
 
 
