@@ -693,30 +693,7 @@ foreach ($promptLocales as $locale) {
             . ' | وضعیت: ' . (($review['status'] ?? '') === 'draft' ? 'ترجمه اولیه' : 'منبع تغییر کرده؛ بازبینی و همگام‌سازی کامل سکشن‌های تغییرکرده');
     }
     if ($sharedReviews !== []) {
-        $languageReviewPromptLines[] = 'اجزای مشترک نیازمند ترجمه یا بازبینی (این موارد در SQL ذخیره می‌شوند و فایل HTML مشترک را مستقیم ویرایش نکن):';
-        $sharedDeliveryPath = cms_multilingual_shared_translation_delivery_path($locale);
-        $languageReviewPromptLines[] = 'فایل تحویل JSON دقیقاً در این مسیر GitHub ساخته یا به‌روزرسانی شود؛ هیچ مسیر دیگری نساز:';
-        $languageReviewPromptLines[] = $sharedDeliveryPath;
-        $languageReviewPromptLines[] = 'اگر فایل از قبل وجود دارد، آن را بخوان و با یک بسته کامل برای همه موارد مشترک معوق همین زبان جایگزین کن. فایل باید UTF-8 بدون BOM و JSON معتبر بدون Markdown باشد. پس از دریافت موفق، CMS آن را حذف می‌کند.';
-        $sharedPayload = [];
-        foreach ($sharedReviews as $sharedReview) {
-            $key = (string) ($sharedReview['component_key'] ?? '');
-            $sourceHash = (string) ($sharedReview['source_hash'] ?? '');
-            $sourceText = (string) ($sharedReview['source'] ?? '');
-            $languageReviewPromptLines[] = '- component_key: ' . $key
-                . ' | source_hash: ' . $sourceHash
-                . ' | متن فارسی: ' . json_encode($sourceText, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-            $sharedPayload[] = [
-                'component_key' => $key,
-                'source_hash' => $sourceHash,
-                'translation' => '<متن ترجمه‌شده>',
-            ];
-        }
-        $languageReviewPromptLines[] = 'خروجی این بخش را فقط به شکل JSON معتبر و بدون Markdown برگردان؛ مقدار locale دقیقاً همین زبان باشد و همه کلیدها حفظ شوند:';
-        $languageReviewPromptLines[] = json_encode(
-            ['locale' => $locale, 'translations' => $sharedPayload],
-            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
-        );
+        $languageReviewPromptLines[] = cms_multilingual_shared_translation_notice_block($locale, $sharedReviews);
     }
 }
 $languageReviewPrompt = implode("\n", $languageReviewPromptLines);
