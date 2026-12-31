@@ -193,6 +193,50 @@ class BrandKnowledgeTests(unittest.TestCase):
                 )
 
 
+    def test_knowledge_map_preserves_explicit_section_and_scope_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            source = (
+                "# محصولات\\n"
+                "## فیلم کشاورزی\\n"
+                "این فیلم برای بسته‌بندی علوفه و یونجه مناسب است و به‌صورت دستی استفاده می‌شود.\\n"
+                "## فیلم صنعتی\\n"
+                "این فیلم صنعتی برای خطوط تولید ماشینی عرضه می‌شود.\\n"
+            )
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "products.md", "text": source}
+            ], ensure_ascii=False), encoding="utf-8")
+            result = build_brand_knowledge(out)["knowledge"]
+            agricultural = next(item for item in result["candidates"] if "علوفه" in item["text"])
+            industrial = next(item for item in result["candidates"] if "خطوط تولید" in item["text"])
+            self.assertEqual(agricultural["subject_context"], ["محصولات", "فیلم کشاورزی"])
+            self.assertEqual(industrial["subject_context"], ["محصولات", "فیلم صنعتی"])
+            self.assertIn(
+                {"type": "application", "explicit_terms": ["علوفه", "بسته‌بندی"]},
+                agricultural["scope_signals"],
+            )
+            self.assertTrue(result["knowledge_map"]["sections"])
+            self.assertTrue(any(
+                section["section"] == "محصولات / فیلم کشاورزی"
+                and agricultural["candidate_id"] in section["candidate_ids"]
+                for section in result["knowledge_map"]["sections"]
+            ))
+            self.assertEqual(
+                result["knowledge_map"]["relationship_policy"],
+                "Shared section/category/terms are navigation hints only, not factual equivalence or proof of product applicability.",
+            )
+
+    def test_knowledge_map_does_not_invent_section_when_source_has_no_heading(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "plain.txt", "text": "ظرفیت تولید روزانه این مجموعه ۲۰ تن است."}
+            ], ensure_ascii=False), encoding="utf-8")
+            result = build_brand_knowledge(out)["knowledge"]
+            self.assertEqual(result["candidates"][0]["subject_context"], [])
+            self.assertEqual(result["knowledge_map"]["sections"], [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
