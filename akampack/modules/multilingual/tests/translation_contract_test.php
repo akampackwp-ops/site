@@ -128,17 +128,28 @@ $assert($workerSource !== ''
     && str_contains($sectionMemory, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
 
+$githubApiSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/github.php');
 $assert(!str_contains($sharedTranslationSave, 'translations_json')
     && !str_contains($settingsContent, 'language-shared-import')
     && !str_contains($settingsContent, 'sharedTranslationReviewsByLocale'),
-    'shared translation JSON is not exposed through an unsupported manual language-settings import');
+    'shared translation delivery is not exposed through a manual language-settings import');
 $assert(str_contains($githubAdmin, 'cms_multilingual_shared_translation_review($reviewDb, $locale)')
     && str_contains($githubAdmin, '$languageSharedWaitingCount')
     && str_contains($githubAdmin, 'component_key')
     && str_contains($githubAdmin, 'source_hash')
-    && str_contains($githubAdmin, 'تا زمانی که مسیر دریافت و تأیید خودکار آن در CMS فراهم نشده')
-    && str_contains($githubAdmin, 'هیچ فایل، سفارش یا وضعیت انتشاری برای آن نساز یا تغییر نده'),
-    'the GitHub prompt counts shared UI gaps but forbids unsupported file or state creation until automated receipt exists');
+    && str_contains($githubAdmin, 'cms_multilingual_shared_translation_delivery_path($locale)')
+    && str_contains($githubAdmin, 'فایل تحویل JSON دقیقاً در این مسیر GitHub'),
+    'the GitHub prompt includes shared UI gaps and one exact locale-scoped delivery path');
+$assert(str_contains($service, 'function cms_multilingual_shared_translation_approve_batch')
+    && str_contains($service, 'function cms_multilingual_receive_shared_translation_deliveries')
+    && str_contains($service, "cms_github_workspace_request('DELETE', $remotePath")
+    && str_contains($service, 'cms_multilingual_assert_target_html_localized($translation, $locale)'),
+    'shared JSON deliveries are validated, atomically approved and consumed only after successful import');
+$assert(str_contains($githubApiSource, 'shared-translations/multilingual-')
+    && str_contains($githubApiSource, '\\.json'),
+    'GitHub path allowlist permits only the locale-scoped shared translation delivery JSON files');
+$assert(str_contains($githubAdmin, 'cms_multilingual_receive_shared_translation_deliveries($translationDb, 100)'),
+    'the manual GitHub receive action imports validated shared translation deliveries');
 
 $assert(str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
     && str_contains($settingsContent, '$queuedDraftBuildCount')
