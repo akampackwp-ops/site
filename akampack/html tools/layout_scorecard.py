@@ -66,18 +66,29 @@ def _css_metrics(path):
         "uses_reduced_motion":bool(re.search(r"prefers-reduced-motion",source)),
         "uses_focus_visible":bool(re.search(r":focus-visible",source))}
 
-def compare_layout_previews(manifest_path, output_dir, evidence_path=None):
+def compare_layout_previews(manifest_path, output_dir, evidence_path=None, expected_page=None):
     manifest=_read_json(manifest_path)
     if not isinstance(manifest,dict) or not isinstance(manifest.get("previews"),list) or len(manifest["previews"])!=3:
         raise ValueError("A valid layout-previews manifest with exactly three previews is required.")
+    if expected_page and manifest.get("page") != expected_page:
+        raise ValueError(f"Preview manifest page mismatch: expected {expected_page}, got {manifest.get('page')}.")
+    preview_root=Path(manifest.get("preview_root","")).resolve()
+    if not preview_root.is_dir() or preview_root.is_symlink():
+        raise ValueError("Preview manifest root is missing or is not a safe directory.")
     evidence=_read_json(evidence_path) if evidence_path else {}
     if not isinstance(evidence,dict): raise ValueError("Evidence mapping must be a JSON object.")
     results=[]
     for item in manifest["previews"]:
         key=item.get("id")
         if key not in {"narrative","image-led","conversion"}: raise ValueError("Unknown concept id in preview manifest.")
-        html_path=Path(item["html"]).resolve(); css_path=Path(item["css"]).resolve()
-        if not html_path.is_file() or not css_path.is_file(): raise ValueError(f"Preview files are missing for {key}.")
+        expected_dir=(preview_root/key).resolve()
+        try: expected_dir.relative_to(preview_root)
+        except ValueError: raise ValueError("Concept directory resolves outside the preview root.")
+        html_path=Path(item.get("html","")).resolve(); css_path=Path(item.get("css","")).resolve()
+        if expected_dir.is_symlink() or html_path != expected_dir/"index.html" or css_path != expected_dir/"preview.css":
+            raise ValueError(f"Preview paths are not confined to the expected concept directory: {key}.")
+        if not html_path.is_file() or not css_path.is_file() or html_path.is_symlink() or css_path.is_symlink():
+            raise ValueError(f"Preview files are missing or unsafe for {key}.")
         parser=MetricsParser(); parser.feed(html_path.read_text(encoding="utf-8-sig",errors="replace"))
         duplicates=sorted({x for x in parser.ids if parser.ids.count(x)>1})
         ev=evidence.get(key,{})
