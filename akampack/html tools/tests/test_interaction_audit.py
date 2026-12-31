@@ -49,6 +49,28 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertEqual(contracts["data-gallery-item"]["contexts"], ["gallery"])
         self.assertTrue(any(edge["relation"] == "declares-data-attribute" for edge in graph["edges"]))
 
+    def test_flags_visible_menu_trigger_not_seen_in_keyboard_traversal(self):
+        issues = collect_interaction_issues({
+            "controls": [{
+                "id": "main-menu-toggle", "tag": "button", "name": "Menu",
+                "visible": True, "disabled": False, "tabIndex": 0,
+                "haspopup": "menu", "controls": "main-menu",
+                "controls_target_exists": True
+            }]
+        }, [], [], None, [{"id": "search", "text": "Search"}])
+        self.assertIn("menu-trigger-not-seen-in-tab-traversal", [item["code"] for item in issues])
+
+    def test_accepts_menu_trigger_seen_in_keyboard_traversal(self):
+        issues = collect_interaction_issues({
+            "controls": [{
+                "id": "main-menu-toggle", "tag": "button", "name": "Menu",
+                "visible": True, "disabled": False, "tabIndex": 0,
+                "haspopup": "menu", "controls": "main-menu",
+                "controls_target_exists": True
+            }]
+        }, [], [], None, [{"id": "main-menu-toggle", "text": "Menu"}])
+        self.assertNotIn("menu-trigger-not-seen-in-tab-traversal", [item["code"] for item in issues])
+
     def test_reports_broken_aria_menu_and_expanded_control_relationships(self):
         issues = collect_interaction_issues({
             "controls": [
