@@ -1051,6 +1051,11 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             $deleted[] = $trackedPath;
         }
     }
+    if ($direction !== 'send') {
+        // Receiving reviewed locale HTML may make previously missing published
+        // destination files available; refresh page-to-page links after the pull.
+        cms_multilingual_build_page_identity_map($pdo);
+    }
     return ['direction' => $direction, 'synced' => $synced, 'pulled' => $pulled, 'unchanged' => $unchanged, 'deleted' => $deleted];
 }
 
