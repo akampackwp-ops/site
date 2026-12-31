@@ -1800,10 +1800,6 @@ function cms_multilingual_migrate_legacy_russian_locale(PDO $pdo): bool
 {
     $legacy = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru-RU' LIMIT 1")->fetchColumn();
     $hasLegacyRow = $legacy !== false;
-    if (!$hasLegacyRow && !is_dir($oldDirectory)) {
-        $pdo->exec("UPDATE mod_multilingual_prefix_redirects SET locale = 'ru' WHERE locale = 'ru-RU'");
-        return false;
-    }
     $canonical = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1")->fetchColumn();
     if ($hasLegacyRow && $canonical !== false) {
         throw new RuntimeException('روسی قدیمی ru-RU و روسی استاندارد ru هم‌زمان در دیتابیس وجود دارند؛ ادغام خودکار امن نیست.');
@@ -1820,15 +1816,29 @@ function cms_multilingual_migrate_legacy_russian_locale(PDO $pdo): bool
         'mod_multilingual_github_artifacts' => ['html_path'],
     ];
     $available = [];
+    $legacyReferences = false;
     foreach ($tables as $table => $columns) {
         if ($pdo->query('SHOW TABLES LIKE ' . $pdo->quote($table))->fetchColumn() === false) continue;
         $tableColumns = $pdo->query('SHOW COLUMNS FROM ' . $table)->fetchAll(PDO::FETCH_COLUMN);
         $available[$table] = $tableColumns;
-        if (in_array('locale', $columns, true) && in_array('locale', $tableColumns, true)) {
-            $targetRows = (int) $pdo->query("SELECT COUNT(*) FROM " . $table . " WHERE locale = 'ru'")->fetchColumn();
-            if ($targetRows > 0) {
-                throw new RuntimeException('برای مهاجرت روسی، ردیف‌های ru از قبل در جدول ' . $table . ' وجود دارند؛ هیچ داده‌ای تغییر نکرد.');
-            }
+        foreach ($columns as $column) {
+            if (!in_array($column, $tableColumns, true)) continue;
+            $hasLegacyValue = $column === 'locale'
+                ? (int) $pdo->query("SELECT COUNT(*) FROM " . $table . " WHERE locale = 'ru-RU'")->fetchColumn() > 0
+                : (int) $pdo->query("SELECT COUNT(*) FROM " . $table . " WHERE " . $column . " LIKE 'published/ru-RU/%'")->fetchColumn() > 0;
+            if ($hasLegacyValue) $legacyReferences = true;
+        }
+    }
+    if (!$hasLegacyRow && !is_dir($oldDirectory) && !$legacyReferences) {
+        $pdo->exec("UPDATE mod_multilingual_prefix_redirects SET locale = 'ru' WHERE locale = 'ru-RU'");
+        return false;
+    }
+    foreach ($tables as $table => $columns) {
+        if (!isset($available[$table]) || !in_array('locale', $columns, true)
+            || !in_array('locale', $available[$table], true)) continue;
+        $targetRows = (int) $pdo->query("SELECT COUNT(*) FROM " . $table . " WHERE locale = 'ru'")->fetchColumn();
+        if ($targetRows > 0) {
+            throw new RuntimeException('برای مهاجرت روسی، ردیف‌های ru از قبل در جدول ' . $table . ' وجود دارند؛ هیچ داده‌ای تغییر نکرد.');
         }
     }
     if (isset($available['mod_multilingual_github_artifacts'])
