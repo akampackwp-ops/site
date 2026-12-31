@@ -51,6 +51,23 @@ $nonLatinSharedReview = cms_multilingual_shared_translation_review_from_rows([$s
 $assert(count($nonLatinSharedReview) === 1 && ($nonLatinSharedReview[0]['reason'] ?? '') === 'invalid-language-or-digits',
     'shared translations with non-ASCII digits are rejected before publication');
 
+$assert(cms_multilingual_shared_translation_is_valid_for_source(
+    $sharedReviewSource['source'],
+    'Primary navigation',
+    'en'
+), 'a valid approved shared translation is protected from replacement');
+$assert(!cms_multilingual_shared_translation_is_valid_for_source(
+    $sharedReviewSource['source'],
+    'Primary navigation ۲',
+    'en'
+), 'an approved shared translation with non-ASCII digits is repairable');
+$assert(!cms_multilingual_shared_translation_is_valid_for_source(
+    $sharedReviewSource['source'],
+    $sharedReviewSource['source'],
+    'en'
+), 'an approved source-copy shared translation is repairable');
+
+
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
 $sharedBatchStart = strpos($service, 'function cms_multilingual_shared_translation_approve_batch(');
 $sharedBatchEnd = is_int($sharedBatchStart) ? strpos($service, "\nfunction ", $sharedBatchStart + 10) : false;
@@ -61,6 +78,8 @@ $assert($sharedBatchSource !== ''
     && str_contains($sharedBatchSource, 'cms_multilingual_shared_key_is_registered($key)')
     && str_contains($sharedBatchSource, 'cms_multilingual_assert_target_html_localized($translation, $locale)')
     && str_contains($sharedBatchSource, 'cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale)')
+    && str_contains($sharedBatchSource, 'cms_multilingual_shared_translation_is_valid_for_source(')
+    && str_contains($sharedBatchSource, 'ترجمهٔ تأییدشدهٔ معتبر این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.')
     && str_contains($sharedBatchSource, '$pdo->beginTransaction()')
     && str_contains($sharedBatchSource, '$pdo->rollBack()'),
     'shared translation delivery approval validates current source hashes, target language, Latin digits and protected tokens atomically');
