@@ -86,10 +86,12 @@ class SitemapAuditTests(unittest.TestCase):
     def test_hreflang_accepts_legacy_fa_ir_but_emits_canonical_fa(self):
         self.assertEqual(audit.HREFLANG_LANGUAGE["fa"], "fa")
         self.assertEqual(audit.HREFLANG_LANGUAGE["fa-IR"], "fa")
-        links = audit.build_hreflang_links({
-            "fa": "https://akampack.com/",
-            "en": "https://akampack.com/en/",
-        })
+        links = audit.build_hreflang_links([
+            {"locale": "fa", "canonical_url": "https://akampack.com/", "translation_group_id": "home",
+             "translation_status": "published", "equivalence_verified": True},
+            {"locale": "en", "canonical_url": "https://akampack.com/en/", "translation_group_id": "home",
+             "translation_status": "published", "equivalence_verified": True},
+        ], "home")
         self.assertEqual([item["hreflang"] for item in links], ["fa", "en", "x-default"])
 
     def test_inventory_recognizes_all_configured_locale_prefixes_and_directions(self):
