@@ -16,7 +16,8 @@ header('Pragma: no-cache');
 
 $report = [
     'checked' => 0, 'match' => 0, 'mismatch' => 0, 'missing' => 0,
-    'legacy' => 0, 'invalid' => 0, 'items' => [], 'truncated' => false,
+    'legacy' => 0, 'invalid' => 0, 'skipped' => 0, 'items' => [], 'truncated' => false,
+    'bytes_processed' => 0,
 ];
 $error = '';
 $favicon = ['status' => 'unknown', 'public_id' => '', 'detail' => 'تنظیم فایکون بررسی نشده است.'];
@@ -50,11 +51,13 @@ try {
     $total = (int) $pdo->query('SELECT COUNT(*) FROM media_items')->fetchColumn();
     $report['total'] = $total;
     $limit = 2000;
+    $byteBudget = 536870912;
     $rows = $pdo->query(
         'SELECT public_id, stored_name, content_sha256, mime_type, file_size
          FROM media_items ORDER BY id LIMIT ' . $limit
     )->fetchAll(PDO::FETCH_ASSOC);
     $report['truncated'] = $total > count($rows);
+    $report['row_truncated'] = $report['truncated'];
 
     $safeName = static fn (string $name): bool =>
         preg_match('/\\A[A-Za-z0-9_\\p{L}\\p{N}][A-Za-z0-9._ \\p{L}\\p{N}-]{0,254}\\.(?:jpg|jpeg|png|webp|mp4|webm)\\z/uD', $name) === 1
@@ -104,7 +107,15 @@ try {
             continue;
         }
         $actualSize = @filesize($file);
-        $actualHash = @hash_file('sha256', $file);
+        if (is_int($actualSize) && $actualSize > ($byteBudget - $report['bytes_processed'])) {
+            $item['status'] = 'skipped';
+            $item['detail'] = 'برای جلوگیری از فشار زیاد به سرور، این فایل از سقف ۵۱۲ مگابایت پردازش این نوبت عبور می‌کند.';
+            $report['skipped']++;
+            $report['truncated'] = true;
+            $report['items'][] = $item;
+            continue;
+        }
+        $actualHash = is_int($actualSize) ? @hash_file('sha256', $file) : false;
         $actualMime = class_exists(finfo::class) ? (new finfo(FILEINFO_MIME_TYPE))->file($file) : false;
         if (!is_int($actualSize) || !is_string($actualHash)
             || $actualSize !== (int) ($row['file_size'] ?? -1)
@@ -115,6 +126,7 @@ try {
             $report['items'][] = $item;
             continue;
         }
+        $report['bytes_processed'] += $actualSize;
         $item['file_hash'] = substr($actualHash, 0, 16) . '…';
         if ($expected === '') {
             $item['status'] = 'legacy';
@@ -212,8 +224,11 @@ try {
 <span>مفقود: <?= (int) $report['missing'] ?></span>
 <span>بدون هش قدیمی: <?= (int) $report['legacy'] ?></span>
 <span>نامعتبر: <?= (int) $report['invalid'] ?></span>
+<span>ردشده به‌علت سقف حجم: <?= (int) $report['skipped'] ?></span>
+<span>حجم پردازش‌شده: <?= number_format((int) $report['bytes_processed'] / 1048576, 1) ?> مگابایت</span>
 </div>
-<?php if ($report['truncated']): ?><div class="notice">به علت محدودیت ایمنی، فقط ۲۰۰۰ رکورد اول بررسی شد؛ گزارش کامل نیست.</div><?php endif; ?>
+<?php if ($report['row_truncated'] ?? false): ?><div class="notice">به علت محدودیت تعداد، فقط ۲۰۰۰ رکورد اول بررسی شد.</div><?php endif; ?>
+<?php if ($report['skipped'] > 0): ?><div class="notice">به سقف پردازش ۵۱۲ مگابایت رسیدیم؛ <?= (int) $report['skipped'] ?> فایل در این نوبت هش‌گیری نشد و گزارش کامل نیست.</div><?php endif; ?>
 <h3>وضعیت فایکون</h3>
 <p><?= cms_escape($favicon['detail']) ?> <small class="media-integrity-muted">شناسه: <?= cms_escape($favicon['public_id'] ?: '—') ?> | فایل manifest: <?= cms_escape($favicon['manifest'] ?? 'نامشخص') ?></small></p>
 <?php if ($report['items'] === []): ?><div class="empty">رکورد رسانه‌ای برای بررسی وجود ندارد.</div><?php else: ?>
@@ -235,7 +250,7 @@ try {
 </table>
 </div>
 <?php endif; ?>
-<p class="hint">برای امنیت، فقط ۱۶ نویسهٔ اول هش نمایش داده می‌شود. موارد «بدون هش قدیمی» به معنی خرابی فایل نیستند؛ فقط هش در دیتابیس ثبت نشده است. هیچ تعمیر خودکاری انجام نمی‌شود.</p>
+<p class="hint">برای امنیت، فقط ۱۶ نویسهٔ اول هش نمایش داده می‌شود. موارد «بدون هش قدیمی» به معنی خرابی فایل نیستند؛ فقط هش در دیتابیس ثبت نشده است. هیچ تعمیر خودکاری انجام نمی‌شود. در هر نوبت حداکثر ۵۱۲ مگابایت داده برای محاسبه هش خوانده می‌شود.</p>
 <?php endif; ?>
 <form method="get"><button type="submit">اجرای دوبارهٔ بررسی</button></form>
 </section>
