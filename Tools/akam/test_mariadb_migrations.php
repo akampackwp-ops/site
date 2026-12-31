@@ -544,6 +544,21 @@ try {
             && $migratedRussianAlias === 'ru',
             'legacy ru-RU language rows and redirect aliases migrate to canonical ru before language settings are saved');
 
+        cms_multilingual_save_language($pdo, [
+            'locale' => 'ru',
+            'url_prefix' => 'ru',
+            'native_name' => 'روسی',
+            'english_name' => 'Russian',
+            'direction' => 'ltr',
+            'robots' => 'index,follow',
+            'enabled' => true,
+        ], false);
+        $savedRussianEnabled = (int) $pdo->query(
+            "SELECT is_enabled FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1"
+        )->fetchColumn();
+        $assert($savedRussianEnabled === 1,
+            'canonical Russian locale remains enabled after the same save-language operation used by settings');
+
         $memoryContentId = '01JGFJJ0000000000000000000';
         $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
         $pdo->beginTransaction();
