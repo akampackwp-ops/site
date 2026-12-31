@@ -349,6 +349,8 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
         "SELECT DISTINCT notice.locale
          FROM mod_multilingual_translation_notices notice
          INNER JOIN content_items source ON source.public_id = notice.source_content_id
+         INNER JOIN mod_multilingual_languages language
+           ON language.locale = notice.locale AND language.is_enabled = 1 AND language.is_source = 0
          WHERE notice.status = 'pending'
            AND source.status = 'published'
            AND notice.source_fingerprint = {$currentFingerprintSql}
@@ -357,12 +359,35 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
     );
     $localeQuery->bindValue(':limit', $limit, PDO::PARAM_INT);
     $localeQuery->execute();
-    $locales = $localeQuery->fetchAll(PDO::FETCH_COLUMN);
+    $localeSet = array_fill_keys(array_map('strval', $localeQuery->fetchAll(PDO::FETCH_COLUMN)), true);
+    $sharedReviewsByLocale = [];
+    $sharedReviewFailures = [];
+    $enabledLocales = $pdo->query(
+        'SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
+    )->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($enabledLocales as $enabledLocaleValue) {
+        $enabledLocale = (string) $enabledLocaleValue;
+        try {
+            $sharedReviews = cms_multilingual_shared_translation_review($pdo, $enabledLocale);
+            if ($sharedReviews !== []) {
+                $localeSet[$enabledLocale] = true;
+                $sharedReviewsByLocale[$enabledLocale] = $sharedReviews;
+            }
+        } catch (Throwable $sharedReviewError) {
+            $sharedReviewFailures[] = $enabledLocale;
+            error_log('Shared translation order review failed for ' . $enabledLocale . ': ' . get_class($sharedReviewError));
+        }
+    }
+    $locales = array_keys($localeSet);
+    sort($locales);
+    $locales = array_slice($locales, 0, $limit);
     $allNotices = $pdo->prepare(
         "SELECT notice.notice_path, notice.locale, notice.source_content_id,
                 notice.source_fingerprint, notice.body, notice.status
          FROM mod_multilingual_translation_notices notice
          INNER JOIN content_items source ON source.public_id = notice.source_content_id
+         INNER JOIN mod_multilingual_languages language
+           ON language.locale = notice.locale AND language.is_enabled = 1 AND language.is_source = 0
          WHERE notice.locale = :locale
            AND notice.status IN ('pending', 'sent')
            AND source.status = 'published'
@@ -381,7 +406,7 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
     );
     $published = [];
     $unchanged = [];
-    $failed = [];
+    $failed = $sharedReviewFailures;
     foreach ($locales as $localeValue) {
         $locale = is_string($localeValue) ? $localeValue : '';
         if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1 || $locale === 'fa') {
@@ -391,6 +416,7 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
         try {
             $allNotices->execute(['locale' => $locale]);
             $rows = $allNotices->fetchAll(PDO::FETCH_ASSOC);
+            $sharedReviews = $sharedReviewsByLocale[$locale] ?? [];
             $blocks = [];
             $validRows = [];
             foreach ($rows as $row) {
@@ -408,12 +434,18 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
                 $blocks[] = "شناسه محتوا: " . $contentId . "\n" . $body;
                 $validRows[] = $row;
             }
-            if ($validRows === []) continue;
+            if ($validRows === [] && $sharedReviews === []) continue;
             $aggregatePath = 'sites/' . CMS_SITE_ID . '/translation-notices/multilingual-' . $locale . '.txt';
             $aggregateBody = "# multilingual-" . $locale . "\n"
-                . "تعداد موارد این سفارش: " . count($validRows) . "\n"
-                . "تمام موارد زیر متعلق به یک سفارش واحد هستند؛ همه را بررسی و ترجمه کن.\n\n"
-                . implode("\n\n==================================================\n\n", $blocks) . "\n";
+                . "تعداد موارد صفحه و مقاله: " . count($validRows) . "\n"
+                . "تعداد اجزای مشترک: " . count($sharedReviews) . "\n"
+                . "تمام موارد این زبان متعلق به یک سفارش تجمیعی هستند؛ همه را بررسی و ترجمه کن.\n";
+            if ($blocks !== []) {
+                $aggregateBody .= "\n" . implode("\n\n==================================================\n\n", $blocks) . "\n";
+            }
+            if ($sharedReviews !== []) {
+                $aggregateBody .= "\n\n" . cms_multilingual_shared_translation_notice_block($locale, $sharedReviews) . "\n";
+            }
             // A first-time consolidated order has no remote file yet. GitHub returns
             // a typed 404 for that expected state; treat only that case as an empty file.
             try {
@@ -476,12 +508,15 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
         "SELECT COUNT(*)
          FROM mod_multilingual_translation_notices notice
          INNER JOIN content_items source ON source.public_id = notice.source_content_id
+         INNER JOIN mod_multilingual_languages language
+           ON language.locale = notice.locale AND language.is_enabled = 1 AND language.is_source = 0
          WHERE notice.status = 'pending'
            AND source.status = 'published'
            AND notice.source_fingerprint = {$currentFingerprintSql}"
     );
+    $sharedRemaining = array_sum(array_map('count', $sharedReviewsByLocale));
     return ['published' => $published, 'unchanged' => $unchanged, 'failed' => $failed,
-        'remaining' => (int) $remainingQuery->fetchColumn()];
+        'remaining' => (int) $remainingQuery->fetchColumn() + $sharedRemaining];
 }
 
 /** Marker interface for permanent translation failures that require a correction order. */
