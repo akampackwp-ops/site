@@ -66,13 +66,14 @@ def _section_key(item):
 
 def _section_map(snapshot):
     result = {}
+    occurrences = {}
     for item in snapshot.get("sections", []) if isinstance(snapshot.get("sections"), list) else []:
         if not isinstance(item, dict) or not isinstance(item.get("rect"), dict):
             continue
         base = _section_key(item)
-        occurrence = result.get(base, {}).get("_occurrence", 0) + 1
-        key = f"{base}::#{occurrence}"
-        result[key] = {**item, "_occurrence": occurrence}
+        occurrences[base] = occurrences.get(base, 0) + 1
+        key = f"{base}::#{occurrences[base]}"
+        result[key] = {**item, "_occurrence": occurrences[base]}
     return result
 
 
