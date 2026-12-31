@@ -67,7 +67,8 @@ class PageBuilderTests(unittest.TestCase):
             self.assertIn("<summary>",html)
             self.assertEqual(result["sections"],6)
             css=(out/"page-new.css").read_text(encoding="utf-8")
-            self.assertIn("page-about__accordion-item",css)\n            self.assertIn("page-about__split-image--left .page-about__split-copy",css)
+            self.assertIn("page-about__accordion-item",css)
+            self.assertIn("page-about__split-image--left .page-about__split-copy",css)
             self.assertIn("grid-template-columns:1fr",css)
 
     def test_rejects_malformed_composite_components(self):
