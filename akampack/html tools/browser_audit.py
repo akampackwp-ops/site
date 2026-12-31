@@ -34,11 +34,37 @@ SNAPSHOT_SCRIPT = r"""
   const candidates = Array.from(document.querySelectorAll(
     "main, header, footer, section, article, [class*='hero'], [class*='container'], [class*='wrapper'], h1, h2"
   )).slice(0, 250);
-  const images = Array.from(document.images).map(img => ({
-    src: img.currentSrc || img.src, alt: img.alt || "",
-    complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight,
-    rect: rect(img), loading: img.loading
-  })).slice(0, 200);
+  const images = Array.from(document.images).map(img => {
+    const s = getComputedStyle(img);
+    const box = rect(img);
+    const naturalRatio = img.naturalHeight ? round(img.naturalWidth / img.naturalHeight) : null;
+    const renderedRatio = box.height ? round(box.width / box.height) : null;
+    return {
+      src: img.currentSrc || img.src, alt: img.alt || "",
+      complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight,
+      rect: box, loading: img.loading, objectFit: s.objectFit, objectPosition: s.objectPosition,
+      naturalRatio, renderedRatio,
+      cropRatioDelta: naturalRatio && renderedRatio ? round(Math.abs(naturalRatio-renderedRatio)) : null
+    };
+  }).slice(0, 200);
+  const textSamples = Array.from(document.querySelectorAll("h1,h2,h3,p,a,button,li,label"))
+    .filter(el => (el.innerText || "").trim()).slice(0, 250).map(el => {
+      const text = (el.innerText || "").slice(0, 300);
+      const rtl = (text.match(/[\\u0590-\\u08FF]/g) || []).length;
+      const latin = (text.match(/[A-Za-z]/g) || []).length;
+      const style = getComputedStyle(el);
+      return {tag:el.tagName.toLowerCase(), id:el.id||"", classes:Array.from(el.classList||[]).slice(0,8),
+        direction:style.direction, lang:el.lang||el.closest("[lang]")?.lang||document.documentElement.lang||"",
+        rtlCharacters:rtl, latinCharacters:latin, mixedScript:rtl>0 && latin>0, text:text.replace(/\\s+/g," ").trim().slice(0,120)};
+    });
+  const fontFaces = document.fonts ? Array.from(document.fonts).map(f => ({
+    family:f.family, weight:f.weight, style:f.style, status:f.status
+  })).slice(0,100) : [];
+  const fontChecks = [];
+  for (const family of new Set([getComputedStyle(document.body).fontFamily, ...Array.from(document.querySelectorAll("h1,h2,p,button")).slice(0,30).map(el=>getComputedStyle(el).fontFamily)])) {
+    const first = (family.split(",")[0]||"").trim().replace(/^['"]|['"]$/g,"");
+    if(first) fontChecks.push({family:first, regular:document.fonts ? document.fonts.check("16px \\""+first+"\\"") : null});
+  }
   const overflow = Array.from(document.querySelectorAll("body *")).filter(el => {
     const s = getComputedStyle(el);
     return (s.overflowX === "hidden" || s.overflowX === "clip") &&
@@ -54,9 +80,13 @@ SNAPSHOT_SCRIPT = r"""
     horizontalOverflow: root.scrollWidth > root.clientWidth + 2,
     fonts: {status: document.fonts ? document.fonts.status : "unsupported",
       bodyFont: getComputedStyle(document.body).fontFamily,
-      bodyFontSize: getComputedStyle(document.body).fontSize},
+      bodyFontSize: getComputedStyle(document.body).fontSize, faces:fontFaces, checks:fontChecks},
     sections: candidates.map(describe),
-    images,
+    images, textSamples,
+    directionDiagnostics: {rootDirection:getComputedStyle(root).direction, rootLang:root.lang||"",
+      rtlSamples:textSamples.filter(x=>x.rtlCharacters>0).length,
+      mixedScriptSamples:textSamples.filter(x=>x.mixedScript).length,
+      directionMismatches:textSamples.filter(x=>x.rtlCharacters>0 && x.direction==="ltr" && !/[A-Za-z]/.test(x.text)).length},
     brokenImages: images.filter(x => x.complete && x.naturalWidth === 0),
     clippedOverflowCandidates: overflow
   };
