@@ -146,7 +146,7 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
     for control in inventory.get("controls",[]):
         if control.get("visible") and not control.get("disabled") and control.get("tabIndex",-1)<0:
             issues.append({"severity":"warning","code":"visible-control-not-keyboard-focusable","element":control})
-        if control.get("controls") and not control.get("controls_target_exists"):
+        if control.get("controls") and control.get("controls_target_exists") is False:
             issues.append({"severity":"error","code":"aria-controls-target-missing","element":control})
         if control.get("expanded") in {"true", "false"} and not control.get("controls"):
             issues.append({"severity":"warning","code":"expanded-control-without-target-reference","element":control})
