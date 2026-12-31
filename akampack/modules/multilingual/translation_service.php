@@ -426,7 +426,6 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
                 $payload = [
                     'message' => 'Update consolidated multilingual-' . $locale . ' translation order',
                     'content' => base64_encode($aggregateBody),
-                    'branch' => 'main',
                 ];
                 if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1) $payload['sha'] = $existingSha;
                 $written = cms_github_workspace_request('PUT', $aggregatePath, $payload);
@@ -455,8 +454,7 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
                         cms_github_workspace_request('DELETE', $legacyPath, [
                             'message' => 'Remove superseded per-page translation notice; consolidated order is multilingual-' . $locale,
                             'sha' => $legacySha,
-                            'branch' => 'main',
-                        ]);
+                                ]);
                     }
                 } catch (Throwable $cleanupError) {
                     error_log('Legacy multilingual notice cleanup deferred for ' . $locale . ': ' . get_class($cleanupError));
@@ -1008,8 +1006,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         $publishedPayload = [
                             'message' => 'Publish reviewed locale HTML ' . $publishedRelativePath,
                             'content' => base64_encode($remoteHtml),
-                            'branch' => 'main',
-                        ];
+                                ];
                         if (is_string($publishedExisting['sha'] ?? null)
                             && preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedExisting['sha']) === 1) {
                             $publishedPayload['sha'] = $publishedExisting['sha'];
@@ -1048,8 +1045,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         cms_github_workspace_request('DELETE', $noticePath, [
                             'message' => 'Close verified translation notice ' . $artifact['locale'] . ' ' . $artifact['source_content_id'],
                             'sha' => $noticeSha,
-                            'branch' => 'main',
-                        ]);
+                                ]);
                         $closeLocalNotice = $pdo->prepare(
                             "UPDATE mod_multilingual_translation_notices
                              SET status = 'closed', github_sha = NULL, sent_at = COALESCE(sent_at, CURRENT_TIMESTAMP)
@@ -1133,7 +1129,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             $writtenDraft = cms_github_workspace_request('PUT', $remotePath, [
                 'message' => 'Create source-derived translation HTML draft ' . $locale . ' ' . $sourceId,
                 'content' => base64_encode($draftHtml),
-                'branch' => 'main',
             ]);
             $draftSha = $writtenDraft['content']['sha'] ?? null;
             if (($writtenDraft['content']['path'] ?? null) !== $remotePath
@@ -1177,7 +1172,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         $payload = [
             'message' => 'Sync generated public HTML ' . $relativePath,
             'content' => base64_encode($html),
-            'branch' => 'main',
         ];
         if (is_string($existing['sha'] ?? null)
             && preg_match('/\A[a-f0-9]{40}\z/iD', $existing['sha']) === 1) {
@@ -1197,7 +1191,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             $aliasPayload = [
                 'message' => 'Sync same-name Persian translation source HTML ' . $aliasPath,
                 'content' => base64_encode($html),
-                'branch' => 'main',
             ];
             if (is_string($aliasExisting['sha'] ?? null)
                 && preg_match('/\\A[a-f0-9]{40}\\z/iD', $aliasExisting['sha']) === 1) {
@@ -1228,7 +1221,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 cms_github_workspace_request('DELETE', $trackedPath, [
                     'message' => 'Remove unpublished public HTML ' . $trackedPath,
                     'sha' => $existing['sha'],
-                    'branch' => 'main',
                 ]);
             }
             $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
@@ -5484,7 +5476,6 @@ function cms_multilingual_sync_locale_slug_redirects_to_github(PDO $pdo, int $li
             $payload = [
                 'message' => 'Sync translated locale slug redirects ' . $locale,
                 'content' => base64_encode($content),
-                'branch' => 'main',
             ];
             if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1) $payload['sha'] = $existingSha;
             $written = cms_github_workspace_request('PUT', $remotePath, $payload);
