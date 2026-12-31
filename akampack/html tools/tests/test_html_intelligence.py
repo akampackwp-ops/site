@@ -10,6 +10,64 @@ from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
+    def test_javascript_graph_detects_cross_script_function_dependencies_and_order(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "caller.js").write_text('initializeMenu();', encoding="utf-8")
+            (root / "provider.js").write_text('function initializeMenu() { return true; }', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/caller.js"}, {"src": "/provider.js"}
+                ]}},
+                {"caller.js": {}, "provider.js": {}}, root
+            )
+        dependency = graph["cross_script_symbol_dependencies"][0]
+        self.assertEqual(dependency["caller_script"], "caller.js")
+        self.assertEqual(dependency["provider_script"], "provider.js")
+        self.assertEqual(dependency["symbols"], ["initializeMenu"])
+        self.assertEqual(dependency["execution_relation"], "provider-listed-after-caller")
+
+    def test_javascript_graph_marks_async_symbol_order_uncertain(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "caller.js").write_text('startFeature();', encoding="utf-8")
+            (root / "provider.js").write_text('function startFeature() {}', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/caller.js"}, {"src": "/provider.js", "async": True}
+                ]}},
+                {"caller.js": {}, "provider.js": {}}, root
+            )
+        self.assertEqual(
+            graph["cross_script_symbol_dependencies"][0]["execution_relation"],
+            "async-order-uncertain"
+        )
+
+    def test_javascript_graph_does_not_assume_module_function_is_global(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "caller.js").write_text('startFeature();', encoding="utf-8")
+            (root / "provider.js").write_text('function startFeature() {}', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/caller.js"}, {"src": "/provider.js", "type": "module"}
+                ]}},
+                {"caller.js": {}, "provider.js": {}}, root
+            )
+        self.assertEqual(
+            graph["cross_script_symbol_dependencies"][0]["execution_relation"],
+            "module-scope-not-assumed-global"
+        )
+
     def test_script_timing_flags_blocking_head_dom_query(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
