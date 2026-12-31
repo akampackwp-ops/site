@@ -397,6 +397,11 @@ def validate_spec(spec, page_name, site_root):
             for item in section.get("items",[]):
                 compiled_claims.append({"text":f'{item["name"]}: {item["description"]}',
                     "sources":[item["source"]],"kind":"product"})
+        elif section.get("type")=="media-showcase":
+            summary=f'{section["heading"]}: {section["body"]}'
+            highlights="; ".join(f'{item["title"]}: {item["body"]}' for item in section.get("highlights",[]))
+            compiled_claims.append({"text":summary+("; "+highlights if highlights else ""),
+                "sources":[section["source"]],"kind":"media-showcase"})
     return {"title":title.strip(),"lang":lang,"dir":direction,"description":description,
             "canonical":canonical,"robots":robots.replace(" ","").lower(),"og_image":og_image,
             "alternates":alternates,"sections":sections,"claims":compiled_claims,"design_tokens":design}
