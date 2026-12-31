@@ -216,6 +216,9 @@
           },
           {
             "$ref": "#/$defs/technicalShowcase"
+          },
+          {
+            "$ref": "#/$defs/factoryStory"
           }
         ]
       }
@@ -1240,6 +1243,95 @@
                 "contain"
               ],
               "default": "cover"
+            }
+          }
+        }
+      ]
+    },
+    "factoryStoryChapter": {
+      "type": "object",
+      "required": [
+        "title",
+        "body",
+        "source"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:)[^\\\\]+$"
+        },
+        "date_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "image": {
+          "$ref": "#/$defs/imageData"
+        }
+      },
+      "additionalProperties": false
+    },
+    "factoryStory": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "source",
+            "image",
+            "chapters"
+          ],
+          "properties": {
+            "type": {
+              "const": "factory-story"
+            },
+            "eyebrow": {
+              "type": "string"
+            },
+            "intro": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:)[^\\\\]+$"
+            },
+            "image": {
+              "$ref": "#/$defs/imageData"
+            },
+            "image_fit": {
+              "enum": [
+                "cover",
+                "contain"
+              ],
+              "default": "cover"
+            },
+            "variant": {
+              "enum": [
+                "timeline",
+                "editorial",
+                "process"
+              ],
+              "default": "timeline"
+            },
+            "chapters": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/factoryStoryChapter"
+              }
             }
           }
         }
