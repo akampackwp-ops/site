@@ -130,6 +130,53 @@ def _extract(doc):
         })
     return candidates
 
+def review_brand_knowledge(output_dir, candidate_id, decision, reason):
+    """Persist a human decision bound to the exact current source hash."""
+    if decision not in {"approved", "rejected"}:
+        raise ValueError("Decision must be approved or rejected.")
+    reason = str(reason or "").strip()
+    if len(reason) < 12:
+        raise ValueError("A review reason of at least 12 characters is required.")
+    out = Path(output_dir)
+    knowledge = json.loads((out / "brand-knowledge.json").read_text(encoding="utf-8"))
+    candidate = next((item for item in knowledge.get("candidates", []) if item.get("candidate_id") == candidate_id), None)
+    if candidate is None:
+        raise ValueError(f"Unknown candidate ID: {candidate_id}")
+    blocking_ids = {
+        cid for conflict in knowledge.get("conflicts", [])
+        if conflict.get("blocking", True) and conflict.get("status") != "resolved"
+        for cid in conflict.get("candidate_ids", [])
+    }
+    if candidate_id in blocking_ids:
+        raise ValueError("Candidate belongs to an unresolved blocking conflict; resolve the conflict first.")
+    source = candidate.get("source", {})
+    docs = _load_docs(out / "brand-docs-index.json")
+    current = next((doc for doc in docs if isinstance(doc, dict) and "docs-brand/" + str(doc.get("path", "")).replace("\\\\", "/").lstrip("/") == source.get("path")), None)
+    if not current or not isinstance(current.get("text"), str):
+        raise ValueError("Source is unavailable. Rebuild brand-knowledge before reviewing.")
+    current_hash = _source_hash(str(current.get("path", "")).replace("\\\\", "/").lstrip("/"), current["text"])
+    if current_hash != source.get("sha256"):
+        raise ValueError("Source changed. Rebuild brand-knowledge before reviewing this candidate.")
+    review_path = out / "brand-knowledge-reviews.json"
+    try:
+        ledger = json.loads(review_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        ledger = {"schema_version": 1, "reviews": []}
+    reviews = ledger.get("reviews", [])
+    if not isinstance(reviews, list):
+        reviews = []
+    record = {
+        "candidate_id": candidate_id, "decision": decision, "reason": reason,
+        "source_path": source.get("path"), "source_sha256": source.get("sha256"),
+        "reviewed_at": datetime.now(timezone.utc).isoformat(),
+    }
+    reviews = [item for item in reviews if not (item.get("candidate_id") == candidate_id and item.get("source_sha256") == source.get("sha256"))]
+    reviews.append(record)
+    ledger["reviews"] = reviews
+    review_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    return record
+
+
 def build_brand_knowledge(output_dir):
     out = Path(output_dir)
     docs_path = out / "brand-docs-index.json"
@@ -182,11 +229,27 @@ def build_brand_knowledge(output_dir):
                 "blocking": True,
             })
 
+    review_file = out / "brand-knowledge-reviews.json"
+    try:
+        review_ledger = json.loads(review_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        review_ledger = {}
+    review_by_key = {
+        (item.get("candidate_id"), item.get("source_sha256")): item
+        for item in review_ledger.get("reviews", [])
+        if isinstance(item, dict)
+    } if isinstance(review_ledger.get("reviews", []), list) else {}
     public_candidates = [{k: v for k, v in item.items() if not k.startswith("_")} for item in candidates]
     conflicted_ids = {candidate_id for conflict in conflicts for candidate_id in conflict["candidate_ids"]}
     for item in public_candidates:
-        if item["candidate_id"] in conflicted_ids:
+        review = review_by_key.get((item["candidate_id"], item["source"]["sha256"]))
+        if review and review.get("decision") in {"approved", "rejected"}:
+            item["review_status"] = review["decision"]
+            item["approval"] = review["decision"] == "approved"
+            item["review"] = {key: review.get(key) for key in ("reason", "reviewed_at")}
+        if item["candidate_id"] in conflicted_ids and item.get("review_status") != "rejected":
             item["review_status"] = "conflicted_requires_review"
+            item["approval"] = False
 
     knowledge = {
         "schema_version": 1,
@@ -205,7 +268,7 @@ def build_brand_knowledge(output_dir):
             "candidate_count": len(public_candidates),
             "conflict_count": len(conflicts),
             "documents_unreadable_or_skipped": len(document_warnings),
-            "approved_candidate_count": 0,
+            "approved_candidate_count": sum(1 for item in public_candidates if item.get("approval") is True),
         },
         "candidates": public_candidates,
         "conflicts": conflicts,
