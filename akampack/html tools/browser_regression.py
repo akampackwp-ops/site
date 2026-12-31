@@ -299,11 +299,16 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
                         sources = ", ".join(rule.get("source", "") for rule in rules if rule.get("source"))
                         contexts = ", ".join(context for rule in rules for context in rule.get("context", []) if context)
                         inline = ", ".join(f"{item.get('property')}: {item.get('value')}" for item in region.get("inline_declarations", [])[:6])
+                        computed = ", ".join(f"{key}: {value}" for key, value in list((region.get("computed_style") or {}).items())[:12])
                         lines.append(
                             f"- Changed area · {side} · {region.get('element')} · {region.get('changed_samples')} changed samples "
                             f"· CSS selector: {selectors or 'not captured'} · source: {sources or 'not captured'} "
-                            f"· context: {contexts or 'none captured'} · inline: {inline or 'none captured'}"
+                            f"· context: {contexts or 'none captured'} · inline: {inline or 'none captured'} "
+                            f"· computed: {computed or 'not captured'}"
                         )
+                for style_change in attribution.get("computed_style_changes", [])[:12]:
+                    values = ", ".join(f"{item['property']}: {item['before']} → {item['after']}" for item in style_change.get("properties", [])[:12])
+                    lines.append(f"- Computed style changed · {style_change.get('element')} · {values}")
             elif pixel.get("status") != "unavailable":
                 lines.append(f"- Pixel comparison: {pixel.get('status')} — {pixel.get('reason', '')}")
             for change in row.get("layout_changes", []):
@@ -353,6 +358,17 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
                                 f'Inline: {html.escape(inline or "none captured")}</li>'
                             )
                         details.append('</ul><small>Spatial overlap is not proof of CSS causation.</small></li>')
+                style_changes = attribution.get("computed_style_changes", [])
+                if style_changes:
+                    details.append('<li><strong>Computed CSS value changes:</strong><ul>')
+                    for style_change in style_changes[:12]:
+                        details.append(f'<li>{html.escape(style_change.get("element", "element"))}: ')
+                        values = "; ".join(
+                            f'{item.get("property")}: {item.get("before")} → {item.get("after")}'
+                            for item in style_change.get("properties", [])[:16]
+                        )
+                        details.append(f'{html.escape(values)}</li>')
+                    details.append('</ul><small>Computed values show the browser result; matched rules are candidate evidence, not a complete cascade trace.</small></li>')
                 if row.get("heatmap_href"):
                     href = html.escape(row["heatmap_href"], quote=True)
                     details.append(f'<li>Difference heatmap (red = sampled pixel change):<br><a href="{href}">Open heatmap</a><br><img class="heatmap" src="{href}" alt="Sampled pixel difference heatmap"></li>')
