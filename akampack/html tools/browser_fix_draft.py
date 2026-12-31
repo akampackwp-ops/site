@@ -136,6 +136,7 @@ def build_browser_fix_draft(audit_path, page_name, output_root, output_dir=None)
         "source_audit": str(Path(audit_path).resolve()),
         "finding_count": len(findings),
         "findings": findings,
+        "responsive_patterns": audit.get("summary", {}).get("responsive_patterns", []),
         "change_control": {
             "next_command": "change-plan",
             "requires_human_authored_exact_anchor": True,
@@ -186,6 +187,24 @@ def build_browser_fix_draft(audit_path, page_name, output_root, output_dir=None)
             lines.append(f"- Inline declarations: {json.dumps(finding['inline_declarations'], ensure_ascii=False)}")
         lines.append(f"- Patch: not generated — {finding['patch']['reason']}")
         lines.append("")
+    lines += ["", "## Cross-viewport context"]
+    patterns = result["responsive_patterns"]
+    if patterns:
+        for pattern in patterns[:40]:
+            element = pattern.get("element", {})
+            identity = element.get("id") or " ".join(element.get("classes", [])) or element.get("tag") or "element"
+            lines.append(
+                f"- {pattern.get('kind')} · {identity} · observed on: "
+                f"{', '.join(pattern.get('viewports', [])) or 'unknown'} · "
+                f"{pattern.get('interpretation', '')}"
+            )
+            for context in pattern.get("css_contexts", [])[:6]:
+                lines.append(
+                    f"  - CSS context · {context.get('viewport')} · "
+                    f"{context.get('condition')} · {context.get('status')}"
+                )
+    else:
+        lines.append("- No cross-viewport grouping was included in the source audit.")
     lines += [
         "## Controlled correction workflow",
         "1. Open the matching viewport screenshot and confirm the issue is real and unintended.",
