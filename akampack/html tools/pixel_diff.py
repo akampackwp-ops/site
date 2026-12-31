@@ -235,6 +235,125 @@ def _compare_computed_styles(before_attribution, after_attribution, limit=40):
     return changes[:limit]
 
 
+def _rank_css_cause_candidates(style_changes, before_regions, after_regions, limit=5):
+    """Rank explainable CSS hypotheses from measured style deltas; never assert causation."""
+    categories = {
+        "width_or_max_width": {
+            "properties": {"width", "min-width", "max-width", "box-sizing"},
+            "label": "Element sizing or width constraint",
+            "explanation": "A computed width constraint changed on an element overlapping changed pixels.",
+        },
+        "height_or_overflow_clipping": {
+            "properties": {"height", "min-height", "max-height", "overflow", "overflow-x", "overflow-y", "line-clamp", "-webkit-line-clamp", "text-overflow"},
+            "label": "Height or overflow clipping",
+            "explanation": "A height, overflow, or line-clamp value changed in a visually changed region.",
+        },
+        "font_metrics_or_inheritance": {
+            "properties": {"font-family", "font-size", "font-weight", "line-height", "letter-spacing", "direction", "writing-mode", "white-space"},
+            "label": "Typography or inherited text metrics",
+            "explanation": "A text metric or writing-direction value changed and may alter wrapping or visual density.",
+        },
+        "spacing_or_layout": {
+            "properties": {"padding", "padding-top", "padding-right", "padding-bottom", "padding-left", "margin", "margin-top", "margin-right", "margin-bottom", "margin-left", "gap", "row-gap", "column-gap", "display", "flex", "flex-basis", "flex-grow", "flex-shrink", "grid-template-columns", "grid-template-rows", "align-items", "justify-content"},
+            "label": "Spacing or layout arrangement",
+            "explanation": "A spacing or layout arrangement value changed in a visually changed region.",
+        },
+        "positioning_or_stacking": {
+            "properties": {"position", "z-index", "top", "right", "bottom", "left", "transform"},
+            "label": "Positioning or stacking",
+            "explanation": "A positioning, transform, or stacking value changed in a visually changed region.",
+        },
+        "color_or_surface": {
+            "properties": {"color", "background", "background-color", "border-color", "opacity", "box-shadow"},
+            "label": "Color or surface styling",
+            "explanation": "A color, surface, or opacity value changed in a visually changed region.",
+        },
+    }
+    evidence_by_element = {}
+    for side, regions in (("before", before_regions or []), ("after", after_regions or [])):
+        for region in regions:
+            key = "id:" + str(region.get("id")) if region.get("id") else "index:" + str(region.get("region_index", "")) + ":" + str(region.get("element", ""))
+            evidence_by_element.setdefault(key, {})[side] = region
+
+    ranked = []
+    for change in style_changes or []:
+        key = "id:" + str(change.get("id")) if change.get("id") else "index:" + str(change.get("region_index", "")) + ":" + str(change.get("element", ""))
+        pair = evidence_by_element.get(key, {})
+        old, new = pair.get("before", {}), pair.get("after", {})
+        changed_props = {str(item.get("property", "")).lower() for item in change.get("properties", [])}
+        if not changed_props:
+            continue
+        for category, spec in categories.items():
+            matched = sorted(changed_props & spec["properties"])
+            if not matched:
+                continue
+            score = min(90, 45 + 8 * len(matched))
+            if old and new:
+                score += 5
+            selectors = []
+            sources = []
+            for region in (old, new):
+                for rule in region.get("matched_css_rules", [])[:8]:
+                    selector = rule.get("selector")
+                    if selector and selector not in selectors:
+                        selectors.append(selector)
+                    source = rule.get("source")
+                    if source and source not in sources:
+                        sources.append(source)
+            ranked.append({
+                "element": change.get("element", "element"),
+                "category": category,
+                "label": spec["label"],
+                "score": min(100, score),
+                "confidence": "medium" if len(matched) >= 2 and old and new else "low",
+                "changed_properties": [
+                    item for item in change.get("properties", [])
+                    if str(item.get("property", "")).lower() in matched
+                ][:8],
+                "selectors": selectors[:8],
+                "sources": sources[:6],
+                "reason": spec["explanation"],
+                "interpretation": "Ranked hypothesis only; spatial overlap and computed-value changes do not prove causation.",
+            })
+    # Competing declarations are a separate weak clue, not proof of a specificity conflict.
+    for side, regions in (("before", before_regions or []), ("after", after_regions or [])):
+        for region in regions:
+            by_property = {}
+            for rule in region.get("matched_css_rules", [])[:8]:
+                for declaration in rule.get("declarations", [])[:12]:
+                    prop = str(declaration.get("property", "")).lower()
+                    if prop:
+                        by_property.setdefault(prop, []).append({
+                            "selector": rule.get("selector", ""),
+                            "source": rule.get("source", ""),
+                            "important": bool(declaration.get("important")),
+                            "value": declaration.get("value"),
+                        })
+            competing = [
+                (prop, entries) for prop, entries in by_property.items()
+                if len(entries) > 1 and any(item["important"] for item in entries)
+            ]
+            for prop, entries in competing[:3]:
+                ranked.append({
+                    "element": region.get("element", "element"),
+                    "category": "competing_important_declarations",
+                    "label": "Competing !important declarations",
+                    "score": 42,
+                    "confidence": "low",
+                    "changed_properties": [{"property": prop, "before": None, "after": None}],
+                    "selectors": list(dict.fromkeys(item["selector"] for item in entries if item["selector"]))[:8],
+                    "sources": list(dict.fromkeys(item["source"] for item in entries if item["source"]))[:6],
+                    "reason": "Multiple captured matching declarations include !important; inspect cascade layers, specificity and source order manually.",
+                    "interpretation": "This is a conflict clue, not a determination of the winning declaration or proof of the visual change.",
+                })
+    deduped = {}
+    for item in ranked:
+        key = (item["element"], item["category"])
+        if key not in deduped or item["score"] > deduped[key]["score"]:
+            deduped[key] = item
+    return sorted(deduped.values(), key=lambda item: (-item["score"], item["element"], item["category"]))[:limit]
+
+
 def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_threshold=24, strong_threshold=64, heatmap_path=None, before_regions=None, after_regions=None):
     """Return sampled RGB differences; differences are review evidence, never an automatic failure."""
     try:
@@ -289,6 +408,14 @@ def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_thres
             "before": _attribute_changed_regions(before_regions, changed_points, before["stride"], before["width"], before["height"]),
             "after": _attribute_changed_regions(after_regions, changed_points, before["stride"], before["width"], before["height"]),
             "computed_style_changes": _compare_computed_styles(
+                _attribute_changed_regions(before_regions, changed_points, before["stride"], before["width"], before["height"]),
+                _attribute_changed_regions(after_regions, changed_points, before["stride"], before["width"], before["height"])
+            ),
+            "likely_css_causes": _rank_css_cause_candidates(
+                _compare_computed_styles(
+                    _attribute_changed_regions(before_regions, changed_points, before["stride"], before["width"], before["height"]),
+                    _attribute_changed_regions(after_regions, changed_points, before["stride"], before["width"], before["height"])
+                ),
                 _attribute_changed_regions(before_regions, changed_points, before["stride"], before["width"], before["height"]),
                 _attribute_changed_regions(after_regions, changed_points, before["stride"], before["width"], before["height"])
             ),
