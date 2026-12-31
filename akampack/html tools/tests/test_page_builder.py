@@ -282,6 +282,56 @@ class PageBuilderTests(unittest.TestCase):
             with self.subTest(section=section), self.assertRaises(ValueError):
                 validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html","")
 
+    def test_renders_reusable_cards_and_source_backed_stats(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"] += [
+                {"type":"cards","heading":"Solutions","layout":"grid","columns":2,"items":[
+                    {"eyebrow":"Industrial","title":"Flexible film","body":"A verified product description.",
+                     "image":{"src":"/media/film.jpg","alt":"Roll of packaging film"},
+                     "href":"/products/film","cta_label":"Explore product"},
+                    {"title":"Custom service","body":"A second card with no image."}]},
+                {"type":"stats","heading":"At a glance","items":[
+                    {"value":"20+","label":"Production units","detail":"Current documented figure","source":"facts.md"},
+                    {"value":"5","label":"Film layers","source":"facts.md"}]}
+            ]
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            result=build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            self.assertIn('class="page-about__cards page-about__cards--grid page-about__cards--cols-2"',html)
+            self.assertIn('alt="Roll of packaging film"',html)
+            self.assertIn('href="/products/film"',html)
+            self.assertIn('<dl class="page-about__stats">',html)
+            self.assertIn('<dt>Production units</dt><dd><strong>20+</strong>',html)
+            ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
+            stat_claims=[claim for claim in ledger["claims"] if claim.get("kind")=="stat"]
+            self.assertEqual(len(stat_claims),2)
+            self.assertEqual(stat_claims[0]["sources"],["facts.md"])
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn(".page-about__cards--cols-2",css)
+            self.assertIn(".page-about__stat strong",css)
+            self.assertNotIn("style=",html)
+
+    def test_rejects_invalid_cards_and_stats_sources(self):
+        cases=[
+            {"type":"cards","heading":"Cards","items":[{"title":"Only one","body":"Text"}]},
+            {"type":"cards","heading":"Cards","items":[
+                {"title":"One","body":"Text","href":"/x"},
+                {"title":"Two","body":"Text"}]},
+            {"type":"cards","heading":"Cards","items":[
+                {"title":"One","body":"Text","image":{"src":"/x.jpg","alt":" "}},
+                {"title":"Two","body":"Text"}]},
+            {"type":"stats","heading":"Stats","items":[
+                {"value":"20","label":"Capacity","source":"missing.md"},
+                {"value":"5","label":"Layers","source":"facts.md"}]}
+        ]
+        for section in cases:
+            with self.subTest(kind=section["type"]), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                with self.assertRaises(ValueError):
+                    validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html",site)
+
     def test_renders_gallery_and_accessible_comparison_table(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
