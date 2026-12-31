@@ -28,4 +28,17 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertIn("navigation-failed",codes)
         self.assertIn("javascript-runtime-error",codes)
 
+    def test_reports_tab_activation_panel_and_restore_failures(self):
+        issues=collect_interaction_issues({},[
+            {"kind":"tabs","activated":True,"panel_visible":False,"restored":True},
+            {"kind":"tabs","activated":False,"panel_visible":False,"restored":False}
+        ],[])
+        self.assertEqual(sum(x["code"]=="tab-activation-probe-failed" for x in issues),2)
+
+    def test_accepts_successfully_restored_tab_probe(self):
+        issues=collect_interaction_issues({},[
+            {"kind":"tabs","activated":True,"panel_visible":True,"restored":True}
+        ],[])
+        self.assertFalse(any(x["code"]=="tab-activation-probe-failed" for x in issues))
+
 if __name__=="__main__": unittest.main()
