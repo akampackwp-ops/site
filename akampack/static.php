@@ -675,13 +675,30 @@ if ($canServe) {
     if ($switcherStart !== false && $switcherEnd !== false && is_string($sharedHeader)) {
         $switcherContentStart = $switcherStart + strlen($switcherPayloadStart);
         $languageSwitcher = substr($html, $switcherContentStart, $switcherEnd - $switcherContentStart);
-        // The active locale is implicit; show only destinations the visitor can switch to.
+        $normalizeSwitcherLocale = static function (string $tag): string {
+            if (strcasecmp(trim($tag), 'fa-IR') === 0) return 'fa';
+            if (strcasecmp(trim($tag), 'ru-RU') === 0) return 'ru';
+            return trim($tag);
+        };
+        $enabledSwitcherLocales = ['fa' => true];
+        if ($moduleActive) {
+            foreach ($localePrefixMap as $enabledLocale) {
+                if (is_string($enabledLocale)) {
+                    $enabledSwitcherLocales[$normalizeSwitcherLocale($enabledLocale)] = true;
+                }
+            }
+        }
+        $currentSwitcherLocale = $normalizeSwitcherLocale($locale);
+        $languageLabels = [];
+        // Keep only enabled destinations and hide the active locale, including legacy aliases.
         $languageSwitcher = preg_replace_callback(
             '~<li\\b[^>]*>.*?</li>~is',
-            static function (array $item) use ($locale): string {
-                if (preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $item[0], $match) === 1
-                    && hash_equals($locale, (string) ($match[1] === 'ru-RU' ? 'ru' : $match[1]))) {
-                    return '';
+            static function (array $item) use ($currentSwitcherLocale, $normalizeSwitcherLocale, $enabledSwitcherLocales): string {
+                if (preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $item[0], $match) === 1) {
+                    $targetLocale = $normalizeSwitcherLocale((string) $match[1]);
+                    if (!isset($enabledSwitcherLocales[$targetLocale]) || hash_equals($currentSwitcherLocale, $targetLocale)) {
+                        return '';
+                    }
                 }
                 return $item[0];
             },
@@ -695,7 +712,7 @@ if ($canServe) {
             $existingLanguageLocales = [];
             if (preg_match_all('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $languageSwitcher, $existingMatches)) {
                 foreach ($existingMatches[1] as $existingLocale) {
-                    $normalizedExistingLocale = (string) $existingLocale === 'ru-RU' ? 'ru' : (string) $existingLocale;
+                    $normalizedExistingLocale = $normalizeSwitcherLocale((string) $existingLocale);
                     $existingLanguageLocales[$normalizedExistingLocale] = true;
                 }
             }
@@ -767,15 +784,14 @@ if ($canServe) {
         // so each language option navigates reliably without a separate JavaScript handler.
         $languageSwitcher = preg_replace_callback(
             '~<li\\b[^>]*>\\s*<a\\b([^>]*)>(.*?)</a>\\s*</li>~is',
-            static function (array $item): string {
+            static function (array $item) use ($locale, $languageLabels, $normalizeSwitcherLocale): string {
                 $attributes = $item[1];
                 if (preg_match('~\\bhref=["\\x27]([^"\\x27]+)["\\x27]~i', $attributes, $hrefMatch) !== 1
                     || preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $attributes, $langMatch) !== 1) {
                     return '';
                 }
                 $href = html_entity_decode($hrefMatch[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $languageTag = trim($langMatch[1]);
-                if ($languageTag === 'ru-RU') $languageTag = 'ru';
+                $languageTag = $normalizeSwitcherLocale(trim($langMatch[1]));
                 if (preg_match('~\\A[a-z]{2,3}(?:-[A-Za-z0-9]+)*\\z~iD', $languageTag) !== 1
                     || preg_match('~\\A/(?!/)~', $href) !== 1) {
                     return '';
@@ -784,11 +800,11 @@ if ($canServe) {
                 // The page builder has already localized this language name
                 // into the current page language; preserve it beside the flag.
                 $flags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
-                $labelText = trim(strip_tags($item[2]));
+                $labelText = $languageLabels[$locale][$languageTag] ?? trim(strip_tags($item[2]));
                 if ($labelText === '') {
                     $fallbackNames = [
                         'fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic',
-                        'ru' => 'Russian', 'fr-FR' => 'French', 'tr-TR' => 'Turkish', 'zh-CN' => 'Chinese',
+                        'ru' => 'Russian', 'fr' => 'French', 'tr' => 'Turkish', 'zh' => 'Chinese',
                     ];
                     $labelText = $fallbackNames[$language] ?? strtoupper($languageTag);
                 }
