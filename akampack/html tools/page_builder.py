@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "media-showcase", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -67,7 +67,8 @@ def validate_spec(spec, page_name, site_root):
             "cards":{"standard","editorial","compact"},
             "stats":{"boxed","inline","featured"},
             "testimonials":{"cards","featured","minimal"},
-            "product-showcase":{"grid","horizontal"}
+            "product-showcase":{"grid","horizontal"},
+            "media-showcase":{"balanced","image-dominant","overlap","stacked"}
         }
         if "variant" in section:
             allowed=variants.get(kind)
@@ -96,6 +97,32 @@ def validate_spec(spec, page_name, site_root):
             safe_url(image.get("src"),image=True)
             if not isinstance(image.get("alt"),str) or not image["alt"].strip():
                 raise ValueError("Hero image requires meaningful non-empty alt text.")
+        if kind=="media-showcase":
+            if not isinstance(section.get("body"),str) or not section["body"].strip():
+                raise ValueError("media-showcase requires non-empty body text.")
+            image=section.get("image")
+            if not isinstance(image,dict): raise ValueError("media-showcase requires an image object.")
+            safe_url(image.get("src"),image=True)
+            if not isinstance(image.get("alt"),str) or not image["alt"].strip():
+                raise ValueError("media-showcase image requires meaningful alt text.")
+            if section.get("image_side","start") not in {"start","end"}:
+                raise ValueError("media-showcase image_side must be start or end.")
+            if "eyebrow" in section and not isinstance(section["eyebrow"],str):
+                raise ValueError("media-showcase eyebrow must be text.")
+            source=section.get("source")
+            validate_brand_source(source,site_root)
+            highlights=section.get("highlights",[])
+            if not isinstance(highlights,list) or len(highlights)>4:
+                raise ValueError("media-showcase supports up to four highlights.")
+            for item in highlights:
+                if not isinstance(item,dict) or not all(isinstance(item.get(key),str) and item[key].strip() for key in ("title","body")):
+                    raise ValueError("Each media-showcase highlight requires a title and body.")
+            if bool(section.get("href")) != bool(section.get("cta_label")):
+                raise ValueError("media-showcase href and cta_label must be provided together.")
+            if section.get("href"):
+                safe_url(section["href"])
+            if section.get("cta_label") is not None and (not isinstance(section["cta_label"],str) or not section["cta_label"].strip()):
+                raise ValueError("media-showcase cta_label must be non-empty text.")
         if kind=="split":
             if not isinstance(section.get("body"),str) or not section["body"].strip():
                 raise ValueError("split requires non-empty body text.")
@@ -395,6 +422,22 @@ def render_section(section, prefix, index):
         out.append(f"<h2>{heading}</h2>")
         paragraphs=section.get("paragraphs") or ([section["body"]] if section.get("body") else [])
         out.extend(f"<p>{esc(p)}</p>" for p in paragraphs if isinstance(p,str) and p.strip())
+    elif kind=="media-showcase":
+        side=section.get("image_side","start")
+        out.append(f'<div class="{prefix}__media-showcase {prefix}__media-showcase--image-{side}">')
+        image=section["image"]
+        out.append(f'<figure class="{prefix}__media-showcase-media"><img src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async"></figure>')
+        out.append(f'<div class="{prefix}__media-showcase-copy">')
+        if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
+        out.append(f'<h2>{heading}</h2><p>{body}</p>')
+        if section.get("highlights"):
+            out.append(f'<ul class="{prefix}__media-showcase-highlights">')
+            for item in section["highlights"]:
+                out.append(f'<li><strong>{esc(item["title"])}</strong><span>{esc(item["body"])}</span></li>')
+            out.append("</ul>")
+        if section.get("href"):
+            out.append(f'<a class="{prefix}__button" href="{esc(safe_url(section["href"]))}">{esc(section["cta_label"])}</a>')
+        out.append("</div></div>")
     elif kind=="split":
         image=section["image"]
         image_class=f"{prefix}__split-image--{section.get('image_side','right')}"
@@ -631,7 +674,31 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__stat dd {{ display:flex; flex-direction:column; gap:4px; margin:8px 0 0; }}
 .{prefix}__stat strong {{ color:var(--{prefix}-primary); font-size:clamp(1.5rem,3vw,2.5rem); line-height:1.2; }}
 .{prefix}__stat span {{ color:var(--{prefix}-muted); font-size:.9em; }}
-\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid var(--{prefix}-border); padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__group {{ min-width:0; }}
+\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__media-showcase {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,{tokens["grid_gap_px"]}px,64px); min-width:0; }}
+.{prefix}__media-showcase-media {{ min-width:0; margin:0; overflow:hidden; border-radius:{tokens["corner_radius_px"]}px; }}
+.{prefix}__media-showcase-media img {{ display:block; width:100%; height:100%; max-height:620px; min-height:280px; object-fit:cover; }}
+.{prefix}__media-showcase-copy {{ min-width:0; }}
+.{prefix}__media-showcase-copy h2 {{ margin-block:0 14px; }}
+.{prefix}__media-showcase-copy > p:not(.{prefix}__eyebrow) {{ line-height:{tokens["line_height"]}; }}
+.{prefix}__media-showcase-highlights {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:24px 0; padding:0; list-style:none; }}
+.{prefix}__media-showcase-highlights li {{ display:flex; flex-direction:column; gap:5px; min-width:0; padding-block-start:12px; border-block-start:2px solid var(--{prefix}-border); }}
+.{prefix}__media-showcase-highlights strong {{ font-weight:700; }}
+.{prefix}__media-showcase-highlights span {{ color:var(--{prefix}-muted); line-height:1.65; }}
+.{prefix}__section--variant-image-dominant .{prefix}__media-showcase {{ grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); }}
+.{prefix}__section--variant-overlap .{prefix}__media-showcase {{ grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:0; }}
+.{prefix}__section--variant-overlap .{prefix}__media-showcase-copy {{ position:relative; z-index:1; margin-inline-start:-48px; padding:clamp(20px,3vw,40px); background:var(--{prefix}-surface); border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}
+.{prefix}__section--variant-overlap .{prefix}__media-showcase--image-end .{prefix}__media-showcase-copy {{ margin-inline-start:0; margin-inline-end:-48px; }}
+.{prefix}__section--variant-stacked .{prefix}__media-showcase {{ grid-template-columns:1fr; }}
+.{prefix}__section--variant-stacked .{prefix}__media-showcase-media img {{ max-height:480px; }}
+.{prefix}__media-showcase--image-end .{prefix}__media-showcase-media {{ grid-column:2; grid-row:1; }}
+.{prefix}__media-showcase--image-end .{prefix}__media-showcase-copy {{ grid-column:1; grid-row:1; }}
+@media (max-width:760px) {{
+  .{prefix}__media-showcase, .{prefix}__section--variant-image-dominant .{prefix}__media-showcase, .{prefix}__section--variant-overlap .{prefix}__media-showcase {{ grid-template-columns:minmax(0,1fr); gap:20px; }}
+  .{prefix}__media-showcase--image-end .{prefix}__media-showcase-media, .{prefix}__media-showcase--image-end .{prefix}__media-showcase-copy {{ grid-column:auto; grid-row:auto; }}
+  .{prefix}__section--variant-overlap .{prefix}__media-showcase-copy, .{prefix}__section--variant-overlap .{prefix}__media-showcase--image-end .{prefix}__media-showcase-copy {{ margin:0; }}
+  .{prefix}__media-showcase-media img {{ min-height:0; max-height:none; aspect-ratio:4/3; }}
+}}
+.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid var(--{prefix}-border); padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__group {{ min-width:0; }}
 .{prefix}__group--grid {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}
 .{prefix}__group--stack {{ display:flex; flex-direction:column; gap:{tokens["grid_gap_px"]}px; }}
 .{prefix}__group--cols-1 {{ grid-template-columns:1fr; }}
