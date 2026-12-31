@@ -5,6 +5,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
+def collect_interaction_issues(inventory, probes, page_errors, navigation_error=None):
+    issues=[]
+    for link in inventory.get("links",[]):
+        if link.get("visible") and not link.get("text"): issues.append({"severity":"warning","code":"link-no-detectable-name","element":link})
+    for frag in inventory.get("fragments",[]):
+        if not frag.get("exists"): issues.append({"severity":"error","code":"missing-fragment-target","element":frag})
+    for control in inventory.get("controls",[]):
+        if control.get("visible") and not control.get("disabled") and control.get("tabIndex",-1)<0:
+            issues.append({"severity":"warning","code":"visible-control-not-keyboard-focusable","element":control})
+    for item in probes:
+        if item.get("kind")=="details" and (not item.get("changed") or not item.get("restored")):
+            issues.append({"severity":"error","code":"details-toggle-probe-failed","element":item})
+    if navigation_error: issues.append({"severity":"error","code":"navigation-failed","message":navigation_error})
+    for error in page_errors: issues.append({"severity":"error","code":"javascript-runtime-error","message":error})
+    return issues
+
 def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
     try:
         from playwright.sync_api import sync_playwright
@@ -70,20 +86,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
                 "console_errors":console[:100],"page_errors":errors[:100],"failed_requests":failed[:100],"navigation_error":nav_error})
         finally: browser.close()
     snap=snapshots[0]; inv=snap["inventory"]
-    issues=[]
-    for link in inv.get("links",[]):
-        if link["visible"] and not link["text"]: issues.append({"severity":"warning","code":"link-no-detectable-name","element":link})
-    for frag in inv.get("fragments",[]):
-        if not frag["exists"]: issues.append({"severity":"error","code":"missing-fragment-target","element":frag})
-    for control in inv.get("controls",[]):
-        if control["visible"] and not control["disabled"] and control["tabIndex"]<0:
-            issues.append({"severity":"warning","code":"visible-control-not-keyboard-focusable","element":control})
-    for item in snap["reversible_probes"]:
-        if item.get("kind")=="details" and (not item["changed"] or not item["restored"]):
-            issues.append({"severity":"error","code":"details-toggle-probe-failed","element":item})
-    if snap.get("navigation_error"): issues.append({"severity":"error","code":"navigation-failed","message":snap["navigation_error"]})
-    for error in snap["page_errors"]: issues.append({"severity":"error","code":"javascript-runtime-error","message":error})
-    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"target":value,
+    issues=collect_interaction_issues(inv,snap["reversible_probes"],snap["page_errors"],snap.get("navigation_error"))\n    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"target":value,
       "status":"interaction_observation_requires_human_review","inventory":inv,"reversible_probes":snap["reversible_probes"],
       "keyboard_focus_sequence":snap["keyboard_focus_sequence"],"console_errors":snap["console_errors"],
       "page_errors":snap["page_errors"],"failed_requests":snap["failed_requests"],"issues":issues,
