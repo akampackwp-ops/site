@@ -97,7 +97,9 @@ def audit_generated_html(html_text, css_text, js_text, spec, page_name):
         errors.append("Generated document must contain exactly one main landmark.")
     if tags.count("h1") != 1:
         errors.append("Generated document must contain exactly one H1.")
-    top_level_sections = [value for value in parser.ids if re.fullmatch(r"page-" + re.escape(page_name.rsplit(".", 1)[0].lower()) + r"-section-\\d+", value)]
+    slug = re.sub(r"[^a-z0-9_-]+", "-", page_name.rsplit(".", 1)[0].lower()).strip("-") or "page"
+    prefix = "page-" + slug
+    top_level_sections = [value for value in parser.ids if re.fullmatch(re.escape(prefix) + r"-section-\d+", value)]
     if len(top_level_sections) != len(spec.get("sections", [])):
         errors.append("Rendered top-level section count does not match the approved specification.")
 
