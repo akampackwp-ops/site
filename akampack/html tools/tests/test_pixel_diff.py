@@ -38,7 +38,10 @@ class PixelDiffTests(unittest.TestCase):
             a, b = root / "before.png", root / "after.png"
             a.write_bytes(_png(8, 8, lambda x, y: (0, 0, 0, 255)))
             b.write_bytes(_png(8, 8, lambda x, y: (255, 255, 255, 255) if x == 0 and y == 0 else (0, 0, 0, 255)))
-            result = compare_pngs(a, b)
+            heatmap = root / "heatmap.png"
+            result = compare_pngs(a, b, heatmap_path=heatmap)
+            self.assertTrue(heatmap.is_file())
+            self.assertTrue(heatmap.read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
         self.assertEqual(result["status"], "compared")
         self.assertGreater(result["changed_percent"], 0)
         self.assertGreater(result["strong_changed_percent"], 0)
@@ -73,9 +76,11 @@ class PixelDiffTests(unittest.TestCase):
                 }]}
             old, new = root / "old.json", root / "new.json"
             old.write_text(json.dumps(report(before))); new.write_text(json.dumps(report(after)))
-            result = compare_browser_audits(old, new)
+            result = compare_browser_audits(old, new, root / "reports")
         row = result["viewports"][0]
         self.assertEqual(row["pixel_diff"]["status"], "compared")
+        self.assertTrue(Path(row["pixel_diff"]["heatmap_path"]).is_file())
+        self.assertTrue(Path(result["gallery_path"]).is_file())
         self.assertEqual(row["status"], "changed_needs_review")
         self.assertFalse(result["approval"]["regression_free"])
         self.assertFalse(result["approval"]["production_ready"])
