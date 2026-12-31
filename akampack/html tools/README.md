@@ -636,6 +636,11 @@ python .\\html_tools.py add-page about.html
   "lang": "fa",
   "dir": "rtl",
   "description": "معرفی خدمات و توانمندی‌های شرکت",
+  "design_tokens": {
+    "content_width_px": 1200,
+    "corner_radius_px": 8,
+    "grid_gap_px": 20
+  },
   "sections": [
     {
       "type": "hero",
@@ -687,7 +692,7 @@ python .\\html_tools.py build-page about.html --spec ".\\output\\pages\\about.sp
 - بلوک اختصاصی صفحه در `output/page-new.css`
 - `output/pages/about.claim-ledger.json`
 
-کامپایلر متن را HTML-escape می‌کند، schemeهای خطرناک URL را رد می‌کند، مسیرهای منبع را از خروج از `docs-brand` منع می‌کند و از بازنویسی HTML یا CSS ویرایش‌شده خودداری می‌کند. CSS اولیه محافظه‌کارانه و واکنش‌گراست؛ هنوز جایگزین تحلیل CSS پایه یا بازبینی بصری نیست.
+کامپایلر متن را HTML-escape می‌کند، schemeهای خطرناک URL را رد می‌کند، مسیرهای منبع را از خروج از `docs-brand` منع می‌کند و از بازنویسی HTML یا CSS ویرایش‌شده خودداری می‌کند. CSS اولیه محافظه‌کارانه و واکنش‌گراست؛ اندازه عرض محتوا، شعاع گوشه‌ها و فاصله شبکه از طریق design_tokens قابل تنظیم‌اند و مقادیر پیش‌فرض آن‌ها مختص برند آکام‌پک نیست. این CSS هنوز جایگزین تحلیل CSS پایه یا بازبینی بصری نیست.
 
 ### محدودیت‌ها و گام‌های بعد
 
