@@ -2160,6 +2160,39 @@ function cms_multilingual_rewrite_mirrored_document_locale(
         $html,
         1
     ) ?? $html;
+    // Keep structured page language metadata in sync with the copied document.
+    // This is metadata-only: titles, descriptions, body text and all markup remain untouched.
+    $html = preg_replace_callback(
+        '~(<script\b(?=[^>]*\btype\s*=\s*["\']application/ld\+json["\'])[^>]*>)(.*?)(</script\s*>)~is',
+        static function (array $match) use ($locale): string {
+            try {
+                $payload = json_decode($match[2], true, 64, JSON_THROW_ON_ERROR);
+            } catch (Throwable) {
+                return $match[0];
+            }
+            if (!is_array($payload)) return $match[0];
+            $rewriteLanguage = static function (&$node) use (&$rewriteLanguage, $locale): void {
+                if (!is_array($node)) return;
+                foreach ($node as $key => &$value) {
+                    if (strtolower((string) $key) === 'inlanguage'
+                        && is_string($value) && in_array(strtolower($value), ['fa', 'fa-ir'], true)) {
+                        $value = $locale;
+                    } elseif (is_array($value)) {
+                        $rewriteLanguage($value);
+                    }
+                }
+                unset($value);
+            };
+            $rewriteLanguage($payload);
+            $json = json_encode(
+                $payload,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            );
+            return is_string($json) ? $match[1] . $json . $match[3] : $match[0];
+        },
+        $html
+    ) ?? $html;
     return $html;
 }
 
