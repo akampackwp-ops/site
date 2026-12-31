@@ -288,8 +288,8 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'فایل HTML مرجع فارسی برای مقایسه: ' . $sourcePath . "\n"
             . 'مسیر انتشار مقصد پس از تأیید: ' . $targetPath . "\n"
             . 'فایل HTML مقصد برای ترجمه: ' . $draftPath . "\n"
-            . "فایل مقصد از HTML کامل فارسی ساخته شده است؛ همین فایل را ترجمه و ویرایش کن. فعلاً فایل جایگزین نساز و مسیر موقت اعلام‌شده را حفظ کن؛ نامک ترجمه‌شده باید طبق سازوکار تغییر مسیر مقصد ثبت شود.\n"
-            . "پیش از ترجمه، فایل پوشه docs-brand مربوط به همین سایت را در ریشه فایل‌های همان سایت پیدا کن و ابتدا README.md آن را بخوان؛ سپس فقط اسناد مرتبطی را که همان فایل معرفی می‌کند برای هویت برند، نام رسمی شرکت، محصولات، اصطلاحات تخصصی، لحن و اطلاعات تماس بررسی کن. اطلاعات تجاری را حدس نزن؛ اگر سند لازم در دسترس نیست، توقف کن و گزارش بده. را بخوان و سپس فقط اسناد مرتبطی را که همان فایل معرفی می‌کند برای هویت برند، نام رسمی شرکت، محصولات، اصطلاحات تخصصی، لحن و اطلاعات تماس بررسی کن. اطلاعات تجاری را حدس نزن؛ اگر سند لازم در دسترس نیست، توقف کن و گزارش بده.\n"
+            . "فایل موقت مقصد از HTML کامل فارسی ساخته شده است؛ همین فایل را ترجمه و ویرایش کن و آن را در همان مسیر موقت اعلام‌شده نگه دار تا CMS بتواند دریافتش کند. نامک و نام پوشه صفحه نیز بخشی از ترجمه است: مقدار نشانگر <!-- cms-translated-slug: ... --> را به یک نامک کوتاه و مناسب زبان مقصد تغییر بده. پس از تأیید، CMS فایل نهایی را در پوشه‌ای با همان نامک ترجمه‌شده منتشر می‌کند و مسیر قبلی را به مسیر جدید هدایت می‌کند؛ خودت فایل را جابه‌جا نکن و مسیر جایگزین نساز.\n"
+            . "پیش از ترجمه، پوشه docs-brand مربوط به همین سایت را در ریشه فایل‌های سایت پیدا کن و ابتدا README.md آن را بخوان؛ سپس فقط اسناد مرتبطی را که همان فایل معرفی می‌کند برای هویت برند، نام رسمی شرکت، محصولات، اصطلاحات تخصصی، لحن و اطلاعات تماس بررسی کن. اطلاعات تجاری را حدس نزن؛ اگر سند لازم در دسترس نیست، توقف کن و گزارش بده.\n"
             . "ویژگی data-translation-excerpt خلاصهٔ مستقل مقاله برای کارت‌های آرشیو است؛ متن داخل آن را هم ترجمه کن و نام و ساختار این ویژگی را حفظ کن.\n"
             . 'اثر انگشت نسخه محتوای فارسی: ' . $sourceFingerprint . "\n"
             . $pendingSectionLine
@@ -6912,10 +6912,11 @@ function cms_multilingual_set_translation_excerpt_source(
     return $updated;
 }
 
-function cms_multilingual_prepare_translation_draft_html(string $html, string $locale, string $sourceFingerprint): string
+function cms_multilingual_prepare_translation_draft_html(string $html, string $locale, string $sourceFingerprint, string $translatedSlug): string
 {
     if (!cms_multilingual_locale_is_valid_target($locale)
         || preg_match('/\\A[a-f0-9]{64}\\z/D', $sourceFingerprint) !== 1
+        || !cms_multilingual_slug_is_valid($translatedSlug)
         || $html === '' || strlen($html) > 33554432 || preg_match('//u', $html) !== 1
         || stripos($html, '<!doctype html') === false
         || stripos($html, '</html>') === false) {
@@ -6946,15 +6947,17 @@ function cms_multilingual_prepare_translation_draft_html(string $html, string $l
         '',
         $html
     ) ?? $html;
+    $html = preg_replace('/<!--[ \\t]*cms-translated-slug:[ \\t]*[^<>]*-->[ \\t]*\\r?\\n?/i', '', $html) ?? $html;
     $marker = '<!-- akampack-source-fingerprint: ' . $sourceFingerprint . ' -->';
+    $slugMarker = '<!-- cms-translated-slug: ' . $translatedSlug . ' -->';
     if (preg_match('~<!doctype\\b[^>]*>~i', $html, $doctype, PREG_OFFSET_CAPTURE) === 1) {
         $token = (string) $doctype[0][0];
         $offset = (int) $doctype[0][1] + strlen($token);
-        $html = substr($html, 0, $offset) . "\n" . $marker . substr($html, $offset);
+        $html = substr($html, 0, $offset) . "\n" . $marker . "\n" . $slugMarker . substr($html, $offset);
     } else {
-        $html = preg_replace('~(<html\\b)~i', $marker . "\n" . '$1', $html, 1) ?? '';
+        $html = preg_replace('~(<html\\b)~i', $marker . "\n" . $slugMarker . "\n" . '$1', $html, 1) ?? '';
     }
-    if ($html === '' || !str_contains($html, $marker)) {
+    if ($html === '' || !str_contains($html, $marker) || !str_contains($html, $slugMarker)) {
         throw new RuntimeException('نشانگر نسخه مبدأ به HTML پیش‌نویس اضافه نشد.');
     }
     return $html;
@@ -7058,7 +7061,7 @@ function cms_multilingual_build_section_translation_draft(
     if ($hasStableSections) {
         $draftHtml = cms_multilingual_set_translation_excerpt_source($draftHtml, $sourceHtml);
     }
-    $draftHtml = cms_multilingual_prepare_translation_draft_html($draftHtml, $locale, $sourceFingerprint);
+    $draftHtml = cms_multilingual_prepare_translation_draft_html($draftHtml, $locale, $sourceFingerprint, (string) $entry['slug']);
     if (!defined('CMS_PRIVATE_PATH') || !is_string(CMS_PRIVATE_PATH)
         || is_link(CMS_PRIVATE_PATH) || !is_dir(CMS_PRIVATE_PATH)) {
         throw new RuntimeException('فضای خصوصی برای پیش‌نویس ترجمه در دسترس یا امن نیست.');
