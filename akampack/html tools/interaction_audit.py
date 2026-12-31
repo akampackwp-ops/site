@@ -22,6 +22,28 @@ def summarize_interaction_dependencies(inventory):
         if source and target:
             edges.append({"from": source, "to": target, "relation": relation, "evidence": evidence})
 
+    data_attribute_contracts = {}
+    for index, element in enumerate(inventory.get("data_attribute_elements", [])):
+        element_id = element.get("id") or "data-element:" + str(index) + ":" + element.get("tag", "")
+        contexts = element.get("contexts", [])
+        add_node(element_id, "data-attribute-element", element.get("tag", ""), {
+            "classes": element.get("classes", []), "contexts": contexts
+        })
+        for attribute in element.get("attributes", []):
+            data_attribute_contracts.setdefault(attribute, {"count": 0, "contexts": set(), "elements": []})
+            entry = data_attribute_contracts[attribute]
+            entry["count"] += 1
+            entry["contexts"].update(contexts)
+            if len(entry["elements"]) < 20:
+                entry["elements"].append(element_id)
+            attribute_id = "data-attribute:" + attribute
+            add_node(attribute_id, "data-attribute", attribute)
+            add_edge(element_id, attribute_id, "declares-data-attribute", "observed HTML attribute name")
+    data_attribute_contracts = {
+        key: {"count": value["count"], "contexts": sorted(value["contexts"]), "elements": value["elements"]}
+        for key, value in sorted(data_attribute_contracts.items())
+    }
+
     controls = inventory.get("controls", [])
     for index, control in enumerate(controls):
         node_id = control.get("id") or "control:" + str(index) + ":" + "|".join(
@@ -91,6 +113,7 @@ def summarize_interaction_dependencies(inventory):
         "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
         "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
         "shared_targets": sorted(shared_targets, key=lambda item: (-item["reference_count"], item["target"])),
+        "data_attribute_contracts": data_attribute_contracts,
         "relation_counts": dict(sorted(relation_counts.items())),
         "limitations": [
             "Only explicit DOM relationships exposed by attributes and the interaction inventory are represented.",
@@ -148,8 +171,20 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       const modalTriggers=all('[data-open]').map(e=>({label:name(e),target:e.getAttribute('data-open'),exists:!!document.getElementById(e.getAttribute('data-open'))}));
       const dialogs=all('dialog').map(e=>({id:e.id||'',open:e.open,modal:e.matches(':modal')}));
       const galleries=all('[class*="__gallery"]').map(e=>({className:typeof e.className==='string'?e.className:'',images:e.querySelectorAll('img').length,images_without_alt:Array.from(e.querySelectorAll('img')).filter(img=>!img.hasAttribute('alt')||!img.getAttribute('alt').trim()).length,captions:e.querySelectorAll('figcaption').length}));
+      const dataAttributeElements=all('*').map(e=>{
+        const attributes=Array.from(e.attributes).filter(a=>a.name.toLowerCase().startsWith('data-')).map(a=>a.name.toLowerCase()).sort();
+        if(!attributes.length)return null;
+        const contexts=[];
+        if(e.matches('[data-open]'))contexts.push('modal-trigger');
+        if(e.closest('[data-tabs]'))contexts.push('tabs');
+        if(e.closest('[class*="__gallery"]'))contexts.push('gallery');
+        if(e.closest('details'))contexts.push('details');
+        if(e.matches('[role="tab"],[role="menuitem"],[aria-expanded]'))contexts.push('accessible-control');
+        return {id:e.id||'',tag:e.tagName.toLowerCase(),classes:typeof e.className==='string'?e.className.split(/\\s+/).filter(Boolean).slice(0,8):[],attributes,contexts};
+      }).filter(Boolean).slice(0,500);
+
       const fragments=links.filter(x=>{try{const u=new URL(x.href);return u.origin===location.origin&&u.pathname===location.pathname&&u.hash;}catch(_){return false;}}).map(x=>({href:x.href,exists:!!document.getElementById(decodeURIComponent(new URL(x.href).hash.slice(1)))}));
-      return {url:location.href,title:document.title,links,controls,forms,details,modal_triggers:modalTriggers,dialogs,galleries,fragments,
+      return {url:location.href,title:document.title,links,controls,forms,details,modal_triggers:modalTriggers,dialogs,galleries,data_attribute_elements:dataAttributeElements,fragments,
         focusableCount:all('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])').filter(visible).length};
     }"""
     probe_script=r"""
@@ -230,7 +265,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       "status":"interaction_observation_requires_human_review","inventory":inv,"dependency_graph":dependency_graph,"reversible_probes":snap["reversible_probes"],
       "keyboard_focus_sequence":snap["keyboard_focus_sequence"],"console_errors":snap["console_errors"],
       "page_errors":snap["page_errors"],"failed_requests":snap["failed_requests"],"issues":issues,
-      "summary":{"links":len(inv.get("links",[])),"controls":len(inv.get("controls",[])),"forms":len(inv.get("forms",[])),"modal_triggers":len(inv.get("modal_triggers",[])),"dialogs":len(inv.get("dialogs",[])),"galleries":len(inv.get("galleries",[])),
+      "summary":{"links":len(inv.get("links",[])),"controls":len(inv.get("controls",[])),"forms":len(inv.get("forms",[])),"modal_triggers":len(inv.get("modal_triggers",[])),"dialogs":len(inv.get("dialogs",[])),"galleries":len(inv.get("galleries",[])),"data_attribute_elements":len(inv.get("data_attribute_elements",[])),
         "focusable_count":inv.get("focusableCount",0),"keyboard_steps_observed":len(snap["keyboard_focus_sequence"]),
         "errors":sum(x["severity"]=="error" for x in issues),"warnings":sum(x["severity"]=="warning" for x in issues)},
       "safety":{"forms_submitted":False,"native_tab_buttons_clicked":True,"arbitrary_buttons_clicked":False,"links_clicked":False,"external_links_opened":False,"details_state_restored":True,"tab_state_restored":True},
