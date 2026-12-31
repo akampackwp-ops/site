@@ -77,7 +77,7 @@ class MarkupScan(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.classes, self.ids, self.tags = Counter(), Counter(), Counter()
+        self.classes, self.ids, self.tags, self.data_attributes = Counter(), Counter(), Counter(), Counter()
         self.assets, self.meta, self.headings = [], [], []
         self.images, self.links, self.scripts, self.script_refs = [], [], [], []
         self.canonical = ""
@@ -98,6 +98,9 @@ class MarkupScan(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.tags[tag] += 1
+        for attr_name in a:
+            if attr_name.lower().startswith('data-'):
+                self.data_attributes[attr_name.lower()] += 1
         class_tokens = a.get("class", "").split()
         for token in class_tokens:
             self.classes[token] += 1
@@ -340,9 +343,44 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "class_literals": class_names,
             "dom_ready_hooks": bool(re.search(r"DOMContentLoaded|readyState", raw)),
         }
+    # Match only simple literal selectors against static HTML on pages loading the script.
+    selector_matches = {}
+    for page_name, loads in page_loads.items():
+        page = pages.get(page_name, {})
+        page_result = {}
+        for load in loads:
+            rel = load.get("resolved_asset")
+            if not rel or rel not in file_summaries:
+                continue
+            matches = []
+            for item in file_summaries[rel].get("dom_selectors", []):
+                selector = item.get("selector", "").strip()
+                api = item.get("api")
+                target_kind, count = "complex-or-dynamic", None
+                if api == "getElementById":
+                    target_kind, count = "id", page.get("ids", {}).get(selector, 0)
+                elif api == "querySelector" and re.fullmatch(r"#[A-Za-z_][\\w-]*", selector):
+                    target_kind, count = "id", page.get("ids", {}).get(selector[1:], 0)
+                elif api == "querySelector" and re.fullmatch(r"\\.[A-Za-z_][\\w-]*", selector):
+                    target_kind, count = "class", page.get("classes", {}).get(selector[1:], 0)
+                elif api == "querySelector" and re.fullmatch(r"\\[data-[A-Za-z0-9_-]+\\]", selector):
+                    target_kind, count = "data-attribute", page.get("data_attributes", {}).get(selector[1:-1].lower(), 0)
+                status = ("matched" if count else "not-found") if count is not None else "not-evaluated"
+                matches.append({"api": api, "selector": selector, "target_kind": target_kind,
+                                "markup_match_count": count, "status": status})
+                if count:
+                    target_id = "html-target:" + page_name + ":" + target_kind + ":" + selector
+                    node(target_id, "html-selector-target", page=page_name, selector=selector,
+                         target_kind=target_kind, markup_count=count)
+                    edge("script:" + rel, target_id, "queries-markup-target",
+                         "literal selector matched against static HTML inventory")
+            page_result[rel] = matches
+        if page_result:
+            selector_matches[page_name] = page_result
     return {
         "schema_version": 1, "status": "static_dependency_inference_requires_review",
         "pages": page_loads, "javascript_assets": file_summaries,
+        "selector_markup_matches": selector_matches,
         "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
         "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
         "unresolved_references": unresolved,
@@ -434,6 +472,7 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
                 "jsonld": parser.jsonld,
                 "h1_count": parser.h1_count, "headings": parser.headings,
                 "classes": dict(parser.classes), "ids": dict(parser.ids),
+                "data_attributes": dict(parser.data_attributes),
                 "tags": dict(parser.tags), "images": parser.images,
                 "links": parser.links, "assets": parser.assets, "script_refs": parser.script_refs,
                 "inline_style_count": parser.inline_styles,
