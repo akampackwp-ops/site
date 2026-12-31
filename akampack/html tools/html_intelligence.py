@@ -436,7 +436,7 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
         "inline_scripts": [{"page": name, "count": page.get("inline_script_count", 0)} for name, page in pages.items() if page.get("inline_script_count", 0)],
         "duplicate_class_tokens": duplicate_class_findings,
         "classes_on_body_or_main_review": structural_class_findings,
-        "unresolved_aria_references": aria_issues,
+        "unresolved_accessibility_references": aria_issues,
         "iframes_for_review": iframe_findings,
         "physical_direction_css_for_review": css_directional_findings,
         "letter_spacing_in_rtl_rules_for_review": rtl_letter_spacing_findings,
