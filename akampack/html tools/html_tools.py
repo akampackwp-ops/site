@@ -299,6 +299,13 @@ def page_architecture_command(args):
     from page_architecture import build_page_architecture
     result = build_page_architecture(TOOL_DIR / "output", name, args.goal or "", args.audience or "", args.action or "")
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["plan"]["status"], "readiness": result["plan"]["readiness"]}, ensure_ascii=False, indent=2))
+
+def content_blueprint_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from content_blueprint import build_content_blueprint
+    result = build_content_blueprint(TOOL_DIR / "output", name)
+    print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["blueprint"]["status"], "sections": len(result["blueprint"]["sections"]), "readiness": result["blueprint"]["readiness"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -324,6 +331,9 @@ def main():
     p.add_argument("--audience", help="Override primary audience.")
     p.add_argument("--action", help="Override primary conversion action.")
     p.set_defaults(func=page_architecture_command)
+    p = sub.add_parser("content-blueprint", help="Collect traceable brand-source excerpts for each page section.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.set_defaults(func=content_blueprint_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
