@@ -100,11 +100,18 @@ def validate_spec(spec, page_name, site_root):
                     raise ValueError("group children must be supported non-hero components; nested groups and hero are not allowed.")
                 validate_spec({"title":"Nested component validation","sections":[
                     {"type":"hero","heading":"Validation root"},child]},page_name,site_root)
+                for placement_key in ("column_span","row_span","mobile_order"):
+                    placement=child.get(placement_key)
+                    if placement is not None and (
+                        not isinstance(placement,int) or isinstance(placement,bool) or not 1<=placement<=12
+                    ):
+                        raise ValueError(f"group child {placement_key} must be an integer from one to twelve.")
             if section.get("layout","grid") not in {"grid","stack"}:
                 raise ValueError("group layout must be grid or stack.")
             columns=section.get("columns",2)
             if not isinstance(columns,int) or isinstance(columns,bool) or not 1<=columns<=4:
                 raise ValueError("group columns must be an integer from one to four.")
+            layout=section.get("layout","grid")
             weights=section.get("column_weights")
             if weights is not None:
                 if layout!="grid":
@@ -276,6 +283,7 @@ def render_section(section, prefix, index):
         weight_class=f" {prefix}__group--weights-{index}" if weights else ""
         out.append(f'<h2>{heading}</h2><div class="{prefix}__group {prefix}__group--{layout} {prefix}__group--cols-{columns}{weight_class}">')
         for child_index,child in enumerate(section["children"],1):
+            child_id=f"{prefix}-section-{index}-{child_index}"
             out.append(render_section(child,prefix,f"{index}-{child_index}"))
         out.append("</div>")
     elif kind=="tabs":
@@ -380,10 +388,22 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
     for group_index,section in enumerate(spec["sections"],1):
-        weights=section.get("column_weights") if section.get("type")=="group" else None
+        if section.get("type")!="group":
+            continue
+        weights=section.get("column_weights")
         if weights:
             tracks=" ".join(f"minmax(0,{weight}fr)" for weight in weights)
             css += f".{prefix}__group--weights-{group_index} {{ grid-template-columns:{tracks}; }}\\n"
+        for child_index,child in enumerate(section.get("children",[]),1):
+            child_selector=f"#{prefix}-section-{group_index}-{child_index}"
+            column_span=child.get("column_span",1)
+            row_span=child.get("row_span",1)
+            if column_span>1:
+                css += f"{child_selector} {{ grid-column:span {column_span}; }}\\n"
+            if row_span>1:
+                css += f"{child_selector} {{ grid-row:span {row_span}; }}\\n"
+            if child.get("mobile_order") is not None:
+                css += f"@media (max-width:760px) {{ {child_selector} {{ order:{child['mobile_order']}; }} }}\\n"
     js_text=""
     if any(section["type"]=="tabs" for section in spec["sections"]):
         js_path=out/"page-new.js"
