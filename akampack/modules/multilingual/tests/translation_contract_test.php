@@ -346,7 +346,7 @@ $assert(str_contains($translationsLanding, "/admin/settings.php?tab=languages")
     'translations menu opens the correct language tab and verified promotion clears and retires the private draft');
 $assert(!str_contains($settingsContent, 'shared-translation-panel')
     && !str_contains($settingsContent, 'shared-translation-save.php')
-    && str_contains($settingsContent, "['pages' => 0, 'articles' => 0]")
+    && str_contains($settingsContent, "['pages' => 0, 'articles' => 0, 'shared' => 0]")
     && str_contains($sharedTranslationSave, "cms_require_permission('settings.manage')")
     && str_contains($sharedTranslationSave, 'cms_csrf_valid')
     && str_contains($sharedTranslationSave, 'source_hash')
