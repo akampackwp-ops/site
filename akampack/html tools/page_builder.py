@@ -37,6 +37,7 @@ def validate_spec(spec, page_name, site_root):
     if direction not in {"ltr","rtl"}: raise ValueError("dir must be ltr or rtl.")
     sections=spec.get("sections")
     if not isinstance(sections,list) or not sections: raise ValueError("At least one section is required.")
+    if not isinstance(sections[0],dict): raise ValueError("The first section must be an object.")
     if sections[0].get("type")!="hero" or sum(1 for x in sections if isinstance(x,dict) and x.get("type")=="hero")!=1:
         raise ValueError("Exactly one hero section is required and it must be first (the page H1).")
     for index,section in enumerate(sections,1):
@@ -45,7 +46,16 @@ def validate_spec(spec, page_name, site_root):
         if kind not in SAFE_TAGS: raise ValueError(f"Section {index}: unsupported type {kind!r}.")
         if not isinstance(section.get("heading"),str) or not section["heading"].strip(): raise ValueError(f"Section {index}: heading is required.")
         if kind in {"hero","prose","cta"} and not isinstance(section.get("body",""),str): raise ValueError(f"Section {index}: body must be text.")
-        if kind=="prose" and not isinstance(section.get("paragraphs",[]),list): raise ValueError("prose paragraphs must be a list.")
+        if kind=="prose":
+            paragraphs=section.get("paragraphs",[])
+            if not isinstance(paragraphs,list) or any(not isinstance(p,str) for p in paragraphs):
+                raise ValueError("prose paragraphs must be a list of strings.")
+        if kind=="hero" and section.get("image") is not None:
+            image=section["image"]
+            if not isinstance(image,dict): raise ValueError("Hero image must be an object.")
+            safe_url(image.get("src"),image=True)
+            if not isinstance(image.get("alt"),str) or not image["alt"].strip():
+                raise ValueError("Hero image requires meaningful non-empty alt text.")
         if kind=="feature-grid":
             items=section.get("items")
             if not isinstance(items,list) or not items: raise ValueError("feature-grid requires items.")
@@ -61,15 +71,19 @@ def validate_spec(spec, page_name, site_root):
     claims=spec.get("claims",[])
     if not isinstance(claims,list): raise ValueError("claims must be an array.")
     root=Path(site_root).resolve() if site_root else None
+    if claims and root is None:
+        raise ValueError("A configured site root is required to verify docs-brand claim sources.")
     for claim in claims:
         if not isinstance(claim,dict) or not isinstance(claim.get("text"),str) or not claim["text"].strip():
             raise ValueError("Each claim requires non-empty text.")
         sources=claim.get("sources")
         if not isinstance(sources,list) or not sources: raise ValueError(f"Claim has no source: {claim.get('text','')}")
         for source in sources:
-            if not isinstance(source,str) or Path(source).is_absolute() or ".." in Path(source).parts:
+            normalized=source.replace("\\","/") if isinstance(source,str) else ""
+            if (not isinstance(source,str) or not normalized or normalized.startswith("/") or
+                re.match(r"^[A-Za-z]:",normalized) or ".." in Path(normalized).parts):
                 raise ValueError("Claim source must be a relative docs-brand path.")
-            if root and not (root/"docs-brand"/source).is_file():
+            if not (root/"docs-brand"/normalized).is_file():
                 raise ValueError(f"Claim source not found in docs-brand: {source}")
     return {"title":title.strip(),"lang":lang,"dir":direction,"description":spec.get("description",""),
             "canonical":spec.get("canonical",""),"sections":sections,"claims":claims}
