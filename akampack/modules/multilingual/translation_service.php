@@ -3001,7 +3001,11 @@ function cms_multilingual_build_page_identity_map(PDO $pdo): string
     foreach ($targetRows as $row) {
         $sourceId = strtoupper((string) ($row['source_content_id'] ?? ''));
         $locale = (string) ($row['locale'] ?? '');
-        if (!cms_content_json_id_is_valid($sourceId)
+        // A translated HTML file is routable only while its Persian source page
+        // still exists in the published tree. This also drops stale orphan routes
+        // after a source page is archived or deleted.
+        if (!isset($pages[$sourceId]['fa'])
+            || !cms_content_json_id_is_valid($sourceId)
             || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) continue;
         $prefix = 'published/' . $locale . '/';
         $storedPath = str_replace('\\\\', '/', (string) ($row['html_path'] ?? ''));
@@ -5567,6 +5571,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $s
     $item = $query->fetch(PDO::FETCH_ASSOC);
     if (!is_array($item)) {
         cms_multilingual_purge_deleted_source($pdo, $sourceId, 'fa');
+        cms_multilingual_build_page_identity_map($pdo);
         return true;
     }
     $slugCollision = $pdo->prepare(
@@ -5634,6 +5639,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $s
         if (!is_link($path) && is_file($path) && cms_multilingual_path_within(realpath($path) ?: '', $root)) @unlink($path);
         $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :key')
             ->execute(['key' => 'entry:' . $sourceId]);
+        cms_multilingual_build_page_identity_map($pdo);
         return true;
     }
 
@@ -5668,6 +5674,7 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $s
         hash('sha256', $document),
         (string) $item['content_type']
     );
+    cms_multilingual_build_page_identity_map($pdo);
     return true;
 }
 
