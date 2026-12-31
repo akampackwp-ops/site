@@ -112,7 +112,6 @@ $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_n
 $noticeEnd = strpos($service, 'function cms_multilingual_publish_queued_translation_notices(', $noticeStart === false ? 0 : $noticeStart);
 $noticeBody = $noticeStart !== false && $noticeEnd !== false
     ? substr($service, $noticeStart, $noticeEnd - $noticeStart) : '';
-$githubAdmin = (string) file_get_contents($siteRoot . '/admin/github.php');
 $assert(str_contains($noticeBody, 'Track only translation-relevant source content')
     && str_contains($noticeBody, "source['excerpt']")
     && !str_contains($noticeBody, 'seo_title')
@@ -128,7 +127,8 @@ $assert(str_contains($noticeBody, "'translation-notices/' . \$locale . '/' . \$c
     && str_contains($noticeBody, "'DELETE'")
     && str_contains($noticeBody, 'Remove legacy per-page notice files only after the consolidated file is confirmed')
     && str_contains($githubAdmin, 'CASE WHEN notice.source_fingerprint = SHA2(CONCAT(source.source_hash, CHAR(31),')
-    && str_contains($githubAdmin, 'multilingual-\' . \$locale')
+    && str_contains($githubAdmin, "COALESCE(source.excerpt, '')), 256)")
+    && str_contains($githubAdmin, "multilingual-' . \$locale")
     && str_contains($githubAdmin, 'جزئیات کامل وضعیت')
     && str_contains($githubAdmin, 'HTML فارسی:')
     && str_contains($githubAdmin, 'HTML مقصد:'),
