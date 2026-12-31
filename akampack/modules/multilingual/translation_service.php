@@ -2319,8 +2319,36 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             throw new RuntimeException('مسیر مقصد زبان خارج از ریشه سایت است.');
         }
 
-        // Index existing translated files by source ID. The DB path is preferred
-        // when several old copies exist; otherwise a non-Persian-named path wins.
+        // The translation table maps source identity to its established destination path.
+        // Use that mapping to identify older translated files that predate HTML ID markers.
+        $preferredPaths = [];
+        $preferredIdentityByPath = [];
+        $preferredQuery = $pdo->prepare(
+            'SELECT source_content_id, html_path FROM mod_multilingual_entries
+             WHERE locale = :locale AND html_path IS NOT NULL'
+        );
+        $preferredQuery->execute(['locale' => $locale]);
+        foreach ($preferredQuery->fetchAll(PDO::FETCH_ASSOC) as $preferredRow) {
+            $sourceIdentity = strtoupper((string) ($preferredRow['source_content_id'] ?? ''));
+            $storedPath = str_replace('\\', '/', (string) ($preferredRow['html_path'] ?? ''));
+            $prefix = 'published/' . $locale . '/';
+            if (preg_match('/\\A[A-Z0-9]{26}\\z/D', $sourceIdentity) !== 1
+                || !str_starts_with($storedPath, $prefix)) continue;
+            $relativePreferred = substr($storedPath, strlen($prefix));
+            $preferredSegments = explode('/', $relativePreferred);
+            if ($relativePreferred !== '' && !str_starts_with($relativePreferred, '/')
+                && !str_contains($relativePreferred, '\\\\')
+                && !in_array('', $preferredSegments, true)
+                && !in_array('.', $preferredSegments, true)
+                && !in_array('..', $preferredSegments, true)
+                && preg_match('/[\\x00-\\x1f:]/', $relativePreferred) !== 1) {
+                $preferredPaths[$sourceIdentity] = $relativePreferred;
+                $preferredIdentityByPath[$relativePreferred] = $sourceIdentity;
+            }
+        }
+
+        // Index translated files by embedded identity, or by their trusted DB path
+        // when they were generated before data-cms-source-id was introduced.
         $identityPaths = [];
         $targetIterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($targetReal, FilesystemIterator::SKIP_DOTS),
@@ -2332,33 +2360,10 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
                 || strtolower(pathinfo($targetPath, PATHINFO_EXTENSION)) !== 'html') continue;
             $targetBytes = @file_get_contents($targetPath);
             if (!is_string($targetBytes)) continue;
-            $identity = cms_multilingual_html_source_identity($targetBytes);
-            if ($identity === null) continue;
             $targetRelative = str_replace(DIRECTORY_SEPARATOR, '/', substr($targetPath, strlen($targetReal) + 1));
-            $identityPaths[$identity][] = $targetRelative;
-        }
-        $preferredPaths = [];
-        $preferredQuery = $pdo->prepare(
-            'SELECT source_content_id, html_path FROM mod_multilingual_entries
-             WHERE locale = :locale AND html_path IS NOT NULL'
-        );
-        $preferredQuery->execute(['locale' => $locale]);
-        foreach ($preferredQuery->fetchAll(PDO::FETCH_ASSOC) as $preferredRow) {
-            $sourceIdentity = strtoupper((string) ($preferredRow['source_content_id'] ?? ''));
-            $storedPath = str_replace('\\', '/', (string) ($preferredRow['html_path'] ?? ''));
-            $prefix = 'published/' . $locale . '/';
-            if (preg_match('/\A[A-Z0-9]{26}\z/D', $sourceIdentity) !== 1
-                || !str_starts_with($storedPath, $prefix)) continue;
-            $relativePreferred = substr($storedPath, strlen($prefix));
-            $preferredSegments = explode('/', $relativePreferred);
-            if ($relativePreferred !== '' && !str_starts_with($relativePreferred, '/')
-                && !str_contains($relativePreferred, '\\')
-                && !in_array('', $preferredSegments, true)
-                && !in_array('.', $preferredSegments, true)
-                && !in_array('..', $preferredSegments, true)
-                && preg_match('/[\\x00-\\x1f:]/', $relativePreferred) !== 1) {
-                $preferredPaths[$sourceIdentity] = $relativePreferred;
-            }
+            $identity = cms_multilingual_html_source_identity($targetBytes)
+                ?? ($preferredIdentityByPath[$targetRelative] ?? null);
+            if ($identity !== null) $identityPaths[$identity][] = $targetRelative;
         }
 
         $iterator = new RecursiveIteratorIterator(
