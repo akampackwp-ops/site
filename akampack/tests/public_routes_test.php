@@ -50,6 +50,11 @@ $assert(str_contains($static, 'use ($pageIdentityRoutes, $resolvedSelectedHomepa
     && str_contains($static, "if (\$categorySlug !== '') \$archiveRouteSuffix .= 'category/' . rawurlencode(\$categorySlug) . '/';")
     && str_contains($static, "if (\$archivePage > 1) \$archiveRouteSuffix .= 'page/' . \$archivePage . '/';"),
     'language switching from a blog archive preserves its category and pagination on the target locale archive');
+$assert(str_contains($seo, "rawurlencode(\$slug) . '/';")
+    && str_contains($static, "? '/' . \$localePrefix . '/blog/' : '/blog/';")
+    && str_contains($static, "'/' . rawurlencode(\$slug) . '/';")
+    && str_contains($static, "'/article/' . rawurlencode(\$slug) . '/';"),
+    'page, article and archive canonical URLs retain the trailing slash used by public routes and XML sitemaps');
 
 $assert(str_contains($static, 'Legacy pages without a per-page switcher payload still receive the enabled locale options.')
     && str_contains($static, '$fallbackAnchors')
