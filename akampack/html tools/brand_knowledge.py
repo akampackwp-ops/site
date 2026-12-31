@@ -91,7 +91,7 @@ def _heading_context(text, line_no):
     for current_line, raw in enumerate(text.splitlines(), 1):
         if current_line > line_no:
             break
-        match = re.match(r"^\\s{0,3}(#{1,6})\\s+(.+?)\\s*#*\\s*$", raw)
+        match = re.match(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$", raw)
         if not match:
             continue
         level = len(match.group(1))
