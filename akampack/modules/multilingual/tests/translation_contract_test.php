@@ -73,7 +73,10 @@ $assert($sharedReceiveSource !== ''
     && substr_count($sharedReceiveSource, 'catch (CmsGitHubNotFoundException)') >= 2
     && strpos($sharedReceiveSource, 'cms_multilingual_shared_translation_approve_batch($pdo, $locale, $payload[\'translations\'])')
         < strpos($sharedReceiveSource, "cms_github_workspace_request('DELETE', $remotePath")
-    && str_contains($sharedReceiveSource, '$remainingDelivery !== []'),
+    && str_contains($sharedReceiveSource, '$remainingDelivery !== []')
+    && str_contains($sharedReceiveSource, 'cms_multilingual_shared_translation_review($pdo, $locale)')
+    && str_contains($sharedReceiveSource, '$expectedKeys !== $deliveredKeys')
+    && str_contains($sharedReceiveSource, '$currentReviews === []'),
     'shared delivery receiver treats missing files as idle, atomically validates before deletion and verifies successful consumption');
 $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_notices(');
 $noticeEnd = is_int($noticeStart) ? strpos($service, "\nfunction ", $noticeStart + 10) : false;
