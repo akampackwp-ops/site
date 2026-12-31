@@ -352,6 +352,29 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             re.findall(r"""\b(?:localStorage|sessionStorage)\.setItem\s*\(\s*["']([^"']+)["']""", raw)
             + re.findall(r"""\b(?:localStorage|sessionStorage)\s*\[\s*["']([^"']+)["']\s*\]\s*=(?!=)""", raw)
         ))
+        storage_write_shapes = {}
+        for match in re.finditer(r"""\b(?:localStorage|sessionStorage)\.setItem\s*\(\s*["']([^"']+)["']\s*,\s*([^,)]+)""", raw):
+            expression = match.group(2).strip()
+            if re.fullmatch(r"""["'][^"']*["']""", expression):
+                shape = "string-literal"
+            elif re.fullmatch(r"-?\d+(?:\.\d+)?", expression):
+                shape = "number-literal"
+            elif expression in ("true", "false"):
+                shape = "boolean-literal"
+            elif expression == "null":
+                shape = "null-literal"
+            elif expression.startswith("JSON.stringify({"):
+                shape = "json-object"
+            elif expression.startswith("JSON.stringify(["):
+                shape = "json-array"
+            else:
+                shape = "unknown-expression"
+            storage_write_shapes.setdefault(match.group(1), set()).add(shape)
+        storage_read_expectations = {}
+        for match in re.finditer(r"""\b(JSON\.parse|Number|String|Boolean)\s*\(\s*(?:localStorage|sessionStorage)\.getItem\s*\(\s*["']([^"']+)["']""", raw):
+            expected = {"JSON.parse":"json", "Number":"number", "String":"string", "Boolean":"boolean"}[match.group(1)]
+            storage_read_expectations.setdefault(match.group(2), set()).add(expected)
+
         class_names = sorted(set(re.findall(
             r"""(?:classList\.(?:add|remove|toggle|contains)|className\s*=|className\s*\+=)\s*(?:\(\s*)?["']([_a-zA-Z][\w-]*)""", raw
         )))
@@ -399,6 +422,8 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "event_types": event_names, "dataset_properties": data_names,
             "dataset_writes": dataset_writes,
             "storage_reads": storage_reads, "storage_writes": storage_writes,
+            "storage_write_shapes": {key: sorted(value) for key, value in storage_write_shapes.items()},
+            "storage_read_expectations": {key: sorted(value) for key, value in storage_read_expectations.items()},
             "class_literals": class_names,
             "function_declarations": function_declarations,
             "function_calls": function_calls,
@@ -575,6 +600,9 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                 "page": page_name, "channel": channel, "key_or_property": key,
                 "writers": participants["writers"], "readers": participants["readers"],
                 "order_status": order_status,
+                "writer_value_shapes": sorted({shape for writer in participants["writers"] for shape in file_summaries.get(writer["script"], {}).get("storage_write_shapes", {}).get(key, [])}),
+                "reader_expected_shapes": sorted({shape for reader in participants["readers"] for shape in file_summaries.get(reader["script"], {}).get("storage_read_expectations", {}).get(key, [])}),
+                "value_compatibility": "not_applicable_for_dataset" if channel == "dataset" else "review_required_unknown_shape",
                 "review_level": "static_data_lineage_candidate",
                 "interpretation": "This is a name-based lineage hypothesis. It does not prove the same DOM element, successful write, value shape, branch execution, or actual runtime consumption."
             })
