@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "akampack/html tools/**"
+      - "html tools/**"
       - ".github/workflows/html-tools-check.yml"
   pull_request:
     branches: [main]
     paths:
-      - "akampack/html tools/**"
+      - "html tools/**"
       - ".github/workflows/html-tools-check.yml"
   workflow_dispatch:
 
@@ -30,6 +30,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Compile Python modules
-        run: python -m py_compile "akampack/html tools/html_tools.py" "akampack/html tools/html_intelligence.py" "akampack/html tools/image_metadata.py" "akampack/html tools/visual_catalog.py" "akampack/html tools/visual_profile.py" "akampack/html tools/browser_audit.py" "akampack/html tools/visual_comparison.py" "akampack/html tools/change_control.py" "akampack/html tools/validation_audit.py" "akampack/html tools/browser_regression.py" "akampack/html tools/accessibility_audit.py" "akampack/html tools/interaction_audit.py" "akampack/html tools/scenario_runner.py" "akampack/html tools/release_gate.py" "akampack/html tools/page_builder.py" "akampack/html tools/layout_composer.py" "akampack/html tools/layout_concepts.py" "akampack/html tools/layout_previews.py" "akampack/html tools/layout_scorecard.py" "akampack/html tools/layout_evolution.py"
+        run: python -m py_compile "html tools/html_tools.py" "html tools/html_intelligence.py" "html tools/image_metadata.py" "html tools/visual_catalog.py" "html tools/visual_profile.py" "html tools/browser_audit.py" "html tools/visual_comparison.py" "html tools/change_control.py" "html tools/validation_audit.py" "html tools/browser_regression.py" "html tools/accessibility_audit.py" "html tools/interaction_audit.py" "html tools/scenario_runner.py" "html tools/release_gate.py" "html tools/page_builder.py" "html tools/layout_composer.py" "html tools/layout_concepts.py" "html tools/layout_previews.py" "html tools/layout_scorecard.py" "html tools/layout_evolution.py"
       - name: Run HTML tools unit tests
-        run: python -m unittest discover -s "akampack/html tools/tests" -p "test_*.py" -v
+        run: python -m unittest discover -s "html tools/tests" -p "test_*.py" -v

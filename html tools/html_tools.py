@@ -6,6 +6,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
+
+
+def repository_root():
+    """Repository root; HTML Tools lives beside the site folders."""
+    return TOOL_DIR.parent
+
+
+def default_base_site_root():
+    """The original AkamPack site is a technical reference, not the tool's parent."""
+    return repository_root() / "akampack"
+
+
 WORKSPACE_DIRS = ("references", "output")
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".svg"}
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
@@ -126,9 +138,9 @@ def resolve_site_root(folder_name, sites_root):
 
 
 def select_site(args):
-    sites_root = Path(args.sites_root).expanduser().resolve() if args.sites_root else TOOL_DIR.parent.parent.resolve()
+    sites_root = Path(args.sites_root).expanduser().resolve() if args.sites_root else repository_root().resolve()
     site_root = resolve_site_root(args.folder_name, sites_root)
-    base_root = Path(args.base_site).expanduser().resolve() if args.base_site else TOOL_DIR.parent.resolve()
+    base_root = Path(args.base_site).expanduser().resolve() if args.base_site else default_base_site_root().resolve()
     docs_root, media_root = site_root / "docs-brand", site_root / "media"
     if not docs_root.is_dir():
         raise SystemExit(f"Brand documents folder not found: {docs_root}")
@@ -164,7 +176,7 @@ def init_workspace(args):
     root = ensure_workspace(TOOL_DIR)
     config = {
         "site_root": str(Path(args.site_root).expanduser().resolve()) if args.site_root else "",
-        "base_site_root": str(Path(args.base_site).expanduser().resolve()) if args.base_site else str(TOOL_DIR.parent.resolve()),
+        "base_site_root": str(Path(args.base_site).expanduser().resolve()) if args.base_site else str(default_base_site_root().resolve()),
         "brand_docs_relative": "docs-brand",
         "reference_dir": "references", "image_dir": "media", "output_dir": "output",
         "created_at": datetime.now(timezone.utc).isoformat()
@@ -179,7 +191,7 @@ def prepare(args):
     config_path = TOOL_DIR / "project.json"
     config = active_project_config()
     site_value = args.site_root or config.get("site_root")
-    base_value = args.base_site or config.get("base_site_root") or str(TOOL_DIR.parent)
+    base_value = args.base_site or config.get("base_site_root") or str(default_base_site_root())
     if not site_value:
         raise SystemExit("Missing site folder. Run init with --site-root C:\\path\\to\\x")
     site_root, base_root = Path(site_value).expanduser().resolve(), Path(base_value).expanduser().resolve()
@@ -496,7 +508,7 @@ def layout_audit_command(args):
     html_path = Path(args.html).expanduser().resolve() if args.html else workspace_root() / "output" / "pages" / name
     css_paths = [Path(x).expanduser().resolve() for x in (args.css or [])]
     if not css_paths:
-        base = Path(config.get("base_site_root") or TOOL_DIR.parent).expanduser().resolve()
+        base = Path(config.get("base_site_root") or default_base_site_root()).expanduser().resolve()
         css_paths = [base / "assets" / x for x in ("style.css", "rtl.css", "page.css")]
         css_paths = [x for x in css_paths if x.is_file()]
     from layout_audit import audit_layout
@@ -559,7 +571,7 @@ def validation_audit_command(args):
     html_path = Path(args.html).expanduser().resolve() if args.html else workspace_root() / "output" / "pages" / name
     css_paths = [Path(x).expanduser().resolve() for x in (args.css or [])]
     if not css_paths:
-        base = Path(config.get("base_site_root") or TOOL_DIR.parent).expanduser().resolve()
+        base = Path(config.get("base_site_root") or default_base_site_root()).expanduser().resolve()
         css_paths = [workspace_root() / "output" / x for x in ("style-new.css", "rtl-new.css", "page-new.css")]
         css_paths += [base / "assets" / x for x in ("style.css", "rtl.css", "page.css")]
         css_paths = [x for x in css_paths if x.is_file()]

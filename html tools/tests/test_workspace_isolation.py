@@ -24,6 +24,19 @@ class WorkspaceIsolationTests(unittest.TestCase):
         self.patch.stop()
         self.temp.cleanup()
 
+    def test_repository_and_default_base_paths_match_sibling_layout(self):
+        self.assertEqual(html_tools.repository_root(), self.root)
+        self.assertEqual(html_tools.default_base_site_root(), self.root / "akampack")
+
+    def test_default_site_selection_uses_repo_root_and_sibling_akampack(self):
+        (self.root / "brandx" / "docs-brand").mkdir(parents=True)
+        (self.root / "akampack" / "assets").mkdir(parents=True)
+        args = SimpleNamespace(folder_name="brandx", sites_root=None, base_site=None)
+        html_tools.select_site(args)
+        active = json.loads((self.tool_dir / "project.json").read_text(encoding="utf-8"))
+        self.assertEqual(Path(active["site_root"]), (self.root / "brandx").resolve())
+        self.assertEqual(Path(active["base_site_root"]), (self.root / "akampack").resolve())
+
     def test_each_site_gets_a_persistent_independent_workspace(self):
         first = html_tools.project_workspace_for("brandx")
         html_tools.ensure_workspace(first)
