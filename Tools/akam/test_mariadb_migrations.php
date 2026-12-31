@@ -1190,6 +1190,7 @@ try {
             && ($restoredRussian['url_prefix'] ?? '') === 'ru'
             && (int) ($restoredRussian['is_enabled'] ?? 1) === 0,
             'supported locale catalog restores a manually deleted inactive Russian row with its canonical URL prefix');
+        $pdo->exec("DELETE FROM mod_multilingual_languages WHERE locale = 'ru' AND is_source = 0");
         $pdo->exec("UPDATE mod_multilingual_languages SET url_prefix = 'ru' WHERE locale = 'tr-TR'");
         $prefixCollisionRejected = false;
         try {
