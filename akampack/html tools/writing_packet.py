@@ -43,7 +43,7 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
         "status":knowledge.get("status","not_generated"),
         "unverified_candidate_count":knowledge.get("summary",{}).get("candidate_count",0),
         "potential_conflict_count":knowledge.get("summary",{}).get("conflict_count",0),
-        "conflicts":knowledge.get("conflicts",[]),
+        "conflicts":[item for item in knowledge.get("conflicts",[]) if item.get("blocking", True)],
         "rule":"Never use a candidate as an approved fact. Any unresolved conflict blocks the affected claim until documented human resolution."
       },
       "claim_ledger_schema":{"claim_text":"exact factual statement in draft","source_ids":["S01"],"source_paths":["docs-brand/..."],"qualifiers_preserved":False,"review_status":"needs_human_verification"},
