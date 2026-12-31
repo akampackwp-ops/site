@@ -40,6 +40,49 @@ class LayoutComposerTests(unittest.TestCase):
             with self.subTest(spec=spec), self.assertRaises(ValueError):
                 compose_layout(spec,"bad.html")
 
+    def test_uses_reviewed_visual_profile_and_matches_brand_image_notes(self):
+        profile={
+            "confidence":"pattern_supported",
+            "positive_examples_rating_4_or_5":6,
+            "multimodal_vision_profile":{
+                "reference_traits_from_positive_examples":{
+                    "composition":[{"value":"asymmetric editorial layout","mentions":4}],
+                    "palette":[{"value":"cool neutral palette","mentions":3}]
+                },
+                "brand_visual_assets":[
+                    {"key":"brand_images:factory-line.jpg",
+                     "observations":["wide production line with machinery"],
+                     "possible_page_uses":["factory capacity section","manufacturing process"],
+                     "uncertainties":["exact machine model not identified"]},
+                    {"key":"brand_images:team.jpg",
+                     "observations":["people in a meeting"],
+                     "possible_page_uses":["company culture"]}
+                ],
+                "brand_image_count_with_vision":2
+            }
+        }
+        result=compose_layout({"sections":[
+            {"type":"hero","heading":"Introduction"},
+            {"type":"split","heading":"Factory capacity and manufacturing process"}
+        ]},"factory.html",profile)
+        guidance=result["recommendations"][1]["visual_guidance"]
+        self.assertTrue(guidance["available"])
+        self.assertEqual(guidance["taste_evidence_level"],"pattern_supported")
+        self.assertEqual(guidance["positive_reference_traits"]["composition"],["asymmetric editorial layout"])
+        self.assertEqual(guidance["brand_image_candidates"][0]["asset_key"],"brand_images:factory-line.jpg")
+        self.assertIn("exact machine model not identified",guidance["brand_image_candidates"][0]["uncertainties"])
+        self.assertEqual(result["recommendations"][1]["apply_automatically"],False)
+
+    def test_weak_visual_profile_does_not_promote_reference_traits(self):
+        profile={"confidence":"insufficient_data","positive_examples_rating_4_or_5":1,
+                 "multimodal_vision_profile":{"reference_traits_from_positive_examples":{
+                     "palette":[{"value":"bright palette","mentions":1}]},
+                     "brand_visual_assets":[]}}
+        result=compose_layout({"sections":[{"type":"hero","heading":"Intro"}]},"home.html",profile)
+        guidance=result["recommendations"][0]["visual_guidance"]
+        self.assertEqual(guidance["positive_reference_traits"],{})
+        self.assertEqual(guidance["brand_image_candidates"],[])
+
     def test_writes_json_and_markdown_reports(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); spec=root/"spec.json"
