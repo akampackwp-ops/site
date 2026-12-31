@@ -387,6 +387,16 @@ def validation_audit_command(args):
     result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
+def build_page_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    config_path = TOOL_DIR / "project.json"
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    site_root = args.site_root or config.get("site_root", "")
+    from page_builder import build_page
+    result = build_page(TOOL_DIR / "output", name, args.spec, site_root)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
 def release_gate_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -502,6 +512,11 @@ def main():
     p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
     p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
     p.set_defaults(func=change_rollback_command)
+    p = sub.add_parser("build-page", help="Compile a reviewed structured JSON specification into semantic HTML and isolated page CSS.")
+    p.add_argument("name", help="Target HTML filename; create its skeleton first with add-page.")
+    p.add_argument("--spec", required=True, help="Structured page specification JSON.")
+    p.add_argument("--site-root", help="Override configured new-site root for docs-brand claim-source checks.")
+    p.set_defaults(func=build_page_command)
     p = sub.add_parser("release-gate", help="Aggregate audits and human approvals into a conservative release-readiness report.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--validation", help="Static validation JSON; defaults to output/pages/<name>.validation-audit.json.")
