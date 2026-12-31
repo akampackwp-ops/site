@@ -240,6 +240,7 @@ $assert(cms_multilingual_content_translation_file_path('fa', 'page', 'film-shiri
     && cms_multilingual_content_translation_file_path('ar', 'article', 'film-shiring') === 'published/ar/article/film-shiring.html',
     'same-name HTML translation files are stored in the matching locale folder without changing public routes');
 
+if (!defined('CMS_SITE_ID')) define('CMS_SITE_ID', 'b589d2dc-119c-48df-b02d-e7df283c2ecd');
 require_once dirname(__DIR__, 3) . '/app/github.php';
 if (!defined('CMS_GITHUB_TEST_TRANSPORT')) define('CMS_GITHUB_TEST_TRANSPORT', true);
 $GLOBALS['cms_github_test_transport'] = static fn (string $method, string $path, array $payload): array => [
