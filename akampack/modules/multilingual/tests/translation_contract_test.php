@@ -240,10 +240,11 @@ $GLOBALS['cms_github_test_transport'] = static fn (string $method, string $path,
     'method' => $method, 'path' => $path, 'payload' => $payload,
 ];
 $githubAllowedPaths = [
-    'published/fa/film-shiring/index.html',
-    'published/en/article/film-shiring/index.html',
-    'published/fa/film-shiring.html',
-    'published/en/article/film-shiring.html',
+    'akampack/published/fa/film-shiring/index.html',
+    'akampack/published/en/article/film-shiring/index.html',
+    'akampack/published/fa/film-shiring.html',
+    'akampack/published/en/article/film-shiring.html',
+    'akampack/published/en/_redirects.html',
 ];
 $githubPathChecks = [];
 foreach ($githubAllowedPaths as $githubPath) {
@@ -256,7 +257,15 @@ foreach ($githubAllowedPaths as $githubPath) {
 }
 unset($GLOBALS['cms_github_test_transport']);
 $assert(!in_array(false, $githubPathChecks, true),
-    'GitHub API path allowlist accepts page, article and same-name locale HTML artifacts');
+    'GitHub API path allowlist accepts site-root-prefixed page, article, draft and locale redirect HTML artifacts');
+$unprefixedHtmlPathRejected = false;
+try {
+    cms_github_api_request('akampackwp-ops/site', 'main', 'GET', 'published/fa/film-shiring/index.html');
+} catch (InvalidArgumentException) {
+    $unprefixedHtmlPathRejected = true;
+}
+$assert($unprefixedHtmlPathRejected,
+    'GitHub API rejects ambiguous site-relative HTML paths that omit the repository site-folder prefix');
 
 $draftFingerprint = str_repeat('a', 64);
 $englishDraft = cms_multilingual_prepare_translation_draft_html(
