@@ -91,10 +91,16 @@ $assert(str_contains($service, "seo_description, seo_keyword, robots, source_has
 $assert(str_contains($service, 'عنوان سئو برای ترجمه')
     && str_contains($service, 'کلیدواژه سئو برای ترجمه')
     && str_contains($service, 'توضیحات سئو برای ترجمه')
+    && str_contains($service, 'title و og:title و twitter:title و headline')
+    && str_contains($service, 'meta description و og:description و twitter:description')
+    && str_contains($service, 'meta name=keywords')
     && str_contains($service, 'og:image:alt')
+    && str_contains($service, 'twitter:image:alt')
+    && str_contains($service, 'caption شیء ImageObject در JSON-LD')
+    && str_contains($service, 'URL تصویر، فایل تصویر و شناسه رسانه را دقیقاً حفظ کن')
     && str_contains($service, 'robots، canonical، hreflang')
     && !str_contains($service, 'اطلاعات و امتیاز سئو خارج از این فرایند'),
-    'manual translation notices require localized SEO title, keyword, description and featured-image alt while protecting URLs and robots');
+    'manual translation notices cover every SEO title/description/keyword surface and featured-image alt/schema caption while protecting image URLs, canonical, hreflang and robots');
 
 $sourceIdentity = '01MASTFVG6F7CN3VKF72N2H3XY';
 $assert(cms_multilingual_mirror_destination_relative_path(
