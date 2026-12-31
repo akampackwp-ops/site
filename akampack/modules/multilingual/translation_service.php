@@ -332,81 +332,124 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
 function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limit = 500): array
 {
     if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
-        || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) !== 1) {
+        || preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', CMS_SITE_ID) !== 1) {
         throw new RuntimeException('هویت سایت برای ارسال اعلان‌های ترجمه معتبر نیست.');
     }
     cms_multilingual_ensure_translation_notices_table($pdo);
     $limit = max(1, min(500, $limit));
-    $statement = $pdo->prepare(
-        "SELECT notice_path, locale, source_content_id, source_fingerprint, body
+    $localeQuery = $pdo->prepare(
+        "SELECT DISTINCT locale
          FROM mod_multilingual_translation_notices
          WHERE status = 'pending'
-         ORDER BY updated_at ASC, notice_path ASC
+         ORDER BY locale ASC
          LIMIT :limit"
     );
-    $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
-    $statement->execute();
-    $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+    $localeQuery->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $localeQuery->execute();
+    $locales = $localeQuery->fetchAll(PDO::FETCH_COLUMN);
+    $allNotices = $pdo->prepare(
+        "SELECT notice_path, locale, source_content_id, source_fingerprint, body, status
+         FROM mod_multilingual_translation_notices
+         WHERE locale = :locale AND status IN ('pending', 'sent')
+         ORDER BY source_content_id ASC"
+    );
     $markSent = $pdo->prepare(
         "UPDATE mod_multilingual_translation_notices
-         SET status = 'sent', github_sha = :github_sha, sent_at = CURRENT_TIMESTAMP
+         SET status = 'sent', github_sha = :github_sha, sent_at = COALESCE(sent_at, CURRENT_TIMESTAMP)
          WHERE notice_path = :notice_path AND source_fingerprint = :source_fingerprint AND status = 'pending'"
+    );
+    $refreshSentSha = $pdo->prepare(
+        "UPDATE mod_multilingual_translation_notices
+         SET github_sha = :github_sha
+         WHERE notice_path = :notice_path AND source_fingerprint = :source_fingerprint AND status = 'sent'"
     );
     $published = [];
     $unchanged = [];
     $failed = [];
-    foreach ($rows as $row) {
-        $noticePath = (string) ($row['notice_path'] ?? '');
-        $locale = (string) ($row['locale'] ?? '');
-        $contentId = (string) ($row['source_content_id'] ?? '');
-        $fingerprint = (string) ($row['source_fingerprint'] ?? '');
-        $body = (string) ($row['body'] ?? '');
-        $expectedPath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
-        if (!hash_equals($expectedPath, $noticePath)
-            || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1
-            || $locale === 'fa'
-            || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $contentId) !== 1
-            || preg_match('/\A[a-f0-9]{64}\z/D', $fingerprint) !== 1
-            || $body === '') {
-            $failed[] = $locale !== '' ? $locale : $noticePath;
+    foreach ($locales as $localeValue) {
+        $locale = is_string($localeValue) ? $localeValue : '';
+        if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1 || $locale === 'fa') {
+            $failed[] = $locale !== '' ? $locale : 'unknown-locale';
             continue;
         }
         try {
-            $existing = cms_github_workspace_request('GET', $noticePath);
+            $allNotices->execute(['locale' => $locale]);
+            $rows = $allNotices->fetchAll(PDO::FETCH_ASSOC);
+            $blocks = [];
+            $validRows = [];
+            foreach ($rows as $row) {
+                $noticePath = (string) ($row['notice_path'] ?? '');
+                $contentId = (string) ($row['source_content_id'] ?? '');
+                $fingerprint = (string) ($row['source_fingerprint'] ?? '');
+                $body = trim((string) ($row['body'] ?? ''));
+                $expectedNoticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
+                if (!hash_equals($expectedNoticePath, $noticePath)
+                    || preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $contentId) !== 1
+                    || preg_match('/\\A[a-f0-9]{64}\\z/D', $fingerprint) !== 1
+                    || $body === '') {
+                    throw new RuntimeException('یکی از اعلان‌های صفحه برای سفارش تجمیعی ' . $locale . ' معتبر نیست.');
+                }
+                $blocks[] = "شناسه محتوا: " . $contentId . "\n" . $body;
+                $validRows[] = $row;
+            }
+            if ($validRows === []) continue;
+            $aggregatePath = 'sites/' . CMS_SITE_ID . '/translation-notices/multilingual-' . $locale . '.txt';
+            $aggregateBody = "# multilingual-" . $locale . "\n"
+                . "تعداد موارد این سفارش: " . count($validRows) . "\n"
+                . "تمام موارد زیر متعلق به یک سفارش واحد هستند؛ همه را بررسی و ترجمه کن.\n\n"
+                . implode("\n\n==================================================\n\n", $blocks) . "\n";
+            $existing = cms_github_workspace_request('GET', $aggregatePath);
             $existingContent = is_string($existing['content'] ?? null)
                 ? base64_decode((string) $existing['content'], true) : false;
             $existingSha = is_string($existing['sha'] ?? null) ? (string) $existing['sha'] : '';
-            if (is_string($existingContent) && hash_equals($body, $existingContent)
-                && preg_match('/\A[a-f0-9]{40}\z/iD', $existingSha) === 1) {
-                $markSent->execute([
-                    'github_sha' => $existingSha,
-                    'notice_path' => $noticePath,
-                    'source_fingerprint' => $fingerprint,
-                ]);
+            $sameAggregate = is_string($existingContent) && hash_equals($aggregateBody, $existingContent)
+                && preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1;
+            if ($sameAggregate) {
+                $writtenSha = $existingSha;
                 $unchanged[] = $locale;
-                continue;
+            } else {
+                $payload = [
+                    'message' => 'Update consolidated multilingual-' . $locale . ' translation order',
+                    'content' => base64_encode($aggregateBody),
+                    'branch' => 'main',
+                ];
+                if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1) $payload['sha'] = $existingSha;
+                $written = cms_github_workspace_request('PUT', $aggregatePath, $payload);
+                $writtenSha = $written['content']['sha'] ?? null;
+                if (($written['content']['path'] ?? null) !== $aggregatePath
+                    || !is_string($writtenSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $writtenSha) !== 1) {
+                    throw new RuntimeException('ثبت سفارش تجمیعی ترجمه در GitHub تأیید نشد: ' . $locale);
+                }
+                $published[] = $locale;
             }
-            $payload = [
-                'message' => 'Update plain-text translation notice for ' . $locale . ' ' . $contentId,
-                'content' => base64_encode($body),
-                'branch' => 'main',
-            ];
-            if (preg_match('/\A[a-f0-9]{40}\z/iD', $existingSha) === 1) $payload['sha'] = $existingSha;
-            $written = cms_github_workspace_request('PUT', $noticePath, $payload);
-            $writtenSha = $written['content']['sha'] ?? null;
-            if (($written['content']['path'] ?? null) !== $noticePath
-                || !is_string($writtenSha) || preg_match('/\A[a-f0-9]{40}\z/iD', $writtenSha) !== 1) {
-                throw new RuntimeException('ثبت اعلان متنی ترجمه در GitHub تأیید نشد: ' . $locale);
+            foreach ($validRows as $row) {
+                $params = [
+                    'github_sha' => $writtenSha,
+                    'notice_path' => (string) $row['notice_path'],
+                    'source_fingerprint' => (string) $row['source_fingerprint'],
+                ];
+                if (($row['status'] ?? '') === 'pending') $markSent->execute($params);
+                else $refreshSentSha->execute($params);
+
+                // Remove legacy per-page notice files only after the consolidated file is confirmed.
+                $legacyPath = (string) $row['notice_path'];
+                try {
+                    $legacy = cms_github_workspace_request('GET', $legacyPath);
+                    $legacySha = is_string($legacy['sha'] ?? null) ? (string) $legacy['sha'] : '';
+                    if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $legacySha) === 1) {
+                        cms_github_workspace_request('DELETE', $legacyPath, [
+                            'message' => 'Remove superseded per-page translation notice; consolidated order is multilingual-' . $locale,
+                            'sha' => $legacySha,
+                            'branch' => 'main',
+                        ]);
+                    }
+                } catch (Throwable $cleanupError) {
+                    error_log('Legacy multilingual notice cleanup deferred for ' . $locale . ': ' . get_class($cleanupError));
+                }
             }
-            $markSent->execute([
-                'github_sha' => $writtenSha,
-                'notice_path' => $noticePath,
-                'source_fingerprint' => $fingerprint,
-            ]);
-            $published[] = $locale;
         } catch (Throwable $exception) {
             $failed[] = $locale;
-            error_log('Multilingual translation notice send failed for ' . $locale . ': ' . get_class($exception));
+            error_log('Consolidated multilingual translation order send failed for ' . $locale . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
         }
     }
     return ['published' => $published, 'unchanged' => $unchanged, 'failed' => $failed, 'remaining' => (int) $pdo->query(
