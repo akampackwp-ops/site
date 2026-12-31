@@ -244,7 +244,7 @@ def render_section(section, prefix, index):
     elif kind=="group":
         layout=section.get("layout","grid")
         columns=section.get("columns",2)
-        out.append(f'<h2>{heading}</h2><div class="{prefix}__group {prefix}__group--{layout}" style="--{prefix}-group-columns:{columns}">')
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__group {prefix}__group--{layout} {prefix}__group--cols-{columns}">')
         for child_index,child in enumerate(section["children"],1):
             out.append(render_section(child,prefix,f"{index}-{child_index}"))
         out.append("</div>")
@@ -332,8 +332,12 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     meta += ['</main>','</body>','</html>','']
     tokens=spec["design_tokens"]
     css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid currentColor; padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__group {{ min-width:0; }}
-.{prefix}__group--grid {{ display:grid; grid-template-columns:repeat(var(--{prefix}-group-columns),minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__group--grid {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}
 .{prefix}__group--stack {{ display:flex; flex-direction:column; gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__group--cols-1 {{ grid-template-columns:1fr; }}
+.{prefix}__group--cols-2 {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+.{prefix}__group--cols-3 {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
+.{prefix}__group--cols-4 {{ grid-template-columns:repeat(4,minmax(0,1fr)); }}
 .{prefix}__group > .{prefix}__section {{ min-width:0; margin-block:0; }}
 @media (max-width:760px) {{ .{prefix}__group--grid {{ grid-template-columns:1fr; }} }}
 .{prefix}__tabs {{ min-width:0; }}
