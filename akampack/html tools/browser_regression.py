@@ -183,7 +183,11 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
         pixel_diff = {"status": "unavailable", "reason": "Before/after screenshot path unavailable."}
         if old.get("screenshot") and new.get("screenshot"):
             from pixel_diff import compare_pngs
-            pixel_diff = compare_pngs(old["screenshot"], new["screenshot"])
+            heatmap_path = None
+            if output_dir:
+                page_stem = Path(page_name or after.get("page") or "page").stem
+                heatmap_path = Path(output_dir) / f"{page_stem}.{name}.pixel-diff.png"
+            pixel_diff = compare_pngs(old["screenshot"], new["screenshot"], heatmap_path=heatmap_path)
             if pixel_diff.get("status") == "dimension_mismatch":
                 changes.append({"metric": "pixel_diff_dimensions", "before": pixel_diff.get("before_dimensions"),
                                 "after": pixel_diff.get("after_dimensions"), "result": "changed_review"})
@@ -264,6 +268,7 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             row["after_screenshot"] = new_shot.get("screenshot")
             row["before_screenshot_href"] = _relative_href(row["before_screenshot"], report_dir)
             row["after_screenshot_href"] = _relative_href(row["after_screenshot"], report_dir)
+            row["heatmap_href"] = _relative_href(row.get("pixel_diff", {}).get("heatmap_path"), report_dir)
         json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         lines = [
             "# Browser regression comparison — " + str(result["page"]), "",
@@ -300,6 +305,9 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             pixel = row.get("pixel_diff", {})
             if pixel.get("status") == "compared":
                 details.append(f'<li>Pixel comparison: {pixel.get("changed_percent")}% changed; mean channel delta {pixel.get("mean_absolute_channel_delta")} (review only)</li>')
+                if row.get("heatmap_href"):
+                    href = html.escape(row["heatmap_href"], quote=True)
+                    details.append(f'<li>Difference heatmap (red = sampled pixel change):<br><a href="{href}">Open heatmap</a><br><img class="heatmap" src="{href}" alt="Sampled pixel difference heatmap"></li>')
             elif pixel.get("status") != "unavailable":
                 details.append(f'<li>Pixel comparison: {html.escape(str(pixel.get("status")))} — {html.escape(str(pixel.get("reason", "")))}</li>')
             for change in row.get("layout_changes", []):
