@@ -10,6 +10,45 @@ from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
+    def test_javascript_graph_reports_shared_dom_touchpoints_between_page_scripts(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "one.js").write_text(
+                'document.querySelector(".menu"); document.addEventListener("click", handler); '
+                'node.classList.add("is-open");', encoding="utf-8"
+            )
+            (root / "two.js").write_text(
+                'document.querySelector(".menu"); document.addEventListener("click", other); '
+                'node.classList.remove("is-open");', encoding="utf-8"
+            )
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [{"src": "/one.js"}, {"src": "/two.js"}]}},
+                {"one.js": {}, "two.js": {}}, root
+            )
+        conflict = graph["potential_interaction_conflicts"][0]
+        self.assertEqual(conflict["scripts"], ["one.js", "two.js"])
+        self.assertEqual(conflict["shared_class_mutations"], ["is-open"])
+        self.assertEqual(conflict["shared_event_types"], ["click"])
+        self.assertEqual(conflict["shared_dom_selectors"][0]["selector"], ".menu")
+        self.assertEqual(conflict["review_level"], "potential_shared_dom_touchpoints")
+
+    def test_javascript_graph_does_not_report_conflict_without_shared_signals(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "one.js").write_text('document.querySelector(".one");', encoding="utf-8")
+            (root / "two.js").write_text('document.querySelector(".two");', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [{"src": "/one.js"}, {"src": "/two.js"}]}},
+                {"one.js": {}, "two.js": {}}, root
+            )
+        self.assertEqual(graph["potential_interaction_conflicts"], [])
+
     def test_javascript_graph_matches_literal_selectors_to_page_markup(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
