@@ -7532,3 +7532,84 @@ function cms_multilingual_shared_translation_approve(
     ]);
     cms_multilingual_queue_locale_refresh($pdo, $locale);
 }
+
+/** Atomically approve a validated shared-translation delivery for one locale. */
+function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $locale, array $items): array
+{
+    if (!cms_multilingual_locale_is_valid_target($locale) || $pdo->inTransaction()
+        || !array_is_list($items) || count($items) < 1 || count($items) > 500) {
+        throw new InvalidArgumentException('بسته ترجمه مشترک یا وضعیت تراکنش معتبر نیست.');
+    }
+    $sourcesByKey = [];
+    foreach (cms_multilingual_shared_sources($pdo) as $sourceItem) {
+        if (is_array($sourceItem) && is_string($sourceItem['key'] ?? null)
+            && is_string($sourceItem['source'] ?? null)) {
+            $sourcesByKey[(string) $sourceItem['key']] = (string) $sourceItem['source'];
+        }
+    }
+    $existingQuery = $pdo->prepare(
+        'SELECT component_key, source_hash, translation, status
+         FROM mod_multilingual_shared WHERE locale = :locale'
+    );
+    $existingQuery->execute(['locale' => $locale]);
+    $existingByKey = [];
+    foreach ($existingQuery->fetchAll(PDO::FETCH_ASSOC) as $existing) {
+        $existingByKey[(string) ($existing['component_key'] ?? '')] = $existing;
+    }
+
+    $validated = [];
+    $seen = [];
+    $unchanged = 0;
+    foreach ($items as $item) {
+        if (!is_array($item)
+            || !is_string($item['component_key'] ?? null)
+            || !is_string($item['source_hash'] ?? null)
+            || !is_string($item['translation'] ?? null)) {
+            throw new InvalidArgumentException('ساختار یکی از ترجمه‌های مشترک معتبر نیست.');
+        }
+        $key = trim($item['component_key']);
+        $sourceHash = strtolower(trim($item['source_hash']));
+        $translation = trim($item['translation']);
+        if ($key === '' || strlen($key) > 190 || isset($seen[$key])
+            || preg_match('/\A[a-f0-9]{64}\z/D', $sourceHash) !== 1
+            || $translation === '' || strlen($translation) > 65535 || preg_match('//u', $translation) !== 1
+            || !cms_multilingual_shared_key_is_registered($key)) {
+            throw new InvalidArgumentException('کلید، اثرانگشت یا متن یکی از ترجمه‌های مشترک معتبر نیست.');
+        }
+        $source = $sourcesByKey[$key] ?? null;
+        if (!is_string($source) || !hash_equals(hash('sha256', $source), $sourceHash)) {
+            throw new DomainException('متن فارسی یکی از مؤلفه‌ها تغییر کرده است؛ بسته ترجمه تازه‌سازی شود.');
+        }
+        if (cms_multilingual_translation_is_source_copy($source, $translation, $locale)
+            || !cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale)) {
+            throw new DomainException('ترجمهٔ مشترک از نظر زبان، رقم‌ها یا توکن‌های محافظت‌شده معتبر نیست.');
+        }
+        $seen[$key] = true;
+        $existing = $existingByKey[$key] ?? null;
+        if (is_array($existing)
+            && ($existing['status'] ?? '') === 'approved'
+            && is_string($existing['source_hash'] ?? null)
+            && hash_equals($sourceHash, (string) $existing['source_hash'])
+            && is_string($existing['translation'] ?? null)
+            && hash_equals($translation, (string) $existing['translation'])) {
+            $unchanged++;
+            continue;
+        }
+        $validated[] = [$key, $source, $translation];
+    }
+
+    if ($validated === []) {
+        return ['imported' => 0, 'unchanged' => $unchanged];
+    }
+    $pdo->beginTransaction();
+    try {
+        foreach ($validated as [$key, $source, $translation]) {
+            cms_multilingual_shared_translation_approve($pdo, $locale, $key, $source, $translation);
+        }
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $exception;
+    }
+    return ['imported' => count($validated), 'unchanged' => $unchanged];
+}
