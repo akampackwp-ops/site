@@ -320,6 +320,21 @@ def quality_review_command(args):
     from quality_review import review_copy
     result = review_copy(TOOL_DIR / "output", name, args.draft or None)
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "summary": result["review"]["summary"], "status": result["review"]["status"], "approval": result["review"]["approval"]}, ensure_ascii=False, indent=2))
+
+def layout_audit_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    config_path = TOOL_DIR / "project.json"
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    html_path = Path(args.html).expanduser().resolve() if args.html else TOOL_DIR / "output" / "pages" / name
+    css_paths = [Path(x).expanduser().resolve() for x in (args.css or [])]
+    if not css_paths:
+        base = Path(config.get("base_site_root") or TOOL_DIR.parent).expanduser().resolve()
+        css_paths = [base / "assets" / x for x in ("style.css", "rtl.css", "page.css")]
+        css_paths = [x for x in css_paths if x.is_file()]
+    from layout_audit import audit_layout
+    result = audit_layout(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
+    print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "sections": len(result["sections"]), "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -357,6 +372,11 @@ def main():
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--draft", help="Optional path to writer-returned JSON; defaults to output/pages/<page>.draft.json.")
     p.set_defaults(func=quality_review_command)
+    p = sub.add_parser("layout-audit", help="Inspect a page HTML and selected CSS files for static layout signals.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--html", help="HTML source path; defaults to output/pages/<name>.")
+    p.add_argument("--css", action="append", help="CSS source path; repeat for multiple files. Defaults to base-site style.css, rtl.css and page.css.")
+    p.set_defaults(func=layout_audit_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
