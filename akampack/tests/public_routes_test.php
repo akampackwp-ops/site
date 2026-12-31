@@ -104,10 +104,11 @@ $assert(str_contains($repository, 'function cms_content_repository_find_publishe
 $assert(str_contains($menuRepository, 'function cms_menu_repository_find_published_by_slug'), 'public menu repository only resolves published menus');
 $assert(str_contains($menuRepository, "status = 'active'"), 'public menus omit disabled links');
 $assert(is_string($seo)
-    && str_contains($seo, "COALESCE(robots, \" . \$sourceRobotsSql . \") NOT LIKE 'noindex%'")
+    && str_contains($seo, '$translationIndexableExists')
+    && str_contains($seo, 'COALESCE(ci.robots,')
     && str_contains($seo, "SELECT public_id, robots FROM content_items")
     && str_contains($seo, "str_starts_with(\$localeRobots[\$locale] ?? 'index,follow', 'index,')"),
-    'sitemap index pagination counts only indexable source pages/articles and eligible locale roots');
+    'sitemap index pagination counts sources with either an indexable source URL or an independently indexable translation');
 $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && str_contains($index, "primary_menu_slug"), 'public shell loads the published primary menu');
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
