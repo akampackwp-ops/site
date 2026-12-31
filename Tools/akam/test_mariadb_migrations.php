@@ -1073,6 +1073,10 @@ try {
             && (int) ($sourceArchiveRetryRows[0]['attempts'] ?? -1) === 0,
             'source-archive retry scheduling refreshes the durable reason, pending state and retry budget');
 
+        // The earlier section-draft fixture is no longer part of the public catalogue;
+        // keep it from acting as an unrelated missing translation in readiness checks.
+        $pdo->exec("UPDATE content_items SET status = 'draft' WHERE public_id = '01JGFJJ0000000000000000010'");
+
         // Exercise the post-upgrade locale/homepage/sitemap artifacts against actual
         // MariaDB rows, including a published and explicitly verified same-page locale.
         $authorId = (int) $pdo->query("SELECT id FROM users ORDER BY id LIMIT 1")->fetchColumn();
