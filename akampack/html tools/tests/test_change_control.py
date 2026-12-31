@@ -44,6 +44,21 @@ class ChangeControlTests(unittest.TestCase):
             self.assertEqual(result["plan"]["changes"][0]["status"],"rejected")
             self.assertEqual(result["plan"]["changes"][1]["status"],"ready")
 
+    def test_multi_file_rollback_preflights_all_targets_before_restoring(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=self.setup_project(tmp); spec=Path(tmp)/"changes.json"; plan=out/"pages"/"demo.change-plan.json"
+            spec.write_text(json.dumps({"changes":[
+                {"target_file":"pages/demo.html","original_text":"Old","replacement_text":"New"},
+                {"target_file":"style-new.css","original_text":"color: red","replacement_text":"color: blue"}
+            ]}),encoding="utf-8")
+            build_change_plan(out,"demo.html",spec,plan)
+            apply_change_plan(out,plan,True)
+            html=(out/"pages/demo.html").read_text(encoding="utf-8")
+            (out/"style-new.css").write_text("/* demo.html */\\n.external { color: green; }\\n/* END demo.html */\\n",encoding="utf-8")
+            with self.assertRaises(SystemExit): rollback_change_plan(out,plan)
+            self.assertEqual((out/"pages/demo.html").read_text(encoding="utf-8"),html)
+            self.assertIn("external",(out/"style-new.css").read_text(encoding="utf-8"))
+
     def test_stale_source_hash_prevents_apply(self):
         with tempfile.TemporaryDirectory() as tmp:
             out=self.setup_project(tmp); spec=Path(tmp)/"changes.json"; plan=out/"pages"/"demo.change-plan.json"
