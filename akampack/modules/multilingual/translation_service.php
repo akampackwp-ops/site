@@ -7636,7 +7636,7 @@ function cms_multilingual_shared_translation_approve(
 function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $locale, array $items): array
 {
     if (!cms_multilingual_locale_is_valid_target($locale) || $pdo->inTransaction()
-        || !array_is_list($items) || count($items) < 1 || count($items) > 500) {
+        || !array_is_list($items) || count($items) < 1 || count($items) > 2000) {
         throw new InvalidArgumentException('بسته ترجمه مشترک یا وضعیت تراکنش معتبر نیست.');
     }
     $enabled = $pdo->prepare(
@@ -7716,9 +7716,23 @@ function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $loc
     }
     $pdo->beginTransaction();
     try {
+        $upsert = $pdo->prepare(
+            "INSERT INTO mod_multilingual_shared
+                (component_key, locale, source_hash, translation, status)
+             VALUES (:component_key, :locale, :source_hash, :translation, 'approved')
+             ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash),
+                 translation = VALUES(translation), status = 'approved',
+                 updated_at = CURRENT_TIMESTAMP"
+        );
         foreach ($validated as [$key, $source, $translation]) {
-            cms_multilingual_shared_translation_approve($pdo, $locale, $key, $source, $translation);
+            $upsert->execute([
+                'component_key' => $key,
+                'locale' => $locale,
+                'source_hash' => hash('sha256', $source),
+                'translation' => $translation,
+            ]);
         }
+        cms_multilingual_queue_locale_refresh($pdo, $locale);
         $pdo->commit();
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -7742,6 +7756,9 @@ function cms_multilingual_shared_translation_delivery_path(string $locale): stri
 function cms_multilingual_shared_translation_notice_block(string $locale, array $reviews): string
 {
     if ($reviews === []) return '';
+    if (count($reviews) > 2000) {
+        throw new LengthException('تعداد اجزای مشترک معوق از سقف یک بسته تحویل بیشتر است.');
+    }
     $deliveryPath = cms_multilingual_shared_translation_delivery_path($locale);
     $lines = [
         '## اجزای مشترک سربرگ، منو، پابرگ و متن‌های عمومی',
