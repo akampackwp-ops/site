@@ -207,6 +207,9 @@
           },
           {
             "$ref": "#/$defs/testimonials"
+          },
+          {
+            "$ref": "#/$defs/productShowcase"
           }
         ]
       }
@@ -966,6 +969,75 @@
               "maxItems": 12,
               "items": {
                 "$ref": "#/$defs/testimonialItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "productItem": {
+      "type": "object",
+      "required": [
+        "name",
+        "description",
+        "source"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:)[^\\\\]+$"
+        },
+        "image": {
+          "$ref": "#/$defs/imageData"
+        },
+        "features": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "href": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "cta_label": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "productShowcase": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "product-showcase"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "$ref": "#/$defs/productItem"
               }
             }
           }
