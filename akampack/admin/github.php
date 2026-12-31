@@ -78,7 +78,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     . count($languageSync['failed'] ?? []) . ' ناموفق؛ اجزای مشترک: '
                     . (int) ($sharedDeliverySync['imported'] ?? 0) . ' ثبت، '
                     . (int) ($sharedDeliverySync['unchanged'] ?? 0) . ' بدون تغییر، '
-                    . (int) ($sharedDeliverySync['deleted'] ?? 0) . ' فایل مصرف‌شده؛ بازسازی: '
+                    . (int) ($sharedDeliverySync['deleted'] ?? 0) . ' فایل مصرف‌شده، '
+                    . count($sharedDeliverySync['failed'] ?? []) . ' تحویل مشترک ناموفق؛ بازسازی: '
                     . (int) ($receiveBuild['processed'] ?? 0) . ' انجام‌شده، '
                     . (int) ($receiveBuild['failed'] ?? 0) . ' ناموفق؛ '
                     . count($receiveErrors) . ' خطای مرحله‌ای.';
