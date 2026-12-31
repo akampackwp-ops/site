@@ -686,6 +686,7 @@ def render_section(section, prefix, index):
             out.append("</div></article>")
         out.append("</div>")
     elif kind=="editorial-showcase":
+        out.append(f'<h2>{heading}</h2>')
         variant=section.get("variant","asymmetric")
         out.append(f'<div class="{prefix}__editorial-layout {prefix}__editorial-layout--{variant}">')
         out.append(f'<div class="{prefix}__editorial-opening">')
@@ -707,6 +708,7 @@ def render_section(section, prefix, index):
             out.append("</article>")
         out.append("</div></div>")
     elif kind=="factory-story":
+        out.append(f'<h2>{heading}</h2>')
         if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
         if section.get("intro"): out.append(f'<p class="{prefix}__factory-intro">{esc(section["intro"])}</p>')
         image=section["image"]
