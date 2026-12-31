@@ -438,11 +438,107 @@ def summarize_responsive_sections(snapshots):
     return sorted(results, key=lambda item: (-item["viewport_count"], -item["finding_count"], item["section_identity"]))
 
 
+def summarize_section_dependencies(snapshots):
+    """Map observed shared class tokens, CSS selectors and stylesheet sources to sections."""
+    sections_by_identity = {}
+    for snapshot in snapshots:
+        viewport = snapshot.get("name", "unknown")
+        data = snapshot.get("snapshot", {})
+        regions = data.get("visualRegions", [])
+        section_regions = [r for r in regions if str(r.get("tag", "")).lower() in {"section", "article"}]
+        for section in section_regions:
+            sid = str(section.get("id") or "").strip()
+            classes = tuple(str(x) for x in section.get("classes", [])[:8])
+            label = " ".join(str(section.get("text") or "").split())[:100]
+            identity = ("id:" + sid) if sid else "|".join((str(section.get("tag", "section")), ".".join(classes), label))
+            entry = sections_by_identity.setdefault(identity, {
+                "section_identity": identity,
+                "section": {"id": sid, "tag": section.get("tag", "section"), "classes": list(classes), "text": label},
+                "viewports": [], "class_tokens": [], "selectors": [], "sources": [],
+                "descendant_count_by_viewport": {}, "evidence_count_by_viewport": {}
+            })
+            if viewport not in entry["viewports"]:
+                entry["viewports"].append(viewport)
+            class_tokens = set(entry["class_tokens"])
+            class_tokens.update(classes)
+            entry["class_tokens"] = sorted(class_tokens)
+            selector_set, source_set = set(entry["selectors"]), set(entry["sources"])
+            for rule in (section.get("cssEvidence") or {}).get("matchedRules", [])[:12]:
+                if rule.get("selector"):
+                    selector_set.add(rule["selector"])
+                if rule.get("source"):
+                    source_set.add(rule["source"])
+            descendants = 0
+            evidence_count = 0
+            for region in regions:
+                if region is section or str(region.get("tag", "")).lower() in {"section", "article"}:
+                    continue
+                owner = _section_for_element(region, section_regions)
+                if not owner:
+                    continue
+                owner_id = str(owner.get("id") or "").strip()
+                owner_classes = tuple(str(x) for x in owner.get("classes", [])[:8])
+                owner_label = " ".join(str(owner.get("text") or "").split())[:100]
+                owner_identity = ("id:" + owner_id) if owner_id else "|".join((str(owner.get("tag", "section")), ".".join(owner_classes), owner_label))
+                if owner_identity != identity:
+                    continue
+                descendants += 1
+                class_tokens.update(str(token) for token in region.get("classes", [])[:12])
+                for rule in (region.get("cssEvidence") or {}).get("matchedRules", [])[:12]:
+                    selector, source = rule.get("selector"), rule.get("source")
+                    if selector:
+                        selector_set.add(selector)
+                        evidence_count += 1
+                    if source:
+                        source_set.add(source)
+            entry["class_tokens"] = sorted(class_tokens)
+            entry["selectors"] = sorted(selector_set)
+            entry["sources"] = sorted(source_set)
+            entry["descendant_count_by_viewport"][viewport] = descendants
+            entry["evidence_count_by_viewport"][viewport] = evidence_count
+
+    class_usage, selector_usage, source_usage = {}, {}, {}
+    for identity, entry in sections_by_identity.items():
+        for token in entry["class_tokens"]:
+            class_usage.setdefault(token, set()).add(identity)
+        for selector in entry["selectors"]:
+            selector_usage.setdefault(selector, set()).add(identity)
+        for source in entry["sources"]:
+            source_usage.setdefault(source, set()).add(identity)
+
+    def shared_rows(usage):
+        return [
+            {"value": value, "section_count": len(identities), "sections": sorted(identities)}
+            for value, identities in usage.items() if len(identities) > 1
+        ]
+
+    sections = []
+    for entry in sections_by_identity.values():
+        entry["shared_class_tokens"] = [x for x in entry["class_tokens"] if len(class_usage.get(x, ())) > 1]
+        entry["shared_selectors"] = [x for x in entry["selectors"] if len(selector_usage.get(x, ())) > 1]
+        entry["shared_sources"] = [x for x in entry["sources"] if len(source_usage.get(x, ())) > 1]
+        entry["interpretation"] = "Shared dependencies are observed in multiple section regions; changing them may affect more than one section."
+        sections.append(entry)
+    return {
+        "sections": sorted(sections, key=lambda x: x["section_identity"]),
+        "shared_class_tokens": sorted(shared_rows(class_usage), key=lambda x: (-x["section_count"], x["value"])),
+        "shared_selectors": sorted(shared_rows(selector_usage), key=lambda x: (-x["section_count"], x["value"])),
+        "shared_stylesheet_sources": sorted(shared_rows(source_usage), key=lambda x: (-x["section_count"], x["value"])),
+        "limitations": [
+            "Dependencies are inferred from visible DOM class tokens and CSS rules matched by the browser audit; they are not a complete static import or cascade graph.",
+            "A shared class token or selector may be intentional and does not prove that two sections share a reusable component.",
+            "Only captured section/article regions and available CSS evidence are included; inaccessible stylesheets and unobserved runtime states may be missing.",
+            "Changing a shared selector can affect every matching element, including elements outside the captured sections."
+        ]
+    }
+
+
 def summarize_snapshots(snapshots):
     return {
         "viewport_count": len(snapshots),
         "responsive_patterns": summarize_responsive_patterns(snapshots),
         "responsive_sections": summarize_responsive_sections(snapshots),
+        "section_dependencies": summarize_section_dependencies(snapshots),
         "horizontal_overflow_viewports": [x["name"] for x in snapshots if x["snapshot"].get("horizontalOverflow")],
         "broken_images": [
             {"viewport": x["name"], **image}
@@ -569,6 +665,22 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
             "visual_reference_match_approved": False, "html_generation_authorized": False
         }
     }
+    dependencies = summary.get("section_dependencies", {})
+    lines += ["", "## Shared section CSS dependencies", ""]
+    for label, key in [
+        ("Shared class tokens", "shared_class_tokens"),
+        ("Shared CSS selectors", "shared_selectors"),
+        ("Shared stylesheet sources", "shared_stylesheet_sources")
+    ]:
+        rows = dependencies.get(key, [])
+        lines.append(f"### {label}")
+        if not rows:
+            lines.append("- No shared dependency was observed in the captured section evidence.")
+        for row in rows[:30]:
+            lines.append(f"- {row['value']} · used in {row['section_count']} sections")
+    for note in dependencies.get("limitations", []):
+        lines.append(f"- Limitation: {note}")
+
     section_patterns = summary.get("responsive_sections", [])
     lines += ["", "## Section-level responsive findings", ""]
     if not section_patterns:
