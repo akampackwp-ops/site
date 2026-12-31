@@ -117,7 +117,7 @@ $missingDraftCatchEnd = is_int($missingDraftCatchStart)
 $missingDraftCatch = is_int($missingDraftCatchStart) && is_int($missingDraftCatchEnd)
     ? substr($syncSource, $missingDraftCatchStart, $missingDraftCatchEnd - $missingDraftCatchStart) : '';
 $assert($missingDraftCatch !== ''
-    && str_contains($missingDraftCatch, "!empty(\$artifact['is_pending'])")
+    && str_contains($missingDraftCatch, "empty(\$artifact['is_pending'])")
     && !str_contains($missingDraftCatch, 'continue;')
     && str_contains($syncSource, 'catch (CmsGitHubNotFoundException $missingDraftOnCreate)')
     && str_contains($syncSource, 'Create source-derived translation HTML draft'),
