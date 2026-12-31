@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local workspace bootstrapper for the HTML Tools workflow (Python stdlib only)."""
 from __future__ import annotations
-import argparse, hashlib, json, os
+import argparse, hashlib, json, os, shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,6 +16,85 @@ def repository_root():
 def default_base_site_root():
     """The original AkamPack site is a technical reference, not the tool's parent."""
     return repository_root() / "akampack"
+
+
+def _merge_legacy_directory(source, destination, conflicts):
+    """Move missing local state without overwriting files already in the new tool folder."""
+    destination.mkdir(parents=True, exist_ok=True)
+    for child in sorted(source.iterdir(), key=lambda item: item.name.lower()):
+        target = destination / child.name
+        if child.is_symlink():
+            conflicts.append(str(child))
+        elif child.is_dir():
+            if target.exists() and not target.is_dir():
+                conflicts.append(str(child))
+            else:
+                _merge_legacy_directory(child, target, conflicts)
+        elif target.exists():
+            conflicts.append(str(child))
+        else:
+            shutil.move(str(child), str(target))
+    try:
+        source.rmdir()
+    except OSError:
+        pass
+
+
+def _rewrite_workspace_pointer(config_path, old_workspace_root, new_workspace_root):
+    try:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    raw = config.get("workspace_dir")
+    if not isinstance(raw, str) or not raw.strip():
+        return
+    candidate = Path(raw).expanduser()
+    try:
+        relative = candidate.relative_to(old_workspace_root)
+    except ValueError:
+        return
+    config["workspace_dir"] = str(new_workspace_root / relative)
+    write_json(config_path, config)
+
+
+def migrate_legacy_workspace():
+    """Migrate ignored local state from the former akampack/html tools location."""
+    legacy_dir = repository_root() / "akampack" / "html tools"
+    if legacy_dir.resolve() == TOOL_DIR.resolve() or not legacy_dir.is_dir():
+        return []
+    conflicts = []
+    for name in ("references", "images", "output", "workspaces"):
+        source = legacy_dir / name
+        destination = TOOL_DIR / name
+        if source.is_dir() and not source.is_symlink():
+            _merge_legacy_directory(source, destination, conflicts)
+        elif source.exists() or source.is_symlink():
+            conflicts.append(str(source))
+    old_project = legacy_dir / "project.json"
+    new_project = TOOL_DIR / "project.json"
+    if old_project.is_file() and not old_project.is_symlink():
+        if not new_project.exists():
+            shutil.move(str(old_project), str(new_project))
+        else:
+            conflicts.append(str(old_project))
+    old_workspaces = legacy_dir / "workspaces"
+    new_workspaces = TOOL_DIR / "workspaces"
+    if new_project.is_file():
+        _rewrite_workspace_pointer(new_project, old_workspaces, new_workspaces)
+    if new_workspaces.is_dir():
+        for project_file in new_workspaces.glob("*/project.json"):
+            _rewrite_workspace_pointer(project_file, old_workspaces, new_workspaces)
+    try:
+        legacy_dir.rmdir()
+    except OSError:
+        pass
+    if conflicts:
+        print("Legacy HTML Tools data was preserved where destinations already existed or symlinks were found:")
+        for path in conflicts:
+            print(f"  - {path}")
+    if not legacy_dir.exists():
+        print(f"Migrated legacy local HTML Tools data into: {TOOL_DIR}")
+    return conflicts
 
 
 WORKSPACE_DIRS = ("references", "output")
@@ -868,6 +947,7 @@ def main():
     p.add_argument("--delete-html", action="store_true", help="Also delete the corresponding HTML file.")
     p.set_defaults(func=remove_page_sections)
     args = parser.parse_args()
+    migrate_legacy_workspace()
     args.func(args)
 
 if __name__ == "__main__":

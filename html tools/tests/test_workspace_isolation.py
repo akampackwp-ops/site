@@ -24,6 +24,41 @@ class WorkspaceIsolationTests(unittest.TestCase):
         self.patch.stop()
         self.temp.cleanup()
 
+    def test_migrates_legacy_ignored_workspace_and_rewrites_active_pointer(self):
+        legacy = self.root / "akampack" / "html tools"
+        old_workspace = legacy / "workspaces" / "brandx"
+        (old_workspace / "output" / "pages").mkdir(parents=True)
+        (legacy / "references").mkdir()
+        (legacy / "references" / "hero.png").write_bytes(b"reference")
+        (old_workspace / "output" / "pages" / "home.html").write_text("existing", encoding="utf-8")
+        html_tools.write_json(old_workspace / "project.json", {"workspace_dir": str(old_workspace)})
+        html_tools.write_json(legacy / "project.json", {"workspace_dir": str(old_workspace), "site_root": str(self.root / "brandx")})
+
+        conflicts = html_tools.migrate_legacy_workspace()
+
+        new_workspace = self.tool_dir / "workspaces" / "brandx"
+        active = json.loads((self.tool_dir / "project.json").read_text(encoding="utf-8"))
+        saved = json.loads((new_workspace / "project.json").read_text(encoding="utf-8"))
+        self.assertEqual(conflicts, [])
+        self.assertEqual(Path(active["workspace_dir"]), new_workspace)
+        self.assertEqual(Path(saved["workspace_dir"]), new_workspace)
+        self.assertEqual((new_workspace / "output" / "pages" / "home.html").read_text(encoding="utf-8"), "existing")
+        self.assertEqual((self.tool_dir / "references" / "hero.png").read_bytes(), b"reference")
+        self.assertFalse(legacy.exists())
+
+    def test_legacy_migration_never_overwrites_existing_destination(self):
+        legacy = self.root / "akampack" / "html tools"
+        (legacy / "references").mkdir(parents=True)
+        (legacy / "references" / "hero.png").write_bytes(b"old")
+        (self.tool_dir / "references").mkdir(parents=True)
+        (self.tool_dir / "references" / "hero.png").write_bytes(b"new")
+
+        conflicts = html_tools.migrate_legacy_workspace()
+
+        self.assertEqual((self.tool_dir / "references" / "hero.png").read_bytes(), b"new")
+        self.assertIn(str(legacy / "references" / "hero.png"), conflicts)
+        self.assertEqual((legacy / "references" / "hero.png").read_bytes(), b"old")
+
     def test_repository_and_default_base_paths_match_sibling_layout(self):
         self.assertEqual(html_tools.repository_root(), self.root)
         self.assertEqual(html_tools.default_base_site_root(), self.root / "akampack")
