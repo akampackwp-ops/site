@@ -446,6 +446,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 $selected[$locale] = true;
             }
+            // Re-seed the canonical locale catalog before reading the checkbox state.
+            // This repairs a manually removed inactive locale row (notably canonical ru)
+            // on the next explicit save instead of silently dropping that checkbox.
+            cms_multilingual_seed_supported_languages($pdo);
             $currentByLocale = [];
             foreach (cms_multilingual_languages($pdo) as $language) {
                 if (empty($language['is_source'])) $currentByLocale[(string) $language['locale']] = $language;
