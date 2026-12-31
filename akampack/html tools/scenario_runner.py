@@ -1,11 +1,17 @@
-"""Declarative, allow-listed browser scenarios. Destructive form submission is never supported."""
+"""Declarative, allow-listed browser scenarios across desktop/tablet/mobile viewports."""
 from __future__ import annotations
 import json
 from pathlib import Path
 from urllib.parse import urlparse
 from datetime import datetime, timezone
 
-ALLOWED={"click","fill","check","uncheck","select_option","expect_visible","expect_hidden","expect_text","expect_attribute","wait_for"}
+ALLOWED={"click","fill","check","uncheck","select_option","expect_visible","expect_hidden","expect_text","expect_attribute","expect_value","expect_document","wait_for"}
+DEFAULT_VIEWPORTS=[
+    {"name":"desktop","width":1440,"height":1000},
+    {"name":"tablet","width":768,"height":1024},
+    {"name":"mobile","width":390,"height":844},
+]
+
 def validate_scenario(data):
     if not isinstance(data,dict): raise ValueError("Scenario root must be an object.")
     steps=data.get("steps")
@@ -16,22 +22,39 @@ def validate_scenario(data):
         action=step.get("action")
         if action not in ALLOWED: raise ValueError(f"Step {index}: unsupported action {action!r}.")
         selector=step.get("selector")
-        if not isinstance(selector,str) or not selector.strip() or len(selector)>500:
+        if action!="expect_document" and (not isinstance(selector,str) or not selector.strip() or len(selector)>500):
             raise ValueError(f"Step {index}: a non-empty CSS selector is required.")
         if action in {"fill","select_option"} and not isinstance(step.get("value"),str):
             raise ValueError(f"Step {index}: action {action} requires a string value.")
-        if action in {"expect_text","expect_attribute"} and not isinstance(step.get("expected"),str):
+        if action in {"expect_text","expect_attribute","expect_value"} and not isinstance(step.get("expected"),str):
             raise ValueError(f"Step {index}: action {action} requires expected string.")
         if action=="expect_attribute" and not isinstance(step.get("attribute"),str):
             raise ValueError(f"Step {index}: expect_attribute requires attribute.")
-        if action=="wait_for" and not isinstance(step.get("state","visible"),str):
-            raise ValueError(f"Step {index}: wait_for state must be a string.")
-        if action in {"click","check","uncheck"} and step.get("allow_navigation",False):
-            raise ValueError(f"Step {index}: navigation-triggering actions are not permitted.")
+        if action=="expect_document":
+            if step.get("property") not in {"dir","lang"} or not isinstance(step.get("expected"),str):
+                raise ValueError(f"Step {index}: expect_document requires property dir/lang and expected string.")
+        if action=="wait_for" and step.get("state","visible") not in {"attached","detached","visible","hidden"}:
+            raise ValueError(f"Step {index}: unsupported wait_for state.")
+        if step.get("allow_navigation"):
+            raise ValueError(f"Step {index}: navigation overrides are prohibited.")
         validated.append(dict(step))
     if data.get("allow_form_submit") or data.get("allow_external_navigation"):
         raise ValueError("Form submission and external navigation are prohibited.")
-    return validated
+    raw_viewports=data.get("viewports",DEFAULT_VIEWPORTS)
+    if not isinstance(raw_viewports,list) or not raw_viewports or len(raw_viewports)>8:
+        raise ValueError("viewports must contain 1 to 8 viewport objects.")
+    viewports=[]
+    names=set()
+    for item in raw_viewports:
+        if not isinstance(item,dict): raise ValueError("Each viewport must be an object.")
+        name=item.get("name")
+        width=item.get("width"); height=item.get("height")
+        if not isinstance(name,str) or not name.strip() or name in names:
+            raise ValueError("Viewport names must be non-empty and unique.")
+        if not isinstance(width,int) or not isinstance(height,int) or not (240<=width<=3840 and 320<=height<=3000):
+            raise ValueError(f"Invalid dimensions for viewport {name!r}.")
+        names.add(name); viewports.append({"name":name,"width":width,"height":height})
+    return validated,viewports
 
 def run_scenarios(target, scenario_path, output_dir, page_name=None, timeout_ms=8000):
     try:
@@ -42,83 +65,107 @@ def run_scenarios(target, scenario_path, output_dir, page_name=None, timeout_ms=
     if not scenario_file.is_file(): raise SystemExit(f"Scenario file not found: {scenario_file}")
     try: data=json.loads(scenario_file.read_text(encoding="utf-8-sig"))
     except (OSError,json.JSONDecodeError) as exc: raise SystemExit(f"Cannot read scenario JSON: {exc}") from exc
-    try: steps=validate_scenario(data)
+    try: steps,viewports=validate_scenario(data)
     except ValueError as exc: raise SystemExit(str(exc)) from exc
     start=str(target); parsed=urlparse(start)
     if parsed.scheme not in {"http","https","file"}:
-        p=Path(start).expanduser().resolve()
-        if not p.is_file(): raise SystemExit(f"Target does not exist: {start}")
-        start=p.as_uri()
+        local=Path(start).expanduser().resolve()
+        if not local.is_file(): raise SystemExit(f"Target does not exist: {start}")
+        start=local.as_uri()
     origin=urlparse(start)
-    results=[]; page_errors=[]; console_errors=[]; blocked=[]
-    with sync_playwright() as p:
-        browser=p.chromium.launch(headless=True)
+    out=Path(output_dir); out.mkdir(parents=True,exist_ok=True)
+    viewport_results=[]; blocked=[]
+    with sync_playwright() as playwright:
+        browser=playwright.chromium.launch(headless=True)
         try:
-            context=browser.new_context()
-            page=context.new_page()
-            page.set_default_timeout(timeout_ms)
-            page.on("pageerror",lambda e:page_errors.append(str(e)[:600]))
-            page.on("console",lambda m:console_errors.append(m.text[:400]) if m.type=="error" else None)
-            def guard(route):
-                req=urlparse(route.request.url)
-                if req.scheme not in {"http","https","file","data","blob"}:
-                    blocked.append({"url":route.request.url,"reason":"unsupported-scheme"}); route.abort(); return
-                if req.scheme in {"http","https"} and (req.scheme,req.netloc)!=(origin.scheme,origin.netloc):
-                    # Allow subresources but do not allow navigation/popups to leave the test origin.
-                    if route.request.is_navigation_request():
-                        blocked.append({"url":route.request.url,"reason":"cross-origin-navigation"}); route.abort(); return
-                route.continue_()
-            page.route("**/*",guard)
-            page.goto(start,wait_until="domcontentloaded",timeout=timeout_ms)
-            for i,step in enumerate(steps,1):
-                action=step["action"]; selector=step["selector"]; locator=page.locator(selector).first
-                item={"step":i,"action":action,"selector":selector,"status":"passed"}
+            for viewport in viewports:
+                page_errors=[]; console_errors=[]; step_results=[]
+                context=browser.new_context(viewport={"width":viewport["width"],"height":viewport["height"]})
+                page=context.new_page(); page.set_default_timeout(timeout_ms)
+                page.on("pageerror",lambda e, bucket=page_errors:bucket.append(str(e)[:600]))
+                page.on("console",lambda m, bucket=console_errors:bucket.append(m.text[:400]) if m.type=="error" else None)
+                def guard(route):
+                    req=urlparse(route.request.url)
+                    if req.scheme not in {"http","https","file","data","blob"}:
+                        blocked.append({"viewport":viewport["name"],"url":route.request.url,"reason":"unsupported-scheme"}); route.abort(); return
+                    if req.scheme in {"http","https"} and (req.scheme,req.netloc)!=(origin.scheme,origin.netloc) and route.request.is_navigation_request():
+                        blocked.append({"viewport":viewport["name"],"url":route.request.url,"reason":"cross-origin-navigation"}); route.abort(); return
+                    route.continue_()
+                context.route("**/*",guard)
+                nav_error=None
                 try:
-                    if action=="click":
-                        if locator.evaluate("(e)=>e.closest('form') && (e.type==='submit'||e.tagName==='BUTTON'&&(!e.type||e.type==='submit'))"):
-                            raise ValueError("Clicking submit controls is prohibited.")
-                        before=page.url
-                        locator.click()
-                        if page.url!=before and urlparse(page.url).netloc!=origin.netloc:
-                            raise ValueError("Scenario navigated away from the original origin.")
-                    elif action=="fill":
-                        if locator.evaluate("(e)=>!['INPUT','TEXTAREA'].includes(e.tagName)||['submit','button','file','image','reset'].includes(e.type)"):
-                            raise ValueError("fill is limited to text-like input and textarea elements.")
-                        locator.fill(step["value"])
-                    elif action in {"check","uncheck"}:
-                        locator.check() if action=="check" else locator.uncheck()
-                    elif action=="select_option": locator.select_option(label=step["value"])
-                    elif action=="expect_visible": locator.wait_for(state="visible")
-                    elif action=="expect_hidden": locator.wait_for(state="hidden")
-                    elif action=="expect_text":
-                        actual=locator.inner_text()
-                        item["actual"]=actual[:500]
-                        if step["expected"] not in actual: raise AssertionError(f"Expected text not found: {step['expected']}")
-                    elif action=="expect_attribute":
-                        actual=locator.get_attribute(step["attribute"]); item["actual"]=actual
-                        if actual!=step["expected"]: raise AssertionError(f"Expected {step['attribute']}={step['expected']!r}; got {actual!r}")
-                    elif action=="wait_for": locator.wait_for(state=step.get("state","visible"))
-                except Exception as exc:
-                    item["status"]="failed"; item["error"]=str(exc)[:1000]
-                results.append(item)
-                if item["status"]=="failed": break
-            try: page.screenshot(path=str(Path(output_dir)/f"{Path(page_name or 'page').stem}.scenario.png"),full_page=True)
-            except Exception: pass
+                    page.goto(start,wait_until="domcontentloaded",timeout=timeout_ms)
+                    for i,step in enumerate(steps,1):
+                        action=step["action"]; selector=step.get("selector"); locator=page.locator(selector).first if selector else None
+                        item={"step":i,"action":action,"selector":selector,"status":"passed"}
+                        try:
+                            if action=="click":
+                                if locator.evaluate("(e)=>e.type==='submit'||e.type==='reset'||e.tagName==='BUTTON'&&(!e.type||e.type==='submit'||e.type==='reset')"):
+                                    raise ValueError("Clicking submit/reset controls is prohibited.")
+                                before=page.url
+                                locator.click()
+                                if page.url!=before and (urlparse(page.url).scheme,urlparse(page.url).netloc)!=(origin.scheme,origin.netloc):
+                                    raise ValueError("Scenario navigated away from the original origin.")
+                            elif action=="fill":
+                                if locator.evaluate("(e)=>!['INPUT','TEXTAREA'].includes(e.tagName)||['submit','button','file','image','reset','hidden'].includes(e.type)"):
+                                    raise ValueError("fill is limited to visible text-like input and textarea elements.")
+                                locator.fill(step["value"])
+                            elif action in {"check","uncheck"}:
+                                locator.check() if action=="check" else locator.uncheck()
+                            elif action=="select_option": locator.select_option(label=step["value"])
+                            elif action=="expect_visible": locator.wait_for(state="visible")
+                            elif action=="expect_hidden": locator.wait_for(state="hidden")
+                            elif action=="expect_text":
+                                actual=locator.inner_text(); item["actual"]=actual[:500]
+                                if step["expected"] not in actual: raise AssertionError(f"Expected text not found: {step['expected']}")
+                            elif action=="expect_value":
+                                actual=locator.input_value(); item["actual"]=actual
+                                if actual!=step["expected"]: raise AssertionError(f"Expected value {step['expected']!r}; got {actual!r}")
+                            elif action=="expect_attribute":
+                                actual=locator.get_attribute(step["attribute"]); item["actual"]=actual
+                                if actual!=step["expected"]: raise AssertionError(f"Expected {step['attribute']}={step['expected']!r}; got {actual!r}")
+                            elif action=="expect_document":
+                                actual=page.locator("html").get_attribute(step["property"]) or ""
+                                item["actual"]=actual
+                                if actual!=step["expected"]: raise AssertionError(f"Expected document {step['property']}={step['expected']!r}; got {actual!r}")
+                            elif action=="wait_for": locator.wait_for(state=step.get("state","visible"))
+                        except Exception as exc:
+                            item["status"]="failed"; item["error"]=str(exc)[:1000]
+                        step_results.append(item)
+                        if item["status"]=="failed": break
+                except Exception as exc: nav_error=str(exc)[:1000]
+                screenshot=out/f"{Path(page_name or 'page').stem}.{viewport['name']}.scenario.png"
+                try: page.screenshot(path=str(screenshot),full_page=True)
+                except Exception: screenshot=None
+                viewport_results.append({"viewport":viewport,"status":"failed" if nav_error or page_errors or any(x["status"]=="failed" for x in step_results) or len(step_results)!=len(steps) else "passed",
+                    "steps":step_results,"javascript_errors":page_errors,"console_errors":console_errors,"navigation_error":nav_error,
+                    "screenshot":str(screenshot) if screenshot else None,"document":{"url":page.url if not nav_error else start}})
+                context.close()
         finally: browser.close()
-    passed=sum(x["status"]=="passed" for x in results); failed=sum(x["status"]=="failed" for x in results)
-    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"target":start,
-      "scenario_file":str(scenario_file),"status":"passed" if failed==0 and len(results)==len(steps) and not page_errors else "failed",
-      "summary":{"steps_defined":len(steps),"steps_run":len(results),"passed":passed,"failed":failed,"javascript_errors":len(page_errors)},
-      "steps":results,"javascript_errors":page_errors,"console_errors":console_errors,"blocked_navigation":blocked,
-      "safety":{"form_submission_supported":False,"submit_controls_clickable":False,"external_navigation_blocked":True,"scenario_only":True},
+    total_passed=sum(x["status"]=="passed" for v in viewport_results for x in v["steps"])
+    total_failed=sum(x["status"]=="failed" for v in viewport_results for x in v["steps"])
+    errors=sum(len(v["javascript_errors"]) for v in viewport_results)
+    failed_viewports=sum(v["status"]!="passed" for v in viewport_results)
+    result={"schema_version":2,"generated_at":datetime.now(timezone.utc).isoformat(),"target":start,"scenario_file":str(scenario_file),
+      "status":"passed" if failed_viewports==0 and len(viewport_results)==len(viewports) else "failed",
+      "summary":{"viewports":len(viewports),"passed_viewports":len(viewports)-failed_viewports,"failed_viewports":failed_viewports,
+        "steps_per_viewport":len(steps),"passed_steps":total_passed,"failed_steps":total_failed,"javascript_errors":errors},
+      "viewports":viewport_results,"blocked_navigation":blocked,
+      "safety":{"form_submission_supported":False,"submit_reset_controls_clickable":False,"external_navigation_blocked":True,"scenario_only":True},
       "approval":{"human_reviewed":False,"release_authorized":False},
-      "limitations":["Only explicitly declared steps are executed; selectors must be reviewed by the scenario author.","No submit/reset/file controls can be activated; no form is submitted.","This runner is not a security boundary and should run only against a local/staging test environment with synthetic data.","A passing scenario proves only these steps in this browser run, not full product correctness or accessibility."]}
+      "limitations":["Each viewport is a fresh browser context; state is not shared between sizes.","Only explicitly declared steps are executed; selectors must be reviewed by the scenario author.","No submit/reset/file controls can be activated; no form is submitted.","Run only against local/staging with synthetic data. A scenario may still mutate application state through allowed clicks/fills.","A passing result proves only these steps in this Chromium run, not full product correctness, accessibility or visual quality."]}
     stem=Path(page_name or urlparse(start).path or "page").stem or "page"
     jp=out/f"{stem}.scenario-run.json"; mp=out/f"{stem}.scenario-run.md"
     jp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    lines=[f"# Scenario run: {page_name or start}","",f"- Status: {result['status']}",f"- Steps: {passed}/{len(steps)} passed",f"- JavaScript errors: {len(page_errors)}",""]
-    lines += [f"- **{x['status'].upper()} · Step {x['step']} · {x['action']}** — {x.get('error','OK')}" for x in results]
-    lines += ["","Form submission is not supported. Review the report and screenshot; no release approval is granted."]
+    lines=[f"# Scenario matrix: {page_name or start}","",f"- Status: {result['status']}",f"- Viewports passed: {result['summary']['passed_viewports']}/{len(viewports)}",f"- Steps passed: {total_passed}",f"- Steps failed: {total_failed}",f"- JavaScript errors: {errors}",""]
+    for view in viewport_results:
+        lines.append(f"## {view['viewport']['name']} · {view['viewport']['width']}×{view['viewport']['height']} · {view['status'].upper()}")
+        for item in view["steps"]: lines.append(f"- **{item['status'].upper()} · Step {item['step']} · {item['action']}** — {item.get('error','OK')}")
+        for error in view["javascript_errors"]: lines.append(f"- JavaScript error: {error}")
+        if view["navigation_error"]: lines.append(f"- Navigation error: {view['navigation_error']}")
+        lines.append(f"- Screenshot: {view['screenshot'] or 'not captured'}")
+        lines.append("")
+    lines += ["Form submission is not supported. Review all viewport screenshots and reports; no release approval is granted."]
     mp.write_text("\n".join(lines)+"\n",encoding="utf-8")
     result["json_path"]=str(jp); result["markdown_path"]=str(mp)
     return result
