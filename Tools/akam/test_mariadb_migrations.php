@@ -2356,8 +2356,11 @@ try {
         $pdo->prepare('DELETE FROM mod_multilingual_shared WHERE component_key = :key AND locale = :locale')
             ->execute(['key' => $firstSharedSource['key'], 'locale' => 'en']);
         $sharedTranslationsBlocked = !cms_multilingual_shared_translations_complete($pdo, 'en');
-        $sharedHtmlBlocked = !cms_multilingual_locale_shared_html_is_complete($pdo, 'en');
-        $sharedReadinessBlocked = $sharedTranslationsBlocked && $sharedHtmlBlocked;
+        cms_multilingual_finalize_locale_readiness($pdo);
+        $sharedReadinessState = $pdo->query(
+            "SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'"
+        )->fetchColumn();
+        $sharedReadinessBlocked = $sharedTranslationsBlocked && (int) $sharedReadinessState === 0;
         $pdo->prepare(
             "INSERT INTO mod_multilingual_shared (component_key, locale, source_hash, translation, status)
              VALUES (:key, 'en', :source_hash, :translation, :status)
@@ -2370,8 +2373,7 @@ try {
         ]);
         $sharedHtmlRestored = cms_multilingual_locale_shared_html_is_complete($pdo, 'en');
         $assert($sharedReadinessBlocked,
-            'shared readiness blocks a locale when an approved shared translation is missing (translations='
-                . (int) $sharedTranslationsBlocked . ', html=' . (int) $sharedHtmlBlocked . ')');
+            'shared readiness keeps a re-enabled locale private when any current shared translation is missing');
         $assert($sharedHtmlRestored,
             'shared header/footer rebuild after restoring the approved translation');
         $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'");
