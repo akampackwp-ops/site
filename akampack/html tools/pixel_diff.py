@@ -287,7 +287,15 @@ def _rank_css_cause_candidates(style_changes, before_regions, after_regions, lim
             matched = sorted(changed_props & spec["properties"])
             if not matched:
                 continue
-            score = min(90, 45 + 8 * len(matched))
+            base_scores = {
+                "width_or_max_width": 60,
+                "height_or_overflow_clipping": 62,
+                "font_metrics_or_inheritance": 56,
+                "spacing_or_layout": 52,
+                "positioning_or_stacking": 48,
+                "color_or_surface": 38,
+            }
+            score = min(90, base_scores[category] + 6 * (len(matched) - 1))
             if old and new:
                 score += 5
             selectors = []
