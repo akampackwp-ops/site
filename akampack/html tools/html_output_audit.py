@@ -97,8 +97,9 @@ def audit_generated_html(html_text, css_text, js_text, spec, page_name):
         errors.append("Generated document must contain exactly one main landmark.")
     if tags.count("h1") != 1:
         errors.append("Generated document must contain exactly one H1.")
-    if tags.count("section") != len(spec.get("sections", [])):
-        errors.append("Rendered section count does not match the approved specification.")
+    top_level_sections = [value for value in parser.ids if re.fullmatch(r"page-" + re.escape(page_name.rsplit(".", 1)[0].lower()) + r"-section-\\d+", value)]
+    if len(top_level_sections) != len(spec.get("sections", [])):
+        errors.append("Rendered top-level section count does not match the approved specification.")
 
     duplicate_ids = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
     if duplicate_ids:
@@ -152,7 +153,7 @@ def audit_generated_html(html_text, css_text, js_text, spec, page_name):
         "checks": {
             "html_document_structure": not any("Document must" in x or "landmark" in x for x in errors),
             "single_h1": tags.count("h1") == 1,
-            "section_count": tags.count("section") == len(spec.get("sections", [])),
+            "section_count": len(top_level_sections) == len(spec.get("sections", [])),
             "unique_ids": not duplicate_ids,
             "image_alt": not any("alt attribute" in x for x in errors),
             "approved_content_preserved": not missing,
