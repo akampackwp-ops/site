@@ -2445,9 +2445,19 @@ try {
             'worker recovery and locale readiness do not recreate retired JSON/provider storage');
 
         $reenabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $assert(!isset($reenabledSitemap[$renamedArticleUrl])
-            && cms_multilingual_finalize_locale_readiness($pdo) === 0,
-            'an unready locale is excluded from sitemap and cannot finalize while translations or output jobs remain');
+        $unreadyFinalizeCount = cms_multilingual_finalize_locale_readiness($pdo);
+        $unreadyReadinessDiagnostics = [
+            'finalized' => $unreadyFinalizeCount,
+            'enabled' => (int) $pdo->query("SELECT is_enabled FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn(),
+            'public_ready' => (int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn(),
+            'html_complete' => cms_multilingual_locale_public_html_is_complete($pdo, 'en'),
+            'shared_complete' => cms_multilingual_shared_translations_complete($pdo, 'en'),
+            'shared_html_complete' => cms_multilingual_locale_shared_html_is_complete($pdo, 'en'),
+            'builds' => (int) $pdo->query("SELECT COUNT(*) FROM mod_multilingual_build_queue WHERE locale = 'en' AND status IN ('pending','processing','failed')")->fetchColumn(),
+        ];
+        $assert(!isset($reenabledSitemap[$renamedArticleUrl]) && $unreadyFinalizeCount === 0,
+            'an unready locale is excluded from sitemap and cannot finalize while translations or output jobs remain; '
+                . json_encode($unreadyReadinessDiagnostics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $reactivatedBuilds = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_build_queue
              WHERE locale = 'en' AND target_type = 'entry' AND status = 'pending'"
