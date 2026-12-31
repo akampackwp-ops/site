@@ -73,13 +73,14 @@ class ChangeControlTests(unittest.TestCase):
             real_replace=os.replace
             failed={"done":False}
             def fail_second_once(source, destination):
-                if Path(destination) == css and not failed["done"]:
+                if Path(destination).name == "style-new.css" and not failed["done"]:
                     failed["done"]=True
                     raise OSError("simulated second-file replacement failure")
                 return real_replace(source, destination)
             with patch("change_control.os.replace", side_effect=fail_second_once):
                 with self.assertRaisesRegex(SystemExit, "were restored"):
                     apply_change_plan(out,plan,True)
+            self.assertTrue(failed["done"], "the simulated second-file failure must occur on every platform")
             self.assertEqual(html.read_bytes(),original_html)
             self.assertEqual(css.read_bytes(),original_css)
             state=json.loads(plan.read_text(encoding="utf-8"))
