@@ -10,6 +10,43 @@ from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
+    def test_javascript_dependency_graph_resolves_page_scripts_and_relative_modules(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "js").mkdir()
+            (root / "js" / "main.js").write_text(
+                'import { init } from "./modules/menu"; document.getElementById("menu").addEventListener("click", init);',
+                encoding="utf-8"
+            )
+            (root / "js" / "modules").mkdir()
+            (root / "js" / "modules" / "menu.js").write_text(
+                'document.querySelectorAll(".nav-item");', encoding="utf-8"
+            )
+            graph = build_javascript_dependency_graph(
+                {"index.html": {"script_refs": [{"src": "/js/main.js", "defer": True}]}},
+                {"js/main.js": {}, "js/modules/menu.js": {}}, root
+            )
+        self.assertEqual(graph["pages"]["index.html"][0]["resolved_asset"], "js/main.js")
+        self.assertTrue(any(edge["relation"] == "imports-module" and edge["to"] == "script:js/modules/menu.js"
+                            for edge in graph["edges"]))
+        self.assertIn({"api": "getElementById", "selector": "menu"},
+                      graph["javascript_assets"]["js/main.js"]["dom_selectors"])
+        self.assertIn("click", graph["javascript_assets"]["js/main.js"]["event_types"])
+
+    def test_javascript_dependency_graph_reports_missing_scripts(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            graph = build_javascript_dependency_graph(
+                {"index.html": {"script_refs": [{"src": "/missing.js"}]}}, {}, Path(tmp)
+            )
+        self.assertEqual(graph["unresolved_references"][0]["reason"], "not-found")
+        self.assertEqual(graph["pages"]["index.html"][0]["resolution"], "not-found")
+
     def test_extracts_classes_ids_headings_and_assets(self):
         parser = MarkupScan()
         parser.feed('<main id="main" class="wrap page"><h1>Sample title</h1><img src="/media/a.webp"><link href="/assets/site.css"></main>')
