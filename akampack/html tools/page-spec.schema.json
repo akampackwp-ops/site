@@ -308,6 +308,14 @@
             },
             "image": {
               "$ref": "#/$defs/imageData"
+            },
+            "variant": {
+              "enum": [
+                "centered",
+                "split",
+                "minimal"
+              ],
+              "description": "Optional visual composition variant."
             }
           }
         }
@@ -444,6 +452,14 @@
                 "left",
                 "right"
               ]
+            },
+            "variant": {
+              "enum": [
+                "balanced",
+                "image-dominant",
+                "copy-dominant"
+              ],
+              "description": "Optional visual composition variant."
             }
           }
         }
@@ -812,6 +828,14 @@
               "items": {
                 "$ref": "#/$defs/cardItem"
               }
+            },
+            "variant": {
+              "enum": [
+                "standard",
+                "editorial",
+                "compact"
+              ],
+              "description": "Optional visual composition variant."
             }
           }
         }
@@ -865,6 +889,14 @@
               "items": {
                 "$ref": "#/$defs/statItem"
               }
+            },
+            "variant": {
+              "enum": [
+                "boxed",
+                "inline",
+                "featured"
+              ],
+              "description": "Optional visual composition variant."
             }
           }
         }
@@ -970,6 +1002,14 @@
               "items": {
                 "$ref": "#/$defs/testimonialItem"
               }
+            },
+            "variant": {
+              "enum": [
+                "cards",
+                "featured",
+                "minimal"
+              ],
+              "description": "Optional visual composition variant."
             }
           }
         }
@@ -1039,6 +1079,13 @@
               "items": {
                 "$ref": "#/$defs/productItem"
               }
+            },
+            "variant": {
+              "enum": [
+                "grid",
+                "horizontal"
+              ],
+              "description": "Optional visual composition variant."
             }
           }
         }
