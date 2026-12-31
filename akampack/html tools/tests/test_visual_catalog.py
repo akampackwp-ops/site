@@ -32,6 +32,12 @@ class VisualCatalogTests(unittest.TestCase):
             self.assertIn("Actual brand and company images", page)
             self.assertIn("layout%20one.webp", page)
             self.assertTrue((root / "output" / "visual-catalog.css").is_file())
+            self.assertTrue((root / "output" / "visual-review.html").is_file())
+            self.assertTrue((root / "output" / "visual-review.css").is_file())
+            self.assertTrue((root / "output" / "visual-review.js").is_file())
+            review_page = (root / "output" / "visual-review.html").read_text(encoding="utf-8")
+            self.assertIn("visual-data", review_page)
+            self.assertIn("visual-review.js", review_page)
             self.assertTrue((root / "output" / "visual-input-index.json").is_file())
 
     def test_empty_folders_create_usable_catalog(self):
