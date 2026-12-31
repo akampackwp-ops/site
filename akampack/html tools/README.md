@@ -48,6 +48,7 @@ html tools/
 - `seo-baseline.json`: وضعیت اولیه title/description/canonical، hreflang، Open Graph، robots، JSON-LD، H1 و تصاویر.
 - `standards-findings.json`: هشدارهای ایستا درباره inline style/JS، کلاس‌های تکراری، ارجاع‌های دسترس‌پذیری، iframe و CSS جهت‌دار/RTL.
 - `visual-catalog.html`: گالری محلی و آفلاین برای دیدن تصاویر رفرنس و تصاویر واقعی برند در دو گروه جدا.
+- `visual-review.html` به همراه CSS/JS مستقل: محیط ثبت امتیاز و ویژگی‌های بصری هر تصویر؛ امکان واردکردن فایل review قبلی و خروجی گرفتن JSON جدید.
 - `visual-input-index.json`: فهرست مسیر و مشخصات هندسی تصاویر.
 - `visual-review.json`: فرم داده‌ای قابل ویرایش برای ثبت نظر انسانی درباره هر رفرنس.
 - `visual-profile.json` و `VISUAL_TASTE_PROFILE.md`: جمع‌بندی ویژگی‌های پرتکرار رفرنس‌های پسندیده‌شده، فقط بر اساس امتیازها و برچسب‌های ثبت‌شده.
@@ -90,7 +91,7 @@ python .\html_tools.py init --site-root "C:\xampp\htdocs\x" --base-site "C:\xamp
 python .\html_tools.py prepare
 ~~~
 
-هر بار که فایل جدیدی به references، images یا docs-brand اضافه شد، دستور prepare را دوباره اجرا کنید. سپس `output/visual-catalog.html` را در مرورگر باز کنید. بعد فایل `output/visual-review.json` را ویرایش کنید و برای هر رفرنس امتیاز و ویژگی‌های مورد پسند یا نامطلوب را ثبت کنید. در پایان دستور `python .\\html_tools.py visual-profile` را اجرا کنید تا پروفایل سلیقه به‌روز شود.
+هر بار که فایل جدیدی به references، images یا docs-brand اضافه شد، دستور prepare را دوباره اجرا کنید. سپس `output/visual-catalog.html` را برای مشاهده و `output/visual-review.html` را برای ارزیابی باز کنید. در محیط ارزیابی، امتیاز و ویژگی‌های هر رفرنس را ثبت کنید؛ برای ادامه کار می‌توانید JSON قبلی را وارد کنید و در پایان JSON جدید را خروجی بگیرید و جایگزین `output/visual-review.json` کنید. سپس دستور `python .\\html_tools.py visual-profile` را اجرا کنید تا پروفایل سلیقه به‌روز شود.
 
 ## قواعد محافظت از دارایی‌های آکام‌پک
 - پوشه akampack\assets مرجع اصلی CSS، JavaScript، فونت‌ها و آیکون‌ها است.
