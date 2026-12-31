@@ -160,6 +160,19 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
         if item.get("kind")=="dialog" and item.get("probe")!="already-open" and (not item.get("opened") or not item.get("restored")):
             issues.append({"severity":"error","code":"dialog-open-close-probe-failed","element":item})
     if focus_sequence is not None:
+        previous_identity = None
+        repeated_count = 0
+        for step, item in enumerate(focus_sequence):
+            if not item:
+                continue
+            identity = (item.get("tag"), item.get("id"), item.get("text"))
+            if identity == previous_identity:
+                repeated_count += 1
+            else:
+                previous_identity = identity
+                repeated_count = 1
+            if repeated_count == 2:
+                issues.append({"severity":"warning","code":"keyboard-focus-stalled","step":step + 1,"element":item})
         reached = {item.get("id") for item in focus_sequence if item and item.get("id")}
         reached_text = {item.get("text") for item in focus_sequence if item and item.get("text")}
         for control in inventory.get("controls", []):
@@ -168,6 +181,8 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
                     issues.append({"severity":"warning","code":"menu-trigger-not-seen-in-tab-traversal","element":control})
                 elif not control.get("id") and control.get("name") and control["name"] not in reached_text:
                     issues.append({"severity":"info","code":"menu-trigger-not-identifiable-in-tab-traversal","element":control})
+    for element in inventory.get("positiveTabindexElements", []):
+        issues.append({"severity":"warning","code":"positive-tabindex-in-document","element":element})
     if navigation_error: issues.append({"severity":"error","code":"navigation-failed","message":navigation_error})
     for error in page_errors: issues.append({"severity":"error","code":"javascript-runtime-error","message":error})
     return issues
@@ -219,7 +234,8 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
 
       const fragments=links.filter(x=>{try{const u=new URL(x.href);return u.origin===location.origin&&u.pathname===location.pathname&&u.hash;}catch(_){return false;}}).map(x=>({href:x.href,exists:!!document.getElementById(decodeURIComponent(new URL(x.href).hash.slice(1)))}));
       return {url:location.href,title:document.title,links,controls,forms,details,modal_triggers:modalTriggers,dialogs,galleries,tab_groups:tabGroups,data_attribute_elements:dataAttributeElements,fragments,
-        focusableCount:all('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])').filter(visible).length};
+        focusableCount:all('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])').filter(visible).length,
+        positiveTabindexElements:all('[tabindex]').filter(e=>visible(e)&&e.tabIndex>0).slice(0,100).map((e,index)=>({id:e.id||'',tag:e.tagName.toLowerCase(),tabIndex:e.tabIndex,name:name(e),documentIndex:Array.prototype.indexOf.call(document.querySelectorAll('*'),e)}))};
     }"""
     probe_script=r"""
     () => {
@@ -286,7 +302,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
                 focus=[]
                 for _ in range(min(inventory.get("focusableCount",0),40)):
                     page.keyboard.press("Tab")
-                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',role:e.getAttribute('role')||'',text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),haspopup:e.getAttribute('aria-haspopup')||'',expanded:e.getAttribute('aria-expanded')||'',controls:e.getAttribute('aria-controls')||'',visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
+                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',role:e.getAttribute('role')||'',tabIndex:e.tabIndex,text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),haspopup:e.getAttribute('aria-haspopup')||'',expanded:e.getAttribute('aria-expanded')||'',controls:e.getAttribute('aria-controls')||'',visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
             except Exception as exc:
                 nav_error=str(exc)[:1200]; inventory={}; probes=[]; focus=[]
             snapshots.append({"inventory":inventory,"reversible_probes":probes,"keyboard_focus_sequence":focus,
@@ -300,9 +316,9 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       "keyboard_focus_sequence":snap["keyboard_focus_sequence"],"console_errors":snap["console_errors"],
       "page_errors":snap["page_errors"],"failed_requests":snap["failed_requests"],"issues":issues,
       "summary":{"links":len(inv.get("links",[])),"controls":len(inv.get("controls",[])),"forms":len(inv.get("forms",[])),"modal_triggers":len(inv.get("modal_triggers",[])),"dialogs":len(inv.get("dialogs",[])),"galleries":len(inv.get("galleries",[])),"data_attribute_elements":len(inv.get("data_attribute_elements",[])),"tab_groups":len(inv.get("tab_groups",[])),
-        "focusable_count":inv.get("focusableCount",0),"keyboard_steps_observed":len(snap["keyboard_focus_sequence"]),
+        "focusable_count":inv.get("focusableCount",0),"keyboard_steps_observed":len(snap["keyboard_focus_sequence"]),"positive_tabindex_elements":len(inv.get("positiveTabindexElements",[])),
         "errors":sum(x["severity"]=="error" for x in issues),"warnings":sum(x["severity"]=="warning" for x in issues)},
-      "safety":{"forms_submitted":False,"native_tab_buttons_clicked":True,"arbitrary_buttons_clicked":False,"links_clicked":False,"external_links_opened":False,"details_state_restored":True,"tab_state_restored":True},
+      "safety":{"forms_submitted":False,"native_tab_buttons_clicked":True,"arbitrary_buttons_clicked":False,"links_clicked":False,"external_links_opened":False,"details_state_restored":True,"tab_state_restored":True,"keyboard_actions":"Tab-only traversal; no activation keys sent"},
       "limitations":["This is a conservative smoke observation, not an end-to-end test suite.","Only native button[role=tab] controls inside data-tabs roots are clicked and restored; arbitrary buttons, links and forms are never activated or submitted.","Custom modal triggers are inventoried but not activated because they may start video or other side effects. Native dialog open/close is reversible. Gallery markup is inventoried without image activation. Keyboard focus order is sampled, not judged for correctness.","Contrast, computed accessible names, screen-reader output, async business logic and all responsive states require dedicated testing."],
       "approval":{"interaction_reviewed":False,"keyboard_accessibility_approved":False,"forms_approved":False,"release_authorized":False}}
     stem=Path(page_name or urlparse(value).path or "page").stem or "page"
