@@ -796,6 +796,54 @@ python .\\html_tools.py build-page about.html --spec ".\\output\\pages\\about.sp
 }
 ```
 
+### تنوع ترکیب بصری کامپوننت‌ها
+
+برای اینکه صفحات با چند قالب تکراری ساخته نشوند، بعضی کامپوننت‌ها گزینه `variant` دارند. این گزینه فقط ترکیب و آرایش بصری را تغییر می‌دهد؛ محتوا، ترتیب DOM، منبع ادعاها و معنی داده‌ها را عوض نمی‌کند. هر نوع فقط variantهای تعریف‌شده خودش را می‌پذیرد و مقدار نامعتبر در اعتبارسنجی رد می‌شود.
+
+| کامپوننت | variantهای مجاز |
+|---|---|
+| `hero` | `centered`، `split`، `minimal` |
+| `split` | `balanced`، `image-dominant`، `copy-dominant` |
+| `cards` | `standard`، `editorial`، `compact` |
+| `stats` | `boxed`، `inline`، `featured` |
+| `testimonials` | `cards`، `featured`، `minimal` |
+| `product-showcase` | `grid`، `horizontal` |
+
+نمونه ترکیب در یک صفحه:
+
+```json
+{
+  "sections": [
+    {
+      "type": "hero",
+      "heading": "عنوان اصلی",
+      "body": "معرفی کوتاه صفحه",
+      "variant": "centered"
+    },
+    {
+      "type": "cards",
+      "heading": "راهکارها",
+      "variant": "editorial",
+      "columns": 3,
+      "items": [
+        {"title": "راهکار اول", "body": "توضیح مستند اول"},
+        {"title": "راهکار دوم", "body": "توضیح مستند دوم"}
+      ]
+    },
+    {
+      "type": "product-showcase",
+      "heading": "محصولات",
+      "variant": "horizontal",
+      "items": [
+        {"name": "محصول", "description": "شرح مستند", "source": "products/specs.md"}
+      ]
+    }
+  ]
+}
+```
+
+در فایل واقعی مشخصات صفحه همچنان باید بخش hero در ابتدای آرایه و تنها H1 صفحه باشد؛ نمونه بالا صرفاً نمایش گزینه‌های variant است. CSS هر variant در بلوک همان صفحه و با selector محدود به شناسه صفحه تولید می‌شود. چیدمان‌های افقی و split در breakpoint موبایل به یک ستون تبدیل می‌شوند. variantها نقطه شروع ترکیب‌اند، نه تضمین کیفیت بصری؛ نتیجه باید با تصویر واقعی صفحه و بازبینی انسانی بررسی شود.
+
 ### ظاهر مستقل هر سکشن
 
 هر سکشن می‌تواند یک شیء اختیاری `appearance` داشته باشد تا بدون تغییر سکشن‌های دیگر، ظاهر خودش را کنترل کند. این تنظیمات برای سکشن‌های اصلی و اجزای داخل گروه نیز پشتیبانی می‌شود.
