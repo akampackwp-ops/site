@@ -47,10 +47,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             try {
                 $translationDb = cms_auth_db();
                 cms_multilingual_ensure_translation_notices_table($translationDb);
-                $translationBuild = cms_multilingual_process_queue($translationDb, 100);
-                if ((int) ($translationBuild['failed'] ?? 0) > 0) {
-                    throw new RuntimeException('ساخت یک یا چند فایل موقت ترجمه ناموفق بود؛ برای جلوگیری از ارسال سفارش با مقصد ناقص، اعلان‌ها منتشر نشدند.');
-                }
                 $openReviews = $translationDb->query(
                     "SELECT DISTINCT entry.source_content_id, entry.locale
                      FROM mod_multilingual_entries entry
@@ -75,6 +71,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 foreach ($reviewLocalesBySource as $sourceId => $locales) {
                     cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales);
+                }
+                // Notice creation queues any newly missing/stale private drafts; build them before syncing draft HTML.
+                $translationBuild = cms_multilingual_process_queue($translationDb, 100);
+                if ((int) ($translationBuild['failed'] ?? 0) > 0) {
+                    throw new RuntimeException('ساخت یک یا چند فایل موقت ترجمه ناموفق بود؛ برای جلوگیری از ارسال سفارش با مقصد ناقص، اعلان‌ها منتشر نشدند.');
                 }
                 $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
                 $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
@@ -112,10 +113,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
                 $translationDb = cms_auth_db();
                 cms_multilingual_ensure_translation_notices_table($translationDb);
-                // Build pending source-derived locale HTML before pushing it. This
-                // keeps the manual Send action functional even when Task Scheduler
-                // has not yet run the optional background worker.
-                $translationBuild = cms_multilingual_process_queue($translationDb, 100);
                 // Convert every currently open translation review into a durable,
                 // revision-specific notice before publishing the pending notices.
                 $openReviews = $translationDb->query(
@@ -142,6 +139,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 foreach ($reviewLocalesBySource as $sourceId => $locales) {
                     cms_multilingual_publish_translation_notices($translationDb, $sourceId, $locales);
+                }
+                // Notice creation queues any newly missing/stale private drafts; build them before syncing draft HTML.
+                $translationBuild = cms_multilingual_process_queue($translationDb, 100);
+                if ((int) ($translationBuild['failed'] ?? 0) > 0) {
+                    throw new RuntimeException('ساخت یک یا چند فایل موقت ترجمه ناموفق بود؛ اعلان‌های ترجمه منتشر نشدند.');
                 }
                 $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
                 $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
