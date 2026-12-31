@@ -513,7 +513,7 @@ $assert(str_contains($submitSource,'cms_order_chatgpt_submit_unlocked($module, $
     $repositorySaveStart=strpos($githubSource,'function cms_github_repository_settings_save(');
     $repositorySaveEnd=is_int($repositorySaveStart)?strpos($githubSource,"\nfunction ",$repositorySaveStart+10):false;
     $repositorySaveSource=is_int($repositorySaveStart)&&is_int($repositorySaveEnd)?substr($githubSource,$repositorySaveStart,$repositorySaveEnd-$repositorySaveStart):'';
-    $assert(str_contains($repositorySaveSource,'bool $bypassBackoff = false')&&preg_match_all('/cms_github_http_request\\s*\\([\\s\\S]*?\\$bypassBackoff\\s*\\)/',$repositorySaveSource)===2&&str_contains($githubSource,"cms_github_repository_settings_save($"."settings['repository'], $"."settings['branch'], true, true)"),'explicit GitHub connection tests bypass an existing cooldown for both repository and branch verification requests');
+    $assert(str_contains($repositorySaveSource,'bool $bypassBackoff = false')&&preg_match_all('/cms_github_http_request\\s*\\([\\s\\S]*?\\$bypassBackoff\\s*\\)/',$repositorySaveSource)===3&&str_contains($repositorySaveSource,"'/app/github.php?ref='")&&str_contains($githubSource,"cms_github_repository_settings_save($"."settings['repository'], $"."settings['branch'], true, true)"),'explicit GitHub connection tests bypass an existing cooldown for repository, branch and site-root verification requests');
     $githubSource=file_get_contents(dirname(__DIR__,3).'/app/github.php');
     $apiRequestStart=strpos($githubSource,'function cms_github_api_request(');
     $apiRequestSource=is_int($apiRequestStart)?substr($githubSource,$apiRequestStart):'';
