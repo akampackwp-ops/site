@@ -12,6 +12,7 @@ VARIANTS = {
     "product-showcase": {"grid", "horizontal"},
     "media-showcase": {"balanced", "image-dominant", "overlap", "stacked"},
     "technical-showcase": {"grid", "table", "split"},
+    "factory-story": {"timeline", "editorial", "process"},
 }
 ITEM_LIST_TYPES = {"cards", "stats", "testimonials", "product-showcase", "gallery", "steps", "accordion", "logo-cloud"}
 
@@ -56,6 +57,15 @@ def recommend_variant(section, index, previous_kind=None):
             choice, reason = "table", "A longer specification list is easier to scan in aligned rows."
         else:
             choice, reason = "grid", "A concise specification set is easier to scan as grouped definition cards."
+    elif kind == "factory-story":
+        chapters = section.get("chapters", [])
+        image_count = sum(1 for chapter in chapters if isinstance(chapter, dict) and chapter.get("image"))
+        if image_count >= 2:
+            choice, reason = "editorial", "Multiple supplied chapter images support an editorial story layout."
+        elif len(chapters) >= 4:
+            choice, reason = "process", "A longer documented chapter sequence benefits from a process overview."
+        else:
+            choice, reason = "timeline", "A concise documented company story is easiest to follow as a timeline."
     elif kind == "split":
         choice, reason = "balanced", "No reviewed visual evidence justifies making either the image or copy dominant."
     else:
