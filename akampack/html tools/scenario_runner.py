@@ -144,9 +144,10 @@ def run_scenarios(target, scenario_path, output_dir, page_name=None, timeout_ms=
                                 if metadata["tag"]!="button" or metadata["type"]!="button" or metadata["expanded"] not in {"true","false"} or not metadata["controls"]:
                                     raise ValueError("probe_aria_toggle requires button[type=button][aria-expanded][aria-controls].")
                                 target_id=metadata["controls"]
-                                if page.locator("[id]").evaluate_all("(nodes,id)=>nodes.filter(e=>e.id===id).length",target_id)!=1:
+                                matches=page.locator("[id]").evaluate_all("(nodes,id)=>nodes.map((e,i)=>e.id===id?i:-1).filter(i=>i>=0)",target_id)
+                                if len(matches)!=1:
                                     raise ValueError("aria-controls must reference exactly one existing element.")
-                                controlled=page.locator("[id]").filter(has=page.locator("#"+target_id))
+                                controlled=page.locator("[id]").nth(matches[0])
                                 before=metadata["expanded"]
                                 before_visible=controlled.is_visible()
                                 locator.click()
