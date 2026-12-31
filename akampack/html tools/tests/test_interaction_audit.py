@@ -4,6 +4,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from interaction_audit import collect_interaction_issues
 
 class InteractionAuditTests(unittest.TestCase):
+    def test_interaction_dependency_graph_maps_controls_forms_and_fragment_links(self):
+        from interaction_audit import summarize_interaction_dependencies
+        inventory = {
+            "controls": [{"id": "menu-button", "tag": "button", "name": "Menu",
+                          "role": "button", "controls": "site-menu", "visible": True,
+                          "disabled": False, "tabIndex": 0}],
+            "forms": [{"id": "contact", "action": "/contact", "method": "post",
+                       "fields": [{"name": "email", "type": "email", "required": True, "disabled": False}]}],
+            "links": [{"text": "Contact section", "href": "#contact"}],
+            "modal_triggers": [{"label": "Open video", "target": "video-dialog"}],
+            "dialogs": [{"id": "video-dialog", "open": False, "modal": False}],
+            "galleries": [{"className": "page__gallery", "images": 3, "images_without_alt": 0, "captions": 2}],
+            "details": [{"summary": "More", "open": False}]
+        }
+        graph = summarize_interaction_dependencies(inventory)
+        relations = {edge["relation"] for edge in graph["edges"]}
+        self.assertIn("aria-controls", relations)
+        self.assertIn("contains-field", relations)
+        self.assertIn("fragment-navigation", relations)
+        self.assertIn("opens-target", relations)
+        self.assertTrue(any(node["kind"] == "gallery" for node in graph["nodes"]))
+        self.assertTrue(any(node["kind"] == "dialog" for node in graph["nodes"]))
+
+    def test_interaction_dependency_graph_is_empty_for_unrelated_inventory(self):
+        from interaction_audit import summarize_interaction_dependencies
+        graph = summarize_interaction_dependencies({})
+        self.assertEqual(graph["nodes"], [])
+        self.assertEqual(graph["edges"], [])
+        self.assertEqual(graph["shared_targets"], [])
+
     def test_reports_missing_fragment_and_unnamed_link(self):
         issues=collect_interaction_issues({
             "links":[{"visible":True,"text":"","href":"#missing"}],
