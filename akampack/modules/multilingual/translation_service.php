@@ -2803,31 +2803,44 @@ function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $local
     if (!is_string($publishedReal) || !is_string($localeReal)
         || !cms_multilingual_path_within($localeReal, $publishedReal)) return false;
 
+    // Start from every published source item, not from existing translations.
+    // An INNER JOIN would silently hide a deleted or missing target row and leave
+    // an incomplete locale publicly routable.
     $statement = $pdo->prepare(
-        "SELECT e.source_content_id, e.content_type, e.html_path
-         FROM mod_multilingual_entries e
-         INNER JOIN content_items c ON c.public_id = e.source_content_id
-         WHERE e.locale = :locale AND e.status = 'published'
-           AND e.equivalence_verified = 1 AND c.status = 'published'
-         ORDER BY e.source_content_id"
+        "SELECT c.public_id AS source_content_id, c.content_type AS source_content_type,
+                c.source_hash AS current_source_hash,
+                e.id AS translation_id, e.content_type AS translated_content_type,
+                e.html_path, e.status AS translation_status, e.equivalence_verified,
+                e.source_hash AS translated_source_hash, e.source_meta_hash,
+                SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256) AS current_meta_hash
+         FROM content_items c
+         LEFT JOIN mod_multilingual_entries e
+           ON e.source_content_id = c.public_id AND e.locale = :locale
+         WHERE c.status = 'published' AND c.content_type IN ('page','article')
+         ORDER BY c.public_id"
     );
     $statement->execute(['locale' => $locale]);
     $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
-    if ($rows === []) {
-        $publishedSources = (int) $pdo->query(
-            "SELECT COUNT(*) FROM content_items WHERE status = 'published' AND content_type IN ('page','article')"
-        )->fetchColumn();
-        return $publishedSources === 0;
-    }
+    if ($rows === []) return true;
 
     $prefix = 'published/' . $locale . '/';
     $expectedDirection = cms_multilingual_locale_direction($locale);
     foreach ($rows as $row) {
         $sourceId = strtoupper((string) ($row['source_content_id'] ?? ''));
-        $contentType = (string) ($row['content_type'] ?? '');
+        $contentType = (string) ($row['source_content_type'] ?? '');
         $storedPath = str_replace('\\', '/', (string) ($row['html_path'] ?? ''));
         if (preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $sourceId) !== 1
             || !in_array($contentType, ['page', 'article'], true)
+            || !isset($row['translation_id'])
+            || (string) ($row['translated_content_type'] ?? '') !== $contentType
+            || (string) ($row['translation_status'] ?? '') !== 'published'
+            || (int) ($row['equivalence_verified'] ?? 0) !== 1
+            || !is_string($row['translated_source_hash'] ?? null)
+            || !is_string($row['current_source_hash'] ?? null)
+            || !hash_equals((string) $row['current_source_hash'], (string) $row['translated_source_hash'])
+            || !is_string($row['source_meta_hash'] ?? null)
+            || !is_string($row['current_meta_hash'] ?? null)
+            || !hash_equals((string) $row['current_meta_hash'], (string) $row['source_meta_hash'])
             || !str_starts_with($storedPath, $prefix)) return false;
         $relative = substr($storedPath, strlen($prefix));
         if ($contentType === 'article' && !str_starts_with($relative, 'article/')) return false;
