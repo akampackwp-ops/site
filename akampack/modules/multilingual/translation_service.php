@@ -7540,6 +7540,13 @@ function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $loc
         || !array_is_list($items) || count($items) < 1 || count($items) > 500) {
         throw new InvalidArgumentException('بسته ترجمه مشترک یا وضعیت تراکنش معتبر نیست.');
     }
+    $enabled = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+    );
+    $enabled->execute(['locale' => $locale]);
+    if ($enabled->fetchColumn() === false) {
+        throw new DomainException('زبان مقصد برای دریافت ترجمه‌های مشترک فعال نیست.');
+    }
     $sourcesByKey = [];
     foreach (cms_multilingual_shared_sources($pdo) as $sourceItem) {
         if (is_array($sourceItem) && is_string($sourceItem['key'] ?? null)
