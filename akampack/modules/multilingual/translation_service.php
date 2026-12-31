@@ -2197,6 +2197,43 @@ function cms_multilingual_rewrite_mirrored_document_locale(
 }
 
 /**
+ * Prepare one mirrored HTML file without destroying translator-owned content.
+ * Existing destination HTML is authoritative; only missing files receive a
+ * fresh Persian source copy. Locale metadata is normalized in either case.
+ */
+function cms_multilingual_prepare_mirrored_html(
+    string $sourceHtml,
+    ?string $existingHtml,
+    string $locale,
+    string $relativePath,
+    string $urlPrefix,
+    string $siteOrigin
+): string {
+    $html = $sourceHtml;
+    if ($existingHtml !== null) {
+        if (strlen($existingHtml) > 33554432 || preg_match('//u', $existingHtml) !== 1) {
+            throw new RuntimeException('HTML موجود زبان مقصد برای حفظ ترجمه معتبر نیست.');
+        }
+        $sourceIdentity = cms_multilingual_html_source_identity($sourceHtml);
+        $existingIdentity = cms_multilingual_html_source_identity($existingHtml);
+        if ($sourceIdentity !== null && $existingIdentity !== null
+            && !hash_equals($sourceIdentity, $existingIdentity)) {
+            throw new RuntimeException('شناسه صفحه در HTML مقصد با منبع فارسی متفاوت است؛ برای جلوگیری از حذف ترجمه همگام‌سازی متوقف شد.');
+        }
+        $html = cms_multilingual_strip_chatbot_runtime_widget($existingHtml);
+    } else {
+        $html = cms_multilingual_strip_chatbot_runtime_widget($sourceHtml);
+    }
+    return cms_multilingual_rewrite_mirrored_document_locale(
+        $html,
+        $locale,
+        $relativePath,
+        $urlPrefix,
+        $siteOrigin
+    );
+}
+
+/**
  * Mirror Persian public files to enabled locales. For page/article HTML, match
  * the destination by its stable source ID before falling back to the Persian
  * relative path. Shared structures such as blog/, articles/ and _shared/ keep
@@ -2296,16 +2333,6 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
                 $identityPaths,
                 $preferredPaths
             );
-            if (strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION)) === 'html') {
-                $sourceBytes = cms_multilingual_rewrite_mirrored_document_locale(
-                    $sourceBytes,
-                    $locale,
-                    $destinationRelative,
-                    cms_multilingual_language_prefix($pdo, $locale),
-                    cms_multilingual_site_origin()
-                );
-            }
-
             $destination = $targetReal . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $destinationRelative);
             $currentParent = $targetReal;
             foreach (explode('/', $destinationRelative) as $segment) {
@@ -2318,6 +2345,23 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             }
             if (file_exists($destination) && !is_file($destination)) {
                 throw new RuntimeException('فایل مقصد همسان‌سازی معتبر نیست.');
+            }
+            if (strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION)) === 'html') {
+                $existingHtml = null;
+                if (is_file($destination)) {
+                    $existingHtml = @file_get_contents($destination);
+                    if (!is_string($existingHtml)) {
+                        throw new RuntimeException('خواندن HTML موجود زبان مقصد برای حفظ ترجمه ناموفق بود.');
+                    }
+                }
+                $sourceBytes = cms_multilingual_prepare_mirrored_html(
+                    $sourceBytes,
+                    $existingHtml,
+                    $locale,
+                    $destinationRelative,
+                    cms_multilingual_language_prefix($pdo, $locale),
+                    cms_multilingual_site_origin()
+                );
             }
             $temporary = $destination . '.sync.' . bin2hex(random_bytes(8));
             $written = @file_put_contents($temporary, $sourceBytes, LOCK_EX);
