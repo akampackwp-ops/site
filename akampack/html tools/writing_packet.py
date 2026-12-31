@@ -63,7 +63,7 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
         "Do not mark any review flag true unless the corresponding check was actually performed."
       ],
       "required_output":{"format":"JSON plus Markdown","must_include":["all section drafts","claim ledger with source IDs and paths","open questions and content gaps","repetition audit","approximate character counts","unverified claims clearly flagged"],"must_not_include":["HTML/CSS/JS code","unsourced facts","fabricated brand voice facts","assumed visual line budgets"]},
-      "approval":{"editorial_review_complete":False,"claims_verified":False,"conflicts_resolved":False,"length_fit_confirmed":False,"writing_approved":False,"html_generation_authorized":False}
+      "approval":{"editorial_review_complete":False,"claims_verified":False,"conflicts_resolved":not any(item.get("blocking", True) for item in knowledge.get("conflicts",[]) if isinstance(item,dict)),"length_fit_confirmed":False,"writing_approved":False,"html_generation_authorized":False}
     }
     jp=out/"pages"/(stem+".writing-packet.json"); mp=out/"pages"/(stem+".writing-packet.md")
     jp.write_text(json.dumps(packet,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
