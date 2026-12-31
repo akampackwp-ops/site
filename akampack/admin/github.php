@@ -97,7 +97,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $failedNotices = count($languageNotices['failed'] ?? []);
                 $notice = 'ارسال مستقل ترجمه انجام شد؛ ' . $publishedNotices . ' اعلان ثبت شد، '
                     . count($languageNotices['unchanged'] ?? []) . ' مورد بدون تغییر و '
-                    . $failedNotices . ' مورد ناموفق بود. ساخت پیش‌نویس: '
+                    . $failedNotices . ' مورد ناموفق بود. پردازش صف چندزبانه: '
                     . (int) ($translationBuild['processed'] ?? 0) . ' انجام‌شده، '
                     . (int) ($translationBuild['failed'] ?? 0) . ' ناموفق، '
                     . (int) ($translationBuild['remaining'] ?? 0) . ' باقی‌مانده؛ همگام‌سازی HTML: '
