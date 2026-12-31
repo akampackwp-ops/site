@@ -313,6 +313,37 @@ class InteractionAuditTests(unittest.TestCase):
         ]}]}, [], [])
         self.assertNotIn("form-control-no-accessible-name", [x["code"] for x in issues])
 
+
+    def test_reports_radio_group_without_fieldset(self):
+        issues = collect_interaction_issues({"forms": [{"id": "survey", "fields": [
+            {"type": "radio", "name": "plan", "visible": True, "disabled": False},
+            {"type": "radio", "name": "plan", "visible": True, "disabled": False}
+        ]}]}, [], [])
+        self.assertIn("related-choice-controls-without-fieldset", [x["code"] for x in issues])
+
+    def test_reports_fieldset_without_legend(self):
+        issues = collect_interaction_issues({"forms": [{"id": "survey", "fields": [
+            {"type": "radio", "name": "plan", "fieldsetId": "plans", "fieldsetLegend": "",
+             "visible": True, "disabled": False},
+            {"type": "radio", "name": "plan", "fieldsetId": "plans", "fieldsetLegend": "",
+             "visible": True, "disabled": False}
+        ], "fieldsetGroups": [{"id": "plans", "visible": True, "controlCount": 2, "hasLegend": False}]}]}, [], [])
+        codes = [x["code"] for x in issues]
+        self.assertIn("choice-fieldset-without-legend", codes)
+        self.assertIn("fieldset-without-legend", codes)
+
+    def test_accepts_radio_group_with_fieldset_legend(self):
+        issues = collect_interaction_issues({"forms": [{"id": "survey", "fields": [
+            {"type": "radio", "name": "plan", "fieldsetId": "plans", "fieldsetLegend": "Choose a plan",
+             "visible": True, "disabled": False},
+            {"type": "radio", "name": "plan", "fieldsetId": "plans", "fieldsetLegend": "Choose a plan",
+             "visible": True, "disabled": False}
+        ], "fieldsetGroups": [{"id": "plans", "visible": True, "controlCount": 2, "hasLegend": True}]}]}, [], [])
+        codes = [x["code"] for x in issues]
+        self.assertNotIn("related-choice-controls-without-fieldset", codes)
+        self.assertNotIn("choice-fieldset-without-legend", codes)
+        self.assertNotIn("fieldset-without-legend", codes)
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
