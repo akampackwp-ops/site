@@ -110,6 +110,10 @@ $assert($sourceEntrySource !== ''
     && $pageMapSource !== ''
     && str_contains($pageMapSource, 'if (!isset($pages[$sourceId][\'fa\'])'),
     'source publish, archive and deletion refresh page routes and orphan translated paths are excluded');
+$assert(str_contains($sourceEntrySource, 'bool $syncNotices = true')
+    && str_contains($sourceEntrySource, 'cms_multilingual_publish_translation_notices($pdo, $sourceId);')
+    && str_contains($noticeSource, 'cms_multilingual_build_source_entry($pdo, $contentId, true, false)'),
+    'published source changes create notices and the notice fallback avoids recursive generation');
 $receiveStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github(');
 $receiveEnd = is_int($receiveStart) ? strpos($service, "\nfunction ", $receiveStart + 10) : false;
 $receiveSource = is_int($receiveStart) && is_int($receiveEnd)
