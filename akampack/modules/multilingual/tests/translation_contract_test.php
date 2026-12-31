@@ -706,7 +706,8 @@ $integrityReport = is_file($integrityReportPath) ? (string) file_get_contents($i
 $assert($integrityReport !== ''
     && str_contains($integrityReport, "['GET', 'HEAD']")
     && str_contains($integrityReport, "cms_require_permission('settings.manage')")
-    && str_contains($integrityReport, 'cms_multilingual_shared_translations_complete($pdo, $locale)')
+    && str_contains($integrityReport, 'cms_multilingual_shared_sources($pdo)')
+    && str_contains($integrityReport, 'FROM mod_multilingual_shared WHERE locale = :locale')
     && str_contains($integrityReport, 'cms_multilingual_assert_target_html_localized($html, $locale)')
     && str_contains($integrityReport, 'cms_multilingual_locale_direction($locale)')
     && str_contains($integrityReport, 'cms_multilingual_html_source_identity($html)')
