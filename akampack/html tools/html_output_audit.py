@@ -61,7 +61,7 @@ def _norm(value):
 def _expected_values(value, key=None):
     textual = {
         "title", "description", "eyebrow", "heading", "body", "paragraphs",
-        "cta_label", "label", "alt", "caption", "name", "quote", "author",
+        "cta_label", "label", "alt", "caption", "name", "quote", "author", "lead", "intro", "date_label",
         "role", "question", "answer", "summary", "href", "src", "canonical",
         "og_image", "text", "value"
     }
