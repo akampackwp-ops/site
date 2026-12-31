@@ -507,7 +507,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                AND source.content_type = e.content_type AND source.status = 'published'
             WHERE e.content_type = " . $pdo->quote($contentType) . "
               AND e.status = 'published' AND e.equivalence_verified = 1
-              AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'";
+              AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
+              AND COALESCE(source.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'";
         $statement = $pdo->query(
             'SELECT MAX(last_modified) FROM (' . $sourceQuery . ' UNION ALL ' . $translatedQuery . ') published_dates'
         );
