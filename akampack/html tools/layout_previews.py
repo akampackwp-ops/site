@@ -86,7 +86,7 @@ def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=F
             css_start,css_end="/* "+page+" */","/* END "+page+" */"
             (workspace/"page-new.css").write_text(css_start+"\n"+css_end+"\n",encoding="utf-8")
             (workspace/"page-new.js").write_text("// "+page+"\n// END "+page+"\n",encoding="utf-8")
-            result=build_page(workspace,page,spec_path,site_root)
+            result=build_page(workspace,page,spec_path,site_root,preview=True)
             generated_html=Path(result["html"]).read_text(encoding="utf-8")
             css=_extract_block(Path(result["css"]).read_text(encoding="utf-8"),css_start,css_end)
             js_path=workspace/"page-new.js"
