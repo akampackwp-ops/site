@@ -69,16 +69,22 @@ def build_content_blueprint(output_dir,page_name):
         relevant_candidates=[]
         for candidate in knowledge_candidates:
             if not isinstance(candidate,dict): continue
-            overlap=sorted(_tokens(candidate.get("text","")).intersection(section_query | aliases))
+            text_overlap=sorted(_tokens(candidate.get("text","")).intersection(section_query | aliases))
+            context_overlap=sorted(_tokens(" ".join(candidate.get("subject_context",[]))).intersection(section_query | aliases))
+            overlap=sorted(set(text_overlap + context_overlap))
             if overlap:
                 relevant_candidates.append({
                     "candidate_id":candidate.get("candidate_id"),
                     "category":candidate.get("category"),
                     "text":candidate.get("text"),
                     "source":candidate.get("source",{}),
+                    "subject_context":candidate.get("subject_context",[]),
+                    "scope_signals":candidate.get("scope_signals",[]),
                     "review_status":candidate.get("review_status","unverified_candidate"),
                     "matched_terms":overlap,
-                    "approval":False
+                    "match_basis":["statement_terms"] if text_overlap else [],
+                    "context_match_terms":context_overlap,
+                    "approval":candidate.get("approval") is True
                 })
         candidate_ids={item.get("candidate_id") for item in relevant_candidates}
         relevant_conflicts=[{
@@ -86,14 +92,15 @@ def build_content_blueprint(output_dir,page_name):
             "candidate_ids":conflict.get("candidate_ids",[]),
             "source_paths":conflict.get("source_paths",[]),
             "status":conflict.get("status"),
-            "blocking":True
+            "resolution":conflict.get("resolution"),
+            "blocking":conflict.get("blocking", True)
         } for conflict in knowledge_conflicts if candidate_ids.intersection(set(conflict.get("candidate_ids",[])))]
         sections.append({
           "section_id":sid,"role":section.get("role"),"purpose":section.get("purpose"),"priority":section.get("priority"),
           "source_evidence":excerpts,
           "knowledge_candidates":relevant_candidates,
           "knowledge_conflicts":relevant_conflicts,
-          "evidence_status":"conflicts_require_human_resolution" if relevant_conflicts else ("source_excerpts_available_for_review" if excerpts or relevant_candidates else "no_relevant_source_excerpt_found"),
+          "evidence_status":"conflicts_require_human_resolution" if any(item.get("blocking") for item in relevant_conflicts) else ("source_excerpts_available_for_review" if excerpts or relevant_candidates else "no_relevant_source_excerpt_found"),
           "copywriting_instructions":[
             "Write for the stated audience and this section's single purpose.",
             "Use only claims supported by cited source documents; preserve exact units, qualifiers and conditions.",
