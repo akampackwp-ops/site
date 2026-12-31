@@ -188,7 +188,11 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
                 page_stem = Path(page_name or after.get("page") or "page").stem
                 safe_viewport = "".join(char if char.isalnum() or char in "-_" else "_" for char in str(name))[:40] or "viewport"
                 heatmap_path = Path(output_dir) / f"{page_stem}.{safe_viewport}.pixel-diff.png"
-            pixel_diff = compare_pngs(old["screenshot"], new["screenshot"], heatmap_path=heatmap_path)
+            pixel_diff = compare_pngs(
+                old["screenshot"], new["screenshot"], heatmap_path=heatmap_path,
+                before_regions=bmap[name].get("snapshot", {}).get("visualRegions", []),
+                after_regions=amap[name].get("snapshot", {}).get("visualRegions", []),
+            )
             if pixel_diff.get("status") == "dimension_mismatch":
                 changes.append({"metric": "pixel_diff_dimensions", "before": pixel_diff.get("before_dimensions"),
                                 "after": pixel_diff.get("after_dimensions"), "result": "changed_review"})
@@ -250,7 +254,9 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             "Section candidates are heuristic DOM samples; new, missing, or moved candidates require human interpretation.",
             "Content changes can legitimately move or resize sections; geometry changes are review flags, not automatic failures.",
             "A result without measured regressions is not proof of visual equivalence or production readiness.",
-            "Pixel differences are sampled evidence only; open the paired screenshots at the same viewport to inspect typography, image crop, color, spacing, and visual hierarchy.",
+            "Pixel differences are sampled evidence only; DOM region attribution is approximate spatial overlap and does not prove CSS causation.",
+            "CSS selectors and declarations are reported only when captured from readable stylesheets; cross-origin or inaccessible rules may be absent.",
+            "Open the paired screenshots at the same viewport to inspect typography, image crop, color, spacing, and visual hierarchy.",
         ],
     }
 
@@ -285,6 +291,11 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             pixel = row.get("pixel_diff", {})
             if pixel.get("status") == "compared":
                 lines.append(f"- Pixel comparison: {pixel.get('changed_percent')}% sampled pixels changed; mean channel delta {pixel.get('mean_absolute_channel_delta')} (review evidence only)")
+                attribution = pixel.get("region_attribution", {})
+                for side in ("after", "before"):
+                    for region in attribution.get(side, [])[:8]:
+                        selectors = ", ".join(rule.get("selector", "") for rule in region.get("matched_css_rules", [])[:3] if rule.get("selector"))
+                        lines.append(f"- Changed area · {side} · {region.get('element')} · {region.get('changed_samples')} changed samples · CSS: {selectors or 'no captured matched selector'}")
             elif pixel.get("status") != "unavailable":
                 lines.append(f"- Pixel comparison: {pixel.get('status')} — {pixel.get('reason', '')}")
             for change in row.get("layout_changes", []):
@@ -306,6 +317,25 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             pixel = row.get("pixel_diff", {})
             if pixel.get("status") == "compared":
                 details.append(f'<li>Pixel comparison: {pixel.get("changed_percent")}% changed; mean channel delta {pixel.get("mean_absolute_channel_delta")} (review only)</li>')
+                attribution = pixel.get("region_attribution", {})
+                for side in ("after", "before"):
+                    regions = attribution.get(side, [])
+                    if regions:
+                        details.append(f'<li><strong>DOM regions with spatial overlap ({html.escape(side)}):</strong><ul>')
+                        for region in regions[:8]:
+                            selectors = ", ".join(rule.get("selector", "") for rule in region.get("matched_css_rules", [])[:3] if rule.get("selector"))
+                            declarations = "; ".join(
+                                f'{decl.get("property")}: {decl.get("value")}'
+                                for rule in region.get("matched_css_rules", [])[:2]
+                                for decl in rule.get("declarations", [])[:4]
+                            )
+                            details.append(
+                                f'<li>{html.escape(region.get("element", "element"))} · {region.get("changed_samples")} samples · '
+                                f'{html.escape(region.get("text", "")[:90])} · '
+                                f'Selector: {html.escape(selectors or "no captured matched selector")} · '
+                                f'CSS: {html.escape(declarations or "not captured")}</li>'
+                            )
+                        details.append('</ul><small>Spatial overlap is not proof of CSS causation.</small></li>')
                 if row.get("heatmap_href"):
                     href = html.escape(row["heatmap_href"], quote=True)
                     details.append(f'<li>Difference heatmap (red = sampled pixel change):<br><a href="{href}">Open heatmap</a><br><img class="heatmap" src="{href}" alt="Sampled pixel difference heatmap"></li>')
