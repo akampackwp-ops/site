@@ -351,14 +351,49 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         function_calls = sorted(set(
             re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(", raw)
         ))
+        # Conservative same-file TDZ/order hints for let/const/class bindings.
+        code_only = re.sub(
+            r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*" """.strip(),
+            lambda match: re.sub(r"[^\n]", " ", match.group(0)),
+            raw, flags=re.S
+        )
+        binding_findings = []
+        binding_pattern = re.compile(r"\b(?:let|const|class)\s+([A-Za-z_$][\w$]*)")
+        for declaration in binding_pattern.finditer(code_only):
+            symbol = declaration.group(1)
+            before = code_only[:declaration.start()]
+            use_pattern = re.compile(r"(?<![\w$.])" + re.escape(symbol) + r"(?![\w$])")
+            uses = list(use_pattern.finditer(before))
+            if uses:
+                binding_findings.append({
+                    "symbol": symbol,
+                    "binding_kind": declaration.group(0).split()[0],
+                    "first_use_offset": uses[0].start(),
+                    "declaration_offset": declaration.start(),
+                    "uses_before_declaration": len(uses),
+                    "status": "possible_temporal_dead_zone_or_ordering_issue",
+                    "review_level": "same_file_use_before_lexical_declaration",
+                    "interpretation": "A matching identifier occurs before a let/const/class declaration after comments and quoted strings are masked; scope and control flow are not resolved."
+                })
         file_summaries[rel] = {
             "imports": imports, "dom_selectors": selectors,
             "event_types": event_names, "dataset_properties": data_names,
             "class_literals": class_names,
             "function_declarations": function_declarations,
             "function_calls": function_calls,
+            "use_before_lexical_declaration": binding_findings,
             "dom_ready_hooks": bool(re.search(r"DOMContentLoaded|readyState", raw)),
         }
+    # Aggregate same-file lexical binding warnings for scripts loaded by each page.
+    lexical_binding_order_findings = []
+    for page_name, loads in page_loads.items():
+        for load in loads:
+            rel = load.get("resolved_asset")
+            for finding in file_summaries.get(rel, {}).get("use_before_lexical_declaration", []):
+                lexical_binding_order_findings.append({
+                    "page": page_name, "script": rel, **finding
+                })
+
     # Check common browser-library globals against the page's explicit script list.
     library_signatures = {
         "jQuery": [r"\bjQuery\b", r"(?<![\w$])\$(?=\s*[.(])"],
@@ -550,6 +585,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "script_execution_timing": execution_timing,
         "cross_script_symbol_dependencies": symbol_dependencies,
         "library_global_dependencies": library_dependency_audit,
+        "lexical_binding_order_findings": lexical_binding_order_findings,
         "potential_interaction_conflicts": interaction_conflicts,
         "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
         "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
@@ -562,7 +598,8 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "Execution timing is inferred from script attributes and rough DOM-ready text patterns; it is not a full JavaScript control-flow analysis.",
             "A missing detected DOM-ready hook does not prove an error: scripts may run after markup, use delegated events, or initialize through another framework.",
             "JavaScript is read as text only and is never executed by this static analysis.",
-            "Library-global checks cover a small set of common names and literal source usage; aliases, dynamically injected scripts and CDN indirection may be missed. A matching script URL or global assignment does not prove successful availability."
+            "Library-global checks cover a small set of common names and literal source usage; aliases, dynamically injected scripts and CDN indirection may be missed. A matching script URL or global assignment does not prove successful availability.",
+            "Use-before-declaration findings are same-file lexical text heuristics after masking comments and quoted strings; nested scopes, destructuring, regex literals, template interpolation and control flow can produce false positives or omissions."
         ]
     }
 
