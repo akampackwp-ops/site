@@ -260,6 +260,21 @@ if (!$dbAvailable) {
                     'state' => cms_migration_navigation_appearance_schema_state($pdo),
                     'expected' => 'present',
                 ],
+                '021 content robots' => [
+                    'version' => '021_add_content_robots',
+                    'state' => cms_migration_content_robots_state($pdo),
+                    'expected' => 'present',
+                ],
+                '022 media SHA-256' => [
+                    'version' => '022_add_media_content_sha256',
+                    'state' => cms_migration_media_content_sha256_database_state($pdo),
+                    'expected' => 'present',
+                ],
+                '023 site favicon' => [
+                    'version' => '023_add_site_favicon',
+                    'state' => cms_migration_site_favicon_database_state($pdo),
+                    'expected' => 'present',
+                ],
                 '020 media original filenames' => [
                     'version' => '020_media_original_filenames',
                     'state' => cms_migration_media_original_filename_database_state($pdo),
