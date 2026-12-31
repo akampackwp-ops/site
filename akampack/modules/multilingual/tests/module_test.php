@@ -45,6 +45,7 @@ $assert(str_contains($styleCssSource, '.hem2-language-option { display: flex; fl
     && str_contains($staticSource, "'zh-CN' => [")
     && str_contains($staticSource, '$enabledSwitcherLocales')
     && str_contains($staticSource, '$normalizeSwitcherLocale')
+    && str_contains($staticSource, '$normalizeSwitcherLocale($targetLocale) === $currentSwitcherLocale')
     && str_contains($staticSource, '$languageLabels[$locale][$languageTag]'),
     'language switcher filters disabled locales, hides legacy aliases and localizes every configured language name');
 
