@@ -48,6 +48,10 @@ class VisualCatalogTests(unittest.TestCase):
             self.assertIn("not subject or whitespace detection", script)
             self.assertIn("image_load_error", script)
             self.assertIn("Image unavailable: check the file path", script)
+            self.assertIn("Copy AI vision prompt", script)
+            self.assertIn("possible_page_uses", script)
+            self.assertIn("Do not infer company names, product specifications", script)
+            self.assertIn("vision_analysis_text", script)
             self.assertTrue((root / "output" / "visual-input-index.json").is_file())
 
     def test_empty_folders_create_usable_catalog(self):
