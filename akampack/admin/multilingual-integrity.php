@@ -15,7 +15,7 @@ $actor = cms_require_permission('settings.manage');
 header('Cache-Control: no-store, private, max-age=0, must-revalidate');
 header('Pragma: no-cache');
 
-$report = ['locales' => [], 'source_total' => 0, 'truncated' => false];
+$report = ['locales' => [], 'source_total' => 0, 'source_examined' => 0, 'truncated' => false];
 $error = '';
 try {
     $pdo = cms_auth_db();
@@ -34,6 +34,7 @@ try {
          ORDER BY public_id LIMIT " . ($limit + 1)
     )->fetchAll(PDO::FETCH_ASSOC);
     if (count($sourceRows) > $limit) $sourceRows = array_slice($sourceRows, 0, $limit);
+    $report['source_examined'] = count($sourceRows);
 
     $entriesQuery = $pdo->prepare(
         'SELECT id, content_type, status, equivalence_verified, source_hash, source_meta_hash, html_path
@@ -97,7 +98,7 @@ try {
             }
             $tail = substr($relative, strlen($prefix));
             if (preg_match('~\A(?:[\p{L}\p{M}\p{N}\x{200C}_-]+/)*index\.html\z~uD', $tail) !== 1
-                || !in_array((string) ($entry['content_type'] ?? ''), ['page','article'], true)
+                || (string) ($entry['content_type'] ?? '') !== (string) $source['content_type']
                 || ((string) $source['content_type'] === 'article') !== str_starts_with($tail, 'article/')) {
                 $counts['published_file_missing']++;
                 continue;
@@ -236,7 +237,7 @@ try {
 <header><div><h3><?= cms_escape($localeReport['native_name']) ?> <code dir="ltr"><?= cms_escape($localeReport['locale']) ?></code></h3><p class="translation-report-state"><?= $localeReport['enabled'] ? 'فعال' : 'غیرفعال' ?> · <?= $localeReport['public_ready'] ? 'آمادهٔ مسیریابی عمومی' : 'هنوز برای مسیریابی عمومی آماده نیست' ?></p></div></header>
 <div class="translation-report-grid">
 <span>محتوای مبدأ بررسی‌شده<b><?= (int) $report['source_total'] ?></b></span>
-<span>رکورد ترجمه موجود<b><?= (int) ($report['source_total'] - $c['missing']) ?></b></span>
+<span>رکورد ترجمه موجود در موارد بررسی‌شده<b><?= (int) ($report['source_examined'] - $c['missing']) ?></b></span>
 <span>بدون ترجمه<b><?= (int) $c['missing'] ?></b></span>
 <span>قدیمی / ناسازگار با مبدأ<b><?= (int) $c['stale'] ?></b></span>
 <span>پیش‌نویس<b><?= (int) $c['draft'] ?></b></span>
