@@ -1247,6 +1247,27 @@ try {
             'only the locale with complete, correctly localized public HTML remains in public routing');
         $readyHtmlFixtures[0]['body'] = 'English homepage';
         $saveReadyHtmlFixture($readyHtmlFixtures[0]);
+        $englishMissingEntries = $pdo->prepare(
+            "SELECT COUNT(*) FROM content_items c
+             LEFT JOIN mod_multilingual_entries e
+               ON e.source_content_id = c.public_id AND e.locale = 'en'
+             WHERE c.status = 'published'
+               AND (e.id IS NULL OR e.status <> 'published' OR COALESCE(e.equivalence_verified, 0) <> 1
+                    OR e.source_hash IS NULL OR e.source_hash <> c.source_hash
+                    OR e.source_meta_hash IS NULL
+                    OR e.source_meta_hash <> SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256))"
+        );
+        $englishMissingEntries->execute();
+        $englishOutstanding = $pdo->prepare(
+            "SELECT COUNT(*) FROM mod_multilingual_build_queue
+             WHERE locale = 'en' AND status IN ('pending','processing','failed')"
+        );
+        $englishOutstanding->execute();
+        $assert(cms_multilingual_locale_public_html_is_complete($pdo, 'en')
+            && cms_multilingual_shared_translations_complete($pdo, 'en')
+            && (int) $englishMissingEntries->fetchColumn() === 0
+            && (int) $englishOutstanding->fetchColumn() === 0,
+            'English readiness prerequisites are all satisfied after replacing the source-language placeholder');
         cms_multilingual_finalize_locale_readiness($pdo);
         $assert((int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn() === 1,
             'English locale becomes public only after its persisted HTML file contains English text and matching LTR metadata');
