@@ -28,7 +28,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.73', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.74', 'direct HTML migration version is explicit');
 
 $updateStart = strpos($moduleSource, "'update' => static function (array \$context): void {");
 $updateEnd = $updateStart === false ? false : strpos($moduleSource, "'routes' => []", $updateStart);
