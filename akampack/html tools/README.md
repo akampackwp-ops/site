@@ -230,6 +230,44 @@ python .\\html_tools.py layout-audit about.html --html "C:\\xampp\\htdocs\\akamp
 
 **این ابزار مرورگر نیست.** cascade و specificity کامل، CSS variables، `calc()`، selectorهای پیچیده، فونت بارگذاری‌شده، JavaScript، خروجی runtime CMS و شکست واقعی خطوط را محاسبه نمی‌کند. بنابراین عدد نویسه در خط فقط شاخص تقریبی است و سقف مجاز متن محسوب نمی‌شود. برای تأیید تناسب متن باید صفحه در مرورگر و اندازه‌های واقعی دسکتاپ/تبلت/موبایل دیده شود. وضعیت تأیید و مجوز تولید HTML در خروجی همیشه خاموش است.
 
+## ممیزی واقعی مرورگر در سه اندازه
+
+برای دیدن رفتار واقعی صفحه، Playwright و Chromium را یک‌بار در محیط محلی نصب کنید:
+
+~~~powershell
+python -m pip install playwright
+python -m playwright install chromium
+~~~
+
+سپس یک فایل HTML محلی را بررسی کنید:
+
+~~~powershell
+python .\\html_tools.py browser-audit about.html --target "C:\\xampp\\htdocs\\akampack\\published\\fa\\page\\about.html"
+~~~
+
+یا صفحه‌ای را که از وب‌سرور محلی اجرا می‌شود بررسی کنید:
+
+~~~powershell
+python .\\html_tools.py browser-audit about.html --target "http://akampack.local/about"
+~~~
+
+برای Chromium سفارشی می‌توان مسیر اجرایی را داد:
+
+~~~powershell
+python .\\html_tools.py browser-audit about.html --target "http://localhost/about" --executable "C:\\path\\to\\chrome.exe"
+~~~
+
+ابزار سه تصویر کامل از صفحه در اندازه‌های دسکتاپ 1440×1000، تبلت 768×1024 و موبایل 390×844 می‌گیرد. علاوه بر تصویر، عرض سند و سرریز افقی، عناصر اصلی و ابعادشان، فونت محاسبه‌شده، تصاویر بارگذاری‌نشده، خطاهای JavaScript، خطاهای Console و درخواست‌های ناموفق را ثبت می‌کند.
+
+خروجی‌ها:
+- `about.desktop.png`
+- `about.tablet.png`
+- `about.mobile.png`
+- `about.browser-audit.json`
+- `about.browser-audit.md`
+
+این مرحله واقعاً Chromium را اجرا می‌کند؛ برخلاف ممیزی CSS ایستا، ابعاد و وضعیت DOM را از مرورگر می‌گیرد. بااین‌حال ابزار هنوز داور زیبایی‌شناسی یا مقایسه‌گر معنایی تصاویر نیست. گزارش باید همراه با بازبینی انسانی هر سه تصویر بررسی شود. محتوای lazy-load ممکن است بدون اسکرول یا تعامل در تصویر نخست دیده نشود. هیچ فایل منبعی ویرایش نمی‌شود و هیچ تأیید طراحی یا مجوز تولید HTML صادر نمی‌شود.
+
 ## قواعد محافظت از دارایی‌های آکام‌پک
 - پوشه akampack\assets مرجع اصلی CSS، JavaScript، فونت‌ها و آیکون‌ها است.
 - ابزار فایل‌های اصلی را فقط می‌خواند و هرگز ویرایش یا جایگزین نمی‌کند.
