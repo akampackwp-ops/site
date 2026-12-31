@@ -161,14 +161,14 @@ $sourceMirrorHtml = '<!doctype html><html lang="fa" dir="rtl" data-cms-source-id
 $preservedTranslatedHtml = cms_multilingual_prepare_mirrored_html(
     $sourceMirrorHtml, $existingTranslatedHtml, 'ru', 'product/index.html', 'ru', 'https://example.test'
 );
-$assert(str_contains($preservedTranslatedHtml, '<html lang="ru" dir="ltr"')
+$assert(preg_match('/<html\\b[^>]*\\blang="ru"[^>]*\\bdir="ltr"/', $preservedTranslatedHtml) === 1
     && str_contains($preservedTranslatedHtml, 'Translated page content')
     && !str_contains($preservedTranslatedHtml, 'محتوای فارسی جدید'),
     'locale mirroring preserves existing translated body content and only normalizes document locale metadata');
 $freshMirrorHtml = cms_multilingual_prepare_mirrored_html(
     $sourceMirrorHtml, null, 'ru', 'product/index.html', 'ru', 'https://example.test'
 );
-$assert(str_contains($freshMirrorHtml, '<html lang="ru" dir="ltr"')
+$assert(preg_match('/<html\\b[^>]*\\blang="ru"[^>]*\\bdir="ltr"/', $freshMirrorHtml) === 1
     && str_contains($freshMirrorHtml, 'محتوای فارسی جدید'),
     'a missing locale HTML file is initialized from the Persian source with target language metadata');
 $publicCss = (string) file_get_contents(dirname(__DIR__, 3) . '/assets/public.css');
