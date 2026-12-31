@@ -54,11 +54,13 @@ try {
 
     foreach ($languages as $language) {
         $locale = (string) ($language['locale'] ?? '');
-        if ($locale === '' || !empty($language['is_source'])) continue;
+        // Show only languages selected and enabled in the language settings.
+        if ($locale === '' || !empty($language['is_source']) || (int) ($language['is_enabled'] ?? 0) !== 1) continue;
         $counts = [
             'missing' => 0, 'stale' => 0, 'draft' => 0, 'unverified' => 0,
             'published_file_ok' => 0, 'published_file_missing' => 0, 'other' => 0,
             'shared_strings_ok' => false, 'shared_files_ok' => false,
+            'shared_strings_issues' => [], 'shared_files_issues' => [],
             'queue_pending' => 0, 'queue_processing' => 0, 'queue_failed' => 0,
             'notices' => [], 'issues' => [],
         ];
@@ -155,12 +157,55 @@ try {
         }
 
         try {
-            $counts['shared_strings_ok'] = cms_multilingual_shared_translations_complete($pdo, $locale);
+            $sharedSources = cms_multilingual_shared_sources($pdo);
+            $sharedRowsQuery = $pdo->prepare(
+                'SELECT component_key, source_hash, translation, status
+                 FROM mod_multilingual_shared WHERE locale = :locale'
+            );
+            $sharedRowsQuery->execute(['locale' => $locale]);
+            $sharedRows = [];
+            foreach ($sharedRowsQuery->fetchAll(PDO::FETCH_ASSOC) as $sharedRow) {
+                $sharedRows[(string) $sharedRow['component_key']] = $sharedRow;
+            }
+            foreach ($sharedSources as $sharedSource) {
+                $key = (string) ($sharedSource['key'] ?? '');
+                $sourceText = (string) ($sharedSource['source'] ?? '');
+                $row = $sharedRows[$key] ?? null;
+                $reason = '';
+                if (!is_array($row)) {
+                    $reason = 'رکورد ترجمه برای این رشته مشترک وجود ندارد.';
+                } elseif ((string) ($row['status'] ?? '') !== 'approved') {
+                    $reason = 'ترجمه این رشته هنوز تأیید نشده است.';
+                } elseif (!is_string($row['source_hash'] ?? null)
+                    || !hash_equals(hash('sha256', $sourceText), (string) $row['source_hash'])) {
+                    $reason = 'متن مبدأ این رشته پس از ثبت ترجمه تغییر کرده است.';
+                } elseif (!is_string($row['translation'] ?? null) || trim((string) $row['translation']) === '') {
+                    $reason = 'متن ترجمه خالی است.';
+                } elseif (cms_multilingual_translation_is_source_copy($sourceText, (string) $row['translation'], $locale)) {
+                    $reason = 'متن مقصد هنوز به زبان مبدأ باقی مانده است.';
+                } elseif (!cms_multilingual_translation_preserves_protected_tokens($sourceText, (string) $row['translation'], $locale)) {
+                    $reason = 'کدها، جای‌نگهدارها یا بخش‌های محافظت‌شده با مبدأ تطابق ندارند.';
+                }
+                if ($reason !== '' && count($counts['shared_strings_issues']) < 100) {
+                    $counts['shared_strings_issues'][] = ['key' => $key, 'reason' => $reason];
+                }
+            }
+            $counts['shared_strings_ok'] = $counts['shared_strings_issues'] === [];
         } catch (Throwable $sharedError) {
+            $counts['shared_strings_issues'][] = [
+                'key' => 'shared-translations',
+                'reason' => 'بررسی رکوردهای ترجمه مشترک به خطا خورد: ' . get_class($sharedError),
+            ];
             error_log('Multilingual read-only shared translation check failed for ' . $locale . ': ' . get_class($sharedError));
         }
+
         $localeRoot = $publishedRootSafe ? $publishedRoot . DIRECTORY_SEPARATOR . $locale : '';
         $sharedOk = $publishedRootSafe && !is_link($localeRoot) && is_dir($localeRoot);
+        if (!$publishedRootSafe) {
+            $counts['shared_files_issues'][] = 'پوشه published در مسیر امن و قابل‌خواندن نیست.';
+        } elseif (!$sharedOk) {
+            $counts['shared_files_issues'][] = 'پوشه خروجی این زبان وجود ندارد یا مسیر آن معتبر نیست.';
+        }
         foreach (['header.html' => 'header', 'footer.html' => 'footer'] as $fileName => $tag) {
             $file = $localeRoot . DIRECTORY_SEPARATOR . '_shared' . DIRECTORY_SEPARATOR . $fileName;
             $real = $sharedOk ? realpath($file) : false;
@@ -168,15 +213,21 @@ try {
                 || !is_readable($real) || filesize($real) > 1_048_576
                 || !cms_multilingual_path_within($real, $localeRoot)) {
                 $sharedOk = false;
+                $counts['shared_files_issues'][] = $fileName . ': فایل وجود ندارد، قابل‌خواندن نیست یا مسیر امنی ندارد.';
                 continue;
             }
             $html = @file_get_contents($real);
-            if (!is_string($html) || $html === '' || preg_match('~<' . $tag . '\b~i', $html) !== 1) {
+            if (!is_string($html) || $html === '' || preg_match('~<' . $tag . '\\b~i', $html) !== 1) {
                 $sharedOk = false;
+                $counts['shared_files_issues'][] = $fileName . ': محتوای HTML خالی است یا تگ اصلی ' . $tag . ' وجود ندارد.';
                 continue;
             }
-            try { cms_multilingual_assert_target_html_localized($html, $locale); }
-            catch (Throwable) { $sharedOk = false; }
+            try {
+                cms_multilingual_assert_target_html_localized($html, $locale);
+            } catch (Throwable) {
+                $sharedOk = false;
+                $counts['shared_files_issues'][] = $fileName . ': متن فایل از بررسی زبان مقصد عبور نکرد.';
+            }
         }
         $counts['shared_files_ok'] = $sharedOk;
 
@@ -271,7 +322,9 @@ try {
 </tbody></table></div>
 <?php endif; ?>
 <p class="<?= $c['shared_strings_ok'] ? 'translation-report-ok' : 'translation-report-warn' ?>">رشته‌های مشترک سربرگ/پابرگ: <?= $c['shared_strings_ok'] ? 'ترجمه‌های تأییدشده موجود است' : 'ناقص یا نیازمند بررسی' ?></p>
+<?php if ($c['shared_strings_issues'] !== []): ?><ul class="translation-report-state"><?php foreach ($c['shared_strings_issues'] as $sharedIssue): ?><li><code dir="ltr"><?= cms_escape($sharedIssue['key']) ?></code> — <?= cms_escape($sharedIssue['reason']) ?></li><?php endforeach; ?></ul><?php endif; ?>
 <p class="<?= $c['shared_files_ok'] ? 'translation-report-ok' : 'translation-report-warn' ?>">فایل‌های HTML سربرگ و پابرگ: <?= $c['shared_files_ok'] ? 'موجود و از نظر زبان قابل‌قبول' : 'ناقص، مفقود یا نیازمند بررسی' ?></p>
+<?php if ($c['shared_files_issues'] !== []): ?><ul class="translation-report-state"><?php foreach ($c['shared_files_issues'] as $sharedFileIssue): ?><li><?= cms_escape($sharedFileIssue) ?></li><?php endforeach; ?></ul><?php endif; ?>
 <?php if ($c['notices'] !== []): ?><p class="translation-report-state">اعلان‌های ترجمه:
 <?php foreach ($c['notices'] as $noticeStatus => $noticeCount): ?><?= cms_escape($noticeStatus) ?>: <?= (int) $noticeCount ?>؛ <?php endforeach; ?></p><?php else: ?><p class="translation-report-state">اعلان ترجمهٔ ثبت‌شده‌ای وجود ندارد.</p><?php endif; ?>
 </article>
