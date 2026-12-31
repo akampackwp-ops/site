@@ -165,6 +165,77 @@ def prepare(args):
     if not image_files:
         print("NOTE: no company images found yet; add them to images/ and prepare again.")
 
+
+def page_asset_files():
+    out = TOOL_DIR / "output"
+    return {
+        "style-new.css": ("/* {name} */", "/* END {name} */"),
+        "rtl-new.css": ("/* {name} */", "/* END {name} */"),
+        "page-new.css": ("/* {name} */", "/* END {name} */"),
+        "script-new.js": ("// {name}", "// END {name}"),
+        "page-new.js": ("// {name}", "// END {name}")
+    }
+
+def validate_page_name(value):
+    name = Path(value).name
+    if name != value or not name.lower().endswith(".html") or name in {"", ".", ".."}:
+        raise SystemExit("Page name must be a simple HTML filename, e.g. 1.html")
+    return name
+
+def add_page(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    page_path = TOOL_DIR / "output" / "pages" / name
+    if page_path.exists():
+        raise SystemExit(f"Page already exists; refusing to overwrite: {page_path}")
+    for filename, markers in page_asset_files().items():
+        target = TOOL_DIR / "output" / filename
+        if not target.exists():
+            target.write_text("", encoding="utf-8")
+        content = target.read_text(encoding="utf-8")
+        start, end = (part.format(name=name) for part in markers)
+        if start in content or end in content:
+            raise SystemExit(f"Page section marker already exists or is incomplete in {filename}")
+    page_path.write_text(
+        "<!doctype html>\\n<html lang=\\"fa\\" dir=\\"rtl\\">\\n"
+        "<head>\\n  <meta charset=\\"utf-8\\">\\n"
+        "  <meta name=\\"viewport\\" content=\\"width=device-width, initial-scale=1\\">\\n"
+        "  <title></title>\\n</head>\\n<body>\\n</body>\\n</html>\\n",
+        encoding="utf-8"
+    )
+    for filename, markers in page_asset_files().items():
+        target = TOOL_DIR / "output" / filename
+        start, end = (part.format(name=name) for part in markers)
+        content = target.read_text(encoding="utf-8")
+        section = f"{start}\\n{end}\\n"
+        target.write_text(content.rstrip() + ("\\n\\n" if content.strip() else "") + section, encoding="utf-8")
+    print(f"Created {page_path}")
+    print(f"Registered isolated CSS/JS sections for {name} in all *-new asset files.")
+
+def remove_page_sections(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    import re
+    removed = []
+    for filename, markers in page_asset_files().items():
+        target = TOOL_DIR / "output" / filename
+        if not target.exists():
+            continue
+        start, end = (part.format(name=name) for part in markers)
+        content = target.read_text(encoding="utf-8")
+        pattern = re.compile(r"(?m)^" + re.escape(start) + r"\\r?\\n.*?^" + re.escape(end) + r"\\r?\\n?", re.S)
+        updated, count = pattern.subn("", content)
+        if count:
+            target.write_text(updated.lstrip("\\r\\n"), encoding="utf-8")
+            removed.append(filename)
+    page_path = TOOL_DIR / "output" / "pages" / name
+    if args.delete_html and page_path.exists():
+        page_path.unlink()
+        print(f"Deleted HTML file: {page_path}")
+    print(f"Removed sections for {name} from: {', '.join(removed) if removed else 'no files'}")
+    if not args.delete_html and page_path.exists():
+        print("HTML file was kept. Pass --delete-html only if you also want it deleted.")
+
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -176,6 +247,13 @@ def main():
     p.add_argument("--site-root", help="Override configured new-site folder.")
     p.add_argument("--base-site", help="Override configured base-site folder.")
     p.set_defaults(func=prepare)
+    p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
+    p.add_argument("name", help="HTML filename, e.g. 1.html")
+    p.set_defaults(func=add_page)
+    p = sub.add_parser("remove-page-sections", help="Remove only the CSS/JS sections belonging to an HTML file.")
+    p.add_argument("name", help="HTML filename, e.g. 1.html")
+    p.add_argument("--delete-html", action="store_true", help="Also delete the corresponding HTML file.")
+    p.set_defaults(func=remove_page_sections)
     args = parser.parse_args()
     args.func(args)
 
