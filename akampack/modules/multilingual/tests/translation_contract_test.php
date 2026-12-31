@@ -545,6 +545,8 @@ $assert(cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵
     'Arabic and Russian outputs preserve numeric values while converting every digit to Latin ASCII');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Толщина ۲۵ микрон', 'ru'),
     'Russian output rejects Persian and Arabic-Indic digits');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Толщина २५ микрон', 'ru'),
+    'Russian output rejects every non-ASCII decimal digit, not only Persian and Arabic-Indic forms');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Thickness 30 microns', 'en'),
     'translation cannot alter source numeric values');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('مواد LDPE', 'Material HDPE', 'en'),
@@ -632,6 +634,10 @@ $rejectedRussianDigits = false;
 try { cms_multilingual_assert_target_html_localized('<main><h1>Заголовок ۲۵</h1></main>', 'ru'); }
 catch (DomainException) { $rejectedRussianDigits = true; }
 $assert($rejectedRussianDigits, 'published Russian HTML must use Latin digits instead of Persian digits');
+$rejectedNonAsciiDigits = false;
+try { cms_multilingual_assert_target_html_localized('<main><h1>Заголовок २५</h1></main>', 'ru'); }
+catch (DomainException) { $rejectedNonAsciiDigits = true; }
+$assert($rejectedNonAsciiDigits, 'published target HTML rejects all non-ASCII decimal digits');
 cms_multilingual_assert_target_html_localized('<main><h1>English title</h1><p>Product 250 and LDPE</p></main>', 'en');
 cms_multilingual_assert_target_html_localized('<main><h1>عنوان عربي 25</h1><p>منتج LDPE</p></main>', 'ar');
 cms_multilingual_assert_target_html_localized('<main><h1>Русский заголовок 25</h1></main>', 'ru');
