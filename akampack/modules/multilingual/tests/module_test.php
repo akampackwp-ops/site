@@ -30,7 +30,11 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
+<<<<<<< Updated upstream
 $assert(($manifest['version'] ?? '') === '1.18.100', 'published page identity routing migration version is explicit');
+=======
+$assert(($manifest['version'] ?? '') === '1.18.97', 'published page identity routing migration version is explicit');
+>>>>>>> Stashed changes
 $assert(str_contains($settingsSource, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo);')
     && str_contains($settingsSource, '$mirrorSyncFailed')
     && substr_count($settingsSource, "cms_security_audit_log('multilingual_target_languages_updated'") === 1

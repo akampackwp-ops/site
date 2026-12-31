@@ -331,6 +331,7 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
     }
     cms_multilingual_ensure_translation_notices_table($pdo);
     $limit = max(1, min(500, $limit));
+<<<<<<< Updated upstream
     // Never send stale notice snapshots (including notices created by older
     // SEO-coupled fingerprints). Only records matching the current translatable
     // source revision are eligible for the consolidated GitHub file.
@@ -343,12 +344,20 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
            AND source.status = 'published'
            AND notice.source_fingerprint = {$currentFingerprintSql}
          ORDER BY notice.locale ASC
+=======
+    $localeQuery = $pdo->prepare(
+        "SELECT DISTINCT locale
+         FROM mod_multilingual_translation_notices
+         WHERE status = 'pending'
+         ORDER BY locale ASC
+>>>>>>> Stashed changes
          LIMIT :limit"
     );
     $localeQuery->bindValue(':limit', $limit, PDO::PARAM_INT);
     $localeQuery->execute();
     $locales = $localeQuery->fetchAll(PDO::FETCH_COLUMN);
     $allNotices = $pdo->prepare(
+<<<<<<< Updated upstream
         "SELECT notice.notice_path, notice.locale, notice.source_content_id,
                 notice.source_fingerprint, notice.body, notice.status
          FROM mod_multilingual_translation_notices notice
@@ -358,6 +367,12 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
            AND source.status = 'published'
            AND notice.source_fingerprint = {$currentFingerprintSql}
          ORDER BY notice.source_content_id ASC"
+=======
+        "SELECT notice_path, locale, source_content_id, source_fingerprint, body, status
+         FROM mod_multilingual_translation_notices
+         WHERE locale = :locale AND status IN ('pending', 'sent')
+         ORDER BY source_content_id ASC"
+>>>>>>> Stashed changes
     );
     $markSent = $pdo->prepare(
         "UPDATE mod_multilingual_translation_notices
