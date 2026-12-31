@@ -350,6 +350,26 @@ def visual_compare_command(args):
     from visual_comparison import build_visual_comparison
     result = build_visual_comparison(TOOL_DIR / "output", name, args.audit)
     print(json.dumps({"gallery": result["gallery"], "prompt": result["prompt"], "positive_references": result["positive_reference_count"], "captures": len(result["captures"]), "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
+def change_plan_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from change_control import build_change_plan
+    target = args.plan or (TOOL_DIR / "output" / "pages" / f"{Path(name).stem}.change-plan.json")
+    result = build_change_plan(TOOL_DIR / "output", name, args.changes, target)
+    print(json.dumps({"plan": result["plan_path"], "diff": result["diff_path"], "status": result["plan"]["status"], "ready_changes": sum(x["status"] == "ready" for x in result["plan"]["changes"]), "rejected_changes": sum(x["status"] != "ready" for x in result["plan"]["changes"]), "approval_required": True}, ensure_ascii=False, indent=2))
+
+def change_apply_command(args):
+    ensure_workspace()
+    from change_control import apply_change_plan
+    result = apply_change_plan(TOOL_DIR / "output", args.plan, args.approve)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+def change_rollback_command(args):
+    ensure_workspace()
+    from change_control import rollback_change_plan
+    result = rollback_change_plan(TOOL_DIR / "output", args.plan)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -401,7 +421,20 @@ def main():
     p = sub.add_parser("visual-compare", help="Assemble browser captures and positively reviewed references into a multimodal comparison packet.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--audit", help="Optional browser-audit JSON path.")
+
     p.set_defaults(func=visual_compare_command)
+    p = sub.add_parser("change-plan", help="Validate proposed page changes and create a reviewable unified diff; does not modify source files.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--changes", required=True, help="JSON change specification.")
+    p.add_argument("--plan", help="Output plan path; defaults to output/pages/<page>.change-plan.json.")
+    p.set_defaults(func=change_plan_command)
+    p = sub.add_parser("change-apply", help="Apply a fully validated change plan; requires explicit --approve.")
+    p.add_argument("--plan", required=True, help="Change plan JSON path.")
+    p.add_argument("--approve", action="store_true", help="Explicitly approve applying the staged changes.")
+    p.set_defaults(func=change_apply_command)
+    p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
+    p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
+    p.set_defaults(func=change_rollback_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
