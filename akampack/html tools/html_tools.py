@@ -387,6 +387,14 @@ def validation_audit_command(args):
     result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
+def scenario_run_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    target = args.target or str(TOOL_DIR / "output" / "pages" / name)
+    from scenario_runner import run_scenarios
+    result = run_scenarios(target, args.scenario, TOOL_DIR / "output" / "pages", name, args.timeout)
+    print(json.dumps({"status": result["status"], "summary": result["summary"], "json": result.get("json_path"), "markdown": result.get("markdown_path"), "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
 def interaction_audit_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -476,6 +484,12 @@ def main():
     p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
     p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
     p.set_defaults(func=change_rollback_command)
+    p = sub.add_parser("scenario-run", help="Run an explicitly authored, allow-listed browser interaction scenario.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--scenario", required=True, help="JSON file containing explicit scenario steps.")
+    p.add_argument("--target", help="HTTP(S) URL or local HTML file; defaults to output/pages/<name>.")
+    p.add_argument("--timeout", type=int, default=8000, help="Per-step timeout in milliseconds.")
+    p.set_defaults(func=scenario_run_command)
     p = sub.add_parser("interaction-audit", help="Observe links, controls, forms and keyboard focus in Chromium without submitting or activating actions.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--target", help="HTTP(S) URL or local HTML file; defaults to output/pages/<name>.")
