@@ -51,6 +51,43 @@ SNAPSHOT_SCRIPT = r"""
     display: getComputedStyle(el).display,
     position: getComputedStyle(el).position
   });
+  const cssEvidence = el => {
+    const relevant = new Set(["overflow","overflow-x","overflow-y","height","min-height","max-height",
+      "width","min-width","max-width","line-height","font-size","padding","padding-top","padding-bottom",
+      "position","z-index","inset","top","right","bottom","left","margin","display","transform",
+      "white-space","text-overflow","-webkit-line-clamp","gap"]);
+    const matches = [];
+    const walk = (rules, source, trail) => {
+      for (let i=0; i<rules.length && matches.length<16; i++) {
+        const rule=rules[i];
+        if (rule.selectorText && rule.style) {
+          let matched=false;
+          try { matched=el.matches(rule.selectorText); } catch (_) {}
+          if (!matched) continue;
+          const declarations=[];
+          for (const prop of relevant) {
+            const value=rule.style.getPropertyValue(prop);
+            if(value) declarations.push({property:prop,value:value.trim(),important:rule.style.getPropertyPriority(prop)==="important"});
+          }
+          if(declarations.length) matches.push({source,selector:rule.selectorText,context:trail, declarations});
+        } else if (rule.cssRules) {
+          let active=true;
+          try { if(rule.conditionText && rule.media) active=window.matchMedia(rule.conditionText).matches; } catch (_) {}
+          if(active) walk(rule.cssRules,source,trail.concat(rule.conditionText||rule.constructor.name));
+        }
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try { walk(sheet.cssRules,sheet.href||"inline stylesheet",[]); } catch (_) {}
+      if(matches.length>=16) break;
+    }
+    const inline=[];
+    if(el.style) for(const prop of relevant) {
+      const value=el.style.getPropertyValue(prop);
+      if(value) inline.push({property:prop,value:value.trim(),important:el.style.getPropertyPriority(prop)==="important"});
+    }
+    return {matchedRules:matches,inlineDeclarations:inline};
+  };
   const candidates = Array.from(document.querySelectorAll(
     "main, header, footer, section, article, [class*='hero'], [class*='container'], [class*='wrapper'], h1, h2"
   )).slice(0, 250);
@@ -97,9 +134,9 @@ SNAPSHOT_SCRIPT = r"""
   const textClippingCandidates = Array.from(document.querySelectorAll("h1,h2,h3,h4,p,li,label,button,a"))
     .filter(el => visible(el) && el.clientHeight>0 && el.scrollHeight>el.clientHeight+2 &&
       (["hidden","clip"].includes(getComputedStyle(el).overflowY) || getComputedStyle(el).webkitLineClamp!=="none"))
-    .slice(0,100).map(el => ({...describe(el),scrollDifference:el.scrollHeight-el.clientHeight}));
+    .slice(0,100).map(el => ({...describe(el),scrollDifference:el.scrollHeight-el.clientHeight,cssEvidence:cssEvidence(el)}));
   const smallTouchTargets = Array.from(document.querySelectorAll("button,[role=button],input[type=button],input[type=submit],a[role=button],a.button,.btn"))
-    .filter(visible).map(el => ({...describe(el),targetWidth:round(el.getBoundingClientRect().width),targetHeight:round(el.getBoundingClientRect().height)}))
+    .filter(visible).map(el => ({...describe(el),targetWidth:round(el.getBoundingClientRect().width),targetHeight:round(el.getBoundingClientRect().height),cssEvidence:cssEvidence(el)}))
     .filter(x => x.targetWidth<40 || x.targetHeight<40).slice(0,100);
   const controlSelector = "button,[role=button],input[type=button],input[type=submit],a[role=button],a.button,.btn";
   const controls = Array.from(document.querySelectorAll(controlSelector)).filter(visible).slice(0,160);
@@ -113,7 +150,7 @@ SNAPSHOT_SCRIPT = r"""
       const h=Math.max(0,Math.min(fr.bottom,or.bottom)-Math.max(fr.top,or.top));
       const area=w*h, smaller=Math.min(fr.width*fr.height,or.width*or.height);
       if (smaller>0 && area/smaller>=0.15) floatingControlOverlaps.push({
-        floating:describe(floating), other:describe(other),
+        floating:{...describe(floating),cssEvidence:cssEvidence(floating)}, other:{...describe(other),cssEvidence:cssEvidence(other)},
         overlapRatio:round(area/smaller), overlapWidth:round(w), overlapHeight:round(h)
       });
       if(floatingControlOverlaps.length>=50) break;
