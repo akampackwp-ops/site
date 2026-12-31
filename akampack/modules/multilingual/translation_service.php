@@ -2964,8 +2964,15 @@ function cms_multilingual_shared_translations_complete(PDO $pdo, string $locale)
             || !is_string($row['source_hash'] ?? null)
             || !hash_equals(hash('sha256', $value), (string) $row['source_hash'])
             || !is_string($row['translation'] ?? null)
-            || trim((string) $row['translation']) === ''
-            || cms_multilingual_translation_is_source_copy($value, (string) $row['translation'], $locale)
+            || trim((string) $row['translation']) === '') {
+            return false;
+        }
+        try {
+            cms_multilingual_assert_target_html_localized((string) $row['translation'], $locale);
+        } catch (Throwable) {
+            return false;
+        }
+        if (cms_multilingual_translation_is_source_copy($value, (string) $row['translation'], $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($value, (string) $row['translation'], $locale)) {
             return false;
         }
