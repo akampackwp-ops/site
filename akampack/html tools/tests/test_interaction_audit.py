@@ -273,6 +273,33 @@ class InteractionAuditTests(unittest.TestCase):
         ], "errorSummaries": [{"id": "form-errors", "text": "Email is invalid.", "linkedFieldIds": ["email"], "missingTargets": []}]}]}, [], [])
         self.assertFalse(any(x["code"] in {"form-error-summary-without-field-links", "form-error-summary-link-target-missing", "invalid-field-not-linked-from-error-summary"} for x in issues))
 
+
+    def test_reports_missing_and_empty_aria_describedby_targets(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaDescribedbyTargets": [
+                {"id": "missing-help", "exists": False, "text": ""},
+                {"id": "empty-help", "exists": True, "text": ""}
+            ]}
+        ]}]}, [], [])
+        codes = [x["code"] for x in issues]
+        self.assertIn("aria-describedby-target-missing", codes)
+        self.assertIn("aria-describedby-target-empty", codes)
+
+    def test_accepts_populated_aria_describedby_target(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaDescribedbyTargets": [
+                {"id": "email-help", "exists": True, "text": "Use your work email."}
+            ]}
+        ]}]}, [], [])
+        self.assertNotIn("aria-describedby-target-missing", [x["code"] for x in issues])
+        self.assertNotIn("aria-describedby-target-empty", [x["code"] for x in issues])
+
+    def test_reports_error_summary_link_outside_its_form(self):
+        issues = collect_interaction_issues({"forms": [{"id": "contact", "fields": [],
+            "errorSummaries": [{"id": "errors", "text": "Fix this field.", "linkedFieldIds": [],
+                                "missingTargets": [], "outsideFormTargets": ["other-form-field"]}]}]}, [], [])
+        self.assertIn("form-error-summary-link-outside-form", [x["code"] for x in issues])
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
