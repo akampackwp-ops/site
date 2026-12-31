@@ -1037,7 +1037,7 @@ if (!empty($repositorySettings['repository'])) {
     $localeGithubUrl = 'https://github.com/' . rawurlencode($repoPartsForLocale[0] ?? '') . '/'
         . rawurlencode($repoPartsForLocale[1] ?? '') . '/tree/'
         . rawurlencode((string) ($repositorySettings['branch'] ?? 'main')) . '/'
-        . implode('/', array_map('rawurlencode', ['sites', (string) (defined('CMS_SITE_ID') ? CMS_SITE_ID : ''), 'translation-notices', $locale]));
+        . implode('/', array_map('rawurlencode', ['sites', (string) (defined('CMS_SITE_ID') ? CMS_SITE_ID : ''), 'translation-notices', 'multilingual-' . $locale . '.txt']));
 }
 ?>
 <article class="github-order">
