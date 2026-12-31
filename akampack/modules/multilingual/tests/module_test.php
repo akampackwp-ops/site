@@ -48,6 +48,8 @@ $assert(str_contains($styleCssSource, '.hem2-language-option { display: flex; fl
     && str_contains($staticSource, '$normalizeSwitcherLocale($targetLocale) === $currentSwitcherLocale')
     && str_contains($staticSource, 'locale-page-map.html')
     && str_contains($staticSource, '$resolveLocalePageHref($targetLocale, $prefix)')
+    && str_contains($staticSource, 'Existing builder links may still point to a locale homepage')
+    && str_contains($staticSource, '$resolveLocalePageHref($targetLocale, $targetPrefix)')
     && str_contains($staticSource, '$resolveFallbackHref($targetLocale, \'/\' . $prefix . \'/\')')
     && str_contains($staticSource, '$normalizeFallbackLocale($targetLocale) === $currentFallbackLocale')
     && str_contains($staticSource, '$languageLabels[$locale][$languageTag]'),
