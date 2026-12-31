@@ -431,7 +431,7 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
                 if "content_width_px" in appearance:
                     declarations.append("margin-inline:auto")
                 suffix=item_path.replace("-","-")
-                rules.append(f".{prefix}__section--appearance-{suffix} {{ {';'.join(declarations)} }}")
+                rules.append(f".{prefix}__section--appearance-{suffix} {{ {';'.join(declarations)}; }}")
             if item.get("type")=="group":
                 rules.extend(appearance_rules(item.get("children",[]),item_path))
         return rules
