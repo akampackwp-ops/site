@@ -40,7 +40,7 @@ class IntelligenceTests(unittest.TestCase):
             css = ".wrap { max-width: 1240px; } :root { --space: 1rem; }"
             (base / "assets" / "style.css").write_text(css, encoding="utf-8")
             (base / "assets" / "site.js").write_text("document.documentElement.dataset.ready='1'; el.classList.add('is-active');", encoding="utf-8")
-            html = '<html><head><title>Home</title><meta name="description" content="Home page"><link rel="canonical" href="/"></head><body><main class="wrap"><h1>Home</h1><img src="/media/a.webp" alt="Product"></main></body></html>'
+            html = '<html><head><title>Home</title><meta name="description" content="Home page"><link href="/" rel="canonical"><link rel="alternate" hreflang="fa" href="/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage"}</script></head><body><main class="wrap"><h1>Home</h1><img src="/media/a.webp" alt="Product"></main></body></html>'
             (base / "published" / "fa" / "index.html").write_text(html, encoding="utf-8")
             (root / "docs-cms" / "website-development" / "DEVELOPMENT_STANDARDS.md").write_text("# Rules\nReuse classes.", encoding="utf-8")
             (seo_root / "README.md").write_text("# SEO rules", encoding="utf-8")
@@ -51,6 +51,10 @@ class IntelligenceTests(unittest.TestCase):
             self.assertEqual(result["css_classes"], 1)
             self.assertEqual(result["seo_documents"], 2)
             self.assertEqual(result["seo_baseline_pages_without_description"], 0)
+            seo_baseline = json.loads((tool / "output" / "seo-baseline.json").read_text(encoding="utf-8"))
+            self.assertEqual(seo_baseline["pages_without_canonical"], [])
+            self.assertEqual(seo_baseline["pages_without_hreflang"], [])
+            self.assertEqual(seo_baseline["pages_with_invalid_jsonld"], [])
             self.assertTrue((tool / "output" / "html-patterns.json").is_file())
             self.assertTrue((tool / "output" / "CMS_CODE_INTELLIGENCE.md").is_file())
             self.assertTrue((tool / "output" / "class-library.json").is_file())
