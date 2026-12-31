@@ -1230,6 +1230,27 @@ if ($canServe) {
         } else {
             $html = preg_replace_callback('~</head>~i', static fn (array $matches): string => $canonicalTag . '</head>', $html, 1) ?? $html;
         }
+
+        // Open Graph must identify the same public URL as the canonical link.
+        // Published snapshots may retain a previous production or local origin.
+        $openGraphUrlTag = '<meta property="og:url" content="'
+            . htmlspecialchars($canonicalUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
+        $openGraphUrlPattern = '~<meta\\b(?=[^>]*\\bproperty\\s*=\\s*(["\\x27])og:url\\1)[^>]*>~i';
+        if (preg_match($openGraphUrlPattern, $html) === 1) {
+            $html = preg_replace_callback(
+                $openGraphUrlPattern,
+                static fn (array $matches): string => $openGraphUrlTag,
+                $html,
+                1
+            ) ?? $html;
+        } else {
+            $html = preg_replace_callback(
+                '~</head>~i',
+                static fn (array $matches): string => $openGraphUrlTag . '</head>',
+                $html,
+                1
+            ) ?? $html;
+        }
     }
     $defaultDescription = trim((string) ($seoSettings['default_description'] ?? ''));
     if ($defaultDescription !== '') {
