@@ -386,6 +386,15 @@ def validation_audit_command(args):
     from validation_audit import audit_page
     result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
+def browser_compare_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    before = Path(args.before).expanduser().resolve() if args.before else TOOL_DIR / "output" / "pages" / f"{Path(name).stem}.browser-audit.before.json"
+    after = Path(args.after).expanduser().resolve() if args.after else TOOL_DIR / "output" / "pages" / f"{Path(name).stem}.browser-audit.json"
+    from browser_regression import compare_browser_audits
+    result = compare_browser_audits(before, after, TOOL_DIR / "output" / "pages", name)
+    print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -451,6 +460,11 @@ def main():
     p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
     p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
     p.set_defaults(func=change_rollback_command)
+    p = sub.add_parser("browser-compare", help="Compare before/after Chromium audits for measurable regressions.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--before", required=True, help="Earlier browser-audit JSON report.")
+    p.add_argument("--after", required=True, help="New browser-audit JSON report.")
+    p.set_defaults(func=browser_compare_command)
     p = sub.add_parser("validation-audit", help="Run static HTML, local-reference and conservative CSS conflict checks.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--html", help="HTML source path; defaults to output/pages/<name>.")
