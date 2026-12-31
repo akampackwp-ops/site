@@ -1259,6 +1259,7 @@ if ($canServe) {
             static function (array $matches) use ($canonicalUrl): string {
                 $structuredData = json_decode($matches[3], true);
                 if (!is_array($structuredData) || array_is_list($structuredData)
+                    || ($structuredData['@type'] ?? null) !== 'WebPage'
                     || !isset($structuredData['url']) || !is_string($structuredData['url'])) {
                     return $matches[0];
                 }
