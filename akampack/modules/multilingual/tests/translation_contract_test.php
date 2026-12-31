@@ -251,16 +251,20 @@ $draftFingerprint = str_repeat('a', 64);
 $englishDraft = cms_multilingual_prepare_translation_draft_html(
     '<!doctype html><html lang="fa" dir="rtl"><body><main><h1>عنوان</h1></main></body></html>',
     'en',
-    $draftFingerprint
+    $draftFingerprint,
+    'translated-page'
 );
 $assert(str_starts_with($englishDraft, '<!doctype html>')
     && str_contains($englishDraft, '<html lang="en" dir="ltr">')
-    && str_contains($englishDraft, '<!-- akampack-source-fingerprint: ' . $draftFingerprint . ' -->'),
-    'the complete English HTML draft keeps the full document and receives the exact source fingerprint');
+    && str_contains($englishDraft, '<!-- akampack-source-fingerprint: ' . $draftFingerprint . ' -->')
+    && str_contains($englishDraft, '<!-- cms-translated-slug: translated-page -->')
+    && cms_multilingual_extract_translated_slug($englishDraft) === 'translated-page',
+    'the complete English HTML draft keeps the full document, exact source fingerprint and editable translated slug marker');
 $arabicDraft = cms_multilingual_prepare_translation_draft_html(
     '<!doctype html><html lang="fa" dir="rtl"><body><main><h1>عنوان</h1></main></body></html>',
     'ar',
-    $draftFingerprint
+    $draftFingerprint,
+    'صفحة-مترجمة'
 );
 $assert(str_contains($arabicDraft, '<html lang="ar" dir="rtl">'),
     'the complete Arabic HTML draft retains RTL direction');
@@ -356,7 +360,7 @@ $assert(str_contains($syncSource, 'source.excerpt AS source_excerpt')
 
 $assert(str_contains($service, 'catch (DomainException $sectionIdentityError)')
     && str_contains($service, ': $sourceHtml;')
-    && str_contains($service, 'cms_multilingual_prepare_translation_draft_html($draftHtml, $locale, $sourceFingerprint)'),
+    && str_contains($service, "cms_multilingual_prepare_translation_draft_html(\$draftHtml, \$locale, \$sourceFingerprint, (string) \$entry['slug'])"),
     'legacy pages without stable section IDs still receive a complete fingerprinted HTML draft');
 $assert(str_contains($service, "empty(\$artifact['is_pending']) && is_array(\$stored)")
     && str_contains($service, "if (\$direction === 'receive')"),
