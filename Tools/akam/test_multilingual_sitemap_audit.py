@@ -83,6 +83,15 @@ class SitemapAuditTests(unittest.TestCase):
         self.assertEqual(result["route_groups"][0]["languages_found"], ["ar", "en", "fa"])
         self.assertTrue(result["route_groups"][0]["review_required"])
 
+    def test_hreflang_accepts_legacy_fa_ir_but_emits_canonical_fa(self):
+        self.assertEqual(audit.HREFLANG_LANGUAGE["fa"], "fa")
+        self.assertEqual(audit.HREFLANG_LANGUAGE["fa-IR"], "fa")
+        links = audit.build_hreflang_links({
+            "fa": "https://akampack.com/",
+            "en": "https://akampack.com/en/",
+        })
+        self.assertEqual([item["hreflang"] for item in links], ["fa", "en", "x-default"])
+
     def test_inventory_recognizes_all_configured_locale_prefixes_and_directions(self):
         rows = [
             {"url": "https://akampack.com/ru/product/", "lastmod": "", "source_sitemap": "x"},
@@ -185,7 +194,7 @@ class SitemapAuditTests(unittest.TestCase):
             "canonical_url": "https://akampack.com/de/demo-product/",
         })
         links = audit.build_hreflang_links(records, "demo-product-01")
-        self.assertEqual([item["hreflang"] for item in links], ["fa-IR", "en", "ar", "x-default"])
+        self.assertEqual([item["hreflang"] for item in links], ["fa", "en", "ar", "x-default"])
         self.assertEqual(links[-1]["href"], "https://akampack.com/demo-product/")
 
     def test_hreflang_rejects_untrusted_and_unverified_urls(self):
