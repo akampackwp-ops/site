@@ -327,9 +327,26 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
     unused_css = sorted(name for name in css_classes if name not in html_classes and name not in dynamic_js_classes)
     missing_alt = [x for x in all_images if x.get("alt") is None]
     missing_dimensions = [x for x in all_images if not x.get("width") or not x.get("height")]
+    pages_without_title = [name for name, page in pages.items() if not page.get("title")]
     pages_without_description = [name for name, page in pages.items()
         if not page.get("meta", {}).get("description")]
     pages_without_canonical = [name for name, page in pages.items() if not page.get("canonical")]
+    pages_without_og = [name for name, page in pages.items()
+        if not page.get("meta", {}).get("og:title") or not page.get("meta", {}).get("og:description")]
+    pages_without_twitter_card = [name for name, page in pages.items()
+        if not page.get("meta", {}).get("twitter:card")]
+    pages_noindex = [name for name, page in pages.items()
+        if "noindex" in page.get("meta", {}).get("robots", "").lower()]
+    title_groups, description_groups = {}, {}
+    for name, page in pages.items():
+        title = page.get("title", "").strip().casefold()
+        description = page.get("meta", {}).get("description", "").strip().casefold()
+        if title:
+            title_groups.setdefault(title, []).append(name)
+        if description:
+            description_groups.setdefault(description, []).append(name)
+    duplicate_titles = [names for names in title_groups.values() if len(names) > 1]
+    duplicate_descriptions = [names for names in description_groups.values() if len(names) > 1]
     pages_h1_anomalies = [
         {"page": name, "h1_count": page.get("h1_count")}
         for name, page in pages.items() if page.get("h1_count") != 1
@@ -364,8 +381,13 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
         "html_classes_without_static_css_or_js_match": unmatched,
     })
     dump("seo-baseline.json", {
-        "published_pages": len(pages), "pages_without_description": pages_without_description,
+        "published_pages": len(pages), "pages_without_title": pages_without_title,
+        "pages_without_description": pages_without_description,
         "pages_without_canonical": pages_without_canonical,
+        "pages_without_open_graph": pages_without_og,
+        "pages_without_twitter_card": pages_without_twitter_card,
+        "pages_with_noindex": pages_noindex,
+        "duplicate_titles": duplicate_titles, "duplicate_descriptions": duplicate_descriptions,
         "pages_with_h1_count_other_than_one": pages_h1_anomalies,
         "pages_without_hreflang": [name for name, page in pages.items() if not page.get("hreflang")],
         "pages_with_invalid_jsonld": [name for name, page in pages.items() if any(not item.get("valid_json") for item in page.get("jsonld", []))],
@@ -399,8 +421,12 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
     report += ["", "## CMS documents"] + [f"- {item['relative_path']}" for item in cms_docs]
     report += ["", "## SEO documents"] + [f"- {item['relative_path']} ({item.get('scope', 'public SEO guidance')})" for item in seo_docs]
     report += ["", "## SEO baseline observations",
+        f"- Pages without title: {len(pages_without_title)}",
         f"- Pages without meta description: {len(pages_without_description)}",
         f"- Pages without canonical: {len(pages_without_canonical)}",
+        f"- Pages without Open Graph title/description: {len(pages_without_og)}",
+        f"- Pages with duplicate titles/descriptions: {len(duplicate_titles)}/{len(duplicate_descriptions)}",
+        f"- Pages marked noindex: {len(pages_noindex)}",
         f"- Pages whose H1 count is not exactly one: {len(pages_h1_anomalies)}",
         f"- Images without alt attribute: {len(missing_alt)}",
         f"- Images without explicit width/height: {len(missing_dimensions)}",
