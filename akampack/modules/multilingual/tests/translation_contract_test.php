@@ -286,7 +286,7 @@ $assert(str_starts_with($englishDraft, '<!doctype html>')
     && str_contains($englishDraft, '<html lang="en" dir="ltr">')
     && str_contains($englishDraft, '<!-- akampack-source-fingerprint: ' . $draftFingerprint . ' -->')
     && str_contains($englishDraft, '<!-- cms-translated-slug: translated-page -->')
-    && cms_multilingual_extract_translated_slug($englishDraft) === 'translated-page',
+    && cms_multilingual_extract_translated_slug($englishDraft, 'en') === 'translated-page',
     'the complete English HTML draft keeps the full document, exact source fingerprint and editable translated slug marker');
 $invalidTranslatedSlugRejected = false;
 try {
@@ -296,6 +296,12 @@ try {
 }
 $assert($invalidTranslatedSlugRejected,
     'translated slugs reject separators and unsafe path content before publication');
+$nonLatinTranslatedSlugRejected = false;
+try { cms_multilingual_extract_translated_slug('<!-- cms-translated-slug: translated-۲۵ -->', 'ru'); }
+catch (DomainException) { $nonLatinTranslatedSlugRejected = true; }
+$assert($nonLatinTranslatedSlugRejected
+    && cms_multilingual_extract_translated_slug('<!-- cms-translated-slug: translated-25 -->', 'ru') === 'translated-25',
+    'translated locale slugs reject non-ASCII digits and accept Latin digits only');
 $arabicDraft = cms_multilingual_prepare_translation_draft_html(
     '<!doctype html><html lang="fa" dir="rtl"><body><main><h1>عنوان</h1></main></body></html>',
     'ar',
