@@ -74,9 +74,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 // Notice creation queues any newly missing/stale private drafts; build them before syncing draft HTML.
                 $translationBuild = cms_multilingual_process_queue($translationDb, 100);
-                if ((int) ($translationBuild['failed'] ?? 0) > 0) {
-                    throw new RuntimeException('ساخت یک یا چند فایل موقت ترجمه ناموفق بود؛ برای جلوگیری از ارسال سفارش با مقصد ناقص، اعلان‌ها منتشر نشدند.');
-                }
                 $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
                 $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
                 $publishedNotices = count($languageNotices['published'] ?? []);
@@ -142,9 +139,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 // Notice creation queues any newly missing/stale private drafts; build them before syncing draft HTML.
                 $translationBuild = cms_multilingual_process_queue($translationDb, 100);
-                if ((int) ($translationBuild['failed'] ?? 0) > 0) {
-                    throw new RuntimeException('ساخت یک یا چند فایل موقت ترجمه ناموفق بود؛ اعلان‌های ترجمه منتشر نشدند.');
-                }
                 $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
                 $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
                 $languageSyncSummary = ' ساخت HTML: ' . (int) ($translationBuild['processed'] ?? 0)
