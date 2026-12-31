@@ -79,7 +79,7 @@ $assert($sharedBatchSource !== ''
     && str_contains($sharedBatchSource, 'cms_multilingual_assert_target_html_localized($translation, $locale)')
     && str_contains($sharedBatchSource, 'cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale)')
     && str_contains($sharedBatchSource, 'cms_multilingual_shared_translation_is_valid_for_source(')
-    && str_contains($sharedBatchSource, 'ترجمهٔ تأییدشدهٔ معتبر این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.')
+    && str_contains($sharedBatchSource, 'ترجمهٔ تأییدشدهٔ این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.')
     && str_contains($sharedBatchSource, '$pdo->beginTransaction()')
     && str_contains($sharedBatchSource, '$pdo->rollBack()'),
     'shared translation delivery approval validates current source hashes, target language, Latin digits and protected tokens atomically');
