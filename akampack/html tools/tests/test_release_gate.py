@@ -11,7 +11,7 @@ class ReleaseGateTests(unittest.TestCase):
           "validation":{"findings":[]},
           "accessibility":{"issues":[]},
           "browser":{"summary":{"horizontal_overflow_viewports":[],"broken_images":[],"page_errors":0,"failed_requests":0},
-            "snapshots":[{"name":"desktop","snapshot":{"fonts":{"status":"loaded"},"brokenImages":[]}}]},
+            "snapshots":[{"name":"desktop","screenshot":"desktop.png","snapshot":{"fonts":{"status":"loaded"},"brokenImages":[]}}]},
           "scenario":{"status":"passed","summary":{"viewports":3},"approval":{"release_authorized":False}}
         }
         data.update(overrides or {})
@@ -39,7 +39,7 @@ class ReleaseGateTests(unittest.TestCase):
             root=Path(td); paths,ap=self.fixture(root,{
               "validation":{"findings":[{"severity":"error","code":"duplicate-id"}]},
               "browser":{"summary":{"horizontal_overflow_viewports":["mobile"],"broken_images":[],"page_errors":0,"failed_requests":0},
-                "snapshots":[{"name":"mobile","snapshot":{"fonts":{"status":"loaded"},"brokenImages":[]}}]}
+                "snapshots":[{"name":"mobile","screenshot":"mobile.png","snapshot":{"fonts":{"status":"loaded"},"brokenImages":[]}}]}
             })
             result=evaluate_release("about.html",paths,ap,root/"out")
             codes={x["code"] for x in result["findings"]}
