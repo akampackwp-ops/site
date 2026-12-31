@@ -864,6 +864,17 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     (string) $artifact['type'],
                     $translatedSlug
                 );
+                if ((string) $artifact['type'] === 'page'
+                    && preg_match(
+                        '~\\Apublished/' . preg_quote((string) $artifact['locale'], '~')
+                            . '/page/[\\p{L}\\p{M}\\p{N}\\x{200C}-]+/index\\.html\\z~uD',
+                        $relativePath
+                    ) === 1) {
+                    // Preserve a legacy page directory layout while changing only
+                    // the translated slug inside that established route family.
+                    $publishedRelativePath = 'published/' . (string) $artifact['locale']
+                        . '/page/' . $translatedSlug . '/index.html';
+                }
                 $publishedFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $publishedRelativePath);
                 if (is_link($publishedFile)
                     || (file_exists($publishedFile) && !is_file($publishedFile))) {
