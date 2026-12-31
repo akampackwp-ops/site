@@ -197,6 +197,20 @@ $assert(str_contains($static, 'locale-unavailable.html')
     && str_contains($static, 'http_response_code(410)')
     && str_contains($static, 'isset($localeUnavailablePrefixes[$prefix])'),
     'disabled or permanently deleted locale URLs return 410 instead of falling through to a Persian page with the same slug');
+$contactRedirectTargets = [
+    'fa' => 'ارتباط-با-ما',
+    'ar' => 'ارتباط-با-ما',
+    'en' => 'contact-us',
+    'ru' => 'ارتباط-با-ما',
+];
+foreach ($contactRedirectTargets as $locale => $targetSlug) {
+    $redirectMap = json_decode((string) file_get_contents($root . '/published/' . $locale . '/_redirects.html'), true);
+    $legacyContactRedirect = is_array($redirectMap) ? ($redirectMap['page:تماس-با-ما'] ?? null) : null;
+    $assert(is_array($legacyContactRedirect)
+        && ($legacyContactRedirect['status'] ?? null) === 301
+        && ($legacyContactRedirect['slug'] ?? null) === $targetSlug,
+        'legacy contact URL redirects to the canonical contact page for ' . $locale);
+}
 $assert(str_contains($index, "\$entryType === 'article' ? 'article/' : ''")
     && str_contains($index, "rawurlencode((string) \$entry['slug'])"), 'home list links keep articles under /article/ and pages at the root');
 $assert(str_contains($index, 'Content-Security-Policy:'), 'public pages receive a restrictive content security policy');
