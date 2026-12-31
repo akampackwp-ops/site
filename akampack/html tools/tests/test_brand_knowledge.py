@@ -1,0 +1,64 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from brand_knowledge import build_brand_knowledge
+
+
+class BrandKnowledgeTests(unittest.TestCase):
+    def test_extracts_source_traced_candidates_without_approving_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "company.md", "sha256": "doc-hash", "text": "# معرفی شرکت\n\nاین شرکت در سال ۱۴۰۰ تأسیس شده و فیلم بسته‌بندی تولید می‌کند."}
+            ], ensure_ascii=False), encoding="utf-8")
+            result = build_brand_knowledge(out)["knowledge"]
+            self.assertGreaterEqual(result["summary"]["candidate_count"], 1)
+            candidate = result["candidates"][0]
+            self.assertTrue(candidate["source"]["path"].startswith("docs-brand/"))
+            self.assertEqual(candidate["review_status"], "unverified_candidate")
+            self.assertFalse(candidate["approval"])
+            self.assertEqual(result["summary"]["approved_candidate_count"], 0)
+
+    def test_flags_similar_numeric_statements_as_unresolved_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "capacity-a.md", "text": "ظرفیت تولید روزانه این مجموعه ۲۰ تن است."},
+                {"path": "capacity-b.md", "text": "ظرفیت تولید روزانه این مجموعه ۳۰ تن است."},
+            ], ensure_ascii=False), encoding="utf-8")
+            result = build_brand_knowledge(out)["knowledge"]
+            self.assertEqual(result["summary"]["conflict_count"], 1)
+            self.assertEqual(result["conflicts"][0]["status"], "requires_human_resolution")
+            self.assertIsNone(result["conflicts"][0]["resolution"])
+            self.assertTrue(result["conflicts"][0]["blocking"])
+            self.assertTrue(all(x["review_status"] == "conflicted_requires_review" for x in result["candidates"]))
+
+    def test_same_numeric_value_is_not_a_conflict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "a.md", "text": "ضخامت محصول ۲۰ میکرون است."},
+                {"path": "b.md", "text": "ضخامت محصول ۲۰ میکرون است."},
+            ], ensure_ascii=False), encoding="utf-8")
+            result = build_brand_knowledge(out)["knowledge"]
+            self.assertEqual(result["summary"]["conflict_count"], 0)
+
+    def test_unreadable_docs_are_reported_and_images_are_not_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "brand-docs-index.json").write_text(json.dumps([
+                {"path": "large.pdf", "warning": "too large"},
+                {"path": "photo.jpg", "text": "A photograph of the factory."},
+            ]), encoding="utf-8")
+            result = build_brand_knowledge(out)["knowledge"]
+            self.assertEqual(result["summary"]["documents_unreadable_or_skipped"], 1)
+            self.assertEqual(result["summary"]["candidate_count"], 0)
+            self.assertEqual(result["summary"]["approved_candidate_count"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
