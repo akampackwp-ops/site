@@ -105,7 +105,7 @@ $assert($syncSource !== ''
     && str_contains($syncSource, 'SELECT html_path, NULL AS pending_body_html_path, html_hash')
     && str_contains($syncSource, 'SELECT entry.html_path, entry.pending_body_html_path, COALESCE(entry.html_hash'),
     'HTML sync UNION branches expose the same ten columns in the same order, including the pending draft path');
-$assert(str_contains($syncSource, 'cms_multilingual_extract_translated_slug($remoteHtml, (string) $artifact['locale'])')
+$assert(str_contains($syncSource, 'cms_multilingual_extract_translated_slug($remoteHtml, (string) $artifact[\'locale\'])')
     && !str_contains($syncSource, 'cms_multilingual_extract_translated_slug($remoteHtml, $locale)')
     && str_contains($syncSource, 'SET slug = :slug')
     && str_contains($syncSource, 'html_path = :new_path')
