@@ -321,9 +321,17 @@ def brand_knowledge_command(args):
 
 def review_brand_knowledge_command(args):
     active_root = ensure_workspace()
+    config = active_project_config()
+    site_value = config.get("site_root")
+    if not site_value:
+        raise SystemExit("No active site is configured. Run select-site or init first.")
+    docs_root = Path(site_value).expanduser().resolve() / "docs-brand"
+    if not docs_root.is_dir():
+        raise SystemExit(f"Brand documents folder not found: {docs_root}")
     from brand_knowledge import build_brand_knowledge, review_brand_knowledge
     out = active_root / "output"
-    # Always rebuild first so decisions can only target the currently indexed source.
+    # Refresh the source index and candidate ledger before accepting a decision.
+    write_json(out / "brand-docs-index.json", read_brand_docs(docs_root))
     build_brand_knowledge(out)
     record = review_brand_knowledge(out, args.candidate_id, args.decision, args.reason)
     result = build_brand_knowledge(out)
