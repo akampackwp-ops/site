@@ -584,7 +584,7 @@ foreach ($languageReviewsByLocale as $locale => $reviews) {
             . ' | مسیر انتشار مقصد: ' . $targetPath
             . ' | فایل HTML مقصد برای ترجمه: ' . $draftPath
             . ' | اثرانگشت منبع: ' . $sourceFingerprint
-            . ' | وضعیت: ' (($review['status'] ?? '') === 'draft' ? 'ترجمه اولیه' : 'منبع تغییر کرده؛ بازبینی و همگام‌سازی کامل سکشن‌های تغییرکرده');
+            . ' | وضعیت: ' . (($review['status'] ?? '') === 'draft' ? 'ترجمه اولیه' : 'منبع تغییر کرده؛ بازبینی و همگام‌سازی کامل سکشن‌های تغییرکرده');
     }
 }
 $languageReviewPrompt = implode("\n", $languageReviewPromptLines);
