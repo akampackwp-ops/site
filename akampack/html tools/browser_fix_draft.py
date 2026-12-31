@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -26,6 +28,8 @@ def _editable_target(source, output_root):
     if parsed.scheme not in ("", "file"):
         return None
     raw_path = unquote(parsed.path) if parsed.scheme == "file" else str(source)
+    if os.name == "nt" and re.match(r"^/[A-Za-z]:/", raw_path):
+        raw_path = raw_path[1:]
     candidate = Path(raw_path)
     if not candidate.is_absolute():
         return None
