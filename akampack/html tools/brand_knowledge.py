@@ -167,13 +167,14 @@ def review_brand_knowledge(output_dir, candidate_id, decision, reason):
         reviews = []
     record = {
         "candidate_id": candidate_id, "decision": decision, "reason": reason,
-        "source_path": source.get("path"), "source_sha256": source.get("sha256"),\n        "candidate_text_sha256": hashlib.sha256(candidate.get("text", "").encode("utf-8")).hexdigest(),
+        "source_path": source.get("path"), "source_sha256": source.get("sha256"),
+        "candidate_text_sha256": hashlib.sha256(candidate.get("text", "").encode("utf-8")).hexdigest(),
         "reviewed_at": datetime.now(timezone.utc).isoformat(),
     }
     reviews = [item for item in reviews if not (item.get("candidate_id") == candidate_id and item.get("source_sha256") == source.get("sha256"))]
     reviews.append(record)
     ledger["reviews"] = reviews
-    review_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    review_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return record
 
 
