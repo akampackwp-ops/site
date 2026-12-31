@@ -753,8 +753,9 @@ if ($canServe) {
                     . '</a></li>';
             }
             foreach ($localePrefixMap as $prefix => $targetLocale) {
-                if (!is_string($prefix) || !is_string($targetLocale) || $targetLocale === $locale
-                    || isset($existingLanguageLocales[$targetLocale])
+                if (!is_string($prefix) || !is_string($targetLocale)
+                    || $normalizeSwitcherLocale($targetLocale) === $currentSwitcherLocale
+                    || isset($existingLanguageLocales[$normalizeSwitcherLocale($targetLocale)])
                     || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
                     || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $targetLocale) !== 1) {
                     continue;
