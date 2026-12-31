@@ -1211,7 +1211,7 @@ function cms_github_git_blob_read(string $sha, string $sourcePath): array
     }
     $token = cms_github_token();
     if ($token === '') {
-        throw new RuntimeException('اتصال مرکزی GitHub در دسترس نیست.');
+        throw new RuntimeException('اتصال GitHub این سایت در دسترس نیست.');
     }
     $parts = explode('/', $settings['repository'], 2);
     if (count($parts) !== 2) throw new InvalidArgumentException('نام مخزن GitHub معتبر نیست.');
@@ -1288,7 +1288,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
     }
     $token = cms_github_token();
     if ($token === '') {
-        throw new RuntimeException('ابتدا اتصال مرکزی GitHub را در صفحه گیت‌هاب ذخیره کنید.');
+        throw new RuntimeException('ابتدا اتصال GitHub را در تنظیمات اتصال همین سایت ذخیره کنید.');
     }
     $githubConfig = cms_github_config_read();
     if (($githubConfig['repository'] ?? '') !== $repository || ($githubConfig['branch'] ?? 'main') !== $branch || empty($githubConfig['repository_verified_at'])) {
@@ -1308,7 +1308,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
             131072
         );
         if (!is_array($branchData) || ($branchData['name'] ?? '') !== $branch) {
-            throw new RuntimeException('شاخه مرکزی سفارش‌ها در GitHub پیدا نشد.');
+            throw new RuntimeException('شاخه تنظیم‌شده سفارش‌ها در GitHub پیدا نشد.');
         }
         cms_github_config_update(static function (array $current) use ($repository, $branch, $token): array {
             $currentToken = cms_github_decrypt_token(is_array($current['token'] ?? null) ? $current['token'] : []);
