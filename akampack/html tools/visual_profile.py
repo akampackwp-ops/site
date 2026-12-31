@@ -197,7 +197,7 @@ def build_visual_profile(review_path: Path, json_path: Path, markdown_path: Path
         f"- Positively rated examples (4–5): {len(positive)}",
         f"- Negatively rated examples (1–2): {len(negative)}",
         f"- Evidence level: {profile['confidence']}", "",
-        "> This profile uses only explicit human annotations. It does not claim to understand image pixels.", "",
+        "> This profile combines explicit human annotations with separately labeled, user-pasted model observations; pixel metrics are not semantic understanding.", "",
         "## Multimodal vision synthesis", "",
         "AI observations are separate from verified company facts. Reference traits below include only references rated 4 or 5.", "",
         f"- Positive references with vision analysis: {len(vision_reference_examples)}",
@@ -212,8 +212,9 @@ def build_visual_profile(review_path: Path, json_path: Path, markdown_path: Path
         if asset["possible_page_uses"]:
             lines.append("  - Suggested uses (not facts): " + ", ".join(asset["possible_page_uses"]))
     lines.extend([
+        "",
         "## Repeated traits in positively rated references",
-    ]
+    ])
     for field, label in FIELDS.items():
         if field == "preferred_for":
             title = label
