@@ -313,6 +313,13 @@ def writing_packet_command(args):
     from writing_packet import build_writing_packet
     result = build_writing_packet(TOOL_DIR / "output", name, args.language or "fa", args.tone or "")
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["packet"]["status"], "sections": len(result["packet"]["sections"]), "approval": result["packet"]["approval"]}, ensure_ascii=False, indent=2))
+
+def quality_review_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from quality_review import review_copy
+    result = review_copy(TOOL_DIR / "output", name, args.draft or None)
+    print(json.dumps({"json": result["json"], "markdown": result["markdown"], "summary": result["review"]["summary"], "status": result["review"]["status"], "approval": result["review"]["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -346,6 +353,10 @@ def main():
     p.add_argument("--language", default="fa", help="Content language code.")
     p.add_argument("--tone", help="Tone only when supported by approved brand guidance.")
     p.set_defaults(func=writing_packet_command)
+    p = sub.add_parser("quality-review", help="Run heuristic source, repetition, generic-copy and length checks on a returned draft JSON.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--draft", help="Optional path to writer-returned JSON; defaults to output/pages/<page>.draft.json.")
+    p.set_defaults(func=quality_review_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
