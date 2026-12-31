@@ -30,7 +30,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.85', 'stable source identity migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.86', 'stable page identity routing migration version is explicit');
 $assert(str_contains($settingsSource, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo);')
     && str_contains($settingsSource, '$mirrorSyncFailed')
     && substr_count($settingsSource, "cms_security_audit_log('multilingual_target_languages_updated'") === 1
@@ -46,6 +46,8 @@ $assert(str_contains($styleCssSource, '.hem2-language-option { display: flex; fl
     && str_contains($staticSource, '$enabledSwitcherLocales')
     && str_contains($staticSource, '$normalizeSwitcherLocale')
     && str_contains($staticSource, '$normalizeSwitcherLocale($targetLocale) === $currentSwitcherLocale')
+    && str_contains($staticSource, 'locale-page-map.html')
+    && str_contains($staticSource, '$resolveLocalePageHref($targetLocale, $prefix)')
     && str_contains($staticSource, '$languageLabels[$locale][$languageTag]'),
     'language switcher filters disabled locales, hides legacy aliases and localizes every configured language name');
 
