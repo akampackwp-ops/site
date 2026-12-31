@@ -855,7 +855,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         $remoteHtml
                     );
                 }
-                $translatedSlug = cms_multilingual_extract_translated_slug($remoteHtml);
+                $translatedSlug = cms_multilingual_extract_translated_slug($remoteHtml, $locale);
                 if ($translatedSlug === null) {
                     if (!empty($artifact['is_pending'])) {
                         throw new RuntimeException('HTML ترجمه‌شده باید نشانگر نامک ترجمه‌شده داشته باشد: ' . $relativePath);
@@ -7190,7 +7190,7 @@ function cms_multilingual_prepare_translation_draft_html(string $html, string $l
     return $html;
 }
 
-function cms_multilingual_extract_translated_slug(string $html): ?string
+function cms_multilingual_extract_translated_slug(string $html, string $locale = ''): ?string
 {
     $matches = [];
     $count = preg_match_all(
@@ -7208,6 +7208,13 @@ function cms_multilingual_extract_translated_slug(string $html): ?string
     $slug = trim($matches[1][0]);
     if (!cms_multilingual_slug_is_valid($slug)) {
         throw new DomainException('نامک ترجمه‌شده با قواعد مسیر عمومی سازگار نیست.');
+    }
+    $baseLocale = $locale !== '' ? strtolower(explode('-', $locale)[0]) : '';
+    if ($baseLocale !== '' && $baseLocale !== 'fa') {
+        $nonAsciiDigits = preg_replace('/[0-9]/', '', $slug);
+        if (is_string($nonAsciiDigits) && preg_match('/\\p{Nd}/u', $nonAsciiDigits) === 1) {
+            throw new DomainException('نامک زبان مقصد باید برای همه اعداد از رقم لاتین 0 تا 9 استفاده کند.');
+        }
     }
     return $slug;
 }
