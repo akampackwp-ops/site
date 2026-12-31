@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta", "split", "steps", "accordion"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta", "split", "steps", "accordion", "gallery", "comparison"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -77,6 +77,32 @@ def validate_spec(spec, page_name, site_root):
             for item in items:
                 if not isinstance(item,dict) or not all(isinstance(item.get(k),str) and item[k].strip() for k in ("title","body")):
                     raise ValueError("Each accordion item requires a title and body.")
+        if kind=="gallery":
+            items=section.get("items")
+            if not isinstance(items,list) or len(items)<2:
+                raise ValueError("gallery requires at least two images.")
+            for item in items:
+                if not isinstance(item,dict): raise ValueError("Each gallery item must be an object.")
+                safe_url(item.get("src"),image=True)
+                if not isinstance(item.get("alt"),str) or not item["alt"].strip():
+                    raise ValueError("Every gallery image requires meaningful alt text.")
+                if "caption" in item and not isinstance(item["caption"],str):
+                    raise ValueError("Gallery captions must be strings.")
+        if kind=="comparison":
+            columns=section.get("columns")
+            rows=section.get("rows")
+            if not isinstance(columns,list) or len(columns)<2 or len(columns)>5:
+                raise ValueError("comparison requires between two and five columns.")
+            if any(not isinstance(c,str) or not c.strip() for c in columns):
+                raise ValueError("Comparison column names must be non-empty strings.")
+            if not isinstance(rows,list) or not rows:
+                raise ValueError("comparison requires at least one row.")
+            for row in rows:
+                if not isinstance(row,dict) or not isinstance(row.get("label"),str) or not row["label"].strip():
+                    raise ValueError("Each comparison row requires a label.")
+                values=row.get("values")
+                if not isinstance(values,list) or len(values)!=len(columns) or any(not isinstance(v,str) for v in values):
+                    raise ValueError("Each comparison row must have one text value per column.")
         if kind=="feature-grid":
             items=section.get("items")
             if not isinstance(items,list) or not items: raise ValueError("feature-grid requires items.")
@@ -180,6 +206,24 @@ def render_section(section, prefix, index):
         for item in section["items"]:
             out.append(f'<details class="{prefix}__accordion-item"><summary>{esc(item["title"])}</summary><div class="{prefix}__accordion-body"><p>{esc(item["body"])}</p></div></details>')
         out.append("</div>")
+    elif kind=="gallery":
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__gallery">')
+        for item in section["items"]:
+            out.append('<figure class="'+prefix+'__gallery-item">')
+            out.append(f'<img src="{esc(safe_url(item["src"],image=True))}" alt="{esc(item["alt"])}" loading="lazy" decoding="async">')
+            if item.get("caption"): out.append(f'<figcaption>{esc(item["caption"])}</figcaption>')
+            out.append("</figure>")
+        out.append("</div>")
+    elif kind=="comparison":
+        columns=section["columns"]
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__table-wrap"><table class="{prefix}__comparison"><thead><tr><th scope="col">ویژگی</th>')
+        for column in columns: out.append(f'<th scope="col">{esc(column)}</th>')
+        out.append("</tr></thead><tbody>")
+        for row in section["rows"]:
+            out.append(f'<tr><th scope="row">{esc(row["label"])}</th>')
+            for value in row["values"]: out.append(f'<td>{esc(value)}</td>')
+            out.append("</tr>")
+        out.append("</tbody></table></div>")
     elif kind=="feature-grid":
         out.append(f"<h2>{heading}</h2><div class=\"{prefix}__grid\">")
         for item in section["items"]:
@@ -236,7 +280,7 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     meta.extend(render_section(section,prefix,i) for i,section in enumerate(spec["sections"],1))
     meta += ['</main>','</body>','</html>','']
     tokens=spec["design_tokens"]
-    css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid currentColor; padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
+    css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid currentColor; padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid currentColor; text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
     css_path=out/"page-new.css"; css_text=css_path.read_text(encoding="utf-8") if css_path.exists() else ""
