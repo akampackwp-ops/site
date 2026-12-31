@@ -596,13 +596,28 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                 order_status = "reader-listed-before-writer"
             else:
                 order_status = "static-order-compatible-or-overlapping"
+            writer_shapes = sorted({shape for writer in participants["writers"] for shape in file_summaries.get(writer["script"], {}).get("storage_write_shapes", {}).get(key, [])})
+            reader_shapes = sorted({shape for reader in participants["readers"] for shape in file_summaries.get(reader["script"], {}).get("storage_read_expectations", {}).get(key, [])})
+            compatible_pairs = {
+                ("json-object", "json"), ("json-array", "json"),
+                ("string-literal", "string"), ("number-literal", "number"),
+                ("boolean-literal", "boolean"),
+            }
+            if channel == "dataset":
+                compatibility = "not_assessed_dom_value_shape"
+            elif not writer_shapes or not reader_shapes or "unknown-expression" in writer_shapes:
+                compatibility = "insufficient_static_evidence"
+            elif all((shape, expected) in compatible_pairs for shape in writer_shapes for expected in reader_shapes):
+                compatibility = "static_shape_appears_compatible"
+            else:
+                compatibility = "possible_value_shape_mismatch"
             data_lineage.append({
                 "page": page_name, "channel": channel, "key_or_property": key,
                 "writers": participants["writers"], "readers": participants["readers"],
                 "order_status": order_status,
-                "writer_value_shapes": sorted({shape for writer in participants["writers"] for shape in file_summaries.get(writer["script"], {}).get("storage_write_shapes", {}).get(key, [])}),
-                "reader_expected_shapes": sorted({shape for reader in participants["readers"] for shape in file_summaries.get(reader["script"], {}).get("storage_read_expectations", {}).get(key, [])}),
-                "value_compatibility": "not_applicable_for_dataset" if channel == "dataset" else "review_required_unknown_shape",
+                "writer_value_shapes": writer_shapes,
+                "reader_expected_shapes": reader_shapes,
+                "value_compatibility": compatibility,
                 "review_level": "static_data_lineage_candidate",
                 "interpretation": "This is a name-based lineage hypothesis. It does not prove the same DOM element, successful write, value shape, branch execution, or actual runtime consumption."
             })
