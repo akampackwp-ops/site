@@ -71,7 +71,7 @@ class BuildAuthorizationTests(unittest.TestCase):
             report = json.loads(quality.read_text(encoding="utf-8"))
             report["summary"]["errors"] = 1
             quality.write_text(json.dumps(report), encoding="utf-8")
-            with self.assertRaisesRegex(SystemExit, "quality report changed"):
+            with self.assertRaisesRegex(SystemExit, "quality review has errors"):
                 validate_build_authorization(root, "about.html", spec, approval_path)
 
 
