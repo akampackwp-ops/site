@@ -102,7 +102,7 @@ $receiveEnd = is_int($receiveStart) ? strpos($service, "\\nfunction ", $receiveS
 $receiveSource = is_int($receiveStart) && is_int($receiveEnd)
     ? substr($service, $receiveStart, $receiveEnd - $receiveStart) : '';
 $assert($receiveSource !== ''
-    && str_contains($receiveSource, "if ($direction !== 'send')")
+    && str_contains($receiveSource, 'if ($direction !== \'send\')')
     && str_contains($receiveSource, 'cms_multilingual_build_page_identity_map($pdo);'),
     'receiving translated HTML refreshes the same-page route map after new files arrive');
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
