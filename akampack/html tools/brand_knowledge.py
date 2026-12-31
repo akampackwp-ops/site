@@ -23,7 +23,7 @@ STOP = {
     "the", "and", "for", "with", "from", "that", "this", "are", "was", "were", "has", "have", "is", "of", "in", "on",
 }
 CATEGORY_TERMS = {
-    "product_specification": ("مشخصات", "ضخامت", "عرض", "طول", "میکرون", "micron", "thickness", "width", "length", "ldpe", "lldpe", "hdpe", "pe"),
+    "product_specification": ("محصول", "محصولات", "کالا", "مدل", "سری", "فیلم", "رول", "ورق", "کیسه", "بسته‌بندی", "product", "products", "model", "series", "film", "roll", "sheet", "bag", "packaging", "مشخصات", "ضخامت", "عرض", "طول", "میکرون", "micron", "thickness", "width", "length", "ldpe", "lldpe", "hdpe", "pe"),
     "capacity_or_output": ("ظرفیت", "تولید", "روزانه", "ماهانه", "سالانه", "تن", "کیلوگرم", "capacity", "production", "output", "ton", "kg"),
     "certification_or_standard": ("گواهی", "استاندارد", "مجوز", "تأییدیه", "certified", "certificate", "standard", "license"),
     "company_identity": ("شرکت", "گروه", "نام رسمی", "تأسیس", "مدیرعامل", "company", "group", "founded", "ceo"),
@@ -143,7 +143,7 @@ def _extract(doc):
         has_signal = any(term in folded for group in SIGNAL_TERMS.values() for term in group)
         numbers = _numbers(sentence)
         category = _category(sentence)
-        if not (numbers or has_signal or category in {"certification_or_standard", "company_identity", "commercial_claim"}):
+        if not (numbers or has_signal or category != "general_statement"):
             continue
         line_no = text.count("\n", 0, raw_start) + 1
         candidates.append({
