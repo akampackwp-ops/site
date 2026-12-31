@@ -39,7 +39,7 @@ class PageBuilderTests(unittest.TestCase):
                  "appearance":{"background":"#fff4e8","padding_block_px":20}}
             ]})
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            build_page(out,"about.html",spec,site)
+            build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             css=(out/"page-new.css").read_text(encoding="utf-8")
             self.assertIn('page-about__section--appearance-2',html)
@@ -79,7 +79,7 @@ class PageBuilderTests(unittest.TestCase):
                 "font_family":"Inter, Arial, sans-serif",
                 "font_size_px":18,"line_height":1.8})
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            build_page(out,"about.html",spec,site)
+            build_page(out,"about.html",spec,site,preview=True)
             css=(out/"page-new.css").read_text(encoding="utf-8")
             for expected in ("--page-about-primary:#123456","--page-about-text:#17202a",
                              "--page-about-surface:#f7f8fa","--page-about-border:#ccddee",
@@ -116,7 +116,7 @@ class PageBuilderTests(unittest.TestCase):
     def test_builds_semantic_escaped_html_and_scoped_css(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             self.assertIn("&lt;Company&gt;",html)
             self.assertIn("og:image",html)
@@ -147,7 +147,7 @@ class PageBuilderTests(unittest.TestCase):
                     {"title":"Question one?","body":"Answer one."},{"title":"Question two?","body":"Answer two."}]}
             ]
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             self.assertIn('class="page-about__split',html)
             self.assertIn("<ol class=",html)
@@ -171,7 +171,7 @@ class PageBuilderTests(unittest.TestCase):
                     {"type":"image","heading":"Our facility","src":"/media/facility.jpg",
                      "alt":"Company production facility","caption":"Production site"}]})
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             self.assertIn('class="page-about__group page-about__group--grid page-about__group--cols-2"',html)
             self.assertIn('id="page-about-section-4-1"',html)
@@ -194,7 +194,7 @@ class PageBuilderTests(unittest.TestCase):
                     {"type":"image","heading":"Detail","src":"/media/detail.jpg","alt":"Detail"},
                     {"type":"prose","heading":"More","body":"Additional content"}]})
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            build_page(out,"about.html",spec,site)
+            build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             css=(out/"page-new.css").read_text(encoding="utf-8")
             self.assertIn("page-about__group--weights-4",html)
@@ -225,7 +225,7 @@ class PageBuilderTests(unittest.TestCase):
                     {"type":"prose","heading":"Aside","body":"Supporting story","mobile_order":2}
                 ]})
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            build_page(out,"about.html",spec,site)
+            build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             css=(out/"page-new.css").read_text(encoding="utf-8")
             self.assertIn('id="page-about-section-4-1"',html)
@@ -268,7 +268,7 @@ class PageBuilderTests(unittest.TestCase):
                 {"title":"Overview","body":"First panel content"},
                 {"title":"Specifications","body":"Second panel content"}]})
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             js=(out/"page-new.js").read_text(encoding="utf-8")
             self.assertIn('role="tablist"',html)
@@ -307,7 +307,7 @@ class PageBuilderTests(unittest.TestCase):
                     {"value":"5","label":"Film layers","source":"facts.md"}]}
             ]
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             self.assertIn('class="page-about__cards page-about__cards--grid page-about__cards--cols-2"',html)
             self.assertIn('alt="Roll of packaging film"',html)
@@ -355,7 +355,7 @@ class PageBuilderTests(unittest.TestCase):
                      "role":"Procurement manager","source":"facts.md"}]}
             ]
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             css=(out/"page-new.css").read_text(encoding="utf-8")
             ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
@@ -399,7 +399,7 @@ class PageBuilderTests(unittest.TestCase):
                  "source":"facts.md","image":{"src":"/media/film.jpg","alt":"Industrial film roll"},
                  "features":["Five layers","Stretch performance"],"href":"/products/film","cta_label":"View details"}]})
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             self.assertIn('class="page-about__products"',html)
             self.assertIn('<h3>Industrial film</h3>',html)
@@ -444,7 +444,7 @@ class PageBuilderTests(unittest.TestCase):
                     {"name":"Film","description":"Verified description.","source":"facts.md"}]}
             ]
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            build_page(out,"about.html",spec,site)
+            build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             css=(out/"page-new.css").read_text(encoding="utf-8")
             self.assertIn('page-about__section--variant-centered',html)
@@ -489,7 +489,7 @@ class PageBuilderTests(unittest.TestCase):
                     {"label":"Finish","values":["Matte","Gloss"]}]}
             ]
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             self.assertIn('class="page-about__gallery"',html)
             self.assertIn('alt="First production line"',html)
@@ -567,11 +567,11 @@ class PageBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
             page.write_text("<html>edited</html>",encoding="utf-8")
-            with self.assertRaises(SystemExit): build_page(out,"about.html",spec,site)
+            with self.assertRaises(SystemExit): build_page(out,"about.html",spec,site,preview=True)
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
             css=out/"page-new.css"; css.write_text("/* about.html */\n.user-edit\n/* END about.html */\n")
-            with self.assertRaises(SystemExit): build_page(out,"about.html",spec,site)
+            with self.assertRaises(SystemExit): build_page(out,"about.html",spec,site,preview=True)
 
 
     def test_renders_source_backed_responsive_media_showcase(self):
@@ -588,7 +588,7 @@ class PageBuilderTests(unittest.TestCase):
                 "href":"/contact","cta_label":"Talk to our team"
             })
             spec.write_text(json.dumps(raw),encoding="utf-8")
-            result=build_page(out,"about.html",spec,site)
+            result=build_page(out,"about.html",spec,site,preview=True)
             html=page.read_text(encoding="utf-8")
             css=(out/"page-new.css").read_text(encoding="utf-8")
             self.assertIn('page-about__section--media-showcase',html)
@@ -645,7 +645,7 @@ class PageBuilderTests(unittest.TestCase):
                     section["image_fit"]="contain"
                 raw["sections"].append(section)
                 spec.write_text(json.dumps(raw),encoding="utf-8")
-                result=build_page(out,"about.html",spec,site)
+                result=build_page(out,"about.html",spec,site,preview=True)
                 html=page.read_text(encoding="utf-8")
                 ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
                 tech_claims=[x for x in ledger["claims"] if x.get("kind")=="technical-specification"]
@@ -702,7 +702,7 @@ class PageBuilderTests(unittest.TestCase):
                     section["secondary_image"]={"src":"/media/secondary.jpg","alt":"Second real brand photograph"}
                 raw["sections"].append(section)
                 spec.write_text(json.dumps(raw),encoding="utf-8")
-                result=build_page(out,"about.html",spec,site)
+                result=build_page(out,"about.html",spec,site,preview=True)
                 html=page.read_text(encoding="utf-8")
                 ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
                 claims=[x for x in ledger["claims"] if x.get("kind","").startswith("editorial-showcase")]
@@ -760,7 +760,7 @@ class PageBuilderTests(unittest.TestCase):
                     ]
                 })
                 spec.write_text(json.dumps(raw),encoding="utf-8")
-                result=build_page(out,"about.html",spec,site)
+                result=build_page(out,"about.html",spec,site,preview=True)
                 html=page.read_text(encoding="utf-8")
                 ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
                 story_claims=[x for x in ledger["claims"] if x.get("kind","").startswith("factory-story")]
