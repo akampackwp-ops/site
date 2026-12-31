@@ -413,6 +413,10 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
             $failed[] = $locale !== '' ? $locale : 'unknown-locale';
             continue;
         }
+        if (in_array($locale, $sharedReviewFailures, true)) {
+            // Do not publish a partial locale order when its shared-string inventory could not be read.
+            continue;
+        }
         try {
             $allNotices->execute(['locale' => $locale]);
             $rows = $allNotices->fetchAll(PDO::FETCH_ASSOC);
