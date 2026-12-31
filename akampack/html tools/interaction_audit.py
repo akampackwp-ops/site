@@ -144,7 +144,7 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
     for form in inventory.get("forms", []):
         form_fields = [field for field in form.get("fields", []) if field.get("visible") and not field.get("disabled") and field.get("tabIndex", 0) >= 0]
         if focus_sequence is not None and inventory.get("focusableCount", 0) <= 40:
-            form_focus = [item for item in focus_sequence if item and (item.get("formId") == form.get("id") or (not form.get("id") and item.get("name")))]
+            form_focus = [item for item in focus_sequence if item and ((form.get("id") and item.get("formId") == form.get("id")) or (not form.get("id") and item.get("formIndex") == form.get("index")))]
             reached_ids = {item.get("id") for item in form_focus if item.get("id")}
             reached_names = {(item.get("name"), item.get("type")) for item in form_focus if item.get("name")}
             seen_groups = set()
@@ -390,7 +390,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
                 focus=[]
                 for _ in range(min(inventory.get("focusableCount",0),40)):
                     page.keyboard.press("Tab")
-                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',name:e.getAttribute('name')||'',type:e.type||'',formId:e.form?.id||'',documentIndex:Array.prototype.indexOf.call(document.querySelectorAll('*'),e),role:e.getAttribute('role')||'',tabIndex:e.tabIndex,text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),haspopup:e.getAttribute('aria-haspopup')||'',expanded:e.getAttribute('aria-expanded')||'',controls:e.getAttribute('aria-controls')||'',visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
+                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',name:e.getAttribute('name')||'',type:e.type||'',formId:e.form?.id||'',formIndex:e.form?Array.prototype.indexOf.call(document.forms,e.form):-1,documentIndex:Array.prototype.indexOf.call(document.querySelectorAll('*'),e),role:e.getAttribute('role')||'',tabIndex:e.tabIndex,text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),haspopup:e.getAttribute('aria-haspopup')||'',expanded:e.getAttribute('aria-expanded')||'',controls:e.getAttribute('aria-controls')||'',visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
             except Exception as exc:
                 nav_error=str(exc)[:1200]; inventory={}; probes=[]; focus=[]
             snapshots.append({"inventory":inventory,"reversible_probes":probes,"keyboard_focus_sequence":focus,
