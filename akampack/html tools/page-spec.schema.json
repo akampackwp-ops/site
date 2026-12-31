@@ -211,6 +211,22 @@
         "heading": {
           "type": "string",
           "minLength": 1
+        },
+        "appearance": {
+          "type": "object",
+          "description": "Optional isolated per-section visual treatment. Colors are six-digit hex values; dimensions are bounded pixel integers.",
+          "properties": {
+            "background": {"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},
+            "color": {"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},
+            "border_color": {"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},
+            "padding_block_px": {"type":"integer","minimum":0,"maximum":160},
+            "padding_inline_px": {"type":"integer","minimum":0,"maximum":120},
+            "content_width_px": {"type":"integer","minimum":320,"maximum":1600},
+            "text_align": {"enum":["start","center","end","justify"]},
+            "radius_px": {"type":"integer","minimum":0,"maximum":40},
+            "border_width_px": {"type":"integer","minimum":0,"maximum":8}
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": true
