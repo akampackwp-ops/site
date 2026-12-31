@@ -251,6 +251,7 @@ $githubAllowedPaths = [
     'akampack/published/fa/film-shiring.html',
     'akampack/published/en/article/film-shiring.html',
     'akampack/published/en/_redirects.html',
+    'sites/b589d2dc-119c-48df-b02d-e7df283c2ecd/translation-notices/multilingual-en.txt',
 ];
 $githubPathChecks = [];
 foreach ($githubAllowedPaths as $githubPath) {
