@@ -71,6 +71,43 @@ class PageBuilderTests(unittest.TestCase):
             self.assertIn("page-about__split-image--left .page-about__split-copy",css)
             self.assertIn("grid-template-columns:1fr",css)
 
+    def test_builds_nested_group_components_without_inline_styles(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"].append({"type":"group","heading":"Explore","layout":"grid","columns":2,
+                "children":[
+                    {"type":"feature-grid","heading":"Highlights","items":[
+                        {"title":"Durable","body":"Built for long use"},
+                        {"title":"Flexible","body":"Multiple configurations"}]},
+                    {"type":"image","heading":"Our facility","src":"/media/facility.jpg",
+                     "alt":"Company production facility","caption":"Production site"}]})
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            result=build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            self.assertIn('class="page-about__group page-about__group--grid page-about__group--cols-2"',html)
+            self.assertIn('id="page-about-section-4-1"',html)
+            self.assertIn('id="page-about-section-4-2"',html)
+            self.assertIn('page-about__section--feature-grid',html)
+            self.assertIn('page-about__section--image',html)
+            self.assertNotIn('style="--page-about-group-columns',html)
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn("page-about__group--cols-2",css)
+            self.assertIn("grid-template-columns:1fr",css)
+            self.assertEqual(result["sections"],4)
+
+    def test_rejects_nested_group_and_invalid_group_layout(self):
+        invalid=[
+            {"type":"group","heading":"Outer","children":[
+                {"type":"group","heading":"Inner","children":[
+                    {"type":"prose","heading":"Text","body":"Nested"}]}]},
+            {"type":"group","heading":"Bad layout","layout":"masonry","children":[
+                {"type":"prose","heading":"Text","body":"Body"}]}
+        ]
+        for section in invalid:
+            with self.subTest(section=section), self.assertRaises(ValueError):
+                validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html","")
+
     def test_builds_accessible_keyboard_operable_tabs_and_scoped_js(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
