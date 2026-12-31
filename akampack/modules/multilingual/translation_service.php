@@ -230,7 +230,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         && is_string($sourceDiskHash)
         && hash_equals((string) ($sourceOutput['html_hash'] ?? ''), $sourceDiskHash);
     if (!$sourceOutputValid) {
-        if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
+        if (!cms_multilingual_build_source_entry($pdo, $contentId, true, false)) {
             throw new RuntimeException('ساخت HTML فارسی پیش از صف‌کردن اعلان ترجمه تأیید نشد.');
         }
         $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
@@ -5559,7 +5559,7 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
 }
 
 /** Build the Persian source HTML directly from the canonical private JSON document. */
-function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool
+function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true, bool $syncNotices = true): bool
 {
     if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای فارسی معتبر نیست.');
     cms_multilingual_invalidate_route_type_map();
@@ -5675,6 +5675,16 @@ function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $s
         (string) $item['content_type']
     );
     cms_multilingual_build_page_identity_map($pdo);
+    if ($syncNotices) {
+        try {
+            // A published source change creates or refreshes one lightweight notice
+            // for every enabled target locale. The notice writer is idempotent.
+            cms_multilingual_publish_translation_notices($pdo, $sourceId);
+        } catch (Throwable $noticeException) {
+            error_log('Multilingual translation notice refresh after source HTML build failed: '
+                . get_class($noticeException) . ' / ' . $noticeException->getMessage());
+        }
+    }
     return true;
 }
 
