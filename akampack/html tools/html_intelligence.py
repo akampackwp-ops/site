@@ -359,11 +359,11 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                 target_kind, count = "complex-or-dynamic", None
                 if api == "getElementById":
                     target_kind, count = "id", page.get("ids", {}).get(selector, 0)
-                elif api == "querySelector" and re.fullmatch(r"#[A-Za-z_][\\w-]*", selector):
+                elif api == "querySelector" and re.fullmatch(r"#[A-Za-z_][\w-]*", selector):
                     target_kind, count = "id", page.get("ids", {}).get(selector[1:], 0)
-                elif api == "querySelector" and re.fullmatch(r"\\.[A-Za-z_][\\w-]*", selector):
+                elif api == "querySelector" and re.fullmatch(r"\.[A-Za-z_][\w-]*", selector):
                     target_kind, count = "class", page.get("classes", {}).get(selector[1:], 0)
-                elif api == "querySelector" and re.fullmatch(r"\\[data-[A-Za-z0-9_-]+\\]", selector):
+                elif api == "querySelector" and re.fullmatch(r"\[data-[A-Za-z0-9_-]+\]", selector):
                     target_kind, count = "data-attribute", page.get("data_attributes", {}).get(selector[1:-1].lower(), 0)
                 status = ("matched" if count else "not-found") if count is not None else "not-evaluated"
                 matches.append({"api": api, "selector": selector, "target_kind": target_kind,
@@ -377,10 +377,41 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             page_result[rel] = matches
         if page_result:
             selector_matches[page_name] = page_result
+    # Surface shared DOM touchpoints among scripts loaded by the same page.
+    # These are review signals, not proof of competing handlers or broken behavior.
+    interaction_conflicts = []
+    for page_name, loads in page_loads.items():
+        loaded = [item.get("resolved_asset") for item in loads
+                  if item.get("resolved_asset") in file_summaries]
+        for left_index, left in enumerate(loaded):
+            for right in loaded[left_index + 1:]:
+                left_info, right_info = file_summaries[left], file_summaries[right]
+                left_classes, right_classes = set(left_info.get("class_literals", [])), set(right_info.get("class_literals", []))
+                left_selectors = {(x.get("api"), x.get("selector")) for x in left_info.get("dom_selectors", [])}
+                right_selectors = {(x.get("api"), x.get("selector")) for x in right_info.get("dom_selectors", [])}
+                left_data, right_data = set(left_info.get("dataset_properties", [])), set(right_info.get("dataset_properties", []))
+                left_events, right_events = set(left_info.get("event_types", [])), set(right_info.get("event_types", []))
+                shared_classes = sorted(left_classes & right_classes)
+                shared_selectors = sorted([{"api": api, "selector": selector}
+                                           for api, selector in left_selectors & right_selectors],
+                                          key=lambda item: (item["api"], item["selector"]))
+                shared_data = sorted(left_data & right_data)
+                shared_events = sorted(left_events & right_events)
+                if shared_classes or shared_selectors or shared_data or shared_events:
+                    interaction_conflicts.append({
+                        "page": page_name, "scripts": [left, right],
+                        "shared_class_mutations": shared_classes,
+                        "shared_dom_selectors": shared_selectors,
+                        "shared_dataset_properties": shared_data,
+                        "shared_event_types": shared_events,
+                        "review_level": "potential_shared_dom_touchpoints",
+                        "interpretation": "Shared static references may be intentional; runtime order, listener targets and actual mutations are not established."
+                    })
     return {
         "schema_version": 1, "status": "static_dependency_inference_requires_review",
         "pages": page_loads, "javascript_assets": file_summaries,
         "selector_markup_matches": selector_matches,
+        "potential_interaction_conflicts": interaction_conflicts,
         "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
         "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
         "unresolved_references": unresolved,
