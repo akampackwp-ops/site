@@ -7719,6 +7719,88 @@ function cms_multilingual_shared_translation_notice_block(string $locale, array 
     return implode("\n", $lines);
 }
 
+/** Refresh or remove an existing aggregate order after a delivery changes its open items. */
+function cms_multilingual_refresh_sent_aggregate_order(PDO $pdo, string $locale): array
+{
+    if (!cms_multilingual_locale_is_valid_target($locale) || !defined('CMS_SITE_ID')
+        || !is_string(CMS_SITE_ID)
+        || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) !== 1) {
+        throw new InvalidArgumentException('زبان یا هویت سایت برای بازبینی سفارش تجمیعی معتبر نیست.');
+    }
+    $enabled = $pdo->prepare(
+        'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1'
+    );
+    $enabled->execute(['locale' => $locale]);
+    if ($enabled->fetchColumn() === false) return ['status' => 'disabled'];
+
+    require_once dirname(__DIR__, 2) . '/app/github.php';
+    $currentFingerprintSql = "SHA2(CONCAT(source.source_hash, CHAR(31), COALESCE(source.title, ''), CHAR(31), COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)";
+    $statement = $pdo->prepare(
+        "SELECT notice.notice_path, notice.source_content_id, notice.source_fingerprint, notice.body
+         FROM mod_multilingual_translation_notices notice
+         INNER JOIN content_items source ON source.public_id = notice.source_content_id
+         WHERE notice.locale = :locale AND notice.status = 'sent'
+           AND source.status = 'published'
+           AND notice.source_fingerprint = {$currentFingerprintSql}
+         ORDER BY notice.source_content_id ASC"
+    );
+    $statement->execute(['locale' => $locale]);
+    $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+    $blocks = [];
+    foreach ($rows as $row) {
+        $contentId = (string) ($row['source_content_id'] ?? '');
+        $fingerprint = (string) ($row['source_fingerprint'] ?? '');
+        $noticePath = (string) ($row['notice_path'] ?? '');
+        $body = trim((string) ($row['body'] ?? ''));
+        $expected = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
+        if (!hash_equals($expected, $noticePath)
+            || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $contentId) !== 1
+            || preg_match('/\A[a-f0-9]{64}\z/D', $fingerprint) !== 1 || $body === '') {
+            throw new RuntimeException('یکی از اعلان‌های ارسال‌شده برای بازسازی سفارش تجمیعی معتبر نیست.');
+        }
+        $blocks[] = 'شناسه محتوا: ' . $contentId . "\n" . $body;
+    }
+    $sharedReviews = cms_multilingual_shared_translation_review($pdo, $locale);
+    $aggregatePath = 'sites/' . CMS_SITE_ID . '/translation-notices/multilingual-' . $locale . '.txt';
+    $existing = cms_github_workspace_request('GET', $aggregatePath);
+    if ($existing === []) return ['status' => 'missing'];
+    $existingSha = is_string($existing['sha'] ?? null) ? (string) $existing['sha'] : '';
+    if (($existing['type'] ?? '') !== 'file' || ($existing['path'] ?? '') !== $aggregatePath
+        || preg_match('/\A[a-f0-9]{40}\z/iD', $existingSha) !== 1) {
+        throw new RuntimeException('فایل سفارش تجمیعی موجود برای بازبینی معتبر نیست.');
+    }
+    if ($blocks === [] && $sharedReviews === []) {
+        cms_github_workspace_request('DELETE', $aggregatePath, [
+            'message' => 'Remove completed multilingual-' . $locale . ' translation order',
+            'sha' => $existingSha,
+        ]);
+        if (cms_github_workspace_request('GET', $aggregatePath) !== []) {
+            throw new RuntimeException('حذف سفارش تجمیعی تکمیل‌شده تأیید نشد.');
+        }
+        return ['status' => 'deleted'];
+    }
+    $body = "# multilingual-" . $locale . "\n"
+        . "تعداد موارد صفحه و مقاله: " . count($blocks) . "\n"
+        . "تعداد اجزای مشترک: " . count($sharedReviews) . "\n"
+        . "تمام موارد باز این زبان در همین سفارش تجمیعی قرار دارند.\n";
+    if ($blocks !== []) $body .= "\n" . implode("\n\n==================================================\n\n", $blocks) . "\n";
+    if ($sharedReviews !== []) $body .= "\n\n" . cms_multilingual_shared_translation_notice_block($locale, $sharedReviews) . "\n";
+    $encoded = is_string($existing['content'] ?? null) ? (string) $existing['content'] : '';
+    $existingBody = $encoded !== '' ? base64_decode($encoded, true) : false;
+    if (is_string($existingBody) && hash_equals($body, $existingBody)) return ['status' => 'unchanged'];
+    $written = cms_github_workspace_request('PUT', $aggregatePath, [
+        'message' => 'Refresh remaining multilingual-' . $locale . ' translation order',
+        'content' => base64_encode($body),
+        'sha' => $existingSha,
+    ]);
+    if (($written['content']['path'] ?? null) !== $aggregatePath
+        || !is_string($written['content']['sha'] ?? null)
+        || preg_match('/\A[a-f0-9]{40}\z/iD', (string) $written['content']['sha']) !== 1) {
+        throw new RuntimeException('به‌روزرسانی سفارش تجمیعی پس از دریافت ترجمه تأیید نشد.');
+    }
+    return ['status' => 'updated'];
+}
+
 /** Receive one GitHub JSON delivery per enabled locale and consume it only after validation. */
 function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $limit = 100): array
 {
