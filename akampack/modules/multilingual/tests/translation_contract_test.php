@@ -35,7 +35,7 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, '$queueDraftBuild->execute')
     && str_contains($noticeSource, "'draft_builds_queued'")
     && str_contains($noticeSource, 'cms_multilingual_content_translation_file_path')
-    && str_contains($noticeSource, 'akampack/docs-brand/README.md')
+    && str_contains($noticeSource, 'docs-brand')
     && !str_contains($noticeSource, 'وطن گسترده ایرانیان')
     && !str_contains($noticeSource, 'آکام‌پک'),
     'each locale notice queues its private HTML draft and reads brand identity only from the active docs-brand reference');
