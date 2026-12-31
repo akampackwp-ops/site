@@ -90,6 +90,17 @@ SNAPSHOT_SCRIPT = r"""
     return (s.overflowX === "hidden" || s.overflowX === "clip") &&
       (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2);
   }).slice(0, 100).map(describe);
+  const visible = el => {
+    const r=el.getBoundingClientRect(), st=getComputedStyle(el);
+    return r.width>0 && r.height>0 && st.display!=="none" && st.visibility!=="hidden" && Number(st.opacity)!==0;
+  };
+  const textClippingCandidates = Array.from(document.querySelectorAll("h1,h2,h3,h4,p,li,label,button,a"))
+    .filter(el => visible(el) && el.clientHeight>0 && el.scrollHeight>el.clientHeight+2 &&
+      (["hidden","clip"].includes(getComputedStyle(el).overflowY) || getComputedStyle(el).webkitLineClamp!=="none"))
+    .slice(0,100).map(el => ({...describe(el),scrollDifference:el.scrollHeight-el.clientHeight}));
+  const smallTouchTargets = Array.from(document.querySelectorAll("button,[role=button],input[type=button],input[type=submit],a[role=button],a.button,.btn"))
+    .filter(visible).map(el => ({...describe(el),targetWidth:round(el.getBoundingClientRect().width),targetHeight:round(el.getBoundingClientRect().height)}))
+    .filter(x => x.targetWidth<40 || x.targetHeight<40).slice(0,100);
   const root = document.documentElement;
   return {
     url: location.href, title: document.title, lang: root.lang || "",
@@ -103,6 +114,7 @@ SNAPSHOT_SCRIPT = r"""
       bodyFontSize: getComputedStyle(document.body).fontSize, faces:fontFaces, checks:fontChecks},
     sections: candidates.map(describe),
     images, textSamples,
+    layoutDiagnostics: {textClippingCandidates, smallTouchTargets},
     directionDiagnostics: {rootDirection:getComputedStyle(root).direction, rootLang:root.lang||"",
       rtlSamples:textSamples.filter(x=>x.rtlCharacters>0).length,
       mixedScriptSamples:textSamples.filter(x=>x.mixedScript).length,
@@ -137,6 +149,8 @@ def summarize_snapshots(snapshots):
         "direction_mismatches": {x["name"]: x["snapshot"].get("directionDiagnostics", {}).get("directionMismatches") for x in snapshots},
         "clipped_overflow_candidates": {x["name"]: len(x["snapshot"].get("clippedOverflowCandidates", [])) for x in snapshots},
         "image_crop_candidates": {x["name"]: sum((im.get("cropRatioDelta") or 0) > 0.35 and im.get("objectFit") in {"cover", "fill"} for im in x["snapshot"].get("images", [])) for x in snapshots},
+        "text_clipping_candidates": {x["name"]: len(x["snapshot"].get("layoutDiagnostics", {}).get("textClippingCandidates", [])) for x in snapshots},
+        "small_touch_targets": {x["name"]: len(x["snapshot"].get("layoutDiagnostics", {}).get("smallTouchTargets", [])) for x in snapshots},
         "page_errors": sum(len(x.get("page_errors", [])) for x in snapshots),
         "failed_requests": sum(len(x.get("failed_requests", [])) for x in snapshots),
     }
