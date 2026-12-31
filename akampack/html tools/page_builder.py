@@ -575,8 +575,8 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__cards {{ display:grid; gap:{tokens["grid_gap_px"]}px; }}
 .{prefix}__section--variant-centered .{prefix}__hero-copy {{ max-width:760px; margin-inline:auto; text-align:center; }}
 .{prefix}__section--variant-centered .{prefix}__hero-image {{ display:block; width:min(100%,1000px); margin:32px auto 0; }}
-.{prefix}__section--variant-split .{prefix}__hero-copy {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,5vw,72px); }}
-.{prefix}__section--variant-split .{prefix}__hero-image {{ display:block; width:100%; margin-block-start:24px; }}
+.{prefix}__section--variant-split {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,5vw,72px); }}
+.{prefix}__section--variant-split .{prefix}__hero-image {{ display:block; width:100%; margin:0; }}
 .{prefix}__section--variant-minimal {{ padding-block:clamp(24px,4vw,48px); }}
 .{prefix}__section--variant-editorial .{prefix}__card {{ border:0; border-radius:0; background:transparent; }}
 .{prefix}__section--variant-editorial .{prefix}__card + .{prefix}__card {{ border-inline-start:1px solid var(--{prefix}-border); }}
@@ -647,7 +647,7 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__tab:focus-visible, .{prefix}__tab-panel:focus-visible {{ outline:2px solid currentColor; outline-offset:3px; }}
 .{prefix}__tab-panel {{ padding-block:18px; line-height:1.8; }}
 .{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid, .{prefix}__cards--grid {{ grid-template-columns:1fr; }}
-  .{prefix}__section--variant-split .{prefix}__hero-copy {{ grid-template-columns:1fr; }}
+  .{prefix}__section--variant-split {{ grid-template-columns:1fr; }}
   .{prefix}__section--variant-horizontal .{prefix}__product {{ grid-template-columns:1fr; }}
   .{prefix}__section--variant-horizontal .{prefix}__product-image {{ min-height:0; aspect-ratio:4/3; }}
   .{prefix}__section--variant-editorial .{prefix}__card + .{prefix}__card {{ border-inline-start:0; border-block-start:1px solid var(--{prefix}-border); }}
