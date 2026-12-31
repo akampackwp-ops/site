@@ -106,6 +106,11 @@ $assert(str_contains($syncSource, 'cms_multilingual_extract_translated_slug($rem
     && str_contains($syncSource, 'cms_multilingual_record_equivalent_slug_aliases')
     && str_contains($syncSource, '$publishedRelativePath'),
     'receiving translated HTML updates the locale slug, canonical HTML path and old-slug redirects by stable source identity');
+$assert(str_contains($service, 'function cms_multilingual_sync_locale_slug_redirects_to_github')
+    && str_contains($syncSource, 'cms_multilingual_sync_locale_slug_redirects_to_github($pdo, $limit)')
+    && str_contains($service, "WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale")
+    && str_contains($service, "json_decode($content)"),
+    'locale slug redirect files are synchronized independently and retried even after a previous GitHub write failure');
 $missingDraftCatchStart = strpos($syncSource, 'catch (CmsGitHubNotFoundException $missingDraft)');
 $missingDraftCatchEnd = is_int($missingDraftCatchStart)
     ? strpos($syncSource, '$remoteSha =', $missingDraftCatchStart) : false;
