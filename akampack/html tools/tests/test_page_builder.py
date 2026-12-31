@@ -380,6 +380,41 @@ class PageBuilderTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_spec(raw,"about.html",site)
 
+    def test_renders_source_backed_product_showcase_and_claims(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"].append({"type":"product-showcase","heading":"Products","items":[
+                {"name":"Industrial film","description":"Documented product summary.",
+                 "source":"facts.md","image":{"src":"/media/film.jpg","alt":"Industrial film roll"},
+                 "features":["Five layers","Stretch performance"],"href":"/products/film","cta_label":"View details"}]})
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            result=build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            self.assertIn('class="page-about__products"',html)
+            self.assertIn('<h3>Industrial film</h3>',html)
+            self.assertIn('<li>Five layers</li>',html)
+            self.assertIn('alt="Industrial film roll"',html)
+            ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
+            product_claims=[claim for claim in ledger["claims"] if claim.get("kind")=="product"]
+            self.assertEqual(len(product_claims),1)
+            self.assertEqual(product_claims[0]["sources"],["facts.md"])
+            self.assertIn(".page-about__product-image", (out/"page-new.css").read_text(encoding="utf-8"))
+
+    def test_rejects_product_without_valid_source_or_paired_cta(self):
+        cases=[
+            {"name":"Product","description":"Description","source":"missing.md"},
+            {"name":"Product","description":"Description","source":"facts.md","href":"/product"},
+            {"name":"Product","description":"Description","source":"facts.md","features":[" "]}
+        ]
+        for item in cases:
+            with self.subTest(item=item), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"].append({"type":"product-showcase","heading":"Products","items":[item]})
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
     def test_renders_gallery_and_accessible_comparison_table(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
