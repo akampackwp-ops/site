@@ -8,17 +8,17 @@ CONCEPTS = {
     "narrative": {
         "title": "Narrative-led",
         "purpose": "Lead with the story and supporting explanation, keeping the reading flow calm.",
-        "variants": {"hero": "centered", "split": "copy-dominant", "cards": "editorial", "stats": "inline", "testimonials": "minimal", "product-showcase": "grid", "media-showcase": "balanced", "technical-showcase": "grid"},
+        "variants": {"hero": "centered", "split": "copy-dominant", "cards": "editorial", "stats": "inline", "testimonials": "minimal", "product-showcase": "grid", "media-showcase": "balanced", "technical-showcase": "grid", "factory-story": "timeline"},
     },
     "image-led": {
         "title": "Image-led",
         "purpose": "Give supplied imagery more visual weight without assigning new assets.",
-        "variants": {"hero": "split", "split": "image-dominant", "cards": "standard", "stats": "boxed", "testimonials": "cards", "product-showcase": "horizontal", "media-showcase": "image-dominant", "technical-showcase": "split"},
+        "variants": {"hero": "split", "split": "image-dominant", "cards": "standard", "stats": "boxed", "testimonials": "cards", "product-showcase": "horizontal", "media-showcase": "image-dominant", "technical-showcase": "split", "factory-story": "editorial"},
     },
     "conversion": {
         "title": "Decision-led",
         "purpose": "Favor compact scanning, clear proof points, and the page's existing action.",
-        "variants": {"hero": "minimal", "split": "balanced", "cards": "compact", "stats": "featured", "testimonials": "featured", "product-showcase": "grid", "media-showcase": "overlap", "technical-showcase": "table"},
+        "variants": {"hero": "minimal", "split": "balanced", "cards": "compact", "stats": "featured", "testimonials": "featured", "product-showcase": "grid", "media-showcase": "overlap", "technical-showcase": "table", "factory-story": "process"},
     },
 }
 
