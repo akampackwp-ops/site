@@ -42,8 +42,11 @@ jobs:
           php-version: "8.5"
           extensions: curl, gd, openssl, pdo_mysql, pdo_sqlite
           coverage: none
-      - name: Check multilingual order and translation PHP syntax
+      - name: Check translation and GitHub integration PHP syntax
         run: |
+          php -l akampack/app/github.php
+          php -l akampack/admin/github.php
+          php -l akampack/admin/settings.php
           php -l akampack/app/order_chatgpt.php
           php -l akampack/app/order_chatgpt_automation.php
           php -l akampack/modules/multilingual/translation_service.php
