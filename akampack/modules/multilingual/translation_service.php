@@ -2998,10 +2998,16 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
     }
     $pendingPath = $directory . DIRECTORY_SEPARATOR . 'locale-pending.html';
     if (is_link($pendingPath)) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی symlink است.');
+    $pendingPath = $directory . DIRECTORY_SEPARATOR . 'locale-pending.html';
     if ($pendingMap !== []) {
         $pendingJson = json_encode($pendingMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         if (strlen($pendingJson) > 1_048_576) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی از اندازه مجاز عبور کرده است.');
         cms_multilingual_write_html($directory, 'locale-pending.html', $pendingJson);
+    } else {
+        if (is_link($pendingPath)) throw new RuntimeException('نقشه زبان‌های در حال آماده‌سازی symlink است.');
+        if (is_file($pendingPath) && !@unlink($pendingPath)) {
+            throw new RuntimeException('نقشه قدیمی زبان‌های در حال آماده‌سازی پاک نشد.');
+        }
     }
     $json = json_encode($map, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     if (strlen($json) > 1_048_576) throw new RuntimeException('نقشه زبان‌ها از اندازه مجاز عبور کرده است.');
