@@ -166,6 +166,14 @@ def prepare(args):
             target.write_text(content, encoding="utf-8")
     from html_intelligence import analyze
     intelligence = analyze(site_root, base_root, TOOL_DIR)
+    from visual_catalog import build_visual_catalog
+    visual_catalog = build_visual_catalog(TOOL_DIR, image_metadata)
+    print("Visual review catalog:")
+    print(json.dumps({
+        "references": visual_catalog["reference_count"],
+        "brand_images": visual_catalog["brand_image_count"],
+        "gallery": str(out / "visual-catalog.html")
+    }, ensure_ascii=False, indent=2))
     print("CMS/code intelligence:")
     print(json.dumps(intelligence, ensure_ascii=False, indent=2))
     print(f"Preparation complete: {out}")
