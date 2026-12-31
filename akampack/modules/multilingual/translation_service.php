@@ -1800,6 +1800,10 @@ function cms_multilingual_migrate_legacy_russian_locale(PDO $pdo): bool
 {
     $legacy = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru-RU' LIMIT 1")->fetchColumn();
     $hasLegacyRow = $legacy !== false;
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه سایت برای مهاجرت پوشه روسی در دسترس نیست.');
+    $oldDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru-RU';
+    $newDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru';
     $canonical = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1")->fetchColumn();
     if ($hasLegacyRow && $canonical !== false) {
         throw new RuntimeException('روسی قدیمی ru-RU و روسی استاندارد ru هم‌زمان در دیتابیس وجود دارند؛ ادغام خودکار امن نیست.');
