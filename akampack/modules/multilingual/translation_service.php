@@ -2169,19 +2169,33 @@ function cms_multilingual_rewrite_mirrored_document_locale(
                 return $match[0];
             }
             if (!is_array($payload)) return $match[0];
-            $rewriteLanguage = static function (&$node) use (&$rewriteLanguage, $locale): void {
+            $rewriteStructuredMetadata = static function (&$node) use (&$rewriteStructuredMetadata, $locale, $canonical): void {
                 if (!is_array($node)) return;
+                $types = $node['@type'] ?? [];
+                $types = is_array($types) ? $types : [$types];
+                $pageTypes = ['webpage', 'article', 'blogposting', 'newsarticle', 'product',
+                    'collectionpage', 'itempage', 'aboutpage', 'contactpage'];
+                $isPageNode = false;
+                foreach ($types as $type) {
+                    if (is_string($type) && in_array(strtolower($type), $pageTypes, true)) {
+                        $isPageNode = true;
+                        break;
+                    }
+                }
                 foreach ($node as $key => &$value) {
-                    if (strtolower((string) $key) === 'inlanguage'
+                    $normalizedKey = strtolower((string) $key);
+                    if ($normalizedKey === 'inlanguage'
                         && is_string($value) && in_array(strtolower($value), ['fa', 'fa-ir'], true)) {
                         $value = $locale;
+                    } elseif ($normalizedKey === 'url' && $isPageNode && is_string($value)) {
+                        $value = $canonical;
                     } elseif (is_array($value)) {
-                        $rewriteLanguage($value);
+                        $rewriteStructuredMetadata($value);
                     }
                 }
                 unset($value);
             };
-            $rewriteLanguage($payload);
+            $rewriteStructuredMetadata($payload);
             $json = json_encode(
                 $payload,
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
