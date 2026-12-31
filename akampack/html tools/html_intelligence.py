@@ -203,6 +203,7 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
 
     css_files, js_files, asset_inventory = {}, {}, []
     css_classes, css_ids, css_vars = set(), set(), set()
+    css_class_sources, js_class_sources = {}, {}
     dynamic_js_classes, data_attributes = set(), set()
     for path in walk_files(assets, CODE_SUFFIXES):
         rel = path.relative_to(assets).as_posix()
@@ -215,6 +216,8 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
             classes, ids = css_selectors(raw)
             variables = set(re.findall(r"--([\w-]+)\s*:", strip_css_comments(raw)))
             css_classes.update(classes); css_ids.update(ids); css_vars.update(variables)
+            for class_name in classes:
+                css_class_sources.setdefault(class_name, []).append(rel)
             css_files[rel] = {
                 "classes": sorted(classes), "ids": sorted(ids),
                 "variables": sorted(variables),
@@ -232,6 +235,8 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
             ))
             data_attributes.update(re.findall(r"""dataset\.([a-zA-Z][\w-]*)""", raw))
             dynamic_js_classes.update(class_literals)
+            for class_name in class_literals:
+                js_class_sources.setdefault(class_name, []).append(rel)
             js_files[rel] = {
                 "bytes": path.stat().st_size,
                 "class_literals": sorted(class_literals),
@@ -285,9 +290,18 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
                     all_local_assets.append({"page": rel, **item})
 
     combined_classes = css_classes | dynamic_js_classes
+    class_pages = {}
+    for page_name, page in pages.items():
+        for class_name in page.get("classes", {}):
+            class_pages.setdefault(class_name, []).append(page_name)
     class_usage = [
         {"class": name, "html_usage": count,
-         "css_defined": name in css_classes, "js_referenced": name in dynamic_js_classes}
+         "pages": class_pages.get(name, []),
+         "css_files": css_class_sources.get(name, []),
+         "js_files": js_class_sources.get(name, []),
+         "css_defined": name in css_classes, "js_referenced": name in dynamic_js_classes,
+         "name_review": ("long" if len(name) > 32 else
+                         "many_segments" if len(name.split("-")) > 4 else None)}
         for name, count in html_classes.most_common()
     ]
     unmatched = [x for x in class_usage if not x["css_defined"] and not x["js_referenced"]]
@@ -319,9 +333,16 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
         "asset_inventory": asset_inventory,
         "css_classes": sorted(css_classes), "css_ids": sorted(css_ids),
         "css_variables": sorted(css_vars), "dynamic_js_classes": sorted(dynamic_js_classes),
+        "css_class_sources": css_class_sources, "js_class_sources": js_class_sources,
         "data_attributes": sorted(data_attributes),
         "html_classes_without_css_or_js_match": unmatched,
         "css_classes_not_seen_in_published_html": unused_css,
+    })
+    dump("class-library.json", {
+        "purpose": "Reuse candidates, not a guarantee that every class is safe in every context.",
+        "classes": class_usage,
+        "classes_defined_in_css_but_not_seen_in_html": unused_css,
+        "html_classes_without_static_css_or_js_match": unmatched,
     })
     dump("seo-baseline.json", {
         "published_pages": len(pages), "pages_without_description": pages_without_description,
