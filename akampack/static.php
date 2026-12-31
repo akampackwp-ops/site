@@ -680,7 +680,7 @@ if ($canServe) {
             '~<li\\b[^>]*>.*?</li>~is',
             static function (array $item) use ($locale): string {
                 if (preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $item[0], $match) === 1
-                    && hash_equals($locale, (string) $match[1])) {
+                    && hash_equals($locale, (string) ($match[1] === 'ru-RU' ? 'ru' : $match[1]))) {
                     return '';
                 }
                 return $item[0];
@@ -695,22 +695,39 @@ if ($canServe) {
             $existingLanguageLocales = [];
             if (preg_match_all('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $languageSwitcher, $existingMatches)) {
                 foreach ($existingMatches[1] as $existingLocale) {
-                    $existingLanguageLocales[(string) $existingLocale] = true;
+                    $normalizedExistingLocale = (string) $existingLocale === 'ru-RU' ? 'ru' : (string) $existingLocale;
+                    $existingLanguageLocales[$normalizedExistingLocale] = true;
                 }
             }
             $fallbackLinks = [];
             $languageLabels = [
                 'fa' => [
                     'fa' => 'فارسی', 'en' => 'انگلیسی', 'ar' => 'عربی',
-                    'fr-FR' => 'فرانسوی', 'ru-RU' => 'روسی', 'zh-CN' => 'چینی', 'tr-TR' => 'ترکی',
+                    'fr-FR' => 'فرانسوی', 'ru' => 'روسی', 'zh-CN' => 'چینی', 'tr-TR' => 'ترکی',
                 ],
                 'en' => [
                     'fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic',
-                    'fr-FR' => 'French', 'ru-RU' => 'Russian', 'zh-CN' => 'Chinese', 'tr-TR' => 'Turkish',
+                    'fr-FR' => 'French', 'ru' => 'Russian', 'zh-CN' => 'Chinese', 'tr-TR' => 'Turkish',
                 ],
                 'ar' => [
                     'fa' => 'الفارسية', 'en' => 'الإنجليزية', 'ar' => 'العربية',
-                    'fr-FR' => 'الفرنسية', 'ru-RU' => 'الروسية', 'zh-CN' => 'الصينية', 'tr-TR' => 'التركية',
+                    'fr-FR' => 'الفرنسية', 'ru' => 'الروسية', 'zh-CN' => 'الصينية', 'tr-TR' => 'التركية',
+                ],
+                'ru' => [
+                    'fa' => 'Персидский', 'en' => 'Английский', 'ar' => 'Арабский',
+                    'fr-FR' => 'Французский', 'ru' => 'Русский', 'zh-CN' => 'Китайский', 'tr-TR' => 'Турецкий',
+                ],
+                'fr-FR' => [
+                    'fa' => 'Persan', 'en' => 'Anglais', 'ar' => 'Arabe',
+                    'fr-FR' => 'Français', 'ru' => 'Russe', 'zh-CN' => 'Chinois', 'tr-TR' => 'Turc',
+                ],
+                'tr-TR' => [
+                    'fa' => 'Farsça', 'en' => 'İngilizce', 'ar' => 'Arapça',
+                    'fr-FR' => 'Fransızca', 'ru' => 'Rusça', 'zh-CN' => 'Çince', 'tr-TR' => 'Türkçe',
+                ],
+                'zh-CN' => [
+                    'fa' => '波斯语', 'en' => '英语', 'ar' => '阿拉伯语',
+                    'fr-FR' => '法语', 'ru' => '俄语', 'zh-CN' => '中文', 'tr-TR' => '土耳其语',
                 ],
             ];
             if ($locale !== 'fa' && !isset($existingLanguageLocales['fa'])) {
@@ -758,6 +775,7 @@ if ($canServe) {
                 }
                 $href = html_entity_decode($hrefMatch[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 $languageTag = trim($langMatch[1]);
+                if ($languageTag === 'ru-RU') $languageTag = 'ru';
                 if (preg_match('~\\A[a-z]{2,3}(?:-[A-Za-z0-9]+)*\\z~iD', $languageTag) !== 1
                     || preg_match('~\\A/(?!/)~', $href) !== 1) {
                     return '';
@@ -768,7 +786,10 @@ if ($canServe) {
                 $flags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
                 $labelText = trim(strip_tags($item[2]));
                 if ($labelText === '') {
-                    $fallbackNames = ['fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic'];
+                    $fallbackNames = [
+                        'fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic',
+                        'ru' => 'Russian', 'fr-FR' => 'French', 'tr-TR' => 'Turkish', 'zh-CN' => 'Chinese',
+                    ];
                     $labelText = $fallbackNames[$language] ?? strtoupper($languageTag);
                 }
                 $safeHref = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -819,9 +840,13 @@ if ($canServe) {
     // Legacy pages without a per-page switcher payload still receive the enabled locale options.
     if ($languageSwitcher === '' && $moduleActive && $publishedRoot !== false) {
         $fallbackLabels = [
-            'fa' => ['fa' => 'فارسی', 'en' => 'انگلیسی', 'ar' => 'عربی', 'fr-FR' => 'فرانسوی', 'ru-RU' => 'روسی', 'zh-CN' => 'چینی', 'tr-TR' => 'ترکی'],
-            'en' => ['fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic', 'fr-FR' => 'French', 'ru-RU' => 'Russian', 'zh-CN' => 'Chinese', 'tr-TR' => 'Turkish'],
-            'ar' => ['fa' => 'الفارسية', 'en' => 'الإنجليزية', 'ar' => 'العربية', 'fr-FR' => 'الفرنسية', 'ru-RU' => 'الروسية', 'zh-CN' => 'الصينية', 'tr-TR' => 'التركية'],
+            'fa' => ['fa' => 'فارسی', 'en' => 'انگلیسی', 'ar' => 'عربی', 'fr-FR' => 'فرانسوی', 'ru' => 'روسی', 'zh-CN' => 'چینی', 'tr-TR' => 'ترکی'],
+            'en' => ['fa' => 'Persian', 'en' => 'English', 'ar' => 'Arabic', 'fr-FR' => 'French', 'ru' => 'Russian', 'zh-CN' => 'Chinese', 'tr-TR' => 'Turkish'],
+            'ar' => ['fa' => 'الفارسية', 'en' => 'الإنجليزية', 'ar' => 'العربية', 'fr-FR' => 'الفرنسية', 'ru' => 'الروسية', 'zh-CN' => 'الصينية', 'tr-TR' => 'التركية'],
+            'ru' => ['fa' => 'Персидский', 'en' => 'Английский', 'ar' => 'Арабский', 'fr-FR' => 'Французский', 'ru' => 'Русский', 'zh-CN' => 'Китайский', 'tr-TR' => 'Турецкий'],
+            'fr-FR' => ['fa' => 'Persan', 'en' => 'Anglais', 'ar' => 'Arabe', 'fr-FR' => 'Français', 'ru' => 'Russe', 'zh-CN' => 'Chinois', 'tr-TR' => 'Turc'],
+            'tr-TR' => ['fa' => 'Farsça', 'en' => 'İngilizce', 'ar' => 'Arapça', 'fr-FR' => 'Fransızca', 'ru' => 'Rusça', 'zh-CN' => 'Çince', 'tr-TR' => 'Türkçe'],
+            'zh-CN' => ['fa' => '波斯语', 'en' => '英语', 'ar' => '阿拉伯语', 'fr-FR' => '法语', 'ru' => '俄语', 'zh-CN' => '中文', 'tr-TR' => '土耳其语'],
         ];
         $fallbackFlags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
         $fallbackAnchors = [];
