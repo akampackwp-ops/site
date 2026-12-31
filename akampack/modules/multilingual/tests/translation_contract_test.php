@@ -698,4 +698,27 @@ $assert(!str_contains($service, 'mod_multilingual_segment_memory')
     && !str_contains($service, 'mod_multilingual_translation_jobs'),
     'HTML validation has no dependency on legacy translation memory or provider job tables');
 
+$integrityReportPath = dirname(__DIR__, 3) . '/admin/multilingual-integrity.php';
+$integrityReport = is_file($integrityReportPath) ? (string) file_get_contents($integrityReportPath) : '';
+$assert($integrityReport !== ''
+    && str_contains($integrityReport, "['GET', 'HEAD']")
+    && str_contains($integrityReport, "cms_require_permission('settings.manage')")
+    && str_contains($integrityReport, 'cms_multilingual_shared_translations_complete($pdo, $locale)')
+    && str_contains($integrityReport, 'cms_multilingual_assert_target_html_localized($html, $locale)')
+    && str_contains($integrityReport, 'cms_multilingual_locale_direction($locale)')
+    && str_contains($integrityReport, 'cms_multilingual_html_source_identity($html)')
+    && str_contains($integrityReport, "'source_examined' => 0")
+    && !str_contains($integrityReport, 'cms_multilingual_build_shared_chrome(')
+    && !str_contains($integrityReport, 'cms_multilingual_build_locale_map(')
+    && !str_contains($integrityReport, 'cms_multilingual_queue_locale_refresh(')
+    && !str_contains($integrityReport, 'INSERT INTO ')
+    && !str_contains($integrityReport, 'UPDATE ')
+    && !str_contains($integrityReport, 'DELETE FROM '),
+    'multilingual integrity report is permission-protected, GET/HEAD-only, validates current outputs and never runs mutating builders or SQL');
+$adminLayout = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/layout-start.php');
+$adminSettings = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
+$assert(str_contains($adminLayout, "'/admin/multilingual-integrity.php'")
+    && str_contains($adminSettings, "'/admin/multilingual-integrity.php'"),
+    'multilingual integrity report is reachable from the admin navigation and language settings');
+
 fwrite(STDOUT, 'Multilingual HTML validation contract tests passed (' . $assertions . " assertions).\\n");
