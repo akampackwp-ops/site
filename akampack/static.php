@@ -897,9 +897,43 @@ if ($canServe) {
             'zh-CN' => ['fa' => '波斯语', 'en' => '英语', 'ar' => '阿拉伯语', 'fr-FR' => '法语', 'ru' => '俄语', 'zh-CN' => '中文', 'tr-TR' => '土耳其语'],
         ];
         $fallbackFlags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
+        $normalizeFallbackLocale = static function (string $tag): string {
+            if (strcasecmp(trim($tag), 'fa-IR') === 0) return 'fa';
+            if (strcasecmp(trim($tag), 'ru-RU') === 0) return 'ru';
+            return trim($tag);
+        };
+        $currentFallbackLocale = $normalizeFallbackLocale($locale);
+        $pageSourceIdentity = '';
+        if (preg_match('~<html\\b[^>]*\\bdata-cms-source-id=["\\x27]([A-Z0-9]{26})["\\x27]~i', $html, $pageIdentityMatch) === 1) {
+            $pageSourceIdentity = strtoupper($pageIdentityMatch[1]);
+        }
+        $pageIdentityRoutes = [];
+        $pageIdentityMapFile = $published . DIRECTORY_SEPARATOR . 'locale-page-map.html';
+        if ($pageSourceIdentity !== '' && !is_link($pageIdentityMapFile)
+            && is_file($pageIdentityMapFile) && filesize($pageIdentityMapFile) <= 8_388_608
+            && is_readable($pageIdentityMapFile)) {
+            $pageIdentityMapRaw = file_get_contents($pageIdentityMapFile);
+            $pageIdentityMap = is_string($pageIdentityMapRaw) ? json_decode($pageIdentityMapRaw, true) : null;
+            if (is_array($pageIdentityMap) && ($pageIdentityMap['schema'] ?? null) === 1
+                && is_array($pageIdentityMap['pages'] ?? null)
+                && is_array($pageIdentityMap['pages'][$pageSourceIdentity] ?? null)) {
+                $pageIdentityRoutes = $pageIdentityMap['pages'][$pageSourceIdentity];
+            }
+        }
+        $resolveFallbackHref = static function (string $targetLocale, string $fallbackHref) use ($pageIdentityRoutes): string {
+            $relative = $pageIdentityRoutes[$targetLocale] ?? null;
+            if (!is_string($relative)
+                || preg_match('~\\A(?:[\\p{L}\\p{M}\\p{N}\\x{200C}_-]+/)*index\\.html\\z~uD', $relative) !== 1) {
+                return $fallbackHref;
+            }
+            $segments = explode('/', $relative);
+            array_pop($segments);
+            return (str_ends_with($fallbackHref, '/') ? rtrim($fallbackHref, '/') : $fallbackHref)
+                . '/' . implode('/', array_map('rawurlencode', $segments)) . '/';
+        };
         $fallbackAnchors = [];
-        $appendFallback = static function (string $targetLocale, string $href) use ($locale, $fallbackLabels, $fallbackFlags): string {
-            if ($targetLocale === $locale || preg_match('~\\A/(?!/)~', $href) !== 1) return '';
+        $appendFallback = static function (string $targetLocale, string $href) use ($locale, $currentFallbackLocale, $normalizeFallbackLocale, $fallbackLabels, $fallbackFlags): string {
+            if ($normalizeFallbackLocale($targetLocale) === $currentFallbackLocale || preg_match('~\\A/(?!/)~', $href) !== 1) return '';
             $language = strtolower(substr($targetLocale, 0, 2));
             $label = $fallbackLabels[$locale][$targetLocale] ?? strtoupper($targetLocale);
             $flag = isset($fallbackFlags[$language])
@@ -909,8 +943,8 @@ if ($canServe) {
                 . '" lang="' . htmlspecialchars($targetLocale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
                 . $flag . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
         };
-        if ($locale !== 'fa') {
-            $faAnchor = $appendFallback('fa', '/');
+        if ($currentFallbackLocale !== 'fa') {
+            $faAnchor = $appendFallback('fa', $resolveFallbackHref('fa', '/'));
             if ($faAnchor !== '') $fallbackAnchors[] = $faAnchor;
         }
         foreach ($localePrefixMap as $prefix => $targetLocale) {
@@ -919,7 +953,7 @@ if ($canServe) {
                 || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $targetLocale) !== 1) {
                 continue;
             }
-            $anchor = $appendFallback($targetLocale, '/' . $prefix . '/');
+            $anchor = $appendFallback($targetLocale, $resolveFallbackHref($targetLocale, '/' . $prefix . '/'));
             if ($anchor !== '') $fallbackAnchors[] = $anchor;
         }
         $languageSwitcher = implode('', $fallbackAnchors);
