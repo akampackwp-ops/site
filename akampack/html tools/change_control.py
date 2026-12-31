@@ -167,7 +167,7 @@ def apply_change_plan(output_root, plan_path, approved=False):
         backup = backup_root / rel
         backup.parent.mkdir(parents=True, exist_ok=True)
         backup.write_bytes(target.read_bytes())
-        backups.append({"target_file": rel, "backup_file": str(backup), "backup_sha256": hashlib.sha256(backup.read_bytes()).hexdigest()})
+        backups.append({"target_file": rel, "backup_file": str(backup), "backup_sha256": hashlib.sha256(backup.read_bytes()).hexdigest(), "applied_sha256": _sha(new_content)})
     for rel, new_content in prepared.items():
         (out / rel).write_text(new_content, encoding="utf-8", newline="")
     plan["applied"] = True
@@ -190,6 +190,8 @@ def rollback_change_plan(output_root, plan_path):
         backup.relative_to((out / "change-backups").resolve())
         if not backup.is_file() or hashlib.sha256(backup.read_bytes()).hexdigest() != item["backup_sha256"]:
             raise SystemExit(f"Backup is missing or has changed; refusing rollback: {rel}")
+        if _sha(target.read_text(encoding="utf-8")) != item.get("applied_sha256"):
+            raise SystemExit(f"Target changed after patch; refusing to overwrite newer work during rollback: {rel}")
         target.write_bytes(backup.read_bytes())
         restored.append(rel)
     plan["applied"] = False
