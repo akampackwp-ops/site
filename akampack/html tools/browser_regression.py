@@ -67,12 +67,12 @@ def compare_browser_audits(before_path,after_path,output_dir=None,page_name=None
  if output_dir:
   out=Path(output_dir); out.mkdir(parents=True,exist_ok=True); stem=Path(result["page"] or "page").stem
   jp=out/(stem+".browser-regression.json"); mp=out/(stem+".browser-regression.md")
-  jp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+  jp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
   lines=["# Browser regression comparison — "+str(result["page"]),"",f"- Status: {result['summary']['status']}",f"- Viewports compared: {result['summary']['viewports_compared']}",""]
   for row in rows:
    lines += ["## "+row["viewport"]+" — "+row["status"]]
    for change in row.get("changes",[]): lines.append(f"- {change['metric']}: {change['before']} → {change['after']} ({change['result']})")
   lines += ["","## Required review"]+["- "+x for x in result["limitations"]]+["","Open before/after screenshots at the same viewport and visually inspect typography, layout, image crop, spacing, and interactions."]
-  mp.write_text("\\n".join(lines)+"\\n",encoding="utf-8")
+  mp.write_text("\n".join(lines)+"\n",encoding="utf-8")
   result["json_path"]=str(jp); result["markdown_path"]=str(mp)
  return result
