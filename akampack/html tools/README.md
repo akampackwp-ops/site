@@ -561,7 +561,21 @@ python .\\html_tools.py scenario-run about.html --scenario ".\\output\\pages\\ab
 - `output/pages/about.scenario-run.md`
 - `output/pages/about.scenario.png`
 
-عملیات مجاز محدود به `click`، `fill`، `check`، `uncheck`، `select_option`، `expect_visible`، `expect_hidden`، `expect_text`، `expect_attribute` و `wait_for` است. selector و مقدار هر مرحله باید صریحاً در فایل سناریو مشخص شود. اگر یک مرحله شکست بخورد، اجرا متوقف می‌شود.
+عملیات مجاز شامل click، fill، check، uncheck، select_option، expect_visible، expect_hidden، expect_text، expect_attribute، expect_value، expect_document و wait_for است. دو بررسی تخصصی نیز اضافه شده‌اند:
+
+~~~json
+{
+  "steps": [
+    {"action": "probe_aria_toggle", "selector": "button[data-menu-toggle]"},
+    {"action": "fill", "selector": "form#contact input[name=email]", "value": "test@example.invalid"},
+    {"action": "expect_form_validity", "selector": "form#contact", "expected_valid": false}
+  ]
+}
+~~~
+
+probe_aria_toggle فقط button[type=button][aria-expanded][aria-controls] را می‌پذیرد؛ پنل یکتای معرفی‌شده در aria-controls را پیدا می‌کند، تغییر وضعیت و دیده‌شدن پنل را می‌سنجد و منو را به وضعیت اولیه بازمی‌گرداند. expect_form_validity فقط form.checkValidity() را اجرا می‌کند و فهرست فیلدهای نامعتبر را گزارش می‌دهد؛ هیچ submit یا درخواست شبکه‌ای ناشی از ارسال فرم انجام نمی‌شود. برای بررسی فرم معتبر، ابتدا همه فیلدهای لازم را با داده آزمایشی پر کنید و سپس expected_valid: true قرار دهید.
+
+selector و مقدار هر مرحله باید صریحاً در فایل سناریو مشخص شود. اگر یک مرحله شکست بخورد، اجرا متوقف می‌شود.
 
 **محدودیت ایمنی مهم:** ارسال فرم، کلیک روی کنترل submit/reset/file، ناوبری خارجی و کلیک‌های تصادفی پشتیبانی نمی‌شوند. آزمون را روی محیط محلی یا staging و با داده آزمایشی اجرا کنید؛ اجرای سناریو ممکن است state رابط را تغییر دهد. سناریوی تأییدشده را فقط پس از بازبینی انسانی به کار ببرید. عبور سناریو صرفاً همان مراحل را در همان اجرا ثابت می‌کند و مجوز انتشار یا تأیید کامل محصول نیست.
 
