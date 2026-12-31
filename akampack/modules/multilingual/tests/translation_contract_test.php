@@ -109,6 +109,7 @@ $assert(str_contains($syncSource, 'cms_multilingual_extract_translated_slug($rem
 $assert(str_contains($syncSource, '$siteRemotePrefix = $siteFolderName . \'/\';')
     && str_contains($syncSource, '$remotePath = $siteRemotePrefix . $remoteRelativePath')
     && str_contains($syncSource, '$remotePublishedPath = $siteRemotePrefix . (string) $relativePath')
+    && !str_contains($service, "'branch' => 'main'")
     && str_contains($syncSource, "SET html_path = CONCAT(:prefix, html_path)")
     && str_contains($service, '$remotePath = $siteFolderName . \'/\' . $relativePath'),
     'HTML and redirect API paths are rooted under the actual site folder in the GitHub repository, with legacy artifact paths migrated safely');
