@@ -387,6 +387,24 @@ def validation_audit_command(args):
     result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
+def release_gate_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    stem = Path(name).stem
+    pages = TOOL_DIR / "output" / "pages"
+    report_paths = {
+        "validation": Path(args.validation).expanduser().resolve() if args.validation else pages / f"{stem}.validation-audit.json",
+        "accessibility": Path(args.accessibility).expanduser().resolve() if args.accessibility else pages / f"{stem}.accessibility-audit.json",
+        "browser": Path(args.browser).expanduser().resolve() if args.browser else pages / f"{stem}.browser-audit.json",
+        "scenario": Path(args.scenario).expanduser().resolve() if args.scenario else pages / f"{stem}.scenario-run.json",
+    }
+    approvals = Path(args.approvals).expanduser().resolve()
+    from release_gate import evaluate_release
+    result = evaluate_release(name, report_paths, approvals, pages)
+    print(json.dumps({"status": result["status"], "summary": result["summary"],
+        "json": result.get("json_path"), "markdown": result.get("markdown_path"),
+        "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
 def scenario_run_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -484,6 +502,14 @@ def main():
     p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
     p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
     p.set_defaults(func=change_rollback_command)
+    p = sub.add_parser("release-gate", help="Aggregate audits and human approvals into a conservative release-readiness report.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--validation", help="Static validation JSON; defaults to output/pages/<name>.validation-audit.json.")
+    p.add_argument("--accessibility", help="Accessibility JSON; defaults to output/pages/<name>.accessibility-audit.json.")
+    p.add_argument("--browser", help="Browser audit JSON; defaults to output/pages/<name>.browser-audit.json.")
+    p.add_argument("--scenario", help="Scenario matrix JSON; defaults to output/pages/<name>.scenario-run.json.")
+    p.add_argument("--approvals", required=True, help="Separate human-reviewed approvals JSON.")
+    p.set_defaults(func=release_gate_command)
     p = sub.add_parser("scenario-run", help="Run an explicitly authored, allow-listed browser interaction scenario.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--scenario", required=True, help="JSON file containing explicit scenario steps.")
