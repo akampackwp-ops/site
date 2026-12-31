@@ -84,7 +84,9 @@ $assert($mirrorSource !== ''
     && str_contains($mirrorSource, '$preferredIdentityByPath[$targetRelative] ?? null')
     && str_contains($mirrorSource, '$publicPreferredPaths[$identity] ?? null')
     && str_contains($mirrorSource, "'locale-page-map.html'")
-    && str_contains($mirrorSource, '$pageIdentityRoutes[$identity][$locale] = $destinationRelative'),
+    && str_contains($mirrorSource, '$pageIdentityRoutes[$identity][$locale] = $destinationRelative')
+    && str_contains($service, 'cms_multilingual_build_page_identity_map($pdo);')
+    && str_contains($service, 'WHERE e.status = \'published\' AND e.content_type IN (\'page\',\'article\')'),
     'stable source IDs match legacy translated paths and generate a page-to-page locale route map');
 $identityForLegacyPath = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 $legacyDestination = cms_multilingual_mirror_destination_relative_path(
