@@ -64,6 +64,10 @@ $syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_
 $syncEnd = is_int($syncStart) ? strpos($service, "\nfunction ", $syncStart + 10) : false;
 $syncSource = is_int($syncStart) && is_int($syncEnd)
     ? substr($service, $syncStart, $syncEnd - $syncStart) : '';
+$mirrorStart = strpos($service, 'function cms_multilingual_sync_source_tree_to_enabled_locales(');
+$mirrorEnd = is_int($mirrorStart) ? strpos($service, "\nfunction ", $mirrorStart + 10) : false;
+$mirrorSource = is_int($mirrorStart) && is_int($mirrorEnd)
+    ? substr($service, $mirrorStart, $mirrorEnd - $mirrorStart) : '';
 $assert($syncSource !== ''
     && str_contains($syncSource, 'SELECT html_path, NULL AS pending_body_html_path, html_hash')
     && str_contains($syncSource, 'SELECT entry.html_path, entry.pending_body_html_path, COALESCE(entry.html_hash'),
@@ -185,8 +189,8 @@ $assert(str_contains($syncSource, 'Create source-derived translation HTML draft'
     && str_contains($syncSource, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
     && str_contains($syncSource, 'pending_body_html_path')
     && str_contains($syncSource, 'cms_multilingual_content_translation_file_path')
-    && str_contains($syncSource, 'cms_multilingual_prepare_mirrored_html')
-    && str_contains($syncSource, '$existingHtml')
+    && str_contains($mirrorSource, 'cms_multilingual_prepare_mirrored_html')
+    && str_contains($mirrorSource, '$existingHtml')
     && str_contains($syncSource, 'Sync same-name Persian translation source HTML')
     && str_contains($syncSource, 'Publish reviewed locale HTML')
     && str_contains($service, 'cms_asset_version_html($html)')
