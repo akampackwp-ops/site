@@ -10,6 +10,7 @@ VARIANTS = {
     "stats": {"boxed", "inline", "featured"},
     "testimonials": {"cards", "featured", "minimal"},
     "product-showcase": {"grid", "horizontal"},
+    "media-showcase": {"balanced", "image-dominant", "overlap", "stacked"},
 }
 ITEM_LIST_TYPES = {"cards", "stats", "testimonials", "product-showcase", "gallery", "steps", "accordion", "logo-cloud"}
 
