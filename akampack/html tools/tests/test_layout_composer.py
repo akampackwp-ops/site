@@ -106,5 +106,19 @@ class LayoutComposerTests(unittest.TestCase):
         self.assertEqual(with_image["recommendations"][1]["variant"],"split")
         self.assertEqual(without_image["recommendations"][1]["variant"],"table")
 
+
+    def test_factory_story_variant_recommendations_use_documented_image_count(self):
+        multiple_images=compose_layout({"sections":[
+            {"type":"hero","heading":"Intro"},
+            {"type":"factory-story","heading":"Story","image":{"src":"/media/main.jpg","alt":"Factory"},
+             "chapters":[{"image":{"src":"/media/a.jpg"}},{"image":{"src":"/media/b.jpg"}}]}
+        ]},"about.html")
+        longer_story=compose_layout({"sections":[
+            {"type":"hero","heading":"Intro"},
+            {"type":"factory-story","heading":"Story","chapters":[{},{},{},{}]}
+        ]},"about.html")
+        self.assertEqual(multiple_images["recommendations"][1]["variant"],"editorial")
+        self.assertEqual(longer_story["recommendations"][1]["variant"],"process")
+
 if __name__=="__main__":
     unittest.main()
