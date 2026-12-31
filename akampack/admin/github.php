@@ -1048,6 +1048,7 @@ if (!empty($repositorySettings['repository'])) {
 <details>
 <summary>جزئیات کامل وضعیت (<?= $localeOrderDetailsCount ?> مورد)</summary>
 <p><strong>شناسه سفارش:</strong> <span dir="ltr"><?= cms_escape($localeOrderId) ?></span></p>
+<p><strong>نام فایل سفارش:</strong> <span dir="ltr"><?= cms_escape($localeOrderId . '.txt') ?></span></p>
 <?php foreach ($localeReviews as $localeReview): ?>
 <?php
 $localeType = (string) ($localeReview['content_type'] ?? '') === 'article' ? 'article' : 'page';
