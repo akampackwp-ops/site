@@ -1,120 +1,358 @@
-"""Read-only intelligence analysis for reusable HTML production."""
+"""Read-only CMS, SEO, shared-asset and published-HTML intelligence."""
 from __future__ import annotations
-import json, re, os
+
+import json
+import os
+import re
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
-SKIP={".git","node_modules","__pycache__",".venv","venv","dist","build"}
-DOC_NAMES={
- "cms": [
-  "README.md","website-development/DEVELOPMENT_STANDARDS.md",
-  "website-development/PERFORMANCE_STANDARDS.md","user-preferences/CREATIVE_PROFILE.md",
-  "website-development/php-managed-website/README.md",
-  "website-development/php-managed-website/CONTENT_OPERATIONS_LIFECYCLE.md",
-  "website-development/php-managed-website/DECISIONS.md"],
- "seo": [
-  "website-development/php-managed-website/order-chatgpt/seo/README.md",
-  "website-development/php-managed-website/order-chatgpt/seo/README.md"]
-}
+SKIP = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
+TEXT_SUFFIXES = {".md", ".txt"}
+CODE_SUFFIXES = {".css", ".js", ".mjs", ".woff", ".woff2", ".ttf", ".otf", ".svg"}
+SEO_HINTS = ("seo", "search", "structured", "schema", "metadata", "sitemap", "robots")
+CMS_DOCS = (
+    "README.md",
+    "DOCUMENT_INDEX.md",
+    "website-development/README.md",
+    "website-development/DEVELOPMENT_STANDARDS.md",
+    "website-development/PERFORMANCE_STANDARDS.md",
+    "user-preferences/README.md",
+    "user-preferences/CREATIVE_PROFILE.md",
+    "website-development/php-managed-website/README.md",
+    "website-development/php-managed-website/CONTENT_OPERATIONS_LIFECYCLE.md",
+    "website-development/php-managed-website/DECISIONS.md",
+    "website-development/php-managed-website/architecture/SECTION_LIBRARY_AND_FUTURE_PAGE_BUILDER_PLAN.md",
+    "tools/site-code-analyzer/README.md",
+)
+SEO_DOCS = (
+    "website-development/php-managed-website/order-chatgpt/seo/README.md",
+)
+
+def walk_files(root: Path, suffixes=None):
+    if not root.is_dir():
+        return
+    for base, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = sorted(
+            name for name in dirs
+            if name not in SKIP and not (Path(base) / name).is_symlink()
+        )
+        for name in sorted(files):
+            path = Path(base) / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            if suffixes is None or path.suffix.lower() in suffixes:
+                yield path
+
+def read_text(path: Path, limit=4_000_000):
+    try:
+        if path.stat().st_size > limit:
+            return None, "File exceeds the analysis size limit."
+        return path.read_text(encoding="utf-8-sig", errors="replace"), None
+    except OSError as exc:
+        return None, str(exc)
+
+def strip_css_comments(source: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", source, flags=re.S)
+
+def css_selectors(source: str):
+    """Extract class/id selectors from selector preambles, not declaration values."""
+    source = strip_css_comments(source)
+    found_classes, found_ids = set(), set()
+    for match in re.finditer(r"([^{}]+)\{", source):
+        preamble = match.group(1).strip()
+        if not preamble or preamble.startswith("@"):
+            continue
+        for selector in preamble.split(","):
+            selector = re.sub(r"""(["']).*?\1""", "", selector)
+            found_classes.update(re.findall(r"\.([_a-zA-Z][\w-]*)", selector))
+            found_ids.update(re.findall(r"#([_a-zA-Z][\w-]*)", selector))
+    return found_classes, found_ids
+
 class MarkupScan(HTMLParser):
- def __init__(self):
-  super().__init__(convert_charrefs=True); self.classes=Counter(); self.ids=Counter(); self.tags=Counter(); self.assets=[]; self.meta=[]; self.headings=[]; self._heading=None
- def handle_starttag(self, tag, attrs):
-  a=dict(attrs); self.tags[tag]+=1
-  for c in a.get("class","").split(): self.classes[c]+=1
-  if a.get("id"): self.ids[a["id"]]+=1
-  if tag in ("script","link","img","source"):
-   key="src" if tag in ("script","img","source") else "href"
-   if a.get(key): self.assets.append({"tag":tag,"attribute":key,"value":a[key]})
-  if tag=="meta": self.meta.append(a)
-  if tag in ("h1","h2","h3","h4","h5","h6"): self._heading=[tag,""]
- def handle_data(self,data):
-  if self._heading is not None: self._heading[1]+=data
- def handle_endtag(self,tag):
-  if self._heading and tag==self._heading[0]:
-   self.headings.append({"tag":self._heading[0],"text":self._heading[1].strip()}); self._heading=None
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+            "link", "meta", "param", "source", "track", "wbr"}
 
-def walk_files(root, suffixes=None):
- if not root.is_dir(): return
- for base,dirs,files in os.walk(root,followlinks=False):
-  dirs[:]=sorted(d for d in dirs if d not in SKIP and not (Path(base)/d).is_symlink())
-  for n in sorted(files):
-   p=Path(base)/n
-   if p.is_symlink() or not p.is_file(): continue
-   if suffixes is None or p.suffix.lower() in suffixes: yield p
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.classes, self.ids, self.tags = Counter(), Counter(), Counter()
+        self.assets, self.meta, self.headings = [], [], []
+        self.images, self.links, self.scripts = [], [], []
+        self.title = ""
+        self._in_title = False
+        self._heading = None
+        self.h1_count = 0
+        self.inline_styles = 0
+        self.inline_handlers = 0
+        self.inline_scripts = 0
+        self.jsonld = []
 
-def analyze(site_root:Path, base_root:Path, tool_dir:Path):
- docs_cms=base_root.parent/"docs-cms"
- published=base_root/"published"/"fa"
- assets=base_root/"assets"
- cms_docs=[]; seo_docs=[]
- for group, rels in DOC_NAMES.items():
-  for rel in rels:
-   p=docs_cms/rel
-   if p.is_file():
-    item={"path":str(p),"relative_path":rel,"bytes":p.stat().st_size}
-    try: item["text"]=p.read_text(encoding="utf-8-sig",errors="replace")
-    except OSError as e: item["warning"]=str(e)
-    (seo_docs if group=="seo" else cms_docs).append(item)
- for rel in ["SEO_70_STAGE_IMPLEMENTATION.md","SEO_NEXT_30_STAGES.md"]:
-  p=base_root/"order-chatgpt"/"seo"/rel
-  if p.is_file():
-   seo_docs.append({"path":str(p),"relative_path":"akampack/order-chatgpt/seo/"+rel,"bytes":p.stat().st_size,"text":p.read_text(encoding="utf-8-sig",errors="replace")})
- css_rules={}; css_tokens={}; js_files=[]; asset_inventory=[]
- for p in walk_files(assets,{".css",".js",".woff",".woff2",".ttf",".otf",".svg"}):
-  rel=p.relative_to(assets).as_posix(); asset_inventory.append({"path":rel,"bytes":p.stat().st_size})
-  if p.suffix.lower()==".css":
-   try: raw=p.read_text(encoding="utf-8",errors="replace")
-   except OSError: continue
-   classes=set(re.findall(r"\.([_a-zA-Z][\w-]*)",raw))
-   ids=set(re.findall(r"#([_a-zA-Z][\w-]*)",raw))
-   vars_=set(re.findall(r"--([\w-]+)\\s*:",raw))
-   css_rules[rel]={"classes":sorted(classes),"ids":sorted(ids),"variables":sorted(vars_)}
-  elif p.suffix.lower()==".js": js_files.append(rel)
- html_stats={}; html_classes=Counter(); html_ids=Counter(); tags=Counter(); samples=[]
- if published.is_dir():
-  for p in walk_files(published,{".html"}):
-   try: raw=p.read_text(encoding="utf-8",errors="replace")
-   except OSError: continue
-   parser=MarkupScan()
-   try: parser.feed(raw)
-   except Exception: pass
-   rel=p.relative_to(published).as_posix()
-   html_stats[rel]={"bytes":len(raw.encode("utf-8")),"classes":dict(parser.classes),"ids":dict(parser.ids),"tags":dict(parser.tags),"headings":parser.headings,"assets":parser.assets,"meta":parser.meta}
-   html_classes.update(parser.classes); html_ids.update(parser.ids); tags.update(parser.tags)
-   if len(samples)<5: samples.append(rel)
- css_classes=Counter()
- for data in css_rules.values(): css_classes.update(data["classes"])
- common=[{"class":c,"html_usage":n,"css_defined":c in css_classes} for c,n in html_classes.most_common()]
- unstyled=[x for x in common if not x["css_defined"]]
- defined_not_seen=sorted(c for c in css_classes if c not in html_classes)
- out=tool_dir/"output"; out.mkdir(parents=True,exist_ok=True)
- def dump(name,obj): (out/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
- cms_index=[{k:v for k,v in x.items() if k!="text"} for x in cms_docs]
- seo_index=[{k:v for k,v in x.items() if k!="text"} for x in seo_docs]
- dump("cms-rules-index.json",cms_docs); dump("seo-rules-index.json",seo_docs)
- dump("html-patterns.json",{"published_root":str(published),"pages":html_stats,"class_usage":common,"ids":html_ids.most_common(),"tags":tags.most_common(),"sample_pages":samples})
- dump("code-intelligence.json",{"assets_root":str(assets),"css":css_rules,"js_files":js_files,"asset_inventory":asset_inventory,"classes_defined_count":len(css_classes),"classes_seen_in_html_count":len(html_classes),"html_classes_without_css_match":unstyled,"css_classes_not_seen_in_sample_html":defined_not_seen})
- report=[
- "# CMS and code intelligence",
- f"- CMS documentation root: {docs_cms} ({len(cms_docs)} selected documents)",
- f"- SEO documentation: {len(seo_docs)} selected documents",
- f"- Published Persian HTML root: {published} ({len(html_stats)} pages)",
- f"- Shared asset root: {assets} ({len(asset_inventory)} CSS/JS/font/icon files)",
- f"- CSS class selectors discovered: {len(css_classes)}",
- f"- Classes found in published HTML: {len(html_classes)}",
- f"- HTML classes without a matching CSS class selector: {len(unstyled)} (review; dynamic/combined selectors may be false positives)",
- "",
- "## Rules",
- "- Treat docs-cms as the technical source of truth; brand facts must come only from the target project's docs-brand.",
- "- Read SEO documents as public-page quality guidance; do not copy SEO queue/workflow machinery into generated HTML.",
- "- Reuse a class only after confirming its CSS definition and relevant behavior.",
- "- Never assume a CSS class is reusable from its HTML name alone.",
- "- Published HTML is a structural reference, not proof that every existing design or claim is ideal.",
- "- Keep base assets read-only; add only necessary code to *-new output files.",
- "",
- "## Selected CMS documents"
- ]+[f"- {x['relative_path']}" for x in cms_docs]+["","## Selected SEO documents"]+[f"- {x['relative_path']}" for x in seo_docs]+["","## Sample published pages"]+[f"- {x}" for x in samples]
- (out/"CMS_CODE_INTELLIGENCE.md").write_text("\n".join(report)+"\n",encoding="utf-8")
- return {"cms_documents":len(cms_docs),"seo_documents":len(seo_docs),"published_html_pages":len(html_stats),"asset_files":len(asset_inventory),"css_classes":len(css_classes),"html_classes":len(html_classes),"html_classes_without_css_match":len(unstyled)}
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        self.tags[tag] += 1
+        for token in a.get("class", "").split():
+            self.classes[token] += 1
+        if a.get("id"):
+            self.ids[a["id"]] += 1
+        if "style" in a:
+            self.inline_styles += 1
+        self.inline_handlers += sum(1 for key in a if key.lower().startswith("on"))
+        if tag == "title":
+            self._in_title = True
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self._heading = [tag, ""]
+            if tag == "h1":
+                self.h1_count += 1
+        if tag == "meta":
+            self.meta.append(a)
+        if tag == "img":
+            self.images.append({
+                "src": a.get("src", ""),
+                "alt": a.get("alt"),
+                "width": a.get("width"),
+                "height": a.get("height"),
+                "loading": a.get("loading"),
+                "fetchpriority": a.get("fetchpriority"),
+            })
+        if tag == "a":
+            self.links.append({"href": a.get("href", ""), "text": ""})
+        if tag == "script":
+            if a.get("type", "").lower() == "application/ld+json":
+                self.jsonld.append({"type": "jsonld", "src": a.get("src")})
+            elif not a.get("src"):
+                self.inline_scripts += 1
+        if tag in ("script", "link", "img", "source"):
+            attr = "href" if tag == "link" else "src"
+            if a.get(attr):
+                item = {"tag": tag, "attribute": attr, "value": a[attr]}
+                self.assets.append(item)
+                if tag == "script":
+                    self.scripts.append(a[attr])
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        if self._heading is not None:
+            self._heading[1] += data
+        if self.links:
+            self.links[-1]["text"] += data
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+        if self._heading and tag == self._heading[0]:
+            self.headings.append({"tag": self._heading[0], "text": self._heading[1].strip()})
+            self._heading = None
+
+def collect_docs(docs_root: Path):
+    cms, seo, seen = [], [], set()
+    if not docs_root.is_dir():
+        return cms, seo, {"found": False, "root": str(docs_root)}
+    candidates = []
+    for rel in CMS_DOCS + SEO_DOCS:
+        candidates.append(docs_root / rel)
+    # Include adjacent SEO guidance and page-builder architecture documents without
+    # indiscriminately ingesting historical archives or unrelated module internals.
+    for p in walk_files(docs_root, TEXT_SUFFIXES):
+        rel = p.relative_to(docs_root).as_posix().lower()
+        if (("order-chatgpt/" in rel and any(h in rel for h in SEO_HINTS))
+                or ("architecture/" in rel and ("page" in rel or "section" in rel))):
+            candidates.append(p)
+    for path in candidates:
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        raw, error = read_text(path)
+        rel = path.relative_to(docs_root).as_posix()
+        item = {"path": str(path), "relative_path": rel, "bytes": path.stat().st_size}
+        if error:
+            item["warning"] = error
+        else:
+            item["text"] = raw
+        if any(h in rel.lower() for h in SEO_HINTS) or rel in SEO_DOCS:
+            seo.append(item)
+        else:
+            cms.append(item)
+    return cms, seo, {"found": True, "root": str(docs_root)}
+
+def analyze(site_root: Path, base_root: Path, tool_dir: Path):
+    site_root, base_root, tool_dir = Path(site_root), Path(base_root), Path(tool_dir)
+    docs_root = base_root.parent / "docs-cms"
+    published = base_root / "published" / "fa"
+    assets = base_root / "assets"
+    cms_docs, seo_docs, docs_status = collect_docs(docs_root)
+
+    css_files, js_files, asset_inventory = {}, {}, []
+    css_classes, css_ids, css_vars = set(), set(), set()
+    dynamic_js_classes, data_attributes = set(), set()
+    for path in walk_files(assets, CODE_SUFFIXES):
+        rel = path.relative_to(assets).as_posix()
+        asset_inventory.append({"path": rel, "bytes": path.stat().st_size})
+        if path.suffix.lower() == ".css":
+            raw, error = read_text(path)
+            if error:
+                css_files[rel] = {"warning": error}
+                continue
+            classes, ids = css_selectors(raw)
+            variables = set(re.findall(r"--([\w-]+)\s*:", strip_css_comments(raw)))
+            css_classes.update(classes); css_ids.update(ids); css_vars.update(variables)
+            css_files[rel] = {
+                "classes": sorted(classes), "ids": sorted(ids),
+                "variables": sorted(variables),
+                "media_queries": len(re.findall(r"@media\b", raw)),
+                "bytes": path.stat().st_size,
+            }
+        elif path.suffix.lower() in {".js", ".mjs"}:
+            raw, error = read_text(path)
+            if error:
+                js_files[rel] = {"warning": error}
+                continue
+            class_literals = set(re.findall(
+                r"""(?:classList\.(?:add|remove|toggle|contains)|className\s*=|className\s*\+=)\s*(?:\(\s*)?["']([_a-zA-Z][\w-]*)""",
+                raw
+            ))
+            data_attributes.update(re.findall(r"""dataset\.([a-zA-Z][\w-]*)""", raw))
+            dynamic_js_classes.update(class_literals)
+            js_files[rel] = {
+                "bytes": path.stat().st_size,
+                "class_literals": sorted(class_literals),
+                "data_attributes": sorted(set(re.findall(r"""dataset\.([a-zA-Z][\w-]*)""", raw))),
+                "uses_dom_ready": bool(re.search(r"DOMContentLoaded|readyState", raw)),
+            }
+
+    pages, html_classes, html_ids, tags = {}, Counter(), Counter(), Counter()
+    all_images, all_local_assets = [], []
+    if published.is_dir():
+        for path in walk_files(published, {".html", ".htm"}):
+            raw, error = read_text(path, limit=8_000_000)
+            if error:
+                pages[path.relative_to(published).as_posix()] = {"warning": error}
+                continue
+            parser = MarkupScan()
+            try:
+                parser.feed(raw)
+            except Exception as exc:
+                parser_error = str(exc)
+            else:
+                parser_error = None
+            rel = path.relative_to(published).as_posix()
+            meta_by_name = {}
+            for item in parser.meta:
+                key = item.get("name") or item.get("property") or item.get("http-equiv")
+                if key:
+                    meta_by_name[key.lower()] = item.get("content", "")
+            canonical = ""
+            for m in re.finditer(r"""<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)""", raw, re.I):
+                canonical = m.group(1)
+                break
+            page = {
+                "bytes": path.stat().st_size, "title": parser.title.strip(),
+                "meta": meta_by_name, "canonical": canonical,
+                "h1_count": parser.h1_count, "headings": parser.headings,
+                "classes": dict(parser.classes), "ids": dict(parser.ids),
+                "tags": dict(parser.tags), "images": parser.images,
+                "links": parser.links, "assets": parser.assets,
+                "inline_style_count": parser.inline_styles,
+                "inline_handler_count": parser.inline_handlers,
+                "inline_script_count": parser.inline_scripts,
+                "parser_warning": parser_error,
+            }
+            pages[rel] = page
+            html_classes.update(parser.classes); html_ids.update(parser.ids); tags.update(parser.tags)
+            all_images.extend({"page": rel, **item} for item in parser.images)
+            for item in parser.assets:
+                value = item["value"]
+                if value.startswith(("/", "./", "../")):
+                    all_local_assets.append({"page": rel, **item})
+
+    combined_classes = css_classes | dynamic_js_classes
+    class_usage = [
+        {"class": name, "html_usage": count,
+         "css_defined": name in css_classes, "js_referenced": name in dynamic_js_classes}
+        for name, count in html_classes.most_common()
+    ]
+    unmatched = [x for x in class_usage if not x["css_defined"] and not x["js_referenced"]]
+    unused_css = sorted(name for name in css_classes if name not in html_classes and name not in dynamic_js_classes)
+    missing_alt = [x for x in all_images if x.get("alt") is None]
+    missing_dimensions = [x for x in all_images if not x.get("width") or not x.get("height")]
+    pages_without_description = [name for name, page in pages.items()
+        if not page.get("meta", {}).get("description")]
+    pages_without_canonical = [name for name, page in pages.items() if not page.get("canonical")]
+    pages_h1_anomalies = [
+        {"page": name, "h1_count": page.get("h1_count")}
+        for name, page in pages.items() if page.get("h1_count") != 1
+    ]
+
+    out = tool_dir / "output"
+    out.mkdir(parents=True, exist_ok=True)
+    def dump(name, value):
+        (out / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    dump("cms-rules-index.json", cms_docs)
+    dump("seo-rules-index.json", seo_docs)
+    dump("html-patterns.json", {
+        "published_root": str(published), "pages": pages,
+        "class_usage": class_usage, "ids": html_ids.most_common(),
+        "tags": tags.most_common(), "sample_pages": list(pages)[:20],
+    })
+    dump("code-intelligence.json", {
+        "assets_root": str(assets), "css": css_files, "js": js_files,
+        "asset_inventory": asset_inventory,
+        "css_classes": sorted(css_classes), "css_ids": sorted(css_ids),
+        "css_variables": sorted(css_vars), "dynamic_js_classes": sorted(dynamic_js_classes),
+        "data_attributes": sorted(data_attributes),
+        "html_classes_without_css_or_js_match": unmatched,
+        "css_classes_not_seen_in_published_html": unused_css,
+    })
+    dump("seo-baseline.json", {
+        "published_pages": len(pages), "pages_without_description": pages_without_description,
+        "pages_without_canonical": pages_without_canonical,
+        "pages_with_h1_count_other_than_one": pages_h1_anomalies,
+        "images_missing_alt": missing_alt, "images_missing_dimensions": missing_dimensions,
+    })
+
+    report = [
+        "# CMS, SEO and code intelligence", "",
+        f"- CMS documentation: {docs_status['root']} (found: {docs_status['found']}; {len(cms_docs)} documents)",
+        f"- SEO guidance documents: {len(seo_docs)}",
+        f"- Published Persian HTML root: {published} ({len(pages)} pages)",
+        f"- Shared asset root: {assets} ({len(asset_inventory)} CSS/JS/font/icon files)",
+        f"- CSS class selectors: {len(css_classes)}; CSS variables: {len(css_vars)}",
+        f"- Classes used by published HTML: {len(html_classes)}",
+        f"- HTML classes without a static CSS/JS match: {len(unmatched)} (review only; dynamic selectors may be missed)",
+        f"- CSS classes not observed in published HTML: {len(unused_css)} (not automatically dead code)",
+        "",
+        "## Transfer and implementation rules",
+        "- Technical rules come from docs-cms; facts and identity for a new site come only from that site's docs-brand.",
+        "- AkamPack published HTML is a structural and compatibility reference, not a source of facts for another brand.",
+        "- Reuse a class only after confirming its CSS definition and relevant JS behavior.",
+        "- HTML class presence alone does not prove a class is styled or safe to reuse.",
+        "- Never automatically delete or rewrite existing classes, CSS, JS, or source assets.",
+        "- New page-exclusive CSS/JS belongs in its named page block; genuinely shared rules belong in shared sections.",
+        "- SEO workflow/order management is not part of HTML generation; only public-page SEO requirements are extracted.",
+        "- Static analysis is not a browser test and does not certify runtime behavior.",
+        "",
+        "## CSS and JS files",
+    ]
+    report += [f"- {name}" for name in sorted(asset_inventory[i]["path"] for i in range(len(asset_inventory)))]
+    report += ["", "## CMS documents"] + [f"- {item['relative_path']}" for item in cms_docs]
+    report += ["", "## SEO documents"] + [f"- {item['relative_path']}" for item in seo_docs]
+    report += ["", "## SEO baseline observations",
+        f"- Pages without meta description: {len(pages_without_description)}",
+        f"- Pages without canonical: {len(pages_without_canonical)}",
+        f"- Pages whose H1 count is not exactly one: {len(pages_h1_anomalies)}",
+        f"- Images without alt attribute: {len(missing_alt)}",
+        f"- Images without explicit width/height: {len(missing_dimensions)}",
+        "",
+        "These observations describe the current published sample; they are not copied blindly as ideal rules.",
+    ]
+    (out / "CMS_CODE_INTELLIGENCE.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+    return {
+        "cms_documents": len(cms_docs), "seo_documents": len(seo_docs),
+        "published_html_pages": len(pages), "asset_files": len(asset_inventory),
+        "css_classes": len(css_classes), "html_classes": len(html_classes),
+        "html_classes_without_css_or_js_match": len(unmatched),
+        "seo_baseline_pages_without_description": len(pages_without_description),
+    }
