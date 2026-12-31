@@ -433,26 +433,26 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
             if item.get("type")=="group":
                 rules.extend(appearance_rules(item.get("children",[]),item_path))
         return rules
-    css += "\\n".join(appearance_rules(spec["sections"])) + "\\n"
+    css += "\n".join(appearance_rules(spec["sections"])) + "\n"
     for group_index,section in enumerate(spec["sections"],1):
         if section.get("type")!="group":
             continue
         weights=section.get("column_weights")
         if weights:
             tracks=" ".join(f"minmax(0,{weight}fr)" for weight in weights)
-            css += f".{prefix}__group--weights-{group_index} {{ grid-template-columns:{tracks}; }}\\n"
+            css += f".{prefix}__group--weights-{group_index} {{ grid-template-columns:{tracks}; }}\n"
         for child_index,child in enumerate(section.get("children",[]),1):
             child_selector=f"#{prefix}-section-{group_index}-{child_index}"
             column_span=child.get("column_span",1)
             row_span=child.get("row_span",1)
             if column_span>1:
-                css += f"{child_selector} {{ grid-column:span {column_span}; }}\\n"
+                css += f"{child_selector} {{ grid-column:span {column_span}; }}\n"
             if row_span>1:
-                css += f"{child_selector} {{ grid-row:span {row_span}; }}\\n"
+                css += f"{child_selector} {{ grid-row:span {row_span}; }}\n"
             if column_span>1 or row_span>1:
-                css += f"@media (max-width:760px) {{ {child_selector} {{ grid-column:auto; grid-row:auto; }} }}\\n"
+                css += f"@media (max-width:760px) {{ {child_selector} {{ grid-column:auto; grid-row:auto; }} }}\n"
             if child.get("mobile_order") is not None:
-                css += f"@media (max-width:760px) {{ {child_selector} {{ order:{child['mobile_order']}; }} }}\\n"
+                css += f"@media (max-width:760px) {{ {child_selector} {{ order:{child['mobile_order']}; }} }}\n"
     js_text=""
     if any(section["type"]=="tabs" for section in spec["sections"]):
         js_path=out/"page-new.js"
@@ -494,7 +494,7 @@ document.querySelectorAll('[data-tabs]').forEach((root) => {
 });
 """
         js_code=js_code.replace("__PAGE_PREFIX__",prefix)
-        js_text=existing_js[:js_a]+"\\n"+js_code+existing_js[js_b:]
+        js_text=existing_js[:js_a]+"\n"+js_code+existing_js[js_b:]
     css_path=out/"page-new.css"; css_text=css_path.read_text(encoding="utf-8") if css_path.exists() else ""
     start,end=("/* "+page_name+" */","/* END "+page_name+" */")
     if css_text.count(start)!=1 or css_text.count(end)!=1: raise SystemExit("Expected exactly one empty page CSS block; run add-page and do not edit its block first.")
