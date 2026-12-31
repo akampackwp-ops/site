@@ -32,16 +32,22 @@ def _decls(body):
 def parse_css(source, origin):
     source=re.sub(r"/\*.*?\*/","",source,flags=re.S)
     rules=[]
-    # Flat rule parser preserves media context but deliberately does not evaluate cascade.
     pattern=re.compile(r"([^{}]+)\{([^{}]*)\}")
     for m in pattern.finditer(source):
         selector=m.group(1).strip()
-        if selector.startswith("@"):
-            continue
-        media=source[max(0,source.rfind("@media",0,m.start())):m.start()]
-        media_match=re.search(r"@media\s*([^{]+)",media)
+        if not selector or selector.startswith("@"):continue
+        stack=[]; active_media=[]
+        for token in re.finditer(r"@media\s*([^{]+)\{|@supports\s*([^{]+)\{|@container\s*([^{]+)\{|[{}]",source[:m.start()]):
+            value=token.group(0)
+            if value.endswith("{"):
+                kind="media" if value.startswith("@media") else ("supports" if value.startswith("@supports") else "container")
+                label=next((x for x in token.groups() if x),kind).strip()
+                stack.append((kind,label))
+            elif value=="}" and stack:stack.pop()
+        active_media=[label for kind,label in stack if kind=="media"]
         rules.append({"selector":selector,"declarations":_decls(m.group(2)),"origin":origin,
-                      "media_context":media_match.group(1).strip() if media_match else "base"})
+                      "media_context":" and ".join(active_media) if active_media else "base",
+                      "at_rule_context":[{"type":kind,"condition":label} for kind,label in stack]})
     return rules
 
 class PageScan(HTMLParser):
