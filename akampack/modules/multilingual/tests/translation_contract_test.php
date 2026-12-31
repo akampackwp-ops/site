@@ -174,6 +174,17 @@ $assert(str_contains($githubApiSource, 'shared-translations/multilingual-')
 $assert(str_contains($githubAdmin, 'cms_multilingual_receive_shared_translation_deliveries($translationDb, 100)'),
     'the manual GitHub receive action imports validated shared translation deliveries');
 
+$aggregateRefreshStart = strpos($service, 'function cms_multilingual_refresh_sent_aggregate_order(');
+$aggregateRefreshEnd = is_int($aggregateRefreshStart) ? strpos($service, "\nfunction ", $aggregateRefreshStart + 10) : false;
+if (is_int($aggregateRefreshStart) && !is_int($aggregateRefreshEnd)) $aggregateRefreshEnd = strlen($service);
+$aggregateRefreshSource = is_int($aggregateRefreshStart) && is_int($aggregateRefreshEnd)
+    ? substr($service, $aggregateRefreshStart, $aggregateRefreshEnd - $aggregateRefreshStart) : '';
+$assert($aggregateRefreshSource !== ''
+    && substr_count($aggregateRefreshSource, 'catch (CmsGitHubNotFoundException)') >= 2
+    && str_contains($aggregateRefreshSource, "return ['status' => 'missing']")
+    && str_contains($aggregateRefreshSource, "return ['status' => 'deleted']"),
+    'sent aggregate order refresh treats absent files as normal and confirms removal after final completion');
+
 $assert(str_contains($service, 'function cms_multilingual_shared_translation_notice_block')
     && str_contains($service, 'cms_multilingual_shared_translation_notice_block($locale, $sharedReviews)')
     && str_contains($service, 'if ($validRows === [] && $sharedReviews === []) continue;')
