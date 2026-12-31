@@ -5,3 +5,5 @@ images/*
 !images/.gitkeep
 output/*
 !output/.gitkeep
+workspaces/*
+!workspaces/.gitkeep
