@@ -48,6 +48,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $translationDb = cms_auth_db();
                 cms_multilingual_ensure_translation_notices_table($translationDb);
                 $translationBuild = cms_multilingual_process_queue($translationDb, 100);
+                if ((int) ($translationBuild['failed'] ?? 0) > 0) {
+                    throw new RuntimeException('ساخت یک یا چند فایل موقت ترجمه ناموفق بود؛ برای جلوگیری از ارسال سفارش با مقصد ناقص، اعلان‌ها منتشر نشدند.');
+                }
                 $openReviews = $translationDb->query(
                     "SELECT DISTINCT entry.source_content_id, entry.locale
                      FROM mod_multilingual_entries entry
