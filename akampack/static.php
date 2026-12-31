@@ -1251,6 +1251,29 @@ if ($canServe) {
                 1
             ) ?? $html;
         }
+
+        // Keep a root WebPage/WebDocument JSON-LD URL aligned with the route
+        // canonical while leaving nested image and organization URLs unchanged.
+        $html = preg_replace_callback(
+            '~(<script\\b(?=[^>]*\\btype\\s*=\\s*(["\\x27])application/ld\\+json\\2)[^>]*>)(.*?)(</script>)~is',
+            static function (array $matches) use ($canonicalUrl): string {
+                $structuredData = json_decode($matches[3], true);
+                if (!is_array($structuredData) || array_is_list($structuredData)
+                    || !isset($structuredData['url']) || !is_string($structuredData['url'])) {
+                    return $matches[0];
+                }
+                $structuredData['url'] = $canonicalUrl;
+                $encoded = json_encode(
+                    $structuredData,
+                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                        | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                );
+                return is_string($encoded)
+                    ? $matches[1] . $encoded . $matches[4]
+                    : $matches[0];
+            },
+            $html
+        ) ?? $html;
     }
     $defaultDescription = trim((string) ($seoSettings['default_description'] ?? ''));
     if ($defaultDescription !== '') {
