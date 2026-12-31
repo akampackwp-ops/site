@@ -241,11 +241,11 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             "production_ready": False,
         },
         "limitations": [
-            "This comparison uses DOM/browser diagnostics and element geometry, not pixel-diff or semantic visual understanding.",
+            "This comparison combines DOM/browser diagnostics, element geometry and bounded sampled PNG pixel differences; it does not provide semantic visual understanding.",
             "Section candidates are heuristic DOM samples; new, missing, or moved candidates require human interpretation.",
             "Content changes can legitimately move or resize sections; geometry changes are review flags, not automatic failures.",
             "A result without measured regressions is not proof of visual equivalence or production readiness.",
-            "Open the paired screenshots at the same viewport to inspect typography, image crop, color, spacing, and visual hierarchy.",
+            "Pixel differences are sampled evidence only; open the paired screenshots at the same viewport to inspect typography, image crop, color, spacing, and visual hierarchy.",
         ],
     }
 
@@ -322,7 +322,7 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             f'<h1>Before / after browser comparison · {html.escape(str(result["page"]))}</h1>'
             f'<p>Status: {html.escape(overall)} · Geometry changes requiring review: {geometry_review} · Pixel comparisons: {pixel_compared} viewport(s), changed: {pixel_changed}</p>'
             f'<div class="grid">{"".join(cards)}</div>'
-            '<p>DOM geometry is diagnostic evidence, not a pixel-perfect visual judgement. Human review remains required.</p>'
+            '<p>DOM geometry and sampled pixel differences are diagnostic evidence, not a semantic visual judgement. Human review remains required.</p>'
             '</main></html>'
         )
         gallery_path.write_text(gallery, encoding="utf-8")
