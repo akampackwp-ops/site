@@ -343,6 +343,13 @@ def browser_audit_command(args):
     from browser_audit import run_browser_audit
     result = run_browser_audit(target, TOOL_DIR / "output" / "pages", name, args.executable, args.timeout)
     print(json.dumps({"json": result["json_path"], "markdown": result["markdown_path"], "summary": result["summary"], "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
+def visual_compare_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from visual_comparison import build_visual_comparison
+    result = build_visual_comparison(TOOL_DIR / "output", name, args.audit)
+    print(json.dumps({"gallery": result["gallery"], "prompt": result["prompt"], "positive_references": result["positive_reference_count"], "captures": len(result["captures"]), "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -391,6 +398,10 @@ def main():
     p.add_argument("--executable", help="Optional Chromium executable path.")
     p.add_argument("--timeout", type=int, default=30000, help="Navigation timeout in milliseconds.")
     p.set_defaults(func=browser_audit_command)
+    p = sub.add_parser("visual-compare", help="Assemble browser captures and positively reviewed references into a multimodal comparison packet.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--audit", help="Optional browser-audit JSON path.")
+    p.set_defaults(func=visual_compare_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
