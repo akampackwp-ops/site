@@ -30,7 +30,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.102', 'published page identity routing migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.103', 'published page identity routing migration version is explicit');
 $assert(str_contains($settingsSource, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo);')
     && str_contains($settingsSource, '$mirrorSyncFailed')
     && substr_count($settingsSource, "cms_security_audit_log('multilingual_target_languages_updated'") === 1
@@ -239,10 +239,10 @@ $assert(($homeLocaleMap['locales']['fa'] ?? '') === 'آکام-پک'
     && !str_contains($moduleSource, "SET status = 'draft', html_hash = NULL")
     && !str_contains($moduleSource, "WHERE html_path LIKE 'published/ar/%' OR html_path LIKE 'published/en/%'"),
     'module upgrades preserve all existing Arabic/English target HTML and published translation records');
-$assert(str_contains($moduleSource, "slug = 'أكام-باك'")
-    && str_contains($moduleSource, "slug = 'akam-pack'")
-    && str_contains($moduleSource, "published/ar/page/akam-pack"),
-    'Arabic AkamPack page receives an Arabic slug with a guarded file and database path migration');
+$assert(!str_contains($moduleSource, "slug = 'أكام-باك'")
+    && !str_contains($moduleSource, "slug = 'akam-pack'")
+    && !str_contains($moduleSource, "published/ar/page/akam-pack"),
+    'the shared multilingual module contains no site-specific brand or page-slug migration');
 $assert(str_contains($serviceSource, 'function cms_multilingual_queue_source_changes(PDO $pdo')
     && str_contains($serviceSource, 'source-equivalent-changed'),
     'source edits enqueue HTML rebuilds for the Persian source and existing published locale pages');
@@ -267,7 +267,9 @@ $assert($noticeSource !== ''
     && str_contains($noticeSource, 'پیش از ترجمه انجام شود')
     && str_contains($noticeSource, 'data-*')
     && str_contains($noticeSource, 'سکشن‌های بدون تغییر را دست‌نخورده نگه دار')
-    && str_contains($noticeSource, 'گروه شرکت وطن گسترده ایرانیان پارسیان')
+    && str_contains($noticeSource, 'docs-brand')
+    && !str_contains($noticeSource, 'گروه شرکت وطن گسترده ایرانیان پارسیان')
+    && !str_contains($noticeSource, 'آکام‌پک')
     && str_contains($noticeSource, 'کدهای فنی PE، LDPE، LLDPE و HDPE')
     && str_contains($noticeSource, 'INSERT INTO mod_multilingual_translation_notices')
     && !str_contains($noticeSource, 'cms_github_workspace_request'),
