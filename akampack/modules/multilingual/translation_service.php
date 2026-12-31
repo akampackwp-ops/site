@@ -2263,6 +2263,10 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
 {
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    // Existing installations may still have Persian HTML generated before stable
+    // source IDs were introduced. Embed those IDs before indexing translated files
+    // so destination matching works even when the translated slug is different.
+    cms_multilingual_embed_source_identity_markers($pdo);
     $source = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa';
     if (is_link($source) || !is_dir($source) || !cms_multilingual_path_within(realpath($source) ?: '', $root)) {
         throw new RuntimeException('پوشه خروجی فارسی برای همگام‌سازی معتبر نیست.');
