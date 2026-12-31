@@ -148,6 +148,7 @@ html[dir="ltr"] body.public-site :not(svg):not(i):not(code):not(pre):not(kbd):no
 .public-site header.overlay .hem2-language-option:hover,.public-site header.overlay .hem2-language-option:focus-visible{background:#f3f7fc;color:#2459a8;outline:none}
 .public-site header.overlay .hem2-language-option:hover::after,.public-site header.overlay .hem2-language-option:focus-visible::after{color:#2459a8;transform:translateX(-2px)}
 html[dir="ltr"] .public-site header.overlay .hem2-language-menu{transform-origin:top right}
+html[dir="rtl"] .public-site header.overlay .hem2-language-menu{transform-origin:top left}
 html[dir="ltr"] .public-site header.overlay .hem2-language-option::after{content:"→"}
 html[dir="ltr"] .public-site header.overlay .hem2-language-option:hover::after,html[dir="ltr"] .public-site header.overlay .hem2-language-option:focus-visible::after{transform:translateX(2px)}
 @media(max-width:1000px){.public-site header.overlay .hem2-actions{gap:0}.public-site header.overlay .hem2-language>summary{min-height:42px;padding:7px 9px;font-size:11px}}
