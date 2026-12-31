@@ -10,6 +10,45 @@ from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
+    def test_javascript_graph_detects_use_before_const_declaration(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.js").write_text(
+                'console.log(menuState); const menuState = true;',
+                encoding="utf-8"
+            )
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [{"src": "/app.js"}]}},
+                {"app.js": {}}, root
+            )
+        finding = graph["lexical_binding_order_findings"][0]
+        self.assertEqual(finding["symbol"], "menuState")
+        self.assertEqual(finding["binding_kind"], "const")
+        self.assertEqual(
+            finding["status"], "possible_temporal_dead_zone_or_ordering_issue"
+        )
+
+    def test_javascript_graph_ignores_comments_and_quoted_text_for_binding_order(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.js").write_text(
+                '// menuState is documented here\\n'
+                'const note = "menuState";\\n'
+                'const menuState = true;',
+                encoding="utf-8"
+            )
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [{"src": "/app.js"}]}},
+                {"app.js": {}}, root
+            )
+        self.assertEqual(graph["lexical_binding_order_findings"], [])
+
     def test_library_global_audit_flags_missing_provider_evidence(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
