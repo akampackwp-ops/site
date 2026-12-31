@@ -212,7 +212,7 @@ class BrandKnowledgeTests(unittest.TestCase):
             self.assertEqual(agricultural["subject_context"], ["محصولات", "فیلم کشاورزی"])
             self.assertEqual(industrial["subject_context"], ["محصولات", "فیلم صنعتی"])
             self.assertIn(
-                {"type": "application", "explicit_terms": ["علوفه", "بسته‌بندی"]},
+                {"type": "application", "explicit_terms": ["علوفه", "یونجه", "بسته‌بندی"]},
                 agricultural["scope_signals"],
             )
             self.assertTrue(result["knowledge_map"]["sections"])
