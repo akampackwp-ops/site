@@ -2734,6 +2734,83 @@ function cms_multilingual_locale_queue_status(PDO $pdo): array
     return $status;
 }
 
+/**
+ * Verify the actual published HTML files before a locale can be exposed publicly.
+ * Database approval alone is insufficient: source-tree mirroring may preserve an
+ * older Persian placeholder at a translated destination path.
+ */
+function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $locale): bool
+{
+    if ($locale === 'fa'
+        || preg_match('/\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\z/D', $locale) !== 1) {
+        return false;
+    }
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) return false;
+    $publishedRoot = $root . DIRECTORY_SEPARATOR . 'published';
+    $localeRootPath = $publishedRoot . DIRECTORY_SEPARATOR . $locale;
+    if (is_link($publishedRoot) || is_link($localeRootPath) || !is_dir($localeRootPath)) return false;
+    $publishedReal = realpath($publishedRoot);
+    $localeReal = realpath($localeRootPath);
+    if (!is_string($publishedReal) || !is_string($localeReal)
+        || !cms_multilingual_path_within($localeReal, $publishedReal)) return false;
+
+    $statement = $pdo->prepare(
+        "SELECT e.source_content_id, e.content_type, e.html_path
+         FROM mod_multilingual_entries e
+         INNER JOIN content_items c ON c.public_id = e.source_content_id
+         WHERE e.locale = :locale AND e.status = 'published'
+           AND e.equivalence_verified = 1 AND c.status = 'published'
+         ORDER BY e.source_content_id"
+    );
+    $statement->execute(['locale' => $locale]);
+    $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+    if ($rows === []) {
+        $publishedSources = (int) $pdo->query(
+            "SELECT COUNT(*) FROM content_items WHERE status = 'published' AND content_type IN ('page','article')"
+        )->fetchColumn();
+        return $publishedSources === 0;
+    }
+
+    $prefix = 'published/' . $locale . '/';
+    $expectedDirection = cms_multilingual_locale_direction($locale);
+    foreach ($rows as $row) {
+        $sourceId = strtoupper((string) ($row['source_content_id'] ?? ''));
+        $contentType = (string) ($row['content_type'] ?? '');
+        $storedPath = str_replace('\\', '/', (string) ($row['html_path'] ?? ''));
+        if (preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $sourceId) !== 1
+            || !in_array($contentType, ['page', 'article'], true)
+            || !str_starts_with($storedPath, $prefix)) return false;
+        $relative = substr($storedPath, strlen($prefix));
+        if ($contentType === 'article' && !str_starts_with($relative, 'article/')) return false;
+        if ($contentType === 'page' && str_starts_with($relative, 'article/')) return false;
+        if (preg_match('~\A(?:[\p{L}\p{M}\p{N}\x{200C}_-]+/)*index\.html\z~uD', $relative) !== 1) return false;
+
+        $file = $localeRootPath . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        if (is_link($file) || !is_file($file)) return false;
+        $realFile = realpath($file);
+        if (!is_string($realFile) || !cms_multilingual_path_within($realFile, $localeReal)) return false;
+        $html = @file_get_contents($realFile);
+        if (!is_string($html) || $html === '' || strlen($html) > 33554432 || preg_match('//u', $html) !== 1) return false;
+
+        try {
+            cms_multilingual_assert_target_html_localized($html, $locale);
+        } catch (Throwable) {
+            return false;
+        }
+        if (preg_match('~<html\b([^>]*)>~i', $html, $htmlTag) !== 1
+            || preg_match('/\blang\s*=\s*(["\x27])(.*?)\1/i', (string) $htmlTag[1], $langMatch) !== 1
+            || preg_match('/\bdir\s*=\s*(["\x27])(.*?)\1/i', (string) $htmlTag[1], $dirMatch) !== 1
+            || html_entity_decode((string) $langMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8') !== $locale
+            || strtolower(html_entity_decode((string) $dirMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8')) !== $expectedDirection) {
+            return false;
+        }
+        $embeddedIdentity = cms_multilingual_html_source_identity($html);
+        if ($embeddedIdentity !== null && !hash_equals($sourceId, $embeddedIdentity)) return false;
+    }
+    return true;
+}
+
 /** Promote a re-enabled locale only after all current translations and public-output jobs succeed. */
 function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
 {
@@ -2771,6 +2848,7 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
         if ((int) $missingEntries->fetchColumn() !== 0) continue;
         $outstandingBuilds->execute(['locale' => $locale]);
         if ((int) $outstandingBuilds->fetchColumn() !== 0) continue;
+        if (!cms_multilingual_locale_public_html_is_complete($pdo, $locale)) continue;
         $markReady->execute(['locale' => $locale]);
         if ($markReady->rowCount() === 1) {
             $ready++;
@@ -2800,6 +2878,24 @@ function cms_multilingual_finalize_locale_readiness(PDO $pdo): int
 /** Write the small public-prefix to locale map consumed by static.php without bootstrapping PHP. */
 function cms_multilingual_build_locale_map(PDO $pdo): string
 {
+    // Recheck already-public locales as well: a mirrored Persian placeholder must
+    // never remain routable merely because its database translation row is approved.
+    $readyLocales = $pdo->query(
+        'SELECT locale FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_source = 0 AND is_public_ready = 1 ORDER BY locale'
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $revokeReady = $pdo->prepare(
+        'UPDATE mod_multilingual_languages SET is_public_ready = 0
+         WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 AND is_public_ready = 1'
+    );
+    $revokedAny = false;
+    foreach ($readyLocales as $readyLocaleValue) {
+        $readyLocale = (string) $readyLocaleValue;
+        if (cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)) continue;
+        $revokeReady->execute(['locale' => $readyLocale]);
+        $revokedAny = $revokedAny || $revokeReady->rowCount() === 1;
+    }
+
     $rows = $pdo->query(
         'SELECT locale, url_prefix FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 AND is_public_ready = 1 ORDER BY url_prefix'
@@ -2895,6 +2991,9 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
         }
     }
     cms_multilingual_build_homepage_map($pdo);
+    if ($revokedAny) {
+        cms_multilingual_build_sitemap($pdo);
+    }
     return $mapPath;
 }
 
