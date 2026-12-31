@@ -728,7 +728,9 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     );
     $updateTargetHash = $pdo->prepare(
         "UPDATE mod_multilingual_entries
-         SET html_hash = :hash,
+         SET slug = :slug,
+             html_path = :new_path,
+             html_hash = :hash,
              pending_body_html_path = IF(:current_source = 1, NULL, pending_body_html_path),
              source_hash = IF(:current_source = 1, :source_hash, source_hash),
              source_meta_hash = IF(:current_source = 1, :source_meta_hash, source_meta_hash),
@@ -838,6 +840,49 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         $remoteHtml
                     );
                 }
+                $translatedSlug = cms_multilingual_extract_translated_slug($remoteHtml);
+                if ($translatedSlug === null) {
+                    if (!empty($artifact['is_pending'])) {
+                        throw new RuntimeException('HTML ترجمه‌شده باید نشانگر نامک ترجمه‌شده داشته باشد: ' . $relativePath);
+                    }
+                    $translatedSlug = (string) $artifact['slug'];
+                }
+                $slugCollision = $pdo->prepare(
+                    'SELECT source_content_id FROM mod_multilingual_entries
+                     WHERE locale = :locale AND slug = :slug AND source_content_id <> :source_id LIMIT 1'
+                );
+                $slugCollision->execute([
+                    'locale' => (string) $artifact['locale'],
+                    'slug' => $translatedSlug,
+                    'source_id' => (string) $artifact['source_content_id'],
+                ]);
+                if ($slugCollision->fetchColumn() !== false) {
+                    throw new RuntimeException('نامک ترجمه‌شده برای محتوای دیگری در همین زبان استفاده شده است: ' . $translatedSlug);
+                }
+                $publishedRelativePath = cms_multilingual_content_html_path(
+                    (string) $artifact['locale'],
+                    (string) $artifact['type'],
+                    $translatedSlug
+                );
+                $publishedFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $publishedRelativePath);
+                if (is_link($publishedFile)
+                    || (file_exists($publishedFile) && !is_file($publishedFile))) {
+                    throw new RuntimeException('مسیر نامک ترجمه‌شده با فایل یا پیوند نامعتبر برخورد دارد: ' . $publishedRelativePath);
+                }
+                if ($publishedRelativePath !== $relativePath && is_file($publishedFile)) {
+                    if (!cms_multilingual_path_within(realpath($publishedFile) ?: '', $root)) {
+                        throw new RuntimeException('فایل مقصد نامک ترجمه‌شده خارج از ریشه سایت است.');
+                    }
+                    $existingPublishedHtml = file_get_contents($publishedFile);
+                    $existingPublishedIdentity = is_string($existingPublishedHtml)
+                        ? cms_multilingual_html_source_identity($existingPublishedHtml) : null;
+                    if (!is_string($existingPublishedHtml)
+                        || ($existingPublishedIdentity !== (string) $artifact['source_content_id']
+                            && !hash_equals(hash('sha256', $existingPublishedHtml), $remoteHash))) {
+                        throw new RuntimeException('فایل موجود در مسیر نامک ترجمه‌شده متعلق به محتوای دیگری است؛ انتشار متوقف شد.');
+                    }
+                }
+                $slugChanged = $translatedSlug !== (string) $artifact['slug'];
                 $localHash = is_file($file) ? (string) @hash_file('sha256', $file) : '';
                 $storedSha = is_array($stored) ? (string) ($stored['github_sha'] ?? '') : '';
                 $storedHash = is_array($stored) ? (string) ($stored['html_hash'] ?? '') : '';
@@ -845,22 +890,22 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     && !hash_equals((string) $artifact['current_source_hash'], (string) $artifact['translated_source_hash']);
                 if (!is_file($file) || !hash_equals($remoteHash, $localHash)
                     || !hash_equals($remoteSha, $storedSha) || !hash_equals($remoteHash, $storedHash)
-                    || $sourceRevisionNeedsPromotion || !empty($artifact['is_pending'])) {
-                    $publishedSegments = explode('/', (string) $relativePath);
+                    || $sourceRevisionNeedsPromotion || !empty($artifact['is_pending']) || $slugChanged) {
+                    $publishedSegments = explode('/', $publishedRelativePath);
                     if (array_pop($publishedSegments) !== 'index.html'
                         || count($publishedSegments) < 3
                         || $publishedSegments[0] !== 'published'
                         || $publishedSegments[1] !== (string) $artifact['locale']) {
                         throw new RuntimeException('مسیر محلی HTML مقصد برای انتشار ترجمه معتبر نیست: ' . $relativePath);
                     }
-                    // Keep the exact existing canonical/legacy page directory so the
-                    // local file, DB html_path and GitHub published path remain aligned.
+                    // Publish to the translated locale slug while preserving the
+                    // stable source identity and the exact HTML structure.
                     $directory = cms_multilingual_ensure_directory($root, $publishedSegments);
                     cms_multilingual_write_html($directory, 'index.html', $remoteHtml);
                     $aliasDirectorySegments = ['published', (string) $artifact['locale']];
                     if ($artifact['type'] === 'article') $aliasDirectorySegments[] = 'article';
                     $aliasDirectory = cms_multilingual_ensure_directory($root, $aliasDirectorySegments);
-                    cms_multilingual_write_html($aliasDirectory, (string) $artifact['slug'] . '.html', $remoteHtml);
+                    cms_multilingual_write_html($aliasDirectory, $translatedSlug . '.html', $remoteHtml);
                     $translatedTitle = '';
                     if (preg_match('~<h1\\b[^>]*>(.*?)</h1\\s*>~is', $remoteHtml, $titleMatch) === 1) {
                         $translatedTitle = trim(html_entity_decode(
@@ -875,6 +920,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     $isCurrent = $translationMatchesCurrentSource ? 1 : 0;
                     $translatedExcerpt = cms_multilingual_extract_translation_excerpt($remoteHtml);
                     $updateTargetHash->execute([
+                        'slug' => $translatedSlug,
+                        'new_path' => $publishedRelativePath,
                         'hash' => $remoteHash,
                         'source_hash' => $artifact['current_source_hash'],
                         'source_meta_hash' => hash('sha256', (string) ($artifact['source_title'] ?? '') . "\x1f" . (string) ($artifact['source_slug'] ?? '') . "\x1f" . (string) ($artifact['source_excerpt'] ?? '')),
@@ -885,6 +932,51 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         'excerpt' => $translatedExcerpt,
                         'path' => $relativePath,
                     ]);
+                    if ($slugChanged) {
+                        $redirectEntry = [
+                            'source_content_id' => (string) $artifact['source_content_id'],
+                            'locale' => (string) $artifact['locale'],
+                            'content_type' => (string) $artifact['type'],
+                            'slug' => (string) $artifact['slug'],
+                        ];
+                        cms_multilingual_record_equivalent_slug_aliases(
+                            $pdo,
+                            $root,
+                            $redirectEntry,
+                            $translatedSlug
+                        );
+                        $redirectRelativePath = 'published/' . (string) $artifact['locale'] . '/_redirects.html';
+                        $redirectFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $redirectRelativePath);
+                        if (is_link($redirectFile) || !is_file($redirectFile)
+                            || !cms_multilingual_path_within(realpath($redirectFile) ?: '', $root)) {
+                            throw new RuntimeException('فایل تغییر مسیر نامک ترجمه‌شده ساخته یا تأیید نشد.');
+                        }
+                        $redirectContent = file_get_contents($redirectFile);
+                        if (!is_string($redirectContent) || $redirectContent === '' || strlen($redirectContent) > 1_048_576) {
+                            throw new RuntimeException('محتوای تغییر مسیر نامک ترجمه‌شده معتبر نیست.');
+                        }
+                        try {
+                            $remoteRedirect = cms_github_workspace_request('GET', $redirectRelativePath);
+                        } catch (CmsGitHubNotFoundException $missingRedirect) {
+                            $remoteRedirect = [];
+                        }
+                        $redirectPayload = [
+                            'message' => 'Update translated locale slug redirects ' . (string) $artifact['locale'],
+                            'content' => base64_encode($redirectContent),
+                            'branch' => 'main',
+                        ];
+                        if (is_string($remoteRedirect['sha'] ?? null)
+                            && preg_match('/\\A[a-f0-9]{40}\\z/iD', $remoteRedirect['sha']) === 1) {
+                            $redirectPayload['sha'] = $remoteRedirect['sha'];
+                        }
+                        $redirectWritten = cms_github_workspace_request('PUT', $redirectRelativePath, $redirectPayload);
+                        $redirectSha = $redirectWritten['content']['sha'] ?? null;
+                        if (($redirectWritten['content']['path'] ?? null) !== $redirectRelativePath
+                            || !is_string($redirectSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $redirectSha) !== 1) {
+                            throw new RuntimeException('ثبت تغییر مسیر نامک ترجمه‌شده در GitHub تأیید نشد.');
+                        }
+                        $knownPaths[$redirectRelativePath] = true;
+                    }
                     if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
                         try {
                             $privateRoot = defined('CMS_PRIVATE_PATH') && is_string(CMS_PRIVATE_PATH)
@@ -903,10 +995,14 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         }
                     }
                     $upsert->execute(['path' => $remotePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
-                    if ($remotePath !== $relativePath) {
-                        $publishedExisting = cms_github_workspace_request('GET', $relativePath);
+                    if ($remotePath !== $publishedRelativePath) {
+                        try {
+                            $publishedExisting = cms_github_workspace_request('GET', $publishedRelativePath);
+                        } catch (CmsGitHubNotFoundException $missingPublishedPath) {
+                            $publishedExisting = [];
+                        }
                         $publishedPayload = [
-                            'message' => 'Publish reviewed locale HTML ' . $relativePath,
+                            'message' => 'Publish reviewed locale HTML ' . $publishedRelativePath,
                             'content' => base64_encode($remoteHtml),
                             'branch' => 'main',
                         ];
@@ -914,13 +1010,30 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             && preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedExisting['sha']) === 1) {
                             $publishedPayload['sha'] = $publishedExisting['sha'];
                         }
-                        $publishedWritten = cms_github_workspace_request('PUT', $relativePath, $publishedPayload);
+                        $publishedWritten = cms_github_workspace_request('PUT', $publishedRelativePath, $publishedPayload);
                         $publishedSha = $publishedWritten['content']['sha'] ?? null;
-                        if (($publishedWritten['content']['path'] ?? null) !== $relativePath
+                        if (($publishedWritten['content']['path'] ?? null) !== $publishedRelativePath
                             || !is_string($publishedSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedSha) !== 1) {
-                            throw new RuntimeException('ثبت HTML ترجمه‌شده در مسیر انتشار GitHub تأیید نشد: ' . $relativePath);
+                            throw new RuntimeException('ثبت HTML ترجمه‌شده در مسیر انتشار GitHub تأیید نشد: ' . $publishedRelativePath);
                         }
-                        $upsert->execute(['path' => $relativePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
+                        if ($slugChanged) {
+                            try {
+                                $oldPublished = cms_github_workspace_request('GET', $relativePath);
+                                $oldPublishedSha = is_string($oldPublished['sha'] ?? null) ? $oldPublished['sha'] : '';
+                                if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $oldPublishedSha) === 1) {
+                                    cms_github_workspace_request('DELETE', $relativePath, [
+                                        'message' => 'Remove old translated slug after canonical path migration',
+                                        'sha' => $oldPublishedSha,
+                                        'branch' => 'main',
+                                    ]);
+                                }
+                            } catch (CmsGitHubNotFoundException $missingOldPublishedPath) {
+                                // The first publication has no old canonical file to remove.
+                            }
+                            $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
+                                ->execute(['path' => $relativePath]);
+                        }
+                        $upsert->execute(['path' => $publishedRelativePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
                     }
                     $pulled[] = $remotePath;
                 } else {
