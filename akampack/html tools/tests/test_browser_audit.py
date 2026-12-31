@@ -1,9 +1,18 @@
 import sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from browser_audit import _normalize_url, summarize_snapshots
+from browser_audit import _normalize_url, summarize_snapshots, SNAPSHOT_SCRIPT
 
 class BrowserAuditTests(unittest.TestCase):
+    def test_snapshot_captures_computed_cascade_and_inherited_style_evidence(self):
+        self.assertIn("computedStyle:computedValues", SNAPSHOT_SCRIPT)
+        self.assertIn("ancestorComputedStyles:ancestors", SNAPSHOT_SCRIPT)
+        self.assertIn("stylesheetIndex:sheetIndex", SNAPSHOT_SCRIPT)
+        self.assertIn("sourceOrder:order", SNAPSHOT_SCRIPT)
+        self.assertIn("inaccessibleStylesheets", SNAPSHOT_SCRIPT)
+        self.assertIn("CSS.supports(rule.conditionText)", SNAPSHOT_SCRIPT)
+        self.assertIn("computedValue:computed.getPropertyValue(prop)", SNAPSHOT_SCRIPT)
+
     def test_local_html_is_converted_to_file_url(self):
         with tempfile.TemporaryDirectory() as tmp:
             page = Path(tmp) / "index.html"
