@@ -41,7 +41,7 @@ class PixelDiffTests(unittest.TestCase):
             heatmap = root / "heatmap.png"
             result = compare_pngs(a, b, heatmap_path=heatmap)
             self.assertTrue(heatmap.is_file())
-            self.assertTrue(heatmap.read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
+            self.assertTrue(heatmap.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
         self.assertEqual(result["status"], "compared")
         self.assertGreater(result["changed_percent"], 0)
         self.assertGreater(result["strong_changed_percent"], 0)
