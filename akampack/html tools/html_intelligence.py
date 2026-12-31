@@ -160,6 +160,18 @@ def collect_docs(docs_root: Path):
         if (("order-chatgpt/" in rel and any(h in rel for h in SEO_HINTS))
                 or ("architecture/" in rel and ("page" in rel or "section" in rel))):
             candidates.append(p)
+    # AkamPack SEO guidance is a secondary technical reference. Keep workflow
+    # instructions explicitly scoped so the HTML generator never becomes an order worker.
+    akam_seo_sources = [
+        ("order-chatgpt/seo/README.md", "operational-reference-only"),
+        ("order-chatgpt/seo/SEO_70_STAGE_IMPLEMENTATION.md", "sitewide-seo-architecture-reference"),
+        ("order-chatgpt/seo/SEO_NEXT_30_STAGES.md", "sitewide-seo-architecture-reference"),
+        ("order-chatgpt/content_studio/writing-standards/RESEARCH_SEO_AND_TAXONOMY.md", "content-and-research-guidance"),
+    ]
+    for rel, scope in akam_seo_sources:
+        source_path = base_root / rel
+        if source_path.is_file():
+            candidates.append(source_path)
     for path in candidates:
         if path in seen or not path.is_file():
             continue
@@ -167,6 +179,8 @@ def collect_docs(docs_root: Path):
         raw, error = read_text(path)
         rel = path.relative_to(docs_root).as_posix()
         item = {"path": str(path), "relative_path": rel, "bytes": path.stat().st_size}
+        if path.is_relative_to(base_root):
+            item["scope"] = "AkamPack technical reference only; do not transfer brand facts or SEO order workflow into generated HTML."
         if error:
             item["warning"] = error
         else:
@@ -338,7 +352,7 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
     ]
     report += [f"- {name}" for name in sorted(asset_inventory[i]["path"] for i in range(len(asset_inventory)))]
     report += ["", "## CMS documents"] + [f"- {item['relative_path']}" for item in cms_docs]
-    report += ["", "## SEO documents"] + [f"- {item['relative_path']}" for item in seo_docs]
+    report += ["", "## SEO documents"] + [f"- {item['relative_path']} ({item.get('scope', 'public SEO guidance')})" for item in seo_docs]
     report += ["", "## SEO baseline observations",
         f"- Pages without meta description: {len(pages_without_description)}",
         f"- Pages without canonical: {len(pages_without_canonical)}",
