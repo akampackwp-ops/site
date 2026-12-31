@@ -1,0 +1,31 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from interaction_audit import collect_interaction_issues
+
+class InteractionAuditTests(unittest.TestCase):
+    def test_reports_missing_fragment_and_unnamed_link(self):
+        issues=collect_interaction_issues({
+            "links":[{"visible":True,"text":"","href":"#missing"}],
+            "fragments":[{"href":"#missing","exists":False}],
+            "controls":[]},[],[])
+        codes={x["code"] for x in issues}
+        self.assertIn("link-no-detectable-name",codes)
+        self.assertIn("missing-fragment-target",codes)
+
+    def test_reports_unfocusable_controls_and_failed_reversible_probe(self):
+        issues=collect_interaction_issues({
+            "links":[],"fragments":[],
+            "controls":[{"visible":True,"disabled":False,"tabIndex":-1}]},
+            [{"kind":"details","changed":True,"restored":False}],[])
+        codes={x["code"] for x in issues}
+        self.assertIn("visible-control-not-keyboard-focusable",codes)
+        self.assertIn("details-toggle-probe-failed",codes)
+
+    def test_reports_navigation_and_runtime_errors(self):
+        issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
+        codes={x["code"] for x in issues}
+        self.assertIn("navigation-failed",codes)
+        self.assertIn("javascript-runtime-error",codes)
+
+if __name__=="__main__": unittest.main()
