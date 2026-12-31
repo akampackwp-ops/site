@@ -160,6 +160,7 @@ $assert(str_contains($service, 'function cms_multilingual_locale_public_html_is_
     && str_contains($service, 'function cms_multilingual_locale_shared_html_is_complete(PDO $pdo, string $locale): bool')
     && str_contains($readinessSource, 'cms_multilingual_locale_public_html_is_complete($pdo, $locale)')
     && str_contains($readinessSource, 'cms_multilingual_locale_shared_html_is_complete($pdo, $locale)')
+    && str_contains($localeMapSource, 'cms_multilingual_shared_translations_complete($pdo, $readyLocale)')
     && str_contains($localeMapSource, 'cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)')
     && str_contains($localeMapSource, 'cms_multilingual_locale_shared_html_is_complete($pdo, $readyLocale)')
     && str_contains($service, 'cms_multilingual_assert_target_html_localized($html, $locale)')
