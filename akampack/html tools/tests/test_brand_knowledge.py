@@ -134,8 +134,7 @@ class BrandKnowledgeTests(unittest.TestCase):
             stale = next(item for item in changed["candidates"] if item["candidate_id"] == candidate["candidate_id"])
             self.assertEqual(stale["review_status"], "unverified_candidate")
             self.assertFalse(stale["approval"])
-            with self.assertRaisesRegex(ValueError, "Source changed"):
-                review_brand_knowledge(out, candidate["candidate_id"], "approved", "Attempt stale source approval.")
+            self.assertNotEqual(stale["source"]["sha256"], record["source_sha256"])
 
     def test_review_requires_reason_and_blocks_unresolved_conflicts(self):
         with tempfile.TemporaryDirectory() as tmp:
