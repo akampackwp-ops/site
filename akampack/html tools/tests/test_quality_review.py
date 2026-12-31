@@ -62,6 +62,41 @@ class QualityReviewTests(unittest.TestCase):
    self.assertIn("claim_not_found_in_copy",codes)
    self.assertIn("unledgered_numeric_fact",codes)
 
+
+ def test_numeric_range_can_be_supported_by_multiple_cited_excerpts(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); self.setup_files(out)
+   packet_path=out/"pages"/"home.writing-packet.json"
+   packet=json.loads(packet_path.read_text(encoding="utf-8"))
+   packet["sections"][0]["evidence"]=[
+    {"source_id":"S001","path":"docs-brand/a.md","verbatim_excerpt":"حد پایین ضخامت ۲۰ میکرون است."},
+    {"source_id":"S002","path":"docs-brand/b.md","verbatim_excerpt":"حد بالای ضخامت ۳۰ میکرون است."}
+   ]
+   packet_path.write_text(json.dumps(packet,ensure_ascii=False),encoding="utf-8")
+   claim="ضخامت محصول از ۲۰ تا ۳۰ میکرون است."
+   draft={"sections":[{"section_id":"hero","body":claim,"claim_ledger":[
+    {"claim_text":claim,"source_ids":["S001","S002"],"source_paths":["docs-brand/a.md","docs-brand/b.md"],"qualifiers_preserved":True}
+   ]},{"section_id":"offer"}]}
+   path=out/"draft.json"; path.write_text(json.dumps(draft,ensure_ascii=False),encoding="utf-8")
+   codes={x["code"] for x in review_copy(out,"home.html",path)["review"]["findings"]}
+   self.assertNotIn("claim_value_not_in_source_excerpt",codes)
+   self.assertNotIn("claim_qualifiers_not_confirmed",codes)
+
+ def test_numeric_claim_requires_human_qualifier_confirmation(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); self.setup_files(out)
+   packet_path=out/"pages"/"home.writing-packet.json"
+   packet=json.loads(packet_path.read_text(encoding="utf-8"))
+   packet["sections"][0]["evidence"][0]["verbatim_excerpt"]="ظرفیت تولید ۲۰ تن در روز است."
+   packet_path.write_text(json.dumps(packet,ensure_ascii=False),encoding="utf-8")
+   claim="ظرفیت تولید ۲۰ تن در روز است."
+   draft={"sections":[{"section_id":"hero","body":claim,"claim_ledger":[
+    {"claim_text":claim,"source_ids":["S01"],"source_paths":["docs-brand/company.md"],"qualifiers_preserved":False}
+   ]},{"section_id":"offer"}]}
+   path=out/"draft.json"; path.write_text(json.dumps(draft,ensure_ascii=False),encoding="utf-8")
+   codes={x["code"] for x in review_copy(out,"home.html",path)["review"]["findings"]}
+   self.assertIn("claim_qualifiers_not_confirmed",codes)
+
  def test_requires_packet_and_valid_draft(self):
   with tempfile.TemporaryDirectory() as tmp:
    with self.assertRaises(SystemExit): review_copy(tmp,"home.html")
