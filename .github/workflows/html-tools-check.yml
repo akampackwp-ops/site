@@ -1,0 +1,35 @@
+name: HTML Tools checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "akampack/html tools/**"
+      - ".github/workflows/html-tools-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "akampack/html tools/**"
+      - ".github/workflows/html-tools-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  html-tools:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile Python modules
+        run: python -m py_compile "akampack/html tools/html_tools.py" "akampack/html tools/html_intelligence.py"
+      - name: Run HTML tools unit tests
+        run: python -m unittest discover -s "akampack/html tools/tests" -p "test_*.py" -v
