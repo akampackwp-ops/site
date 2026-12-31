@@ -82,6 +82,8 @@ class MarkupScan(HTMLParser):
         self.images, self.links, self.scripts = [], [], []
         self.canonical = ""
         self.hreflang = []
+        self.aria_refs, self.iframes = [], []
+        self.duplicate_class_tokens, self.structural_classes = [], []
         self._in_jsonld = False
         self._jsonld_buffer = []
         self.title = ""
@@ -96,8 +98,14 @@ class MarkupScan(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.tags[tag] += 1
-        for token in a.get("class", "").split():
+        class_tokens = a.get("class", "").split()
+        for token in class_tokens:
             self.classes[token] += 1
+        duplicates = [token for token, count in Counter(class_tokens).items() if count > 1]
+        if duplicates:
+            self.duplicate_class_tokens.extend(duplicates)
+        if tag in {"body", "main"} and class_tokens:
+            self.structural_classes.append({"tag": tag, "classes": class_tokens})
         if a.get("id"):
             self.ids[a["id"]] += 1
         if "style" in a:
@@ -109,6 +117,11 @@ class MarkupScan(HTMLParser):
             self._heading = [tag, ""]
             if tag == "h1":
                 self.h1_count += 1
+        for attr in ("aria-controls", "aria-labelledby", "aria-describedby", "aria-owns", "for"):
+            if a.get(attr):
+                self.aria_refs.extend({"attribute": attr, "target": value} for value in a[attr].split())
+        if tag == "iframe":
+            self.iframes.append({"src": a.get("src", ""), "title": a.get("title")})
         if tag == "meta":
             self.meta.append(a)
         if tag == "link":
@@ -298,6 +311,10 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
                 "inline_style_count": parser.inline_styles,
                 "inline_handler_count": parser.inline_handlers,
                 "inline_script_count": parser.inline_scripts,
+                "duplicate_class_tokens": parser.duplicate_class_tokens,
+                "structural_classes": parser.structural_classes,
+                "aria_refs": parser.aria_refs,
+                "iframes": parser.iframes,
                 "parser_warning": parser_error,
             }
             pages[rel] = page
@@ -307,6 +324,39 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
                 value = item["value"]
                 if value.startswith(("/", "./", "../")):
                     all_local_assets.append({"page": rel, **item})
+
+    css_directional_findings = []
+    rtl_letter_spacing_findings = []
+    for css_path, css_info in css_files.items():
+        if "warning" in css_info:
+            continue
+        raw, _ = read_text(assets / css_path)
+        clean = strip_css_comments(raw or "")
+        directional = sorted(set(re.findall(
+            r"(?<![\w-])(?:margin|padding|border-(?:left|right)-(?:width|style|color)|inset|scroll-margin|scroll-padding)-(?:left|right)\s*:",
+            clean, re.I
+        ) + re.findall(r"(?<![\w-])(?:left|right|float|clear|text-align)\s*:\s*(?:left|right)", clean, re.I)))
+        if directional:
+            css_directional_findings.append({"file": css_path, "properties": directional})
+        for block in re.finditer(r"([^{}]+)\{([^{}]*)\}", clean):
+            selector, declarations = block.group(1), block.group(2)
+            if re.search(r"(?:dir\s*=\s*['\"]?rtl|:lang\(\s*fa|\[lang\^?=\s*['\"]fa)", selector, re.I) and re.search(r"letter-spacing\s*:", declarations, re.I):
+                rtl_letter_spacing_findings.append({"file": css_path, "selector": selector.strip()[:180]})
+    aria_issues = []
+    structural_class_findings = []
+    duplicate_class_findings = []
+    iframe_findings = []
+    for page_name, page in pages.items():
+        known_ids = set(page.get("ids", {}))
+        for ref in page.get("aria_refs", []):
+            if ref["target"] not in known_ids:
+                aria_issues.append({"page": page_name, **ref})
+        if page.get("structural_classes"):
+            structural_class_findings.append({"page": page_name, "elements": page["structural_classes"]})
+        if page.get("duplicate_class_tokens"):
+            duplicate_class_findings.append({"page": page_name, "classes": page["duplicate_class_tokens"]})
+        if page.get("iframes"):
+            iframe_findings.append({"page": page_name, "iframes": page["iframes"]})
 
     combined_classes = css_classes | dynamic_js_classes
     class_pages = {}
@@ -379,6 +429,18 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
         "classes": class_usage,
         "classes_defined_in_css_but_not_seen_in_html": unused_css,
         "html_classes_without_static_css_or_js_match": unmatched,
+    })
+    dump("standards-findings.json", {
+        "inline_styles": [{"page": name, "count": page.get("inline_style_count", 0)} for name, page in pages.items() if page.get("inline_style_count", 0)],
+        "inline_event_handlers": [{"page": name, "count": page.get("inline_handler_count", 0)} for name, page in pages.items() if page.get("inline_handler_count", 0)],
+        "inline_scripts": [{"page": name, "count": page.get("inline_script_count", 0)} for name, page in pages.items() if page.get("inline_script_count", 0)],
+        "duplicate_class_tokens": duplicate_class_findings,
+        "classes_on_body_or_main_review": structural_class_findings,
+        "unresolved_aria_references": aria_issues,
+        "iframes_for_review": iframe_findings,
+        "physical_direction_css_for_review": css_directional_findings,
+        "letter_spacing_in_rtl_rules_for_review": rtl_letter_spacing_findings,
+        "note": "Static findings are review prompts, not automatic edit instructions. Some patterns may be valid CMS contracts or context-specific exceptions."
     })
     dump("seo-baseline.json", {
         "published_pages": len(pages), "pages_without_title": pages_without_title,
