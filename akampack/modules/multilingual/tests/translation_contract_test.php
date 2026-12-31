@@ -44,6 +44,9 @@ $assert($noticeSource !== ''
     && !str_contains($noticeSource, 'وطن گسترده ایرانیان')
     && !str_contains($noticeSource, 'آکام‌پک'),
     'each locale notice queues its private HTML draft and reads brand identity only from the active docs-brand reference');
+$assert(str_contains($noticeSource, 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ')
+    && str_contains($service, "str_contains(\$noticeContent, 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . \$artifact['source_fingerprint'])"),
+    'the notice fingerprint label matches the delivery handler so completed translation notices can close');
 
 $assert(str_contains($noticeSource, '$needsDraftBuild')
     && str_contains($noticeSource, 'Never rebuild an already-pending private draft during a routine settings save.')
