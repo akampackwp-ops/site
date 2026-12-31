@@ -1,0 +1,30 @@
+import sys, tempfile, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from browser_audit import _normalize_url, summarize_snapshots
+
+class BrowserAuditTests(unittest.TestCase):
+    def test_local_html_is_converted_to_file_url(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "index.html"
+            page.write_text("<html></html>", encoding="utf-8")
+            self.assertTrue(_normalize_url(page).startswith("file://"))
+
+    def test_missing_local_target_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit):
+                _normalize_url(Path(tmp) / "missing.html")
+
+    def test_summary_reports_viewport_specific_problems(self):
+        snapshots = [
+            {"name": "desktop", "snapshot": {"horizontalOverflow": False, "sections": [1], "brokenImages": [], "fonts": {"status": "loaded"}}, "page_errors": [], "failed_requests": []},
+            {"name": "mobile", "snapshot": {"horizontalOverflow": True, "sections": [1, 2], "brokenImages": [{"src": "bad.png"}], "fonts": {"status": "loading"}}, "page_errors": ["boom"], "failed_requests": [{"url": "bad.png"}]}
+        ]
+        summary = summarize_snapshots(snapshots)
+        self.assertEqual(summary["horizontal_overflow_viewports"], ["mobile"])
+        self.assertEqual(len(summary["broken_images"]), 1)
+        self.assertEqual(summary["page_errors"], 1)
+        self.assertEqual(summary["failed_requests"], 1)
+
+if __name__ == "__main__":
+    unittest.main()
