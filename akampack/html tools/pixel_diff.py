@@ -166,7 +166,7 @@ def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_thres
             strong += 1
         heatmap_row.extend((maximum, 0, 0))
         if (index + 1) % sample_width == 0:
-            heatmap_rows.append(b"\\x00" + bytes(heatmap_row))
+            heatmap_rows.append(b"\x00" + bytes(heatmap_row))
             heatmap_row.clear()
     count = len(before["samples"])
     if not count:
