@@ -621,7 +621,9 @@ def prepare_build_approval_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from build_authorization import create_approval_template
-    result = create_approval_template(workspace_root() / "output", name, args.spec, args.output)
+    config = active_project_config()
+    site_root = config.get("site_root", "")
+    result = create_approval_template(workspace_root() / "output", name, args.spec, args.output, site_root)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
