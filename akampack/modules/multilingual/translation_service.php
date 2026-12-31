@@ -3019,6 +3019,17 @@ function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOut
         || !is_string($robots) || !in_array($robots, ['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow'], true)) {
         throw new InvalidArgumentException('تنظیمات زبان مقصد معتبر نیست.');
     }
+    // Older installs may have had the ru-RU language row deleted manually before
+    // the canonical ru migration ran. In that case its historical prefix aliases
+    // can still point at ru-RU and falsely block enabling the replacement locale.
+    // Reassign only those orphaned aliases when no legacy language row remains.
+    if ($locale === 'ru') {
+        $legacyRussianExists = $pdo->query("SELECT 1 FROM mod_multilingual_languages WHERE locale = 'ru-RU' LIMIT 1")->fetchColumn();
+        if ($legacyRussianExists === false) {
+            $pdo->exec("UPDATE mod_multilingual_prefix_redirects SET locale = 'ru' WHERE locale = 'ru-RU'");
+        }
+    }
+
     $prefixAliasOwner = $pdo->prepare(
         'SELECT locale FROM mod_multilingual_prefix_redirects WHERE old_prefix = :prefix AND locale <> :locale LIMIT 1'
     );
