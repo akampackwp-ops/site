@@ -157,11 +157,14 @@ $localeMapEnd = is_int($localeMapStart) ? strpos($service, "\nfunction ", $local
 $localeMapSource = is_int($localeMapStart) && is_int($localeMapEnd)
     ? substr($service, $localeMapStart, $localeMapEnd - $localeMapStart) : '';
 $assert(str_contains($service, 'function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $locale): bool')
+    && str_contains($service, 'function cms_multilingual_locale_shared_html_is_complete(PDO $pdo, string $locale): bool')
     && str_contains($readinessSource, 'cms_multilingual_locale_public_html_is_complete($pdo, $locale)')
+    && str_contains($readinessSource, 'cms_multilingual_locale_shared_html_is_complete($pdo, $locale)')
     && str_contains($localeMapSource, 'cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)')
+    && str_contains($localeMapSource, 'cms_multilingual_locale_shared_html_is_complete($pdo, $readyLocale)')
     && str_contains($service, 'cms_multilingual_assert_target_html_localized($html, $locale)')
     && str_contains($service, '$expectedDirection = cms_multilingual_locale_direction($locale)'),
-    'locale readiness and existing public routes require real translated HTML with matching language, direction and no source-language text');
+    'locale readiness and public routes require current translated page HTML and freshly rebuilt localized shared header/footer');
 
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
