@@ -1014,7 +1014,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             if (count($synced) >= $limit) break;
             try {
                 $existingDraft = cms_github_workspace_request('GET', $remotePath);
-            } catch (CmsGitHubNotFoundException $missingDraft) {
+            } catch (CmsGitHubNotFoundException $missingDraftOnCreate) {
                 $existingDraft = [];
             }
             if (is_string($existingDraft['sha'] ?? null)
