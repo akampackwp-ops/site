@@ -5412,8 +5412,8 @@ function cms_multilingual_sync_locale_slug_redirects_to_github(PDO $pdo, int $li
                 throw new RuntimeException('فایل تغییر مسیر زبان معتبر یا امن نیست: ' . $relativePath);
             }
             $content = file_get_contents($file);
-            $decoded = is_string($content) ? json_decode($content, true) : null;
-            if (!is_string($content) || $content === '' || !is_array($decoded) || array_is_list($decoded)) {
+            $decoded = is_string($content) ? json_decode($content) : null;
+            if (!is_string($content) || $content === '' || !is_object($decoded)) {
                 throw new RuntimeException('ساختار فایل تغییر مسیر زبان معتبر نیست: ' . $relativePath);
             }
             try {
