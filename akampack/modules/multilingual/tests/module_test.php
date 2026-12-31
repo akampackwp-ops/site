@@ -31,7 +31,21 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.119', 'published page identity routing migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.120', 'shared navigation labels are registered in the multilingual module version');
+$literalSharedKeys = [];
+preg_match_all("/cms_multilingual_shared_value\\(\\$pdo,\\s*\\$locale,\\s*'([^']+)'/", $serviceSource, $sharedKeyMatches);
+foreach (array_unique($sharedKeyMatches[1] ?? []) as $sharedKey) {
+    $registered = in_array($sharedKey, $manifest['shared_strings'] ?? [], true);
+    foreach (($manifest['shared_components'] ?? []) as $patterns) {
+        foreach ($patterns as $pattern) {
+            if (str_ends_with($pattern, '*') ? str_starts_with($sharedKey, substr($pattern, 0, -1)) : $sharedKey === $pattern) {
+                $registered = true;
+                break 2;
+            }
+        }
+    }
+    $assert($registered, 'every literal shared UI key used by the renderer is translatable: ' . $sharedKey);
+}
 $assert(str_contains($githubPanelSource, 'مسیر انتشار مقصد:')
     && str_contains($githubPanelSource, 'فایل HTML مقصد برای ترجمه:')
     && str_contains($githubPanelSource, 'اثر انگشت منبع:')
