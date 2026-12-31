@@ -2940,7 +2940,8 @@ function cms_multilingual_build_locale_map(PDO $pdo): string
     $revokedAny = false;
     foreach ($readyLocales as $readyLocaleValue) {
         $readyLocale = (string) $readyLocaleValue;
-        if (cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)
+        if (cms_multilingual_shared_translations_complete($pdo, $readyLocale)
+            && cms_multilingual_locale_public_html_is_complete($pdo, $readyLocale)
             && cms_multilingual_locale_shared_html_is_complete($pdo, $readyLocale)) continue;
         $revokeReady->execute(['locale' => $readyLocale]);
         $revokedAny = $revokedAny || $revokeReady->rowCount() === 1;
