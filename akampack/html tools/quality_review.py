@@ -103,8 +103,11 @@ def review_copy(output_dir,page_name,draft_path=None):
                     valid_sources.append(source_record)
             claim_numbers = _numeric_values(claim_text)
             ledger_numbers.update(claim_numbers)
-            if claim_numbers and valid_sources and not any(claim_numbers.issubset(_numeric_values(item["excerpt"])) for item in valid_sources):
-                add("claim_value_not_in_source_excerpt","error",sid,"Claim contains numeric values not present together in any cited source excerpt.",{"claim_values":sorted(claim_numbers),"source_ids":ids})
+            cited_numbers = set().union(*(_numeric_values(item["excerpt"]) for item in valid_sources)) if valid_sources else set()
+            if claim_numbers and valid_sources and not claim_numbers.issubset(cited_numbers):
+                add("claim_value_not_in_source_excerpt","error",sid,"Claim contains numeric values absent from all cited source excerpts.",{"claim_values":sorted(claim_numbers),"cited_values":sorted(cited_numbers),"source_ids":ids})
+            if claim_numbers and claim.get("qualifiers_preserved") is not True:
+                add("claim_qualifiers_not_confirmed","error",sid,"Numeric claims require explicit human confirmation that conditions, ranges and qualifiers were preserved.",claim_text)
             if _factual_markers(claim_text) and not valid_sources:
                 add("factual_marker_without_valid_source","error",sid,"Product codes, units or standards require a valid packet source.",claim_text)
         unledgered_values = _numeric_values(text) - ledger_numbers
