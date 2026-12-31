@@ -1,0 +1,262 @@
+"""Build a conservative, source-traceable brand knowledge candidate ledger.
+
+This module extracts review candidates from docs-brand. It never approves facts,
+resolves contradictions, or treats a source document as inherently authoritative.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+NUMBER_RE = re.compile(r"(?<![\\w])[-+]?\\d+(?:[.,]\\d+)?")
+WORD_RE = re.compile(r"[\\w\\u0600-\\u06ff]+", re.UNICODE)
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?؟؛])\\s+|\\n+")
+SIGNAL_TERMS = {
+    "fa": ("است", "هست", "می‌باشد", "تولید", "ظرفیت", "دارای", "شامل", "عرضه", "ارائه", "تأسیس", "فعالیت", "گواهی", "استاندارد", "مجهز", "واقع", "تلفن", "آدرس", "درصد", "میکرون", "تن", "کیلوگرم"),
+    "en": (" is ", " are ", " has ", " have ", "produces", "manufactures", "capacity", "certified", "certificate", "standard", "located", "founded", "phone", "address", "ton", "kg", "micron", "%"),
+}
+STOP = {
+    "این", "آن", "برای", "با", "از", "در", "به", "را", "که", "می", "شود", "است", "هست", "بود", "باشد", "دارای", "شامل",
+    "the", "and", "for", "with", "from", "that", "this", "are", "was", "were", "has", "have", "is", "of", "in", "on",
+}
+CATEGORY_TERMS = {
+    "product_specification": ("مشخصات", "ضخامت", "عرض", "طول", "میکرون", "micron", "thickness", "width", "length", "ldpe", "lldpe", "hdpe", "pe"),
+    "capacity_or_output": ("ظرفیت", "تولید", "روزانه", "ماهانه", "سالانه", "تن", "کیلوگرم", "capacity", "production", "output", "ton", "kg"),
+    "certification_or_standard": ("گواهی", "استاندارد", "مجوز", "تأییدیه", "certified", "certificate", "standard", "license"),
+    "company_identity": ("شرکت", "گروه", "نام رسمی", "تأسیس", "مدیرعامل", "company", "group", "founded", "ceo"),
+    "contact_or_location": ("تلفن", "تماس", "آدرس", "نشانی", "ایمیل", "موبایل", "phone", "address", "email", "mobile", "located"),
+    "commercial_claim": ("بهترین", "بزرگترین", "پیشرو", "تضمین", "سریع‌ترین", "برترین", "best", "largest", "leading", "guarantee", "fastest"),
+}
+
+
+def _load_docs(path):
+    try:
+        value = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return value if isinstance(value, list) else []
+
+
+def _digits(value):
+    table = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    return value.translate(table)
+
+
+def _category(sentence):
+    folded = sentence.casefold()
+    for category, terms in CATEGORY_TERMS.items():
+        if any(term.casefold() in folded for term in terms):
+            return category
+    return "general_statement"
+
+
+def _tokens(sentence):
+    return {x.casefold() for x in WORD_RE.findall(sentence) if len(x) > 1 and x.casefold() not in STOP and not x.isdigit()}
+
+
+def _numbers(sentence):
+    normalized = _digits(sentence)
+    values = []
+    for match in NUMBER_RE.finditer(normalized):
+        raw = match.group(0).replace(",", ".")
+        try:
+            number = float(raw)
+        except ValueError:
+            continue
+        tail = normalized[match.end():match.end() + 18].strip().casefold()
+        unit = next((u for u in ("میکرون", "micron", "mm", "cm", "kg", "کیلوگرم", "تن", "ton", "%", "درصد", "سال", "روز") if tail.startswith(u)), "")
+        values.append({"value": number, "unit": unit})
+    return values
+
+
+def _source_hash(path, text):
+    return hashlib.sha256((path + "\\0" + text).encode("utf-8")).hexdigest()
+
+
+def _candidate_key(sentence):
+    return " ".join(sorted(_tokens(sentence)))
+
+
+def _similarity(left, right):
+    a, b = _tokens(left), _tokens(right)
+    return len(a & b) / max(1, len(a | b))
+
+
+def _extract(doc):
+    if not isinstance(doc, dict) or not isinstance(doc.get("text"), str):
+        return []
+    path = str(doc.get("path", "")).replace("\\\\", "/").lstrip("/")
+    if not path or path.startswith("../") or "/../" in path:
+        return []
+    text = doc["text"]
+    digest = _source_hash(path, text)
+    lines = text.splitlines()
+    candidates = []
+    offset = 0
+    line_starts = []
+    cursor = 0
+    for line_no, line in enumerate(lines, 1):
+        line_starts.append((cursor, line_no, line))
+        cursor += len(line) + 1
+    for raw in SENTENCE_SPLIT.split(text):
+        sentence = re.sub(r"^\\s{0,3}(?:#{1,6}\\s*|[-*+]\\s+|\\d+[.)]\\s+)", "", raw).strip()
+        if len(sentence) < 18:
+            offset += len(raw) + 1
+            continue
+        folded = sentence.casefold()
+        has_signal = any(term in folded for group in SIGNAL_TERMS.values() for term in group)
+        numbers = _numbers(sentence)
+        category = _category(sentence)
+        if not (numbers or has_signal or category in {"certification_or_standard", "company_identity", "commercial_claim"}):
+            offset += len(raw) + 1
+            continue
+        line_no = 1
+        for start, number, line in line_starts:
+            if start <= offset:
+                line_no = number
+            else:
+                break
+        candidates.append({
+            "candidate_id": f"F{len(candidates)+1:04d}",
+            "text": sentence[:1200],
+            "category": category,
+            "numbers": numbers,
+            "source": {
+                "path": "docs-brand/" + path,
+                "line": line_no,
+                "sha256": digest,
+                "document_sha256": doc.get("sha256"),
+            },
+            "review_status": "unverified_candidate",
+            "approval": False,
+            "_topic": _candidate_key(sentence),
+        })
+        offset += len(raw) + 1
+    return candidates
+
+
+def build_brand_knowledge(output_dir):
+    out = Path(output_dir)
+    docs_path = out / "brand-docs-index.json"
+    docs = _load_docs(docs_path)
+    candidates = []
+    document_warnings = []
+    for doc in docs:
+        if not isinstance(doc, dict):
+            continue
+        if doc.get("error") or not isinstance(doc.get("text"), str):
+            document_warnings.append({
+                "source_path": "docs-brand/" + str(doc.get("path", "")),
+                "warning": doc.get("error") or doc.get("warning") or "Document text is unavailable; not included.",
+            })
+            continue
+        candidates.extend(_extract(doc))
+
+    conflicts = []
+    by_topic = defaultdict(list)
+    for item in candidates:
+        if item["_topic"]:
+            by_topic[item["_topic"]].append(item)
+    seen_pairs = set()
+    for left_index, left in enumerate(candidates):
+        if not left["numbers"]:
+            continue
+        for right in candidates[left_index + 1:]:
+            if not right["numbers"] or left["source"]["sha256"] == right["source"]["sha256"] and left["source"]["line"] == right["source"]["line"]:
+                continue
+            if _similarity(left["text"], right["text"]) < 0.55:
+                continue
+            left_values = {(n["value"], n["unit"]) for n in left["numbers"]}
+            right_values = {(n["value"], n["unit"]) for n in right["numbers"]}
+            if left_values == right_values:
+                continue
+            pair = tuple(sorted((left["candidate_id"], right["candidate_id"])))
+            if pair in seen_pairs:
+                continue
+            seen_pairs.add(pair)
+            conflicts.append({
+                "conflict_id": f"C{len(conflicts)+1:04d}",
+                "type": "similar_statement_different_numeric_values",
+                "candidate_ids": list(pair),
+                "source_paths": [left["source"]["path"], right["source"]["path"]],
+                "statements": [left["text"], right["text"]],
+                "numeric_values": [left["numbers"], right["numbers"]],
+                "similarity": round(_similarity(left["text"], right["text"]), 4),
+                "status": "requires_human_resolution",
+                "resolution": None,
+                "blocking": True,
+            })
+
+    public_candidates = [{k: v for k, v in item.items() if not k.startswith("_")} for item in candidates]
+    conflicted_ids = {candidate_id for conflict in conflicts for candidate_id in conflict["candidate_ids"]}
+    for item in public_candidates:
+        if item["candidate_id"] in conflicted_ids:
+            item["review_status"] = "conflicted_requires_review"
+
+    knowledge = {
+        "schema_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "status": "review_required" if conflicts or public_candidates or document_warnings else "no_candidates_found",
+        "source_policy": {
+            "root": "docs-brand",
+            "candidate_extraction": "Conservative heuristic sentence extraction; not semantic fact verification.",
+            "source_hashes": "SHA-256 of source path and extracted document text, plus indexed document hash when available.",
+            "automatic_approval": False,
+            "automatic_conflict_resolution": False,
+            "images_and_filenames_are_not_fact_sources": True,
+        },
+        "summary": {
+            "documents_indexed": len(docs),
+            "candidate_count": len(public_candidates),
+            "conflict_count": len(conflicts),
+            "documents_unreadable_or_skipped": len(document_warnings),
+            "approved_candidate_count": 0,
+        },
+        "candidates": public_candidates,
+        "conflicts": conflicts,
+        "document_warnings": document_warnings,
+        "review_policy": [
+            "Every item is an unverified candidate, not an approved brand fact.",
+            "Verify the cited source and exact line before approval.",
+            "Resolve conflicts only with explicit human review and a documented reason; do not choose by file order or newest timestamp.",
+            "When two sources differ in scope, product, date, unit, or condition, record that distinction instead of forcing a single value.",
+            "Never infer company facts from photos, filenames, pixel analysis, design references, or the base site's identity.",
+        ],
+    }
+    json_path = out / "brand-knowledge.json"
+    md_path = out / "BRAND_KNOWLEDGE_REVIEW.md"
+    json_path.write_text(json.dumps(knowledge, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    lines = [
+        "# Brand knowledge review",
+        "",
+        f"- Status: {knowledge['status']}",
+        f"- Documents indexed: {len(docs)}",
+        f"- Unverified candidates: {len(public_candidates)}",
+        f"- Potential numeric conflicts: {len(conflicts)}",
+        "- Approved facts: 0 (this tool never auto-approves)",
+        "",
+        "> This is a review queue, not a verified knowledge base. Similar numeric statements are only potential conflicts.",
+    ]
+    for item in public_candidates:
+        lines += ["", f"## {item['candidate_id']} — {item['category']} — {item['review_status']}",
+                  item["text"], f"- Source: {item['source']['path']} (line {item['source']['line']})",
+                  f"- Source text hash: {item['source']['sha256']}"]
+        if item["numbers"]:
+            lines.append(f"- Numeric values: {json.dumps(item['numbers'], ensure_ascii=False)}")
+    for conflict in conflicts:
+        lines += ["", f"## {conflict['conflict_id']} — potential conflict",
+                  f"- Candidate IDs: {', '.join(conflict['candidate_ids'])}",
+                  f"- Similarity: {conflict['similarity']}",
+                  f"- Sources: {', '.join(conflict['source_paths'])}",
+                  "- Resolution: HUMAN REVIEW REQUIRED; no value selected."]
+    if document_warnings:
+        lines += ["", "## Documents needing attention"]
+        for warning in document_warnings:
+            lines.append(f"- {warning['source_path']}: {warning['warning']}")
+    lines += ["", "## Review rules"] + ["- " + rule for rule in knowledge["review_policy"]]
+    md_path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    return {"json": str(json_path), "markdown": str(md_path), "knowledge": knowledge}
