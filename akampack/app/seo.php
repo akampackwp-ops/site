@@ -298,7 +298,7 @@ function cms_seo_canonical_url(array $settings, string $type = 'home', string $s
     if (!in_array($type, ['page', 'article'], true) || preg_match('/\\A[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*\\z/uD', $slug) !== 1) {
         return '';
     }
-    $path = $type === 'article' ? '/article/' . rawurlencode($slug) : '/' . rawurlencode($slug);
+    $path = $type === 'article' ? '/article/' . rawurlencode($slug) . '/' : '/' . rawurlencode($slug) . '/';
     return $base . $path;
 }
 
