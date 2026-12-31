@@ -27,6 +27,28 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertTrue(any(node["kind"] == "gallery" for node in graph["nodes"]))
         self.assertTrue(any(node["kind"] == "dialog" for node in graph["nodes"]))
 
+    def test_interaction_dependency_graph_maps_data_attributes_to_interaction_contexts(self):
+        from interaction_audit import summarize_interaction_dependencies
+        inventory = {
+            "data_attribute_elements": [
+                {"id": "menu-trigger", "tag": "button", "classes": ["menu-toggle"],
+                 "attributes": ["data-menu-toggle"], "contexts": ["accessible-control"]},
+                {"id": "video-open", "tag": "button", "classes": ["video-button"],
+                 "attributes": ["data-open"], "contexts": ["modal-trigger"]},
+                {"id": "tabs-root", "tag": "div", "classes": ["tabs"],
+                 "attributes": ["data-tabs"], "contexts": ["tabs"]},
+                {"id": "gallery-item", "tag": "figure", "classes": ["photo"],
+                 "attributes": ["data-gallery-item"], "contexts": ["gallery"]}
+            ]
+        }
+        graph = summarize_interaction_dependencies(inventory)
+        contracts = graph["data_attribute_contracts"]
+        self.assertEqual(contracts["data-menu-toggle"]["contexts"], ["accessible-control"])
+        self.assertEqual(contracts["data-open"]["count"], 1)
+        self.assertEqual(contracts["data-tabs"]["contexts"], ["tabs"])
+        self.assertEqual(contracts["data-gallery-item"]["contexts"], ["gallery"])
+        self.assertTrue(any(edge["relation"] == "declares-data-attribute" for edge in graph["edges"]))
+
     def test_interaction_dependency_graph_is_empty_for_unrelated_inventory(self):
         from interaction_audit import summarize_interaction_dependencies
         graph = summarize_interaction_dependencies({})
