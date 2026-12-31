@@ -79,7 +79,7 @@ class MarkupScan(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.classes, self.ids, self.tags = Counter(), Counter(), Counter()
         self.assets, self.meta, self.headings = [], [], []
-        self.images, self.links, self.scripts = [], [], []
+        self.images, self.links, self.scripts, self.script_refs = [], [], [], []
         self.canonical = ""
         self.hreflang = []
         self.aria_refs, self.iframes = [], []
@@ -154,6 +154,11 @@ class MarkupScan(HTMLParser):
                 self.assets.append(item)
                 if tag == "script":
                     self.scripts.append(a[attr])
+                    self.script_refs.append({
+                        "src": a[attr], "type": a.get("type", ""),
+                        "async": "async" in a, "defer": "defer" in a,
+                        "nomodule": "nomodule" in a,
+                    })
 
     def handle_data(self, data):
         if self._in_jsonld:
@@ -227,6 +232,129 @@ def collect_docs(docs_root: Path, base_root: Path):
         else:
             cms.append(item)
     return cms, seo, {"found": True, "root": str(docs_root)}
+
+def _resolve_script_asset(src, assets_root, known_paths):
+    """Resolve a local HTML script URL conservatively to one file under assets."""
+    from urllib.parse import unquote, urlsplit
+    parsed = urlsplit(str(src))
+    if parsed.scheme or parsed.netloc:
+        return None, "external"
+    path = unquote(parsed.path).lstrip("/")
+    candidates = []
+    if path:
+        candidates.extend([path, path.removeprefix("assets/")])
+    matches = []
+    for candidate in candidates:
+        if candidate in known_paths and candidate not in matches:
+            matches.append(candidate)
+    if not matches and path:
+        basename = Path(path).name
+        basename_matches = [item for item in known_paths if Path(item).name == basename]
+        if len(basename_matches) == 1:
+            matches = basename_matches
+    if len(matches) == 1:
+        return matches[0], "resolved"
+    if len(matches) > 1:
+        return None, "ambiguous"
+    return None, "not-found"
+
+
+def build_javascript_dependency_graph(pages, js_files, assets_root):
+    """Infer literal script loading, module imports and DOM hooks without executing JS."""
+    assets_root = Path(assets_root)
+    known = set(js_files)
+    nodes, edges, unresolved = {}, [], []
+    page_loads = {}
+    def node(key, kind, **details):
+        nodes.setdefault(key, {"id": key, "kind": kind, **details})
+    def edge(source, target, relation, evidence):
+        edges.append({"from": source, "to": target, "relation": relation, "evidence": evidence})
+    import_pattern = re.compile(
+        r"""(?:\bimport\s*(?:[^;]*?\s+from\s*)?|\bexport\s+[^;]*?\s+from\s*|\brequire\s*\()\s*["']([^"']+)["']"""
+    )
+    selector_patterns = [
+        ("getElementById", re.compile(r"""\bgetElementById\s*\(\s*["']([^"']+)["']\s*\)""")),
+        ("querySelector", re.compile(r"""\bquerySelector(?:All)?\s*\(\s*["']([^"']+)["']\s*\)""")),
+        ("closest", re.compile(r"""\.closest\s*\(\s*["']([^"']+)["']\s*\)""")),
+    ]
+    for page_name, page in pages.items():
+        page_id = "page:" + page_name
+        node(page_id, "html-page", path=page_name)
+        page_loads[page_name] = []
+        for index, ref in enumerate(page.get("script_refs", [])):
+            src = ref.get("src", "")
+            resolved, status = _resolve_script_asset(src, assets_root, known)
+            script_id = "script:" + (resolved if resolved else src or f"inline:{page_name}:{index}")
+            node(script_id, "javascript-file" if resolved else ("external-script" if status == "external" else "unresolved-script"),
+                 path=resolved or src, resolution=status)
+            edge(page_id, script_id, "loads-script", {
+                "html_order": index, "async": bool(ref.get("async")),
+                "defer": bool(ref.get("defer")), "type": ref.get("type", ""),
+                "nomodule": bool(ref.get("nomodule")), "src": src
+            })
+            page_loads[page_name].append({"src": src, "resolved_asset": resolved, "resolution": status,
+                                          "html_order": index, "async": bool(ref.get("async")),
+                                          "defer": bool(ref.get("defer")), "type": ref.get("type", "")})
+            if status not in {"resolved", "external"}:
+                unresolved.append({"page": page_name, "src": src, "reason": status})
+    file_summaries = {}
+    for rel in sorted(known):
+        raw, error = read_text(assets_root / rel)
+        if error:
+            file_summaries[rel] = {"warning": error}
+            continue
+        source_id = "script:" + rel
+        node(source_id, "javascript-file", path=rel)
+        imports = []
+        for match in import_pattern.finditer(raw):
+            specifier = match.group(1)
+            if specifier.startswith((".", "/")):
+                from urllib.parse import urlsplit
+                clean = urlsplit(specifier).path
+                base = (Path(rel).parent / clean).as_posix()
+                candidates = [base]
+                if not Path(base).suffix:
+                    candidates.extend(base + ext for ext in (".js", ".mjs", ".json", "/index.js", "/index.mjs"))
+                resolved = next((candidate for candidate in candidates if candidate in known), None)
+                imports.append({"specifier": specifier, "resolved_asset": resolved,
+                                "resolution": "resolved" if resolved else "not-found"})
+                target_id = "script:" + (resolved or specifier)
+                node(target_id, "javascript-file" if resolved else "unresolved-module", path=resolved or specifier)
+                edge(source_id, target_id, "imports-module", "literal import/export/require specifier")
+                if not resolved:
+                    unresolved.append({"asset": rel, "specifier": specifier, "reason": "module-not-found"})
+            else:
+                imports.append({"specifier": specifier, "resolved_asset": None, "resolution": "package-or-bare"})
+        selectors = []
+        for kind, pattern in selector_patterns:
+            for match in pattern.finditer(raw):
+                selectors.append({"api": kind, "selector": match.group(1)})
+        event_names = sorted(set(re.findall(r"""\baddEventListener\s*\(\s*["']([a-zA-Z][\w:-]*)["']""", raw)))
+        data_names = sorted(set(re.findall(r"""\bdataset\.([a-zA-Z][\w]*)""", raw)))
+        class_names = sorted(set(re.findall(
+            r"""(?:classList\.(?:add|remove|toggle|contains)|className\s*=|className\s*\+=)\s*(?:\(\s*)?["']([_a-zA-Z][\w-]*)""", raw
+        )))
+        file_summaries[rel] = {
+            "imports": imports, "dom_selectors": selectors,
+            "event_types": event_names, "dataset_properties": data_names,
+            "class_literals": class_names,
+            "dom_ready_hooks": bool(re.search(r"DOMContentLoaded|readyState", raw)),
+        }
+    return {
+        "schema_version": 1, "status": "static_dependency_inference_requires_review",
+        "pages": page_loads, "javascript_assets": file_summaries,
+        "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
+        "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
+        "unresolved_references": unresolved,
+        "limitations": [
+            "Only literal script URLs, relative module specifiers, selector strings and event names are recognized.",
+            "Computed paths, bundler manifests, dynamic imports, aliases, minified or generated runtime wiring may be missed.",
+            "Bare module specifiers are recorded but not resolved because package metadata and bundler configuration are not interpreted.",
+            "A script loading edge or selector string does not prove runtime execution, ownership, or successful interaction.",
+            "JavaScript is read as text only and is never executed by this static analysis."
+        ]
+    }
+
 
 def analyze(site_root: Path, base_root: Path, tool_dir: Path):
     site_root, base_root, tool_dir = Path(site_root), Path(base_root), Path(tool_dir)
@@ -307,7 +435,7 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
                 "h1_count": parser.h1_count, "headings": parser.headings,
                 "classes": dict(parser.classes), "ids": dict(parser.ids),
                 "tags": dict(parser.tags), "images": parser.images,
-                "links": parser.links, "assets": parser.assets,
+                "links": parser.links, "assets": parser.assets, "script_refs": parser.script_refs,
                 "inline_style_count": parser.inline_styles,
                 "inline_handler_count": parser.inline_handlers,
                 "inline_script_count": parser.inline_scripts,
@@ -402,6 +530,7 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
         for name, page in pages.items() if page.get("h1_count") != 1
     ]
 
+    js_dependency_graph = build_javascript_dependency_graph(pages, js_files, assets)
     out = tool_dir / "output"
     out.mkdir(parents=True, exist_ok=True)
     def dump(name, value):
@@ -414,8 +543,10 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
         "class_usage": class_usage, "ids": html_ids.most_common(),
         "tags": tags.most_common(), "sample_pages": list(pages)[:20],
     })
+    dump("javascript-dependency-graph.json", js_dependency_graph)
     dump("code-intelligence.json", {
         "assets_root": str(assets), "css": css_files, "js": js_files,
+        "javascript_dependency_graph": js_dependency_graph,
         "asset_inventory": asset_inventory,
         "css_classes": sorted(css_classes), "css_ids": sorted(css_ids),
         "css_variables": sorted(css_vars), "dynamic_js_classes": sorted(dynamic_js_classes),
