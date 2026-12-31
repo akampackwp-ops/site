@@ -279,7 +279,7 @@ $assert(str_contains($githubPanelSource, 'grid-template-columns:repeat(4,minmax(
     && !str_contains($githubPanelSource, 'صف ترجمه زبان‌ها')
     && str_contains($githubPanelSource, 'سفارش یکپارچه ترجمه')
     && str_contains($githubPanelSource, '$moduleSummaryIndex === 2')
-    && str_contains($githubPanelSource, 'طول بصری متن ترجمه‌شده')
+    && str_contains($githubPanelSource, 'طول بصری ترجمه')
     && str_contains($githubPanelSource, 'رقم لاتین 0 تا 9')
     && str_contains($githubPanelSource, '$languageReviewsByLocale as $locale'),
     'translation remains in the compact summary card and its pending items share the unified order list');
