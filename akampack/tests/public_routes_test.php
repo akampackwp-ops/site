@@ -44,10 +44,12 @@ $assert(str_contains($static, 'Merge missing enabled locales into old and partia
     && str_contains($static, '$existingLanguageLocales')
     && str_contains($static, '$languageLabels[$locale]'),
     'cached partial language switchers are completed with missing enabled locale home links');
-$assert(str_contains($static, 'use ($pageIdentityRoutes, $resolvedSelectedHomepage, $type): string')
+$assert(str_contains($static, 'use ($pageIdentityRoutes, $resolvedSelectedHomepage, $type, $archiveRouteSuffix): string')
     && str_contains($static, "if (\$type === 'archive')")
-    && str_contains($static, "return \$archivePrefix . '/blog/';"),
-    'language switching from a blog archive stays on the target locale blog archive instead of falling back to its homepage');
+    && str_contains($static, "return \$archivePrefix . '/' . \$archiveRouteSuffix;")
+    && str_contains($static, "if (\$categorySlug !== '') \$archiveRouteSuffix .= 'category/' . rawurlencode(\$categorySlug) . '/';")
+    && str_contains($static, "if (\$archivePage > 1) \$archiveRouteSuffix .= 'page/' . \$archivePage . '/';"),
+    'language switching from a blog archive preserves its category and pagination on the target locale archive');
 
 $assert(str_contains($static, 'Legacy pages without a per-page switcher payload still receive the enabled locale options.')
     && str_contains($static, '$fallbackAnchors')
