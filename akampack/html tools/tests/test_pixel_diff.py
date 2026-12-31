@@ -13,7 +13,7 @@ from browser_regression import compare_browser_audits
 
 
 def _png(width, height, pixel):
-    rows = b"".join(b"\x00" + bytes(pixel(x, y)) for y in range(height) for x in range(width))
+    rows = b"".join(b"\x00" + b"".join(bytes(pixel(x, y)) for x in range(width)) for y in range(height))
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", binascii.crc32(kind + data) & 0xffffffff)
