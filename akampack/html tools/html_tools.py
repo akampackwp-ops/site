@@ -395,6 +395,13 @@ def compose_layout_command(args):
     result = write_composition_report(args.spec, name, TOOL_DIR / "output" / "pages", visual_profile)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
+def layout_concepts_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from layout_concepts import write_concepts
+    result = write_concepts(args.spec, name, TOOL_DIR / "output" / "pages")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
 def build_page_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -523,7 +530,12 @@ def main():
     p = sub.add_parser("compose-layout", help="Recommend a non-destructive visual composition for a structured page spec.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--spec", required=True, help="Structured page specification JSON.")
+    p.add_argument("--visual-profile", help="Reviewed visual-profile JSON; defaults to output/visual-profile.json.")
     p.set_defaults(func=compose_layout_command)
+    p = sub.add_parser("layout-concepts", help="Generate three alternative, non-destructive page-spec concepts.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--spec", required=True, help="Source page specification JSON.")
+    p.set_defaults(func=layout_concepts_command)
     p = sub.add_parser("build-page", help="Compile a reviewed structured JSON specification into semantic HTML and isolated page CSS.")
     p.add_argument("name", help="Target HTML filename; create its skeleton first with add-page.")
     p.add_argument("--spec", required=True, help="Structured page specification JSON.")
