@@ -737,8 +737,10 @@ $assert($wrongRootDirectionRejected, 'translated HTML root direction must match 
 $markerFingerprint = str_repeat('a', 64);
 $leadingMarkerHtml = '<!-- akampack-source-fingerprint: ' . $markerFingerprint . " -->\n<!doctype html><html lang=\"en\" dir=\"ltr\"></html>";
 $misplacedMarkerHtml = '<!doctype html><!-- akampack-source-fingerprint: ' . $markerFingerprint . " --><html lang=\"en\" dir=\"ltr\"></html>";
+$whitespacePrefixedMarkerHtml = "\n" . $leadingMarkerHtml;
 $assert(cms_multilingual_has_leading_source_fingerprint_marker($leadingMarkerHtml, $markerFingerprint)
-    && !cms_multilingual_has_leading_source_fingerprint_marker($misplacedMarkerHtml, $markerFingerprint),
+    && !cms_multilingual_has_leading_source_fingerprint_marker($misplacedMarkerHtml, $markerFingerprint)
+    && !cms_multilingual_has_leading_source_fingerprint_marker($whitespacePrefixedMarkerHtml, $markerFingerprint),
     'temporary HTML must keep its exact source fingerprint marker at the beginning of the document');
 $sourceShellHtml = '<!doctype html><html lang="fa" dir="rtl"><body><!--KAVEH_SHARED_HEADER--><main><p>متن فارسی</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
 $targetShellHtml = '<!doctype html><html lang="en" dir="ltr"><body><!--KAVEH_SHARED_HEADER--><main><p>English text</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
