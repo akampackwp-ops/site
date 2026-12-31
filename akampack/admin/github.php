@@ -120,7 +120,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             OR entry.source_meta_hash IS NULL
                             OR entry.source_meta_hash <> SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
                                  COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)
-                            OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> ''))
+                            OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> '')
+                         OR notice.status = 'pending')
                      ORDER BY entry.source_content_id, entry.locale"
                 )->fetchAll(PDO::FETCH_ASSOC);
                 $reviewLocalesBySource = [];
