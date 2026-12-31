@@ -798,8 +798,20 @@ $activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_
 
 <?php if (count($moduleCounts) > 0 || $languageReviewsByLocale !== []): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
-<?php $moduleSummaryIndex = 0; $renderLanguageSummaryCard = static function () use ($languageReviewPrompt): void { ?>
-<span class="github-module-summary-card"><strong><span>ترجمه محتوا</span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($languageReviewPrompt) ?>" aria-label="کپی دستورکار و موارد ترجمه" title="کپی دستورکار و موارد ترجمه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong></span>
+<?php $moduleSummaryIndex = 0; $renderLanguageSummaryCard = static function () use ($languageReviewPrompt, $languageReviewsByLocale): void {
+    $languageUnsentCount = 0;
+    $languageSentCount = 0;
+    foreach ($languageReviewsByLocale as $languageReviews) {
+        foreach ($languageReviews as $languageReview) {
+            if (($languageReview['notice_status'] ?? 'pending') === 'sent') {
+                $languageSentCount++;
+            } else {
+                $languageUnsentCount++;
+            }
+        }
+    }
+?>
+<span class="github-module-summary-card"><strong><span>ترجمه محتوا</span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($languageReviewPrompt) ?>" aria-label="کپی دستورکار و موارد ترجمه" title="کپی دستورکار و موارد ترجمه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>ارسال‌نشده: <?= $languageUnsentCount ?></span><span>ارسال‌شده: <?= $languageSentCount ?></span></span>
 <?php }; ?>
 
 <?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
