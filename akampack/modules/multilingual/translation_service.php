@@ -3880,6 +3880,7 @@ function cms_multilingual_site_origin(): string
         $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
         $origin = $scheme . '://' . $_SERVER['HTTP_HOST'];
     }
+    if ($origin === '' && $publicOrigin !== '') $origin = $publicOrigin;
     if ($origin === '') return $cached = '';
     $origin = rtrim($origin, '/');
     $parts = parse_url($origin);
