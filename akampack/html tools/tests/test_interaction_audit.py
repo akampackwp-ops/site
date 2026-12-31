@@ -418,6 +418,45 @@ class InteractionAuditTests(unittest.TestCase):
                                 "controlCount": 3, "accessibleName": True}]}]}, [], [])
         self.assertNotIn("semantic-form-group-no-accessible-name", [x["code"] for x in issues])
 
+
+    def test_reports_label_control_overlap(self):
+        inventory = {"forms": [{"id": "contact", "fields": [{
+            "id": "email", "visible": True, "disabled": False,
+            "visualRect": {"x": 20, "y": 40, "width": 180, "height": 32},
+            "labelGeometry": [{"visible": True, "containsControl": False,
+                               "rect": {"x": 20, "y": 30, "width": 180, "height": 32}}]
+        }]}]}
+        issues = collect_interaction_issues(inventory, [], [])
+        self.assertIn("form-label-control-visual-overlap", [x["code"] for x in issues])
+
+    def test_reports_large_label_control_gap(self):
+        inventory = {"forms": [{"id": "contact", "fields": [{
+            "id": "email", "visible": True, "disabled": False,
+            "visualRect": {"x": 20, "y": 120, "width": 180, "height": 32},
+            "labelGeometry": [{"visible": True, "containsControl": False,
+                               "rect": {"x": 20, "y": 20, "width": 180, "height": 24}}]
+        }]}]}
+        issues = collect_interaction_issues(inventory, [], [])
+        found = [x for x in issues if x["code"] == "form-label-control-large-visual-gap"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["gap_px"], 76.0)
+
+    def test_ignores_wrapping_label_and_normal_label_spacing(self):
+        inventory = {"forms": [{"id": "contact", "fields": [{
+            "id": "accept", "visible": True, "disabled": False,
+            "visualRect": {"x": 20, "y": 40, "width": 16, "height": 16},
+            "labelGeometry": [{"visible": True, "containsControl": True,
+                               "rect": {"x": 16, "y": 36, "width": 150, "height": 24}}]
+        }, {
+            "id": "email", "visible": True, "disabled": False,
+            "visualRect": {"x": 20, "y": 100, "width": 180, "height": 32},
+            "labelGeometry": [{"visible": True, "containsControl": False,
+                               "rect": {"x": 20, "y": 68, "width": 180, "height": 24}}]
+        }]}]}
+        codes = [x["code"] for x in collect_interaction_issues(inventory, [], [])]
+        self.assertNotIn("form-label-control-visual-overlap", codes)
+        self.assertNotIn("form-label-control-large-visual-gap", codes)
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
