@@ -112,8 +112,11 @@ $saveLanguageSource = is_int($saveLanguageStart) && is_int($saveLanguageEnd)
     ? substr($service, $saveLanguageStart, $saveLanguageEnd - $saveLanguageStart) : '';
 $assert($saveLanguageSource !== ''
     && str_contains($saveLanguageSource, 'SELECT locale FROM mod_multilingual_languages WHERE url_prefix = :prefix AND locale <> :locale LIMIT 1')
-    && strpos($saveLanguageSource, '$prefixLocaleOwner->fetchColumn()') < strpos($saveLanguageSource, 'INSERT INTO mod_multilingual_languages'),
-    'language saves reject another locale owning the same URL prefix before the upsert can overwrite its row');
+    && strpos($saveLanguageSource, '$prefixLocaleOwner->fetchColumn()') < strpos($saveLanguageSource, 'INSERT INTO mod_multilingual_languages')
+    && str_contains($saveLanguageSource, 'UPDATE mod_multilingual_languages')
+    && str_contains($saveLanguageSource, 'WHERE locale = :locale')
+    && !str_contains($saveLanguageSource, 'ON DUPLICATE KEY UPDATE url_prefix'),
+    'language saves update only the selected locale and cannot overwrite another row on a prefix collision');
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
