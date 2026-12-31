@@ -188,7 +188,10 @@ def _attribute_changed_regions(regions, changed_points, stride, image_width, ima
             "estimated_region_samples": estimated_samples,
             "changed_sample_percent_of_region": round(len(points) * 100 / estimated_samples, 2),
             "matched_css_rules": rules,
-            "css_evidence_status": "matched_rules_available" if rules else "no_matched_rules_captured",
+            "inline_declarations": (evidence.get("inlineDeclarations") or [])[:12],
+            "css_evidence_status": "matched_rules_available" if rules else (
+                "inline_declarations_available" if evidence.get("inlineDeclarations") else "no_matched_rules_captured"
+            ),
             "interpretation": "Spatial overlap only; nested elements overlap and this does not prove CSS causation.",
         })
     attributed.sort(key=lambda item: (item["changed_samples"], item["changed_sample_percent_of_region"]), reverse=True)
