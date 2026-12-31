@@ -178,6 +178,59 @@ def review_brand_knowledge(output_dir, candidate_id, decision, reason):
     return record
 
 
+def resolve_brand_conflict(output_dir, conflict_id, decision, reason, selected_candidate_id=None):
+    """Record an explicit human resolution tied to both exact source statements."""
+    decisions = {"distinguish", "prefer_first", "prefer_second", "neither_verified"}
+    if decision not in decisions:
+        raise ValueError("Decision must be distinguish, prefer_first, prefer_second, or neither_verified.")
+    reason = str(reason or "").strip()
+    if len(reason) < 20:
+        raise ValueError("A conflict resolution reason of at least 20 characters is required.")
+    out = Path(output_dir)
+    knowledge = json.loads((out / "brand-knowledge.json").read_text(encoding="utf-8"))
+    conflict = next((item for item in knowledge.get("conflicts", []) if item.get("conflict_id") == conflict_id), None)
+    if conflict is None:
+        raise ValueError(f"Unknown conflict ID: {conflict_id}")
+    ids = conflict.get("candidate_ids", [])
+    candidates = {item.get("candidate_id"): item for item in knowledge.get("candidates", [])}
+    if len(ids) != 2 or any(candidate_id not in candidates for candidate_id in ids):
+        raise ValueError("Conflict candidates are missing; rebuild the brand knowledge ledger.")
+    if decision in {"prefer_first", "prefer_second"}:
+        expected = ids[0] if decision == "prefer_first" else ids[1]
+        if selected_candidate_id and selected_candidate_id != expected:
+            raise ValueError("Selected candidate does not match the chosen conflict decision.")
+        selected_candidate_id = expected
+    elif selected_candidate_id:
+        raise ValueError("A selected candidate is only valid with prefer_first or prefer_second.")
+    signatures = [
+        {
+            "candidate_id": candidate_id,
+            "source_path": candidates[candidate_id]["source"]["path"],
+            "source_sha256": candidates[candidate_id]["source"]["sha256"],
+            "candidate_text_sha256": hashlib.sha256(candidates[candidate_id].get("text", "").encode("utf-8")).hexdigest(),
+        }
+        for candidate_id in ids
+    ]
+    ledger_path = out / "brand-knowledge-conflict-resolutions.json"
+    try:
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        ledger = {"schema_version": 1, "resolutions": []}
+    resolutions = ledger.get("resolutions", [])
+    if not isinstance(resolutions, list):
+        resolutions = []
+    record = {
+        "conflict_id": conflict_id, "decision": decision, "reason": reason,
+        "selected_candidate_id": selected_candidate_id, "candidate_signatures": signatures,
+        "resolved_at": datetime.now(timezone.utc).isoformat(),
+    }
+    resolutions = [item for item in resolutions if item.get("conflict_id") != conflict_id]
+    resolutions.append(record)
+    ledger["resolutions"] = resolutions
+    ledger_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return record
+
+
 def build_brand_knowledge(output_dir):
     out = Path(output_dir)
     docs_path = out / "brand-docs-index.json"
@@ -240,6 +293,40 @@ def build_brand_knowledge(output_dir):
         for item in review_ledger.get("reviews", [])
         if isinstance(item, dict)
     } if isinstance(review_ledger.get("reviews", []), list) else {}
+    resolution_path = out / "brand-knowledge-conflict-resolutions.json"
+    try:
+        resolution_ledger = json.loads(resolution_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        resolution_ledger = {}
+    resolution_by_id = {
+        item.get("conflict_id"): item
+        for item in resolution_ledger.get("resolutions", [])
+        if isinstance(item, dict)
+    } if isinstance(resolution_ledger.get("resolutions", []), list) else {}
+    for conflict in conflicts:
+        saved = resolution_by_id.get(conflict["conflict_id"])
+        if not saved:
+            continue
+        current_signatures = []
+        by_id = {item["candidate_id"]: item for item in candidates}
+        for candidate_id in conflict["candidate_ids"]:
+            item = by_id[candidate_id]
+            current_signatures.append({
+                "candidate_id": candidate_id,
+                "source_path": item["source"]["path"],
+                "source_sha256": item["source"]["sha256"],
+                "candidate_text_sha256": hashlib.sha256(item.get("text", "").encode("utf-8")).hexdigest(),
+            })
+        if saved.get("candidate_signatures") == current_signatures:
+            conflict["status"] = "resolved"
+            conflict["blocking"] = False
+            conflict["resolution"] = {
+                "decision": saved.get("decision"),
+                "reason": saved.get("reason"),
+                "selected_candidate_id": saved.get("selected_candidate_id"),
+                "resolved_at": saved.get("resolved_at"),
+            }
+
     public_candidates = [{k: v for k, v in item.items() if not k.startswith("_")} for item in candidates]
     conflicted_ids = {candidate_id for conflict in conflicts for candidate_id in conflict["candidate_ids"]}
     for item in public_candidates:
