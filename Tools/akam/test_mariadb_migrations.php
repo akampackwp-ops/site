@@ -1240,14 +1240,15 @@ try {
         $assert(cms_multilingual_locale_public_html_is_complete($pdo, 'ar')
             && !cms_multilingual_locale_public_html_is_complete($pdo, 'en'),
             'locale readiness inspects real translated HTML and rejects Persian text even when the database row is approved');
-        $assert(cms_multilingual_finalize_locale_readiness($pdo) === 1
-            && (int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'ar'")->fetchColumn() === 1
+        cms_multilingual_build_locale_map($pdo);
+        cms_multilingual_finalize_locale_readiness($pdo);
+        $assert((int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'ar'")->fetchColumn() === 1
             && (int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn() === 0,
-            'only the locale with complete, correctly localized public HTML is promoted to public readiness');
+            'only the locale with complete, correctly localized public HTML remains in public routing');
         $readyHtmlFixtures[0]['body'] = 'English homepage';
         $saveReadyHtmlFixture($readyHtmlFixtures[0]);
-        $assert(cms_multilingual_finalize_locale_readiness($pdo) === 1
-            && (int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn() === 1,
+        cms_multilingual_finalize_locale_readiness($pdo);
+        $assert((int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn() === 1,
             'English locale becomes public only after its persisted HTML file contains English text and matching LTR metadata');
 
         cms_multilingual_build_homepage_map($pdo);
