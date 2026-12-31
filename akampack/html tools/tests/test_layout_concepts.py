@@ -75,6 +75,19 @@ class LayoutConceptTests(unittest.TestCase):
         self.assertEqual(variants,{"narrative":"grid","image-led":"split","conversion":"table"})
 
 
+    def test_editorial_showcase_concepts_offer_distinct_magazine_compositions(self):
+        spec={"sections":[
+            {"type":"hero","heading":"Welcome"},
+            {"type":"editorial-showcase","heading":"Editorial","intro":"Intro","source":"facts.md",
+             "image":{"src":"/media/main.jpg","alt":"Main image"},
+             "blocks":[{"title":"A","body":"One","source":"facts.md"},{"title":"B","body":"Two","source":"facts.md"}]}
+        ]}
+        result=generate_concepts(spec,"about.html")
+        variants={item["id"]:item["spec"]["sections"][1].get("variant") for item in result["concepts"]}
+        self.assertEqual(variants,{"narrative":"essay","image-led":"asymmetric","conversion":"diptych"})
+        self.assertNotIn("variant",spec["sections"][1])
+
+
     def test_factory_story_concepts_offer_distinct_story_structures(self):
         spec={"sections":[
             {"type":"hero","heading":"Welcome"},
