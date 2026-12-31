@@ -1442,8 +1442,16 @@ function cms_multilingual_html_attribute_transform(string $html, ?callable $tran
             continue;
         }
         $updated = preg_replace_callback(
-            '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt)(\\s*=\\s*)(["\\x27])(.*?)\\3/is',
-            static function (array $match) use (&$nodes, &$nodeIndex, $translator): string {
+            '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt|value)(\\s*=\\s*)(["\\x27])(.*?)\\3/is',
+            static function (array $match) use (&$nodes, &$nodeIndex, $translator, $tagName, $part): string {
+                $attributeName = strtolower((string) $match[1]);
+                if ($attributeName === 'value') {
+                    if ($tagName !== 'input') return $match[0];
+                    if (preg_match('/\\btype\\s*=\\s*(["\\x27])(.*?)\\1/i', $part, $typeMatch) === 1
+                        && in_array(strtolower(trim((string) $typeMatch[2])), ['hidden', 'checkbox', 'radio', 'file', 'image', 'password'], true)) {
+                        return $match[0];
+                    }
+                }
                 $decoded = html_entity_decode((string) $match[4], ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 if (trim($decoded) === '' || preg_match('/\\p{L}/u', $decoded) !== 1) return $match[0];
                 if (preg_match('/\\A[\\s\\p{Z}]*/u', $decoded, $leadingMatch) !== 1
@@ -1944,7 +1952,7 @@ function cms_multilingual_html_protected_signature(string $html, string $locale,
         [$kind, $value] = array_pad(explode("\0", (string) $item, 2), 2, '');
         if ($kind === 'html_tag') {
             $value = preg_replace(
-                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt)\\s*=\\s*([\"']).*?\\2/is",
+                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt|value)\\s*=\\s*([\"']).*?\\2/is",
                 '$1=""',
                 $value
             ) ?? $value;
