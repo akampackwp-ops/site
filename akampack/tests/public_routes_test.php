@@ -60,6 +60,10 @@ $assert(str_contains($static, 'Legacy pages without a per-page switcher payload 
     && str_contains($static, '$fallbackAnchors')
     && str_contains($static, '$legacyLanguageSwitcher'),
     'legacy pages without language payloads receive the locale menu without overwriting existing menu markup');
+$assert(str_contains($static, 'Older translated HTML snapshots may still contain local-host hreflang URLs.')
+    && str_contains($static, 'cms_seo_host_is_nonproduction($alternateHost)')
+    && str_contains($static, '$canonicalBase . $alternatePath'),
+    'head hreflang alternate links from stale local snapshots are rewritten to the configured production origin');
 $assert(str_contains($static, '$pageRobotsDirective')
     && str_contains($static, 'Preserve the language/content-level robots policy')
     && str_contains($static, "'noindex,follow', 'noindex,nofollow'"),
