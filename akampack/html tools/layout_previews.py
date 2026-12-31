@@ -31,7 +31,7 @@ def _preview_document(source_html, css_name, js_name=None):
         doc=doc.replace("</body>",f'  <script src="{js_name}" defer></script>\\n</body>',1)
     return doc
 
-def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=False):
+def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=False, expected_page=None):
     report_path=Path(concepts_report).expanduser().resolve()
     try:
         report=json.loads(report_path.read_text(encoding="utf-8-sig"))
