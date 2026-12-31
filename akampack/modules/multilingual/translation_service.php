@@ -2345,9 +2345,12 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
         // Use that mapping to identify older translated files that predate HTML ID markers.
         $preferredPaths = [];
         $preferredIdentityByPath = [];
+        $publicPreferredPaths = [];
         $preferredQuery = $pdo->prepare(
-            'SELECT source_content_id, html_path FROM mod_multilingual_entries
-             WHERE locale = :locale AND html_path IS NOT NULL'
+            'SELECT e.source_content_id, e.html_path, e.status, l.is_public_ready
+             FROM mod_multilingual_entries e
+             LEFT JOIN mod_multilingual_languages l ON l.locale = e.locale
+             WHERE e.locale = :locale AND e.html_path IS NOT NULL'
         );
         $preferredQuery->execute(['locale' => $locale]);
         foreach ($preferredQuery->fetchAll(PDO::FETCH_ASSOC) as $preferredRow) {
@@ -2366,6 +2369,10 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
                 && preg_match('/[\\x00-\\x1f:]/', $relativePreferred) !== 1) {
                 $preferredPaths[$sourceIdentity] = $relativePreferred;
                 $preferredIdentityByPath[$relativePreferred] = $sourceIdentity;
+                if (($preferredRow['status'] ?? '') === 'published'
+                    && (int) ($preferredRow['is_public_ready'] ?? 0) === 1) {
+                    $publicPreferredPaths[$sourceIdentity] = $relativePreferred;
+                }
             }
         }
 
@@ -2453,7 +2460,9 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             }
             if ($identity !== null) {
                 $chosenByIdentity[$identity] = $destinationRelative;
-                $pageIdentityRoutes[$identity][$locale] = $destinationRelative;
+                if (($publicPreferredPaths[$identity] ?? null) === $destinationRelative) {
+                    $pageIdentityRoutes[$identity][$locale] = $destinationRelative;
+                }
             }
         }
 
