@@ -2264,8 +2264,17 @@ try {
             && ($localeRedirects['en'] ?? null) === 'eng'
             && isset($renamedSitemap[$renamedArticleUrl])
             && ($renamedSitemap[$sourceArticleUrl]['en'] ?? null) === $renamedArticleUrl,
-            'after readiness is restored, the new prefix, old-prefix redirect and reciprocal sitemap hreflang are published together; readiness='
-                . json_encode($localeReadinessDiagnostic, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            'after readiness is restored, the new prefix, old-prefix redirect and reciprocal sitemap hreflang are published together; diagnostics='
+                . json_encode([
+                    'readiness' => $localeReadinessDiagnostic,
+                    'map' => $localeMap,
+                    'redirects' => $localeRedirects ?? null,
+                    'pending_exists' => is_file($localePendingPath),
+                    'sitemap_keys' => array_keys($renamedSitemap),
+                    'source_article' => $sourceArticleUrl,
+                    'target_article' => $renamedArticleUrl,
+                    'prefix_redirect_rows' => $pdo->query('SELECT old_prefix, locale FROM mod_multilingual_prefix_redirects')->fetchAll(PDO::FETCH_ASSOC),
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         $preservedEnglishRows = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = 'en'"
