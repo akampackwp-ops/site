@@ -1042,9 +1042,10 @@ if (($settings['updated_at'] ?? null) === null) {
 </form>
 </section>
 <?php
-$githubConnectionStatus = ['connected' => false, 'account' => '', 'updated_at' => '', 'last_checked_at' => ''];
+$githubConnectionStatus = ['connected' => false, 'account' => '', 'repository' => '', 'branch' => '', 'repository_verified_at' => '', 'updated_at' => '', 'last_checked_at' => ''];
+$githubRepositorySettings = cms_github_repository_settings();
 try { $githubConnectionStatus = cms_github_connection_status(); }
-catch (Throwable $exception) { error_log('Central GitHub connection status unavailable: ' . get_class($exception)); }
+catch (Throwable $exception) { error_log('GitHub connection status unavailable: ' . get_class($exception)); }
 $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
 ?>
 <section class="panel connection-panel settings-social-card">
@@ -1056,6 +1057,18 @@ $githubConnectionAction = CMS_BASE_PATH . '/admin/github.php';
         <input type="hidden" name="return_to_settings" value="1">
         <label>توکن دسترسی GitHub<input type="password" name="github_token" data-secret-reveal="github" dir="ltr" autocomplete="new-password" spellcheck="false" maxlength="4096" value="" placeholder="<?= $githubConnected ? '••••••••••••••••' : 'توکن با دسترسی Contents مخزن مقصد' ?>" aria-label="توکن GitHub؛ برای حفظ توکن ذخیره‌شده خالی بگذار"></label>
         <button type="submit" class="<?= $githubConnected ? 'danger-button' : '' ?>" data-save-indicator><?= $githubConnected ? 'قطع اتصال' : 'ذخیره اتصال' ?></button>
+    </form>
+    <form method="post" action="<?= cms_escape($githubConnectionAction) ?>" class="settings-form" autocomplete="off">
+        <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+        <input type="hidden" name="action" value="save_github_repository">
+        <input type="hidden" name="return_to_settings" value="1">
+        <div class="fields">
+            <label>مخزن خصوصی GitHub<input type="text" name="github_repository" dir="ltr" autocomplete="off" spellcheck="false" maxlength="201" value="<?= cms_escape((string) $githubRepositorySettings['repository']) ?>" placeholder="owner/repository" required></label>
+            <label>شاخه GitHub<input type="text" name="github_branch" dir="ltr" autocomplete="off" spellcheck="false" maxlength="120" value="<?= cms_escape((string) $githubRepositorySettings['branch']) ?>" placeholder="main" required></label>
+        </div>
+        <p class="hint">مخزن و شاخه پس از ذخیره از GitHub بررسی می‌شوند. مخزن باید خصوصی باشد و توکن اتصال مجوز نوشتن داشته باشد.</p>
+        <button type="submit" data-save-indicator>ذخیره و تأیید مخزن و شاخه</button>
+        <p class="hint">وضعیت تأیید: <?= !empty($githubConnectionStatus['repository_verified_at']) ? 'تأییدشده' : 'نیازمند آزمایش اتصال' ?></p>
     </form>
 </section>
 <?php if ($googleReportsAvailable): ?>
