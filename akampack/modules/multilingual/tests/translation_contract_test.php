@@ -100,10 +100,17 @@ $assert($syncSource !== ''
     && str_contains($syncSource, 'SELECT html_path, NULL AS pending_body_html_path, html_hash')
     && str_contains($syncSource, 'SELECT entry.html_path, entry.pending_body_html_path, COALESCE(entry.html_hash'),
     'HTML sync UNION branches expose the same ten columns in the same order, including the pending draft path');
-$assert(str_contains($syncSource, 'catch (CmsGitHubNotFoundException $missingDraft)')
-    && str_contains($syncSource, "!empty(\$artifact['is_pending'])")
-    && str_contains($syncSource, '$remotePath !== $relativePath'),
-    'a not-yet-created pending translation draft is treated as expected and cannot block consolidated order publication');
+$missingDraftCatchStart = strpos($syncSource, 'catch (CmsGitHubNotFoundException $missingDraft)');
+$missingDraftCatchEnd = is_int($missingDraftCatchStart)
+    ? strpos($syncSource, '$remoteSha =', $missingDraftCatchStart) : false;
+$missingDraftCatch = is_int($missingDraftCatchStart) && is_int($missingDraftCatchEnd)
+    ? substr($syncSource, $missingDraftCatchStart, $missingDraftCatchEnd - $missingDraftCatchStart) : '';
+$assert($missingDraftCatch !== ''
+    && str_contains($missingDraftCatch, "!empty(\$artifact['is_pending'])")
+    && !str_contains($missingDraftCatch, 'continue;')
+    && str_contains($syncSource, 'catch (CmsGitHubNotFoundException $missingDraftOnCreate)')
+    && str_contains($syncSource, 'Create source-derived translation HTML draft'),
+    'an expected draft 404 falls through to the safe private-draft creation path and does not block consolidated order publication');
 $assert($mirrorSource !== ''
     && str_contains($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);')
     && strpos($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);') < strpos($mirrorSource, '$source = $root')
