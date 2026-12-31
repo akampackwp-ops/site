@@ -108,7 +108,7 @@ $assert(str_contains($syncSource, 'cms_multilingual_extract_translated_slug($rem
     'receiving translated HTML updates the locale slug, canonical HTML path and old-slug redirects by stable source identity');
 $assert(str_contains($syncSource, '$siteRemotePrefix = $siteFolderName . \'/\';')
     && str_contains($syncSource, '$remotePath = $siteRemotePrefix . $remoteRelativePath')
-    && str_contains($syncSource, '$publishedRemotePath = $siteRemotePrefix . (string) $relativePath')
+    && str_contains($syncSource, '$remotePublishedPath = $siteRemotePrefix . (string) $relativePath')
     && str_contains($syncSource, "SET html_path = CONCAT(:prefix, html_path)")
     && str_contains($service, '$remotePath = $siteFolderName . \'/\' . $relativePath'),
     'HTML and redirect API paths are rooted under the actual site folder in the GitHub repository, with legacy artifact paths migrated safely');
