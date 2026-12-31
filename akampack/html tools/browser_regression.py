@@ -180,6 +180,16 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
                 "result": "improved" if old["navigation_error"] else "regressed",
             })
         layout_changes = _compare_section_geometry(bmap[name], amap[name])
+        pixel_diff = {"status": "unavailable", "reason": "Before/after screenshot path unavailable."}
+        if old.get("screenshot") and new.get("screenshot"):
+            from pixel_diff import compare_pngs
+            pixel_diff = compare_pngs(old["screenshot"], new["screenshot"])
+            if pixel_diff.get("status") == "dimension_mismatch":
+                changes.append({"metric": "pixel_diff_dimensions", "before": pixel_diff.get("before_dimensions"),
+                                "after": pixel_diff.get("after_dimensions"), "result": "changed_review"})
+            elif pixel_diff.get("status") == "compared" and pixel_diff.get("changed_pixels", 0) > 0:
+                changes.append({"metric": "pixel_diff", "before": 0,
+                                "after": pixel_diff.get("changed_percent"), "result": "changed_review"})
         outcomes = {x["result"] for x in changes}
         if "regressed" in outcomes:
             status = "regression_detected"
@@ -193,12 +203,14 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             status = "no_measurable_change"
         rows.append({
             "viewport": name, "status": status, "before": old, "after": new,
-            "changes": changes, "layout_changes": layout_changes,
+            "changes": changes, "layout_changes": layout_changes, "pixel_diff": pixel_diff,
         })
 
     regression = sum(x["status"] == "regression_detected" for x in rows)
     improvements = sum(x["status"] == "measurable_improvement" for x in rows)
     geometry_review = sum(len(x.get("layout_changes", [])) for x in rows)
+    pixel_compared = sum(x.get("pixel_diff", {}).get("status") == "compared" for x in rows)
+    pixel_changed = sum(x.get("pixel_diff", {}).get("status") == "compared" and x.get("pixel_diff", {}).get("changed_pixels", 0) > 0 for x in rows)
     if regression:
         overall = "regressions_detected"
     elif geometry_review:
@@ -219,6 +231,8 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             "regression_viewports": regression,
             "improved_viewports": improvements,
             "layout_changes_needing_review": geometry_review,
+            "pixel_diff_viewports_compared": pixel_compared,
+            "pixel_diff_viewports_changed": pixel_changed,
             "status": overall,
         },
         "viewports": rows,
@@ -262,6 +276,11 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             lines += ["## " + row["viewport"] + " — " + row["status"]]
             for change in row.get("changes", []):
                 lines.append(f"- {change['metric']}: {change['before']} → {change['after']} ({change['result']})")
+            pixel = row.get("pixel_diff", {})
+            if pixel.get("status") == "compared":
+                lines.append(f"- Pixel comparison: {pixel.get('changed_percent')}% sampled pixels changed; mean channel delta {pixel.get('mean_absolute_channel_delta')} (review evidence only)")
+            elif pixel.get("status") != "unavailable":
+                lines.append(f"- Pixel comparison: {pixel.get('status')} — {pixel.get('reason', '')}")
             for change in row.get("layout_changes", []):
                 lines.append(
                     f"- Layout · {change['kind']} · {change['element']} · {change['status']}"
@@ -278,6 +297,11 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             details = []
             for change in row.get("changes", []):
                 details.append(f'<li>{html.escape(change["metric"])}: {html.escape(str(change["before"]))} → {html.escape(str(change["after"]))} ({html.escape(change["result"])})</li>')
+            pixel = row.get("pixel_diff", {})
+            if pixel.get("status") == "compared":
+                details.append(f'<li>Pixel comparison: {pixel.get("changed_percent")}% changed; mean channel delta {pixel.get("mean_absolute_channel_delta")} (review only)</li>')
+            elif pixel.get("status") != "unavailable":
+                details.append(f'<li>Pixel comparison: {html.escape(str(pixel.get("status")))} — {html.escape(str(pixel.get("reason", "")))}</li>')
             for change in row.get("layout_changes", []):
                 delta = change.get("delta", {})
                 details.append(f'<li>Layout: {html.escape(change["element"])} — {html.escape(change["status"])}; Δ {html.escape(json.dumps(delta, ensure_ascii=False))}</li>')
@@ -296,7 +320,7 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
             'h1{margin-top:0}h2{font-size:18px}h3{font-size:15px}@media(max-width:760px){.pair{grid-template-columns:1fr}}'
             '</style><main>'
             f'<h1>Before / after browser comparison · {html.escape(str(result["page"]))}</h1>'
-            f'<p>Status: {html.escape(overall)} · Geometry changes requiring review: {geometry_review}</p>'
+            f'<p>Status: {html.escape(overall)} · Geometry changes requiring review: {geometry_review} · Pixel comparisons: {pixel_compared} viewport(s), changed: {pixel_changed}</p>'
             f'<div class="grid">{"".join(cards)}</div>'
             '<p>DOM geometry is diagnostic evidence, not a pixel-perfect visual judgement. Human review remains required.</p>'
             '</main></html>'
