@@ -252,6 +252,12 @@ $assert(str_contains($static, "in_array(\$routeMapSchema, [1, 2], true)")
     && str_contains($static, "\$routeMap['legacy_articles'][\$locale]")
     && str_contains($static, "\$routeMapSchema === 1"),
     'static routing reads the new split manifest and remains compatible with existing schema-1 manifests during rollout');
+$slugRedirectStart = strpos($static, '// Resolve translated page/article slug aliases before the authoritative route map;');
+$routeMapStart = strpos($static, '// Root-level page slugs resolve from the route manifest.');
+$assert(is_int($slugRedirectStart) && is_int($routeMapStart) && $slugRedirectStart < $routeMapStart
+    && str_contains($static, '$redirectTypes')
+    && str_contains($static, 'cms_multilingual_record_slug_redirect'),
+    'translated slug aliases and 410 withdrawals are resolved before the route manifest can return a false 404');
 $assert(str_contains($service, 'function cms_multilingual_build_route_type_map(PDO $pdo)')
     && str_contains($service, 'locale-route-map.html')
     && str_contains($service, 'cms_multilingual_build_route_type_map($pdo);'),
