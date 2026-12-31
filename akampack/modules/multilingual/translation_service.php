@@ -2940,7 +2940,90 @@ function cms_multilingual_build_route_type_map(PDO $pdo): string
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
     $directory = cms_multilingual_ensure_directory($root, ['published']);
-    return cms_multilingual_write_html($directory, 'locale-route-map.html', $json);
+    $routeMapPath = cms_multilingual_write_html($directory, 'locale-route-map.html', $json);
+    cms_multilingual_build_page_identity_map($pdo);
+    return $routeMapPath;
+}
+
+/** Build same-page language routes from published source and destination HTML records. */
+function cms_multilingual_build_page_identity_map(PDO $pdo): string
+{
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه سایت برای نقشه هویت صفحات در دسترس نیست.');
+    $pages = [];
+    $sourceRows = $pdo->query(
+        "SELECT public_id, content_type, slug FROM content_items
+         WHERE status = 'published' AND content_type IN ('page','article')
+         ORDER BY content_type, slug"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($sourceRows as $row) {
+        $sourceId = strtoupper((string) ($row['public_id'] ?? ''));
+        if (!cms_content_json_id_is_valid($sourceId)) continue;
+        try {
+            $storedPath = cms_multilingual_content_html_path(
+                'fa',
+                (string) ($row['content_type'] ?? ''),
+                (string) ($row['slug'] ?? '')
+            );
+        } catch (Throwable) {
+            continue;
+        }
+        $prefix = 'published/fa/';
+        if (!str_starts_with($storedPath, $prefix)) continue;
+        $relative = substr($storedPath, strlen($prefix));
+        $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $storedPath);
+        if (is_link($file) || !is_file($file)) continue;
+        $realFile = realpath($file);
+        $localeRoot = realpath($root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa');
+        if (!is_string($realFile) || !is_string($localeRoot)
+            || !cms_multilingual_path_within($realFile, $localeRoot)) continue;
+        $pages[$sourceId]['fa'] = $relative;
+    }
+
+    $targetRows = $pdo->query(
+        "SELECT e.source_content_id, e.locale, e.content_type, e.slug, e.html_path
+         FROM mod_multilingual_entries e
+         INNER JOIN mod_multilingual_languages l
+           ON l.locale = e.locale AND l.is_enabled = 1 AND l.is_public_ready = 1 AND l.is_source = 0
+         WHERE e.status = 'published' AND e.content_type IN ('page','article')
+         ORDER BY e.locale, e.slug"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($targetRows as $row) {
+        $sourceId = strtoupper((string) ($row['source_content_id'] ?? ''));
+        $locale = (string) ($row['locale'] ?? '');
+        if (!cms_content_json_id_is_valid($sourceId)
+            || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) continue;
+        $prefix = 'published/' . $locale . '/';
+        $storedPath = str_replace('\\\\', '/', (string) ($row['html_path'] ?? ''));
+        if ($storedPath === '') {
+            try {
+                $storedPath = cms_multilingual_content_html_path(
+                    $locale,
+                    (string) ($row['content_type'] ?? ''),
+                    (string) ($row['slug'] ?? '')
+                );
+            } catch (Throwable) {
+                continue;
+            }
+        }
+        if (!str_starts_with($storedPath, $prefix)) continue;
+        $relative = substr($storedPath, strlen($prefix));
+        if (preg_match('~\\A(?:[\\p{L}\\p{M}\\p{N}\\x{200C}_-]+/)*index\\.html\\z~uD', $relative) !== 1) continue;
+        $localeRootPath = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . $locale;
+        $file = $localeRootPath . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        if (is_link($localeRootPath) || is_link($file) || !is_file($file)) continue;
+        $localeRoot = realpath($localeRootPath);
+        $realFile = realpath($file);
+        if (!is_string($localeRoot) || !is_string($realFile)
+            || !cms_multilingual_path_within($realFile, $localeRoot)) continue;
+        $pages[$sourceId][$locale] = $relative;
+    }
+
+    $payload = ['schema' => 1, 'pages' => $pages];
+    $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (strlen($json) > 8_388_608) throw new RuntimeException('نقشه هویت صفحات چندزبانه از اندازه مجاز عبور کرده است.');
+    $directory = cms_multilingual_ensure_directory($root, ['published']);
+    return cms_multilingual_write_html($directory, 'locale-page-map.html', $json);
 }
 
 /** Remove a stale route-type map; a failed refresh must not serve old route metadata. */
