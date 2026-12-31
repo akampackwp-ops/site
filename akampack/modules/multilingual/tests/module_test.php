@@ -31,7 +31,12 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.116', 'published page identity routing migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.117', 'published page identity routing migration version is explicit');
+$assert(str_contains($githubPanelSource, 'مسیر انتشار مقصد:')
+    && str_contains($githubPanelSource, 'فایل HTML مقصد برای ترجمه:')
+    && str_contains($githubPanelSource, 'اثر انگشت منبع:')
+    && str_contains($githubPanelSource, 'نام فنی و مقدار دقیق درج‌شده در سفارش'),
+    'the consolidated translation prompt distinguishes final publish paths from editable draft paths and uses per-page source fingerprints');
 $assert(str_contains($settingsSource, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo);')
     && str_contains($settingsSource, '$mirrorSyncFailed')
     && substr_count($settingsSource, "cms_security_audit_log('multilingual_target_languages_updated'") === 1
