@@ -661,8 +661,7 @@ if ($reviewDb instanceof PDO && function_exists('cms_multilingual_shared_transla
 }
 ksort($languageSharedReviewsByLocale);
 $languageSharedWaitingCount = array_sum(array_map('count', $languageSharedReviewsByLocale));
-$languageWaitingCount = count(array_filter($languageReviews, static fn(array $review): bool => ($review['notice_status'] ?? 'pending') !== 'sent'))
-    + $languageSharedWaitingCount;
+$languageWaitingCount = count(array_filter($languageReviews, static fn(array $review): bool => ($review['notice_status'] ?? 'pending') !== 'sent'));
 $languageReviewPromptLines = [
     '# دستورکار عمومی ترجمه HTML سایت',
     'مخزن و شاخه GitHub را از تنظیمات اتصال همین سایت تشخیص بده؛ نام مخزن یا شاخه سایت دیگری را حدس نزن. این دستورکار مستقل از نام و حوزه فعالیت هر سایت است.',
