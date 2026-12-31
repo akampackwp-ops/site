@@ -180,6 +180,7 @@ def _attribute_changed_regions(regions, changed_points, stride, image_width, ima
             })
         attributed.append({
             "element": identity,
+            "region_index": region.get("regionIndex"),
             "tag": tag,
             "id": element_id,
             "classes": classes,
