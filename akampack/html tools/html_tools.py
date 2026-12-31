@@ -158,6 +158,10 @@ def prepare(args):
         target = out / filename
         if not target.exists():
             target.write_text(content, encoding="utf-8")
+    from html_intelligence import analyze
+    intelligence = analyze(site_root, base_root, TOOL_DIR)
+    print("CMS/code intelligence:")
+    print(json.dumps(intelligence, ensure_ascii=False, indent=2))
     print(f"Preparation complete: {out}")
     print(json.dumps(manifest["counts"], ensure_ascii=False, indent=2))
     if not brand_docs:
