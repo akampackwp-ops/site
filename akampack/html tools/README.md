@@ -13,6 +13,8 @@ python .\\html_tools.py select-site brandx
 python .\\html_tools.py prepare
 ~~~
 
+خروجی این پروژه در `workspaces/brandx/` ذخیره می‌شود. با انتخاب `brandy`، فضای کاری جداگانهٔ `workspaces/brandy/` ساخته یا ادامه داده می‌شود و فایل‌های برند قبلی دست‌نخورده می‌مانند.
+
 ابزار به‌صورت خودکار این مسیرها را از ریشهٔ انتخاب‌شده می‌خواند:
 
 - اسناد برند: `brandx/docs-brand/`
@@ -35,27 +37,27 @@ python .\\html_tools.py select-site brandx --sites-root "C:\\xampp\\htdocs"
 html tools/
 ├── html_tools.py
 ├── README.md
-├── project.json
-├── references/
-├── images/
-└── output/
-    ├── pages/
-    ├── PROJECT_CONTEXT.md
-    ├── visual-catalog.html
-    ├── visual-review.html
-    ├── visual-review.css / visual-review.js
-    ├── visual-review.json
-    ├── visual-profile.json
-    ├── VISUAL_TASTE_PROFILE.md
-    ├── asset-map.json
-    ├── brand-docs-index.json
-    ├── references-index.json
-    ├── images-index.json
-    ├── style-new.css
-    ├── rtl-new.css
-    ├── page-new.css
-    ├── script-new.js
-    └── page-new.js
+├── project.json                 # اشاره‌گر پروژهٔ فعال
+└── workspaces/
+    └── brandx/
+        ├── project.json         # تنظیمات مستقل برند
+        ├── references/          # رفرنس‌های طراحی همین برند
+        └── output/
+            ├── pages/
+            ├── PROJECT_CONTEXT.md
+            ├── visual-catalog.html
+            ├── visual-review.html
+            ├── visual-review.json
+            ├── visual-profile.json
+            ├── asset-map.json
+            ├── brand-docs-index.json
+            ├── references-index.json
+            ├── images-index.json
+            ├── style-new.css
+            ├── rtl-new.css
+            ├── page-new.css
+            ├── script-new.js
+            └── page-new.js
 ~~~
 
 ## نقشه توسعه ۱۰۰ مرحله‌ای
