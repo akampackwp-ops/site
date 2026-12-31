@@ -77,10 +77,12 @@ class PixelDiffTests(unittest.TestCase):
             old, new = root / "old.json", root / "new.json"
             old.write_text(json.dumps(report(before))); new.write_text(json.dumps(report(after)))
             result = compare_browser_audits(old, new, root / "reports")
-        row = result["viewports"][0]
+            row = result["viewports"][0]
+            heatmap_exists = Path(row["pixel_diff"]["heatmap_path"]).is_file()
+            gallery_exists = Path(result["gallery_path"]).is_file()
         self.assertEqual(row["pixel_diff"]["status"], "compared")
-        self.assertTrue(Path(row["pixel_diff"]["heatmap_path"]).is_file())
-        self.assertTrue(Path(result["gallery_path"]).is_file())
+        self.assertTrue(heatmap_exists)
+        self.assertTrue(gallery_exists)
         self.assertEqual(row["status"], "changed_needs_review")
         self.assertFalse(result["approval"]["regression_free"])
         self.assertFalse(result["approval"]["production_ready"])
