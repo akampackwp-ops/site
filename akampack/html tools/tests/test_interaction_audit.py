@@ -49,6 +49,35 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertEqual(contracts["data-gallery-item"]["contexts"], ["gallery"])
         self.assertTrue(any(edge["relation"] == "declares-data-attribute" for edge in graph["edges"]))
 
+    def test_detects_repeated_keyboard_focus_stop(self):
+        sequence = [
+            {"tag": "button", "id": "stuck", "text": "Stuck"},
+            {"tag": "button", "id": "stuck", "text": "Stuck"},
+            {"tag": "button", "id": "next", "text": "Next"}
+        ]
+        issues = collect_interaction_issues({}, [], [], None, sequence)
+        stalled = [item for item in issues if item["code"] == "keyboard-focus-stalled"]
+        self.assertEqual(len(stalled), 1)
+        self.assertEqual(stalled[0]["step"], 2)
+
+    def test_reports_positive_tabindex_elements(self):
+        issues = collect_interaction_issues({
+            "positiveTabindexElements": [
+                {"id": "priority-link", "tag": "a", "tabIndex": 3, "documentIndex": 4}
+            ]
+        }, [], [])
+        finding = next(item for item in issues if item["code"] == "positive-tabindex-in-document")
+        self.assertEqual(finding["element"]["tabIndex"], 3)
+
+    def test_does_not_report_focus_stall_when_sequence_advances(self):
+        sequence = [
+            {"tag": "button", "id": "one", "text": "One"},
+            {"tag": "a", "id": "two", "text": "Two"},
+            {"tag": "input", "id": "three", "text": "Three"}
+        ]
+        issues = collect_interaction_issues({}, [], [], None, sequence)
+        self.assertNotIn("keyboard-focus-stalled", [item["code"] for item in issues])
+
     def test_flags_visible_menu_trigger_not_seen_in_keyboard_traversal(self):
         issues = collect_interaction_issues({
             "controls": [{
