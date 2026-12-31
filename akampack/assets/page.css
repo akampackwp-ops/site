@@ -60,7 +60,7 @@
 .export-summary b{font-size:32px;color:#2879b7;font-weight:800}
 .export-summary span{max-width:418px;font-size:12px;line-height:1.8;color:#718592}
 .markets{background:#fff}
-.market-grid{border-top:1px solid #e5ebf0;border-bottom:1px solid #e5ebf0}
+.market-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #e5ebf0;border-bottom:1px solid #e5ebf0}
 .market-grid>div{display:flex;flex-direction:column;align-items:center;gap:5px;padding:18px 8px;border-inline-end:1px solid rgb(229,235,240);min-width:0}
 .brand-grid div:last-child,.brands .brand-grid>div:last-child,.feature-list>article:last-child,.market-grid>div:last-child{border-inline-end:0}
 .market-grid img{width:42px;height:29px;object-fit:cover;border:1px solid #e3e8ed;margin-bottom:5px}
@@ -156,6 +156,7 @@ main .actions>*,main .card,main .container{min-inline-size:0}
 .about-media{padding:0!important}
 .about-media::before{display:none}
 .market-grid>div{padding:15px 6px}
+.market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .market-grid>div:nth-child(4){border-inline-end:1px solid rgb(229,235,240)}
 .market-grid>div:nth-child(3n){border-inline-end:0}
 .market-grid>div:nth-child(-n+3){border-bottom:1px solid rgb(198 209 219)}
