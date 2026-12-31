@@ -1068,6 +1068,12 @@ document.querySelectorAll('[data-tabs]').forEach((root) => {
 """
         js_code=js_code.replace("__PAGE_PREFIX__",prefix)
         js_text=existing_js[:js_a]+"\n"+js_code+existing_js[js_b:]
+    html_text="\n".join(meta)
+    from html_output_audit import audit_generated_html
+    audit = audit_generated_html(html_text, css, js_text, spec, page_name)
+    audit_path = pages / (stem + ".build-audit.json")
+    if audit["status"] != "passed":
+        raise SystemExit("Post-build HTML audit blocked output: " + "; ".join(audit["errors"]))
     css_path=out/"page-new.css"; css_text=css_path.read_text(encoding="utf-8") if css_path.exists() else ""
     start,end=("/* "+page_name+" */","/* END "+page_name+" */")
     if css_text.count(start)!=1 or css_text.count(end)!=1: raise SystemExit("Expected exactly one empty page CSS block; run add-page and do not edit its block first.")
@@ -1075,7 +1081,7 @@ document.querySelectorAll('[data-tabs]').forEach((root) => {
     if css_text[a:b].strip(): raise SystemExit("Page CSS block is not empty; refusing to overwrite.")
     css_path.write_text(css_text[:a]+"\n"+css+css_text[b:],encoding="utf-8")
     if js_text: js_path.write_text(js_text,encoding="utf-8")
-    page.write_text("\n".join(meta),encoding="utf-8")
+    page.write_text(html_text,encoding="utf-8")
     ledger={"schema_version":1,"page":page_name,"generated_at":datetime.now(timezone.utc).isoformat(),
       "claims":spec["claims"],"approval":{"claims_verified":bool(authorization),"content_approved":bool(authorization),
       "visual_approved":bool(authorization),"html_generation_reviewed":bool(authorization),
@@ -1087,5 +1093,6 @@ document.querySelectorAll('[data-tabs]').forEach((root) => {
       "Build authorization is hash-bound to the page specification and quality report; later changes invalidate the approval."]}
     ledger_path=pages/(stem+".claim-ledger.json")
     ledger_path.write_text(json.dumps(ledger,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    return {"html":str(page),"css":str(css_path),"claim_ledger":str(ledger_path),"sections":len(spec["sections"]),"claims":len(spec["claims"]),"approval":ledger["approval"],
+    audit_path.write_text(json.dumps(audit,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    return {"html":str(page),"css":str(css_path),"claim_ledger":str(ledger_path),"build_audit":str(audit_path),"audit_status":audit["status"],"sections":len(spec["sections"]),"claims":len(spec["claims"]),"approval":ledger["approval"],
       "human_authorization_required":True,"human_authorization_verified":bool(authorization)}
