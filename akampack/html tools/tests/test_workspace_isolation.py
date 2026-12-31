@@ -52,7 +52,7 @@ class WorkspaceIsolationTests(unittest.TestCase):
         active = json.loads((self.tool_dir / "project.json").read_text(encoding="utf-8"))
         saved = json.loads((workspace / "project.json").read_text(encoding="utf-8"))
         self.assertEqual(Path(active["workspace_dir"]).resolve(), workspace.resolve())
-        self.assertEqual(Path(saved["site_root"]), sites / "brandx")
+        self.assertEqual(Path(saved["site_root"]).resolve(), (sites / "brandx").resolve())
         self.assertTrue((workspace / "references").is_dir())
         self.assertTrue((workspace / "output" / "pages").is_dir())
 
