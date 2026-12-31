@@ -1033,10 +1033,10 @@ if (!empty($repositorySettings['repository'])) {
 }
 ?>
 <article class="github-order">
-<span class="github-order-icon" aria-hidden="true">文</span>
+<span class="github-order-icon" aria-hidden="true">↗</span>
 <div class="github-order-copy">
 <strong dir="ltr"><?= cms_escape($localeOrderId) ?></strong>
-<small>سفارش یکپارچه ترجمه <?= cms_escape($languageLocaleNames[$locale] ?? strtoupper($locale)) ?> · <?= $localeOrderDetailsCount ?> مورد</small>
+<small>سفارش ترجمه <?= cms_escape($languageLocaleNames[$locale] ?? strtoupper($locale)) ?> · <?= $localeOrderDetailsCount ?> مورد</small>
 <details>
 <summary>جزئیات کامل وضعیت (<?= $localeOrderDetailsCount ?> مورد)</summary>
 <p><strong>شناسه سفارش:</strong> <span dir="ltr"><?= cms_escape($localeOrderId) ?></span></p>
