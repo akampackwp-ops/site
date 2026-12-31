@@ -80,6 +80,10 @@ class MarkupScan(HTMLParser):
         self.classes, self.ids, self.tags = Counter(), Counter(), Counter()
         self.assets, self.meta, self.headings = [], [], []
         self.images, self.links, self.scripts = [], [], []
+        self.canonical = ""
+        self.hreflang = []
+        self._in_jsonld = False
+        self._jsonld_buffer = []
         self.title = ""
         self._in_title = False
         self._heading = None
@@ -107,6 +111,12 @@ class MarkupScan(HTMLParser):
                 self.h1_count += 1
         if tag == "meta":
             self.meta.append(a)
+        if tag == "link":
+            rel_tokens = a.get("rel", "").lower().split()
+            if "canonical" in rel_tokens:
+                self.canonical = a.get("href", "")
+            if "alternate" in rel_tokens and a.get("hreflang"):
+                self.hreflang.append({"lang": a.get("hreflang"), "href": a.get("href", "")})
         if tag == "img":
             self.images.append({
                 "src": a.get("src", ""),
@@ -120,7 +130,8 @@ class MarkupScan(HTMLParser):
             self.links.append({"href": a.get("href", ""), "text": ""})
         if tag == "script":
             if a.get("type", "").lower() == "application/ld+json":
-                self.jsonld.append({"type": "jsonld", "src": a.get("src")})
+                self._in_jsonld = True
+                self._jsonld_buffer = []
             elif not a.get("src"):
                 self.inline_scripts += 1
         if tag in ("script", "link", "img", "source"):
@@ -132,6 +143,8 @@ class MarkupScan(HTMLParser):
                     self.scripts.append(a[attr])
 
     def handle_data(self, data):
+        if self._in_jsonld:
+            self._jsonld_buffer.append(data)
         if self._in_title:
             self.title += data
         if self._heading is not None:
@@ -140,6 +153,14 @@ class MarkupScan(HTMLParser):
             self.links[-1]["text"] += data
 
     def handle_endtag(self, tag):
+        if tag == "script" and self._in_jsonld:
+            raw_jsonld = "".join(self._jsonld_buffer).strip()
+            try:
+                self.jsonld.append({"valid_json": True, "data": json.loads(raw_jsonld)})
+            except (ValueError, TypeError):
+                self.jsonld.append({"valid_json": False})
+            self._in_jsonld = False
+            self._jsonld_buffer = []
         if tag == "title":
             self._in_title = False
         if self._heading and tag == self._heading[0]:
@@ -265,13 +286,11 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
                 key = item.get("name") or item.get("property") or item.get("http-equiv")
                 if key:
                     meta_by_name[key.lower()] = item.get("content", "")
-            canonical = ""
-            for m in re.finditer(r"""<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)""", raw, re.I):
-                canonical = m.group(1)
-                break
+            canonical = parser.canonical
             page = {
                 "bytes": path.stat().st_size, "title": parser.title.strip(),
-                "meta": meta_by_name, "canonical": canonical,
+                "meta": meta_by_name, "canonical": canonical, "hreflang": parser.hreflang,
+                "jsonld": parser.jsonld,
                 "h1_count": parser.h1_count, "headings": parser.headings,
                 "classes": dict(parser.classes), "ids": dict(parser.ids),
                 "tags": dict(parser.tags), "images": parser.images,
@@ -348,6 +367,8 @@ def analyze(site_root: Path, base_root: Path, tool_dir: Path):
         "published_pages": len(pages), "pages_without_description": pages_without_description,
         "pages_without_canonical": pages_without_canonical,
         "pages_with_h1_count_other_than_one": pages_h1_anomalies,
+        "pages_without_hreflang": [name for name, page in pages.items() if not page.get("hreflang")],
+        "pages_with_invalid_jsonld": [name for name, page in pages.items() if any(not item.get("valid_json") for item in page.get("jsonld", []))],
         "images_missing_alt": missing_alt, "images_missing_dimensions": missing_dimensions,
     })
 
