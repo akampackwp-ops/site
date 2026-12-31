@@ -415,6 +415,56 @@ class PageBuilderTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_spec(raw,"about.html",site)
 
+    def test_renders_distinct_composition_variants_and_mobile_rules(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"][0]["variant"]="centered"
+            raw["sections"] += [
+                {"type":"split","heading":"Story","body":"A documented story.",
+                 "variant":"image-dominant","image":{"src":"/media/story.jpg","alt":"Factory floor"}},
+                {"type":"cards","heading":"Choices","variant":"editorial","columns":2,"items":[
+                    {"title":"One","body":"First card"},{"title":"Two","body":"Second card"}]},
+                {"type":"stats","heading":"Numbers","variant":"featured","items":[
+                    {"value":"20","label":"Capacity","source":"facts.md"},
+                    {"value":"5","label":"Layers","source":"facts.md"}]},
+                {"type":"testimonials","heading":"Feedback","variant":"featured","items":[
+                    {"quote":"Verified quote.","source":"facts.md"}]},
+                {"type":"product-showcase","heading":"Products","variant":"horizontal","items":[
+                    {"name":"Film","description":"Verified description.","source":"facts.md"}]}
+            ]
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn('page-about__section--variant-centered',html)
+            self.assertIn('page-about__section--variant-image-dominant',html)
+            self.assertIn('page-about__section--variant-editorial',html)
+            self.assertIn('page-about__section--variant-featured',html)
+            self.assertIn('page-about__section--variant-horizontal',html)
+            self.assertIn(".page-about__section--variant-image-dominant .page-about__split",css)
+            self.assertIn(".page-about__section--variant-horizontal .page-about__product",css)
+            self.assertIn("@media",css)
+            self.assertIn("grid-template-columns:1fr",css)
+            self.assertNotIn("style=",html)
+
+    def test_rejects_unknown_or_incompatible_visual_variants(self):
+        invalid=[
+            {"type":"hero","heading":"Hero","variant":"masonry"},
+            {"type":"cards","heading":"Cards","variant":"full-bleed","items":[
+                {"title":"One","body":"Body"},{"title":"Two","body":"Body"}]},
+            {"type":"prose","heading":"Text","variant":"editorial","body":"Body"},
+            {"type":"product-showcase","heading":"Products","variant":"featured","items":[
+                {"name":"One","description":"Description","source":"facts.md"}]}
+        ]
+        for section in invalid:
+            with self.subTest(section=section), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"]=[raw["sections"][0],section]
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
     def test_renders_gallery_and_accessible_comparison_table(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
