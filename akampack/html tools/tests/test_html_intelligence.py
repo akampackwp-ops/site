@@ -429,6 +429,31 @@ class MarkupScanTests(unittest.TestCase):
         self.assertEqual(by_selector["[data-toggle]"]["status"], "matched")
         self.assertEqual(by_selector["#missing"]["status"], "not-found")
 
+    def test_javascript_dataset_properties_match_html_data_attributes(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "main.js").write_text(
+                'const mode = node.dataset.menuOpen; node.dataset.userId = "42"; node.dataset.missingFlag = true;',
+                encoding="utf-8"
+            )
+            graph = build_javascript_dependency_graph(
+                {"home.html": {
+                    "script_refs": [{"src": "/main.js"}],
+                    "data_attributes": {"data-menu-open": 1, "data-user-id": 2}
+                }},
+                {"main.js": {}}, root
+            )
+        matches = graph["dataset_markup_matches"]["home.html"]["main.js"]
+        by_property = {item["dataset_property"]: item for item in matches}
+        self.assertEqual(by_property["menuOpen"]["html_attribute"], "data-menu-open")
+        self.assertEqual(by_property["menuOpen"]["status"], "matched")
+        self.assertEqual(by_property["userId"]["markup_match_count"], 2)
+        self.assertEqual(by_property["missingFlag"]["status"], "not-found")
+        self.assertIn("write", by_property["missingFlag"]["roles"])
+
     def test_javascript_graph_marks_complex_selectors_not_evaluated(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
