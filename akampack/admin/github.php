@@ -301,6 +301,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             . (int) ($sharedDeliverySync['unchanged'] ?? 0) . ' بدون تغییر، '
                             . (int) ($sharedDeliverySync['deleted'] ?? 0) . ' فایل تحویل مصرف‌شده، '
                             . count($sharedDeliverySync['failed'] ?? []) . ' خطا.'
+                            . ' سفارش تجمیعی: ' . (int) ($sharedDeliverySync['orders_updated'] ?? 0) . ' به‌روزرسانی، '
+                            . (int) ($sharedDeliverySync['orders_deleted'] ?? 0) . ' حذف پس از تکمیل، '
+                            . (int) ($sharedDeliverySync['orders_unchanged'] ?? 0) . ' بدون تغییر.'
                             . ((int) ($sharedDeliverySync['imported'] ?? 0) > 0 ? ' بازسازی سربرگ، پابرگ و خروجی زبان در صف پردازش قرار گرفت.' : '');
                     }
                 } catch (Throwable $sharedDeliveryError) {
