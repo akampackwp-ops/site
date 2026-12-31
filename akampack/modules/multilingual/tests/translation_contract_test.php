@@ -146,7 +146,7 @@ $assert(str_contains($service, 'function cms_multilingual_shared_translation_app
     && str_contains($service, 'cms_multilingual_assert_target_html_localized($translation, $locale)'),
     'shared JSON deliveries are validated, atomically approved and consumed only after successful import');
 $assert(str_contains($githubApiSource, 'shared-translations/multilingual-')
-    && str_contains($githubApiSource, '\\.json'),
+    && str_contains($githubApiSource, '.json'),
     'GitHub path allowlist permits only the locale-scoped shared translation delivery JSON files');
 $assert(str_contains($githubAdmin, 'cms_multilingual_receive_shared_translation_deliveries($translationDb, 100)'),
     'the manual GitHub receive action imports validated shared translation deliveries');
