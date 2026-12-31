@@ -24,7 +24,21 @@ class BrowserAuditTests(unittest.TestCase):
         self.assertEqual(summary["horizontal_overflow_viewports"], ["mobile"])
         self.assertEqual(len(summary["broken_images"]), 1)
         self.assertEqual(summary["page_errors"], 1)
+
         self.assertEqual(summary["failed_requests"], 1)
+
+    def test_summary_keeps_lazy_load_warmup_per_viewport(self):
+        summary = summarize_snapshots([
+            {"name": "mobile", "snapshot": {
+                "horizontalOverflow": False, "sections": [], "brokenImages": [],
+                "fonts": {"status": "loaded"},
+                "lazy_load_warmup": {"image_count": 8, "loaded_images": 7,
+                                     "pending_images": 1, "scroll_restored": True}
+            }, "page_errors": [], "failed_requests": []}
+        ])
+        self.assertEqual(summary["lazy_load"]["mobile"]["image_count"], 8)
+        self.assertEqual(summary["lazy_load"]["mobile"]["loaded_images"], 7)
+        self.assertTrue(summary["lazy_load"]["mobile"]["scroll_restored"])
 
 if __name__ == "__main__":
     unittest.main()
