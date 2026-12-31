@@ -1993,6 +1993,34 @@ function cms_multilingual_embed_source_identity_markers(PDO $pdo): int
     return $updated;
 }
 
+function cms_multilingual_embed_html_source_identity(string $html, string $sourceId): string
+{
+    if (preg_match('/\\A[A-Z0-9]{26}\\z/D', $sourceId) !== 1
+        || $html === '' || strlen($html) > 33554432 || preg_match('//u', $html) !== 1) {
+        throw new InvalidArgumentException('شناسه یا سند HTML برای ثبت هویت صفحه معتبر نیست.');
+    }
+    $rootCount = 0;
+    $updated = preg_replace_callback(
+        '~<html\\b([^>]*)>~i',
+        static function (array $match) use ($sourceId): string {
+            $attributes = preg_replace(
+                "/\\s+data-cms-source-id\\s*=\\s*(?:\\\"[^\\\"]*\\\"|'[^']*'|[^\\s>]+)/i",
+                '',
+                (string) $match[1]
+            );
+            return '<html' . (is_string($attributes) ? $attributes : (string) $match[1])
+                . ' data-cms-source-id="' . $sourceId . '">';
+        },
+        $html,
+        1,
+        $rootCount
+    );
+    if (!is_string($updated) || $rootCount !== 1) {
+        throw new RuntimeException('عنصر html برای ثبت شناسه ثابت صفحه پیدا نشد.');
+    }
+    return $updated;
+}
+
 function cms_multilingual_html_source_identity(string $html): ?string
 {
     if ($html === '' || strlen($html) > 33554432
