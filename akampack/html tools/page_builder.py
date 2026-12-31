@@ -300,9 +300,15 @@ def validate_spec(spec, page_name, site_root):
         if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*",alternate["lang"]):
             raise ValueError("Invalid alternate language tag.")
         safe_url(alternate.get("href"),image=True)
+    compiled_claims=list(claims)
+    for section in sections:
+        if isinstance(section,dict) and section.get("type")=="stats":
+            for item in section.get("items",[]):
+                compiled_claims.append({"text":f'{item["value"]} — {item["label"]}',
+                    "sources":[item["source"]],"kind":"stat"})
     return {"title":title.strip(),"lang":lang,"dir":direction,"description":description,
             "canonical":canonical,"robots":robots.replace(" ","").lower(),"og_image":og_image,
-            "alternates":alternates,"sections":sections,"claims":claims,"design_tokens":design}
+            "alternates":alternates,"sections":sections,"claims":compiled_claims,"design_tokens":design}
 def render_section(section, prefix, index):
     kind=section["type"]; heading=esc(section["heading"]); body=esc(section.get("body",""))
     classes=f"{prefix}__section {prefix}__section--{kind}"
