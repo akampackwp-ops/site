@@ -8,13 +8,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-NUMBER_RE = re.compile(r"(?<![\\w])[-+]?\\d+(?:[.,]\\d+)?")
-WORD_RE = re.compile(r"[\\w\\u0600-\\u06ff]+", re.UNICODE)
-SENTENCE_SPLIT = re.compile(r"(?<=[.!?؟؛])\\s+|\\n+")
+NUMBER_RE = re.compile(r"(?<![\w])[-+]?\d+(?:[.,]\d+)?")
+WORD_RE = re.compile(r"[\w\u0600-\u06ff]+", re.UNICODE)
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?؟؛])\s+|\n+")
 SIGNAL_TERMS = {
     "fa": ("است", "هست", "می‌باشد", "تولید", "ظرفیت", "دارای", "شامل", "عرضه", "ارائه", "تأسیس", "فعالیت", "گواهی", "استاندارد", "مجهز", "واقع", "تلفن", "آدرس", "درصد", "میکرون", "تن", "کیلوگرم"),
     "en": (" is ", " are ", " has ", " have ", "produces", "manufactures", "capacity", "certified", "certificate", "standard", "located", "founded", "phone", "address", "ton", "kg", "micron", "%"),
@@ -74,7 +73,7 @@ def _numbers(sentence):
 
 
 def _source_hash(path, text):
-    return hashlib.sha256((path + "\\0" + text).encode("utf-8")).hexdigest()
+    return hashlib.sha256((path + "\0" + text).encode("utf-8")).hexdigest()
 
 
 def _candidate_key(sentence):
@@ -89,7 +88,7 @@ def _similarity(left, right):
 def _extract(doc):
     if not isinstance(doc, dict) or not isinstance(doc.get("text"), str):
         return []
-    path = str(doc.get("path", "")).replace("\\\\", "/").lstrip("/")
+    path = str(doc.get("path", "")).replace("\\", "/").lstrip("/")
     if not path or path.startswith("../") or "/../" in path:
         return []
     text = doc["text"]
@@ -103,7 +102,7 @@ def _extract(doc):
         line_starts.append((cursor, line_no, line))
         cursor += len(line) + 1
     for raw in SENTENCE_SPLIT.split(text):
-        sentence = re.sub(r"^\\s{0,3}(?:#{1,6}\\s*|[-*+]\\s+|\\d+[.)]\\s+)", "", raw).strip()
+        sentence = re.sub(r"^\s{0,3}(?:#{1,6}\s*|[-*+]\s+|\d+[.)]\s+)", "", raw).strip()
         if len(sentence) < 18:
             offset += len(raw) + 1
             continue
@@ -157,10 +156,6 @@ def build_brand_knowledge(output_dir):
         candidates.extend(_extract(doc))
 
     conflicts = []
-    by_topic = defaultdict(list)
-    for item in candidates:
-        if item["_topic"]:
-            by_topic[item["_topic"]].append(item)
     seen_pairs = set()
     for left_index, left in enumerate(candidates):
         if not left["numbers"]:
@@ -229,7 +224,7 @@ def build_brand_knowledge(output_dir):
     }
     json_path = out / "brand-knowledge.json"
     md_path = out / "BRAND_KNOWLEDGE_REVIEW.md"
-    json_path.write_text(json.dumps(knowledge, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    json_path.write_text(json.dumps(knowledge, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = [
         "# Brand knowledge review",
         "",
@@ -258,5 +253,5 @@ def build_brand_knowledge(output_dir):
         for warning in document_warnings:
             lines.append(f"- {warning['source_path']}: {warning['warning']}")
     lines += ["", "## Review rules"] + ["- " + rule for rule in knowledge["review_policy"]]
-    md_path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"json": str(json_path), "markdown": str(md_path), "knowledge": knowledge}
