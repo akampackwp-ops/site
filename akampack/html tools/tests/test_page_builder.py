@@ -131,6 +131,36 @@ class PageBuilderTests(unittest.TestCase):
             self.assertIn("grid-template-columns:1fr",css)
             self.assertEqual(result["sections"],4)
 
+    def test_supports_asymmetric_weighted_group_columns(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"].append({"type":"group","heading":"Editorial layout","layout":"grid",
+                "columns":3,"column_weights":[2,1,1],"children":[
+                    {"type":"prose","heading":"Main","body":"Primary content"},
+                    {"type":"image","heading":"Detail","src":"/media/detail.jpg","alt":"Detail"},
+                    {"type":"prose","heading":"More","body":"Additional content"}]})
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn("page-about__group--weights-4",html)
+            self.assertIn("grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)",css)
+            self.assertNotIn("style=",html)
+
+    def test_rejects_invalid_asymmetric_group_weights(self):
+        invalid=[
+            {"type":"group","heading":"Wrong count","columns":3,"column_weights":[2,1],
+             "children":[{"type":"prose","heading":"Text","body":"Body"}]},
+            {"type":"group","heading":"Wrong weight","columns":2,"column_weights":[2,0],
+             "children":[{"type":"prose","heading":"Text","body":"Body"}]},
+            {"type":"group","heading":"Wrong layout","layout":"stack","columns":2,"column_weights":[2,1],
+             "children":[{"type":"prose","heading":"Text","body":"Body"}]}
+        ]
+        for section in invalid:
+            with self.subTest(section=section), self.assertRaises(ValueError):
+                validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html","")
+
     def test_rejects_nested_group_and_invalid_group_layout(self):
         invalid=[
             {"type":"group","heading":"Outer","children":[
