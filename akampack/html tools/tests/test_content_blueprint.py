@@ -38,7 +38,7 @@ class ContentBlueprintTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp:
    out=Path(tmp); pages=out/"pages"; pages.mkdir()
    (pages/"p.design-brief.json").write_text(json.dumps({"page":{"goal":"Industrial film"}}),encoding="utf-8")
-   (pages/"p.page-architecture.json").write_text(json.dumps({"page":{"filename":"p.html","goal":"Industrial film"},"section_map":[{"id":"offer","role":"offer","purpose":"film product specifications","content_inputs":[]}]}),encoding="utf-8")
+   (pages/"p.page-architecture.json").write_text(json.dumps({"page":{"filename":"p.html","goal":"Industrial film"},"section_map":[{"id":"offer","role":"offer","purpose":"industrial film thickness product specifications","content_inputs":[]}]}),encoding="utf-8")
    (out/"brand-docs-index.json").write_text("[]",encoding="utf-8")
    (out/"brand-knowledge.json").write_text(json.dumps({
     "status":"review_required",
@@ -52,6 +52,33 @@ class ContentBlueprintTests(unittest.TestCase):
    self.assertEqual(section["knowledge_candidates"][0]["subject_context"],["Products","Industrial film"])
    self.assertFalse(section["knowledge_conflicts"][0]["blocking"])
 
+
+
+ def test_product_claim_does_not_leak_to_unrelated_page_on_one_shared_word(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); pages=out/"pages"; pages.mkdir()
+   (pages/"p.design-brief.json").write_text(json.dumps({"page":{"goal":"Industrial stretch film"}}),encoding="utf-8")
+   (pages/"p.page-architecture.json").write_text(json.dumps({"page":{"filename":"p.html","goal":"Industrial stretch film"},"section_map":[{"id":"offer","role":"offer","purpose":"industrial film thickness and micron specification","content_inputs":[]}]}),encoding="utf-8")
+   (out/"brand-docs-index.json").write_text("[]",encoding="utf-8")
+   (out/"brand-knowledge.json").write_text(json.dumps({"candidates":[
+    {"candidate_id":"F0001","text":"Agricultural silage wrap is 25 micron thick.","category":"product_specification","source":{"path":"docs-brand/silage.md","line":4},"subject_context":["Products","Silage wrap"],"scope_signals":[{"type":"application","explicit_terms":["agriculture"]}],"review_status":"approved","approval":True}
+   ],"conflicts":[]}),encoding="utf-8")
+   result=build_content_blueprint(out,"p.html")["blueprint"]
+   self.assertEqual(result["sections"][0]["knowledge_candidates"],[])
+
+ def test_product_candidate_requires_page_and_section_match_before_approval_is_carried(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); pages=out/"pages"; pages.mkdir()
+   (pages/"p.design-brief.json").write_text(json.dumps({"page":{"goal":"Industrial film product"}}),encoding="utf-8")
+   (pages/"p.page-architecture.json").write_text(json.dumps({"page":{"filename":"p.html","goal":"Industrial film product"},"section_map":[{"id":"offer","role":"offer","purpose":"industrial film thickness product specification","content_inputs":[]}]}),encoding="utf-8")
+   (out/"brand-docs-index.json").write_text("[]",encoding="utf-8")
+   (out/"brand-knowledge.json").write_text(json.dumps({"candidates":[
+    {"candidate_id":"F0001","text":"Industrial film thickness is 20 micron.","category":"product_specification","source":{"path":"docs-brand/film.md","line":4},"subject_context":["Products","Industrial film"],"scope_signals":[],"review_status":"approved","approval":True}
+   ],"conflicts":[]}),encoding="utf-8")
+   result=build_content_blueprint(out,"p.html")["blueprint"]
+   candidate=result["sections"][0]["knowledge_candidates"][0]
+   self.assertEqual(candidate["relationship_status"],"strong_context_match")
+   self.assertTrue(candidate["approval"])
 
  def test_no_source_means_gap_not_fabrication(self):
   with tempfile.TemporaryDirectory() as tmp:
