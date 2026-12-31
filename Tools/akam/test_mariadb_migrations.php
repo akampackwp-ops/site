@@ -1810,6 +1810,12 @@ try {
         $assert(!file_exists($categoryArchiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2' . DIRECTORY_SEPARATOR . 'index.html')
             && !is_dir($categoryArchiveRoot . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . '2'),
             'reducing published category article count prunes obsolete translated category page-two output');
+        $pdo->exec(
+            "DELETE e FROM mod_multilingual_entries e
+             INNER JOIN content_items c ON c.public_id = e.source_content_id
+             WHERE c.slug LIKE 'archive-source-%'"
+        );
+        $pdo->exec("DELETE FROM content_items WHERE slug LIKE 'archive-source-%'");
 
         // Draft or unverified translations and noindex locales must never leak into
         // public sitemap URLs or hreflang alternates.
@@ -2225,11 +2231,6 @@ try {
         $renamedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
         $assert(!isset($renamedSitemap[$renamedArticleUrl]),
             'renaming an unready locale prefix does not expose translated sitemap locations prematurely');
-        // Archive pagination fixtures have completed their assertions. Retire them
-        // from the published source catalogue so they cannot masquerade as missing
-        // translations in the later locale-readiness and prefix-routing scenarios.
-        $pdo->exec("UPDATE content_items SET status = 'draft' WHERE slug LIKE 'archive-source-%'");
-
         // Subsequent redirect and sitemap assertions use a ready locale fixture.
         $pdo->exec("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale = 'en'");
         cms_multilingual_build_locale_map($pdo);
@@ -2248,10 +2249,12 @@ try {
             && ($renamedSitemap[$sourceArticleUrl]['en'] ?? null) === $renamedArticleUrl,
             'after readiness is restored, the new prefix, old-prefix redirect and reciprocal sitemap hreflang are published together');
 
-        // Restore the archive fixtures after the prefix-routing scenario. Their
-        // intentionally draft target translations must keep the later reactivation
-        // scenario unready until the missing archive translations are supplied.
-        $pdo->exec("UPDATE content_items SET status = 'published' WHERE slug LIKE 'archive-source-%'");
+        // Keep one known published source untranslated so re-enabling the locale
+        // exercises the private-until-complete path without relying on unrelated fixtures.
+        $pdo->prepare(
+            "UPDATE mod_multilingual_entries SET status = 'draft'
+             WHERE source_content_id = :source_id AND locale = 'en'"
+        )->execute(['source_id' => $homepagePublicId]);
 
         $preservedEnglishRows = $pdo->prepare(
             "SELECT COUNT(*) FROM mod_multilingual_entries WHERE locale = 'en'"
