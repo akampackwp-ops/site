@@ -679,7 +679,7 @@ function cms_multilingual_has_leading_source_fingerprint_marker(string $html, st
     $withoutBom = preg_replace('/\A\xEF\xBB\xBF/', '', $html);
     if (!is_string($withoutBom)) return false;
     $marker = '<!-- akampack-source-fingerprint: ' . $fingerprint . ' -->';
-    return str_starts_with(ltrim($withoutBom, " \t\r\n"), $marker);
+    return str_starts_with($withoutBom, $marker);
 }
 
 function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 100, string $direction = 'both'): array
