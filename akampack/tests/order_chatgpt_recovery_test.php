@@ -417,7 +417,7 @@ try {
     $assert($putCount === 2, 'recovery reads the accepted completion marker without issuing a duplicate remote write');
 
     $assert(str_contains($translationServiceSource, 'cms_multilingual_assert_html_translation_structure')
-        && str_contains($translationServiceSource, 'cms_multilingual_has_leading_source_fingerprint_marker($remoteHtml, $sourceFingerprint)')
+        && str_contains($translationServiceSource, 'cms_multilingual_has_leading_source_fingerprint_marker($remoteHtml, (string) $artifact[\'source_fingerprint\'])')
         && str_contains($translationServiceSource, 'equivalence_verified = IF(:current_source = 1, 1, equivalence_verified)')
         && str_contains($translationServiceSource, 'cms_github_workspace_request(') && str_contains($translationServiceSource, "'DELETE',"),
         'the worker accepts only destination HTML carrying the exact current Persian source fingerprint, validates it, and closes that notice');
