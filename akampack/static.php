@@ -714,6 +714,17 @@ if ($canServe) {
     $sharedFooter = $sharedSafe && !is_link($footerPath)
         && is_file($footerPath) && is_readable($footerPath) && filesize($footerPath) <= 1_048_576
         ? file_get_contents($footerPath) : false;
+    // Active locales waiting for translation remain visible in the switcher,
+    // while the router safely answers their root routes with the preparation page.
+    $switcherLocalePrefixes = $localePrefixMap;
+    foreach ($localePendingPrefixes as $pendingPrefix => $pendingLocale) {
+        if (is_string($pendingPrefix) && is_string($pendingLocale)
+            && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $pendingPrefix) === 1
+            && preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $pendingLocale) === 1
+            && !isset($switcherLocalePrefixes[$pendingPrefix])) {
+            $switcherLocalePrefixes[$pendingPrefix] = $pendingLocale;
+        }
+    }
     // Move the page-specific language links into the shared primary-navigation slot.
     $switcherPayloadStart = '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->';
     $switcherPayloadEnd = '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->';
@@ -730,7 +741,7 @@ if ($canServe) {
         };
         $enabledSwitcherLocales = ['fa' => true];
         if ($moduleActive) {
-            foreach ($localePrefixMap as $enabledLocale) {
+            foreach ($switcherLocalePrefixes as $enabledLocale) {
                 if (is_string($enabledLocale)) {
                     $enabledSwitcherLocales[$normalizeSwitcherLocale($enabledLocale)] = true;
                 }
@@ -821,13 +832,13 @@ if ($canServe) {
             // each known hreflang anchor to the matching published page identity.
             $languageSwitcher = preg_replace_callback(
                 '~<a\\b([^>]*)>~i',
-                static function (array $match) use ($normalizeSwitcherLocale, $resolveLocalePageHref, $localePrefixMap): string {
+                static function (array $match) use ($normalizeSwitcherLocale, $resolveLocalePageHref, $switcherLocalePrefixes): string {
                     $attributes = $match[1];
                     if (preg_match('~\\bhreflang=["\\x27]([^"\\x27]+)["\\x27]~i', $attributes, $languageMatch) !== 1) {
                         return $match[0];
                     }
                     $targetLocale = $normalizeSwitcherLocale((string) $languageMatch[1]);
-                    $targetPrefix = $targetLocale === 'fa' ? '' : array_search($targetLocale, $localePrefixMap, true);
+                    $targetPrefix = $targetLocale === 'fa' ? '' : array_search($targetLocale, $switcherLocalePrefixes, true);
                     if (!is_string($targetPrefix)) return $match[0];
                     $targetHref = htmlspecialchars(
                         $resolveLocalePageHref($targetLocale, $targetPrefix),
@@ -879,7 +890,7 @@ if ($canServe) {
                     . htmlspecialchars($languageLabels[$locale]['fa'] ?? 'Persian', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                     . '</a></li>';
             }
-            foreach ($localePrefixMap as $prefix => $targetLocale) {
+            foreach ($switcherLocalePrefixes as $prefix => $targetLocale) {
                 if (!is_string($prefix) || !is_string($targetLocale)
                     || $normalizeSwitcherLocale($targetLocale) === $currentSwitcherLocale
                     || isset($existingLanguageLocales[$normalizeSwitcherLocale($targetLocale)])
@@ -1063,7 +1074,7 @@ if ($canServe) {
             $faAnchor = $appendFallback('fa', $resolveFallbackHref('fa', '/'));
             if ($faAnchor !== '') $fallbackAnchors[] = $faAnchor;
         }
-        foreach ($localePrefixMap as $prefix => $targetLocale) {
+        foreach ($switcherLocalePrefixes as $prefix => $targetLocale) {
             if (!is_string($prefix) || !is_string($targetLocale)
                 || preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $prefix) !== 1
                 || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $targetLocale) !== 1) {
@@ -1072,7 +1083,30 @@ if ($canServe) {
             $anchor = $appendFallback($targetLocale, $resolveFallbackHref($targetLocale, '/' . $prefix . '/'));
             if ($anchor !== '') $fallbackAnchors[] = $anchor;
         }
-        $languageSwitcher = implode('', $fallbackAnchors);
+        if ($fallbackAnchors !== []) {
+            $currentLabel = $fallbackLabels[$currentFallbackLocale][$currentFallbackLocale]
+                ?? strtoupper($currentFallbackLocale);
+            $currentFlag = isset($fallbackFlags[$currentFallbackLocale])
+                ? '<img src="' . $fallbackFlags[$currentFallbackLocale] . '" alt="" width="24" height="17">'
+                : '';
+            $switcherAriaLabels = [
+                'fa' => 'تغییر زبان',
+                'en' => 'Change language',
+                'ar' => 'تغيير اللغة',
+                'ru' => 'Сменить язык',
+                'fr-FR' => 'Changer de langue',
+                'tr-TR' => 'Dili değiştir',
+                'zh-CN' => '切换语言',
+            ];
+            $switcherAriaLabel = $switcherAriaLabels[$currentFallbackLocale] ?? 'Change language';
+            $languageSwitcher = '<details class="hem2-language"><summary aria-label="'
+                . htmlspecialchars($switcherAriaLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+                . $currentFlag . '<span>' . htmlspecialchars($currentLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . '</span><b aria-hidden="true">⌄</b></summary><div class="hem2-language-menu">'
+                . implode('', $fallbackAnchors) . '</div></details>';
+        } else {
+            $languageSwitcher = '';
+        }
         if ($languageSwitcher !== '' && is_string($sharedHeader)) {
             $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
             if (str_contains($sharedHeader, $switcherSlot)) {
