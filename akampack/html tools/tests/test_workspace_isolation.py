@@ -1,0 +1,80 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+import html_tools
+
+
+class WorkspaceIsolationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.tool_dir = self.root / "html tools"
+        self.tool_dir.mkdir()
+        self.patch = patch.object(html_tools, "TOOL_DIR", self.tool_dir)
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+        self.temp.cleanup()
+
+    def test_each_site_gets_a_persistent_independent_workspace(self):
+        first = html_tools.project_workspace_for("brandx")
+        html_tools.ensure_workspace(first)
+        (first / "output" / "pages" / "home.html").write_text("brandx", encoding="utf-8")
+        html_tools.write_json(self.tool_dir / "project.json", {"workspace_dir": str(first)})
+
+        self.assertEqual(html_tools.workspace_root(), first)
+        second = html_tools.project_workspace_for("brandy")
+        html_tools.ensure_workspace(second)
+        (second / "output" / "pages" / "home.html").write_text("brandy", encoding="utf-8")
+        html_tools.write_json(self.tool_dir / "project.json", {"workspace_dir": str(second)})
+
+        self.assertEqual(html_tools.workspace_root(), second)
+        self.assertNotEqual(first, second)
+        self.assertEqual((first / "output" / "pages" / "home.html").read_text(encoding="utf-8"), "brandx")
+        self.assertEqual((second / "output" / "pages" / "home.html").read_text(encoding="utf-8"), "brandy")
+
+    def test_select_site_persists_project_config_in_its_workspace(self):
+        sites = self.root / "sites"
+        (sites / "brandx" / "docs-brand").mkdir(parents=True)
+        (sites / "brandx" / "media").mkdir()
+        args = SimpleNamespace(folder_name="brandx", sites_root=str(sites), base_site=str(self.root / "akampack"))
+        html_tools.select_site(args)
+
+        workspace = self.tool_dir / "workspaces" / "brandx"
+        active = json.loads((self.tool_dir / "project.json").read_text(encoding="utf-8"))
+        saved = json.loads((workspace / "project.json").read_text(encoding="utf-8"))
+        self.assertEqual(Path(active["workspace_dir"]), workspace)
+        self.assertEqual(Path(saved["site_root"]), sites / "brandx")
+        self.assertTrue((workspace / "references").is_dir())
+        self.assertTrue((workspace / "output" / "pages").is_dir())
+
+    def test_rejects_workspace_outside_managed_root(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        html_tools.write_json(self.tool_dir / "project.json", {"workspace_dir": str(outside)})
+        with self.assertRaises(SystemExit):
+            html_tools.workspace_root()
+
+    def test_rejects_symlink_workspace_when_supported(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        link = self.tool_dir / "workspaces" / "brandx"
+        link.parent.mkdir()
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("Directory symlinks are unavailable in this environment.")
+        with self.assertRaises(SystemExit):
+            html_tools.project_workspace_for("brandx")
+
+
+if __name__ == "__main__":
+    unittest.main()
