@@ -628,7 +628,7 @@ python .\\html_tools.py release-gate about.html --approvals ".\\output\\pages\\a
 python .\\html_tools.py add-page about.html
 ~~~
 
-سپس مشخصات صفحه را در `output/pages/about.spec.json` ایجاد کنید. نمونه:
+سپس مشخصات صفحه را در `output/pages/about.spec.json` ایجاد کنید. قرارداد رسمی فیلدها در فایل `page-spec.schema.json` کنار ابزار قرار دارد و می‌تواند در ویرایشگرهای JSON برای راهنمایی و تکمیل خودکار استفاده شود. نمونه:
 
 ~~~json
 {
@@ -686,7 +686,7 @@ python .\\html_tools.py build-page about.html --spec ".\\output\\pages\\about.sp
 
 ### قرارداد فعلی کامپایلر
 
-انواع سکشن پشتیبانی‌شده:
+انواع سکشن پشتیبانی‌شده (در `page-spec.schema.json` نیز تعریف شده‌اند):
 - `hero`: تنها H1 صفحه و الزاماً اولین سکشن؛
 - `prose`: متن و پاراگراف‌ها با H2؛
 - `feature-grid`: کارت‌های عنوان‌دار با H3؛
