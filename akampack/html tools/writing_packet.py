@@ -20,10 +20,12 @@ def build_writing_packet(output_dir, page_name, language="fa", tone=""):
     if not brief: raise SystemExit("Design brief missing. Run design-brief first.")
     page=architecture.get("page",{})
     sections=[]
+    page_source_counter = 0
     for section in blueprint.get("sections",[]):
         evidence=[]
         for item in section.get("source_evidence",[]):
-            evidence.append({"source_id":f"S{len(evidence)+1:02d}","path":item.get("source_path"),"verbatim_excerpt":item.get("excerpt"),"review_status":"unverified_excerpt"})
+            page_source_counter += 1
+            evidence.append({"source_id":f"S{page_source_counter:03d}","path":item.get("source_path"),"verbatim_excerpt":item.get("excerpt"),"review_status":"unverified_excerpt"})
         blocking_ids = {
             candidate_id
             for conflict in section.get("knowledge_conflicts", [])
