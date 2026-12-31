@@ -41,6 +41,21 @@ $assert(str_contains($noticeSource, '$needsDraftBuild')
     && str_contains($noticeSource, 'Never rebuild an already-pending private draft during a routine settings save.')
     && str_contains($noticeSource, 'pending_body_html_path'),
     're-saving language settings preserves existing private translation drafts instead of overwriting translator work');
+$aggregatePublisherStart = strpos($service, 'function cms_multilingual_publish_queued_translation_notices(');
+$aggregatePublisherEnd = is_int($aggregatePublisherStart)
+    ? strpos($service, "\n/** Marker interface", $aggregatePublisherStart) : false;
+$aggregatePublisher = is_int($aggregatePublisherStart) && is_int($aggregatePublisherEnd)
+    ? substr($service, $aggregatePublisherStart, $aggregatePublisherEnd - $aggregatePublisherStart) : '';
+$githubApiSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/github.php');
+$assert($aggregatePublisher !== ''
+    && str_contains($aggregatePublisher, "SELECT DISTINCT locale")
+    && str_contains($aggregatePublisher, "translation-notices/multilingual-' . \$locale . '.txt")
+    && str_contains($aggregatePublisher, "status IN ('pending', 'sent')")
+    && str_contains($aggregatePublisher, "implode")
+    && str_contains($aggregatePublisher, "'DELETE'")
+    && str_contains($githubApiSource, "multilingual-[a-z]{2,3}"),
+    'GitHub publishes one consolidated text order per locale and safely retires superseded per-page notice files');
+
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
 $settingsContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/settings.php');
