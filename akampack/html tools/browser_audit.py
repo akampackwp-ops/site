@@ -157,6 +157,15 @@ SNAPSHOT_SCRIPT = r"""
     }
     if(floatingControlOverlaps.length>=50) break;
   }
+  const visualRegions = candidates.slice(0, 120).map((el, index) => {
+    const box = rect(el);
+    return {
+      ...describe(el),
+      documentRect: {x:round(box.x+scrollX), y:round(box.y+scrollY), width:box.width, height:box.height},
+      regionIndex: index,
+      cssEvidence: index < 100 ? cssEvidence(el) : {matchedRules:[],inlineDeclarations:[]}
+    };
+  }).filter(item => item.documentRect.width > 0 && item.documentRect.height > 0);
   const root = document.documentElement;
   return {
     url: location.href, title: document.title, lang: root.lang || "",
@@ -169,7 +178,7 @@ SNAPSHOT_SCRIPT = r"""
       bodyFont: getComputedStyle(document.body).fontFamily,
       bodyFontSize: getComputedStyle(document.body).fontSize, faces:fontFaces, checks:fontChecks},
     sections: candidates.map(describe),
-    images, textSamples,
+    visualRegions, images, textSamples,
     layoutDiagnostics: {textClippingCandidates, smallTouchTargets, floatingControlOverlaps},
     directionDiagnostics: {rootDirection:getComputedStyle(root).direction, rootLang:root.lang||"",
       rtlSamples:textSamples.filter(x=>x.rtlCharacters>0).length,
