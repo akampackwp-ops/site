@@ -456,64 +456,8 @@ return [
             if (!in_array('pending_body_html_path', $columns, true)) {
                 $pdo->exec('ALTER TABLE mod_multilingual_entries ADD COLUMN pending_body_html_path VARCHAR(255) NULL AFTER body_html_path');
             }
-            // Give the Arabic AkamPack page an Arabic URL slug as well as Arabic copy.
-            $arabicHomeSourceId = $pdo->query(
-                "SELECT source_content_id FROM mod_multilingual_entries
-                 WHERE locale = 'ar' AND content_type = 'page' AND slug = 'akam-pack' LIMIT 1"
-            )->fetchColumn();
-            if ($arabicHomeSourceId !== false) {
-                $slugConflict = $pdo->prepare(
-                    "SELECT 1 FROM mod_multilingual_entries
-                     WHERE locale = 'ar' AND slug = 'أكام-باك' AND source_content_id <> :source_id LIMIT 1"
-                );
-                $slugConflict->execute(['source_id' => $arabicHomeSourceId]);
-                if ($slugConflict->fetchColumn() !== false) {
-                    throw new RuntimeException('نامک عربی أكام-باك از قبل برای محتوای دیگری استفاده شده است.');
-                }
-                $siteRoot = realpath(dirname(__DIR__, 2));
-                if ($siteRoot === false) throw new RuntimeException('ریشه سایت برای تغییر نامک عربی در دسترس نیست.');
-                $oldArabicDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . 'akam-pack';
-                $newArabicDirectory = $siteRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'page' . DIRECTORY_SEPARATOR . 'أكام-باك';
-                $moveDirectorySafely($oldArabicDirectory, $newArabicDirectory);
-                $renameArabicSlug = $pdo->prepare(
-                    "UPDATE mod_multilingual_entries
-                     SET slug = 'أكام-باك',
-                         html_path = REPLACE(html_path, 'akam-pack', 'أكام-باك'),
-                         body_html_path = REPLACE(body_html_path, 'akam-pack', 'أكام-باك'),
-                         pending_body_html_path = REPLACE(pending_body_html_path, 'akam-pack', 'أكام-باك')
-                     WHERE source_content_id = :source_id AND locale = 'ar' AND slug = 'akam-pack'"
-                );
-                $renameArabicSlug->execute(['source_id' => $arabicHomeSourceId]);
-                cms_multilingual_record_slug_redirect(
-                    $siteRoot,
-                    'ar',
-                    'page',
-                    'akam-pack',
-                    'أكام-باك',
-                    301
-                );
-                $artifactTable = $pdo->query("SHOW TABLES LIKE 'mod_multilingual_github_artifacts'")->fetchColumn();
-                if ($artifactTable !== false) {
-                    $oldArtifactPath = 'published/ar/page/akam-pack/index.html';
-                    $newArtifactPath = 'published/ar/page/أكام-باك/index.html';
-                    $findArtifact = $pdo->prepare('SELECT html_hash, github_sha FROM mod_multilingual_github_artifacts WHERE html_path = :path LIMIT 1');
-                    $findArtifact->execute(['path' => $oldArtifactPath]);
-                    $oldArtifact = $findArtifact->fetch(PDO::FETCH_ASSOC);
-                    $findArtifact->execute(['path' => $newArtifactPath]);
-                    $newArtifact = $findArtifact->fetch(PDO::FETCH_ASSOC);
-                    if (is_array($oldArtifact) && is_array($newArtifact)) {
-                        if (!hash_equals((string) $oldArtifact['html_hash'], (string) $newArtifact['html_hash'])
-                            || !hash_equals((string) $oldArtifact['github_sha'], (string) $newArtifact['github_sha'])) {
-                            throw new RuntimeException('سوابق متفاوت GitHub برای نامک قدیمی و جدید صفحه عربی وجود دارند.');
-                        }
-                        $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
-                            ->execute(['path' => $oldArtifactPath]);
-                    } elseif (is_array($oldArtifact)) {
-                        $pdo->prepare('UPDATE mod_multilingual_github_artifacts SET html_path = :new_path WHERE html_path = :old_path')
-                            ->execute(['new_path' => $newArtifactPath, 'old_path' => $oldArtifactPath]);
-                    }
-                }
-            }
+            // Site-specific translated slugs belong to the site's content records and
+            // brand documentation, never to a shared module upgrade.
             $languageColumns = $pdo->query('SHOW COLUMNS FROM mod_multilingual_languages')->fetchAll(PDO::FETCH_COLUMN);
             if (!in_array('url_prefix', $languageColumns, true)) {
                 $pdo->exec("ALTER TABLE mod_multilingual_languages ADD COLUMN url_prefix VARCHAR(35) NOT NULL DEFAULT '' AFTER locale");
