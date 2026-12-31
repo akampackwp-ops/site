@@ -45,7 +45,28 @@ def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=F
         raise ValueError("Concept report contains an invalid page name.")
     if expected_page and page != expected_page:
         raise ValueError(f"Concept report page mismatch: expected {expected_page}, got {page}.")
+    required_ids={"narrative","image-led","conversion"}
+    validated=[]
+    seen=set()
+    for concept in concepts:
+        if not isinstance(concept,dict):
+            raise ValueError("Each concept entry must be an object.")
+        key=concept.get("id")
+        if key not in required_ids or key in seen:
+            raise ValueError(f"Unsupported or duplicate layout concept id: {key!r}")
+        seen.add(key)
+        spec_value=concept.get("spec_path")
+        if not isinstance(spec_value,str) or not spec_value.strip():
+            raise ValueError(f"Concept {key} has no specification path.")
+        spec_path=Path(spec_value).expanduser().resolve()
+        if spec_path.is_symlink() or not spec_path.is_file():
+            raise ValueError(f"Concept spec not found or not a regular file: {spec_path}")
+        validated.append((concept,key,spec_path))
+    if seen != required_ids:
+        raise ValueError("Concept report must contain narrative, image-led, and conversion concepts exactly once.")
     base=Path(output_dir).expanduser().resolve()/f"{Path(page).stem}.layout-previews"
+    if base.is_symlink():
+        raise ValueError(f"Refusing to replace a symbolic-link preview directory: {base}")
     if base.exists() and any(base.iterdir()) and not overwrite:
         raise FileExistsError(f"Preview directory already contains files: {base}. Use --overwrite to replace it.")
     if base.exists() and overwrite:
@@ -53,13 +74,7 @@ def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=F
     base.mkdir(parents=True,exist_ok=True)
     from page_builder import build_page
     built=[]
-    for concept in concepts:
-        key=concept.get("id")
-        if key not in {"narrative","image-led","conversion"}:
-            raise ValueError(f"Unsupported layout concept id: {key!r}")
-        spec_path=Path(concept.get("spec_path",""))
-        if not spec_path.is_file():
-            raise ValueError(f"Concept spec not found: {spec_path}")
+    for concept,key,spec_path in validated:
         target=base/key
         target.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="html-layout-preview-") as tmp:
