@@ -780,7 +780,7 @@ def build_page(output_dir, page_name, spec_path, site_root="", approval_path=Non
     authorization = None
     if approval_path is not None:
         from build_authorization import validate_build_authorization
-        authorization = validate_build_authorization(out, page_name, spec_path, approval_path)
+        authorization = validate_build_authorization(out, page_name, spec_path, approval_path, site_root)
     current=page.read_text(encoding="utf-8-sig")
     if "<body>\n</body>" not in current or "<title></title>" not in current:
         raise SystemExit("Refusing to overwrite edited HTML. Build only into an untouched add-page skeleton.")
