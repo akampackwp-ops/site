@@ -197,11 +197,11 @@ class BrandKnowledgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             source = (
-                "# محصولات\\n"
-                "## فیلم کشاورزی\\n"
-                "این فیلم برای بسته‌بندی علوفه و یونجه مناسب است و به‌صورت دستی استفاده می‌شود.\\n"
-                "## فیلم صنعتی\\n"
-                "این فیلم صنعتی برای خطوط تولید ماشینی عرضه می‌شود.\\n"
+                "# محصولات\n"
+                "## فیلم کشاورزی\n"
+                "این فیلم برای بسته‌بندی علوفه و یونجه مناسب است و به‌صورت دستی استفاده می‌شود.\n"
+                "## فیلم صنعتی\n"
+                "این فیلم صنعتی برای خطوط تولید ماشینی عرضه می‌شود.\n"
             )
             (out / "brand-docs-index.json").write_text(json.dumps([
                 {"path": "products.md", "text": source}
