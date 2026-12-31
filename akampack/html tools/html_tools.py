@@ -418,9 +418,7 @@ def layout_scorecard_command(args):
     name = validate_page_name(args.name)
     from layout_scorecard import compare_layout_previews
     result = compare_layout_previews(args.manifest, TOOL_DIR / "output" / "pages",
-                                    evidence_path=args.evidence)
-    if Path(result["page"]).name != name:
-        raise SystemExit(f"Preview manifest page mismatch: expected {name}, got {result['page']}.")
+                                    evidence_path=args.evidence, expected_page=name)
     print(json.dumps({"json": result["json_path"], "markdown": result["markdown_path"],
                       "status": result["status"], "concepts": len(result["concepts"]),
                       "automatic_winner": result["selection_policy"]["automatic_winner"],
