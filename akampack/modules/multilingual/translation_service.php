@@ -332,21 +332,33 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
     }
     cms_multilingual_ensure_translation_notices_table($pdo);
     $limit = max(1, min(500, $limit));
+    // Never send stale notice snapshots (including notices created by older
+    // SEO-coupled fingerprints). Only records matching the current translatable
+    // source revision are eligible for the consolidated GitHub file.
+    $currentFingerprintSql = "SHA2(CONCAT(source.source_hash, CHAR(31), COALESCE(source.title, ''), CHAR(31), COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)";
     $localeQuery = $pdo->prepare(
-        "SELECT DISTINCT locale
-         FROM mod_multilingual_translation_notices
-         WHERE status = 'pending'
-         ORDER BY locale ASC
+        "SELECT DISTINCT notice.locale
+         FROM mod_multilingual_translation_notices notice
+         INNER JOIN content_items source ON source.public_id = notice.source_content_id
+         WHERE notice.status = 'pending'
+           AND source.status = 'published'
+           AND notice.source_fingerprint = {$currentFingerprintSql}
+         ORDER BY notice.locale ASC
          LIMIT :limit"
     );
     $localeQuery->bindValue(':limit', $limit, PDO::PARAM_INT);
     $localeQuery->execute();
     $locales = $localeQuery->fetchAll(PDO::FETCH_COLUMN);
     $allNotices = $pdo->prepare(
-        "SELECT notice_path, locale, source_content_id, source_fingerprint, body, status
-         FROM mod_multilingual_translation_notices
-         WHERE locale = :locale AND status IN ('pending', 'sent')
-         ORDER BY source_content_id ASC"
+        "SELECT notice.notice_path, notice.locale, notice.source_content_id,
+                notice.source_fingerprint, notice.body, notice.status
+         FROM mod_multilingual_translation_notices notice
+         INNER JOIN content_items source ON source.public_id = notice.source_content_id
+         WHERE notice.locale = :locale
+           AND notice.status IN ('pending', 'sent')
+           AND source.status = 'published'
+           AND notice.source_fingerprint = {$currentFingerprintSql}
+         ORDER BY notice.source_content_id ASC"
     );
     $markSent = $pdo->prepare(
         "UPDATE mod_multilingual_translation_notices
@@ -447,9 +459,16 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
             error_log('Consolidated multilingual translation order send failed for ' . $locale . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
         }
     }
-    return ['published' => $published, 'unchanged' => $unchanged, 'failed' => $failed, 'remaining' => (int) $pdo->query(
-        "SELECT COUNT(*) FROM mod_multilingual_translation_notices WHERE status = 'pending'"
-    )->fetchColumn()];
+    $remainingQuery = $pdo->query(
+        "SELECT COUNT(*)
+         FROM mod_multilingual_translation_notices notice
+         INNER JOIN content_items source ON source.public_id = notice.source_content_id
+         WHERE notice.status = 'pending'
+           AND source.status = 'published'
+           AND notice.source_fingerprint = {$currentFingerprintSql}"
+    );
+    return ['published' => $published, 'unchanged' => $unchanged, 'failed' => $failed,
+        'remaining' => (int) $remainingQuery->fetchColumn()];
 }
 
 /** Marker interface for permanent translation failures that require a correction order. */
