@@ -27,7 +27,7 @@ try {
     $limit = 2000;
     $report['truncated'] = $report['source_total'] > $limit;
     $sourceRows = $pdo->query(
-        "SELECT public_id, content_type, source_hash,
+        "SELECT public_id, content_type, title, slug, source_hash,
                 SHA2(CONCAT(COALESCE(title, ''), CHAR(31), COALESCE(slug, ''), CHAR(31), COALESCE(excerpt, '')), 256) AS meta_hash
          FROM content_items
          WHERE status = 'published' AND content_type IN ('page','article')
@@ -60,13 +60,25 @@ try {
             'published_file_ok' => 0, 'published_file_missing' => 0, 'other' => 0,
             'shared_strings_ok' => false, 'shared_files_ok' => false,
             'queue_pending' => 0, 'queue_processing' => 0, 'queue_failed' => 0,
-            'notices' => [],
+            'notices' => [], 'issues' => [],
         ];
+        $markIssue = static function (string $key, array $source, string $reason) use (&$counts): void {
+            $counts[$key]++;
+            if (count($counts['issues']) < 100) {
+                $counts['issues'][] = [
+                    'title' => (string) ($source['title'] ?? ''),
+                    'slug' => (string) ($source['slug'] ?? ''),
+                    'id' => (string) ($source['public_id'] ?? ''),
+                    'type' => (string) ($source['content_type'] ?? ''),
+                    'reason' => $reason,
+                ];
+            }
+        };
         foreach ($sourceRows as $source) {
             $entriesQuery->execute(['source_id' => (string) $source['public_id'], 'locale' => $locale]);
             $entry = $entriesQuery->fetch(PDO::FETCH_ASSOC);
             if (!is_array($entry)) {
-                $counts['missing']++;
+                $markIssue('missing', $source, 'رکورد ترجمه برای این زبان وجود ندارد.');
                 continue;
             }
             $status = (string) ($entry['status'] ?? '');
@@ -75,32 +87,32 @@ try {
                 && is_string($entry['source_meta_hash'] ?? null)
                 && hash_equals((string) $source['meta_hash'], (string) $entry['source_meta_hash']);
             if (!$fresh) {
-                $counts['stale']++;
+                $markIssue('stale', $source, 'اثر انگشت محتوا یا اطلاعات صفحه با نسخهٔ فعلی فارسی برابر نیست.');
                 continue;
             }
             if ($status === 'draft') {
-                $counts['draft']++;
+                $markIssue('draft', $source, 'ترجمه هنوز پیش‌نویس است.');
                 continue;
             }
             if ($status !== 'published') {
-                $counts['other']++;
+                $markIssue('other', $source, 'وضعیت رکورد ترجمه منتشرشده نیست.');
                 continue;
             }
             if ((int) ($entry['equivalence_verified'] ?? 0) !== 1) {
-                $counts['unverified']++;
+                $markIssue('unverified', $source, 'تأیید ساختاری ترجمه ثبت نشده است.');
                 continue;
             }
             $relative = str_replace('\\', '/', (string) ($entry['html_path'] ?? ''));
             $prefix = 'published/' . $locale . '/';
             if (!$publishedRootSafe || !str_starts_with($relative, $prefix)) {
-                $counts['published_file_missing']++;
+                $markIssue('published_file_missing', $source, 'فایل مقصد مفقود، نامعتبر یا ناسازگار با زبان و مسیر مورد انتظار است.');
                 continue;
             }
             $tail = substr($relative, strlen($prefix));
             if (preg_match('~\A(?:[\p{L}\p{M}\p{N}\x{200C}_-]+/)*index\.html\z~uD', $tail) !== 1
                 || (string) ($entry['content_type'] ?? '') !== (string) $source['content_type']
                 || ((string) $source['content_type'] === 'article') !== str_starts_with($tail, 'article/')) {
-                $counts['published_file_missing']++;
+                $markIssue('published_file_missing', $source, 'فایل مقصد مفقود، نامعتبر یا ناسازگار با زبان و مسیر مورد انتظار است.');
                 continue;
             }
             $localeRoot = $publishedRoot . DIRECTORY_SEPARATOR . $locale;
@@ -111,18 +123,18 @@ try {
                 || !cms_multilingual_path_within($realLocale, $publishedRoot)
                 || !cms_multilingual_path_within($realFile, $realLocale)
                 || !is_file($realFile) || !is_readable($realFile) || filesize($realFile) > 33_554_432) {
-                $counts['published_file_missing']++;
+                $markIssue('published_file_missing', $source, 'فایل مقصد مفقود، نامعتبر یا ناسازگار با زبان و مسیر مورد انتظار است.');
                 continue;
             }
             $html = @file_get_contents($realFile);
             if (!is_string($html) || $html === '' || preg_match('//u', $html) !== 1) {
-                $counts['published_file_missing']++;
+                $markIssue('published_file_missing', $source, 'فایل مقصد مفقود، نامعتبر یا ناسازگار با زبان و مسیر مورد انتظار است.');
                 continue;
             }
             try {
                 cms_multilingual_assert_target_html_localized($html, $locale);
             } catch (Throwable) {
-                $counts['published_file_missing']++;
+                $markIssue('published_file_missing', $source, 'فایل مقصد مفقود، نامعتبر یا ناسازگار با زبان و مسیر مورد انتظار است.');
                 continue;
             }
             $direction = cms_multilingual_locale_direction($locale);
@@ -131,12 +143,12 @@ try {
                 || preg_match('/\\bdir\\s*=\\s*(["\\x27])(.*?)\\1/i', (string) $htmlTag[1], $dirMatch) !== 1
                 || html_entity_decode((string) $langMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8') !== $locale
                 || strtolower(html_entity_decode((string) $dirMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8')) !== $direction) {
-                $counts['published_file_missing']++;
+                $markIssue('published_file_missing', $source, 'فایل مقصد مفقود، نامعتبر یا ناسازگار با زبان و مسیر مورد انتظار است.');
                 continue;
             }
             $identity = cms_multilingual_html_source_identity($html);
             if ($identity !== null && !hash_equals(strtoupper((string) $source['public_id']), $identity)) {
-                $counts['published_file_missing']++;
+                $markIssue('published_file_missing', $source, 'فایل مقصد مفقود، نامعتبر یا ناسازگار با زبان و مسیر مورد انتظار است.');
                 continue;
             }
             $counts['published_file_ok']++;
@@ -249,6 +261,15 @@ try {
 <span>صف در حال پردازش<b><?= (int) $c['queue_processing'] ?></b></span>
 <span>صف ناموفق<b><?= (int) $c['queue_failed'] ?></b></span>
 </div>
+<?php if ($c['issues'] !== []): ?>
+<h4>موارد نیازمند رسیدگی (حداکثر ۱۰۰ مورد نخست)</h4>
+<div class="table-responsive"><table class="admin-table">
+<thead><tr><th>محتوا</th><th>نوع</th><th>نامک</th><th>شناسه</th><th>علت</th></tr></thead><tbody>
+<?php foreach ($c['issues'] as $issue): ?>
+<tr><td><?= cms_escape($issue['title']) ?></td><td><?= $issue['type'] === 'article' ? 'مقاله' : 'برگه' ?></td><td><code dir="ltr"><?= cms_escape($issue['slug']) ?></code></td><td><code dir="ltr"><?= cms_escape($issue['id']) ?></code></td><td><?= cms_escape($issue['reason']) ?></td></tr>
+<?php endforeach; ?>
+</tbody></table></div>
+<?php endif; ?>
 <p class="<?= $c['shared_strings_ok'] ? 'translation-report-ok' : 'translation-report-warn' ?>">رشته‌های مشترک سربرگ/پابرگ: <?= $c['shared_strings_ok'] ? 'ترجمه‌های تأییدشده موجود است' : 'ناقص یا نیازمند بررسی' ?></p>
 <p class="<?= $c['shared_files_ok'] ? 'translation-report-ok' : 'translation-report-warn' ?>">فایل‌های HTML سربرگ و پابرگ: <?= $c['shared_files_ok'] ? 'موجود و از نظر زبان قابل‌قبول' : 'ناقص، مفقود یا نیازمند بررسی' ?></p>
 <?php if ($c['notices'] !== []): ?><p class="translation-report-state">اعلان‌های ترجمه:
