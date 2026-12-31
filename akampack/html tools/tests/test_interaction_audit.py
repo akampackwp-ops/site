@@ -49,6 +49,37 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertEqual(contracts["data-gallery-item"]["contexts"], ["gallery"])
         self.assertTrue(any(edge["relation"] == "declares-data-attribute" for edge in graph["edges"]))
 
+    def test_reports_broken_aria_menu_and_expanded_control_relationships(self):
+        issues = collect_interaction_issues({
+            "controls": [
+                {"tag": "button", "name": "Open menu", "visible": True, "disabled": False,
+                 "tabIndex": 0, "haspopup": "menu", "controls": "missing-menu",
+                 "controls_target_exists": False, "expanded": "false"},
+                {"tag": "button", "name": "Expand", "visible": True, "disabled": False,
+                 "tabIndex": 0, "expanded": "true", "controls": ""},
+                {"tag": "button", "name": "Wrong popup", "visible": True, "disabled": False,
+                 "tabIndex": 0, "haspopup": "menu", "controls": "dialog-target",
+                 "controls_target_exists": True, "controls_target_role": "dialog"}
+            ]
+        }, [], [])
+        codes = [item["code"] for item in issues]
+        self.assertIn("aria-controls-target-missing", codes)
+        self.assertIn("expanded-control-without-target-reference", codes)
+        self.assertIn("menu-popup-target-role-mismatch", codes)
+
+    def test_accepts_aria_menu_with_existing_menu_role_target(self):
+        issues = collect_interaction_issues({
+            "controls": [{
+                "tag": "button", "name": "Open actions", "visible": True,
+                "disabled": False, "tabIndex": 0, "haspopup": "menu",
+                "controls": "actions-menu", "controls_target_exists": True,
+                "controls_target_role": "menu", "expanded": "false"
+            }]
+        }, [], [])
+        self.assertFalse(any(item["code"] in {
+            "aria-controls-target-missing", "menu-popup-target-role-mismatch"
+        } for item in issues))
+
     def test_reports_tab_groups_with_missing_panel_and_missing_selection(self):
         issues = collect_interaction_issues({
             "tab_groups": [
