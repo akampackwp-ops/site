@@ -73,7 +73,7 @@ def classify_url(url: str) -> tuple[str, str]:
 
 
 LANGUAGE_HREFLANG = {
-    "fa": "fa-IR",
+    "fa": "fa",
     "en": "en",
     "ar": "ar",
     "ru": "ru",
@@ -82,6 +82,7 @@ LANGUAGE_HREFLANG = {
     "zh-CN": "zh-CN",
 }
 HREFLANG_LANGUAGE = {value: key for key, value in LANGUAGE_HREFLANG.items()}
+HREFLANG_LANGUAGE["fa-IR"] = "fa"  # Accept the older regional tag while emitting the CMS canonical "fa".
 
 
 def is_safe_hreflang_url(url: str) -> bool:
