@@ -120,6 +120,7 @@ $assert($aggregatePublisher !== ''
     && str_contains($aggregatePublisher, 'notice.source_fingerprint = {$currentFingerprintSql}')
     && str_contains($aggregatePublisher, "source.status = 'published'")
     && str_contains($aggregatePublisher, "implode")
+    && str_contains($aggregatePublisher, 'in_array($locale, $sharedReviewFailures, true)')
     && str_contains($aggregatePublisher, "'DELETE'")
     && str_contains($aggregatePublisher, 'catch (CmsGitHubNotFoundException $missingAggregate)')
     && str_contains($aggregatePublisher, "require_once dirname(__DIR__, 2) . '/app/github.php';")
