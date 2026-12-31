@@ -17,6 +17,8 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
     for item in probes:
         if item.get("kind")=="details" and (not item.get("changed") or not item.get("restored")):
             issues.append({"severity":"error","code":"details-toggle-probe-failed","element":item})
+        if item.get("kind")=="tabs" and (not item.get("activated") or not item.get("panel_visible") or not item.get("restored")):
+            issues.append({"severity":"error","code":"tab-activation-probe-failed","element":item})
     if navigation_error: issues.append({"severity":"error","code":"navigation-failed","message":navigation_error})
     for error in page_errors: issues.append({"severity":"error","code":"javascript-runtime-error","message":error})
     return issues
@@ -56,6 +58,23 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       for(const e of Array.from(document.querySelectorAll('[aria-expanded="true"],[aria-expanded="false"]')).slice(0,30)){
         const before=e.getAttribute('aria-expanded'),target=e.getAttribute('aria-controls');
         results.push({kind:'aria-expanded',tag:e.tagName.toLowerCase(),label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),before,controls:target,probe:'not-clicked'});
+      }
+      // Probe only native button-based tabs; never activate links, arbitrary buttons or forms.
+      for(const root of Array.from(document.querySelectorAll('[data-tabs]')).slice(0,20)){
+        const tabs=Array.from(root.querySelectorAll('button[role="tab"][aria-controls]'));
+        if(!tabs.length) continue;
+        const original=tabs.find(t=>t.getAttribute('aria-selected')==='true')||tabs[0];
+        for(const tab of tabs){
+          if(tab===original) continue;
+          const panelId=tab.getAttribute('aria-controls');
+          const panel=panelId?document.getElementById(panelId):null;
+          tab.click();
+          const activated=tab.getAttribute('aria-selected')==='true';
+          const panelVisible=!!panel&&!panel.hidden&&getComputedStyle(panel).display!=='none';
+          original.click();
+          const restored=original.getAttribute('aria-selected')==='true'&&tabs.every(t=>t===original||t.getAttribute('aria-selected')!=='true');
+          results.push({kind:'tabs',label:(tab.innerText||'').trim().slice(0,100),activated,panel_visible:panelVisible,restored});
+        }
       }
       return results;
     }"""
