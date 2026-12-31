@@ -153,7 +153,7 @@ $assert(str_contains($serviceSource, 'cms_multilingual_locale_is_valid_target($l
     && str_contains($settingsSource, "'fr-FR' => ['native_name'")
     && str_contains($settingsSource, "'ru' => ['native_name'")
     && str_contains($settingsSource, "'tr-TR' => ['native_name'")
-    && str_contains($settingsSource, 'foreach ($enabledTargetLocales as $sharedLocale)'),
+    && str_contains($settingsSource, 'foreach (cms_multilingual_languages($pdo) as $language)'),
     'all six configured locales use the same validated HTML and shared-chrome translation workflow');
 
 $manualBuildPosition = strpos($githubPanelSource, 'cms_multilingual_process_queue($translationDb, 100)');
