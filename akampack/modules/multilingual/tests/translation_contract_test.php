@@ -524,6 +524,11 @@ $assert(cms_multilingual_translation_preserves_protected_tokens('فیلم LLDPE'
     'Arabic translations keep whitespace between Arabic words and Latin technical codes');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'Visit number ۲', 'en'),
     'English output rejects Persian digits');
+$assert(cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'سماكة 25 ميكرون', 'ar')
+    && cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Толщина 25 микрон', 'ru'),
+    'Arabic and Russian outputs preserve numeric values while converting every digit to Latin ASCII');
+$assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Толщина ۲۵ микрон', 'ru'),
+    'Russian output rejects Persian and Arabic-Indic digits');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Thickness 30 microns', 'en'),
     'translation cannot alter source numeric values');
 $assert(!cms_multilingual_translation_preserves_protected_tokens('مواد LDPE', 'Material HDPE', 'en'),
@@ -603,8 +608,17 @@ $rejectedDigits = false;
 try { cms_multilingual_assert_target_html_localized('<main><p>Product ۲۵۰</p></main>', 'en'); }
 catch (DomainException) { $rejectedDigits = true; }
 $assert($rejectedDigits, 'published English HTML cannot retain Persian or Arabic-Indic digits');
+$rejectedArabicDigits = false;
+try { cms_multilingual_assert_target_html_localized('<main><h1>عنوان عربي ٢٥</h1></main>', 'ar'); }
+catch (DomainException) { $rejectedArabicDigits = true; }
+$assert($rejectedArabicDigits, 'published Arabic HTML must use Latin digits instead of Arabic-Indic digits');
+$rejectedRussianDigits = false;
+try { cms_multilingual_assert_target_html_localized('<main><h1>Заголовок ۲۵</h1></main>', 'ru'); }
+catch (DomainException) { $rejectedRussianDigits = true; }
+$assert($rejectedRussianDigits, 'published Russian HTML must use Latin digits instead of Persian digits');
 cms_multilingual_assert_target_html_localized('<main><h1>English title</h1><p>Product 250 and LDPE</p></main>', 'en');
-cms_multilingual_assert_target_html_localized('<main><h1>عنوان عربي</h1><p>منتج LDPE</p></main>', 'ar');
+cms_multilingual_assert_target_html_localized('<main><h1>عنوان عربي 25</h1><p>منتج LDPE</p></main>', 'ar');
+cms_multilingual_assert_target_html_localized('<main><h1>Русский заголовок 25</h1></main>', 'ru');
 
 foreach (['cms_multilingual_collect_segments', 'cms_multilingual_apply_segment_memory',
     'cms_multilingual_export_package', 'cms_multilingual_import_package',
