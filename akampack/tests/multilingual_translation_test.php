@@ -274,10 +274,11 @@ $legacyNoticePosition = strpos($service, 'Queue the full-HTML notice whether sec
 $assert(is_int($legacyFallbackPosition) && is_int($legacyNoticePosition)
     && $legacyFallbackPosition < $legacyNoticePosition,
     'legacy pages and articles still enqueue their full-HTML notice after section draft fallback');
-$assert(str_contains($settings, "e.content_type IN ('page', 'article')")
-    && str_contains($settings, "\$draft['content_type']")
+$assert(!str_contains($settings, "language-translation-summary")
+    && !str_contains($settings, '$translationContentCounts')
+    && !str_contains($settings, 'language-drafts-panel')
     && str_contains($draftEndpoint, "in_array(\$contentType, ['page', 'article'], true)")
     && str_contains($draftEndpoint, "\$locale . '/' . \$contentType . '/' . \$sourceId . '.html'"),
-    'admin review listing and protected GET/HEAD download endpoint support article and page private drafts');
+    'language settings stay minimal while the protected GET/HEAD download endpoint supports article and page private drafts');
 
 fwrite(STDOUT, 'Multilingual static HTML integration checks passed (' . $assertions . " assertions).\\n");
