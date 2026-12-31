@@ -1584,6 +1584,60 @@ function cms_multilingual_translate_shared_html(PDO $pdo, string $locale, string
     return (string) $attributes['html'];
 }
 
+/** Prefix root-relative navigation links in shared chrome for the current locale. */
+function cms_multilingual_localize_shared_html_links(string $html, string $locale, string $basePath, string $urlPrefix): string
+{
+    if ($html === '' || $locale === 'fa' || $urlPrefix === '') return $html;
+    $basePath = '/' . trim(str_replace('\\\\', '/', $basePath), '/');
+    if ($basePath === '/') $basePath = '';
+    $reservedRoots = [
+        'admin', 'api', 'assets', 'files', 'media', 'published', 'storage', 'uploads',
+        'contact-submit.php', 'search.php', 'sitemap.xml', 'robots.txt', 'favicon.ico',
+        'manifest.json', 'service-worker.js',
+    ];
+    return preg_replace_callback(
+        '~\\bhref\\s*=\\s*(["\\x27])(.*?)\\1~is',
+        static function (array $match) use ($basePath, $urlPrefix, $reservedRoots): string {
+            $href = trim((string) $match[2]);
+            if ($href === '' || str_starts_with($href, '#') || str_starts_with($href, '//')
+                || preg_match('~\\A(?:[a-z][a-z0-9+.-]*:|data:)~i', $href) === 1) {
+                return $match[0];
+            }
+            $parts = parse_url($href);
+            $path = is_array($parts) && is_string($parts['path'] ?? null) ? $parts['path'] : '';
+            if ($path === '' || !str_starts_with($path, '/')) return $match[0];
+
+            $pathWithoutBase = $path;
+            if ($basePath !== '' && ($pathWithoutBase === $basePath
+                || str_starts_with($pathWithoutBase, $basePath . '/'))) {
+                $pathWithoutBase = substr($pathWithoutBase, strlen($basePath));
+                if ($pathWithoutBase === '') $pathWithoutBase = '/';
+            }
+            $segments = explode('/', trim($pathWithoutBase, '/'));
+            $firstSegment = strtolower(rawurldecode((string) ($segments[0] ?? '')));
+            if (in_array($firstSegment, $reservedRoots, true)
+                || preg_match('/\\.(?:php|xml|json|pdf|zip|docx?|xlsx?|jpe?g|png|webp|svg|mp4|mp3|css|js)\\z/i', $pathWithoutBase) === 1) {
+                return $match[0];
+            }
+            if (preg_match('~\\A/(?:fa|ar|en|ru|fr|tr|zh)(?:/|\\z)~i', $pathWithoutBase) === 1) {
+                return $match[0];
+            }
+
+            $localizedPath = $basePath . '/' . $urlPrefix . '/'
+                . ltrim($pathWithoutBase, '/');
+            if ($pathWithoutBase === '/') $localizedPath = $basePath . '/' . $urlPrefix . '/';
+            $suffix = '';
+            if (is_array($parts) && isset($parts['query'])) $suffix .= '?' . $parts['query'];
+            if (is_array($parts) && isset($parts['fragment'])) $suffix .= '#' . $parts['fragment'];
+            $quote = (string) $match[1];
+            return 'href=' . $quote
+                . htmlspecialchars($localizedPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . $suffix . $quote;
+        },
+        $html
+    ) ?? $html;
+}
+
 /** Insert the language picker into an authored semantic header without rebuilding its markup. */
 function cms_multilingual_custom_html_ensure_switcher_slot(string $html): string
 {
@@ -4887,6 +4941,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             $customMenuHtml,
             cms_multilingual_menu_html_key_prefix((string) $menu['slug'])
         );
+        $customMenuHtml = cms_multilingual_localize_shared_html_links($customMenuHtml, $locale, $basePath, $urlPrefix);
     }
     if ($customMenuHasSwitcherToken) {
         $customMenuHtml = str_contains($customMenuHtml, '{{KAVEH_LANGUAGE_SWITCHER}}')
@@ -4968,6 +5023,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
     $customFooterHtml = is_string($settings['footer_html'] ?? null) && trim($settings['footer_html']) !== ''
         ? cms_content_render_sanitize_html($settings['footer_html'], true) : '';
     $customFooterHtml = cms_multilingual_translate_shared_html($pdo, $locale, $customFooterHtml, 'site:footer:custom-html');
+    $customFooterHtml = cms_multilingual_localize_shared_html_links($customFooterHtml, $locale, $basePath, $urlPrefix);
     $footerMenuSlug = is_string($settings['footer_menu_slug'] ?? null) ? $settings['footer_menu_slug'] : '';
     $footerMenu = $footerMenuSlug !== '' ? cms_menu_repository_find_published_by_slug($pdo, $footerMenuSlug) : null;
     $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_html'] ?? null) && trim($footerMenu['custom_html']) !== '' ? cms_content_render_sanitize_html($footerMenu['custom_html'], true) : '';
@@ -4978,6 +5034,7 @@ function cms_multilingual_build_shared_chrome(PDO $pdo, string $locale, bool $fo
             $footerMenuCustomHtml,
             cms_multilingual_menu_html_key_prefix((string) $footerMenu['slug'])
         );
+        $footerMenuCustomHtml = cms_multilingual_localize_shared_html_links($footerMenuCustomHtml, $locale, $basePath, $urlPrefix);
     }
     $customFooterOwnsSemanticRoot = $customFooterHtml !== ''
         && cms_multilingual_custom_html_has_root_tag($customFooterHtml, 'footer');
