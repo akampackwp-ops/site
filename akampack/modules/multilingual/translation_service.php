@@ -772,11 +772,10 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 // exact path named in the notice. Its absence before that edit is normal.
                 // Do not let this expected 404 abort the explicit Send action before
                 // the consolidated locale order can be published.
-                if (!empty($artifact['is_pending']) && $remotePath !== $relativePath) {
-                    $unchanged[] = $relativePath;
-                    continue;
+                if (empty($artifact['is_pending']) || $remotePath === $relativePath) {
+                    throw $missingDraft;
                 }
-                throw $missingDraft;
+                $existing = [];
             }
             $remoteSha = is_string($existing['sha'] ?? null) ? $existing['sha'] : '';
             if ($remoteSha !== '' && preg_match('/\A[a-f0-9]{40}\z/iD', $remoteSha) === 1) {
@@ -1013,7 +1012,11 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             }
             cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale);
             if (count($synced) >= $limit) break;
-            $existingDraft = cms_github_workspace_request('GET', $remotePath);
+            try {
+                $existingDraft = cms_github_workspace_request('GET', $remotePath);
+            } catch (CmsGitHubNotFoundException $missingDraft) {
+                $existingDraft = [];
+            }
             if (is_string($existingDraft['sha'] ?? null)
                 && preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingDraft['sha']) === 1) {
                 // A concurrent sender or assistant already created the target. Never
