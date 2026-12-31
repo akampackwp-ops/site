@@ -702,6 +702,30 @@ $assert($sourceSignature['structure'] === $targetSignature['structure'],
 cms_multilingual_assert_html_translation_structure($sourceHtml, $targetHtml, 'en');
 $assert(true, 'direct HTML structure validator accepts translated text while preserving markup and protected values');
 
+cms_multilingual_assert_html_root_attributes_preserved($sourceShellHtml ?? '<!doctype html><html lang="fa" dir="rtl"><body></body></html>', '<!doctype html><html lang="en" dir="ltr"><body></body></html>', 'en');
+$assert(true, 'English HTML changes only root lang and dir to the expected LTR values');
+$rootAttributeChangeRejected = false;
+try {
+    cms_multilingual_assert_html_root_attributes_preserved(
+        '<!doctype html><html lang="fa" dir="rtl"><body></body></html>',
+        '<!doctype html><html lang="en" dir="ltr" class="changed"><body></body></html>',
+        'en'
+    );
+} catch (DomainException) {
+    $rootAttributeChangeRejected = true;
+}
+$assert($rootAttributeChangeRejected, 'translated HTML cannot add or change non-language root attributes');
+$wrongRootDirectionRejected = false;
+try {
+    cms_multilingual_assert_html_root_attributes_preserved(
+        '<!doctype html><html lang="fa" dir="rtl"><body></body></html>',
+        '<!doctype html><html lang="en" dir="rtl"><body></body></html>',
+        'en'
+    );
+} catch (DomainException) {
+    $wrongRootDirectionRejected = true;
+}
+$assert($wrongRootDirectionRejected, 'translated HTML root direction must match the target locale');
 $sourceShellHtml = '<!doctype html><html lang="fa" dir="rtl"><body><!--KAVEH_SHARED_HEADER--><main><p>متن فارسی</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
 $targetShellHtml = '<!doctype html><html lang="en" dir="ltr"><body><!--KAVEH_SHARED_HEADER--><main><p>English text</p></main><!--KAVEH_SHARED_FOOTER--></body></html>';
 cms_multilingual_assert_html_translation_structure($sourceShellHtml, $targetShellHtml, 'en');
