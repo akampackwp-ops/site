@@ -387,6 +387,14 @@ def validation_audit_command(args):
     result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
+def accessibility_audit_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    html_path = Path(args.html).expanduser().resolve() if args.html else TOOL_DIR / "output" / "pages" / name
+    from accessibility_audit import audit_accessibility
+    result = audit_accessibility(html_path, TOOL_DIR / "output" / "pages", name)
+    print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
 def browser_compare_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -460,6 +468,10 @@ def main():
     p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
     p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
     p.set_defaults(func=change_rollback_command)
+    p = sub.add_parser("accessibility-audit", help="Run conservative static accessibility checks on HTML.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--html", help="HTML source path; defaults to output/pages/<name>.")
+    p.set_defaults(func=accessibility_audit_command)
     p = sub.add_parser("browser-compare", help="Compare before/after Chromium audits for measurable regressions.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.add_argument("--before", required=True, help="Earlier browser-audit JSON report.")
