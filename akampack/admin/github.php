@@ -559,7 +559,7 @@ $languageReviewPromptLines = [
 $languageLocaleNames = ['en' => 'انگلیسی', 'ar' => 'عربی', 'ru' => 'روسی', 'zh-CN' => 'چینی', 'fr-FR' => 'فرانسوی', 'tr-TR' => 'ترکی'];
 foreach ($languageReviewsByLocale as $locale => $reviews) {
     $languageReviewPromptLines[] = '';
-    $languageReviewPromptLines[] = '### ' . $languageLocaleNames[$locale] . ' · سفارش multilingual-' . $locale;
+    $languageReviewPromptLines[] = '### ' . ($languageLocaleNames[$locale] ?? $locale) . ' · سفارش multilingual-' . $locale;
     $languageReviewPromptLines[] = 'فایل سفارش در GitHub: sites/' . (defined('CMS_SITE_ID') ? CMS_SITE_ID : '[site-id]')
         . '/translation-notices/multilingual-' . $locale . '.txt';
     foreach ($reviews as $review) {
