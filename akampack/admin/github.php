@@ -534,7 +534,7 @@ $languageChangedCount = count(array_filter($languageReviews, static function (ar
 $languageReviewsByLocale = [];
 foreach ($languageReviews as $review) {
     $locale = (string) ($review['locale'] ?? '');
-    if (!in_array($locale, ['en', 'ar', 'ru'], true)) continue;
+    if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1 || $locale === 'fa') continue;
     $languageReviewsByLocale[$locale][] = $review;
 }
 ksort($languageReviewsByLocale);
@@ -552,7 +552,7 @@ $languageReviewPromptLines = [
     '',
     '## موارد نیازمند ترجمه یا به‌روزرسانی'
 ];
-$languageLocaleNames = ['en' => 'انگلیسی', 'ar' => 'عربی', 'ru' => 'روسی'];
+$languageLocaleNames = ['en' => 'انگلیسی', 'ar' => 'عربی', 'ru' => 'روسی', 'zh-CN' => 'چینی', 'fr-FR' => 'فرانسوی', 'tr-TR' => 'ترکی'];
 foreach ($languageReviewsByLocale as $locale => $reviews) {
     $languageReviewPromptLines[] = '';
     $languageReviewPromptLines[] = '### ' . $languageLocaleNames[$locale] . ' · سفارش multilingual-' . $locale;
