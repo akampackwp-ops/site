@@ -212,6 +212,7 @@ def apply_change_plan(output_root, plan_path, approved=False):
                     temp.unlink()
                 except FileNotFoundError:
                     pass
+                raise
     except Exception:
         for temp in staged.values():
             try:
