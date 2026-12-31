@@ -15,6 +15,34 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 $localeInput = is_string($_POST['_locale'] ?? null) ? strtolower(trim($_POST['_locale'])) : '';
 $locale = preg_match('/\\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\\z/D', $localeInput) === 1 ? $localeInput : '';
+if ($locale === '' && is_string($_SERVER['HTTP_REFERER'] ?? null) && is_string($_SERVER['HTTP_HOST'] ?? null)) {
+    $referer = trim($_SERVER['HTTP_REFERER']);
+    $refererHost = parse_url($referer, PHP_URL_HOST);
+    $requestHost = parse_url('http://' . $_SERVER['HTTP_HOST'], PHP_URL_HOST);
+    $refererPath = parse_url($referer, PHP_URL_PATH);
+    if (is_string($refererHost) && is_string($requestHost)
+        && strtolower($refererHost) === strtolower($requestHost)
+        && is_string($refererPath)) {
+        $pathSegments = array_values(array_filter(
+            explode('/', trim($refererPath, '/')),
+            static fn (string $segment): bool => $segment !== ''
+        ));
+        $basePath = defined('CMS_BASE_PATH') ? trim((string) CMS_BASE_PATH, '/') : '';
+        if ($basePath !== '' && ($pathSegments[0] ?? '') === $basePath) {
+            array_shift($pathSegments);
+        }
+        $refererLocale = strtolower(rawurldecode((string) ($pathSegments[0] ?? '')));
+        $supportedMessageLocales = ['fa', 'en', 'ar', 'fr', 'ru', 'tr', 'zh'];
+        $refererLanguage = explode('-', $refererLocale, 2)[0];
+        if (preg_match('/\\A[a-z]{2,3}(?:-[a-z0-9]{2,8})*\\z/D', $refererLocale) === 1
+            && in_array($refererLanguage, $supportedMessageLocales, true)) {
+            $locale = $refererLocale;
+        } else {
+            // A same-origin page without a locale prefix is a Persian source page.
+            $locale = 'fa';
+        }
+    }
+}
 if ($locale === '' && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null)
     && preg_match('/\\A\\s*([a-z]{2,3}(?:-[a-z0-9]{2,8})*)/i', $_SERVER['HTTP_ACCEPT_LANGUAGE'], $localeMatch) === 1) {
     $locale = strtolower($localeMatch[1]);
