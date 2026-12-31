@@ -1957,13 +1957,26 @@ function cms_multilingual_html_protected_signature(string $html, string $locale,
         $html = preg_replace('/\\b(?:dir|lang)\\s*=\\s*(["\\x27]).*?\\1/is', '$1=""', $html) ?? $html;
         $html = preg_replace('/\\bhref\\s*=\\s*(["\\x27]).*?\\1/is', 'href="__LOCALIZED_LINK__"', $html) ?? $html;
     }
+    $html = preg_replace_callback('/<input\\b[^>]*>/iu', static function (array $match): string {
+        $tag = (string) $match[0];
+        $inputType = 'text';
+        if (preg_match('/\\btype\\s*=\\s*(["\\x27])(.*?)\\1/i', $tag, $typeMatch) === 1) {
+            $inputType = strtolower(trim((string) $typeMatch[2]));
+        }
+        if (!in_array($inputType, ['text', 'search', 'button', 'submit', 'reset'], true)) return $tag;
+        return preg_replace(
+            '/(?<![A-Za-z0-9_:-])value(\\s*=\\s*)(["\\x27]).*?\\2/is',
+            'value$1$2$2',
+            $tag
+        ) ?? $tag;
+    }, $html) ?? $html;
     $tokens = cms_multilingual_protected_translation_tokens($html, $locale);
     $structure = [];
     foreach ($tokens['structure'] as $item) {
         [$kind, $value] = array_pad(explode("\0", (string) $item, 2), 2, '');
         if ($kind === 'html_tag') {
             $value = preg_replace(
-                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt|value)\\s*=\\s*([\"']).*?\\2/is",
+                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt)\\s*=\\s*([\"']).*?\\2/is",
                 '$1=""',
                 $value
             ) ?? $value;
