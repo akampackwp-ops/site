@@ -101,6 +101,25 @@ SNAPSHOT_SCRIPT = r"""
   const smallTouchTargets = Array.from(document.querySelectorAll("button,[role=button],input[type=button],input[type=submit],a[role=button],a.button,.btn"))
     .filter(visible).map(el => ({...describe(el),targetWidth:round(el.getBoundingClientRect().width),targetHeight:round(el.getBoundingClientRect().height)}))
     .filter(x => x.targetWidth<40 || x.targetHeight<40).slice(0,100);
+  const controlSelector = "button,[role=button],input[type=button],input[type=submit],a[role=button],a.button,.btn";
+  const controls = Array.from(document.querySelectorAll(controlSelector)).filter(visible).slice(0,160);
+  const floatingControlOverlaps = [];
+  for (const floating of controls.filter(el => ["fixed","sticky"].includes(getComputedStyle(el).position))) {
+    const fr=floating.getBoundingClientRect();
+    for (const other of controls) {
+      if (other===floating || floating.contains(other) || other.contains(floating)) continue;
+      const or=other.getBoundingClientRect();
+      const w=Math.max(0,Math.min(fr.right,or.right)-Math.max(fr.left,or.left));
+      const h=Math.max(0,Math.min(fr.bottom,or.bottom)-Math.max(fr.top,or.top));
+      const area=w*h, smaller=Math.min(fr.width*fr.height,or.width*or.height);
+      if (smaller>0 && area/smaller>=0.15) floatingControlOverlaps.push({
+        floating:describe(floating), other:describe(other),
+        overlapRatio:round(area/smaller), overlapWidth:round(w), overlapHeight:round(h)
+      });
+      if(floatingControlOverlaps.length>=50) break;
+    }
+    if(floatingControlOverlaps.length>=50) break;
+  }
   const root = document.documentElement;
   return {
     url: location.href, title: document.title, lang: root.lang || "",
@@ -114,7 +133,7 @@ SNAPSHOT_SCRIPT = r"""
       bodyFontSize: getComputedStyle(document.body).fontSize, faces:fontFaces, checks:fontChecks},
     sections: candidates.map(describe),
     images, textSamples,
-    layoutDiagnostics: {textClippingCandidates, smallTouchTargets},
+    layoutDiagnostics: {textClippingCandidates, smallTouchTargets, floatingControlOverlaps},
     directionDiagnostics: {rootDirection:getComputedStyle(root).direction, rootLang:root.lang||"",
       rtlSamples:textSamples.filter(x=>x.rtlCharacters>0).length,
       mixedScriptSamples:textSamples.filter(x=>x.mixedScript).length,
