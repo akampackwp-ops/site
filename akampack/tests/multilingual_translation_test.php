@@ -246,15 +246,11 @@ $assert(str_contains($service, 'function cms_multilingual_assert_target_html_loc
     && str_contains($service, 'function cms_multilingual_html_protected_signature('),
     'direct destination HTML receives language, numeric, technical-token and markup validation');
 
-$assert(str_contains($settings, '$translationContentCounts')
-    && str_contains($settings, 'mod_multilingual_translation_notices')
-    && str_contains($settings, "'pending', 'sent'")
-    && str_contains($settings, '$sharedTranslationSources')
-    && str_contains($settings, 'ترجمه محتوا')
-    && str_contains($settings, "['pages']")
-    && str_contains($settings, "['articles']")
-    && str_contains($settings, "['shared']"),
-    'the language settings expose one combined counter for open page/article notices and missing shared-chrome translations');
+$assert(!str_contains($settings, '$translationContentCounts')
+    && !str_contains($settings, 'mod_multilingual_translation_notices')
+    && !str_contains($settings, 'language-translation-summary')
+    && !str_contains($settings, 'language-drafts-panel'),
+    'the language settings no longer run or display the retired translation summary and review counters');
 
 $assert(str_contains($service, "in_array(\$contentType, ['page', 'article'], true)")
     && str_contains($service, "'translations', \$locale, \$contentType")
