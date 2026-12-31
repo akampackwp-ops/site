@@ -7613,3 +7613,70 @@ function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $loc
     }
     return ['imported' => count($validated), 'unchanged' => $unchanged];
 }
+
+/** Receive one GitHub JSON delivery per enabled locale and consume it only after validation. */
+function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $limit = 100): array
+{
+    if ($limit < 1 || $limit > 500 || $pdo->inTransaction()
+        || !defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
+        || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) !== 1) {
+        throw new InvalidArgumentException('پارامترهای دریافت ترجمه مشترک معتبر نیستند.');
+    }
+    require_once dirname(__DIR__, 2) . '/app/github.php';
+    $summary = ['checked' => 0, 'imported' => 0, 'unchanged' => 0, 'deleted' => 0, 'failed' => []];
+    $locales = $pdo->query(
+        'SELECT locale FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $processed = 0;
+    foreach ($locales as $localeValue) {
+        if ($processed >= $limit) break;
+        $locale = (string) $localeValue;
+        if (!cms_multilingual_locale_is_valid_target($locale)) continue;
+        $remotePath = 'sites/' . CMS_SITE_ID . '/translation-notices/shared-translations/multilingual-' . $locale . '.json';
+        try {
+            $remote = cms_github_workspace_request('GET', $remotePath);
+            if ($remote === []) continue;
+            $summary['checked']++;
+            $processed++;
+            $sha = is_string($remote['sha'] ?? null) ? (string) $remote['sha'] : '';
+            $encoded = is_string($remote['content'] ?? null) ? (string) $remote['content'] : '';
+            if (($remote['type'] ?? '') !== 'file' || ($remote['path'] ?? '') !== $remotePath
+                || preg_match('/\A[a-f0-9]{40}\z/iD', $sha) !== 1
+                || ($remote['encoding'] ?? '') !== 'base64' || $encoded === '') {
+                throw new RuntimeException('ساختار فایل تحویل ترجمه مشترک در GitHub معتبر نیست.');
+            }
+            $raw = base64_decode($encoded, true);
+            if (!is_string($raw) || $raw === '' || strlen($raw) > 1_048_576 || preg_match('//u', $raw) !== 1) {
+                throw new RuntimeException('محتوای فایل تحویل ترجمه مشترک معتبر یا در محدوده اندازه مجاز نیست.');
+            }
+            try {
+                $payload = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                throw new RuntimeException('JSON فایل تحویل ترجمه مشترک قابل خواندن نیست.');
+            }
+            if (!is_array($payload) || array_is_list($payload)
+                || !is_string($payload['locale'] ?? null)
+                || !hash_equals($locale, (string) $payload['locale'])
+                || !is_array($payload['translations'] ?? null)
+                || !array_is_list($payload['translations'])) {
+                throw new RuntimeException('زبان یا ساختار فایل تحویل ترجمه مشترک با مسیر آن مطابقت ندارد.');
+            }
+            $approved = cms_multilingual_shared_translation_approve_batch($pdo, $locale, $payload['translations']);
+            $summary['imported'] += (int) ($approved['imported'] ?? 0);
+            $summary['unchanged'] += (int) ($approved['unchanged'] ?? 0);
+            cms_github_workspace_request('DELETE', $remotePath, [
+                'message' => 'Consume validated shared translation delivery ' . $locale,
+                'sha' => $sha,
+            ]);
+            if (cms_github_workspace_request('GET', $remotePath) !== []) {
+                throw new RuntimeException('حذف فایل تحویل ترجمه مشترک پس از ثبت موفق تأیید نشد.');
+            }
+            $summary['deleted']++;
+        } catch (Throwable $exception) {
+            $summary['failed'][] = ['locale' => $locale, 'path' => $remotePath];
+            error_log('Shared translation delivery receive failed for ' . $locale . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
+        }
+    }
+    return $summary;
+}
