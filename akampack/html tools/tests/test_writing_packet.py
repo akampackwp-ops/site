@@ -12,7 +12,7 @@ class WritingPacketTests(unittest.TestCase):
    (pages/"p.content-blueprint.json").write_text(json.dumps({"sections":[{"section_id":"offer","role":"offer","purpose":"Explain offer","priority":"required","source_evidence":[{"source_path":"docs-brand/a.md","excerpt":"A reviewed-looking but unapproved excerpt."}]}]}),encoding="utf-8")
    packet=build_writing_packet(out,"p.html")["packet"]
    section=packet["sections"][0]
-   self.assertEqual(section["evidence"][0]["source_id"],"S01")
+   self.assertEqual(section["evidence"][0]["source_id"],"S001")
    self.assertEqual(section["evidence"][0]["review_status"],"unverified_excerpt")
    self.assertFalse(packet["approval"]["html_generation_authorized"])
    self.assertEqual(section["visual_length_budget"]["status"],"not_estimated")
