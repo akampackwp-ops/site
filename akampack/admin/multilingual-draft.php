@@ -19,7 +19,9 @@ header('X-Content-Type-Options: nosniff');
 
 $sourceId = is_string($_GET['source_id'] ?? null) ? $_GET['source_id'] : '';
 $locale = is_string($_GET['locale'] ?? null) ? $_GET['locale'] : '';
-if (!cms_content_json_id_is_valid($sourceId) || !in_array($locale, ['ar', 'en'], true)) {
+if (!cms_content_json_id_is_valid($sourceId)
+    || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1
+    || $locale === 'fa') {
     http_response_code(404);
     exit('پیش‌نویس ترجمه پیدا نشد.');
 }
