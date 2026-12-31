@@ -767,6 +767,18 @@ $sourceSignature = cms_multilingual_html_protected_signature($sourceHtml, 'en');
 $targetSignature = cms_multilingual_html_protected_signature($targetHtml, 'en');
 $assert($sourceSignature['structure'] === $targetSignature['structure'],
     'direct HTML translation preserves tag hierarchy, classes, asset sources and element structure');
+
+$mediaSourceHtml = '<main><picture><source srcset="/media/a.webp 1x, /media/a@2x.webp 2x" type="image/webp"><img src="/media/a.webp" srcset="/media/a.webp 1x, /media/a@2x.webp 2x" data-src="/media/lazy.webp" alt="تصویر"></picture><video poster="/media/poster.webp"><source src="/media/movie.mp4" type="video/mp4"></video><div style="background-image:url(/media/background.webp)"></div></main>';
+$mediaTargetHtml = '<main><picture><source srcset="/media/a.webp 1x, /media/a@2x.webp 2x" type="image/webp"><img src="/media/a.webp" srcset="/media/a.webp 1x, /media/a@2x.webp 2x" data-src="/media/lazy.webp" alt="Image"></picture><video poster="/media/poster.webp"><source src="/media/movie.mp4" type="video/mp4"></video><div style="background-image:url(/media/background.webp)"></div></main>';
+$mediaSourceSignature = cms_multilingual_html_protected_signature($mediaSourceHtml, 'en');
+$mediaTargetSignature = cms_multilingual_html_protected_signature($mediaTargetHtml, 'en');
+$assert($mediaSourceSignature['structure'] === $mediaTargetSignature['structure']
+    && $mediaSourceSignature['tokens'] === $mediaTargetSignature['tokens'],
+    'translation preserves exact src, srcset, data-src, poster, source and CSS background media paths');
+$changedMediaTargetHtml = str_replace('/media/a@2x.webp', '/media/other.webp', $mediaTargetHtml);
+$changedMediaSignature = cms_multilingual_html_protected_signature($changedMediaTargetHtml, 'en');
+$assert($mediaSourceSignature !== $changedMediaSignature,
+    'translation rejects changed responsive media URLs even when the primary image URL is unchanged');
 cms_multilingual_assert_html_translation_structure($sourceHtml, $targetHtml, 'en');
 $assert(true, 'direct HTML structure validator accepts translated text while preserving markup and protected values');
 
