@@ -143,6 +143,10 @@ $assert(str_contains($service, 'function cms_multilingual_remove_mirrored_source
     && str_contains($service, 'cms_multilingual_remove_mirrored_source_file($pdo, $oldOutputPath)')
     && str_contains($service, 'cms_multilingual_remove_mirrored_source_file($pdo, $relative)'),
     'only matching retired page/article files are removed from enabled locale mirrors on rename, withdrawal or deletion');
+$assert(str_contains($service, "if (\$locale === 'ru')")
+    && str_contains($service, "UPDATE mod_multilingual_prefix_redirects SET locale = 'ru' WHERE locale = 'ru-RU'")
+    && str_contains($service, "SELECT 1 FROM mod_multilingual_languages WHERE locale = 'ru-RU' LIMIT 1"),
+    'enabling canonical Russian repairs orphaned legacy redirect ownership after manual legacy-row deletion');
 $assert(str_contains($service, "['locale' => 'ru', 'url_prefix' => 'ru'")
     && str_contains($module, "WHERE locale = 'ru-RU'")
     && str_contains($module, "if (\$legacyRussian !== false || is_dir(\$legacyDirectory))")
