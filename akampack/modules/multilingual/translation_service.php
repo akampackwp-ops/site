@@ -2224,13 +2224,21 @@ function cms_multilingual_prepare_mirrored_html(
     } else {
         $html = cms_multilingual_strip_chatbot_runtime_widget($sourceHtml);
     }
-    return cms_multilingual_rewrite_mirrored_document_locale(
+    $assetService = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'assets.php';
+    if (!function_exists('cms_asset_version_html') && !is_link($assetService) && is_file($assetService)) {
+        require_once $assetService;
+    }
+    $html = cms_multilingual_rewrite_mirrored_document_locale(
         $html,
         $locale,
         $relativePath,
         $urlPrefix,
         $siteOrigin
     );
+    if (function_exists('cms_asset_version_html') && defined('CMS_BASE_PATH') && defined('CMS_VERSION')) {
+        $html = cms_asset_version_html($html);
+    }
+    return $html;
 }
 
 /**
@@ -3822,6 +3830,8 @@ function cms_multilingual_site_origin(): string
     static $cached = null;
     if (is_string($cached)) return $cached;
     $origin = '';
+    $publicOrigin = getenv('CMS_PUBLIC_SITE_ORIGIN');
+    $publicOrigin = is_string($publicOrigin) ? trim($publicOrigin) : '';
     // CLI maintenance workers have no HTTP_HOST. Permit an explicit deployment
     // origin for one CLI invocation; web requests remain config/host-derived.
     if (PHP_SAPI === 'cli') {
@@ -3836,6 +3846,9 @@ function cms_multilingual_site_origin(): string
         if ($origin === '' && is_array($config) && is_string($config['site_origin'] ?? null)) {
             $origin = trim($config['site_origin']);
         }
+        if ($publicOrigin === '' && is_array($config) && is_string($config['public_site_origin'] ?? null)) {
+            $publicOrigin = trim($config['public_site_origin']);
+        }
     }
     if ($origin === '' && isset($_SERVER['HTTP_HOST']) && is_string($_SERVER['HTTP_HOST'])) {
         $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
@@ -3844,6 +3857,17 @@ function cms_multilingual_site_origin(): string
     if ($origin === '') return $cached = '';
     $origin = rtrim($origin, '/');
     $parts = parse_url($origin);
+    $host = is_array($parts) ? strtolower((string) ($parts['host'] ?? '')) : '';
+    $isLocalOrigin = in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+        || str_ends_with($host, '.local')
+        || str_ends_with($host, '.localhost')
+        || str_ends_with($host, '.test');
+    if ($isLocalOrigin) {
+        // Static HTML and sitemap canonicals must never advertise a developer hostname.
+        // The public origin can be overridden per deployment without changing the local URL.
+        $origin = rtrim($publicOrigin !== '' ? $publicOrigin : 'https://akampack.com', '/');
+        $parts = parse_url($origin);
+    }
     if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
         || !isset($parts['host']) || $parts['host'] === ''
         || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
