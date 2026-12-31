@@ -2337,7 +2337,7 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
             $relativePreferred = substr($storedPath, strlen($prefix));
             $preferredSegments = explode('/', $relativePreferred);
             if ($relativePreferred !== '' && !str_starts_with($relativePreferred, '/')
-                && !str_contains($relativePreferred, '\\\\')
+                && !str_contains($relativePreferred, '\\')
                 && !in_array('', $preferredSegments, true)
                 && !in_array('.', $preferredSegments, true)
                 && !in_array('..', $preferredSegments, true)
