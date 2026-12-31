@@ -10,6 +10,50 @@ from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
+    def test_javascript_graph_detects_cross_script_global_property_dependency(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "consumer.js").write_text(
+                'console.log(window.siteConfig);', encoding="utf-8"
+            )
+            (root / "provider.js").write_text(
+                'window.siteConfig = { ready: true };', encoding="utf-8"
+            )
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/consumer.js"}, {"src": "/provider.js"}
+                ]}},
+                {"consumer.js": {}, "provider.js": {}}, root
+            )
+        finding = graph["cross_script_global_dependencies"][0]
+        self.assertEqual(finding["global_properties"], ["siteConfig"])
+        self.assertEqual(finding["execution_relation"], "provider-listed-after-consumer")
+
+    def test_javascript_graph_recognizes_global_this_bracket_assignment(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "consumer.js").write_text(
+                'use(globalThis["featureFlags"]);', encoding="utf-8"
+            )
+            (root / "provider.js").write_text(
+                'globalThis["featureFlags"] = {};', encoding="utf-8"
+            )
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/provider.js"}, {"src": "/consumer.js"}
+                ]}},
+                {"consumer.js": {}, "provider.js": {}}, root
+            )
+        finding = graph["cross_script_global_dependencies"][0]
+        self.assertEqual(finding["global_properties"], ["featureFlags"])
+        self.assertEqual(finding["execution_relation"], "provider-listed-before-consumer")
+
     def test_javascript_graph_detects_use_before_const_declaration(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
