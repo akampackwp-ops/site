@@ -2085,8 +2085,10 @@ try {
         $assert((int) $disabledQueueAfterDeletion->fetchColumn() === 1,
             'source deletion enqueues cleanup for a disabled locale without scheduling public rebuild work');
         $pdo->rollBack();
-        $assert(!file_exists($disabledOutputMarker) && !is_dir($disabledOutputDirectory),
-            'disabling a locale removes its complete generated public output directory');
+        $assert(is_file($disabledOutputMarker)
+            && is_dir($disabledOutputDirectory)
+            && file_get_contents($disabledOutputMarker) === '<p>generated fixture</p>',
+            'disabling a locale preserves its generated HTML files for safe re-enabling while removing public routes');
         $disabledEnglishDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId
