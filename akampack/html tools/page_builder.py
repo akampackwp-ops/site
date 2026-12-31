@@ -426,6 +426,8 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
                     declarations.append(f"{mapping[key]}:{css_value}")
                 if "border_color" in appearance or "border_width_px" in appearance:
                     declarations.append("border-style:solid")
+                if "border_color" in appearance and "border_width_px" not in appearance:
+                    declarations.append("border-width:1px")
                 if "content_width_px" in appearance:
                     declarations.append("margin-inline:auto")
                 suffix=item_path.replace("-","-")
