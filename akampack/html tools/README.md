@@ -33,7 +33,8 @@ html tools/
 ## تحلیل هوشمند منابع (مرحله آغازین)
 با اجرای `prepare`، ماژول `html_intelligence.py` نیز اجرا می‌شود و این منابع را فقط می‌خواند:
 - `docs-cms/` در ریشه مخزن: قواعد عمومی توسعه، عملکرد، ترجیحات طراحی و قرارداد معماری CMS.
-- `docs-cms/website-development/php-managed-website/order-chatgpt/seo/`: راهنمای سئوی عمومی CMS؛ فقط معیارهای صفحه عمومی استخراج می‌شوند و صف سفارش سئو وارد ابزار HTML نمی‌شود.
+- `docs-cms/website-development/php-managed-website/order-chatgpt/seo/`: راهنمای عمومی سئوی CMS.
+- `akampack/order-chatgpt/seo/` و `akampack/order-chatgpt/content_studio/writing-standards/RESEARCH_SEO_AND_TAXONOMY.md`: اسناد فنی و محتوایی سئوی آکام‌پک؛ صرفاً مرجع فنی‌اند و اطلاعات برند یا گردش‌کار سفارش آن‌ها به سایت جدید منتقل نمی‌شود.
 - `akampack/published/fa/`: ساختار صفحات فارسی و کلاس‌های استفاده‌شده.
 - `akampack/assets/`: selectorهای CSS، کلاس‌ها، متغیرها، فایل‌های JS، فونت‌ها و آیکون‌ها.
 
