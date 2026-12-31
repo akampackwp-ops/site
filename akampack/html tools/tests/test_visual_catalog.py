@@ -42,6 +42,10 @@ class VisualCatalogTests(unittest.TestCase):
             self.assertIn("pixelAnalysis", script)
             self.assertIn("average_luminance", script)
             self.assertIn("dominant_color_buckets", script)
+            self.assertIn("spatial_analysis", script)
+            self.assertIn("edge_density_spread", script)
+            self.assertIn("spatial-grid", script)
+            self.assertIn("not subject or whitespace detection", script)
             self.assertTrue((root / "output" / "visual-input-index.json").is_file())
 
     def test_empty_folders_create_usable_catalog(self):
