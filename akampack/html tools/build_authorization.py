@@ -100,6 +100,7 @@ def create_approval_template(output_dir, page_name, spec_path, approval_path=Non
     return {"approval_template": str(target), "page": page_name,
             "spec_sha256": template["spec_sha256"],
             "quality_review_sha256": template["quality_review_sha256"],
+            "brand_sources_bound": len(template["brand_source_sha256"]),
             "human_approval_granted": False}
 
 
