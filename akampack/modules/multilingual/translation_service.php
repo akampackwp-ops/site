@@ -2302,6 +2302,23 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
     if (is_link($source) || !is_dir($source) || !cms_multilingual_path_within(realpath($source) ?: '', $root)) {
         throw new RuntimeException('پوشه خروجی فارسی برای همگام‌سازی معتبر نیست.');
     }
+    $pageIdentityRoutes = [];
+    $sourceIdentityIterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::LEAVES_ONLY
+    );
+    foreach ($sourceIdentityIterator as $sourceIdentityEntry) {
+        $sourceIdentityPath = $sourceIdentityEntry->getPathname();
+        if (is_link($sourceIdentityPath) || !$sourceIdentityEntry->isFile()
+            || strtolower(pathinfo($sourceIdentityPath, PATHINFO_EXTENSION)) !== 'html') continue;
+        $sourceIdentityRelative = str_replace(DIRECTORY_SEPARATOR, '/', substr($sourceIdentityPath, strlen($source) + 1));
+        $sourceIdentityTop = explode('/', $sourceIdentityRelative, 2)[0];
+        if (in_array($sourceIdentityTop, ['blog', 'articles', '_shared', 'assets', 'media'], true)) continue;
+        $sourceIdentityBytes = @file_get_contents($sourceIdentityPath);
+        if (!is_string($sourceIdentityBytes)) throw new RuntimeException('خواندن HTML فارسی برای ساخت نقشه هویت صفحات ناموفق بود.');
+        $sourceIdentity = cms_multilingual_html_source_identity($sourceIdentityBytes);
+        if ($sourceIdentity !== null) $pageIdentityRoutes[$sourceIdentity]['fa'] = $sourceIdentityRelative;
+    }
     $locales = $pdo->query(
         "SELECT locale FROM mod_multilingual_languages WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
     )->fetchAll(PDO::FETCH_COLUMN);
@@ -2429,7 +2446,10 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
                 @unlink($temporary);
                 throw new RuntimeException('کپی اتمیک فایل فارسی به زبان مقصد ناموفق بود.');
             }
-            if ($identity !== null) $chosenByIdentity[$identity] = $destinationRelative;
+            if ($identity !== null) {
+                $chosenByIdentity[$identity] = $destinationRelative;
+                $pageIdentityRoutes[$identity][$locale] = $destinationRelative;
+            }
         }
 
         // Remove duplicate stale copies of the same source page only. Never
@@ -2457,6 +2477,13 @@ function cms_multilingual_sync_source_tree_to_enabled_locales(PDO $pdo): array
         }
         $synced[] = $locale;
     }
+    $pageIdentityPayload = ['schema' => 1, 'pages' => $pageIdentityRoutes];
+    $pageIdentityJson = json_encode($pageIdentityPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    if (strlen($pageIdentityJson) > 8_388_608) {
+        throw new RuntimeException('نقشه هویت صفحات چندزبانه از اندازه مجاز عبور کرده است.');
+    }
+    $publishedDirectory = cms_multilingual_ensure_directory($root, ['published']);
+    cms_multilingual_write_html($publishedDirectory, 'locale-page-map.html', $pageIdentityJson);
     return $synced;
 }
 /** Stable same-name HTML file used as the editable translation artifact in each locale folder. */
