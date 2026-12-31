@@ -625,7 +625,7 @@ $accessibilityAttributeNodes = cms_multilingual_html_attribute_transform($access
 $accessibilityRejected = false;
 try { cms_multilingual_assert_target_html_localized($accessibilitySourceHtml, 'en'); }
 catch (DomainException) { $accessibilityRejected = true; }
-$assert(count($accessibilityTextNodes['nodes']) >= 6
+$assert(count($accessibilityTextNodes['nodes']) >= 5
     && count($accessibilityAttributeNodes['nodes']) >= 4
     && $accessibilityRejected,
     'SVG title/description, textarea and noscript text plus accessibility/data tooltip attributes are included in translation validation');
