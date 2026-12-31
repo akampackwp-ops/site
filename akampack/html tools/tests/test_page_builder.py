@@ -103,6 +103,16 @@ class PageBuilderTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_spec(raw,"about.html",site)
 
+
+    def test_build_page_rejects_stale_or_missing_human_approval_before_writing(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            with self.assertRaisesRegex(SystemExit, "quality review missing"):
+                build_page(out,"about.html",spec,site,approval_path=out/"pages"/"about.build-approval.json")
+            self.assertIn("<body>\\n</body>",page.read_text(encoding="utf-8"))
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertEqual(css,"/* about.html */\\n/* END about.html */\\n")
+
     def test_builds_semantic_escaped_html_and_scoped_css(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
