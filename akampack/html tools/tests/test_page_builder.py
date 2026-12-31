@@ -25,6 +25,49 @@ class PageBuilderTests(unittest.TestCase):
         sp=root/"spec.json"; sp.write_text(json.dumps(spec),encoding="utf-8")
         return out,site,sp,page
 
+    def test_applies_isolated_section_appearance_without_inline_styles(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"][1]["appearance"]={
+                "background":"#f2f5f8","color":"#18202a","padding_block_px":48,
+                "padding_inline_px":28,"content_width_px":1040,"text_align":"center",
+                "radius_px":12,"border_color":"#d1d9e0","border_width_px":1
+            }
+            raw["sections"].append({"type":"group","heading":"Grouped content","layout":"grid","children":[
+                {"type":"prose","heading":"Nested","body":"Nested content",
+                 "appearance":{"background":"#fff4e8","padding_block_px":20}}
+            ]})
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn('page-about__section--appearance-2',html)
+            self.assertIn('page-about__section--appearance-4-1',html)
+            self.assertIn(".page-about__section--appearance-2 { background-color:#f2f5f8;color:#18202a;padding-block:48px;padding-inline:28px;max-width:1040px;text-align:center;border-radius:12px;border-color:#d1d9e0;border-width:1px;border-style:solid; }",css)
+            self.assertIn(".page-about__section--appearance-4-1 { background-color:#fff4e8;padding-block:20px; }",css)
+            self.assertNotIn("style=",html)
+            self.assertNotIn("\\\\n",css)
+
+    def test_rejects_unsafe_or_unknown_section_appearance(self):
+        invalid=[
+            {"background":"red"},
+            {"color":"#12345;body{display:none}"},
+            {"padding_block_px":-1},
+            {"content_width_px":2000},
+            {"radius_px":True},
+            {"text_align":"left"},
+            {"unknown":"value"}
+        ]
+        for appearance in invalid:
+            with self.subTest(appearance=appearance), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"][1]["appearance"]=appearance
+                spec.write_text(json.dumps(raw),encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
     def test_applies_brand_color_and_typography_tokens(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
