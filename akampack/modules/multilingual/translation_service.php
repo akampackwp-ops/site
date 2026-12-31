@@ -7580,9 +7580,14 @@ function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $loc
         if (!is_string($source) || !hash_equals(hash('sha256', $source), $sourceHash)) {
             throw new DomainException('متن فارسی یکی از مؤلفه‌ها تغییر کرده است؛ بسته ترجمه تازه‌سازی شود.');
         }
+        try {
+            cms_multilingual_assert_target_html_localized($translation, $locale);
+        } catch (Throwable $validationError) {
+            throw new DomainException('ترجمهٔ مشترک از نظر زبان مقصد یا رقم‌های لاتین معتبر نیست.', 0, $validationError);
+        }
         if (cms_multilingual_translation_is_source_copy($source, $translation, $locale)
             || !cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale)) {
-            throw new DomainException('ترجمهٔ مشترک از نظر زبان، رقم‌ها یا توکن‌های محافظت‌شده معتبر نیست.');
+            throw new DomainException('ترجمهٔ مشترک از نظر توکن‌های محافظت‌شده معتبر نیست.');
         }
         $seen[$key] = true;
         $existing = $existingByKey[$key] ?? null;
