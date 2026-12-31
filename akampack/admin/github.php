@@ -300,7 +300,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             . (int) ($sharedDeliverySync['imported'] ?? 0) . ' ترجمه ثبت، '
                             . (int) ($sharedDeliverySync['unchanged'] ?? 0) . ' بدون تغییر، '
                             . (int) ($sharedDeliverySync['deleted'] ?? 0) . ' فایل تحویل مصرف‌شده، '
-                            . count($sharedDeliverySync['failed'] ?? []) . ' خطا.';
+                            . count($sharedDeliverySync['failed'] ?? []) . ' خطا.'
+                            . ((int) ($sharedDeliverySync['imported'] ?? 0) > 0 ? ' بازسازی سربرگ، پابرگ و خروجی زبان در صف پردازش قرار گرفت.' : '');
                     }
                 } catch (Throwable $sharedDeliveryError) {
                     $languageSyncSummary .= ' دریافت ترجمه اجزای مشترک ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
@@ -696,7 +697,7 @@ foreach ($promptLocales as $locale) {
         $sharedDeliveryPath = cms_multilingual_shared_translation_delivery_path($locale);
         $languageReviewPromptLines[] = 'فایل تحویل JSON دقیقاً در این مسیر GitHub ساخته یا به‌روزرسانی شود؛ هیچ مسیر دیگری نساز:';
         $languageReviewPromptLines[] = $sharedDeliveryPath;
-        $languageReviewPromptLines[] = 'اگر فایل از قبل وجود دارد، آن را بخوان و با یک بسته کامل برای همه موارد مشترک معوق همین زبان جایگزین کن. پس از دریافت موفق، CMS آن را حذف می‌کند.';
+        $languageReviewPromptLines[] = 'اگر فایل از قبل وجود دارد، آن را بخوان و با یک بسته کامل برای همه موارد مشترک معوق همین زبان جایگزین کن. فایل باید UTF-8 بدون BOM و JSON معتبر بدون Markdown باشد. پس از دریافت موفق، CMS آن را حذف می‌کند.';
         $sharedPayload = [];
         foreach ($sharedReviews as $sharedReview) {
             $key = (string) ($sharedReview['component_key'] ?? '');
