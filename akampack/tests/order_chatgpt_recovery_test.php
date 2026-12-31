@@ -120,7 +120,7 @@ try {
         && str_contains($noticeSource, 'translation-notices/')
         && str_contains($noticeSource, 'akampack-source-fingerprint')
         && str_contains($noticeSource, 'مبدأ انتشار:')
-        && str_contains($noticeSource, 'فایل HTML فارسی هم‌نام:')
+        && str_contains($noticeSource, 'فایل HTML مرجع فارسی برای مقایسه:')
         && str_contains($noticeSource, 'مسیر انتشار مقصد پس از تأیید:')
         && str_contains($noticeSource, 'فایل HTML مقصد برای ترجمه:')
         && str_contains($noticeSource, 'data-translation-excerpt')
