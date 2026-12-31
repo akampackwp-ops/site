@@ -286,6 +286,12 @@ def remove_page_sections(args):
     if not args.delete_html and page_path.exists():
         print("HTML file was kept. Pass --delete-html only if you also want it deleted.")
 
+def design_brief_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from design_brief import build_design_brief
+    result = build_design_brief(TOOL_DIR / "output", name, args.goal or "", args.audience or "", args.action or "")
+    print(json.dumps({"json": result["json"], "markdown": result["markdown"], "readiness": result["brief"]["readiness"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -299,6 +305,12 @@ def main():
     p.set_defaults(func=prepare)
     p = sub.add_parser("visual-profile", help="Rebuild visual taste profile from your explicit image reviews.")
     p.set_defaults(func=visual_profile_command)
+    p = sub.add_parser("design-brief", help="Compile a traceable page-specific creative brief.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--goal", help="Page goal.")
+    p.add_argument("--audience", help="Primary audience.")
+    p.add_argument("--action", help="Primary conversion action.")
+    p.set_defaults(func=design_brief_command)
     p = sub.add_parser("add-page", help="Create an HTML file and isolated CSS/JS sections.")
     p.add_argument("name", help="HTML filename, e.g. 1.html")
     p.set_defaults(func=add_page)
