@@ -185,6 +185,52 @@ class MarkupScanTests(unittest.TestCase):
             "module-scope-not-assumed-global"
         )
 
+    def test_javascript_graph_detects_cross_script_dataset_and_storage_handoffs(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "writer.js").write_text(
+                'node.dataset.state = "ready"; localStorage.setItem("user-mode", "compact");',
+                encoding="utf-8"
+            )
+            (root / "reader.js").write_text(
+                'if (node.dataset.state) { localStorage.getItem("user-mode"); }',
+                encoding="utf-8"
+            )
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/writer.js"}, {"src": "/reader.js"}
+                ]}},
+                {"writer.js": {}, "reader.js": {}}, root
+            )
+        dependency = graph["cross_script_data_dependencies"][0]
+        self.assertEqual(dependency["provider_script"], "writer.js")
+        self.assertEqual(dependency["consumer_script"], "reader.js")
+        self.assertEqual(dependency["dataset_properties"], ["state"])
+        self.assertEqual(dependency["storage_keys"], ["user-mode"])
+        self.assertEqual(dependency["execution_relation"], "provider-listed-before-consumer")
+
+    def test_javascript_graph_marks_async_data_handoff_order_uncertain(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "writer.js").write_text('sessionStorage.setItem("theme", "dark");', encoding="utf-8")
+            (root / "reader.js").write_text('sessionStorage.getItem("theme");', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/writer.js", "async": True}, {"src": "/reader.js"}
+                ]}},
+                {"writer.js": {}, "reader.js": {}}, root
+            )
+        self.assertEqual(
+            graph["cross_script_data_dependencies"][0]["execution_relation"],
+            "async-order-uncertain"
+        )
+
     def test_script_timing_flags_blocking_head_dom_query(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
