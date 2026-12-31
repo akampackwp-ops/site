@@ -820,6 +820,33 @@ function cms_migration_media_content_sha256_database_state(PDO $pdo): string
     return 'present';
 }
 
+/** Classify the exact nullable favicon media identifier added by migration 023. */
+function cms_migration_site_favicon_column_state(?array $column): string
+{
+    if ($column === null) return 'missing';
+    return strtolower((string) ($column['COLUMN_TYPE'] ?? '')) === 'char(26)'
+        && ($column['IS_NULLABLE'] ?? null) === 'YES'
+        && cms_migration_default_matches($column['COLUMN_DEFAULT'] ?? null, null)
+        && strtolower((string) ($column['EXTRA'] ?? '')) === ''
+        ? 'present'
+        : 'inconsistent';
+}
+
+/** Read migration 023's favicon-column postcondition without modifying the database. */
+function cms_migration_site_favicon_database_state(PDO $pdo): string
+{
+    $statement = $pdo->query(
+        "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_settings'
+           AND COLUMN_NAME = 'favicon_media_public_id'"
+    );
+    $column = $statement->fetch(PDO::FETCH_ASSOC);
+    if ($column === false) return 'missing';
+    if (!is_array($column)) return 'inconsistent';
+    return cms_migration_site_favicon_column_state($column);
+}
+
 /** Classify the stored_name column introduced by migration 020. */
 function cms_migration_media_original_filename_column_state(?array $column): string
 {
