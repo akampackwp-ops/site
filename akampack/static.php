@@ -744,7 +744,8 @@ if ($canServe) {
                 array_pop($segments);
                 $encoded = array_map('rawurlencode', $segments);
                 $prefixPath = $targetPrefix === '' ? '' : '/' . rawurlencode($targetPrefix);
-                return $prefixPath . '/' . implode('/', $encoded) . '/';
+                $routePath = implode('/', $encoded);
+                return $prefixPath . '/' . ($routePath !== '' ? $routePath . '/' : '');
             };
             $languageLabels = [
                 'fa' => [
