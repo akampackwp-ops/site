@@ -369,6 +369,32 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertNotIn("form-progressbar-no-accessible-name", codes)
         self.assertNotIn("form-progressbar-value-out-of-range", codes)
 
+
+    def test_reports_form_control_missing_from_complete_tab_traversal(self):
+        inventory = {"focusableCount": 2, "forms": [{"id": "contact", "fields": [
+            {"id": "name", "name": "name", "type": "text", "visible": True, "disabled": False, "tabIndex": 0},
+            {"id": "email", "name": "email", "type": "email", "visible": True, "disabled": False, "tabIndex": 0}
+        ]}]}
+        focus = [{"id": "name", "name": "name", "type": "text", "formId": "contact", "tabIndex": 0, "documentIndex": 10}]
+        issues = collect_interaction_issues(inventory, [], [], focus_sequence=focus)
+        self.assertIn("form-control-not-seen-in-tab-traversal", [x["code"] for x in issues])
+
+    def test_reports_form_tab_order_reversal(self):
+        inventory = {"focusableCount": 2, "forms": [{"id": "contact", "fields": []}]}
+        focus = [
+            {"id": "email", "name": "email", "type": "email", "formId": "contact", "tabIndex": 0, "documentIndex": 20},
+            {"id": "name", "name": "name", "type": "text", "formId": "contact", "tabIndex": 0, "documentIndex": 10}
+        ]
+        issues = collect_interaction_issues(inventory, [], [], focus_sequence=focus)
+        self.assertIn("form-tab-order-differs-from-dom-order", [x["code"] for x in issues])
+
+    def test_does_not_claim_missing_form_focus_when_traversal_is_truncated(self):
+        inventory = {"focusableCount": 45, "forms": [{"id": "contact", "fields": [
+            {"id": "email", "name": "email", "type": "email", "visible": True, "disabled": False, "tabIndex": 0}
+        ]}]}
+        issues = collect_interaction_issues(inventory, [], [], focus_sequence=[])
+        self.assertNotIn("form-control-not-seen-in-tab-traversal", [x["code"] for x in issues])
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
