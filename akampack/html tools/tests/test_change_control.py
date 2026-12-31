@@ -60,6 +60,31 @@ class ChangeControlTests(unittest.TestCase):
             self.assertEqual((out/"pages/demo.html").read_text(encoding="utf-8"),html)
             self.assertIn("external",(out/"style-new.css").read_text(encoding="utf-8"))
 
+    def test_staging_failure_cleans_temporary_files_without_touching_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=self.setup_project(tmp); spec=Path(tmp)/"changes.json"; plan=out/"pages"/"demo.change-plan.json"
+            html=out/"pages"/"demo.html"; css=out/"style-new.css"
+            original_html=html.read_bytes(); original_css=css.read_bytes()
+            spec.write_text(json.dumps({"changes":[
+                {"target_file":"pages/demo.html","original_text":"Old","replacement_text":"New"},
+                {"target_file":"style-new.css","original_text":"color: red","replacement_text":"color: blue"}
+            ]}),encoding="utf-8")
+            build_change_plan(out,"demo.html",spec,plan)
+            import change_control
+            real_mkstemp=change_control.tempfile.mkstemp
+            calls={"count":0}
+            def fail_second_stage(*args, **kwargs):
+                calls["count"]+=1
+                if calls["count"]==2:
+                    raise OSError("simulated staging failure")
+                return real_mkstemp(*args, **kwargs)
+            with patch("change_control.tempfile.mkstemp", side_effect=fail_second_stage):
+                with self.assertRaisesRegex(OSError, "simulated staging failure"):
+                    apply_change_plan(out,plan,True)
+            self.assertEqual(html.read_bytes(),original_html)
+            self.assertEqual(css.read_bytes(),original_css)
+            self.assertEqual(list(out.rglob("*.staged")), [])
+
     def test_partial_multi_file_apply_failure_restores_already_replaced_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             out=self.setup_project(tmp); spec=Path(tmp)/"changes.json"; plan=out/"pages"/"demo.change-plan.json"
