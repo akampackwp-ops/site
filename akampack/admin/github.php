@@ -895,7 +895,7 @@ $promptJson = static function (mixed $value) use ($promptSensitiveRedactor): str
 $siteRepositoryFolder = basename(dirname(__DIR__));
 $moduleSourcePath = $siteRepositoryFolder . '/' . ($promptActualModule === 'seo' ? 'seo/' : 'modules/' . $promptActualModule . '/');
 $promptLines = [
-    '# دستورکار انجام سفارش‌های Kaveh CMS',
+    '# دستورکار انجام سفارش‌های CMS',
     '',
     'مخزن: ' . $repositorySettings['repository'],
     'شاخه: ' . $repositorySettings['branch'],
