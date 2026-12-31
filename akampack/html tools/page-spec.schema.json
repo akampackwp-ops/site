@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akampackwp-ops.github.io/html-tools/page-spec.schema.json",
+  "title": "Reusable HTML Page Specification",
+  "type": "object",
+  "required": [
+    "title",
+    "sections"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lang": {
+      "type": "string",
+      "pattern": "^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$"
+    },
+    "dir": {
+      "enum": [
+        "ltr",
+        "rtl"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "canonical": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "robots": {
+      "enum": [
+        "index,follow",
+        "noindex,follow",
+        "index,nofollow",
+        "noindex,nofollow"
+      ]
+    },
+    "og_image": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "alternates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "lang",
+          "href"
+        ],
+        "properties": {
+          "lang": {
+            "type": "string",
+            "pattern": "^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "design_tokens": {
+      "type": "object",
+      "properties": {
+        "content_width_px": {
+          "type": "integer",
+          "minimum": 960,
+          "maximum": 1600
+        },
+        "corner_radius_px": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "grid_gap_px": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 48
+        }
+      },
+      "additionalProperties": false
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "sources"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/hero"
+          },
+          {
+            "$ref": "#/$defs/prose"
+          },
+          {
+            "$ref": "#/$defs/featureGrid"
+          },
+          {
+            "$ref": "#/$defs/image"
+          },
+          {
+            "$ref": "#/$defs/cta"
+          },
+          {
+            "$ref": "#/$defs/split"
+          },
+          {
+            "$ref": "#/$defs/steps"
+          },
+          {
+            "$ref": "#/$defs/accordion"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "base": {
+      "type": "object",
+      "required": [
+        "type",
+        "heading"
+      ],
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "hero": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "hero"
+            },
+            "eyebrow": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "uri-reference"
+            },
+            "cta_label": {
+              "type": "string"
+            },
+            "image": {
+              "$ref": "#/$defs/imageData"
+            }
+          }
+        }
+      ]
+    },
+    "prose": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "prose"
+            },
+            "body": {
+              "type": "string"
+            },
+            "paragraphs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "featureGrid": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "feature-grid"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/textItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "image": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "src",
+            "alt"
+          ],
+          "properties": {
+            "type": {
+              "const": "image"
+            },
+            "src": {
+              "type": "string",
+              "format": "uri-reference"
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "caption": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "cta": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "cta"
+            },
+            "body": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string",
+              "format": "uri-reference"
+            },
+            "cta_label": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "split": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "body",
+            "image"
+          ],
+          "properties": {
+            "type": {
+              "const": "split"
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            },
+            "image": {
+              "$ref": "#/$defs/imageData"
+            },
+            "image_side": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "steps": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "steps"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/textItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "accordion": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "accordion"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/textItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "imageData": {
+      "type": "object",
+      "required": [
+        "src",
+        "alt"
+      ],
+      "properties": {
+        "src": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "textItem": {
+      "type": "object",
+      "required": [
+        "title",
+        "body"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}
