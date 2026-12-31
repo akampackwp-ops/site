@@ -673,6 +673,15 @@ function cms_multilingual_ensure_github_artifacts_table(PDO $pdo): void
  * transactions have committed. A matching local hash is never pushed again,
  * so direct assistant edits to the target HTML are not overwritten on later runs.
  */
+function cms_multilingual_has_leading_source_fingerprint_marker(string $html, string $fingerprint): bool
+{
+    if (preg_match('/\A[a-f0-9]{64}\z/D', $fingerprint) !== 1) return false;
+    $withoutBom = preg_replace('/\A\xEF\xBB\xBF/', '', $html);
+    if (!is_string($withoutBom)) return false;
+    $marker = '<!-- akampack-source-fingerprint: ' . $fingerprint . ' -->';
+    return str_starts_with(ltrim($withoutBom, " \t\r\n"), $marker);
+}
+
 function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 100, string $direction = 'both'): array
 {
     cms_multilingual_ensure_translation_notices_table($pdo);
@@ -854,7 +863,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 $remoteHash = hash('sha256', $remoteHtml);
                 $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
                 $translationMatchesCurrentSource = $artifact['source_fingerprint'] !== ''
-                    && str_contains($remoteHtml, $sourceMarker);
+                    && cms_multilingual_has_leading_source_fingerprint_marker($remoteHtml, (string) $artifact['source_fingerprint']);
                 if (!$translationMatchesCurrentSource) {
                     // GitHub may contain an older translation revision. Keep it as-is
                     // and leave the notice open until the assistant updates the marker.
@@ -1140,7 +1149,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
             $draftHtml = file_get_contents($draftFile);
             $sourceMarker = '<!-- akampack-source-fingerprint: ' . $artifact['source_fingerprint'] . ' -->';
             if (!is_string($draftHtml) || $draftHtml === '' || strlen($draftHtml) > 33554432
-                || preg_match('//u', $draftHtml) !== 1 || !str_contains($draftHtml, $sourceMarker)
+                || preg_match('//u', $draftHtml) !== 1
+                || !cms_multilingual_has_leading_source_fingerprint_marker($draftHtml, (string) $artifact['source_fingerprint'])
                 || stripos($draftHtml, '<!doctype html') === false
                 || stripos($draftHtml, '</html>') === false) {
                 throw new RuntimeException('محتوای HTML پیش‌نویس یا نشانگر نسخه مبدأ معتبر نیست: ' . $relativePath);
@@ -6782,7 +6792,7 @@ function cms_multilingual_translation_entry_needs_draft(?array $entry, array $so
                 . "\x1f" . (string) ($source['excerpt'] ?? '')
         );
         return !is_string($draftHtml)
-            || !str_contains($draftHtml, '<!-- akampack-source-fingerprint: ' . $fingerprint . ' -->');
+            || !cms_multilingual_has_leading_source_fingerprint_marker($draftHtml, $fingerprint);
     }
 
     $expectedMetaHash = hash(
