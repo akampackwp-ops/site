@@ -25,7 +25,7 @@ class VisualCatalogTests(unittest.TestCase):
             self.assertEqual(result["reference_count"], 1)
             self.assertEqual(result["brand_image_count"], 1)
             self.assertEqual(result["items"][0]["kind"], "references")
-            self.assertEqual(result["items"][0]["href"], "../../references/layout%20one.webp")
+            self.assertEqual(result["items"][0]["href"], "../references/layout%20one.webp")
             self.assertEqual(result["items"][1]["kind"], "brand_images")
             page = (root / "output" / "visual-catalog.html").read_text(encoding="utf-8")
             self.assertIn("Visual references", page)
