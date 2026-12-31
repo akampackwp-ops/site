@@ -583,7 +583,7 @@ foreach ($languageReviewsByLocale as $locale => $reviews) {
             . ' | HTML فارسی: ' . $sourcePath
             . ' | مسیر انتشار مقصد: ' . $targetPath
             . ' | فایل HTML مقصد برای ترجمه: ' . $draftPath
-            . ' | اثرانگشت منبع: ' . $sourceFingerprint
+            . ' | اثر انگشت منبع: ' . $sourceFingerprint
             . ' | وضعیت: ' . (($review['status'] ?? '') === 'draft' ? 'ترجمه اولیه' : 'منبع تغییر کرده؛ بازبینی و همگام‌سازی کامل سکشن‌های تغییرکرده');
     }
 }
