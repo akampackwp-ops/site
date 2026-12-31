@@ -1263,11 +1263,15 @@ try {
              WHERE locale = 'en' AND status IN ('pending','processing','failed')"
         );
         $englishOutstanding->execute();
-        $assert(cms_multilingual_locale_public_html_is_complete($pdo, 'en')
-            && cms_multilingual_shared_translations_complete($pdo, 'en')
-            && (int) $englishMissingEntries->fetchColumn() === 0
-            && (int) $englishOutstanding->fetchColumn() === 0,
-            'English readiness prerequisites are all satisfied after replacing the source-language placeholder');
+        $englishHtmlComplete = cms_multilingual_locale_public_html_is_complete($pdo, 'en');
+        $englishSharedComplete = cms_multilingual_shared_translations_complete($pdo, 'en');
+        $englishMissingCount = (int) $englishMissingEntries->fetchColumn();
+        $englishOutstandingCount = (int) $englishOutstanding->fetchColumn();
+        $assert($englishHtmlComplete && $englishSharedComplete
+            && $englishMissingCount === 0 && $englishOutstandingCount === 0,
+            'English readiness prerequisites: html=' . (int) $englishHtmlComplete
+                . ', shared=' . (int) $englishSharedComplete
+                . ', missing=' . $englishMissingCount . ', builds=' . $englishOutstandingCount);
         cms_multilingual_finalize_locale_readiness($pdo);
         $assert((int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'en'")->fetchColumn() === 1,
             'English locale becomes public only after its persisted HTML file contains English text and matching LTR metadata');
