@@ -455,6 +455,7 @@ try {
     $readyHtmlFixturePaths = [
         $publishedPath . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'ready-home-en' . DIRECTORY_SEPARATOR . 'index.html',
         $publishedPath . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'ready-guide-en' . DIRECTORY_SEPARATOR . 'index.html',
+        $publishedPath . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'ready-home-ar' . DIRECTORY_SEPARATOR . 'index.html',
         $publishedPath . DIRECTORY_SEPARATOR . 'ar' . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'ready-guide-ar' . DIRECTORY_SEPARATOR . 'index.html',
     ];
     foreach ($readyHtmlFixturePaths as $fixturePath) {
@@ -471,10 +472,11 @@ try {
     $temporaryArtifactDirectories = [];
     foreach ([
         dirname(dirname($readyHtmlFixturePaths[1])),
-        dirname(dirname($readyHtmlFixturePaths[2])),
+        dirname(dirname($readyHtmlFixturePaths[3])),
         dirname($readyHtmlFixturePaths[1]),
-        dirname($readyHtmlFixturePaths[2]),
+        dirname($readyHtmlFixturePaths[3]),
         dirname($readyHtmlFixturePaths[0]),
+        dirname($readyHtmlFixturePaths[2]),
     ] as $fixtureDirectory) {
         if (!is_dir($fixtureDirectory) && !in_array($fixtureDirectory, $temporaryArtifactDirectories, true)) {
             $temporaryArtifactDirectories[] = $fixtureDirectory;
@@ -1098,6 +1100,11 @@ try {
                 (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
              VALUES (:source_id, 'page', 'en', 'home-english', 'English homepage', 'published', 1, :source_hash, 1)"
         )->execute(['source_id' => $homepagePublicId, 'source_hash' => str_repeat('b', 64)]);
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, source_revision, source_hash, equivalence_verified)
+             VALUES (:source_id, 'page', 'ar', 'home-arabic', 'الصفحة الرئيسية', 'published', 1, :source_hash, 1)"
+        )->execute(['source_id' => $homepagePublicId, 'source_hash' => str_repeat('b', 64)]);
         $articlePublicId = '01JGFJJ0000000000000000002';
         $pdo->prepare(
             "INSERT INTO content_items
@@ -1186,9 +1193,17 @@ try {
             ],
             [
                 'locale' => 'ar',
+                'source_id' => $homepagePublicId,
+                'html_path' => 'published/ar/ready-home-ar/index.html',
+                'file' => $readyHtmlFixturePaths[2],
+                'title' => 'الصفحة الرئيسية',
+                'body' => 'محتوى الصفحة الرئيسية',
+            ],
+            [
+                'locale' => 'ar',
                 'source_id' => $articlePublicId,
                 'html_path' => 'published/ar/article/ready-guide-ar/index.html',
-                'file' => $readyHtmlFixturePaths[2],
+                'file' => $readyHtmlFixturePaths[3],
                 'title' => 'دليل عربي',
                 'body' => 'محتوى عربي',
             ],
