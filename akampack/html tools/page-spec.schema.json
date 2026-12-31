@@ -219,6 +219,9 @@
           },
           {
             "$ref": "#/$defs/factoryStory"
+          },
+          {
+            "$ref": "#/$defs/editorialShowcase"
           }
         ]
       }
@@ -1331,6 +1334,100 @@
               "maxItems": 8,
               "items": {
                 "$ref": "#/$defs/factoryStoryChapter"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "editorialBlock": {
+      "type": "object",
+      "required": [
+        "title",
+        "body",
+        "source"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:)[^\\\\]+$"
+        },
+        "image": {
+          "$ref": "#/$defs/imageData"
+        }
+      },
+      "additionalProperties": false
+    },
+    "editorialShowcase": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "intro",
+            "source",
+            "image",
+            "blocks"
+          ],
+          "properties": {
+            "type": {
+              "const": "editorial-showcase"
+            },
+            "eyebrow": {
+              "type": "string"
+            },
+            "lead": {
+              "type": "string",
+              "minLength": 1
+            },
+            "intro": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:)[^\\\\]+$"
+            },
+            "image": {
+              "$ref": "#/$defs/imageData"
+            },
+            "secondary_image": {
+              "$ref": "#/$defs/imageData"
+            },
+            "image_fit": {
+              "enum": [
+                "cover",
+                "contain"
+              ],
+              "default": "cover"
+            },
+            "variant": {
+              "enum": [
+                "asymmetric",
+                "diptych",
+                "essay"
+              ],
+              "default": "asymmetric"
+            },
+            "blocks": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/editorialBlock"
               }
             }
           }
