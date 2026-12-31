@@ -173,6 +173,8 @@ def _attribute_changed_regions(regions, changed_points, stride, image_width, ima
             rules.append({
                 "selector": rule.get("selector", ""),
                 "source": rule.get("source", ""),
+                "stylesheet_index": rule.get("stylesheetIndex"),
+                "source_order": rule.get("sourceOrder"),
                 "context": rule.get("context", []),
                 "declarations": rule.get("declarations", [])[:12],
             })
@@ -189,6 +191,9 @@ def _attribute_changed_regions(regions, changed_points, stride, image_width, ima
             "changed_sample_percent_of_region": round(len(points) * 100 / estimated_samples, 2),
             "matched_css_rules": rules,
             "inline_declarations": (evidence.get("inlineDeclarations") or [])[:12],
+            "computed_style": evidence.get("computedStyle") or {},
+            "ancestor_computed_styles": (evidence.get("ancestorComputedStyles") or [])[:4],
+            "inaccessible_stylesheets": evidence.get("inaccessibleStylesheets", 0),
             "css_evidence_status": "matched_rules_available" if rules else (
                 "inline_declarations_available" if evidence.get("inlineDeclarations") else "no_matched_rules_captured"
             ),
@@ -196,6 +201,37 @@ def _attribute_changed_regions(regions, changed_points, stride, image_width, ima
         })
     attributed.sort(key=lambda item: (item["changed_samples"], item["changed_sample_percent_of_region"]), reverse=True)
     return attributed[:limit]
+
+
+def _compare_computed_styles(before_attribution, after_attribution, limit=40):
+    """Compare browser-computed CSS values for spatially attributed DOM candidates."""
+    def identity(item):
+        if item.get("id"):
+            return f"id:{item['id']}"
+        return f"index:{item.get('region_index', '')}:{item.get('element', '')}"
+    before_map = {identity(item): item for item in before_attribution}
+    after_map = {identity(item): item for item in after_attribution}
+    changes = []
+    for key in before_map.keys() & after_map.keys():
+        old, new = before_map[key], after_map[key]
+        old_style, new_style = old.get("computed_style") or {}, new.get("computed_style") or {}
+        changed = [
+            {"property": prop, "before": old_style.get(prop), "after": new_style.get(prop)}
+            for prop in sorted(old_style.keys() | new_style.keys())
+            if old_style.get(prop) != new_style.get(prop)
+        ]
+        if changed:
+            changes.append({
+                "element": new.get("element"),
+                "id": new.get("id", ""),
+                "properties": changed[:30],
+                "before_matched_selectors": [rule.get("selector") for rule in old.get("matched_css_rules", [])[:8]],
+                "after_matched_selectors": [rule.get("selector") for rule in new.get("matched_css_rules", [])[:8]],
+                "before_ancestors": old.get("ancestor_computed_styles", [])[:4],
+                "after_ancestors": new.get("ancestor_computed_styles", [])[:4],
+                "interpretation": "Computed browser values changed; matched declarations and ancestor values are evidence, not a definitive winning-cascade explanation."
+            })
+    return changes[:limit]
 
 
 def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_threshold=24, strong_threshold=64, heatmap_path=None, before_regions=None, after_regions=None):
@@ -251,10 +287,15 @@ def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_thres
             "status": "approximate_spatial_overlap",
             "before": _attribute_changed_regions(before_regions, changed_points, before["stride"], before["width"], before["height"]),
             "after": _attribute_changed_regions(after_regions, changed_points, before["stride"], before["width"], before["height"]),
+            "computed_style_changes": _compare_computed_styles(
+                _attribute_changed_regions(before_regions, changed_points, before["stride"], before["width"], before["height"]),
+                _attribute_changed_regions(after_regions, changed_points, before["stride"], before["width"], before["height"])
+            ),
             "limitations": [
                 "Attribution uses sampled screenshot coordinates and document-space DOM rectangles; it is approximate.",
                 "Nested DOM regions overlap, so the same changed pixel may be attributed to multiple elements.",
                 "A spatial match and matched CSS selector do not prove that the selector caused the visual difference.",
+            "Computed browser values are authoritative for the final rendered value, but matched rule lists are not a complete cascade trace: layers, specificity, shorthand expansion, animations, transitions and browser internals can affect the winner.",
                 "Only captured candidate regions and CSS rules can be attributed; missing or cross-origin stylesheet evidence remains unavailable."
             ]
         }
