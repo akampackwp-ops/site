@@ -241,10 +241,11 @@ def build_inventory(url_rows: list[dict[str, object]]) -> dict:
                 if hreflang not in HREFLANG_LANGUAGE:
                     issues.append(f"unsupported hreflang locale: {hreflang}")
                     continue
-                if hreflang in alternates:
-                    issues.append(f"duplicate hreflang locale: {hreflang}")
+                canonical_hreflang = LANGUAGE_HREFLANG[HREFLANG_LANGUAGE[hreflang]]
+                if canonical_hreflang in alternates:
+                    issues.append(f"duplicate hreflang locale: {canonical_hreflang}")
                     continue
-                alternates[hreflang] = normalized_href
+                alternates[canonical_hreflang] = normalized_href
         parsed_alternates[url] = alternates
         parsed_x_default[url] = x_default
         issues_by_url[url] = issues
@@ -270,7 +271,7 @@ def build_inventory(url_rows: list[dict[str, object]]) -> dict:
             reciprocal = parsed_alternates.get(alternate_url, {})
             if reciprocal.get(reciprocal_locale) != url:
                 issues.append(f"alternate is not reciprocal: {alternate_locale}")
-        if x_default and alternates.get("fa-IR") != x_default:
+        if x_default and alternates.get("fa") != x_default:
             issues.append("x-default does not match the Persian alternate")
         rows.append({
             **row,
