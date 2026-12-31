@@ -269,8 +269,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
             $updated = cms_content_repository_update($pdo, (int) $actor['id'], $id, (string) $postedHash, $metadata, $document, $formStatus, $publishedAtUtc);
-            if ($formStatus === 'published' && function_exists('cms_multilingual_build_source_entry')) {
+            if (function_exists('cms_multilingual_build_source_entry')) {
                 try {
+                    // Reconcile every edit, including published-to-draft changes,
+                    // so withdrawn source HTML and its page-identity route disappear.
                     cms_multilingual_build_source_entry($pdo, $id);
                     if (function_exists('cms_multilingual_build_source_archive')) {
                         cms_multilingual_build_source_archive($pdo);
