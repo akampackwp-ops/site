@@ -64,7 +64,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                      INNER JOIN mod_multilingual_languages language
                        ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
                      WHERE source.status = 'published'
-                       AND (entry.status = 'draft'
+                       AND (entry.status IN ('draft','review')
                             OR entry.source_hash <> source.source_hash
                             OR entry.source_meta_hash IS NULL
                             OR entry.source_meta_hash <> SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
@@ -513,7 +513,7 @@ try {
                  LEFT JOIN mod_multilingual_translation_notices notice
                    ON notice.source_content_id = entry.source_content_id AND notice.locale = entry.locale
                  WHERE source.status = 'published'
-                   AND (entry.status = 'draft'
+                   AND (entry.status IN ('draft','review')
                         OR entry.source_hash <> source.source_hash
                         OR entry.source_meta_hash IS NULL
                         OR entry.source_meta_hash <> SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
