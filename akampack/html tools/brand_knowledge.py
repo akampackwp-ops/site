@@ -167,7 +167,7 @@ def review_brand_knowledge(output_dir, candidate_id, decision, reason):
         reviews = []
     record = {
         "candidate_id": candidate_id, "decision": decision, "reason": reason,
-        "source_path": source.get("path"), "source_sha256": source.get("sha256"),
+        "source_path": source.get("path"), "source_sha256": source.get("sha256"),\n        "candidate_text_sha256": hashlib.sha256(candidate.get("text", "").encode("utf-8")).hexdigest(),
         "reviewed_at": datetime.now(timezone.utc).isoformat(),
     }
     reviews = [item for item in reviews if not (item.get("candidate_id") == candidate_id and item.get("source_sha256") == source.get("sha256"))]
@@ -235,14 +235,14 @@ def build_brand_knowledge(output_dir):
     except (OSError, ValueError):
         review_ledger = {}
     review_by_key = {
-        (item.get("candidate_id"), item.get("source_sha256")): item
+        (item.get("source_path"), item.get("source_sha256"), item.get("candidate_text_sha256")): item
         for item in review_ledger.get("reviews", [])
         if isinstance(item, dict)
     } if isinstance(review_ledger.get("reviews", []), list) else {}
     public_candidates = [{k: v for k, v in item.items() if not k.startswith("_")} for item in candidates]
     conflicted_ids = {candidate_id for conflict in conflicts for candidate_id in conflict["candidate_ids"]}
     for item in public_candidates:
-        review = review_by_key.get((item["candidate_id"], item["source"]["sha256"]))
+        review = review_by_key.get((item["source"]["path"], item["source"]["sha256"], hashlib.sha256(item.get("text", "").encode("utf-8")).hexdigest()))
         if review and review.get("decision") in {"approved", "rejected"}:
             item["review_status"] = review["decision"]
             item["approval"] = review["decision"] == "approved"
