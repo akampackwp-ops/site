@@ -220,6 +220,8 @@ def prepare(args):
     }
     write_json(out / "asset-map.json", manifest)
     write_json(out / "brand-docs-index.json", brand_docs)
+    from brand_knowledge import build_brand_knowledge
+    brand_knowledge = build_brand_knowledge(out)
     write_json(out / "references-index.json", ref_files)
     write_json(out / "images-index.json", image_files)
     lines = [
@@ -279,6 +281,12 @@ def prepare(args):
         "brand_images": visual_catalog["brand_image_count"],
         "gallery": str(out / "visual-catalog.html")
     }, ensure_ascii=False, indent=2))
+    print("Brand knowledge review:")
+    print(json.dumps({
+        "candidate_count": brand_knowledge["knowledge"]["summary"]["candidate_count"],
+        "potential_conflicts": brand_knowledge["knowledge"]["summary"]["conflict_count"],
+        "report": brand_knowledge["markdown"]
+    }, ensure_ascii=False, indent=2))
     print("CMS/code intelligence:")
     print(json.dumps(intelligence, ensure_ascii=False, indent=2))
     print(f"Preparation complete: {out}")
@@ -288,6 +296,17 @@ def prepare(args):
     if not image_files:
         print(f"NOTE: no company images found in {media_root}; add images to that site's media/ folder and prepare again.")
 
+
+
+def brand_knowledge_command(args):
+    ensure_workspace()
+    from brand_knowledge import build_brand_knowledge
+    result = build_brand_knowledge(workspace_root() / "output")
+    summary = result["knowledge"]["summary"]
+    print(json.dumps({
+        "json": result["json"], "markdown": result["markdown"],
+        "status": result["knowledge"]["status"], **summary
+    }, ensure_ascii=False, indent=2))
 
 
 def visual_profile_command(args):
@@ -618,6 +637,8 @@ def main():
     p.add_argument("--audience", help="Override primary audience.")
     p.add_argument("--action", help="Override primary conversion action.")
     p.set_defaults(func=page_architecture_command)
+    p = sub.add_parser("brand-knowledge", help="Extract source-traced brand fact candidates and flag possible numeric conflicts.")
+    p.set_defaults(func=brand_knowledge_command)
     p = sub.add_parser("content-blueprint", help="Collect traceable brand-source excerpts for each page section.")
     p.add_argument("name", help="Target HTML filename, e.g. about.html")
     p.set_defaults(func=content_blueprint_command)
