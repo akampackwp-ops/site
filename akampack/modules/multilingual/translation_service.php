@@ -1443,7 +1443,7 @@ function cms_multilingual_html_attribute_transform(string $html, ?callable $tran
             continue;
         }
         $updated = preg_replace_callback(
-            '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt|value)(\\s*=\\s*)(["\\x27])(.*?)\\3/is',
+            '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|aria-braillelabel|aria-brailleroledescription|placeholder|label|data-tooltip|data-tooltip-content|data-title|data-original-title|data-bs-title|data-bs-content|data-description|data-label|data-caption|data-placeholder|data-alt|data-message|data-text|data-content|data-translation-excerpt|value)(\\s*=\\s*)(["\\x27])(.*?)\\3/is',
             static function (array $match) use (&$nodes, &$nodeIndex, $translator, $tagName, $part): string {
                 $attributeName = strtolower((string) $match[1]);
                 if ($attributeName === 'value') {
@@ -1993,7 +1993,7 @@ function cms_multilingual_html_protected_signature(string $html, string $locale,
         [$kind, $value] = array_pad(explode("\0", (string) $item, 2), 2, '');
         if ($kind === 'html_tag') {
             $value = preg_replace(
-                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt)\\s*=\\s*([\"']).*?\\2/is",
+                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|aria-braillelabel|aria-brailleroledescription|placeholder|label|data-tooltip|data-tooltip-content|data-title|data-original-title|data-bs-title|data-bs-content|data-description|data-label|data-caption|data-placeholder|data-alt|data-message|data-text|data-content|data-translation-excerpt)\\s*=\\s*([\"']).*?\\2/is",
                 '$1=""',
                 $value
             ) ?? $value;
