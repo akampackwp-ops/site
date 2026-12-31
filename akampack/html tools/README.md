@@ -1033,7 +1033,7 @@ python .\\html_tools.py layout-evolve about.html --source .\\output\\pages\\abou
 ویژگی‌ها:
 - تصویر اصلی با `src` و `alt` اجباری؛ مسیر تصویر باید به دارایی واقعی برند اشاره کند.
 - عنوان، متن، برچسب کوچک اختیاری و حداکثر چهار نکته کلیدی.
-- جایگاه تصویر با `image_side` از نوع `start` یا `end`، مستقل از جهت نوشتار.
+- جایگاه تصویر با `image_side` از نوع `start` یا `end`، مستقل از جهت نوشتار؛ `image_fit` نیز `cover` یا `contain` است تا برای عکس‌های محصول و بسته‌بندی بتوان از برش تصویر جلوگیری کرد.
 - دکمه اختیاری؛ `href` و `cta_label` باید با هم ارائه شوند.
 - منبع اجباری در `docs-brand`؛ متن و نکات این بخش وارد Claim Ledger می‌شوند.
 - چهار ترکیب واکنش‌گرا: `balanced`، `image-dominant`، `overlap` و `stacked`.
@@ -1052,6 +1052,7 @@ python .\\html_tools.py layout-evolve about.html --source .\\output\\pages\\abou
     "alt": "نمای واقعی خط تولید مجموعه"
   },
   "image_side": "end",
+  "image_fit": "contain",
   "variant": "overlap",
   "highlights": [
     {"title": "کنترل کیفیت", "body": "شرح مستند کنترل کیفیت."},
