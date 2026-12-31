@@ -196,12 +196,14 @@ $assert(str_contains($serviceSource, "string \$direction = 'both'")
     'GitHub Send uploads source HTML and notices while Receive only pulls reviewed destination HTML');
 $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
     && !str_contains($githubPanelSource, 'صف ترجمه زبان‌ها')
-    && str_contains($githubPanelSource, 'سفارش ترجمه جدید')
+    && str_contains($githubPanelSource, "'multilingual-' . \$locale")
+    && str_contains($githubPanelSource, 'سفارش یکپارچه ترجمه')
+    && str_contains($githubPanelSource, 'جزئیات کامل وضعیت')
     && str_contains($githubPanelSource, "'unsent'")
-    && str_contains($githubPanelSource, 'AS notice_status') && str_contains($githubPanelSource, '$languageNoticeSent')
+    && str_contains($githubPanelSource, 'AS notice_status')
     && str_contains($githubPanelSource, '$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;')
     && str_contains($githubPanelSource, 'Do not reconcile SEO or contact GitHub on GET'),
-    'GitHub dashboard shows translation work in the unified orders list, marks unsent items grey and enables Send only for pending notices');
+    'GitHub dashboard groups translation work into one detailed order per locale and enables Send only for pending notices');
 $assert(str_contains($serviceSource, 'function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool')
     && str_contains($serviceSource, "'fa'")
     && str_contains($serviceSource, 'cms_multilingual_store_source_output(')
