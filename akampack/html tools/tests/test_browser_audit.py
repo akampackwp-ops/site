@@ -1,7 +1,7 @@
 import sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from browser_audit import _normalize_url, summarize_snapshots, SNAPSHOT_SCRIPT
+from browser_audit import _normalize_url, summarize_snapshots, summarize_responsive_patterns, SNAPSHOT_SCRIPT
 
 class BrowserAuditTests(unittest.TestCase):
     def test_snapshot_captures_computed_cascade_and_inherited_style_evidence(self):
@@ -85,6 +85,60 @@ class BrowserAuditTests(unittest.TestCase):
         )
         self.assertEqual(summary["priority_findings"][0]["priority"], "high")
         self.assertEqual(summary["css_rule_evidence"]["mobile"], 3)
+
+
+    def test_responsive_patterns_group_same_element_across_viewports(self):
+        def item(scroll_difference, condition):
+            return {
+                "id": "hero-title", "tag": "h1", "classes": ["hero__title"],
+                "text": "Welcome", "scrollDifference": scroll_difference,
+                "cssEvidence": {"matchedRules": [{
+                    "selector": ".hero__title", "source": "page-new.css",
+                    "context": [{"condition": condition, "status": "active"}]
+                }]}
+            }
+        snapshots = [
+            {"name": "desktop", "snapshot": {"layoutDiagnostics": {
+                "textClippingCandidates": [item(12, "(min-width: 1200px)")]
+            }}},
+            {"name": "mobile", "snapshot": {"layoutDiagnostics": {
+                "textClippingCandidates": [item(28, "(max-width: 600px)")]
+            }}},
+        ]
+        patterns = summarize_responsive_patterns(snapshots)
+        self.assertEqual(len(patterns), 1)
+        self.assertEqual(patterns[0]["viewports"], ["desktop", "mobile"])
+        self.assertEqual(patterns[0]["scope"], "multiple_viewports")
+        self.assertEqual(patterns[0]["measurements"]["mobile"]["scroll_difference"], 28)
+        self.assertEqual(len(patterns[0]["css_contexts"]), 2)
+        summary = summarize_snapshots(snapshots)
+        self.assertEqual(len(summary["responsive_patterns"]), 1)
+
+    def test_responsive_patterns_keep_duplicate_elements_separate_without_ids(self):
+        element = {"tag": "button", "classes": ["action"], "text": "Send",
+                   "targetWidth": 32, "targetHeight": 36}
+        patterns = summarize_responsive_patterns([
+            {"name": "mobile", "snapshot": {"layoutDiagnostics": {
+                "smallTouchTargets": [dict(element), dict(element)]
+            }}}
+        ])
+        self.assertEqual(len(patterns), 2)
+        self.assertEqual(patterns[0]["scope"], "single_observed_viewport")
+        self.assertIn("occurrence:", patterns[0]["identity"])
+
+    def test_responsive_patterns_do_not_treat_missing_viewport_signal_as_pass(self):
+        snapshots = [
+            {"name": "mobile", "snapshot": {"layoutDiagnostics": {
+                "textClippingCandidates": [{"id": "title", "tag": "h1", "text": "Title"}]
+            }}},
+            {"name": "desktop", "snapshot": {"layoutDiagnostics": {
+                "textClippingCandidates": []
+            }}},
+        ]
+        pattern = summarize_responsive_patterns(snapshots)[0]
+        self.assertEqual(pattern["viewports"], ["mobile"])
+        self.assertIn("not proof of correctness", pattern["interpretation"])
+
 
 if __name__ == "__main__":
     unittest.main()
