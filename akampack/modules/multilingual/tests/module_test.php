@@ -29,7 +29,7 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
-$assert(($manifest['version'] ?? '') === '1.18.76', 'direct HTML migration version is explicit');
+$assert(($manifest['version'] ?? '') === '1.18.77', 'direct HTML migration version is explicit');
 $assert(str_contains($staticSource, "'ru' => [")
     && str_contains($staticSource, "'fr-FR' => [")
     && str_contains($staticSource, "'tr-TR' => [")
