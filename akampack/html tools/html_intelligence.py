@@ -359,6 +359,50 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "function_calls": function_calls,
             "dom_ready_hooks": bool(re.search(r"DOMContentLoaded|readyState", raw)),
         }
+    # Check common browser-library globals against the page's explicit script list.
+    library_signatures = {
+        "jQuery": [r"\bjQuery\b", r"(?<![\w$])\$(?=\s*[.(])"],
+        "Swiper": [r"\bSwiper\b"], "gsap": [r"\bgsap\b"],
+        "AOS": [r"\bAOS\b"], "bootstrap": [r"\bbootstrap\b"],
+        "Splide": [r"\bSplide\b"], "Fancybox": [r"\bFancybox\b", r"\$\.fancybox\b"],
+        "Chart": [r"\bnew\s+Chart\b"], "lottie": [r"\blottie\b"],
+        "ScrollTrigger": [r"\bScrollTrigger\b"],
+    }
+    library_dependency_audit = {}
+    for page_name, loads in page_loads.items():
+        page_checks = []
+        for library, patterns in library_signatures.items():
+            users, providers = [], []
+            for load in loads:
+                rel = load.get("resolved_asset")
+                raw, error = read_text(assets_root / rel) if rel else ("", "not-local")
+                if not error and any(re.search(pattern, raw) for pattern in patterns):
+                    users.append(rel)
+                src = (load.get("src") or "").lower()
+                aliases = [library.lower()]
+                if library == "jQuery": aliases.extend(["jquery", "jquery.min"])
+                if library == "Fancybox": aliases.append("fancybox")
+                if library == "ScrollTrigger": aliases.append("scrolltrigger")
+                assignment = (not error and bool(re.search(
+                    r"\b(?:window|globalThis)\s*\.\s*" + re.escape(library) + r"\s*=", raw
+                )))
+                if any(alias in src for alias in aliases) or assignment:
+                    providers.append({
+                        "src": load.get("src"), "resolved_asset": rel,
+                        "evidence": "script-url-name" if any(alias in src for alias in aliases)
+                                    else "window-global-assignment"
+                    })
+            if users:
+                page_checks.append({
+                    "library_global": library, "used_by_scripts": sorted(set(users)),
+                    "provider_evidence": providers,
+                    "status": "provider-script-evidence-found" if providers else "no-provider-evidence-in-static-script-list",
+                    "review_level": "probable_library_dependency",
+                    "interpretation": "A familiar global reference was found; script URL or global assignment is supporting evidence only, not proof of successful initialization."
+                })
+        if page_checks:
+            library_dependency_audit[page_name] = page_checks
+
     # Find cross-file function-call dependencies among classic page scripts.
     # This is intentionally limited to obvious literal declarations and call syntax.
     symbol_dependencies = []
@@ -505,6 +549,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "selector_markup_matches": selector_matches,
         "script_execution_timing": execution_timing,
         "cross_script_symbol_dependencies": symbol_dependencies,
+        "library_global_dependencies": library_dependency_audit,
         "potential_interaction_conflicts": interaction_conflicts,
         "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
         "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
@@ -516,7 +561,8 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "A script loading edge or selector string does not prove runtime execution, ownership, or successful interaction.",
             "Execution timing is inferred from script attributes and rough DOM-ready text patterns; it is not a full JavaScript control-flow analysis.",
             "A missing detected DOM-ready hook does not prove an error: scripts may run after markup, use delegated events, or initialize through another framework.",
-            "JavaScript is read as text only and is never executed by this static analysis."
+            "JavaScript is read as text only and is never executed by this static analysis.",
+            "Library-global checks cover a small set of common names and literal source usage; aliases, dynamically injected scripts and CDN indirection may be missed. A matching script URL or global assignment does not prove successful availability."
         ]
     }
 
