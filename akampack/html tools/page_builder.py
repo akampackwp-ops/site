@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -239,6 +239,27 @@ def validate_spec(spec, page_name, site_root):
                 if "role" in item and not isinstance(item["role"],str):
                     raise ValueError("Testimonial role must be text.")
                 validate_brand_source(item["source"],site_root)
+        if kind=="product-showcase":
+            items=section.get("items")
+            if not isinstance(items,list) or not 1<=len(items)<=12:
+                raise ValueError("product-showcase requires between one and twelve products.")
+            for item in items:
+                if not isinstance(item,dict) or not all(isinstance(item.get(key),str) and item[key].strip() for key in ("name","description","source")):
+                    raise ValueError("Each product requires a name, description, and docs-brand source path.")
+                validate_brand_source(item["source"],site_root)
+                image=item.get("image")
+                if image is not None:
+                    if not isinstance(image,dict): raise ValueError("Product image must be an object.")
+                    safe_url(image.get("src"),image=True)
+                    if not isinstance(image.get("alt"),str) or not image["alt"].strip():
+                        raise ValueError("Product images require meaningful alt text.")
+                features=item.get("features",[])
+                if not isinstance(features,list) or any(not isinstance(feature,str) or not feature.strip() for feature in features):
+                    raise ValueError("Product features must be a list of non-empty strings.")
+                if len(features)>10: raise ValueError("A product supports at most ten feature bullets.")
+                if bool(item.get("href")) != bool(item.get("cta_label")):
+                    raise ValueError("Product href and cta_label must be provided together.")
+                if item.get("href"): safe_url(item["href"])
         if kind=="feature-grid":
             items=section.get("items")
             if not isinstance(items,list) or not items: raise ValueError("feature-grid requires items.")
@@ -333,6 +354,10 @@ def validate_spec(spec, page_name, site_root):
             for item in section.get("items",[]):
                 compiled_claims.append({"text":item["quote"],"sources":[item["source"]],
                     "kind":"testimonial"})
+        elif section.get("type")=="product-showcase":
+            for item in section.get("items",[]):
+                compiled_claims.append({"text":f'{item["name"]}: {item["description"]}',
+                    "sources":[item["source"]],"kind":"product"})
     return {"title":title.strip(),"lang":lang,"dir":direction,"description":description,
             "canonical":canonical,"robots":robots.replace(" ","").lower(),"og_image":og_image,
             "alternates":alternates,"sections":sections,"claims":compiled_claims,"design_tokens":design}
@@ -461,6 +486,22 @@ def render_section(section, prefix, index):
                 out.append("</figcaption>")
             out.append("</figure>")
         out.append("</div>")
+    elif kind=="product-showcase":
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__products">')
+        for item in section["items"]:
+            out.append(f'<article class="{prefix}__product">')
+            if item.get("image"):
+                image=item["image"]
+                out.append(f'<img class="{prefix}__product-image" src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async">')
+            out.append(f'<div class="{prefix}__product-content"><h3>{esc(item["name"])}</h3><p>{esc(item["description"])}</p>')
+            if item.get("features"):
+                out.append("<ul>")
+                for feature in item["features"]: out.append(f"<li>{esc(feature)}</li>")
+                out.append("</ul>")
+            if item.get("href"):
+                out.append(f'<a class="{prefix}__product-link" href="{esc(safe_url(item["href"]))}">{esc(item["cta_label"])}</a>')
+            out.append("</div></article>")
+        out.append("</div>")
     elif kind=="feature-grid":
         out.append(f"<h2>{heading}</h2><div class=\"{prefix}__grid\">")
         for item in section["items"]:
@@ -538,6 +579,14 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__logo-cloud a {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; }}
 .{prefix}__logo-cloud span {{ font-size:.9em; color:var(--{prefix}-muted); }}
 .{prefix}__testimonials {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__products {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__product {{ display:grid; grid-template-columns:minmax(0,1fr); min-width:0; overflow:hidden; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}
+.{prefix}__product-image {{ display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:contain; background:var(--{prefix}-surface); }}
+.{prefix}__product-content {{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:20px; }}
+.{prefix}__product-content h3, .{prefix}__product-content p {{ margin:0; }}
+.{prefix}__product-content ul {{ margin:0; padding-inline-start:1.25em; }}
+.{prefix}__product-link {{ margin-block-start:auto; color:var(--{prefix}-primary); font-weight:600; text-underline-offset:3px; }}
+
 .{prefix}__testimonial {{ display:flex; flex-direction:column; min-width:0; margin:0; padding:clamp(18px,3vw,28px); border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}
 .{prefix}__testimonial blockquote {{ margin:0; }}
 .{prefix}__testimonial blockquote p {{ margin:0; line-height:1.9; }}
