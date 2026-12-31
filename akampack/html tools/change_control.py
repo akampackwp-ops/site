@@ -188,29 +188,37 @@ def apply_change_plan(output_root, plan_path, approved=False):
     backup_root = out / "change-backups" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     staged = {}
     replaced = []
-    for rel, new_content in prepared.items():
-        target = out / rel
-        backup = backup_root / rel
-        backup.parent.mkdir(parents=True, exist_ok=True)
-        original_bytes = target.read_bytes()
-        backup.write_bytes(original_bytes)
-        backup_bytes = backup.read_bytes()
-        backups.append({"target_file": rel, "backup_file": str(backup), "backup_sha256": hashlib.sha256(backup_bytes).hexdigest(), "applied_sha256": _sha(new_content)})
-        fd, temp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".staged", dir=target.parent)
-        temp = Path(temp_name)
-        staged[rel] = temp
-        mode = stat.S_IMODE(target.stat().st_mode)
-        try:
-            with os.fdopen(fd, "wb") as stream:
-                stream.write(new_content.encode("utf-8"))
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.chmod(temp, mode)
-        except Exception:
+    try:
+        for rel, new_content in prepared.items():
+            target = out / rel
+            backup = backup_root / rel
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            original_bytes = target.read_bytes()
+            backup.write_bytes(original_bytes)
+            backup_bytes = backup.read_bytes()
+            backups.append({"target_file": rel, "backup_file": str(backup), "backup_sha256": hashlib.sha256(backup_bytes).hexdigest(), "applied_sha256": _sha(new_content)})
+            fd, temp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".staged", dir=target.parent)
+            temp = Path(temp_name)
+            staged[rel] = temp
+            mode = stat.S_IMODE(target.stat().st_mode)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(new_content.encode("utf-8"))
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.chmod(temp, mode)
+            except Exception:
+                try:
+                    temp.unlink()
+                except FileNotFoundError:
+                    pass
+    except Exception:
+        for temp in staged.values():
             try:
                 temp.unlink()
             except FileNotFoundError:
                 pass
+        raise
             raise
     try:
         for rel, temp in staged.items():
