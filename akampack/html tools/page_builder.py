@@ -90,6 +90,9 @@ def validate_spec(spec, page_name, site_root):
                     raise ValueError("Gallery captions must be strings.")
         if kind=="comparison":
             columns=section.get("columns")
+            label_column=section.get("label_column","Feature")
+            if not isinstance(label_column,str) or not label_column.strip():
+                raise ValueError("comparison label_column must be non-empty text.")
             rows=section.get("rows")
             if not isinstance(columns,list) or len(columns)<2 or len(columns)>5:
                 raise ValueError("comparison requires between two and five columns.")
@@ -216,7 +219,7 @@ def render_section(section, prefix, index):
         out.append("</div>")
     elif kind=="comparison":
         columns=section["columns"]
-        out.append(f'<h2>{heading}</h2><div class="{prefix}__table-wrap"><table class="{prefix}__comparison"><thead><tr><th scope="col">ویژگی</th>')
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__table-wrap"><table class="{prefix}__comparison"><thead><tr><th scope="col">{esc(section.get("label_column","Feature"))}</th>')
         for column in columns: out.append(f'<th scope="col">{esc(column)}</th>')
         out.append("</tr></thead><tbody>")
         for row in section["rows"]:
