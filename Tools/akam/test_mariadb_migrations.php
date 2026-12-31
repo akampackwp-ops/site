@@ -1251,6 +1251,17 @@ try {
             'only the locale with complete, correctly localized public HTML remains in public routing');
         $readyHtmlFixtures[0]['body'] = 'English homepage';
         $saveReadyHtmlFixture($readyHtmlFixtures[0]);
+        $pdo->prepare(
+            "UPDATE mod_multilingual_entries SET status = 'draft'
+             WHERE source_content_id = :source_id AND locale = 'en'"
+        )->execute(['source_id' => $articlePublicId]);
+        $missingPublishedEntryRejected = !cms_multilingual_locale_public_html_is_complete($pdo, 'en');
+        $pdo->prepare(
+            "UPDATE mod_multilingual_entries SET status = 'published'
+             WHERE source_content_id = :source_id AND locale = 'en'"
+        )->execute(['source_id' => $articlePublicId]);
+        $assert($missingPublishedEntryRejected,
+            'locale HTML completeness rejects a missing or non-published target row even when the remaining translated files are valid');
         $englishMissingEntries = $pdo->prepare(
             "SELECT COUNT(*) FROM content_items c
              LEFT JOIN mod_multilingual_entries e
