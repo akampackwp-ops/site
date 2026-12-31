@@ -52,6 +52,20 @@ class PageBuilderTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"}],
                   "claims":[{"text":"Fact","sources":["../../private.txt"]}]},"about.html",root)
+    def test_rejects_windows_style_claim_path_and_requires_site_root(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); (root/"docs-brand").mkdir()
+            for source in ["..\\\\secret.md","C:\\\\private\\\\facts.md"]:
+                with self.assertRaises(ValueError):
+                    validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"}],
+                      "claims":[{"text":"Fact","sources":[source]}]},"about.html",root)
+            with self.assertRaises(ValueError):
+                validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"}],
+                  "claims":[{"text":"Fact","sources":["facts.md"]}]},"about.html","")
+    def test_rejects_non_object_first_section_cleanly(self):
+        with self.assertRaises(ValueError):
+            validate_spec({"title":"T","sections":["not-an-object"]},"about.html","")
+
     def test_refuses_to_overwrite_edited_html_or_css(self):
         with tempfile.TemporaryDirectory() as td:
             out,site,spec,page=self.fixture(Path(td))
