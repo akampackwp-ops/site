@@ -106,6 +106,12 @@ $assert(str_contains($syncSource, 'cms_multilingual_extract_translated_slug($rem
     && str_contains($syncSource, 'cms_multilingual_record_equivalent_slug_aliases')
     && str_contains($syncSource, '$publishedRelativePath'),
     'receiving translated HTML updates the locale slug, canonical HTML path and old-slug redirects by stable source identity');
+$assert(str_contains($syncSource, '$siteRemotePrefix = $siteFolderName . \'/\';')
+    && str_contains($syncSource, '$remotePath = $siteRemotePrefix . $remoteRelativePath')
+    && str_contains($syncSource, '$publishedRemotePath = $siteRemotePrefix . (string) $relativePath')
+    && str_contains($syncSource, "SET html_path = CONCAT(:prefix, html_path)")
+    && str_contains($service, "basename($root) . '/' . $relativePath"),
+    'HTML and redirect API paths are rooted under the actual site folder in the GitHub repository, with legacy artifact paths migrated safely');
 $assert(str_contains($service, 'function cms_multilingual_sync_locale_slug_redirects_to_github')
     && str_contains($syncSource, 'cms_multilingual_sync_locale_slug_redirects_to_github($pdo, $limit)')
     && str_contains($service, "WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale")
