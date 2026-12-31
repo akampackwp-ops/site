@@ -222,7 +222,7 @@ try {
 <span class="media-integrity-ok">مطابق: <?= (int) $report['match'] ?></span>
 <span class="media-integrity-bad">مغایرت: <?= (int) $report['mismatch'] ?></span>
 <span>مفقود: <?= (int) $report['missing'] ?></span>
-<span>بدون هش قدیمی: <?= (int) $report['legacy'] ?></span>
+<span class="media-integrity-muted">بدون هش (اطلاع‌رسانی): <?= (int) $report['legacy'] ?></span>
 <span>نامعتبر: <?= (int) $report['invalid'] ?></span>
 <span>ردشده به‌علت سقف حجم: <?= (int) $report['skipped'] ?></span>
 <span>حجم پردازش‌شده: <?= number_format((int) $report['bytes_processed'] / 1048576, 1) ?> مگابایت</span>
@@ -243,7 +243,7 @@ try {
 <td><code><?= cms_escape($item['mime_type']) ?></code></td>
 <td><code><?= cms_escape($item['database_hash']) ?></code></td>
 <td><code><?= cms_escape($item['file_hash']) ?></code></td>
-<td class="<?= $item['status'] === 'match' ? 'media-integrity-ok' : 'media-integrity-bad' ?>"><?= cms_escape($item['detail']) ?></td>
+<td class="<?= $item['status'] === 'match' ? 'media-integrity-ok' : (in_array($item['status'], ['legacy', 'skipped'], true) ? 'media-integrity-muted' : 'media-integrity-bad') ?>"><?= cms_escape($item['detail']) ?></td>
 </tr>
 <?php endforeach; ?>
 </tbody>
