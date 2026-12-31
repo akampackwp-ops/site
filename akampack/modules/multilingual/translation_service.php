@@ -5579,21 +5579,39 @@ function cms_multilingual_with_build_lock(callable $callback): mixed
 /** Remove obsolete archive pages beyond the current pagination range. */
 function cms_multilingual_archive_prune_pages(string $root, string $directory, int $maxPage): void
 {
-    if (is_link($directory) || !is_dir($directory)) return;
+    if (is_link($directory)) {
+        throw new RuntimeException('مسیر آرشیو صفحه‌بندی شامل symlink است.');
+    }
+    if (!is_dir($directory)) return;
     $rootReal = realpath($root);
     $directoryReal = realpath($directory);
     if ($rootReal === false || $directoryReal === false
-        || !cms_multilingual_path_within($directoryReal, $rootReal)) return;
+        || !cms_multilingual_path_within($directoryReal, $rootReal)) {
+        throw new RuntimeException('مسیر آرشیو صفحه‌بندی خارج از ریشه عمومی است.');
+    }
     $pageRoot = $directoryReal . DIRECTORY_SEPARATOR . 'page';
-    if (is_link($pageRoot) || !is_dir($pageRoot)) return;
-    foreach (scandir($pageRoot) ?: [] as $name) {
+    if (is_link($pageRoot)) {
+        throw new RuntimeException('پوشه صفحه‌بندی آرشیو شامل symlink است.');
+    }
+    if (!is_dir($pageRoot)) return;
+    $names = scandir($pageRoot);
+    if (!is_array($names)) throw new RuntimeException('خواندن فهرست صفحه‌بندی آرشیو ناموفق بود.');
+    foreach ($names as $name) {
         if (preg_match('/\\A[1-9][0-9]{0,5}\\z/D', $name) !== 1 || (int) $name <= $maxPage) continue;
         $pageDirectory = $pageRoot . DIRECTORY_SEPARATOR . $name;
         $index = $pageDirectory . DIRECTORY_SEPARATOR . 'index.html';
-        if (is_link($pageDirectory) || !is_dir($pageDirectory) || is_link($index) || !is_file($index)) continue;
+        if (is_link($pageDirectory) || is_link($index)) {
+            throw new RuntimeException('مسیر صفحه قدیمی آرشیو شامل symlink است.');
+        }
+        if (!is_dir($pageDirectory) || !is_file($index)) continue;
         $realIndex = realpath($index);
-        if ($realIndex === false || !cms_multilingual_path_within($realIndex, $rootReal)) continue;
-        if (@unlink($realIndex)) @rmdir($pageDirectory);
+        if ($realIndex === false || !cms_multilingual_path_within($realIndex, $rootReal)) {
+            throw new RuntimeException('فایل صفحه قدیمی آرشیو خارج از ریشه عمومی است.');
+        }
+        if (!@unlink($realIndex)) {
+            throw new RuntimeException('حذف صفحه قدیمی آرشیو ناموفق بود.');
+        }
+        @rmdir($pageDirectory);
     }
     @rmdir($pageRoot);
 }
@@ -5601,21 +5619,42 @@ function cms_multilingual_archive_prune_pages(string $root, string $directory, i
 /** Remove stale generated category archives only when their directories contain generated index files alone. */
 function cms_multilingual_archive_prune_categories(string $root, string $articlesDirectory, array $activeSlugs): void
 {
-    if (is_link($articlesDirectory) || !is_dir($articlesDirectory)) return;
+    if (is_link($articlesDirectory)) {
+        throw new RuntimeException('مسیر آرشیو مطالب شامل symlink است.');
+    }
+    if (!is_dir($articlesDirectory)) return;
     $rootReal = realpath($root);
     $articlesReal = realpath($articlesDirectory);
     if ($rootReal === false || $articlesReal === false
-        || !cms_multilingual_path_within($articlesReal, $rootReal)) return;
+        || !cms_multilingual_path_within($articlesReal, $rootReal)) {
+        throw new RuntimeException('مسیر آرشیو مطالب خارج از ریشه عمومی است.');
+    }
     $categoryRoot = $articlesReal . DIRECTORY_SEPARATOR . 'category';
-    if (is_link($categoryRoot) || !is_dir($categoryRoot)) return;
-    foreach (scandir($categoryRoot) ?: [] as $slug) {
+    if (is_link($categoryRoot)) {
+        throw new RuntimeException('پوشه دسته‌بندی آرشیو شامل symlink است.');
+    }
+    if (!is_dir($categoryRoot)) return;
+    $slugs = scandir($categoryRoot);
+    if (!is_array($slugs)) throw new RuntimeException('خواندن فهرست دسته‌بندی‌های آرشیو ناموفق بود.');
+    foreach ($slugs as $slug) {
         if (preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $slug) !== 1 || in_array($slug, $activeSlugs, true)) continue;
         $categoryDirectory = $categoryRoot . DIRECTORY_SEPARATOR . $slug;
-        if (is_link($categoryDirectory) || !is_dir($categoryDirectory)) continue;
+        if (is_link($categoryDirectory)) {
+            throw new RuntimeException('مسیر دسته‌بندی قدیمی شامل symlink است.');
+        }
+        if (!is_dir($categoryDirectory)) continue;
         $index = $categoryDirectory . DIRECTORY_SEPARATOR . 'index.html';
-        if (!is_link($index) && is_file($index)) {
+        if (is_link($index)) {
+            throw new RuntimeException('فایل آرشیو دسته‌بندی قدیمی شامل symlink است.');
+        }
+        if (is_file($index)) {
             $realIndex = realpath($index);
-            if ($realIndex !== false && cms_multilingual_path_within($realIndex, $rootReal)) @unlink($realIndex);
+            if ($realIndex === false || !cms_multilingual_path_within($realIndex, $rootReal)) {
+                throw new RuntimeException('فایل آرشیو دسته‌بندی قدیمی خارج از ریشه عمومی است.');
+            }
+            if (!@unlink($realIndex)) {
+                throw new RuntimeException('حذف آرشیو دسته‌بندی قدیمی ناموفق بود.');
+            }
         }
         cms_multilingual_archive_prune_pages($rootReal, $categoryDirectory, 0);
         @rmdir($categoryDirectory);
