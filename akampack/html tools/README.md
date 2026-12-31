@@ -16,6 +16,12 @@ html tools/
 └── output/
     ├── pages/
     ├── PROJECT_CONTEXT.md
+    ├── visual-catalog.html
+    ├── visual-review.html
+    ├── visual-review.css / visual-review.js
+    ├── visual-review.json
+    ├── visual-profile.json
+    ├── VISUAL_TASTE_PROFILE.md
     ├── asset-map.json
     ├── brand-docs-index.json
     ├── references-index.json
