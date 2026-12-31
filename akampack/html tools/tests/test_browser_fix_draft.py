@@ -16,9 +16,17 @@ class BrowserFixDraftTests(unittest.TestCase):
         )
         audit = base / "audit.json"
         audit.write_text(json.dumps({
-            "summary": {"priority_findings": [
-                {"viewport": "mobile", "type": "small-touch-target", "priority": "medium"}
-            ]},
+            "summary": {
+                "priority_findings": [
+                    {"viewport": "mobile", "type": "small-touch-target", "priority": "medium"}
+                ],
+                "responsive_patterns": [{
+                    "kind": "small-touch-target", "element": {"id": "menu", "tag": "button", "classes": ["menu-button"]},
+                    "viewports": ["mobile"], "scope": "single_observed_viewport",
+                    "interpretation": "Observed on mobile only; absence elsewhere is not proof of correctness.",
+                    "css_contexts": [{"viewport": "mobile", "condition": "(max-width: 600px)", "status": "active"}]
+                }]
+            },
             "snapshots": [{
                 "name": "mobile",
                 "snapshot": {"layoutDiagnostics": {
@@ -50,6 +58,8 @@ class BrowserFixDraftTests(unittest.TestCase):
             self.assertEqual(finding["editable_targets"], ["style-new.css"])
             self.assertFalse(finding["patch"]["created"])
             self.assertFalse(data["change_control"]["source_files_modified"])
+            self.assertEqual(data["responsive_patterns"][0]["viewports"], ["mobile"])
+            self.assertIn("Cross-viewport context", Path(result["markdown_path"]).read_text(encoding="utf-8"))
             self.assertTrue(Path(result["markdown_path"]).is_file())
 
     def test_external_stylesheet_is_never_marked_editable(self):
