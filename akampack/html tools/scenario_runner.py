@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from datetime import datetime, timezone
 
-ALLOWED={"click","fill","check","uncheck","select_option","expect_visible","expect_hidden","expect_text","expect_attribute","expect_value","expect_document","wait_for"}
+ALLOWED={"click","fill","check","uncheck","select_option","expect_visible","expect_hidden","expect_text","expect_attribute","expect_value","expect_document","wait_for","probe_aria_toggle","expect_form_validity"}
 DEFAULT_VIEWPORTS=[
     {"name":"desktop","width":1440,"height":1000},
     {"name":"tablet","width":768,"height":1024},
@@ -30,6 +30,10 @@ def validate_scenario(data):
             raise ValueError(f"Step {index}: action {action} requires expected string.")
         if action=="expect_attribute" and not isinstance(step.get("attribute"),str):
             raise ValueError(f"Step {index}: expect_attribute requires attribute.")
+        if action=="expect_form_validity" and not isinstance(step.get("expected_valid"),bool):
+            raise ValueError(f"Step {index}: expect_form_validity requires boolean expected_valid.")
+        if action=="probe_aria_toggle" and step.get("restore",True) is not True:
+            raise ValueError(f"Step {index}: probe_aria_toggle must restore the original state.")
         if action=="expect_document":
             if step.get("property") not in {"dir","lang"} or not isinstance(step.get("expected"),str):
                 raise ValueError(f"Step {index}: expect_document requires property dir/lang and expected string.")
@@ -128,6 +132,32 @@ def run_scenarios(target, scenario_path, output_dir, page_name=None, timeout_ms=
                                 actual=page.locator("html").get_attribute(step["property"]) or ""
                                 item["actual"]=actual
                                 if actual!=step["expected"]: raise AssertionError(f"Expected document {step['property']}={step['expected']!r}; got {actual!r}")
+                            elif action=="expect_form_validity":
+                                if locator.evaluate("(e)=>e.tagName!=='FORM'"):
+                                    raise ValueError("expect_form_validity is limited to form elements.")
+                                validity=locator.evaluate("f=>({valid:f.checkValidity(),fields:Array.from(f.elements).filter(e=>e.willValidate&&!e.checkValidity()).map(e=>({name:e.name||e.id||e.tagName.toLowerCase(),type:e.type||e.tagName.toLowerCase(),valueMissing:e.validity.valueMissing,typeMismatch:e.validity.typeMismatch,patternMismatch:e.validity.patternMismatch}))})")
+                                item["actual"]=validity
+                                if validity["valid"] is not step["expected_valid"]:
+                                    raise AssertionError("Form validity did not match expected_valid.")
+                            elif action=="probe_aria_toggle":
+                                metadata=locator.evaluate("e=>({tag:e.tagName.toLowerCase(),type:e.type||'',expanded:e.getAttribute('aria-expanded'),controls:e.getAttribute('aria-controls')})")
+                                if metadata["tag"]!="button" or metadata["type"]!="button" or metadata["expanded"] not in {"true","false"} or not metadata["controls"]:
+                                    raise ValueError("probe_aria_toggle requires button[type=button][aria-expanded][aria-controls].")
+                                target_id=metadata["controls"]
+                                if page.locator("[id]").evaluate_all("(nodes,id)=>nodes.filter(e=>e.id===id).length",target_id)!=1:
+                                    raise ValueError("aria-controls must reference exactly one existing element.")
+                                controlled=page.locator("[id]").filter(has=page.locator("#"+target_id))
+                                before=metadata["expanded"]
+                                before_visible=controlled.is_visible()
+                                locator.click()
+                                after=locator.get_attribute("aria-expanded")
+                                after_visible=controlled.is_visible()
+                                changed=after in {"true","false"} and after!=before and after_visible!=before_visible
+                                locator.click()
+                                restored=locator.get_attribute("aria-expanded")==before and controlled.is_visible()==before_visible
+                                item["actual"]={"before":before,"after":after,"before_visible":before_visible,"after_visible":after_visible,"restored":restored}
+                                if not changed or not restored:
+                                    raise AssertionError("ARIA toggle did not change its controlled panel and restore its original state.")
                             elif action=="wait_for": locator.wait_for(state=step.get("state","visible"))
                         except Exception as exc:
                             item["status"]="failed"; item["error"]=str(exc)[:1000]
