@@ -766,7 +766,7 @@ def render_section(section, prefix, index):
             out.append(f'<a class="{prefix}__button" href="{esc(safe_url(section["href"]))}">{esc(section["cta_label"])}</a>')
     out.append("</section>")
     return "\n".join(out)
-def build_page(output_dir, page_name, spec_path, site_root=""):
+def build_page(output_dir, page_name, spec_path, site_root="", approval_path=None):
     if Path(page_name).name!=page_name or not page_name.lower().endswith(".html"):
         raise SystemExit("Page name must be a simple HTML filename.")
     out=Path(output_dir).resolve(); pages=out/"pages"; page=pages/page_name
@@ -777,6 +777,10 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     except (OSError,json.JSONDecodeError) as exc: raise SystemExit(f"Cannot read page specification: {exc}") from exc
     try: spec=validate_spec(raw,page_name,site_root)
     except ValueError as exc: raise SystemExit(str(exc)) from exc
+    authorization = None
+    if approval_path is not None:
+        from build_authorization import validate_build_authorization
+        authorization = validate_build_authorization(out, page_name, spec_path, approval_path)
     current=page.read_text(encoding="utf-8-sig")
     if "<body>\n</body>" not in current or "<title></title>" not in current:
         raise SystemExit("Refusing to overwrite edited HTML. Build only into an untouched add-page skeleton.")
@@ -1073,11 +1077,15 @@ document.querySelectorAll('[data-tabs]').forEach((root) => {
     if js_text: js_path.write_text(js_text,encoding="utf-8")
     page.write_text("\n".join(meta),encoding="utf-8")
     ledger={"schema_version":1,"page":page_name,"generated_at":datetime.now(timezone.utc).isoformat(),
-      "claims":spec["claims"],"approval":{"claims_verified":False,"content_approved":False,"visual_approved":False,"html_generation_reviewed":False},
+      "claims":spec["claims"],"approval":{"claims_verified":bool(authorization),"content_approved":bool(authorization),
+      "visual_approved":bool(authorization),"html_generation_reviewed":bool(authorization),
+      "human_authorization":authorization},
       "limitations":["HTML is deterministically compiled from this structured specification; no AI model is called.",
       "Claim sources are path-checked but claim meaning and exact support still require human verification.",
       "CSS is a conservative starter layer and must be reviewed against the actual shared design system.",
-      "CMS asset loading/integration is not automatic."]}
+      "CMS asset loading/integration is not automatic.",
+      "Build authorization is hash-bound to the page specification and quality report; later changes invalidate the approval."]}
     ledger_path=pages/(stem+".claim-ledger.json")
     ledger_path.write_text(json.dumps(ledger,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    return {"html":str(page),"css":str(css_path),"claim_ledger":str(ledger_path),"sections":len(spec["sections"]),"claims":len(spec["claims"]),"approval":ledger["approval"]}
+    return {"html":str(page),"css":str(css_path),"claim_ledger":str(ledger_path),"sections":len(spec["sections"]),"claims":len(spec["claims"]),"approval":ledger["approval"],
+      "human_authorization_required":True,"human_authorization_verified":bool(authorization)}
