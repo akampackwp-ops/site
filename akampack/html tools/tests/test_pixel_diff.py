@@ -39,13 +39,25 @@ class PixelDiffTests(unittest.TestCase):
             a.write_bytes(_png(8, 8, lambda x, y: (0, 0, 0, 255)))
             b.write_bytes(_png(8, 8, lambda x, y: (255, 255, 255, 255) if x == 0 and y == 0 else (0, 0, 0, 255)))
             heatmap = root / "heatmap.png"
-            result = compare_pngs(a, b, heatmap_path=heatmap)
+            region = {
+                "tag": "section", "id": "hero", "classes": ["hero", "intro"],
+                "text": "Welcome", "documentRect": {"x": 0, "y": 0, "width": 4, "height": 4},
+                "cssEvidence": {"matchedRules": [{
+                    "selector": ".hero", "source": "page-new.css", "context": ["@media (max-width: 600px)"],
+                    "declarations": [{"property": "padding", "value": "12px", "important": False}]
+                }]}
+            }
+            result = compare_pngs(a, b, heatmap_path=heatmap, before_regions=[region], after_regions=[region])
             self.assertTrue(heatmap.is_file())
             self.assertTrue(heatmap.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
         self.assertEqual(result["status"], "compared")
         self.assertGreater(result["changed_percent"], 0)
         self.assertGreater(result["strong_changed_percent"], 0)
         self.assertIn("human review", result["interpretation"])
+        attribution = result["region_attribution"]["after"]
+        self.assertEqual(attribution[0]["element"], "section#hero")
+        self.assertEqual(attribution[0]["matched_css_rules"][0]["selector"], ".hero")
+        self.assertEqual(attribution[0]["css_evidence_status"], "matched_rules_available")
 
     def test_dimension_mismatch_is_not_pixel_compared(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,7 +83,12 @@ class PixelDiffTests(unittest.TestCase):
             def report(image):
                 return {"page": "demo.html", "snapshots": [{
                     "name": "mobile", "viewport": {"width": 8, "height": 8},
-                    "snapshot": {"horizontalOverflow": False, "sections": []},
+                    "snapshot": {"horizontalOverflow": False, "sections": [], "visualRegions": [{
+                        "tag": "main", "id": "main-content", "classes": ["content"],
+                        "text": "Main", "documentRect": {"x": 0, "y": 0, "width": 8, "height": 8},
+                        "cssEvidence": {"matchedRules": [{"selector": "#main-content", "source": "main-new.css",
+                            "context": [], "declarations": [{"property": "width", "value": "100%", "important": False}]}]}
+                    }]},
                     "screenshot": str(image), "page_errors": [], "console_errors": [], "failed_requests": []
                 }]}
             old, new = root / "old.json", root / "new.json"
@@ -81,6 +98,8 @@ class PixelDiffTests(unittest.TestCase):
             heatmap_exists = Path(row["pixel_diff"]["heatmap_path"]).is_file()
             gallery_exists = Path(result["gallery_path"]).is_file()
         self.assertEqual(row["pixel_diff"]["status"], "compared")
+        self.assertEqual(row["pixel_diff"]["region_attribution"]["after"][0]["element"], "main#main-content")
+        self.assertEqual(row["pixel_diff"]["region_attribution"]["after"][0]["matched_css_rules"][0]["selector"], "#main-content")
         self.assertTrue(heatmap_exists)
         self.assertTrue(gallery_exists)
         self.assertEqual(row["status"], "changed_needs_review")
