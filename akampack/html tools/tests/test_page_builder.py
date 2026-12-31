@@ -15,7 +15,8 @@ class PageBuilderTests(unittest.TestCase):
         (out/"page-new.js").write_text("// about.html\n// END about.html\n",encoding="utf-8")
         site=root/"site"; (site/"docs-brand").mkdir(parents=True)
         (site/"docs-brand"/"facts.md").write_text("# Verified\nCapacity: 20 units.",encoding="utf-8")
-        spec={"title":"About <Company>","lang":"fa","dir":"rtl","description":"A description",\n          "design_tokens":{"content_width_px":1320,"corner_radius_px":12,"grid_gap_px":24},
+        spec={"title":"About <Company>","lang":"fa","dir":"rtl","description":"A description",
+          "design_tokens":{"content_width_px":1320,"corner_radius_px":12,"grid_gap_px":24},
           "sections":[{"type":"hero","heading":"Hello <script>","body":"Welcome & enjoy","eyebrow":"Intro","href":"/contact","cta_label":"Contact"},
             {"type":"feature-grid","heading":"Benefits","items":[{"title":"One","body":"First"},{"title":"Two","body":"Second"}]},
             {"type":"prose","heading":"Details","paragraphs":["Paragraph one","Paragraph two"]}],
@@ -31,7 +32,11 @@ class PageBuilderTests(unittest.TestCase):
             self.assertIn("&lt;script&gt;",html)
             self.assertIn("<main class=\"page-about\">",html)
             self.assertEqual(html.count("<h1>"),1)
-            css=(out/"page-new.css").read_text()\n            self.assertIn("page-about__grid", css)\n            self.assertIn("1320px", css)\n            self.assertIn("border-radius:12px", css)\n            self.assertIn("gap:24px", css)
+            css=(out/"page-new.css").read_text()
+            self.assertIn("page-about__grid", css)
+            self.assertIn("1320px", css)
+            self.assertIn("border-radius:12px", css)
+            self.assertIn("gap:24px", css)
             self.assertEqual(result["sections"],3)
             ledger=json.loads(Path(result["claim_ledger"]).read_text())
             self.assertFalse(ledger["approval"]["claims_verified"])
