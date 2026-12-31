@@ -129,6 +129,27 @@ def build_change_plan(output_root, page_name, changes_path, plan_path):
     diff_file.write_text("\n".join(diffs), encoding="utf-8")
     return {"plan": plan, "plan_path": str(plan_file), "diff_path": str(diff_file)}
 
+def _atomic_write_bytes(target, data):
+    """Replace one file atomically using a temporary file on the same filesystem."""
+    target = Path(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else None
+    fd, temp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
+    temp = Path(temp_name)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if mode is not None:
+            os.chmod(temp, mode)
+        os.replace(temp, target)
+    finally:
+        try:
+            temp.unlink()
+        except FileNotFoundError:
+            pass
+
 def apply_change_plan(output_root, plan_path, approved=False):
     if not approved:
         raise SystemExit("Refusing to apply changes without the explicit --approve flag.")
@@ -162,14 +183,59 @@ def apply_change_plan(output_root, plan_path, approved=False):
 
     backups = []
     backup_root = out / "change-backups" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    staged = {}
+    replaced = []
     for rel, new_content in prepared.items():
         target = out / rel
         backup = backup_root / rel
         backup.parent.mkdir(parents=True, exist_ok=True)
-        backup.write_bytes(target.read_bytes())
-        backups.append({"target_file": rel, "backup_file": str(backup), "backup_sha256": hashlib.sha256(backup.read_bytes()).hexdigest(), "applied_sha256": _sha(new_content)})
-    for rel, new_content in prepared.items():
-        (out / rel).write_text(new_content, encoding="utf-8", newline="")
+        original_bytes = target.read_bytes()
+        backup.write_bytes(original_bytes)
+        backup_bytes = backup.read_bytes()
+        backups.append({"target_file": rel, "backup_file": str(backup), "backup_sha256": hashlib.sha256(backup_bytes).hexdigest(), "applied_sha256": _sha(new_content)})
+        fd, temp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".staged", dir=target.parent)
+        temp = Path(temp_name)
+        staged[rel] = temp
+        mode = stat.S_IMODE(target.stat().st_mode)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(new_content.encode("utf-8"))
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.chmod(temp, mode)
+        except Exception:
+            try:
+                temp.unlink()
+            except FileNotFoundError:
+                pass
+            raise
+    try:
+        for rel, temp in staged.items():
+            os.replace(temp, out / rel)
+            replaced.append(rel)
+    except Exception as exc:
+        restore_errors = []
+        backup_by_rel = {item["target_file"]: Path(item["backup_file"]) for item in backups}
+        for rel in reversed(replaced):
+            try:
+                _atomic_write_bytes(out / rel, backup_by_rel[rel].read_bytes())
+            except Exception as restore_exc:
+                restore_errors.append(f"{rel}: {restore_exc}")
+        if restore_errors:
+            raise SystemExit(
+                f"Patch application failed ({exc}); automatic restoration also failed: "
+                + "; ".join(restore_errors)
+                + f". Verified backups remain in {backup_root}."
+            ) from exc
+        raise SystemExit(
+            f"Patch application failed ({exc}); {len(replaced)} replaced file(s) were restored from verified backups."
+        ) from exc
+    finally:
+        for temp in staged.values():
+            try:
+                temp.unlink()
+            except FileNotFoundError:
+                pass
     plan["applied"] = True
     plan["applied_at"] = datetime.now(timezone.utc).isoformat()
     plan["backups"] = backups
