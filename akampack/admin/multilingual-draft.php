@@ -33,9 +33,11 @@ try {
     }
     $pdo = cms_auth_db();
     $statement = $pdo->prepare(
-        "SELECT content_type, slug, pending_body_html_path
-         FROM mod_multilingual_entries
-         WHERE source_content_id = :source_id AND locale = :locale LIMIT 1"
+        "SELECT entry.content_type, entry.slug, entry.pending_body_html_path
+         FROM mod_multilingual_entries entry
+         INNER JOIN mod_multilingual_languages language
+           ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
+         WHERE entry.source_content_id = :source_id AND entry.locale = :locale LIMIT 1"
     );
     $statement->execute(['source_id' => $sourceId, 'locale' => $locale]);
     $entry = $statement->fetch(PDO::FETCH_ASSOC);
