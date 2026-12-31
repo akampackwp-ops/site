@@ -341,6 +341,17 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                 selectors.append({"api": kind, "selector": match.group(1)})
         event_names = sorted(set(re.findall(r"""\baddEventListener\s*\(\s*["']([a-zA-Z][\w:-]*)["']""", raw)))
         data_names = sorted(set(re.findall(r"""\bdataset\.([a-zA-Z][\w]*)""", raw)))
+        dataset_writes = sorted(set(re.findall(
+            r"""\bdataset\.([a-zA-Z][\w]*)\s*(?:=(?!=)|\+=|\|\|=|&&=|\?\?=)""", raw
+        )))
+        storage_reads = sorted(set(
+            re.findall(r"""\b(?:localStorage|sessionStorage)\.getItem\s*\(\s*["']([^"']+)["']""", raw)
+            + re.findall(r"""\b(?:localStorage|sessionStorage)\s*\[\s*["']([^"']+)["']\s*\]""", raw)
+        ))
+        storage_writes = sorted(set(
+            re.findall(r"""\b(?:localStorage|sessionStorage)\.setItem\s*\(\s*["']([^"']+)["']""", raw)
+            + re.findall(r"""\b(?:localStorage|sessionStorage)\s*\[\s*["']([^"']+)["']\s*\]\s*=(?!=)""", raw)
+        ))
         class_names = sorted(set(re.findall(
             r"""(?:classList\.(?:add|remove|toggle|contains)|className\s*=|className\s*\+=)\s*(?:\(\s*)?["']([_a-zA-Z][\w-]*)""", raw
         )))
@@ -386,6 +397,8 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         file_summaries[rel] = {
             "imports": imports, "dom_selectors": selectors,
             "event_types": event_names, "dataset_properties": data_names,
+            "dataset_writes": dataset_writes,
+            "storage_reads": storage_reads, "storage_writes": storage_writes,
             "class_literals": class_names,
             "function_declarations": function_declarations,
             "function_calls": function_calls,
@@ -479,6 +492,42 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                     "execution_relation": relation,
                     "review_level": "explicit_cross_script_global_property_dependency",
                     "interpretation": "A window/globalThis property is assigned in one loaded script and read in another; conditional execution, overwrites and runtime scheduling are not proven."
+                })
+
+    # Cross-script DOM data-attribute and Web Storage hand-off candidates.
+    cross_script_data_dependencies = []
+    for page_name, loads in page_loads.items():
+        ordered = [item for item in loads if item.get("resolved_asset") in file_summaries]
+        for consumer_index, consumer in enumerate(ordered):
+            consumer_rel = consumer["resolved_asset"]
+            consumer_info = file_summaries[consumer_rel]
+            for provider_index, provider in enumerate(ordered):
+                if consumer_index == provider_index:
+                    continue
+                provider_rel = provider["resolved_asset"]
+                provider_info = file_summaries[provider_rel]
+                shared_dataset = sorted(set(consumer_info.get("dataset_properties", []))
+                                        & set(provider_info.get("dataset_writes", [])))
+                shared_storage = sorted(set(consumer_info.get("storage_reads", []))
+                                        & set(provider_info.get("storage_writes", [])))
+                if not shared_dataset and not shared_storage:
+                    continue
+                if consumer.get("async") or provider.get("async"):
+                    relation = "async-order-uncertain"
+                elif (consumer.get("type") or "").lower() == "module" or (provider.get("type") or "").lower() == "module":
+                    relation = "module-or-isolated-context-review"
+                elif provider_index < consumer_index:
+                    relation = "provider-listed-before-consumer"
+                else:
+                    relation = "provider-listed-after-consumer"
+                cross_script_data_dependencies.append({
+                    "page": page_name, "consumer_script": consumer_rel,
+                    "provider_script": provider_rel,
+                    "dataset_properties": shared_dataset,
+                    "storage_keys": shared_storage,
+                    "execution_relation": relation,
+                    "review_level": "cross_script_dom_or_storage_data_handoff_candidate",
+                    "interpretation": "Matching dataset property or literal Web Storage key is static evidence only; scripts may target different elements, branches, frames or execution contexts."
                 })
 
     # Find cross-file function-call dependencies among classic page scripts.
@@ -628,6 +677,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "script_execution_timing": execution_timing,
         "cross_script_symbol_dependencies": symbol_dependencies,
         "cross_script_global_dependencies": cross_script_global_dependencies,
+        "cross_script_data_dependencies": cross_script_data_dependencies,
         "library_global_dependencies": library_dependency_audit,
         "lexical_binding_order_findings": lexical_binding_order_findings,
         "potential_interaction_conflicts": interaction_conflicts,
