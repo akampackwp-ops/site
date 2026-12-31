@@ -161,7 +161,7 @@ def select_site(args):
 
 
 def init_workspace(args):
-    root = ensure_workspace(workspace_root())
+    root = ensure_workspace(TOOL_DIR)
     config = {
         "site_root": str(Path(args.site_root).expanduser().resolve()) if args.site_root else "",
         "base_site_root": str(Path(args.base_site).expanduser().resolve()) if args.base_site else str(TOOL_DIR.parent.resolve()),
