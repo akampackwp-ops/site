@@ -2355,7 +2355,8 @@ try {
         }
         $pdo->prepare('DELETE FROM mod_multilingual_shared WHERE component_key = :key AND locale = :locale')
             ->execute(['key' => $firstSharedSource['key'], 'locale' => 'en']);
-        $sharedReadinessBlocked = !cms_multilingual_shared_translations_complete($pdo, 'en');
+        $sharedReadinessBlocked = !cms_multilingual_shared_translations_complete($pdo, 'en')
+            && !cms_multilingual_locale_shared_html_is_complete($pdo, 'en');
         $pdo->prepare(
             "INSERT INTO mod_multilingual_shared (component_key, locale, source_hash, translation, status)
              VALUES (:key, 'en', :source_hash, :translation, :status)
@@ -2366,8 +2367,9 @@ try {
             'translation' => $sharedReadinessPrevious['translation'],
             'status' => $sharedReadinessPrevious['status'],
         ]);
-        $assert($sharedReadinessBlocked,
-            'a locale cannot pass shared-translation readiness while any current shared string lacks an approved current translation');
+        $sharedHtmlRestored = cms_multilingual_locale_shared_html_is_complete($pdo, 'en');
+        $assert($sharedReadinessBlocked && $sharedHtmlRestored,
+            'shared readiness rejects missing translations and rebuilds the current locale-specific header/footer after approval is restored');
         $pdo->exec("DELETE FROM mod_multilingual_build_queue WHERE target_key LIKE 'worker-recovery-probe-%' AND locale = 'en'");
         $staleProbeInsert = $pdo->prepare(
             "INSERT INTO mod_multilingual_build_queue
