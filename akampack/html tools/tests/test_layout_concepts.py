@@ -59,5 +59,20 @@ class LayoutConceptTests(unittest.TestCase):
             self.assertTrue(Path(result["markdown_path"]).is_file())
             self.assertIn("Narrative-led",Path(result["markdown_path"]).read_text(encoding="utf-8"))
 
+
+    def test_technical_showcase_concepts_keep_split_only_when_image_exists(self):
+        spec={"sections":[
+            {"type":"hero","heading":"Welcome"},
+            {"type":"technical-showcase","heading":"Specifications","items":[{"label":"Width","value":"10","source":"facts.md"},{"label":"Height","value":"20","source":"facts.md"}]}
+        ]}
+        result=generate_concepts(spec,"specs.html")
+        for concept in result["concepts"]:
+            self.assertNotEqual(concept["spec"]["sections"][1].get("variant"),"split")
+        with_image=json.loads(json.dumps(spec))
+        with_image["sections"][1]["image"]={"src":"/media/product.jpg","alt":"Product"}
+        result=generate_concepts(with_image,"specs.html")
+        variants={x["id"]:x["spec"]["sections"][1].get("variant") for x in result["concepts"]}
+        self.assertEqual(variants,{"narrative":"grid","image-led":"split","conversion":"table"})
+
 if __name__=="__main__":
     unittest.main()
