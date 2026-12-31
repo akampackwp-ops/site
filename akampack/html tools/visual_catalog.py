@@ -93,13 +93,14 @@ document.getElementById('export').addEventListener('click',()=>{const out={schem
 render();
 })();"""
 
-def build_visual_catalog(tool_dir: Path, metadata_fn):
+def build_visual_catalog(tool_dir: Path, metadata_fn, brand_images_root: Path | None = None):
     tool_dir = Path(tool_dir).resolve()
+    brand_images_root = Path(brand_images_root).resolve() if brand_images_root else tool_dir / "images"
     output_dir = tool_dir / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
     groups = [
         ("references", tool_dir / "references", "Visual references"),
-        ("brand_images", tool_dir / "images", "Actual brand and company images"),
+        ("brand_images", brand_images_root, "Actual brand and company images"),
     ]
     records = []
     sections = []
