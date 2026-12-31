@@ -470,11 +470,11 @@ try {
         : null;
     $temporaryArtifactDirectories = [];
     foreach ([
+        dirname(dirname($readyHtmlFixturePaths[1])),
+        dirname(dirname($readyHtmlFixturePaths[2])),
         dirname($readyHtmlFixturePaths[1]),
         dirname($readyHtmlFixturePaths[2]),
         dirname($readyHtmlFixturePaths[0]),
-        dirname(dirname($readyHtmlFixturePaths[1])),
-        dirname(dirname($readyHtmlFixturePaths[2])),
     ] as $fixtureDirectory) {
         if (!is_dir($fixtureDirectory) && !in_array($fixtureDirectory, $temporaryArtifactDirectories, true)) {
             $temporaryArtifactDirectories[] = $fixtureDirectory;
