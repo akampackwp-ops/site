@@ -210,6 +210,9 @@
           },
           {
             "$ref": "#/$defs/productShowcase"
+          },
+          {
+            "$ref": "#/$defs/mediaShowcase"
           }
         ]
       }
@@ -1086,6 +1089,70 @@
                 "horizontal"
               ],
               "description": "Optional visual composition variant."
+            }
+          }
+        }
+      ]
+    },
+    "mediaShowcase": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "body",
+            "image",
+            "source"
+          ],
+          "properties": {
+            "type": {
+              "const": "media-showcase"
+            },
+            "eyebrow": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Relative path to a supporting document under docs-brand."
+            },
+            "image": {
+              "$ref": "#/$defs/imageData"
+            },
+            "image_side": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "variant": {
+              "enum": [
+                "balanced",
+                "image-dominant",
+                "overlap",
+                "stacked"
+              ]
+            },
+            "highlights": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/textItem"
+              }
+            },
+            "href": {
+              "type": "string",
+              "format": "uri-reference"
+            },
+            "cta_label": {
+              "type": "string"
             }
           }
         }
