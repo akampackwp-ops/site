@@ -648,7 +648,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
     $siteRemotePrefix = $siteFolderName . '/';
     $prefixLegacyArtifacts = $pdo->prepare(
         "UPDATE mod_multilingual_github_artifacts
-         SET html_path = CONCAT(:prefix, html_path)
+         SET html_path = CONCAT(:prefix, html_path), github_sha = ''
          WHERE html_path LIKE 'published/%'"
     );
     $prefixLegacyArtifacts->execute(['prefix' => $siteRemotePrefix]);
