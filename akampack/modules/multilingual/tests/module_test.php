@@ -214,7 +214,7 @@ $assert(str_contains($serviceSource, "string \$direction = 'both'")
     && str_contains($githubPanelSource, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)')
     && str_contains($githubPanelSource, "cms_multilingual_sync_published_html_to_github(\$translationDb, 500, 'receive')")
     && str_contains($githubPanelSource, 'cms_multilingual_receive_shared_translation_deliveries($translationDb, 100)')
-    && str_contains($githubPanelSource, "($sharedDeliverySync['unchanged'] ?? 0) > 0")
+    && str_contains($githubPanelSource, '($sharedDeliverySync[\'unchanged\'] ?? 0) > 0')
     && str_contains($serviceSource, 'function cms_multilingual_receive_shared_translation_deliveries'),
     'GitHub Send uploads source HTML and notices while Receive pulls page HTML and validates shared JSON deliveries');
 $assert(str_contains($githubPanelSource, '<span>ترجمه محتوا</span>')
