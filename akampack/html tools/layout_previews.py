@@ -11,11 +11,11 @@ def _page_skeleton(path, page_name, spec):
     lang=spec.get("lang","fa")
     direction=spec.get("dir","rtl" if lang in {"fa","ar","he","ur"} else "ltr")
     path.write_text(
-        '<!doctype html>\\n'
-        f'<html lang="{html.escape(str(lang), quote=True)}" dir="{direction}">\\n'
-        '<head>\\n<meta charset="utf-8">\\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\\n'
-        '<title></title>\\n</head>\\n<body>\\n</body>\\n</html>\\n',
+        '<!doctype html>\n'
+        f'<html lang="{html.escape(str(lang), quote=True)}" dir="{direction}">\n'
+        '<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<title></title>\n</head>\n<body>\n</body>\n</html>\n',
         encoding="utf-8")
 
 def _extract_block(text, start, end):
@@ -23,12 +23,12 @@ def _extract_block(text, start, end):
         raise ValueError(f"Expected exactly one generated block: {start}")
     a=text.index(start)
     b=text.index(end,a)+len(end)
-    return text[a:b].strip()+"\\n"
+    return text[a:b].strip()+"\n"
 
 def _preview_document(source_html, css_name, js_name=None):
-    doc=source_html.replace("</head>",f'  <link rel="stylesheet" href="{css_name}">\\n</head>',1)
+    doc=source_html.replace("</head>",f'  <link rel="stylesheet" href="{css_name}">\n</head>',1)
     if js_name:
-        doc=doc.replace("</body>",f'  <script src="{js_name}" defer></script>\\n</body>',1)
+        doc=doc.replace("</body>",f'  <script src="{js_name}" defer></script>\n</body>',1)
     return doc
 
 def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=False, expected_page=None):
@@ -69,8 +69,8 @@ def build_layout_previews(concepts_report, output_dir, site_root="", overwrite=F
             raw=json.loads(spec_path.read_text(encoding="utf-8-sig"))
             _page_skeleton(pages/page,page,raw)
             css_start,css_end="/* "+page+" */","/* END "+page+" */"
-            (workspace/"page-new.css").write_text(css_start+"\\n"+css_end+"\\n",encoding="utf-8")
-            (workspace/"page-new.js").write_text("// "+page+"\\n// END "+page+"\\n",encoding="utf-8")
+            (workspace/"page-new.css").write_text(css_start+"\n"+css_end+"\n",encoding="utf-8")
+            (workspace/"page-new.js").write_text("// "+page+"\n// END "+page+"\n",encoding="utf-8")
             result=build_page(workspace,page,spec_path,site_root)
             generated_html=Path(result["html"]).read_text(encoding="utf-8")
             css=_extract_block(Path(result["css"]).read_text(encoding="utf-8"),css_start,css_end)
