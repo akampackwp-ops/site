@@ -5400,6 +5400,7 @@ function cms_multilingual_sync_locale_slug_redirects_to_github(PDO $pdo, int $li
     require_once dirname(__DIR__, 2) . '/app/github.php';
     $root = realpath(dirname(__DIR__, 2));
     if ($root === false) throw new RuntimeException('ریشه سایت برای همگام‌سازی تغییر مسیرها در دسترس نیست.');
+    $siteFolderName = basename($root);
     $locales = $pdo->query(
         "SELECT locale FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
@@ -5414,6 +5415,7 @@ function cms_multilingual_sync_locale_slug_redirects_to_github(PDO $pdo, int $li
             continue;
         }
         $relativePath = 'published/' . $locale . '/_redirects.html';
+        $remotePath = $siteFolderName . '/' . $relativePath;
         $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
         if (!file_exists($file)) continue;
         try {
@@ -5428,7 +5430,7 @@ function cms_multilingual_sync_locale_slug_redirects_to_github(PDO $pdo, int $li
                 throw new RuntimeException('ساختار فایل تغییر مسیر زبان معتبر نیست: ' . $relativePath);
             }
             try {
-                $existing = cms_github_workspace_request('GET', $relativePath);
+                $existing = cms_github_workspace_request('GET', $remotePath);
             } catch (CmsGitHubNotFoundException $missingRedirect) {
                 $existing = [];
             }
@@ -5437,7 +5439,7 @@ function cms_multilingual_sync_locale_slug_redirects_to_github(PDO $pdo, int $li
             $existingSha = is_string($existing['sha'] ?? null) ? (string) $existing['sha'] : '';
             if (is_string($existingContent) && hash_equals($content, $existingContent)
                 && preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1) {
-                $unchanged[] = $relativePath;
+                $unchanged[] = $remotePath;
                 continue;
             }
             if (count($synced) >= $limit) break;
@@ -5447,25 +5449,20 @@ function cms_multilingual_sync_locale_slug_redirects_to_github(PDO $pdo, int $li
                 'branch' => 'main',
             ];
             if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1) $payload['sha'] = $existingSha;
-            $written = cms_github_workspace_request('PUT', $relativePath, $payload);
+            $written = cms_github_workspace_request('PUT', $remotePath, $payload);
             $writtenSha = $written['content']['sha'] ?? null;
-            if (($written['content']['path'] ?? null) !== $relativePath
+            if (($written['content']['path'] ?? null) !== $remotePath
                 || !is_string($writtenSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $writtenSha) !== 1) {
-                throw new RuntimeException('ثبت فایل تغییر مسیر زبان در GitHub تأیید نشد: ' . $relativePath);
+                throw new RuntimeException('ثبت فایل تغییر مسیر زبان در GitHub تأیید نشد: ' . $remotePath);
             }
-            $synced[] = $relativePath;
+            $synced[] = $remotePath;
         } catch (Throwable $exception) {
-            $failed[] = $relativePath;
+            $failed[] = $remotePath;
             error_log('Multilingual slug redirect sync failed for ' . $locale . ': ' . get_class($exception));
         }
     }
     return ['synced' => $synced, 'unchanged' => $unchanged, 'failed' => $failed];
 }
-
-/**
- * Make equivalent slugs from the source and other published locales resolve to this locale's canonical slug.
- * This keeps language switching and manually reused cross-language links from ending in a false 404.
- */
 function cms_multilingual_record_equivalent_slug_aliases(
     PDO $pdo,
     string $publicRoot,
