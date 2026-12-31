@@ -16,8 +16,8 @@ $assert = static function (bool $condition, string $message) use (&$checks): voi
 };
 
 $globalNoindexSettings = ['site_url' => 'https://example.com', 'discourage_search_engines' => true];
-$assert(cms_seo_canonical_url(['site_url' => 'https://example.test'], 'page', 'film-polyethylene') === 'https://example.test/film-polyethylene', 'published pages keep root-level canonical URLs');
-$assert(cms_seo_canonical_url(['site_url' => 'https://example.test'], 'article', 'film-polyethylene') === 'https://example.test/article/film-polyethylene', 'published articles keep the explicit /article/ canonical route');
+$assert(cms_seo_canonical_url(['site_url' => 'https://example.test'], 'page', 'film-polyethylene') === 'https://example.test/film-polyethylene/', 'published pages keep root-level canonical URLs');
+$assert(cms_seo_canonical_url(['site_url' => 'https://example.test'], 'article', 'film-polyethylene') === 'https://example.test/article/film-polyethylene/', 'published articles keep the explicit /article/ canonical route');
 $assert(cms_seo_robots_directive($globalNoindexSettings) === 'noindex,nofollow', 'global search visibility setting forces noindex,nofollow');
 $noindexRobotsText = cms_seo_robots_text($globalNoindexSettings);
 $assert(str_starts_with($noindexRobotsText, "User-agent: *\n")
