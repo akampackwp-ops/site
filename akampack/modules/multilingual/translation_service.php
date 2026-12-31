@@ -7392,13 +7392,9 @@ function cms_multilingual_prepare_translation_draft_html(string $html, string $l
     $html = preg_replace('/<!--[ \\t]*cms-translated-slug:[ \\t]*[^<>]*-->[ \\t]*\\r?\\n?/i', '', $html) ?? $html;
     $marker = '<!-- akampack-source-fingerprint: ' . $sourceFingerprint . ' -->';
     $slugMarker = '<!-- cms-translated-slug: ' . $translatedSlug . ' -->';
-    if (preg_match('~<!doctype\\b[^>]*>~i', $html, $doctype, PREG_OFFSET_CAPTURE) === 1) {
-        $token = (string) $doctype[0][0];
-        $offset = (int) $doctype[0][1] + strlen($token);
-        $html = substr($html, 0, $offset) . "\n" . $marker . "\n" . $slugMarker . substr($html, $offset);
-    } else {
-        $html = preg_replace('~(<html\\b)~i', $marker . "\n" . $slugMarker . "\n" . '$1', $html, 1) ?? '';
-    }
+    $bom = str_starts_with($html, "\xEF\xBB\xBF") ? "\xEF\xBB\xBF" : '';
+    if ($bom !== '') $html = substr($html, 3);
+    $html = $bom . $marker . "\n" . $slugMarker . "\n" . $html;
     if ($html === '' || !str_contains($html, $marker) || !str_contains($html, $slugMarker)) {
         throw new RuntimeException('نشانگر نسخه مبدأ به HTML پیش‌نویس اضافه نشد.');
     }
