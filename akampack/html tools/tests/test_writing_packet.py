@@ -62,6 +62,21 @@ class WritingPacketTests(unittest.TestCase):
    self.assertEqual(claims[1]["use_status"],"research_only_do_not_publish_as_fact")
    self.assertFalse(claims[1]["approval"])
 
+
+ def test_source_ids_are_unique_across_all_page_sections(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp); pages=out/"pages"; pages.mkdir()
+   (pages/"p.design-brief.json").write_text(json.dumps({"page":{"goal":"Explain","audience":"buyers"}}),encoding="utf-8")
+   (pages/"p.page-architecture.json").write_text(json.dumps({"page":{"goal":"Explain","audience":"buyers"},"section_map":[{"id":"hero"},{"id":"offer"}]}),encoding="utf-8")
+   (pages/"p.content-blueprint.json").write_text(json.dumps({"sections":[
+    {"section_id":"hero","role":"hero","purpose":"Intro","priority":"required","source_evidence":[{"source_path":"docs-brand/a.md","excerpt":"First source."}]},
+    {"section_id":"offer","role":"offer","purpose":"Details","priority":"required","source_evidence":[{"source_path":"docs-brand/b.md","excerpt":"Second source."}]}
+   ]}),encoding="utf-8")
+   packet=build_writing_packet(out,"p.html")["packet"]
+   ids=[item["source_id"] for section in packet["sections"] for item in section["evidence"]]
+   self.assertEqual(ids,["S001","S002"])
+   self.assertEqual(len(ids),len(set(ids)))
+
  def test_missing_blueprint_stops(self):
   with tempfile.TemporaryDirectory() as tmp:
    with self.assertRaises(SystemExit): build_writing_packet(tmp,"p.html")
