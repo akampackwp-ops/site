@@ -2260,7 +2260,10 @@ function cms_multilingual_prepare_mirrored_html(
             && !hash_equals($sourceIdentity, $existingIdentity)) {
             throw new RuntimeException('شناسه صفحه در HTML مقصد با منبع فارسی متفاوت است؛ برای جلوگیری از حذف ترجمه همگام‌سازی متوقف شد.');
         }
-        $html = cms_multilingual_strip_chatbot_runtime_widget($existingHtml);
+        $html = $sourceIdentity !== null && $existingIdentity === null
+            ? cms_multilingual_embed_html_source_identity($existingHtml, $sourceIdentity)
+            : $existingHtml;
+        $html = cms_multilingual_strip_chatbot_runtime_widget($html);
     } else {
         $html = cms_multilingual_strip_chatbot_runtime_widget($sourceHtml);
     }
