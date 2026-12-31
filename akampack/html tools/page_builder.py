@@ -1,0 +1,150 @@
+"""Compile a reviewed structured page specification into semantic, escaped HTML and isolated CSS."""
+from __future__ import annotations
+import html
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+CSS_FILES = {
+    "page-new.css": ("/* {name} */", "/* END {name} */"),
+    "rtl-new.css": ("/* {name} */", "/* END {name} */"),
+}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "image", "cta"}
+def esc(value):
+    return html.escape(str(value), quote=True)
+def safe_url(value, image=False):
+    if not isinstance(value,str) or not value.strip() or any(ord(c)<32 for c in value):
+        raise ValueError("URL must be a non-empty safe string.")
+    parsed=urlparse(value.strip())
+    if parsed.scheme and parsed.scheme.lower() not in ({"http","https"} if image else {"http","https","mailto","tel"}):
+        raise ValueError("Unsafe URL scheme.")
+    if value.strip().startswith("//"):
+        raise ValueError("Protocol-relative URLs are not allowed.")
+    return value.strip()
+def slug_for(name):
+    stem=Path(name).stem.lower()
+    slug=re.sub(r"[^a-z0-9_-]+","-",stem).strip("-")
+    return slug or "page"
+def validate_spec(spec, page_name, site_root):
+    if not isinstance(spec,dict): raise ValueError("Specification root must be an object.")
+    title=spec.get("title")
+    if not isinstance(title,str) or not title.strip(): raise ValueError("A non-empty page title is required.")
+    lang=spec.get("lang","fa")
+    direction=spec.get("dir","rtl" if lang in {"fa","ar","he","ur"} else "ltr")
+    if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*",lang): raise ValueError("Invalid language tag.")
+    if direction not in {"ltr","rtl"}: raise ValueError("dir must be ltr or rtl.")
+    sections=spec.get("sections")
+    if not isinstance(sections,list) or not sections: raise ValueError("At least one section is required.")
+    if sections[0].get("type")!="hero" or sum(1 for x in sections if isinstance(x,dict) and x.get("type")=="hero")!=1:
+        raise ValueError("Exactly one hero section is required and it must be first (the page H1).")
+    for index,section in enumerate(sections,1):
+        if not isinstance(section,dict): raise ValueError(f"Section {index} must be an object.")
+        kind=section.get("type")
+        if kind not in SAFE_TAGS: raise ValueError(f"Section {index}: unsupported type {kind!r}.")
+        if not isinstance(section.get("heading"),str) or not section["heading"].strip(): raise ValueError(f"Section {index}: heading is required.")
+        if kind in {"hero","prose","cta"} and not isinstance(section.get("body",""),str): raise ValueError(f"Section {index}: body must be text.")
+        if kind=="prose" and not isinstance(section.get("paragraphs",[]),list): raise ValueError("prose paragraphs must be a list.")
+        if kind=="feature-grid":
+            items=section.get("items")
+            if not isinstance(items,list) or not items: raise ValueError("feature-grid requires items.")
+            for item in items:
+                if not isinstance(item,dict) or not all(isinstance(item.get(k),str) and item[k].strip() for k in ("title","body")):
+                    raise ValueError("Each feature requires a title and body.")
+        if kind=="image":
+            safe_url(section.get("src"),image=True)
+            if not isinstance(section.get("alt"),str) or not section["alt"].strip():
+                raise ValueError("Images require meaningful non-empty alt text.")
+        if kind in {"hero","cta"} and section.get("href"):
+            safe_url(section["href"])
+    claims=spec.get("claims",[])
+    if not isinstance(claims,list): raise ValueError("claims must be an array.")
+    root=Path(site_root).resolve() if site_root else None
+    for claim in claims:
+        if not isinstance(claim,dict) or not isinstance(claim.get("text"),str) or not claim["text"].strip():
+            raise ValueError("Each claim requires non-empty text.")
+        sources=claim.get("sources")
+        if not isinstance(sources,list) or not sources: raise ValueError(f"Claim has no source: {claim.get('text','')}")
+        for source in sources:
+            if not isinstance(source,str) or Path(source).is_absolute() or ".." in Path(source).parts:
+                raise ValueError("Claim source must be a relative docs-brand path.")
+            if root and not (root/"docs-brand"/source).is_file():
+                raise ValueError(f"Claim source not found in docs-brand: {source}")
+    return {"title":title.strip(),"lang":lang,"dir":direction,"description":spec.get("description",""),
+            "canonical":spec.get("canonical",""),"sections":sections,"claims":claims}
+def render_section(section, prefix, index):
+    kind=section["type"]; heading=esc(section["heading"]); body=esc(section.get("body",""))
+    classes=f"{prefix}__section {prefix}__section--{kind}"
+    out=[f'<section class="{classes}" id="{prefix}-section-{index}">']
+    if kind=="hero":
+        if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
+        out.append(f'<div class="{prefix}__hero-copy"><h1>{heading}</h1>')
+        if body: out.append(f'<p>{body}</p>')
+        if section.get("href") and section.get("cta_label"):
+            out.append(f'<a class="{prefix}__button" href="{esc(safe_url(section["href"]))}">{esc(section["cta_label"])}</a>')
+        out.append("</div>")
+        if section.get("image"):
+            image=section["image"]
+            safe_url(image.get("src"),image=True)
+            if not isinstance(image.get("alt"),str) or not image["alt"].strip(): raise ValueError("Hero image requires alt text.")
+            out.append(f'<img class="{prefix}__hero-image" src="{esc(image["src"])}" alt="{esc(image["alt"])}" loading="eager" fetchpriority="high">')
+    elif kind=="prose":
+        out.append(f"<h2>{heading}</h2>")
+        paragraphs=section.get("paragraphs") or ([section["body"]] if section.get("body") else [])
+        out.extend(f"<p>{esc(p)}</p>" for p in paragraphs if isinstance(p,str) and p.strip())
+    elif kind=="feature-grid":
+        out.append(f"<h2>{heading}</h2><div class=\"{prefix}__grid\">")
+        for item in section["items"]:
+            out.append(f'<article class="{prefix}__feature"><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}</p></article>')
+        out.append("</div>")
+    elif kind=="image":
+        out.append(f"<h2>{heading}</h2><figure><img src=\"{esc(safe_url(section['src'],image=True))}\" alt=\"{esc(section['alt'])}\" loading=\"lazy\" decoding=\"async\">")
+        if section.get("caption"): out.append(f"<figcaption>{esc(section['caption'])}</figcaption>")
+        out.append("</figure>")
+    elif kind=="cta":
+        out.append(f"<h2>{heading}</h2>")
+        if body: out.append(f"<p>{body}</p>")
+        if section.get("href") and section.get("cta_label"):
+            out.append(f'<a class="{prefix}__button" href="{esc(safe_url(section["href"]))}">{esc(section["cta_label"])}</a>')
+    out.append("</section>")
+    return "\n".join(out)
+def build_page(output_dir, page_name, spec_path, site_root=""):
+    out=Path(output_dir); pages=out/"pages"; page=pages/page_name
+    if not page.is_file(): raise SystemExit(f"Page skeleton missing; run add-page first: {page}")
+    try: raw=json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
+    except (OSError,json.JSONDecodeError) as exc: raise SystemExit(f"Cannot read page specification: {exc}") from exc
+    try: spec=validate_spec(raw,page_name,site_root)
+    except ValueError as exc: raise SystemExit(str(exc)) from exc
+    current=page.read_text(encoding="utf-8-sig")
+    if "<body>\n</body>" not in current or "<title></title>" not in current:
+        raise SystemExit("Refusing to overwrite edited HTML. Build only into an untouched add-page skeleton.")
+    stem=Path(page_name).stem
+    prefix="page-"+slug_for(page_name)
+    meta=[f'<!doctype html>','<html lang="'+esc(spec["lang"])+'" dir="'+spec["dir"]+'">','<head>',
+      '  <meta charset="utf-8">','  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      f'  <title>{esc(spec["title"])}</title>']
+    if spec["description"]: meta.append(f'  <meta name="description" content="{esc(spec["description"])}">')
+    if spec["canonical"]: meta.append(f'  <link rel="canonical" href="{esc(safe_url(spec["canonical"],image=True))}">')
+    meta += ['</head>','<body>',f'<main class="{prefix}" id="{prefix}">']
+    meta.extend(render_section(section,prefix,i) for i,section in enumerate(spec["sections"],1))
+    meta += ['</main>','</body>','</html>','']
+    css=f"""\n.{prefix} {{ width:min(100% - 32px, 1240px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:7px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:7px; text-decoration:none; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
+    if spec["dir"]=="rtl":
+        css+=f".{prefix} {{ direction:rtl; }}\n"
+    css_path=out/"page-new.css"; css_text=css_path.read_text(encoding="utf-8") if css_path.exists() else ""
+    start,end=("/* "+page_name+" */","/* END "+page_name+" */")
+    if css_text.count(start)!=1 or css_text.count(end)!=1: raise SystemExit("Expected exactly one empty page CSS block; run add-page and do not edit its block first.")
+    a=css_text.index(start)+len(start); b=css_text.index(end)
+    if css_text[a:b].strip(): raise SystemExit("Page CSS block is not empty; refusing to overwrite.")
+    css_path.write_text(css_text[:a]+"\n"+css+css_text[b:],encoding="utf-8")
+    page.write_text("\n".join(meta),encoding="utf-8")
+    ledger={"schema_version":1,"page":page_name,"generated_at":datetime.now(timezone.utc).isoformat(),
+      "claims":spec["claims"],"approval":{"claims_verified":False,"content_approved":False,"visual_approved":False,"html_generation_reviewed":False},
+      "limitations":["HTML is deterministically compiled from this structured specification; no AI model is called.",
+      "Claim sources are path-checked but claim meaning and exact support still require human verification.",
+      "CSS is a conservative starter layer and must be reviewed against the actual shared design system.",
+      "CMS asset loading/integration is not automatic."]}
+    ledger_path=pages/(stem+".claim-ledger.json")
+    ledger_path.write_text(json.dumps(ledger,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    return {"html":str(page),"css":str(css_path),"claim_ledger":str(ledger_path),"sections":len(spec["sections"]),"claims":len(spec["claims"]),"approval":ledger["approval"]}
