@@ -129,7 +129,7 @@ a{color:#155eef}@media(max-width:900px){.grid{grid-template-columns:1fr}iframe{h
               "preview_root":str(base),"gallery":str(gallery_path),"previews":built,
               "source_spec_modified":False,"production_files_modified":False}
     manifest_path=base/"preview-manifest.json"
-    manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return {"page":page,"preview_root":str(base),"gallery":str(gallery_path),"manifest_path":str(manifest_path),"previews":built,
             "source_spec_modified":False,"production_files_modified":False,
             "note":"Previews are isolated output artifacts. They do not update production HTML, shared CSS/JS, or CMS files."}
