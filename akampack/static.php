@@ -796,7 +796,12 @@ if ($canServe) {
                 && is_array($pageIdentityMap['pages'][$pageSourceIdentity] ?? null)) {
                 $pageIdentityRoutes = $pageIdentityMap['pages'][$pageSourceIdentity];
             }
-            $resolveLocalePageHref = static function (string $targetLocale, string $targetPrefix) use ($pageIdentityRoutes, $resolvedSelectedHomepage): string {
+            $resolveLocalePageHref = static function (string $targetLocale, string $targetPrefix) use ($pageIdentityRoutes, $resolvedSelectedHomepage, $type): string {
+                // Language changes on an archive should stay within the target locale's blog archive.
+                if ($type === 'archive') {
+                    $archivePrefix = $targetPrefix === '' ? '' : '/' . rawurlencode($targetPrefix);
+                    return $archivePrefix . '/blog/';
+                }
                 if ($resolvedSelectedHomepage) {
                     return $targetPrefix === '' ? '/' : '/' . rawurlencode($targetPrefix) . '/';
                 }
