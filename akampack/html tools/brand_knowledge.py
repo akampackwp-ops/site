@@ -85,6 +85,39 @@ def _similarity(left, right):
     return len(a & b) / max(1, len(a | b))
 
 
+def _heading_context(text, line_no):
+    """Return the explicit Markdown heading path preceding a source line."""
+    stack = []
+    for current_line, raw in enumerate(text.splitlines(), 1):
+        if current_line > line_no:
+            break
+        match = re.match(r"^\\s{0,3}(#{1,6})\\s+(.+?)\\s*#*\\s*$", raw)
+        if not match:
+            continue
+        level = len(match.group(1))
+        title = match.group(2).strip()
+        stack = [item for item in stack if item["level"] < level]
+        stack.append({"level": level, "title": title})
+    return [item["title"] for item in stack]
+
+
+def _scope_signals(sentence):
+    """Capture explicit scope qualifiers; never infer an unstated application."""
+    folded = sentence.casefold()
+    signals = []
+    groups = {
+        "application": ("کشاورزی", "علوفه", "یونجه", "ذرت", "بسته‌بندی", "agriculture", "forage", "alfalfa", "corn", "packaging"),
+        "operating_condition": ("دستی", "ماشینی", "صنعتی", "صادراتی", "manual", "machine", "industrial", "export"),
+        "time_reference": ("فعلی", "در حال حاضر", "از سال", "تا سال", "current", "currently", "since", "until", "from", "as of"),
+        "audience_or_market": ("داخلی", "خارجی", "مصرف‌کننده", "تولیدکننده", "domestic", "international", "consumer", "manufacturer"),
+    }
+    for kind, terms in groups.items():
+        found = [term for term in terms if term.casefold() in folded]
+        if found:
+            signals.append({"type": kind, "explicit_terms": found})
+    return signals
+
+
 def _extract(doc):
     if not isinstance(doc, dict) or not isinstance(doc.get("text"), str):
         return []
@@ -126,6 +159,8 @@ def _extract(doc):
             },
             "review_status": "unverified_candidate",
             "approval": False,
+            "subject_context": _heading_context(text, line_no),
+            "scope_signals": _scope_signals(sentence),
             "_topic": _candidate_key(sentence),
         })
     return candidates
@@ -328,6 +363,38 @@ def build_brand_knowledge(output_dir):
             }
 
     public_candidates = [{k: v for k, v in item.items() if not k.startswith("_")} for item in candidates]
+    # Build an evidence-navigation map. Links mean shared explicit context,
+    # not that one candidate proves another.
+    section_index = {}
+    category_index = {}
+    for item in public_candidates:
+        section_key = tuple(item.get("subject_context", []))
+        if section_key:
+            section_index.setdefault(" / ".join(section_key), []).append(item["candidate_id"])
+        category_index.setdefault(item["category"], []).append(item["candidate_id"])
+    knowledge_map = {
+        "sections": [
+            {"section": title, "candidate_ids": ids}
+            for title, ids in sorted(section_index.items())
+        ],
+        "categories": [
+            {"category": category, "candidate_ids": ids}
+            for category, ids in sorted(category_index.items())
+        ],
+        "relationships": [],
+        "relationship_policy": "Shared section/category/terms are navigation hints only, not factual equivalence or proof of product applicability.",
+    }
+    for index, left in enumerate(public_candidates):
+        left_terms = _tokens(left["text"])
+        for right in public_candidates[index + 1:]:
+            shared = sorted(left_terms & _tokens(right["text"]))
+            same_section = bool(left.get("subject_context")) and left.get("subject_context") == right.get("subject_context")
+            if same_section or len(shared) >= 3:
+                knowledge_map["relationships"].append({
+                    "candidate_ids": [left["candidate_id"], right["candidate_id"]],
+                    "basis": ["same_explicit_heading"] if same_section else ["shared_explicit_terms"],
+                    "shared_terms": shared[:12],
+                })
     conflicted_ids = {candidate_id for conflict in conflicts for candidate_id in conflict["candidate_ids"]}
     for item in public_candidates:
         review = review_by_key.get((item["source"]["path"], item["source"]["sha256"], hashlib.sha256(item.get("text", "").encode("utf-8")).hexdigest()))
@@ -359,6 +426,7 @@ def build_brand_knowledge(output_dir):
             "approved_candidate_count": sum(1 for item in public_candidates if item.get("approval") is True),
         },
         "candidates": public_candidates,
+        "knowledge_map": knowledge_map,
         "conflicts": conflicts,
         "document_warnings": document_warnings,
         "review_policy": [
