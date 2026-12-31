@@ -20,19 +20,20 @@ $error = '';
 try {
     $pdo = cms_auth_db();
     $languages = cms_multilingual_languages($pdo);
+    $report['source_total'] = (int) $pdo->query(
+        "SELECT COUNT(*) FROM content_items
+         WHERE status = 'published' AND content_type IN ('page','article')"
+    )->fetchColumn();
+    $limit = 2000;
+    $report['truncated'] = $report['source_total'] > $limit;
     $sourceRows = $pdo->query(
         "SELECT public_id, content_type, source_hash,
                 SHA2(CONCAT(COALESCE(title, ''), CHAR(31), COALESCE(slug, ''), CHAR(31), COALESCE(excerpt, '')), 256) AS meta_hash
          FROM content_items
          WHERE status = 'published' AND content_type IN ('page','article')
-         ORDER BY public_id"
+         ORDER BY public_id LIMIT " . ($limit + 1)
     )->fetchAll(PDO::FETCH_ASSOC);
-    $report['source_total'] = count($sourceRows);
-    $limit = 2000;
-    if (count($sourceRows) > $limit) {
-        $sourceRows = array_slice($sourceRows, 0, $limit);
-        $report['truncated'] = true;
-    }
+    if (count($sourceRows) > $limit) $sourceRows = array_slice($sourceRows, 0, $limit);
 
     $entriesQuery = $pdo->prepare(
         'SELECT id, content_type, status, equivalence_verified, source_hash, source_meta_hash, html_path
@@ -120,6 +121,20 @@ try {
             try {
                 cms_multilingual_assert_target_html_localized($html, $locale);
             } catch (Throwable) {
+                $counts['published_file_missing']++;
+                continue;
+            }
+            $direction = cms_multilingual_locale_direction($locale);
+            if (preg_match('~<html\\b([^>]*)>~i', $html, $htmlTag) !== 1
+                || preg_match('/\\blang\\s*=\\s*(["\\x27])(.*?)\\1/i', (string) $htmlTag[1], $langMatch) !== 1
+                || preg_match('/\\bdir\\s*=\\s*(["\\x27])(.*?)\\1/i', (string) $htmlTag[1], $dirMatch) !== 1
+                || html_entity_decode((string) $langMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8') !== $locale
+                || strtolower(html_entity_decode((string) $dirMatch[2], ENT_QUOTES | ENT_HTML5, 'UTF-8')) !== $direction) {
+                $counts['published_file_missing']++;
+                continue;
+            }
+            $identity = cms_multilingual_html_source_identity($html);
+            if ($identity !== null && !hash_equals(strtoupper((string) $source['public_id']), $identity)) {
                 $counts['published_file_missing']++;
                 continue;
             }
