@@ -4478,9 +4478,10 @@ function cms_multilingual_site_origin(): string
         || str_ends_with($host, '.local')
         || str_ends_with($host, '.localhost');
     if ($isLocalOrigin) {
-        // Static HTML and sitemap canonicals must never advertise a developer hostname.
-        // The public origin can be overridden per deployment without changing the local URL.
-        $origin = rtrim($publicOrigin !== '' ? $publicOrigin : 'https://akampack.com', '/');
+        // Static HTML and sitemap canonicals must never advertise a developer hostname
+        // or fall back to a domain belonging to a particular installation.
+        if ($publicOrigin === '') return $cached = '';
+        $origin = rtrim($publicOrigin, '/');
         $parts = parse_url($origin);
     }
     if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
