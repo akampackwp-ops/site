@@ -1,11 +1,16 @@
 import json
 import sys
+import contextlib
+import io
+from types import SimpleNamespace
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from brand_knowledge import build_brand_knowledge
+import html_tools
 
 
 class BrandKnowledgeTests(unittest.TestCase):
@@ -46,6 +51,26 @@ class BrandKnowledgeTests(unittest.TestCase):
             ], ensure_ascii=False), encoding="utf-8")
             result = build_brand_knowledge(out)["knowledge"]
             self.assertEqual(result["summary"]["conflict_count"], 0)
+
+    def test_cli_refreshes_docs_from_active_site_before_building(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            site = root / "brand"
+            docs = site / "docs-brand"
+            docs.mkdir(parents=True)
+            (docs / "facts.md").write_text("ظرفیت تولید روزانه مجموعه ۲۰ تن است.", encoding="utf-8")
+            workspace = root / "workspace"
+            output = workspace / "output"
+            output.mkdir(parents=True)
+            with patch.object(html_tools, "ensure_workspace"), \\
+                 patch.object(html_tools, "workspace_root", return_value=workspace), \\
+                 patch.object(html_tools, "active_project_config", return_value={"site_root": str(site)}), \\
+                 contextlib.redirect_stdout(io.StringIO()):
+                html_tools.brand_knowledge_command(SimpleNamespace())
+            indexed = json.loads((output / "brand-docs-index.json").read_text(encoding="utf-8"))
+            ledger = json.loads((output / "brand-knowledge.json").read_text(encoding="utf-8"))
+            self.assertEqual(indexed[0]["path"], "facts.md")
+            self.assertGreaterEqual(ledger["summary"]["candidate_count"], 1)
 
     def test_unreadable_docs_are_reported_and_images_are_not_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
