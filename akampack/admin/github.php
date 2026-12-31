@@ -299,7 +299,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             . (int) ($sharedDeliverySync['orders_deleted'] ?? 0) . ' حذف پس از تکمیل، '
                             . (int) ($sharedDeliverySync['orders_unchanged'] ?? 0) . ' بدون تغییر.';
                     }
-                    if (count($languageSync['pulled'] ?? []) > 0 || (int) ($sharedDeliverySync['imported'] ?? 0) > 0) {
+                    if (count($languageSync['pulled'] ?? []) > 0
+                        || (int) ($sharedDeliverySync['imported'] ?? 0) > 0
+                        || (int) ($sharedDeliverySync['unchanged'] ?? 0) > 0) {
                         try {
                             $receiveBuild = cms_multilingual_process_queue($translationDb, 100);
                             cms_multilingual_build_locale_map($translationDb);
