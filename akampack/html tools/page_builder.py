@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "media-showcase", "technical-showcase", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
+SAFE_TAGS = {"hero", "prose", "feature-grid", "cards", "stats", "logo-cloud", "testimonials", "product-showcase", "media-showcase", "technical-showcase", "factory-story", "image", "cta", "split", "steps", "accordion", "gallery", "comparison", "tabs", "group"}
 def esc(value):
     return html.escape(str(value), quote=True)
 def safe_url(value, image=False):
@@ -69,7 +69,8 @@ def validate_spec(spec, page_name, site_root):
             "testimonials":{"cards","featured","minimal"},
             "product-showcase":{"grid","horizontal"},
             "media-showcase":{"balanced","image-dominant","overlap","stacked"},
-            "technical-showcase":{"grid","table","split"}
+            "technical-showcase":{"grid","table","split"},
+            "factory-story":{"timeline","editorial","process"}
         }
         if "variant" in section:
             allowed=variants.get(kind)
@@ -98,6 +99,36 @@ def validate_spec(spec, page_name, site_root):
             safe_url(image.get("src"),image=True)
             if not isinstance(image.get("alt"),str) or not image["alt"].strip():
                 raise ValueError("Hero image requires meaningful non-empty alt text.")
+        if kind=="factory-story":
+            source=section.get("source")
+            validate_brand_source(source,site_root)
+            image=section.get("image")
+            if not isinstance(image,dict):
+                raise ValueError("factory-story requires a primary image object.")
+            safe_url(image.get("src"),image=True)
+            if not isinstance(image.get("alt"),str) or not image["alt"].strip():
+                raise ValueError("factory-story primary image requires meaningful alt text.")
+            if section.get("image_fit","cover") not in {"cover","contain"}:
+                raise ValueError("factory-story image_fit must be cover or contain.")
+            if section.get("variant","timeline") not in {"timeline","editorial","process"}:
+                raise ValueError("factory-story variant must be timeline, editorial, or process.")
+            chapters=section.get("chapters")
+            if not isinstance(chapters,list) or not 2<=len(chapters)<=8:
+                raise ValueError("factory-story requires between two and eight chapters.")
+            for chapter in chapters:
+                if not isinstance(chapter,dict) or not all(isinstance(chapter.get(key),str) and chapter[key].strip() for key in ("title","body","source")):
+                    raise ValueError("Each factory-story chapter requires title, body, and source.")
+                validate_brand_source(chapter["source"],site_root)
+                chapter_image=chapter.get("image")
+                if chapter_image is not None:
+                    if not isinstance(chapter_image,dict): raise ValueError("Factory story chapter image must be an object.")
+                    safe_url(chapter_image.get("src"),image=True)
+                    if not isinstance(chapter_image.get("alt"),str) or not chapter_image["alt"].strip():
+                        raise ValueError("Factory story chapter images require meaningful alt text.")
+                if "date_label" in chapter and (not isinstance(chapter["date_label"],str) or not chapter["date_label"].strip()):
+                    raise ValueError("Factory story date_label must be non-empty text.")
+            if "eyebrow" in section and not isinstance(section["eyebrow"],str):
+                raise ValueError("factory-story eyebrow must be text.")
         if kind=="media-showcase":
             if not isinstance(section.get("body"),str) or not section["body"].strip():
                 raise ValueError("media-showcase requires non-empty body text.")
@@ -429,6 +460,12 @@ def validate_spec(spec, page_name, site_root):
             highlights="; ".join(f'{item["title"]}: {item["body"]}' for item in section.get("highlights",[]))
             compiled_claims.append({"text":summary+("; "+highlights if highlights else ""),
                 "sources":[section["source"]],"kind":"media-showcase"})
+        elif section.get("type")=="factory-story":
+            compiled_claims.append({"text":f'{section["heading"]}: {section.get("intro","")}',
+                "sources":[section["source"]],"kind":"factory-story-intro"})
+            for index,chapter in enumerate(section.get("chapters",[]),1):
+                compiled_claims.append({"text":f'{index}. {chapter["title"]}: {chapter["body"]}',
+                    "sources":[chapter["source"]],"kind":"factory-story-chapter"})
         elif section.get("type")=="technical-showcase":
             for item in section.get("items",[]):
                 text_value=f'{item["label"]}: {item["value"]}'
@@ -597,6 +634,23 @@ def render_section(section, prefix, index):
                 out.append(f'<a class="{prefix}__product-link" href="{esc(safe_url(item["href"]))}">{esc(item["cta_label"])}</a>')
             out.append("</div></article>")
         out.append("</div>")
+    elif kind=="factory-story":
+        if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
+        if section.get("intro"): out.append(f'<p class="{prefix}__factory-intro">{esc(section["intro"])}</p>')
+        image=section["image"]
+        fit_class=f" {prefix}__factory-hero-media--contain" if section.get("image_fit","cover")=="contain" else ""
+        out.append(f'<figure class="{prefix}__factory-hero-media{fit_class}"><img src="{esc(safe_url(image["src"],image=True))}" alt="{esc(image["alt"])}" loading="lazy" decoding="async"></figure>')
+        list_class=f'{prefix}__factory-chapters {prefix}__factory-chapters--{section.get("variant","timeline")}'
+        out.append(f'<ol class="{list_class}">')
+        for index,chapter in enumerate(section["chapters"],1):
+            out.append(f'<li class="{prefix}__factory-chapter">')
+            if chapter.get("date_label"): out.append(f'<p class="{prefix}__factory-date">{esc(chapter["date_label"])}</p>')
+            out.append(f'<h3>{esc(chapter["title"])}</h3><p>{esc(chapter["body"])}</p>')
+            if chapter.get("image"):
+                chapter_image=chapter["image"]
+                out.append(f'<figure class="{prefix}__factory-chapter-media"><img src="{esc(safe_url(chapter_image["src"],image=True))}" alt="{esc(chapter_image["alt"])}" loading="lazy" decoding="async"></figure>')
+            out.append("</li>")
+        out.append("</ol>")
     elif kind=="technical-showcase":
         out.append(f'<h2>{heading}</h2>')
         if body: out.append(f'<p class="{prefix}__technical-intro">{body}</p>')
@@ -741,6 +795,22 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__stat strong {{ color:var(--{prefix}-primary); font-size:clamp(1.5rem,3vw,2.5rem); line-height:1.2; }}
 .{prefix}__stat span {{ color:var(--{prefix}-muted); font-size:.9em; }}
 \n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__media-showcase {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,{tokens["grid_gap_px"]}px,64px); min-width:0; }}
+.{prefix}__factory-intro {{ max-width:76ch; margin:0 0 22px; line-height:{tokens["line_height"]}; }}
+.{prefix}__factory-hero-media {{ margin:0 0 30px; overflow:hidden; border-radius:{tokens["corner_radius_px"]}px; background:var(--{prefix}-surface); }}
+.{prefix}__factory-hero-media img {{ display:block; width:100%; max-height:560px; aspect-ratio:16/7; object-fit:cover; }}
+.{prefix}__factory-hero-media--contain img {{ object-fit:contain; padding:clamp(10px,2vw,28px); }}
+.{prefix}__factory-chapters {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin:0; padding:0; list-style:none; counter-reset:factory-chapter; }}
+.{prefix}__factory-chapter {{ position:relative; min-width:0; padding:22px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; background:var(--{prefix}-surface); counter-increment:factory-chapter; }}
+.{prefix}__factory-chapter h3 {{ margin:0 0 10px; }}
+.{prefix}__factory-chapter > p:not(.{prefix}__factory-date) {{ margin:0; line-height:{tokens["line_height"]}; }}
+.{prefix}__factory-date {{ margin:0 0 8px; color:var(--{prefix}-muted); font-size:.9em; }}
+.{prefix}__factory-chapter-media {{ margin:18px 0 0; overflow:hidden; border-radius:max(0px,{tokens["corner_radius_px"]-2}px); }}
+.{prefix}__factory-chapter-media img {{ display:block; width:100%; height:auto; max-height:300px; object-fit:cover; }}
+.{prefix}__factory-chapters--timeline {{ grid-template-columns:1fr; gap:0; padding-inline-start:22px; border-inline-start:2px solid var(--{prefix}-border); }}
+.{prefix}__factory-chapters--timeline .{prefix}__factory-chapter {{ margin-block-end:18px; }}
+.{prefix}__factory-chapters--timeline .{prefix}__factory-chapter::before {{ content:""; position:absolute; inset-block-start:26px; inset-inline-start:-31px; width:14px; height:14px; border-radius:50%; background:var(--{prefix}-primary); border:3px solid var(--{prefix}-surface); }}
+.{prefix}__factory-chapters--process {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
+@media (max-width:760px) {{ .{prefix}__factory-hero-media img {{ aspect-ratio:4/3; max-height:none; }} .{prefix}__factory-chapters, .{prefix}__factory-chapters--process {{ grid-template-columns:minmax(0,1fr); }} }}
 .{prefix}__technical-intro {{ max-width:72ch; line-height:{tokens["line_height"]}; }}
 .{prefix}__technical-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:12px; margin:24px 0 0; }}
 .{prefix}__technical-item {{ min-width:0; padding:16px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; background:var(--{prefix}-surface); }}
