@@ -619,14 +619,20 @@ $assert($rejectedRussianDigits, 'published Russian HTML must use Latin digits in
 cms_multilingual_assert_target_html_localized('<main><h1>English title</h1><p>Product 250 and LDPE</p></main>', 'en');
 cms_multilingual_assert_target_html_localized('<main><h1>عنوان عربي 25</h1><p>منتج LDPE</p></main>', 'ar');
 cms_multilingual_assert_target_html_localized('<main><h1>Русский заголовок 25</h1></main>', 'ru');
-$accessibilitySourceHtml = '<main><svg aria-label="برچسب فارسی"><title>عنوان SVG فارسی</title><desc>شرح SVG فارسی</desc></svg><textarea placeholder="راهنمای فارسی">متن پیش‌فرض فارسی</textarea><noscript>جاوااسکریپت غیرفعال است</noscript><button aria-description="شرح دکمه فارسی" data-tooltip="راهنمای فارسی">ارسال</button></main>';
+$accessibilitySourceHtml = '<main><svg aria-label="برچسب فارسی"><title>عنوان SVG فارسی</title><desc>شرح SVG فارسی</desc></svg><textarea placeholder="راهنمای فارسی">متن پیش‌فرض فارسی</textarea><noscript>جاوااسکریپت غیرفعال است</noscript><button aria-description="شرح دکمه فارسی" data-tooltip="راهنمای فارسی">ارسال</button><input type="submit" value="ارسال فارسی"><input type="hidden" value="technical-token"></main>';
 $accessibilityTextNodes = cms_multilingual_html_text_transform($accessibilitySourceHtml);
 $accessibilityAttributeNodes = cms_multilingual_html_attribute_transform($accessibilitySourceHtml);
 $accessibilityRejected = false;
 try { cms_multilingual_assert_target_html_localized($accessibilitySourceHtml, 'en'); }
 catch (DomainException) { $accessibilityRejected = true; }
+$inputValueNodes = array_values(array_filter(
+    $accessibilityAttributeNodes['nodes'],
+    static fn (array $node): bool => ($node['attribute'] ?? '') === 'value'
+));
 $assert(count($accessibilityTextNodes['nodes']) >= 5
-    && count($accessibilityAttributeNodes['nodes']) >= 4
+    && count($accessibilityAttributeNodes['nodes']) >= 5
+    && count($inputValueNodes) === 1
+    && ($inputValueNodes[0]['source'] ?? '') === 'ارسال فارسی'
     && $accessibilityRejected,
     'SVG title/description, textarea and noscript text plus accessibility/data tooltip attributes are included in translation validation');
 
