@@ -610,11 +610,7 @@ $assert(!str_contains($multilingualModule, '$installRevision')
     && !str_contains($multilingualModule, 'translation-reconcile-multilingual-activate-')
     && !str_contains($multilingualModule, 'translation-reconcile-multilingual-upgrade-'),
     'Multilingual lifecycle callbacks do not enqueue automatic translation reconciliation events');
-<<<<<<< Updated upstream
 $assert(($multilingualManifest['version'] ?? '') === '1.18.100', 'published page identity language routing lifecycle is versioned');
-=======
-$assert(($multilingualManifest['version'] ?? '') === '1.18.97', 'published page identity language routing lifecycle is versioned');
->>>>>>> Stashed changes
 $assert(!is_dir($root . '/order-chatgpt/multilingual'), 'the retired multilingual JSON order storage directory is absent from the application tree');
 $assert(str_contains($multilingualModule, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo)')
     && !str_contains($multilingualModule, "'module-upgrade', 'pending'")
