@@ -7626,6 +7626,17 @@ function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $loc
     return ['imported' => count($validated), 'unchanged' => $unchanged];
 }
 
+/** Return the exact GitHub path used for a locale's shared-translation delivery. */
+function cms_multilingual_shared_translation_delivery_path(string $locale): string
+{
+    if (!cms_multilingual_locale_is_valid_target($locale)
+        || !defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
+        || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) !== 1) {
+        throw new InvalidArgumentException('مسیر تحویل ترجمه مشترک برای این زبان معتبر نیست.');
+    }
+    return 'sites/' . CMS_SITE_ID . '/translation-notices/shared-translations/multilingual-' . $locale . '.json';
+}
+
 /** Receive one GitHub JSON delivery per enabled locale and consume it only after validation. */
 function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $limit = 100): array
 {
@@ -7645,7 +7656,7 @@ function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $l
         if ($processed >= $limit) break;
         $locale = (string) $localeValue;
         if (!cms_multilingual_locale_is_valid_target($locale)) continue;
-        $remotePath = 'sites/' . CMS_SITE_ID . '/translation-notices/shared-translations/multilingual-' . $locale . '.json';
+        $remotePath = cms_multilingual_shared_translation_delivery_path($locale);
         try {
             $remote = cms_github_workspace_request('GET', $remotePath);
             if ($remote === []) continue;
@@ -7658,8 +7669,12 @@ function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $l
                 || ($remote['encoding'] ?? '') !== 'base64' || $encoded === '') {
                 throw new RuntimeException('ساختار فایل تحویل ترجمه مشترک در GitHub معتبر نیست.');
             }
+            if (strlen($encoded) > 1_398_104 || (isset($remote['size']) && (int) $remote['size'] > 1_048_576)) {
+                throw new RuntimeException('اندازه فایل تحویل ترجمه مشترک از حد مجاز بیشتر است.');
+            }
             $raw = base64_decode($encoded, true);
-            if (!is_string($raw) || $raw === '' || strlen($raw) > 1_048_576 || preg_match('//u', $raw) !== 1) {
+            if (!is_string($raw) || $raw === '' || strlen($raw) > 1_048_576 || preg_match('//u', $raw) !== 1
+                || (isset($remote['size']) && (int) $remote['size'] !== strlen($raw))) {
                 throw new RuntimeException('محتوای فایل تحویل ترجمه مشترک معتبر یا در محدوده اندازه مجاز نیست.');
             }
             try {
