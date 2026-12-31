@@ -1181,6 +1181,15 @@ try {
             && str_contains($runtimeHtml, 'صفحه آزمایشی چندزبانه')
             && str_contains($runtimeHtml, 'LDPE'),
             'Persian HTML output records the exact source revision and generated-file SHA-256');
+        // A deleted inactive catalog row must be restored before the settings form
+        // attempts to enable it; this reproduces the missing-Russian-row checkbox case.
+        $pdo->exec("DELETE FROM mod_multilingual_languages WHERE locale = 'ru' AND is_source = 0");
+        $restoredLocaleCount = cms_multilingual_seed_supported_languages($pdo);
+        $restoredRussian = $pdo->query("SELECT locale, url_prefix, is_enabled FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+        $assert($restoredLocaleCount >= 1 && is_array($restoredRussian)
+            && ($restoredRussian['url_prefix'] ?? '') === 'ru'
+            && (int) ($restoredRussian['is_enabled'] ?? 1) === 0,
+            'supported locale catalog restores a manually deleted inactive Russian row with its canonical URL prefix');
         // Enabling a previously unavailable target locale must create a durable
         // translation entry, one plain-text notice and a private HTML draft build job.
         cms_multilingual_save_language($pdo, [
