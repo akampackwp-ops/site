@@ -628,8 +628,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         }
         $categoryCount = 0;
         if ($categoryReady) {
-            $categoryCount = (int) $pdo->query("SELECT COUNT(DISTINCT c.id) FROM content_categories c INNER JOIN content_item_categories ic ON ic.category_id = c.id INNER JOIN content_items i ON i.id = ic.content_item_id WHERE i.content_type = 'article' AND i.status = 'published'
-                AND COALESCE(i.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'")->fetchColumn();
+            $categoryCount = (int) $pdo->query("SELECT COUNT(DISTINCT c.id) FROM content_categories c INNER JOIN content_item_categories ic ON ic.category_id = c.id INNER JOIN content_items ci ON ci.id = ic.content_item_id WHERE ci.content_type = 'article' AND ci.status = 'published'
+                AND (COALESCE(ci.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'" . $translationIndexableExists . ")")->fetchColumn();
         }
         $groups[] = ['name' => 'category', 'count' => $categoryCount, 'lastmod' => $categoryLastmod];
 
@@ -795,12 +795,12 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         return $xmlHeader . $stylesheet . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>' . "\n";
     }
     $statement = $pdo->query(
-        "SELECT c.id, c.slug, MAX(COALESCE(i.updated_at, i.published_at)) AS last_modified
+        "SELECT c.id, c.slug, MAX(COALESCE(ci.updated_at, ci.published_at)) AS last_modified
          FROM content_categories c
          INNER JOIN content_item_categories ic ON ic.category_id = c.id
-         INNER JOIN content_items i ON i.id = ic.content_item_id
-         WHERE i.content_type = 'article' AND i.status = 'published'
-           AND COALESCE(i.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
+         INNER JOIN content_items ci ON ci.id = ic.content_item_id
+         WHERE ci.content_type = 'article' AND ci.status = 'published'
+           AND (COALESCE(ci.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'" . $translationIndexableExists . ")
          GROUP BY c.id, c.slug
          ORDER BY c.name ASC, c.id ASC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
     );
