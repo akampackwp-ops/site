@@ -520,6 +520,30 @@ try {
             && in_array('translation_hash', $sectionMemoryColumns, true)
             && in_array('status', $sectionMemoryColumns, true),
             'fresh install creates the versioned locale-specific section memory schema');
+        // Recreate a surviving legacy Russian row and redirect alias. The canonical
+        // locale must be restored in place before the settings form attempts to save it.
+        $pdo->exec("UPDATE mod_multilingual_languages SET locale = 'ru-RU', url_prefix = 'ru' WHERE locale = 'ru'");
+        $pdo->exec(
+            "INSERT INTO mod_multilingual_prefix_redirects (old_prefix, locale)
+             VALUES ('ru-legacy-test', 'ru-RU')"
+        );
+        cms_multilingual_seed_supported_languages($pdo);
+        $migratedRussian = $pdo->query(
+            "SELECT locale, url_prefix, is_enabled FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1"
+        )->fetch(PDO::FETCH_ASSOC);
+        $legacyRussianRows = (int) $pdo->query(
+            "SELECT COUNT(*) FROM mod_multilingual_languages WHERE locale = 'ru-RU'"
+        )->fetchColumn();
+        $migratedRussianAlias = $pdo->query(
+            "SELECT locale FROM mod_multilingual_prefix_redirects WHERE old_prefix = 'ru-legacy-test' LIMIT 1"
+        )->fetchColumn();
+        $assert(is_array($migratedRussian)
+            && ($migratedRussian['url_prefix'] ?? '') === 'ru'
+            && (int) ($migratedRussian['is_enabled'] ?? 1) === 0
+            && $legacyRussianRows === 0
+            && $migratedRussianAlias === 'ru',
+            'legacy ru-RU language rows and redirect aliases migrate to canonical ru before language settings are saved');
+
         $memoryContentId = '01JGFJJ0000000000000000000';
         $pdo->exec("UPDATE mod_multilingual_languages SET is_enabled = 1 WHERE locale = 'en'");
         $pdo->beginTransaction();
