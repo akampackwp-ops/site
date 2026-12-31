@@ -265,7 +265,6 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $locale = $target['locale'];
         $targetPath = $target['path'];
         $draftPath = (string) $target['draft_path'];
-        $sourceTranslationPath = cms_multilingual_content_translation_file_path('fa', $type, $sourceSlug);
         $pendingSectionQuery = $pdo->prepare(
             "SELECT section_id FROM mod_multilingual_section_memory
              WHERE source_content_id = :source_id AND locale = :locale AND status = 'pending'
@@ -286,7 +285,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . "تصویر شاخص: URL و فایل تصویر را تغییر نده؛ فقط متن alt موجود در HTML و ویژگی‌های دسترس‌پذیری را ترجمه کن.\n"
             . 'زبان مقصد: ' . $locale . "\n"
             . 'مبدأ انتشار: ' . $sourcePath . "\n"
-            . 'فایل HTML فارسی هم‌نام: ' . $sourceTranslationPath . "\n"
+            . 'فایل HTML مرجع فارسی برای مقایسه: ' . $sourcePath . "\n"
             . 'مسیر انتشار مقصد پس از تأیید: ' . $targetPath . "\n"
             . 'فایل HTML مقصد برای ترجمه: ' . $draftPath . "\n"
             . "فایل هم‌نام مقصد از HTML کامل فارسی ساخته شده است؛ دقیقاً همین فایل را ترجمه و ویرایش کن و نام آن را تغییر نده. پس از تأیید، CMS ترجمه را به مسیر انتشار منتقل می‌کند. فایل جایگزین نساز.\n"
