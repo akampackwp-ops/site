@@ -1588,7 +1588,8 @@ function cms_multilingual_custom_html_has_root_tag(string $html, string $tag): b
  */
 function cms_multilingual_measurement_unit_key(string $unit): string
 {
-    $unit = strtolower(trim($unit));
+    $unit = trim($unit);
+    $unit = function_exists('mb_strtolower') ? mb_strtolower($unit, 'UTF-8') : strtolower($unit);
     $aliases = [
         '%' => 'percent', '٪' => 'percent', 'percent' => 'percent', 'percentage' => 'percent', 'процент' => 'percent', 'процента' => 'percent', 'проценты' => 'percent', 'процентов' => 'percent', 'pourcent' => 'percent', 'pourcentage' => 'percent', 'yüzde' => 'percent', '百分比' => 'percent',
         'micron' => 'micron', 'microns' => 'micron', 'micrometer' => 'micron', 'micrometers' => 'micron',
