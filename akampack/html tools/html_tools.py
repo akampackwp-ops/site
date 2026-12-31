@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Local workspace bootstrapper for the HTML Tools workflow (Python stdlib only)."""
+from __future__ import annotations
+import argparse, hashlib, json, os
+from datetime import datetime, timezone
+from pathlib import Path
+
+TOOL_DIR = Path(__file__).resolve().parent
+WORKSPACE_DIRS = ("references", "images", "output")
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".svg"}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
+MAX_DOC_BYTES = 2_000_000
+
+def sha256(path):
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def safe_files(root):
+    if not root.exists():
+        return
+    for current, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not (Path(current) / d).is_symlink())
+        for name in sorted(files):
+            path = Path(current) / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            yield path
+
+def inventory(root, extensions=None):
+    items = []
+    if not root.is_dir():
+        return items
+    for path in safe_files(root):
+        if extensions and path.suffix.lower() not in extensions:
+            continue
+        try:
+            items.append({"path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size, "sha256": sha256(path)})
+        except OSError as exc:
+            items.append({"path": path.relative_to(root).as_posix(), "error": str(exc)})
+    return items
+
+def read_brand_docs(root):
+    docs = []
+    if not root.is_dir():
+        return docs
+    for path in safe_files(root):
+        if path.suffix.lower() not in {".md", ".txt"}:
+            continue
+        try:
+            size = path.stat().st_size
+            entry = {"path": path.relative_to(root).as_posix(), "bytes": size, "sha256": sha256(path)}
+            if size <= MAX_DOC_BYTES:
+                content = path.read_text(encoding="utf-8-sig", errors="replace")
+                entry["headings"] = [line.strip("# ").strip() for line in content.splitlines() if line.startswith("#")][:20]
+                entry["text"] = content
+            else:
+                entry["warning"] = "Document exceeds automatic context limit; read selectively."
+            docs.append(entry)
+        except OSError as exc:
+            docs.append({"path": path.relative_to(root).as_posix(), "error": str(exc)})
+    return docs
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+def ensure_workspace():
+    for name in WORKSPACE_DIRS:
+        (TOOL_DIR / name).mkdir(parents=True, exist_ok=True)
+    (TOOL_DIR / "output" / "pages").mkdir(parents=True, exist_ok=True)
+
+def init_workspace(args):
+    ensure_workspace()
+    config = {
+        "site_root": str(Path(args.site_root).expanduser().resolve()) if args.site_root else "",
+        "base_site_root": str(Path(args.base_site).expanduser().resolve()) if args.base_site else str(TOOL_DIR.parent.resolve()),
+        "brand_docs_relative": "docs-brand",
+        "reference_dir": "references", "image_dir": "images", "output_dir": "output",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    write_json(TOOL_DIR / "project.json", config)
+    print(f"Workspace ready: {TOOL_DIR}")
+    print(f"Project config: {TOOL_DIR / 'project.json'}")
+    print("Add visual references to references/ and company images to images/.")
+
+def prepare(args):
+    ensure_workspace()
+    config_path = TOOL_DIR / "project.json"
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    site_value = args.site_root or config.get("site_root")
+    base_value = args.base_site or config.get("base_site_root") or str(TOOL_DIR.parent)
+    if not site_value:
+        raise SystemExit("Missing site folder. Run init with --site-root C:\\path\\to\\x")
+    site_root, base_root = Path(site_value).expanduser().resolve(), Path(base_value).expanduser().resolve()
+    docs_root, assets_root = site_root / "docs-brand", base_root / "assets"
+    if not site_root.is_dir():
+        raise SystemExit(f"Site folder does not exist: {site_root}")
+    if not assets_root.is_dir():
+        raise SystemExit(f"Shared assets folder not found: {assets_root}")
+    refs, imgs, out = TOOL_DIR / "references", TOOL_DIR / "images", TOOL_DIR / "output"
+    brand_docs = read_brand_docs(docs_root)
+    asset_files = inventory(assets_root)
+    ref_files = inventory(refs)
+    image_files = inventory(imgs, IMAGE_EXTENSIONS)
+    font_files = [x for x in asset_files if "/fonts/" in ("/" + x["path"].lower())]
+    asset_names = {x["path"].lower() for x in asset_files}
+    core = ["style.css", "rtl.css", "script.js", "page.css", "page.js", "site.css", "site.js", "typography.css", "content-renderer.css"]
+    core_presence = {name: name in asset_names for name in core}
+    manifest = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "site_root": str(site_root), "brand_docs_root": str(docs_root), "brand_docs_found": docs_root.is_dir(),
+        "shared_assets_root": str(assets_root),
+        "policy": {"source_assets_are_read_only": True, "new_overrides_suffix": "-new",
+                   "do_not_duplicate_existing_rules": True, "html_inline_css_js_forbidden_by_default": True},
+        "counts": {"brand_documents": len(brand_docs), "reference_files": len(ref_files),
+                   "company_images": len(image_files), "shared_asset_files": len(asset_files),
+                   "font_and_icon_files": len(font_files)},
+        "core_asset_presence": core_presence,
+        "brand_documents": [{k:v for k,v in d.items() if k != "text"} for d in brand_docs],
+        "references": ref_files, "company_images": image_files, "shared_assets": asset_files
+    }
+    write_json(out / "asset-map.json", manifest)
+    write_json(out / "brand-docs-index.json", brand_docs)
+    write_json(out / "references-index.json", ref_files)
+    write_json(out / "images-index.json", image_files)
+    lines = [
+        "# Project preparation report", "",
+        f"- Site folder: {site_root}", f"- Brand documents: {docs_root} ({len(brand_docs)} files)",
+        f"- Shared assets: {assets_root} ({len(asset_files)} files)",
+        f"- Visual references: {len(ref_files)} files", f"- Company images: {len(image_files)} files", "",
+        "## Mandatory reuse rules",
+        "- Treat shared assets as canonical; inspect before proposing replacements.",
+        "- Never edit or overwrite original shared CSS, JS, fonts, or icon files.",
+        "- Put only necessary additions in output files ending in -new.",
+        "- Keep HTML free of inline style, script, and event-handler code.",
+        "- Reuse public classes and section patterns; avoid per-button/per-section IDs or one-off classes without need.",
+        "- Preserve the 1240px content-width system and responsive behavior unless explicitly justified.",
+        "- Brand facts must come from this project's docs-brand, never from the base site.",
+        "- Reference images guide design; company images are the source for this company's real identity and products.", "",
+        "## Existing shared asset candidates"
+    ]
+    lines += [f"- {name}: {'found' if found else 'not found'}" for name, found in core_presence.items()]
+    lines += ["", "## Brand documents"] + [f"- {d['path']}" for d in brand_docs]
+    lines += ["", "## Visual references"] + [f"- {d['path']}" for d in ref_files]
+    lines += ["", "## Company images"] + [f"- {d['path']}" for d in image_files]
+    lines += ["", "Full inventories and extracted document text are in the adjacent JSON files."]
+    (out / "PROJECT_CONTEXT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    starters = {
+        "style-new.css": "/* Project-specific additions only. Reuse shared style.css first. */\n",
+        "rtl-new.css": "/* Project-specific RTL additions only. Reuse shared rtl.css first. */\n",
+        "page-new.css": "/* New page/section rules only when shared page.css cannot cover the need. */\n",
+        "script-new.js": "/* Project-specific behavior only. Reuse shared script.js first. */\n",
+        "page-new.js": "/* Page-specific behavior only when shared page.js cannot cover the need. */\n"
+    }
+    for filename, content in starters.items():
+        target = out / filename
+        if not target.exists():
+            target.write_text(content, encoding="utf-8")
+    print(f"Preparation complete: {out}")
+    print(json.dumps(manifest["counts"], ensure_ascii=False, indent=2))
+    if not brand_docs:
+        print("WARNING: no Markdown/TXT documents found in docs-brand.")
+    if not image_files:
+        print("NOTE: no company images found yet; add them to images/ and prepare again.")
+
+def main():
+    parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("init", help="Create references/images/output workspace.")
+    p.add_argument("--site-root", help="New site folder containing docs-brand.")
+    p.add_argument("--base-site", help="Base site folder containing assets/.")
+    p.set_defaults(func=init_workspace)
+    p = sub.add_parser("prepare", help="Inventory brand docs, references, images, and shared assets.")
+    p.add_argument("--site-root", help="Override configured new-site folder.")
+    p.add_argument("--base-site", help="Override configured base-site folder.")
+    p.set_defaults(func=prepare)
+    args = parser.parse_args()
+    args.func(args)
+
+if __name__ == "__main__":
+    main()
