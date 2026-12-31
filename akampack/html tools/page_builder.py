@@ -61,6 +61,18 @@ def validate_spec(spec, page_name, site_root):
             paragraphs=section.get("paragraphs",[])
             if not isinstance(paragraphs,list) or any(not isinstance(p,str) for p in paragraphs):
                 raise ValueError("prose paragraphs must be a list of strings.")
+        variants={
+            "hero":{"centered","split","minimal"},
+            "split":{"balanced","image-dominant","copy-dominant"},
+            "cards":{"standard","editorial","compact"},
+            "stats":{"boxed","inline","featured"},
+            "testimonials":{"cards","featured","minimal"},
+            "product-showcase":{"grid","horizontal"}
+        }
+        if "variant" in section:
+            allowed=variants.get(kind)
+            if allowed is None or section["variant"] not in allowed:
+                raise ValueError(f"Unsupported {kind} variant: {section['variant']!r}.")
         appearance=section.get("appearance")
         if appearance is not None:
             if not isinstance(appearance,dict):
@@ -364,8 +376,9 @@ def validate_spec(spec, page_name, site_root):
 def render_section(section, prefix, index):
     kind=section["type"]; heading=esc(section["heading"]); body=esc(section.get("body",""))
     classes=f"{prefix}__section {prefix}__section--{kind}"
-    appearance_class=f" {prefix}__section--appearance-{str(index).replace('-', '-')}" if section.get("appearance") else ""
-    out=[f'<section class="{classes}{appearance_class}" id="{prefix}-section-{index}">']
+    appearance_class=f" {prefix}__section--appearance-{index}" if section.get("appearance") else ""
+    variant_class=f" {prefix}__section--variant-{section['variant']}" if section.get("variant") else ""
+    out=[f'<section class="{classes}{appearance_class}{variant_class}" id="{prefix}-section-{index}">']
     if kind=="hero":
         if section.get("eyebrow"): out.append(f'<p class="{prefix}__eyebrow">{esc(section["eyebrow"])}</p>')
         out.append(f'<div class="{prefix}__hero-copy"><h1>{heading}</h1>')
@@ -560,6 +573,25 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     tokens=spec["design_tokens"]
     css=f"""\n.{prefix} {{ --{prefix}-primary:{tokens["color_primary"]}; --{prefix}-on-primary:{tokens["color_on_primary"]}; --{prefix}-text:{tokens["color_text"]}; --{prefix}-surface:{tokens["color_surface"]}; --{prefix}-muted:{tokens["color_muted"]}; --{prefix}-border:{tokens["color_border"]}; width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; color:var(--{prefix}-text); background:var(--{prefix}-surface); font-family:{tokens["font_family"]}; font-size:{tokens["font_size_px"]}px; line-height:{tokens["line_height"]}; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}
 .{prefix}__cards {{ display:grid; gap:{tokens["grid_gap_px"]}px; }}
+.{prefix}__section--variant-centered .{prefix}__hero-copy {{ max-width:760px; margin-inline:auto; text-align:center; }}
+.{prefix}__section--variant-centered .{prefix}__hero-image {{ display:block; width:min(100%,1000px); margin:32px auto 0; }}
+.{prefix}__section--variant-split .{prefix}__hero-copy {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(24px,5vw,72px); }}
+.{prefix}__section--variant-split .{prefix}__hero-image {{ display:block; width:100%; margin-block-start:24px; }}
+.{prefix}__section--variant-minimal {{ padding-block:clamp(24px,4vw,48px); }}
+.{prefix}__section--variant-editorial .{prefix}__card {{ border:0; border-radius:0; background:transparent; }}
+.{prefix}__section--variant-editorial .{prefix}__card + .{prefix}__card {{ border-inline-start:1px solid var(--{prefix}-border); }}
+.{prefix}__section--variant-compact .{prefix}__card-content {{ padding:12px; }}
+.{prefix}__section--variant-compact .{prefix}__card-image {{ aspect-ratio:5/3; }}
+.{prefix}__section--variant-inline .{prefix}__stat {{ border:0; border-radius:0; border-block-start:2px solid var(--{prefix}-border); padding:14px 0; }}
+.{prefix}__section--variant-featured .{prefix}__stat {{ border-block-start:3px solid var(--{prefix}-primary); }}
+.{prefix}__section--variant-featured .{prefix}__stat strong {{ font-size:clamp(2rem,4vw,3.5rem); }}
+.{prefix}__section--variant-featured .{prefix}__testimonial {{ grid-column:1/-1; padding:clamp(28px,5vw,56px); border-inline-start:4px solid var(--{prefix}-primary); }}
+.{prefix}__section--variant-minimal .{prefix}__testimonial {{ border:0; padding-inline:0; }}
+.{prefix}__section--variant-horizontal .{prefix}__product {{ grid-template-columns:minmax(180px,40%) minmax(0,1fr); }}
+.{prefix}__section--variant-horizontal .{prefix}__product-image {{ height:100%; min-height:180px; aspect-ratio:auto; }}
+.{prefix}__section--variant-image-dominant .{prefix}__split {{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }}
+.{prefix}__section--variant-copy-dominant .{prefix}__split {{ grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); }}
+
 .{prefix}__cards--grid {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
 .{prefix}__cards--cols-2 {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
 .{prefix}__cards--cols-3 {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
@@ -614,7 +646,12 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__tab[aria-selected="true"] {{ border-color:currentColor; font-weight:700; }}
 .{prefix}__tab:focus-visible, .{prefix}__tab-panel:focus-visible {{ outline:2px solid currentColor; outline-offset:3px; }}
 .{prefix}__tab-panel {{ padding-block:18px; line-height:1.8; }}
-.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid, .{prefix}__cards--grid {{ grid-template-columns:1fr; }} }}\n"""
+.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid, .{prefix}__cards--grid {{ grid-template-columns:1fr; }}
+  .{prefix}__section--variant-split .{prefix}__hero-copy {{ grid-template-columns:1fr; }}
+  .{prefix}__section--variant-horizontal .{prefix}__product {{ grid-template-columns:1fr; }}
+  .{prefix}__section--variant-horizontal .{prefix}__product-image {{ min-height:0; aspect-ratio:4/3; }}
+  .{prefix}__section--variant-editorial .{prefix}__card + .{prefix}__card {{ border-inline-start:0; border-block-start:1px solid var(--{prefix}-border); }}
+ }}\n"""
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
     def appearance_rules(items, parent_index=""):
