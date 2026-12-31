@@ -1163,13 +1163,13 @@ if ($canServe) {
         if ($type === 'home' || $resolvedSelectedHomepage) {
             $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/' : '/';
         } elseif ($type === 'archive') {
-            $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/blog' : '/blog';
-            if ($categorySlug !== '') $canonicalPath .= '/category/' . rawurlencode($categorySlug);
-            if ($archivePage > 1) $canonicalPath .= '/page/' . $archivePage;
+            $canonicalPath = $localePrefix !== '' ? '/' . $localePrefix . '/blog/' : '/blog/';
+            if ($categorySlug !== '') $canonicalPath .= 'category/' . rawurlencode($categorySlug) . '/';
+            if ($archivePage > 1) $canonicalPath .= 'page/' . $archivePage . '/';
         } elseif ($type === 'page') {
             $canonicalPath = $localePrefix !== ''
-                ? '/' . $localePrefix . '/' . rawurlencode($slug)
-                : '/' . rawurlencode($slug);
+                ? '/' . $localePrefix . '/' . rawurlencode($slug) . '/'
+                : '/' . rawurlencode($slug) . '/';
             // A selected homepage is also reachable through its content slug; retain its root canonical.
             $canonicalRootPath = rtrim((string) (parse_url($canonicalBase, PHP_URL_PATH) ?: ''), '/')
                 . '/' . ($localePrefix !== '' ? $localePrefix . '/' : '');
@@ -1186,8 +1186,8 @@ if ($canServe) {
             }
         } else {
             $canonicalPath = $localePrefix !== ''
-                ? '/' . $localePrefix . '/article/' . rawurlencode($slug)
-                : '/article/' . rawurlencode($slug);
+                ? '/' . $localePrefix . '/article/' . rawurlencode($slug) . '/'
+                : '/article/' . rawurlencode($slug) . '/';
         }
         $canonicalUrl = $canonicalBase . $canonicalPath;
         $canonicalPattern = '~<link\b[^>]*rel=' . $quoteSet . 'canonical' . $quoteSet . '[^>]*>~i';
