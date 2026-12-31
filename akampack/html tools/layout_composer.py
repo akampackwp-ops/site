@@ -55,7 +55,7 @@ def recommend_variant(section, index, previous_kind=None):
 
 def _tokens(value):
     import re
-    return {token.lower() for token in re.findall(r"[a-z0-9\\u0600-\\u06ff]+", str(value or "")) if len(token) > 1}
+    return {token.lower() for token in re.findall(r"[a-z0-9\u0600-\u06ff]+", str(value or "")) if len(token) > 1}
 
 def _visual_guidance(profile, section):
     if not isinstance(profile, dict):
