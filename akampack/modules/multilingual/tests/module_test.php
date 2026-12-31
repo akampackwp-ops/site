@@ -381,10 +381,13 @@ $assert(str_contains($workerSource, 'cms_multilingual_publish_translation_notice
     && !str_contains($workerSource, 'cms_github_workspace_request'),
     'the background worker builds local HTML and queues notices without making GitHub API calls');
 $assert(str_contains($noticeSource, 'mod_multilingual_source_outputs')
-    && str_contains($noticeSource, 'cms_multilingual_build_source_entry($pdo, $contentId)')
+    && str_contains($noticeSource, 'SELECT source_hash, html_hash')
     && str_contains($noticeSource, 'hash_equals($sourceHash, (string) ($sourceOutput[\'source_hash\'] ?? \'\'))')
-    && str_contains($noticeSource, 'hash_file(\'sha256\', $sourceFile)'),
-    'a local notice is queued only after the current Persian HTML file and its recorded output hash are verified');
+    && str_contains($noticeSource, 'hash_file(\'sha256\', $sourceFile)')
+    && str_contains($noticeSource, 'if (!$sourceOutputValid)')
+    && str_contains($noticeSource, 'ارسال سفارش ترجمه متوقف شد')
+    && !str_contains($noticeSource, 'cms_multilingual_build_source_entry'),
+    'a local notice is queued only after verifying the current Persian HTML and recorded output hash, without rebuilding or replacing source HTML');
 $assert(str_contains($queueSource, 'if (($sourceRow[\'status\'] ?? \'\') !== \'published\')')
     && str_contains($queueSource, 'cms_multilingual_purge_deleted_source($pdo'),
     'unpublishing a source purges Persian and destination HTML instead of generating translation notices');
