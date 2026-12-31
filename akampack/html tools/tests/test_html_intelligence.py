@@ -10,6 +10,53 @@ from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
+    def test_script_timing_flags_blocking_head_dom_query(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "head.js").write_text('document.getElementById("menu");', encoding="utf-8")
+            parser = MarkupScan()
+            parser.feed('<html><head><script src="/head.js"></script></head><body><div id="menu"></div></body></html>')
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": parser.script_refs, "ids": {"menu": 1}, "classes": {}}},
+                {"head.js": {}}, root
+            )
+        entry = graph["script_execution_timing"]["home.html"][0]
+        self.assertEqual(entry["placement"], "head")
+        self.assertEqual(entry["scheduling"], "classic-parser-blocking")
+        self.assertIn("head_blocking_script_queries_dom_without_detected_ready_guard", entry["review_flags"])
+
+    def test_script_timing_classifies_defer_async_and_module(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("defer.js", "async.js", "module.js"):
+                (root / name).write_text('document.querySelector(".menu");', encoding="utf-8")
+            refs = [
+                {"src": "/defer.js", "defer": True},
+                {"src": "/async.js", "async": True},
+                {"src": "/module.js", "type": "module"},
+            ]
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": refs}}, 
+                {"defer.js": {}, "async.js": {}, "module.js": {}}, root
+            )
+        entries = graph["script_execution_timing"]["home.html"]
+        self.assertEqual(entries[0]["scheduling"], "defer-document-order-after-parse")
+        self.assertEqual(entries[1]["scheduling"], "async-independent-completion-order")
+        self.assertIn("async_completion_order_may_differ_from_html_order", entries[1]["review_flags"])
+        self.assertEqual(entries[2]["scheduling"], "module-deferred-by-default")
+
+    def test_markup_scan_records_script_head_or_body_placement(self):
+        parser = MarkupScan()
+        parser.feed('<html><head><script src="head.js"></script></head><body><script src="body.js"></script></body></html>')
+        self.assertEqual(parser.script_refs[0]["placement"], "head")
+        self.assertEqual(parser.script_refs[1]["placement"], "body-or-after-head")
+
     def test_javascript_graph_reports_shared_dom_touchpoints_between_page_scripts(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
