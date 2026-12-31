@@ -78,6 +78,10 @@ $assert($syncSource !== ''
     && str_contains($syncSource, 'SELECT html_path, NULL AS pending_body_html_path, html_hash')
     && str_contains($syncSource, 'SELECT entry.html_path, entry.pending_body_html_path, COALESCE(entry.html_hash'),
     'HTML sync UNION branches expose the same ten columns in the same order, including the pending draft path');
+$assert($mirrorSource !== ''
+    && str_contains($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);')
+    && strpos($mirrorSource, 'cms_multilingual_embed_source_identity_markers($pdo);') < strpos($mirrorSource, '$source = $root'),
+    'stable source IDs are embedded in legacy Persian HTML before translated destination paths are matched');
 $assert(cms_multilingual_content_url_path('', 'page', 'page-slug') === 'page-slug/'
     && cms_multilingual_content_url_path('en', 'page', 'page-slug') === 'en/page-slug/',
     'Persian and translated pages use the locale root without a /page/ segment');
