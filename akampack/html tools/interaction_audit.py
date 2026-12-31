@@ -141,6 +141,12 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
                 issues.append({"severity":"error","code":"tab-panel-target-missing","element":tab})
         if group.get("tabs") and not any(tab.get("selected") for tab in group["tabs"]):
             issues.append({"severity":"warning","code":"tab-group-without-selected-tab","element":group})
+    for form in inventory.get("forms", []):
+        for field in form.get("fields", []):
+            if field.get("visible") and not field.get("disabled") and field.get("required") and not field.get("hasAccessibleName"):
+                issues.append({"severity":"error","code":"required-form-control-no-accessible-name","form":form.get("id") or form.get("index"),"element":field})
+            if field.get("visible") and not field.get("disabled") and field.get("ariaInvalid") == "true" and field.get("valid") is True:
+                issues.append({"severity":"info","code":"form-control-aria-invalid-but-native-valid","form":form.get("id") or form.get("index"),"element":field})
     for gallery in inventory.get("galleries",[]):
         if gallery.get("images_without_alt"): issues.append({"severity":"error","code":"gallery-image-missing-alt","element":gallery})
     for control in inventory.get("controls",[]):
@@ -206,7 +212,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       const all=sel=>Array.from(document.querySelectorAll(sel));
       const links=all('a[href]').map(e=>({text:name(e),href:e.href,visible:visible(e),target:e.target||'',disabled:e.getAttribute('aria-disabled')==='true'}));
       const controls=all('button,input,select,textarea,[role=button],[role=menuitem],[role=tab],[role=checkbox],[role=switch],[aria-haspopup]').map(e=>{const target=e.getAttribute('aria-controls'),targetElement=target?document.getElementById(target):null;return {id:e.id||'',tag:e.tagName.toLowerCase(),type:e.type||'',role:e.getAttribute('role')||'',name:name(e),visible:visible(e),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',expanded:e.getAttribute('aria-expanded'),haspopup:e.getAttribute('aria-haspopup'),controls:target,controls_target_exists:!!targetElement,controls_target_role:targetElement?.getAttribute('role')||'',controls_target_visible:!!(targetElement&&visible(targetElement)),tabIndex:e.tabIndex};});
-      const forms=all('form').map(f=>({action:f.action||location.href,method:(f.method||'get').toLowerCase(),fields:Array.from(f.elements).filter(e=>e.name).map(e=>({name:e.name,type:e.type||e.tagName.toLowerCase(),required:!!e.required,disabled:!!e.disabled}))}));
+      const forms=all('form').map((f,formIndex)=>({id:f.id||'',index:formIndex,action:f.action||location.href,method:(f.method||'get').toLowerCase(),fields:Array.from(f.elements).filter(e=>['input','select','textarea','button'].includes(e.tagName.toLowerCase())&&e.type!=='hidden').map((e,fieldIndex)=>({id:e.id||'',name:e.name||'',type:e.type||e.tagName.toLowerCase(),tag:e.tagName.toLowerCase(),required:!!e.required,disabled:!!e.disabled,visible:visible(e),tabIndex:e.tabIndex,autocomplete:e.getAttribute('autocomplete')||'',ariaInvalid:e.getAttribute('aria-invalid')||'',ariaLabel:e.getAttribute('aria-label')||'',ariaLabelledby:e.getAttribute('aria-labelledby')||'',labelCount:e.labels?.length||0,labelText:Array.from(e.labels||[]).map(l=>name(l)).filter(Boolean).join(' ').slice(0,160),hasAccessibleName:!!(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||(e.labels&&e.labels.length)),willValidate:!!e.willValidate,valid:!e.willValidate||e.validity.valid,fieldIndex}))}));
       const details=all('details').map(e=>({open:e.open,summary:e.querySelector('summary')?.innerText||''}));
       const modalTriggers=all('[data-open]').map(e=>({label:name(e),target:e.getAttribute('data-open'),exists:!!document.getElementById(e.getAttribute('data-open'))}));
       const dialogs=all('dialog').map(e=>({id:e.id||'',open:e.open,modal:e.matches(':modal')}));
@@ -302,7 +308,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
                 focus=[]
                 for _ in range(min(inventory.get("focusableCount",0),40)):
                     page.keyboard.press("Tab")
-                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',role:e.getAttribute('role')||'',tabIndex:e.tabIndex,text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),haspopup:e.getAttribute('aria-haspopup')||'',expanded:e.getAttribute('aria-expanded')||'',controls:e.getAttribute('aria-controls')||'',visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
+                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',name:e.getAttribute('name')||'',type:e.type||'',role:e.getAttribute('role')||'',tabIndex:e.tabIndex,text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),haspopup:e.getAttribute('aria-haspopup')||'',expanded:e.getAttribute('aria-expanded')||'',controls:e.getAttribute('aria-controls')||'',visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
             except Exception as exc:
                 nav_error=str(exc)[:1200]; inventory={}; probes=[]; focus=[]
             snapshots.append({"inventory":inventory,"reversible_probes":probes,"keyboard_focus_sequence":focus,
