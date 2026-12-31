@@ -148,6 +148,34 @@ class BrowserAuditTests(unittest.TestCase):
         }}]
         self.assertEqual(summarize_responsive_sections(snapshots), [])
 
+    def test_section_dependency_map_finds_shared_classes_and_selectors(self):
+        from browser_audit import summarize_section_dependencies
+        def section(sid, y, class_name):
+            return {"tag": "section", "id": sid, "classes": ["layout", class_name],
+                    "text": sid, "documentRect": {"x": 0, "y": y, "width": 360, "height": 300},
+                    "cssEvidence": {"matchedRules": [{"selector": ".layout", "source": "shared.css"}]}}
+        def child(y, sid):
+            return {"tag": "div", "id": sid, "classes": ["shared-card"],
+                    "documentRect": {"x": 20, "y": y, "width": 200, "height": 80},
+                    "cssEvidence": {"matchedRules": [{"selector": ".shared-card", "source": "shared.css"}]}}
+        regions = [section("hero", 0, "hero"), child(30, "card-a"),
+                   section("features", 400, "features"), child(430, "card-b")]
+        result = summarize_section_dependencies([{"name": "desktop", "snapshot": {"visualRegions": regions}}])
+        self.assertEqual(len(result["sections"]), 2)
+        self.assertEqual(result["shared_class_tokens"][0]["value"], "layout")
+        self.assertIn(".layout", [x["value"] for x in result["shared_selectors"]])
+        self.assertIn("shared.css", [x["value"] for x in result["shared_stylesheet_sources"]])
+        self.assertIn("shared-card", [x["value"] for x in result["shared_class_tokens"]])
+
+    def test_section_dependency_map_does_not_call_single_use_shared(self):
+        from browser_audit import summarize_section_dependencies
+        region = {"tag": "section", "id": "only", "classes": ["unique"],
+                  "documentRect": {"x": 0, "y": 0, "width": 200, "height": 200}}
+        result = summarize_section_dependencies([{"name": "mobile", "snapshot": {"visualRegions": [region]}}])
+        self.assertEqual(result["shared_class_tokens"], [])
+        self.assertEqual(result["shared_selectors"], [])
+        self.assertEqual(result["shared_stylesheet_sources"], [])
+
     def test_responsive_patterns_keep_duplicate_elements_separate_without_ids(self):
         element = {"tag": "button", "classes": ["action"], "text": "Send",
                    "targetWidth": 32, "targetHeight": 36}
