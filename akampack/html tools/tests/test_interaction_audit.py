@@ -49,6 +49,44 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertEqual(contracts["data-gallery-item"]["contexts"], ["gallery"])
         self.assertTrue(any(edge["relation"] == "declares-data-attribute" for edge in graph["edges"]))
 
+    def test_required_form_control_without_accessible_name_is_error(self):
+        issues = collect_interaction_issues({
+            "forms": [{
+                "id": "contact",
+                "fields": [{
+                    "id": "email", "type": "email", "required": True,
+                    "visible": True, "disabled": False, "hasAccessibleName": False
+                }]
+            }]
+        }, [], [])
+        finding = next(item for item in issues if item["code"] == "required-form-control-no-accessible-name")
+        self.assertEqual(finding["form"], "contact")
+        self.assertEqual(finding["element"]["id"], "email")
+
+    def test_labeled_required_form_control_has_no_accessible_name_error(self):
+        issues = collect_interaction_issues({
+            "forms": [{
+                "id": "contact",
+                "fields": [{
+                    "id": "email", "type": "email", "required": True,
+                    "visible": True, "disabled": False, "hasAccessibleName": True
+                }]
+            }]
+        }, [], [])
+        self.assertNotIn("required-form-control-no-accessible-name", [item["code"] for item in issues])
+
+    def test_hidden_or_disabled_required_form_control_is_not_flagged(self):
+        issues = collect_interaction_issues({
+            "forms": [{
+                "id": "contact",
+                "fields": [
+                    {"required": True, "visible": False, "disabled": False, "hasAccessibleName": False},
+                    {"required": True, "visible": True, "disabled": True, "hasAccessibleName": False}
+                ]
+            }]
+        }, [], [])
+        self.assertNotIn("required-form-control-no-accessible-name", [item["code"] for item in issues])
+
     def test_detects_repeated_keyboard_focus_stop(self):
         sequence = [
             {"tag": "button", "id": "stuck", "text": "Stuck"},
