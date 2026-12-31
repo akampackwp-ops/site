@@ -213,6 +213,41 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertIn("visible-control-not-keyboard-focusable",codes)
         self.assertIn("details-toggle-probe-failed",codes)
 
+
+    def test_reports_invalid_field_without_associated_error_or_help_text(self):
+        issues = collect_interaction_issues({"forms": [{"id": "signup", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaInvalid": "true",
+             "ariaErrormessage": "", "ariaErrormessageTarget": None, "ariaDescribedbyTargets": []}
+        ]}]}, [], [])
+        self.assertIn("invalid-form-control-without-associated-text", [x["code"] for x in issues])
+
+    def test_reports_missing_aria_errormessage_target(self):
+        issues = collect_interaction_issues({"forms": [{"id": "signup", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaInvalid": "true",
+             "ariaErrormessage": "email-error", "ariaErrormessageTarget": False,
+             "ariaErrormessageText": "", "ariaDescribedbyTargets": []}
+        ]}]}, [], [])
+        self.assertIn("aria-errormessage-target-missing", [x["code"] for x in issues])
+
+    def test_accepts_invalid_field_with_linked_error_text(self):
+        issues = collect_interaction_issues({"forms": [{"id": "signup", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaInvalid": "true",
+             "ariaErrormessage": "email-error", "ariaErrormessageTarget": True,
+             "ariaErrormessageText": "Enter a valid email address.",
+             "ariaDescribedbyTargets": []}
+        ]}]}, [], [])
+        codes = [x["code"] for x in issues]
+        self.assertNotIn("invalid-form-control-without-associated-text", codes)
+        self.assertNotIn("aria-errormessage-target-missing", codes)
+
+    def test_accepts_invalid_field_with_describedby_help_or_error_text(self):
+        issues = collect_interaction_issues({"forms": [{"id": "signup", "fields": [
+            {"id": "email", "visible": True, "disabled": False, "ariaInvalid": "true",
+             "ariaErrormessage": "", "ariaErrormessageTarget": None,
+             "ariaDescribedbyTargets": [{"id": "email-help", "exists": True, "text": "Use your work email."}]}
+        ]}]}, [], [])
+        self.assertNotIn("invalid-form-control-without-associated-text", [x["code"] for x in issues])
+
     def test_reports_navigation_and_runtime_errors(self):
         issues=collect_interaction_issues({},[],["Uncaught error"],"Navigation timeout")
         codes={x["code"] for x in issues}
