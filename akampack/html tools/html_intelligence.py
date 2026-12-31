@@ -15,8 +15,7 @@ DOC_NAMES={
   "website-development/php-managed-website/DECISIONS.md"],
  "seo": [
   "website-development/php-managed-website/order-chatgpt/seo/README.md",
-  "website-development/php-managed-website/order-chatgpt/seo/SEO_70_STAGE_IMPLEMENTATION.md",
-  "website-development/php-managed-website/order-chatgpt/seo/SEO_NEXT_30_STAGES.md"]
+  "website-development/php-managed-website/order-chatgpt/seo/README.md"]
 }
 class MarkupScan(HTMLParser):
  def __init__(self):
@@ -58,6 +57,10 @@ def analyze(site_root:Path, base_root:Path, tool_dir:Path):
     try: item["text"]=p.read_text(encoding="utf-8-sig",errors="replace")
     except OSError as e: item["warning"]=str(e)
     (seo_docs if group=="seo" else cms_docs).append(item)
+ for rel in ["SEO_70_STAGE_IMPLEMENTATION.md","SEO_NEXT_30_STAGES.md"]:
+  p=base_root/"order-chatgpt"/"seo"/rel
+  if p.is_file():
+   seo_docs.append({"path":str(p),"relative_path":"akampack/order-chatgpt/seo/"+rel,"bytes":p.stat().st_size,"text":p.read_text(encoding="utf-8-sig",errors="replace")})
  css_rules={}; css_tokens={}; js_files=[]; asset_inventory=[]
  for p in walk_files(assets,{".css",".js",".woff",".woff2",".ttf",".otf",".svg"}):
   rel=p.relative_to(assets).as_posix(); asset_inventory.append({"path":rel,"bytes":p.stat().st_size})
