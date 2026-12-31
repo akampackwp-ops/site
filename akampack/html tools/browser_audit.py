@@ -52,14 +52,26 @@ SNAPSHOT_SCRIPT = r"""
     position: getComputedStyle(el).position
   });
   const cssEvidence = el => {
-    const relevant = new Set(["overflow","overflow-x","overflow-y","height","min-height","max-height",
-      "width","min-width","max-width","line-height","font-size","padding","padding-top","padding-bottom",
-      "position","z-index","inset","top","right","bottom","left","margin","display","transform",
-      "white-space","text-overflow","-webkit-line-clamp","gap"]);
+    const relevant = ["overflow","overflow-x","overflow-y","height","min-height","max-height",
+      "width","min-width","max-width","line-height","font-size","font-family","font-weight",
+      "color","background-color","direction","writing-mode","text-align","white-space",
+      "text-overflow","-webkit-line-clamp","padding","padding-top","padding-bottom",
+      "padding-left","padding-right","position","z-index","inset","top","right","bottom","left",
+      "margin","display","transform","box-sizing","flex","flex-basis","flex-grow","flex-shrink",
+      "grid-template-columns","grid-template-rows","gap","align-items","justify-content"];
+    const computed = getComputedStyle(el);
+    const computedValues = {};
+    for (const prop of relevant) {
+      const value = computed.getPropertyValue(prop);
+      if (value) computedValues[prop] = value.trim();
+    }
     const matches = [];
-    const walk = (rules, source, trail) => {
-      for (let i=0; i<rules.length && matches.length<16; i++) {
+    let sourceOrder = 0;
+    let inaccessibleStylesheets = 0;
+    const walk = (rules, source, sheetIndex, trail) => {
+      for (let i=0; i<rules.length && matches.length<24; i++) {
         const rule=rules[i];
+        const order = sourceOrder++;
         if (rule.selectorText && rule.style) {
           let matched=false;
           try { matched=el.matches(rule.selectorText); } catch (_) {}
@@ -67,26 +79,68 @@ SNAPSHOT_SCRIPT = r"""
           const declarations=[];
           for (const prop of relevant) {
             const value=rule.style.getPropertyValue(prop);
-            if(value) declarations.push({property:prop,value:value.trim(),important:rule.style.getPropertyPriority(prop)==="important"});
+            if(value) declarations.push({
+              property:prop,value:value.trim(),
+              important:rule.style.getPropertyPriority(prop)==="important",
+              computedValue:computed.getPropertyValue(prop).trim() || null
+            });
           }
-          if(declarations.length) matches.push({source,selector:rule.selectorText,context:trail, declarations});
+          if(declarations.length) matches.push({
+            source,stylesheetIndex:sheetIndex,sourceOrder:order,
+            selector:rule.selectorText,context:trail,declarations
+          });
         } else if (rule.cssRules) {
-          let active=true;
-          try { if(rule.conditionText && rule.media) active=window.matchMedia(rule.conditionText).matches; } catch (_) {}
-          if(active) walk(rule.cssRules,source,trail.concat(rule.conditionText||rule.constructor.name));
+          let active=true, conditionStatus="active_or_unconditional";
+          try {
+            if (rule.media && rule.conditionText) {
+              active=window.matchMedia(rule.conditionText).matches;
+              conditionStatus=active?"active":"inactive";
+            } else if (rule.constructor && rule.constructor.name==="CSSSupportsRule" && rule.conditionText) {
+              active=window.CSS && CSS.supports(rule.conditionText);
+              conditionStatus=active?"active":"inactive";
+            }
+          } catch (_) { conditionStatus="unknown"; }
+          if(active) walk(rule.cssRules,source,sheetIndex,trail.concat({
+            type:rule.constructor?.name||"grouping-rule",
+            condition:rule.conditionText||"",
+            status:conditionStatus
+          }));
         }
       }
     };
-    for (const sheet of Array.from(document.styleSheets)) {
-      try { walk(sheet.cssRules,sheet.href||"inline stylesheet",[]); } catch (_) {}
-      if(matches.length>=16) break;
-    }
+    Array.from(document.styleSheets).forEach((sheet,sheetIndex) => {
+      try { walk(sheet.cssRules,sheet.href||"inline stylesheet",sheetIndex,[]); }
+      catch (_) { inaccessibleStylesheets++; }
+    });
     const inline=[];
     if(el.style) for(const prop of relevant) {
       const value=el.style.getPropertyValue(prop);
-      if(value) inline.push({property:prop,value:value.trim(),important:el.style.getPropertyPriority(prop)==="important"});
+      if(value) inline.push({
+        property:prop,value:value.trim(),
+        important:el.style.getPropertyPriority(prop)==="important",
+        computedValue:computed.getPropertyValue(prop).trim() || null
+      });
     }
-    return {matchedRules:matches,inlineDeclarations:inline};
+    const inheritedProperties = ["color","font-family","font-size","font-weight","line-height",
+      "direction","writing-mode","text-align","white-space"];
+    const ancestors=[];
+    let parent=el.parentElement;
+    while(parent && ancestors.length<4) {
+      const style=getComputedStyle(parent);
+      const values={};
+      for(const prop of inheritedProperties) values[prop]=style.getPropertyValue(prop).trim();
+      ancestors.push({
+        tag:parent.tagName.toLowerCase(),id:parent.id||"",
+        classes:Array.from(parent.classList||[]).slice(0,6),
+        computedStyle:values
+      });
+      parent=parent.parentElement;
+    }
+    return {
+      matchedRules:matches,inlineDeclarations:inline,
+      computedStyle:computedValues,ancestorComputedStyles:ancestors,
+      inaccessibleStylesheets
+    };
   };
   const candidates = Array.from(document.querySelectorAll(
     "main, header, footer, section, article, [class*='hero'], [class*='container'], [class*='wrapper'], h1, h2"
