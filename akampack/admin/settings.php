@@ -1021,6 +1021,51 @@ if (($settings['updated_at'] ?? null) === null) {
 </div>
 <footer><p class="hint">با غیرفعال‌کردن زبان، خروجی عمومی آن متوقف می‌شود؛ ترجمه‌های ذخیره‌شده حذف نخواهند شد.</p><button type="submit" data-save-indicator>ذخیره زبان‌ها</button></footer>
 </form>
+<section class="panel language-shared-import" style="margin-top:18px;padding:18px;border:1px solid #e1e9ec;border-radius:12px;background:#fff">
+    <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+            <h3 style="margin:0 0 6px">ثبت ترجمهٔ اجزای مشترک</h3>
+            <p class="hint" style="margin:0">ترجمه‌های منو، سربرگ، پابرگ و متن‌های عمومی از اینجا در SQL ثبت می‌شوند؛ فایل‌های HTML مشترک پس از اعتبارسنجی توسط CMS ساخته می‌شوند.</p>
+        </div>
+        <strong><?= cms_escape((string) $sharedTranslationTotalCount) ?> مورد معوق</strong>
+    </header>
+    <?php if (($_GET['shared_saved'] ?? '') === '1'): ?>
+        <p role="status" class="notice success">ترجمه‌های مشترک با موفقیت ثبت شد: <?= cms_escape((string) $sharedTranslationSavedCount) ?> مورد. بازسازی خروجی زبان در صف قرار گرفت.</p>
+    <?php elseif ($sharedTranslationError === 'stale'): ?>
+        <p role="alert" class="notice warning">متن مبدأ یکی از موارد تغییر کرده است. دستورکار تازه را از صفحه GitHub کپی کن و بسته را دوباره بساز.</p>
+    <?php elseif ($sharedTranslationError !== ''): ?>
+        <p role="alert" class="notice error">بسته ترجمه معتبر نبود یا یکی از ترجمه‌ها با قواعد زبان و توکن‌های محافظت‌شده سازگار نبود؛ هیچ بخشی از بسته ذخیره نشد.</p>
+    <?php endif; ?>
+    <?php if ($sharedTranslationTotalCount > 0): ?>
+        <p class="hint">موارد معوق بر اساس زبان:
+            <?php foreach ($sharedTranslationReviewsByLocale as $locale => $reviews): ?>
+                <strong><?= cms_escape((string) ($languageCatalog[$locale]['native_name'] ?? $locale)) ?>: <?= count($reviews) ?></strong><?= $locale === array_key_last($sharedTranslationLocaleOptions) ? '' : ' · ' ?>
+            <?php endforeach; ?>
+        </p>
+        <form method="post" action="<?= cms_escape(CMS_BASE_PATH . '/admin/shared-translation-save.php') ?>" class="language-shared-import-form">
+            <input type="hidden" name="csrf" value="<?= cms_escape(cms_csrf_token()) ?>">
+            <label>زبان مقصد
+                <select name="locale" required>
+                    <?php foreach ($sharedTranslationLocaleOptions as $locale): ?>
+                        <option value="<?= cms_escape($locale) ?>" <?= $sharedTranslationSelectedLocale === $locale ? 'selected' : '' ?>>
+                            <?= cms_escape((string) ($languageCatalog[$locale]['native_name'] ?? $locale)) ?> · <?= cms_escape($locale) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label>JSON ترجمه‌های مشترک
+                <textarea name="translations_json" rows="12" dir="ltr" spellcheck="false" required placeholder='{"locale":"ar","translations":[{"component_key":"...","source_hash":"...","translation":"..."}]}'></textarea>
+            </label>
+            <p class="hint">خروجی JSON همان زبان را از دستورکار ChatGPT در صفحهٔ GitHub کپی کن. کلیدها و source_hash باید بدون تغییر باقی بمانند. ثبت بسته اتمیک است؛ اگر حتی یک مورد نامعتبر یا قدیمی باشد، هیچ موردی ذخیره نمی‌شود.</p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <button type="submit" data-save-indicator>ثبت همه ترجمه‌های مشترک</button>
+                <a href="<?= cms_escape(CMS_BASE_PATH . '/admin/github.php') ?>">رفتن به دستورکار ترجمه در GitHub</a>
+            </div>
+        </form>
+    <?php else: ?>
+        <p class="hint">برای زبان‌های فعال، همهٔ رشته‌های مشترک ترجمه و تأیید شده‌اند یا در حال حاضر مورد معوقی وجود ندارد.</p>
+    <?php endif; ?>
+</section>
 </div>
 
 </section>
