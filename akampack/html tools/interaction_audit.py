@@ -1,0 +1,104 @@
+"""Read-only browser interaction inventory and conservative reversible smoke probes."""
+from __future__ import annotations
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        raise SystemExit("Playwright is required. Install with: python -m pip install playwright && python -m playwright install chromium.") from exc
+    value=str(target)
+    parsed=urlparse(value)
+    if parsed.scheme not in {"http","https","file"}:
+        path=Path(value).expanduser().resolve()
+        if not path.is_file(): raise SystemExit(f"Interaction audit target does not exist: {value}")
+        value=path.as_uri()
+    out=Path(output_dir); out.mkdir(parents=True,exist_ok=True)
+    inventory_script=r"""
+    () => {
+      const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
+      const name=e=>(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||e.value||'').replace(/\s+/g,' ').trim().slice(0,160);
+      const all=sel=>Array.from(document.querySelectorAll(sel));
+      const links=all('a[href]').map(e=>({text:name(e),href:e.href,visible:visible(e),target:e.target||'',disabled:e.getAttribute('aria-disabled')==='true'}));
+      const controls=all('button,input,select,textarea,[role=button],[role=menuitem],[role=tab],[role=checkbox],[role=switch]').map(e=>({tag:e.tagName.toLowerCase(),type:e.type||'',role:e.getAttribute('role')||'',name:name(e),visible:visible(e),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',expanded:e.getAttribute('aria-expanded'),controls:e.getAttribute('aria-controls'),tabIndex:e.tabIndex}));
+      const forms=all('form').map(f=>({action:f.action||location.href,method:(f.method||'get').toLowerCase(),fields:Array.from(f.elements).filter(e=>e.name).map(e=>({name:e.name,type:e.type||e.tagName.toLowerCase(),required:!!e.required,disabled:!!e.disabled}))}));
+      const details=all('details').map(e=>({open:e.open,summary:e.querySelector('summary')?.innerText||''}));
+      const fragments=links.filter(x=>{try{const u=new URL(x.href);return u.origin===location.origin&&u.pathname===location.pathname&&u.hash;}catch(_){return false;}}).map(x=>({href:x.href,exists:!!document.getElementById(decodeURIComponent(new URL(x.href).hash.slice(1)))}));
+      return {url:location.href,title:document.title,links,controls,forms,details,fragments,
+        focusableCount:all('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])').filter(visible).length};
+    }"""
+    probe_script=r"""
+    () => {
+      const results=[];
+      for(const d of Array.from(document.querySelectorAll('details')).slice(0,30)){
+        const before=d.open; d.open=!before; const changed=d.open!==before; d.open=before;
+        results.push({kind:'details',summary:d.querySelector('summary')?.innerText||'',before,changed,restored:d.open===before});
+      }
+      for(const e of Array.from(document.querySelectorAll('[aria-expanded="true"],[aria-expanded="false"]')).slice(0,30)){
+        const before=e.getAttribute('aria-expanded'),target=e.getAttribute('aria-controls');
+        results.push({kind:'aria-expanded',tag:e.tagName.toLowerCase(),label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),before,controls:target,probe:'not-clicked'});
+      }
+      return results;
+    }"""
+    snapshots=[]
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True)
+        try:
+            page=browser.new_page()
+            console=[]; errors=[]; failed=[]
+            page.on("console",lambda m:console.append(m.text[:400]) if m.type=="error" else None)
+            page.on("pageerror",lambda e:errors.append(str(e)[:800]))
+            page.on("requestfailed",lambda r:failed.append({"url":r.url[:800],"failure":r.failure or "failed"}))
+            nav_error=None
+            try:
+                page.goto(value,wait_until="domcontentloaded",timeout=timeout_ms)
+                try: page.wait_for_load_state("networkidle",timeout=min(timeout_ms,5000))
+                except Exception: pass
+                inventory=page.evaluate(inventory_script)
+                probes=page.evaluate(probe_script)
+                # A keyboard traversal is observed, not used to activate controls or submit forms.
+                focus=[]
+                for _ in range(min(inventory.get("focusableCount",0),40)):
+                    page.keyboard.press("Tab")
+                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
+            except Exception as exc:
+                nav_error=str(exc)[:1200]; inventory={}; probes=[]; focus=[]
+            snapshots.append({"inventory":inventory,"reversible_probes":probes,"keyboard_focus_sequence":focus,
+                "console_errors":console[:100],"page_errors":errors[:100],"failed_requests":failed[:100],"navigation_error":nav_error})
+        finally: browser.close()
+    snap=snapshots[0]; inv=snap["inventory"]
+    issues=[]
+    for link in inv.get("links",[]):
+        if link["visible"] and not link["text"]: issues.append({"severity":"warning","code":"link-no-detectable-name","element":link})
+    for frag in inv.get("fragments",[]):
+        if not frag["exists"]: issues.append({"severity":"error","code":"missing-fragment-target","element":frag})
+    for control in inv.get("controls",[]):
+        if control["visible"] and not control["disabled"] and control["tabIndex"]<0:
+            issues.append({"severity":"warning","code":"visible-control-not-keyboard-focusable","element":control})
+    for item in snap["reversible_probes"]:
+        if item.get("kind")=="details" and (not item["changed"] or not item["restored"]):
+            issues.append({"severity":"error","code":"details-toggle-probe-failed","element":item})
+    if snap.get("navigation_error"): issues.append({"severity":"error","code":"navigation-failed","message":snap["navigation_error"]})
+    for error in snap["page_errors"]: issues.append({"severity":"error","code":"javascript-runtime-error","message":error})
+    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"target":value,
+      "status":"interaction_observation_requires_human_review","inventory":inv,"reversible_probes":snap["reversible_probes"],
+      "keyboard_focus_sequence":snap["keyboard_focus_sequence"],"console_errors":snap["console_errors"],
+      "page_errors":snap["page_errors"],"failed_requests":snap["failed_requests"],"issues":issues,
+      "summary":{"links":len(inv.get("links",[])),"controls":len(inv.get("controls",[])),"forms":len(inv.get("forms",[])),
+        "focusable_count":inv.get("focusableCount",0),"keyboard_steps_observed":len(snap["keyboard_focus_sequence"]),
+        "errors":sum(x["severity"]=="error" for x in issues),"warnings":sum(x["severity"]=="warning" for x in issues)},
+      "safety":{"forms_submitted":False,"buttons_clicked":False,"external_links_opened":False,"details_state_restored":True},
+      "limitations":["This is a conservative smoke observation, not an end-to-end test suite.","Buttons and links are not clicked because their actions may be destructive or submit data; forms are never submitted.","ARIA-expanded controls are inventoried but not activated. Keyboard focus order is sampled, not judged for correctness.","Contrast, computed accessible names, screen-reader output, async business logic and all responsive states require dedicated testing."],
+      "approval":{"interaction_reviewed":False,"keyboard_accessibility_approved":False,"forms_approved":False,"release_authorized":False}}
+    stem=Path(page_name or urlparse(value).path or "page").stem or "page"
+    jp=out/f"{stem}.interaction-audit.json"; mp=out/f"{stem}.interaction-audit.md"
+    jp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    lines=[f"# Interaction audit: {page_name or value}","",f"- Links: {result['summary']['links']}",f"- Controls: {result['summary']['controls']}",f"- Forms: {result['summary']['forms']}",f"- Keyboard focus steps observed: {result['summary']['keyboard_steps_observed']}",f"- Errors: {result['summary']['errors']}",f"- Warnings: {result['summary']['warnings']}",""]
+    for issue in issues: lines.append(f"- **{issue['severity'].upper()} · {issue['code']}** — {issue.get('message') or issue.get('element')}")
+    lines += ["","## Safety","- No forms were submitted and no buttons or links were activated.","- Native details elements were toggled and immediately restored.","- ARIA-expanded controls are listed but not clicked.","","Human review is required; this report does not grant release approval."]
+    mp.write_text("\n".join(lines)+"\n",encoding="utf-8")
+    result["json_path"]=str(jp); result["markdown_path"]=str(mp)
+    return result
