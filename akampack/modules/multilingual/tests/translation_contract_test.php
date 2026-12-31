@@ -188,6 +188,11 @@ $translationActionSource = $translationActionStart !== false && $translationActi
     ? substr($githubAdmin, $translationActionStart, $translationActionEnd - $translationActionStart) : '';
 $genericActionSource = $genericActionStart !== false && $genericActionEnd !== false
     ? substr($githubAdmin, $genericActionStart, $genericActionEnd - $genericActionStart) : '';
+$assert(str_contains($translationActionSource, "WHERE queue.target_type = 'entry'")
+    && str_contains($translationActionSource, "queue.status IN ('pending','processing','failed')")
+    && !str_contains($translationActionSource, "queue.target_type = 'shared'"),
+    'unfinished page and article draft jobs block aggregate orders while expected shared-chrome rebuild waits do not');
+
 $assert(str_contains($translationActionSource, 'cms_multilingual_sync_published_html_to_github')
     && str_contains($translationActionSource, 'cms_multilingual_publish_queued_translation_notices')
     && !str_contains($genericActionSource, 'cms_multilingual_publish_queued_translation_notices')
