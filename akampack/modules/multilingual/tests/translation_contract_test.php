@@ -52,6 +52,18 @@ $assert(count($nonLatinSharedReview) === 1 && ($nonLatinSharedReview[0]['reason'
     'shared translations with non-ASCII digits are rejected before publication');
 
 $service = (string) file_get_contents(dirname(__DIR__) . '/translation_service.php');
+$sharedBatchStart = strpos($service, 'function cms_multilingual_shared_translation_approve_batch(');
+$sharedBatchEnd = is_int($sharedBatchStart) ? strpos($service, "\nfunction ", $sharedBatchStart + 10) : false;
+$sharedBatchSource = is_int($sharedBatchStart) && is_int($sharedBatchEnd)
+    ? substr($service, $sharedBatchStart, $sharedBatchEnd - $sharedBatchStart) : '';
+$assert($sharedBatchSource !== ''
+    && str_contains($sharedBatchSource, 'cms_multilingual_shared_sources($pdo)')
+    && str_contains($sharedBatchSource, 'cms_multilingual_shared_key_is_registered($key)')
+    && str_contains($sharedBatchSource, 'cms_multilingual_assert_target_html_localized($translation, $locale)')
+    && str_contains($sharedBatchSource, 'cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale)')
+    && str_contains($sharedBatchSource, '$pdo->beginTransaction()')
+    && str_contains($sharedBatchSource, '$pdo->rollBack()'),
+    'shared translation delivery approval validates current source hashes, target language, Latin digits and protected tokens atomically');
 $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_notices(');
 $noticeEnd = is_int($noticeStart) ? strpos($service, "\nfunction ", $noticeStart + 10) : false;
 $noticeSource = is_int($noticeStart) && is_int($noticeEnd)
