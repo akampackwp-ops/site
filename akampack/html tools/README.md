@@ -1103,6 +1103,39 @@ python .\\html_tools.py layout-evolve about.html --source .\\output\\pages\\abou
 
 موتور `compose-layout` در صورت وجود تصویر، حالت split را پیشنهاد می‌کند؛ در نبود تصویر و وجود مشخصات زیاد، جدول را ترجیح می‌دهد. مولد سه مفهوم نیز variantهای سازگار را پیشنهاد می‌کند، اما هیچ‌کدام را خودکار روی فایل اصلی اعمال نمی‌کند. پیشنهادها جایگزین بررسی منبع، واحدها، دامنه اندازه‌گیری و تأیید انسانی نیستند.
 
+### Editorial Showcase — چیدمان مجله‌ای تصویر و روایت
+
+`editorial-showcase` برای صفحه‌هایی است که باید از عکس‌های واقعی برند، تیترهای چندسطحی و متن مستند، یک روایت تصویری شاخص بسازند؛ نه یک گالری تکراری یا ردیف کارت‌های هم‌شکل.
+
+- `intro` و `source` اجباری‌اند؛ منبع باید فایل موجود در `docs-brand` باشد.
+- تصویر اصلی با alt معنادار الزامی است؛ تصویر دوم اختیاری است و برای variant نوع `diptych` اجباری می‌شود.
+- بین ۲ تا ۶ بلوک محتوایی؛ هر بلوک عنوان، متن و منبع مستقل دارد و می‌تواند تصویر واقعی خودش را داشته باشد.
+- `lead` و `eyebrow` اختیاری‌اند؛ lead برای یک گزاره کوتاه و برجسته است، نه ادعای بدون منبع.
+- هر معرفی و هر بلوک جداگانه در Claim Ledger ثبت می‌شود. تصاویر صرفاً شواهد بصری‌اند و مدرک ظرفیت، گواهی، تاریخ یا مشخصات محسوب نمی‌شوند.
+- variantهای `asymmetric`، `diptych` و `essay` سه ریتم متفاوت می‌سازند؛ در موبایل همه به یک ستون امن تبدیل می‌شوند.
+- HTML معنایی از `article`، `figure`، `ol` و headingهای ساختاریافته استفاده می‌کند؛ CSS فقط در بلوک همان صفحه تولید می‌شود و هیچ style inline ایجاد نمی‌شود.
+
+نمونه:
+
+~~~json
+{
+  "type": "editorial-showcase",
+  "heading": "A closer look",
+  "eyebrow": "Inside the work",
+  "lead": "A concise editorial statement.",
+  "intro": "A sourced introduction to the subject.",
+  "source": "company-profile.md",
+  "variant": "asymmetric",
+  "image": {"src": "/media/brand-main.jpg", "alt": "Actual brand photograph"},
+  "blocks": [
+    {"title": "The material", "body": "A documented explanation.", "source": "product-specs.md"},
+    {"title": "The process", "body": "A documented process description.", "source": "production.md", "image": {"src": "/media/detail.jpg", "alt": "Actual production detail"}}
+  ]
+}
+~~~
+
+Composer یک variant پیشنهادی بر اساس تعداد تصاویر و بلوک‌ها ارائه می‌دهد؛ Layout Concepts نیز سه نسخه essay، asymmetric و diptych می‌سازد. این‌ها پیشنهادهای ساختاری‌اند، نه داوری بصری یا تأیید خودکار. تصاویر باید پیش‌تر توسط انسان بررسی و برای همان بخش انتخاب شوند.
+
 ### Factory Story — روایت مستند شرکت و کارخانه
 
 `factory-story` برای روایت تاریخچه شرکت، معرفی محیط واقعی کارخانه یا توضیح مراحل مستند تولید طراحی شده است. این کامپوننت یک تصویر اصلی و مجموعه‌ای از فصل‌های مرتب‌شده دارد. فصل‌ها می‌توانند تاریخچه، نقاط عطف، بخش‌های کارخانه یا مراحل فرایند را نمایش دهند؛ معنی و ترتیب آن‌ها را نویسنده بر اساس اسناد برند تعیین می‌کند.
