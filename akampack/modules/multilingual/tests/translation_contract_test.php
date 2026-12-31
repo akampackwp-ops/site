@@ -98,7 +98,7 @@ $legacyDestination = cms_multilingual_mirror_destination_relative_path(
 $assert($legacyDestination === 'translated-english/index.html',
     'a translated slug remains the destination for its stable source page identity');
 $receiveStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github(');
-$receiveEnd = is_int($receiveStart) ? strpos($service, "\\nfunction ", $receiveStart + 10) : false;
+$receiveEnd = is_int($receiveStart) ? strpos($service, "\nfunction ", $receiveStart + 10) : false;
 $receiveSource = is_int($receiveStart) && is_int($receiveEnd)
     ? substr($service, $receiveStart, $receiveEnd - $receiveStart) : '';
 $assert($receiveSource !== ''
