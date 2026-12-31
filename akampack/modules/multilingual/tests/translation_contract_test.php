@@ -542,7 +542,7 @@ $assert(cms_multilingual_translation_preserves_protected_tokens('فیلم LLDPE'
 $assert(!cms_multilingual_translation_preserves_protected_tokens('بازدید شماره 2', 'Visit number ۲', 'en'),
     'English output rejects Persian digits');
 $assert(cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'سماكة 25 ميكرون', 'ar')
-    && cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Толщина 25 микрон', 'ru')
+    && cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Толщина 25 МИКРОН', 'ru')
     && cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Épaisseur 25 micromètres', 'fr-FR')
     && cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', 'Kalınlık 25 mikrometre', 'tr-TR')
     && cms_multilingual_translation_preserves_protected_tokens('ضخامت ۲۵ میکرون', '厚度 25 微米', 'zh-CN'),
