@@ -105,6 +105,15 @@ def validate_spec(spec, page_name, site_root):
             columns=section.get("columns",2)
             if not isinstance(columns,int) or isinstance(columns,bool) or not 1<=columns<=4:
                 raise ValueError("group columns must be an integer from one to four.")
+            weights=section.get("column_weights")
+            if weights is not None:
+                if layout!="grid":
+                    raise ValueError("column_weights is only supported for grid groups.")
+                if not isinstance(weights,list) or len(weights)!=columns or any(
+                    not isinstance(weight,int) or isinstance(weight,bool) or not 1<=weight<=4
+                    for weight in weights
+                ):
+                    raise ValueError("column_weights must contain one integer from one to four for each grid column.")
         if kind=="tabs":
             items=section.get("items")
             if not isinstance(items,list) or len(items)<2:
@@ -263,7 +272,9 @@ def render_section(section, prefix, index):
     elif kind=="group":
         layout=section.get("layout","grid")
         columns=section.get("columns",2)
-        out.append(f'<h2>{heading}</h2><div class="{prefix}__group {prefix}__group--{layout} {prefix}__group--cols-{columns}">')
+        weights=section.get("column_weights")
+        weight_class=f" {prefix}__group--weights-{index}" if weights else ""
+        out.append(f'<h2>{heading}</h2><div class="{prefix}__group {prefix}__group--{layout} {prefix}__group--cols-{columns}{weight_class}">')
         for child_index,child in enumerate(section["children"],1):
             out.append(render_section(child,prefix,f"{index}-{child_index}"))
         out.append("</div>")
@@ -368,6 +379,11 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
+    for group_index,section in enumerate(spec["sections"],1):
+        weights=section.get("column_weights") if section.get("type")=="group" else None
+        if weights:
+            tracks=" ".join(f"minmax(0,{weight}fr)" for weight in weights)
+            css += f".{prefix}__group--weights-{group_index} {{ grid-template-columns:{tracks}; }}\\n"
     js_text=""
     if any(section["type"]=="tabs" for section in spec["sections"]):
         js_path=out/"page-new.js"
