@@ -143,8 +143,10 @@ $assert(str_contains($githubAdmin, 'cms_multilingual_shared_translation_review($
 $assert(str_contains($service, 'function cms_multilingual_shared_translation_approve_batch')
     && str_contains($service, 'function cms_multilingual_receive_shared_translation_deliveries')
     && str_contains($service, "cms_github_workspace_request('DELETE', ")
-    && str_contains($service, 'cms_multilingual_assert_target_html_localized($translation, $locale)'),
-    'shared JSON deliveries are validated, atomically approved and consumed only after successful import');
+    && str_contains($service, 'cms_multilingual_assert_target_html_localized($translation, $locale)')
+    && str_contains($service, 'ترجمهٔ تأییدشدهٔ این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.')
+    && str_contains($service, 'is_enabled = 1 AND is_source = 0'),
+    'shared JSON deliveries are locale-gated, validated, atomic, and cannot overwrite current approved translations');
 $assert(str_contains($githubApiSource, 'shared-translations/multilingual-')
     && str_contains($githubApiSource, '.json'),
     'GitHub path allowlist permits only the locale-scoped shared translation delivery JSON files');
