@@ -113,7 +113,7 @@ def run_scenarios(target, scenario_path, output_dir, page_name=None, timeout_ms=
       "safety":{"form_submission_supported":False,"submit_controls_clickable":False,"external_navigation_blocked":True,"scenario_only":True},
       "approval":{"human_reviewed":False,"release_authorized":False},
       "limitations":["Only explicitly declared steps are executed; selectors must be reviewed by the scenario author.","No submit/reset/file controls can be activated; no form is submitted.","This runner is not a security boundary and should run only against a local/staging test environment with synthetic data.","A passing scenario proves only these steps in this browser run, not full product correctness or accessibility."]}
-    out=Path(output_dir); out.mkdir(parents=True,exist_ok=True); stem=Path(page_name or urlparse(start).path or "page").stem or "page"
+    stem=Path(page_name or urlparse(start).path or "page").stem or "page"
     jp=out/f"{stem}.scenario-run.json"; mp=out/f"{stem}.scenario-run.md"
     jp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     lines=[f"# Scenario run: {page_name or start}","",f"- Status: {result['status']}",f"- Steps: {passed}/{len(steps)} passed",f"- JavaScript errors: {len(page_errors)}",""]
