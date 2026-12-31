@@ -608,7 +608,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                     INNER JOIN content_items source
                         ON source.public_id = e.source_content_id AND source.status = 'published'
                     WHERE source.content_type = 'article'
-                      AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
+                      AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'";
             }
             $categoryLastmod = $pdo->query(
                 'SELECT MAX(last_modified) FROM (' . $categoryLastmodQuery . ') category_dates'
