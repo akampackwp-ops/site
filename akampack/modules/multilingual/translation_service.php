@@ -1003,31 +1003,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             throw new RuntimeException('ثبت HTML ترجمه‌شده در مسیر انتشار GitHub تأیید نشد: ' . $publishedRelativePath);
                         }
                         if ($slugChanged) {
-                            $redirectContent = file_get_contents($redirectFile);
-                            if (!is_string($redirectContent) || $redirectContent === '' || strlen($redirectContent) > 1_048_576) {
-                                throw new RuntimeException('محتوای تغییر مسیر نامک ترجمه‌شده معتبر نیست.');
-                            }
-                            try {
-                                $remoteRedirect = cms_github_workspace_request('GET', $redirectRelativePath);
-                            } catch (CmsGitHubNotFoundException $missingRedirect) {
-                                $remoteRedirect = [];
-                            }
-                            $redirectPayload = [
-                                'message' => 'Update translated locale slug redirects ' . (string) $artifact['locale'],
-                                'content' => base64_encode($redirectContent),
-                                'branch' => 'main',
-                            ];
-                            if (is_string($remoteRedirect['sha'] ?? null)
-                                && preg_match('/\\A[a-f0-9]{40}\\z/iD', $remoteRedirect['sha']) === 1) {
-                                $redirectPayload['sha'] = $remoteRedirect['sha'];
-                            }
-                            $redirectWritten = cms_github_workspace_request('PUT', $redirectRelativePath, $redirectPayload);
-                            $redirectSha = $redirectWritten['content']['sha'] ?? null;
-                            if (($redirectWritten['content']['path'] ?? null) !== $redirectRelativePath
-                                || !is_string($redirectSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $redirectSha) !== 1) {
-                                throw new RuntimeException('ثبت تغییر مسیر نامک ترجمه‌شده در GitHub تأیید نشد.');
-                            }
-                            $knownPaths[$redirectRelativePath] = true;
+                            // The redirect map is synchronized after all canonical HTML writes.
+
                         }
                         if ($slugChanged) {
                             try {
@@ -1261,7 +1238,15 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
         // destination files available; refresh page-to-page links after the pull.
         cms_multilingual_build_homepage_map($pdo);
     }
-    return ['direction' => $direction, 'synced' => $synced, 'pulled' => $pulled, 'unchanged' => $unchanged, 'deleted' => $deleted];
+    $redirectSync = cms_multilingual_sync_locale_slug_redirects_to_github($pdo, $limit);
+    return [
+        'direction' => $direction,
+        'synced' => $synced,
+        'pulled' => $pulled,
+        'unchanged' => $unchanged,
+        'deleted' => $deleted,
+        'slug_redirects' => $redirectSync,
+    ];
 }
 
 function cms_multilingual_normalize_base_path(string $basePath, ?string $applicationRoot = null, ?string $documentRoot = null): string
@@ -5393,6 +5378,77 @@ function cms_multilingual_clear_slug_redirect(
         '_redirects.html',
         json_encode($redirects, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
     );
+}
+
+/**
+ * Retry syncing generated slug redirects for every enabled locale.
+ * This map is independent of page HTML artifacts and can be safely retried.
+ */
+function cms_multilingual_sync_locale_slug_redirects_to_github(PDO $pdo, int $limit = 100): array
+{
+    require_once dirname(__DIR__, 2) . '/app/github.php';
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه سایت برای همگام‌سازی تغییر مسیرها در دسترس نیست.');
+    $locales = $pdo->query(
+        "SELECT locale FROM mod_multilingual_languages
+         WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    $synced = [];
+    $unchanged = [];
+    $failed = [];
+    foreach ($locales as $localeValue) {
+        $locale = is_string($localeValue) ? $localeValue : '';
+        if (preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
+            $failed[] = $locale !== '' ? $locale : 'unknown-locale';
+            continue;
+        }
+        $relativePath = 'published/' . $locale . '/_redirects.html';
+        $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+        if (!file_exists($file)) continue;
+        try {
+            if (is_link($file) || !is_file($file)
+                || !cms_multilingual_path_within(realpath($file) ?: '', $root)
+                || filesize($file) > 1_048_576 || !is_readable($file)) {
+                throw new RuntimeException('فایل تغییر مسیر زبان معتبر یا امن نیست: ' . $relativePath);
+            }
+            $content = file_get_contents($file);
+            $decoded = is_string($content) ? json_decode($content, true) : null;
+            if (!is_string($content) || $content === '' || !is_array($decoded) || array_is_list($decoded)) {
+                throw new RuntimeException('ساختار فایل تغییر مسیر زبان معتبر نیست: ' . $relativePath);
+            }
+            try {
+                $existing = cms_github_workspace_request('GET', $relativePath);
+            } catch (CmsGitHubNotFoundException $missingRedirect) {
+                $existing = [];
+            }
+            $existingContent = is_string($existing['content'] ?? null)
+                ? base64_decode((string) $existing['content'], true) : false;
+            $existingSha = is_string($existing['sha'] ?? null) ? (string) $existing['sha'] : '';
+            if (is_string($existingContent) && hash_equals($content, $existingContent)
+                && preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1) {
+                $unchanged[] = $relativePath;
+                continue;
+            }
+            if (count($synced) >= $limit) break;
+            $payload = [
+                'message' => 'Sync translated locale slug redirects ' . $locale,
+                'content' => base64_encode($content),
+                'branch' => 'main',
+            ];
+            if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1) $payload['sha'] = $existingSha;
+            $written = cms_github_workspace_request('PUT', $relativePath, $payload);
+            $writtenSha = $written['content']['sha'] ?? null;
+            if (($written['content']['path'] ?? null) !== $relativePath
+                || !is_string($writtenSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $writtenSha) !== 1) {
+                throw new RuntimeException('ثبت فایل تغییر مسیر زبان در GitHub تأیید نشد: ' . $relativePath);
+            }
+            $synced[] = $relativePath;
+        } catch (Throwable $exception) {
+            $failed[] = $relativePath;
+            error_log('Multilingual slug redirect sync failed for ' . $locale . ': ' . get_class($exception));
+        }
+    }
+    return ['synced' => $synced, 'unchanged' => $unchanged, 'failed' => $failed];
 }
 
 /**
