@@ -174,7 +174,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     . count($languageSync['synced'] ?? []) . ' ارسال، '
                     . count($languageSync['failed'] ?? []) . ' ناموفق.'
                     . (($draftBuildFailed || $draftSyncFailed)
-                        ? ' سفارش ترجمه منتشر نشد؛ تا آماده‌شدن همه پیش‌نویس‌های خصوصی و فایل‌های موقت GitHub هیچ سفارشی ارسال نمی‌شود.'
+                        ? ' سفارش تجمیعی منتشر نشد؛ تا آماده‌شدن همه پیش‌نویس‌های خصوصی و فایل‌های موقت GitHub هیچ سفارشی ارسال نمی‌شود.'
                         : '');
                 $ajaxExtra = [
                     'published_count' => $publishedNotices,
