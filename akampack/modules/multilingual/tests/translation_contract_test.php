@@ -181,7 +181,7 @@ $assert(str_contains($service, 'function cms_multilingual_shared_translation_not
     'one aggregate locale order includes page, article and shared items and is refreshed or removed after receipt');
 $assert(str_contains($githubAdmin, '+ $languageSharedWaitingCount')
     && str_contains($githubAdmin, 'translation-notices/multilingual-')
-    && str_contains($githubAdmin, 'تعداد اجزای مشترک'),
+    && str_contains($service, 'تعداد اجزای مشترک'),
     'the shared component count enables the same aggregate-order send action as page and article items');
 
 $assert(str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
