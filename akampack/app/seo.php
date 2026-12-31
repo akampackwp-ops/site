@@ -354,6 +354,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
              INNER JOIN mod_multilingual_languages l ON l.locale = e.locale AND l.is_enabled = 1
              WHERE e.status = 'published' AND e.equivalence_verified = 1
                 AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
+                AND COALESCE(source.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
              ORDER BY e.source_content_id, e.locale"
         )->fetchAll(PDO::FETCH_ASSOC);
         foreach ($languages as $language) {
@@ -593,7 +594,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                 FROM content_categories c
                 INNER JOIN content_item_categories ic ON ic.category_id = c.id
                 INNER JOIN content_items i ON i.id = ic.content_item_id
-                WHERE i.content_type = 'article' AND i.status = 'published'";
+                WHERE i.content_type = 'article' AND i.status = 'published'
+                  AND COALESCE(i.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'";
             if ($multilingualReady) {
                 $categoryLastmodQuery .= " UNION ALL
                     SELECT COALESCE(e.updated_at, e.published_at) AS last_modified
@@ -606,7 +608,9 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                        AND e.status = 'published' AND e.equivalence_verified = 1
                     INNER JOIN content_items source
                         ON source.public_id = e.source_content_id AND source.status = 'published'
-                    WHERE source.content_type = 'article'";
+                    WHERE source.content_type = 'article'
+                      AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
+                      AND COALESCE(source.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'";
             }
             $categoryLastmod = $pdo->query(
                 'SELECT MAX(last_modified) FROM (' . $categoryLastmodQuery . ') category_dates'
@@ -614,7 +618,8 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         }
         $categoryCount = 0;
         if ($categoryReady) {
-            $categoryCount = (int) $pdo->query("SELECT COUNT(DISTINCT c.id) FROM content_categories c INNER JOIN content_item_categories ic ON ic.category_id = c.id INNER JOIN content_items i ON i.id = ic.content_item_id WHERE i.content_type = 'article' AND i.status = 'published'")->fetchColumn();
+            $categoryCount = (int) $pdo->query("SELECT COUNT(DISTINCT c.id) FROM content_categories c INNER JOIN content_item_categories ic ON ic.category_id = c.id INNER JOIN content_items i ON i.id = ic.content_item_id WHERE i.content_type = 'article' AND i.status = 'published'
+                AND COALESCE(i.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'")->fetchColumn();
         }
         $groups[] = ['name' => 'category', 'count' => $categoryCount, 'lastmod' => $categoryLastmod];
 
@@ -637,6 +642,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
         $statement = $pdo->query(
             "SELECT id, public_id, slug, robots, COALESCE(updated_at, published_at) AS last_modified
              FROM content_items WHERE content_type = 'article' AND status = 'published'
+               AND COALESCE(robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
              ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
         );
         $rows = [];
@@ -665,6 +671,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
             "SELECT id, public_id, slug, robots, COALESCE(updated_at, published_at) AS last_modified
              FROM content_items WHERE content_type = 'page' AND status = 'published'
              AND (:homepage_id_check = 0 OR id <> :homepage_id_exclude)
+             AND COALESCE(robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
              ORDER BY published_at DESC, id DESC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
         );
         $statement->execute([
@@ -783,6 +790,7 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
          INNER JOIN content_item_categories ic ON ic.category_id = c.id
          INNER JOIN content_items i ON i.id = ic.content_item_id
          WHERE i.content_type = 'article' AND i.status = 'published'
+           AND COALESCE(i.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
          GROUP BY c.id, c.slug
          ORDER BY c.name ASC, c.id ASC LIMIT " . $sourceBatchSize . " OFFSET " . $sourceOffset
     );
@@ -807,9 +815,11 @@ function cms_seo_sitemap_xml(PDO $pdo, array $settings, string $map = 'index', i
                  INNER JOIN mod_multilingual_entries e
                     ON e.category_id = mc.id AND e.content_type = 'article'
                    AND e.status = 'published' AND e.equivalence_verified = 1
+                   AND COALESCE(e.robots, l.robots) NOT LIKE 'noindex%'
                  INNER JOIN content_items source
                     ON source.public_id = e.source_content_id AND source.status = 'published'
                  WHERE mc.source_category_id IS NOT NULL
+                   AND COALESCE(source.robots, " . $pdo->quote($sourceDefaultRobots) . ") NOT LIKE 'noindex%'
                  GROUP BY mc.source_category_id, mc.locale, mc.slug, l.url_prefix
                  ORDER BY mc.source_category_id, mc.locale"
             )->fetchAll(PDO::FETCH_ASSOC);
