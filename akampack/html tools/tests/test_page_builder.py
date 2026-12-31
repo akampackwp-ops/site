@@ -161,6 +161,40 @@ class PageBuilderTests(unittest.TestCase):
             with self.subTest(section=section), self.assertRaises(ValueError):
                 validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html","")
 
+    def test_supports_independent_grid_child_spans_and_mobile_order(self):
+        with tempfile.TemporaryDirectory() as td:
+            out,site,spec,page=self.fixture(Path(td))
+            raw=json.loads(spec.read_text(encoding="utf-8"))
+            raw["sections"].append({"type":"group","heading":"Editorial","layout":"grid","columns":3,
+                "children":[
+                    {"type":"prose","heading":"Lead","body":"Main story","column_span":2,"row_span":2},
+                    {"type":"image","heading":"Photo","src":"/media/photo.jpg","alt":"Photo","mobile_order":1},
+                    {"type":"prose","heading":"Aside","body":"Supporting story","mobile_order":2}
+                ]})
+            spec.write_text(json.dumps(raw),encoding="utf-8")
+            build_page(out,"about.html",spec,site)
+            html=page.read_text(encoding="utf-8")
+            css=(out/"page-new.css").read_text(encoding="utf-8")
+            self.assertIn('id="page-about-section-4-1"',html)
+            self.assertIn("#page-about-section-4-1 { grid-column:span 2; }",css)
+            self.assertIn("#page-about-section-4-1 { grid-row:span 2; }",css)
+            self.assertIn("@media (max-width:760px) { #page-about-section-4-2 { order:1; } }",css)
+            self.assertIn("@media (max-width:760px) { #page-about-section-4-3 { order:2; } }",css)
+            self.assertNotIn("style=",html)
+
+    def test_rejects_grid_child_placement_outside_supported_bounds(self):
+        invalid=[
+            {"type":"group","heading":"Too wide","layout":"grid","columns":2,"children":[
+                {"type":"prose","heading":"Text","body":"Body","column_span":3}]},
+            {"type":"group","heading":"Stack placement","layout":"stack","columns":2,"children":[
+                {"type":"prose","heading":"Text","body":"Body","row_span":2}]},
+            {"type":"group","heading":"Invalid order","layout":"grid","columns":2,"children":[
+                {"type":"prose","heading":"Text","body":"Body","mobile_order":0}]}
+        ]
+        for section in invalid:
+            with self.subTest(section=section), self.assertRaises(ValueError):
+                validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"},section]},"about.html","")
+
     def test_rejects_nested_group_and_invalid_group_layout(self):
         invalid=[
             {"type":"group","heading":"Outer","children":[
