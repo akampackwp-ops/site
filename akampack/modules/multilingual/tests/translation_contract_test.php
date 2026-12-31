@@ -97,6 +97,19 @@ $legacyDestination = cms_multilingual_mirror_destination_relative_path(
 );
 $assert($legacyDestination === 'translated-english/index.html',
     'a translated slug remains the destination for its stable source page identity');
+$sourceEntryStart = strpos($service, 'function cms_multilingual_build_source_entry(');
+$sourceEntryEnd = is_int($sourceEntryStart) ? strpos($service, "\\nfunction ", $sourceEntryStart + 10) : false;
+$sourceEntrySource = is_int($sourceEntryStart) && is_int($sourceEntryEnd)
+    ? substr($service, $sourceEntryStart, $sourceEntryEnd - $sourceEntryStart) : '';
+$pageMapStart = strpos($service, 'function cms_multilingual_build_page_identity_map(');
+$pageMapEnd = is_int($pageMapStart) ? strpos($service, "\\nfunction ", $pageMapStart + 10) : false;
+$pageMapSource = is_int($pageMapStart) && is_int($pageMapEnd)
+    ? substr($service, $pageMapStart, $pageMapEnd - $pageMapStart) : '';
+$assert($sourceEntrySource !== ''
+    && substr_count($sourceEntrySource, 'cms_multilingual_build_page_identity_map($pdo);') >= 3
+    && $pageMapSource !== ''
+    && str_contains($pageMapSource, "if (!isset($pages[$sourceId]['fa'])"),
+    'source publish, archive and deletion refresh page routes and orphan translated paths are excluded');
 $receiveStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github(');
 $receiveEnd = is_int($receiveStart) ? strpos($service, "\nfunction ", $receiveStart + 10) : false;
 $receiveSource = is_int($receiveStart) && is_int($receiveEnd)
