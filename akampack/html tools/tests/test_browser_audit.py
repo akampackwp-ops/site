@@ -62,9 +62,9 @@ class BrowserAuditTests(unittest.TestCase):
                 "sections": [], "brokenImages": [{"src": "broken.webp"}],
                 "fonts": {"status": "loaded"},
                 "layoutDiagnostics": {
-                    "textClippingCandidates": [{"id": "title"}],
-                    "smallTouchTargets": [{"id": "menu"}],
-                    "floatingControlOverlaps": [{"floating": {"id": "sticky-cta"}, "other": {"id": "menu"}}]
+                    "textClippingCandidates": [{"id": "title", "cssEvidence": {"matchedRules": [{"selector": ".hero h1"}]}}],
+                    "smallTouchTargets": [{"id": "menu", "cssEvidence": {"matchedRules": [{"selector": ".menu-button"}]}}],
+                    "floatingControlOverlaps": [{"floating": {"id": "sticky-cta", "cssEvidence": {"matchedRules": [{"selector": ".sticky-cta"}]}}, "other": {"id": "menu"}}]
                 }
             }, "page_errors": [], "failed_requests": []}
         ])
@@ -75,6 +75,7 @@ class BrowserAuditTests(unittest.TestCase):
              "text-clipping-candidate", "small-touch-target"]
         )
         self.assertEqual(summary["priority_findings"][0]["priority"], "high")
+        self.assertEqual(summary["css_rule_evidence"]["mobile"], 3)
 
 if __name__ == "__main__":
     unittest.main()
