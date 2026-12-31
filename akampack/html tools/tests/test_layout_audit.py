@@ -17,8 +17,11 @@ class LayoutAuditTests(unittest.TestCase):
    self.assertFalse(result["approval"]["text_fit_confirmed"])
  def test_media_rules_are_not_misrepresented_as_base_rules(self):
   rules=parse_css('@media(max-width:700px){.hero{font-size:14px}} .hero{max-width:900px}',"x.css")
-  self.assertEqual(len(rules),1)
-  self.assertEqual(rules[0]["declarations"]["max-width"],"900px")
+  self.assertEqual(len(rules),2)
+  media=[r for r in rules if r["media_context"]!="base"]
+  base=[r for r in rules if r["media_context"]=="base"]
+  self.assertEqual(media[0]["declarations"]["font-size"],"14px")
+  self.assertEqual(base[0]["declarations"]["max-width"],"900px")
  def test_missing_html_fails(self):
   with tempfile.TemporaryDirectory() as tmp:
    with self.assertRaises(SystemExit):audit_layout(Path(tmp)/"missing.html")
