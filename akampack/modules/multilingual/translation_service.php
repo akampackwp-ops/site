@@ -1792,8 +1792,137 @@ function cms_multilingual_assert_html_fields_preserve_protected_tokens(array $so
     }
 }
 
+/**
+ * Upgrade the retired ru-RU locale before the canonical locale catalog is seeded.
+ * This also repairs sites where the old language row was removed manually.
+ */
+function cms_multilingual_migrate_legacy_russian_locale(PDO $pdo): bool
+{
+    $legacy = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru-RU' LIMIT 1")->fetchColumn();
+    if ($legacy === false) {
+        $pdo->exec("UPDATE mod_multilingual_prefix_redirects SET locale = 'ru' WHERE locale = 'ru-RU'");
+        return false;
+    }
+    $canonical = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1")->fetchColumn();
+    if ($canonical !== false) {
+        throw new RuntimeException('روسی قدیمی ru-RU و روسی استاندارد ru هم‌زمان در دیتابیس وجود دارند؛ ادغام خودکار امن نیست.');
+    }
+    $tables = [
+        'mod_multilingual_categories' => ['locale'],
+        'mod_multilingual_entries' => ['locale', 'html_path', 'body_html_path', 'pending_body_html_path'],
+        'mod_multilingual_shared' => ['locale'],
+        'mod_multilingual_build_queue' => ['locale'],
+        'mod_multilingual_prefix_redirects' => ['locale'],
+        'mod_multilingual_translation_notices' => ['locale'],
+        'mod_multilingual_section_memory' => ['locale'],
+        'mod_multilingual_source_outputs' => ['html_path'],
+        'mod_multilingual_github_artifacts' => ['html_path'],
+    ];
+    $available = [];
+    foreach ($tables as $table => $columns) {
+        if ($pdo->query('SHOW TABLES LIKE ' . $pdo->quote($table))->fetchColumn() === false) continue;
+        $tableColumns = $pdo->query('SHOW COLUMNS FROM ' . $table)->fetchAll(PDO::FETCH_COLUMN);
+        $available[$table] = $tableColumns;
+        if (in_array('locale', $columns, true) && in_array('locale', $tableColumns, true)) {
+            $targetRows = (int) $pdo->query("SELECT COUNT(*) FROM " . $table . " WHERE locale = 'ru'")->fetchColumn();
+            if ($targetRows > 0) {
+                throw new RuntimeException('برای مهاجرت روسی، ردیف‌های ru از قبل در جدول ' . $table . ' وجود دارند؛ هیچ داده‌ای تغییر نکرد.');
+            }
+        }
+    }
+    if (isset($available['mod_multilingual_github_artifacts'])
+        && in_array('html_path', $available['mod_multilingual_github_artifacts'], true)) {
+        $collision = (int) $pdo->query(
+            "SELECT COUNT(*) FROM mod_multilingual_github_artifacts old_item
+             INNER JOIN mod_multilingual_github_artifacts new_item
+               ON new_item.html_path = REPLACE(old_item.html_path, 'published/ru-RU/', 'published/ru/')
+             WHERE old_item.html_path LIKE 'published/ru-RU/%'
+               AND new_item.html_path LIKE 'published/ru/%'"
+        )->fetchColumn();
+        if ($collision > 0) {
+            throw new RuntimeException('سوابق GitHub برای مسیرهای روسی قدیمی و جدید هم‌زمان وجود دارند؛ هیچ سابقه‌ای حذف نشد.');
+        }
+    }
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه سایت برای مهاجرت پوشه روسی در دسترس نیست.');
+    $oldDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru-RU';
+    $newDirectory = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'ru';
+    if (is_link($oldDirectory) || is_link($newDirectory)) {
+        throw new RuntimeException('پوشه روسی شامل پیوند نمادین است؛ مهاجرت متوقف شد.');
+    }
+    if (is_dir($oldDirectory) && !is_dir($newDirectory)) {
+        if (!@rename($oldDirectory, $newDirectory)) throw new RuntimeException('انتقال پوشه خروجی روسی انجام نشد.');
+    } elseif (is_dir($oldDirectory) && is_dir($newDirectory)) {
+        $oldRoot = realpath($oldDirectory);
+        if ($oldRoot === false) throw new RuntimeException('پوشه قدیمی روسی قابل شناسایی نیست.');
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($oldDirectory, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($iterator as $item) {
+            $source = $item->getPathname();
+            if (is_link($source)) throw new RuntimeException('پیوند نمادین در پوشه قدیمی روسی شناسایی شد.');
+            $real = realpath($source);
+            if ($real === false || !str_starts_with($real, $oldRoot . DIRECTORY_SEPARATOR)) {
+                throw new RuntimeException('فایل روسی خارج از پوشه مجاز قرار دارد.');
+            }
+            $relative = substr($source, strlen($oldDirectory) + 1);
+            $target = $newDirectory . DIRECTORY_SEPARATOR . $relative;
+            if ($item->isDir()) {
+                if (file_exists($target) && !is_dir($target)) throw new RuntimeException('تعارض فایل و پوشه در خروجی روسی شناسایی شد.');
+                if (!is_dir($target) && !@mkdir($target, 0755, true) && !is_dir($target)) throw new RuntimeException('ساخت پوشه مقصد روسی انجام نشد.');
+                continue;
+            }
+            if (!$item->isFile()) throw new RuntimeException('نوع فایل ناشناخته در خروجی روسی شناسایی شد.');
+            if (is_file($target)) {
+                $oldHash = hash_file('sha256', $source);
+                $newHash = hash_file('sha256', $target);
+                if (!is_string($oldHash) || !is_string($newHash) || !hash_equals($oldHash, $newHash)) {
+                    throw new RuntimeException('دو فایل متفاوت در مسیر روسی قدیمی و جدید وجود دارند؛ هیچ‌کدام بازنویسی نشدند.');
+                }
+                if (!@unlink($source)) throw new RuntimeException('پاک‌سازی نسخه تکراری فایل روسی انجام نشد.');
+                continue;
+            }
+            if (!is_dir(dirname($target)) && !@mkdir(dirname($target), 0755, true) && !is_dir(dirname($target))) {
+                throw new RuntimeException('ساخت مسیر مقصد فایل روسی انجام نشد.');
+            }
+            if (!@rename($source, $target)) throw new RuntimeException('انتقال فایل روسی انجام نشد.');
+        }
+        $directories = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($oldDirectory, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($directories as $directory) {
+            if ($directory->isDir() && !@rmdir($directory->getPathname())) throw new RuntimeException('پاک‌سازی پوشه‌های خالی روسی انجام نشد.');
+        }
+        if (is_dir($oldDirectory) && !@rmdir($oldDirectory)) throw new RuntimeException('حذف پوشه قدیمی روسی انجام نشد.');
+    }
+    $ownsTransaction = !$pdo->inTransaction();
+    if ($ownsTransaction) $pdo->beginTransaction();
+    try {
+        foreach ($tables as $table => $columns) {
+            if (!isset($available[$table])) continue;
+            foreach ($columns as $column) {
+                if (!in_array($column, $available[$table], true)) continue;
+                if ($column === 'locale') {
+                    $pdo->exec("UPDATE " . $table . " SET locale = 'ru' WHERE locale = 'ru-RU'");
+                } else {
+                    $pdo->exec("UPDATE " . $table . " SET " . $column . " = REPLACE(" . $column . ", 'published/ru-RU/', 'published/ru/') WHERE " . $column . " LIKE 'published/ru-RU/%'");
+                }
+            }
+        }
+        $pdo->exec("UPDATE mod_multilingual_languages SET locale = 'ru', url_prefix = 'ru' WHERE locale = 'ru-RU'");
+        if ($ownsTransaction) $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
+        throw $exception;
+    }
+    return true;
+}
+
 function cms_multilingual_seed_supported_languages(PDO $pdo): int
 {
+    cms_multilingual_migrate_legacy_russian_locale($pdo);
     $languages = [
         ['locale' => 'zh-CN', 'url_prefix' => 'zh', 'native_name' => '中文', 'english_name' => 'Chinese', 'direction' => 'ltr'],
         ['locale' => 'ar', 'url_prefix' => 'ar', 'native_name' => 'العربية', 'english_name' => 'Arabic', 'direction' => 'rtl'],
