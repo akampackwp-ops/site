@@ -4148,6 +4148,14 @@ function cms_multilingual_language_display_name(string $pageLocale, string $lang
             'fa' => 'персидский', 'ar' => 'арабский', 'en' => 'английский',
             'fr-FR' => 'французский', 'ru' => 'русский', 'zh-CN' => 'китайский', 'tr-TR' => 'турецкий',
         ],
+        'tr' => [
+            'fa' => 'Farsça', 'ar' => 'Arapça', 'en' => 'İngilizce',
+            'fr-FR' => 'Fransızca', 'ru' => 'Rusça', 'zh-CN' => 'Çince', 'tr-TR' => 'Türkçe',
+        ],
+        'zh' => [
+            'fa' => '波斯语', 'ar' => '阿拉伯语', 'en' => '英语',
+            'fr-FR' => '法语', 'ru' => '俄语', 'zh-CN' => '中文', 'tr-TR' => '土耳其语',
+        ],
     ];
     $pageLanguage = strtolower(explode('-', $pageLocale, 2)[0]);
     $localized = $labels[$pageLanguage][$languageLocale] ?? null;
