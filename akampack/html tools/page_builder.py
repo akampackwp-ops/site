@@ -165,15 +165,34 @@ def validate_spec(spec, page_name, site_root):
                 raise ValueError(f"Claim source not found in docs-brand: {source}")
     tokens=spec.get("design_tokens",{})
     if not isinstance(tokens,dict): raise ValueError("design_tokens must be an object.")
-    design={"content_width_px":1200,"corner_radius_px":8,"grid_gap_px":20}
-    for key,default in list(design.items()):
-        value=tokens.get(key,default)
+    design={"content_width_px":1200,"corner_radius_px":8,"grid_gap_px":20,
+            "font_size_px":16,"line_height":1.75,
+            "color_primary":"#2457a6","color_on_primary":"#ffffff",
+            "color_text":"#20242a","color_surface":"#ffffff",
+            "color_muted":"#68717d","color_border":"#d9dee5",
+            "font_family":"Arial, sans-serif"}
+    for key in ("content_width_px","corner_radius_px","grid_gap_px","font_size_px"):
+        value=tokens.get(key,design[key])
         if not isinstance(value,int) or isinstance(value,bool):
             raise ValueError(f"design_tokens.{key} must be an integer.")
         design[key]=value
     if not 960<=design["content_width_px"]<=1600: raise ValueError("content_width_px must be between 960 and 1600.")
     if not 0<=design["corner_radius_px"]<=32: raise ValueError("corner_radius_px must be between 0 and 32.")
     if not 8<=design["grid_gap_px"]<=48: raise ValueError("grid_gap_px must be between 8 and 48.")
+    if not 12<=design["font_size_px"]<=22: raise ValueError("font_size_px must be between 12 and 22.")
+    line_height=tokens.get("line_height",design["line_height"])
+    if not isinstance(line_height,(int,float)) or isinstance(line_height,bool) or not 1.3<=line_height<=2.2:
+        raise ValueError("design_tokens.line_height must be between 1.3 and 2.2.")
+    design["line_height"]=line_height
+    for key in ("color_primary","color_on_primary","color_text","color_surface","color_muted","color_border"):
+        value=tokens.get(key,design[key])
+        if not isinstance(value,str) or not re.fullmatch(r"#[0-9a-fA-F]{6}",value):
+            raise ValueError(f"design_tokens.{key} must be a six-digit hexadecimal color.")
+        design[key]=value.lower()
+    font_family=tokens.get("font_family",design["font_family"])
+    if not isinstance(font_family,str) or not re.fullmatch(r"[A-Za-z0-9 ,_-]{1,120}",font_family):
+        raise ValueError("design_tokens.font_family contains unsupported characters.")
+    design["font_family"]=font_family
     description=spec.get("description","")
     canonical=spec.get("canonical","")
     robots=spec.get("robots","index,follow")
@@ -331,7 +350,7 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
     meta.extend(render_section(section,prefix,i) for i,section in enumerate(spec["sections"],1))
     meta += ['</main>','</body>','</html>','']
     tokens=spec["design_tokens"]
-    css=f"""\n.{prefix} {{ width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid currentColor; padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__group {{ min-width:0; }}
+    css=f"""\n.{prefix} {{ --{prefix}-primary:{tokens["color_primary"]}; --{prefix}-on-primary:{tokens["color_on_primary"]}; --{prefix}-text:{tokens["color_text"]}; --{prefix}-surface:{tokens["color_surface"]}; --{prefix}-muted:{tokens["color_muted"]}; --{prefix}-border:{tokens["color_border"]}; width:min(calc(100% - 32px), {tokens["content_width_px"]}px); margin-inline:auto; color:var(--{prefix}-text); background:var(--{prefix}-surface); font-family:{tokens["font_family"]}; font-size:{tokens["font_size_px"]}px; line-height:{tokens["line_height"]}; }}\n.{prefix}__section {{ margin-block:clamp(32px, 6vw, 88px); }}\n.{prefix}__hero-copy {{ max-width:760px; }}\n.{prefix}__hero-copy h1 {{ margin:0 0 16px; line-height:1.2; }}\n.{prefix}__hero-copy p, .{prefix}__section > p {{ line-height:1.85; }}\n.{prefix}__hero-image {{ display:block; width:100%; height:auto; margin-block:24px; }}\n.{prefix}__grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__feature {{ min-width:0; padding:20px; border:1px solid var(--{prefix}-border); border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__button {{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; border:1px solid var(--{prefix}-primary); border-radius:{tokens["corner_radius_px"]}px; color:var(--{prefix}-on-primary); background:var(--{prefix}-primary); text-decoration:none; }}\n.{prefix}__split {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__split img {{ display:block; width:100%; height:auto; }}\n.{prefix}__split-image--left img {{ grid-column:1; grid-row:1; }}\n.{prefix}__steps {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; padding-inline-start:1.5em; }}\n.{prefix}__step {{ padding:16px; border:1px solid currentColor; border-radius:{tokens["corner_radius_px"]}px; }}\n.{prefix}__accordion-item {{ border-block-end:1px solid var(--{prefix}-border); padding-block:14px; }}\n.{prefix}__accordion-item summary {{ cursor:pointer; font-weight:600; }}\n.{prefix}__accordion-body {{ line-height:1.8; }}\n@media (max-width:760px) {{ .{prefix}__split, .{prefix}__steps {{ grid-template-columns:1fr; }} .{prefix}__split-image--left img, .{prefix}__split-image--left .{prefix}__split-copy {{ grid-column:auto; grid-row:auto; }} }}\n.{prefix}__gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:{tokens["grid_gap_px"]}px; }}\n.{prefix}__gallery-item {{ min-width:0; margin:0; }}\n.{prefix}__gallery-item img {{ display:block; width:100%; height:auto; }}\n.{prefix}__gallery-item figcaption {{ margin-block-start:8px; line-height:1.6; }}\n.{prefix}__group {{ min-width:0; }}
 .{prefix}__group--grid {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:{tokens["grid_gap_px"]}px; }}
 .{prefix}__group--stack {{ display:flex; flex-direction:column; gap:{tokens["grid_gap_px"]}px; }}
 .{prefix}__group--cols-1 {{ grid-template-columns:1fr; }}
@@ -346,7 +365,7 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__tab[aria-selected="true"] {{ border-color:currentColor; font-weight:700; }}
 .{prefix}__tab:focus-visible, .{prefix}__tab-panel:focus-visible {{ outline:2px solid currentColor; outline-offset:3px; }}
 .{prefix}__tab-panel {{ padding-block:18px; line-height:1.8; }}
-.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid currentColor; text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
+.{prefix}__table-wrap {{ max-width:100%; overflow-x:auto; }}\n.{prefix}__comparison {{ width:100%; border-collapse:collapse; text-align:start; }}\n.{prefix}__comparison th, .{prefix}__comparison td {{ padding:12px 14px; border:1px solid var(--{prefix}-border); text-align:start; vertical-align:top; }}\n.{prefix}__comparison thead th {{ font-weight:700; }}\n.{prefix} figure {{ margin:0; }}\n.{prefix} figure img {{ display:block; max-width:100%; height:auto; }}\n@media (max-width:760px) {{ .{prefix}__grid {{ grid-template-columns:1fr; }} }}\n"""
     if spec["dir"]=="rtl":
         css+=f".{prefix} {{ direction:rtl; }}\n"
     js_text=""
