@@ -387,6 +387,13 @@ def validation_audit_command(args):
     result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
+def compose_layout_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from layout_composer import write_composition_report
+    result = write_composition_report(args.spec, name, TOOL_DIR / "output" / "pages")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
 def build_page_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -512,6 +519,10 @@ def main():
     p = sub.add_parser("change-rollback", help="Restore files from the verified backups of an applied change plan.")
     p.add_argument("--plan", required=True, help="Applied change plan JSON path.")
     p.set_defaults(func=change_rollback_command)
+    p = sub.add_parser("compose-layout", help="Recommend a non-destructive visual composition for a structured page spec.")
+    p.add_argument("name", help="Target HTML filename, e.g. about.html")
+    p.add_argument("--spec", required=True, help="Structured page specification JSON.")
+    p.set_defaults(func=compose_layout_command)
     p = sub.add_parser("build-page", help="Compile a reviewed structured JSON specification into semantic HTML and isolated page CSS.")
     p.add_argument("name", help="Target HTML filename; create its skeleton first with add-page.")
     p.add_argument("--spec", required=True, help="Structured page specification JSON.")
