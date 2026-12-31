@@ -698,7 +698,7 @@ python .\\html_tools.py build-page about.html --spec ".\\output\\pages\\about.sp
 - بلوک اختصاصی صفحه در `output/page-new.css`
 - `output/pages/about.claim-ledger.json`
 
-کامپایلر متن را HTML-escape می‌کند، schemeهای خطرناک URL را رد می‌کند، مسیرهای منبع را از خروج از `docs-brand` منع می‌کند و از بازنویسی HTML یا CSS ویرایش‌شده خودداری می‌کند. متادیتای title/description، robots، canonical، Open Graph، Twitter Card و hreflang نیز از فیلدهای صریح مشخصات ساخته می‌شوند؛ robots فقط چهار حالت متداول index/follow را می‌پذیرد و canonical/alternate باید آدرس امن داشته باشند. CSS اولیه محافظه‌کارانه و واکنش‌گراست؛ اندازه عرض محتوا، شعاع گوشه‌ها و فاصله شبکه از طریق design_tokens قابل تنظیم‌اند و مقادیر پیش‌فرض آن‌ها مختص برند آکام‌پک نیست. این CSS هنوز جایگزین تحلیل CSS پایه یا بازبینی بصری نیست.
+کامپایلر متن را HTML-escape می‌کند، schemeهای خطرناک URL را رد می‌کند، مسیرهای منبع را از خروج از `docs-brand` منع می‌کند و از بازنویسی HTML یا CSS ویرایش‌شده خودداری می‌کند. متادیتای title/description، robots، canonical، Open Graph، Twitter Card و hreflang نیز از فیلدهای صریح مشخصات ساخته می‌شوند؛ robots فقط چهار حالت متداول index/follow را می‌پذیرد و canonical/alternate باید آدرس امن داشته باشند. CSS اولیه واکنش‌گراست و برای split، steps و accordion نیز قواعد محدود به صفحه تولید می‌کند. آکاردئون از عناصر بومی details/summary استفاده می‌کند و برای کارکرد پایه به JavaScript نیاز ندارد. اندازه عرض محتوا، شعاع گوشه‌ها و فاصله شبکه از طریق design_tokens قابل تنظیم‌اند و مقادیر پیش‌فرض آن‌ها مختص برند آکام‌پک نیست. این CSS هنوز جایگزین تحلیل CSS پایه یا بازبینی بصری نیست.
 
 ### محدودیت‌ها و گام‌های بعد
 
