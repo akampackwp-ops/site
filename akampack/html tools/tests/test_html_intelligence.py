@@ -10,6 +10,40 @@ from html_intelligence import MarkupScan, analyze, css_selectors
 
 
 class MarkupScanTests(unittest.TestCase):
+    def test_library_global_audit_flags_missing_provider_evidence(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.js").write_text('const slider = new Swiper(".gallery");', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [{"src": "/app.js"}]}},
+                {"app.js": {}}, root
+            )
+        finding = graph["library_global_dependencies"]["home.html"][0]
+        self.assertEqual(finding["library_global"], "Swiper")
+        self.assertEqual(finding["status"], "no-provider-evidence-in-static-script-list")
+        self.assertEqual(finding["used_by_scripts"], ["app.js"])
+
+    def test_library_global_audit_recognizes_matching_vendor_script_url(self):
+        from html_intelligence import build_javascript_dependency_graph
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.js").write_text('new Swiper(".gallery");', encoding="utf-8")
+            (root / "swiper-bundle.min.js").write_text('window.Swiper = function() {};', encoding="utf-8")
+            graph = build_javascript_dependency_graph(
+                {"home.html": {"script_refs": [
+                    {"src": "/app.js"}, {"src": "https://cdn.example/swiper-bundle.min.js"}
+                ]}},
+                {"app.js": {}, "swiper-bundle.min.js": {}}, root
+            )
+        finding = graph["library_global_dependencies"]["home.html"][0]
+        self.assertEqual(finding["status"], "provider-script-evidence-found")
+        self.assertEqual(finding["provider_evidence"][0]["evidence"], "script-url-name")
+
     def test_javascript_graph_detects_cross_script_function_dependencies_and_order(self):
         from html_intelligence import build_javascript_dependency_graph
         import tempfile
