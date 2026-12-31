@@ -109,6 +109,9 @@ $assert(is_string($seo)
     && str_contains($seo, "SELECT public_id, robots FROM content_items")
     && str_contains($seo, "str_starts_with(\$localeRobots[\$locale] ?? 'index,follow', 'index,')"),
     'sitemap index pagination counts sources with either an indexable source URL or an independently indexable translation');
+$assert(str_contains($seo, '$hasIndexableHomepage = $homepageId <= 0')
+    && str_contains($seo, "isset(\$translationGroups[\$homePublicIdForCount]['page'][\$locale])"),
+    'selected translated homepage counts follow the effective entry-level robots policy used by the page sitemap');
 $assert(str_contains($index, "cms_menu_repository_find_published_by_slug") && str_contains($index, "primary_menu_slug"), 'public shell loads the published primary menu');
 $assert(str_contains($index, 'noopener noreferrer'), 'new-tab menu links prevent opener access');
 $assert(str_contains($index, '$basePath . $url'), 'absolute internal menu links respect subdirectory installations');
