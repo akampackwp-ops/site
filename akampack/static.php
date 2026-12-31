@@ -717,6 +717,35 @@ if ($canServe) {
                 }
             }
             $fallbackLinks = [];
+            $pageSourceIdentity = '';
+            if (preg_match('~<html\\b[^>]*\\bdata-cms-source-id=["\\x27]([A-Z0-9]{26})["\\x27]~i', $html, $pageIdentityMatch) === 1) {
+                $pageSourceIdentity = strtoupper($pageIdentityMatch[1]);
+            }
+            $pageIdentityRoutes = [];
+            $pageIdentityMapFile = $published . DIRECTORY_SEPARATOR . 'locale-page-map.html';
+            if ($pageSourceIdentity !== '' && !is_link($pageIdentityMapFile)
+                && is_file($pageIdentityMapFile) && filesize($pageIdentityMapFile) <= 8_388_608
+                && is_readable($pageIdentityMapFile)) {
+                $pageIdentityMapRaw = file_get_contents($pageIdentityMapFile);
+                $pageIdentityMap = is_string($pageIdentityMapRaw) ? json_decode($pageIdentityMapRaw, true) : null;
+                if (is_array($pageIdentityMap) && ($pageIdentityMap['schema'] ?? null) === 1
+                    && is_array($pageIdentityMap['pages'] ?? null)
+                    && is_array($pageIdentityMap['pages'][$pageSourceIdentity] ?? null)) {
+                    $pageIdentityRoutes = $pageIdentityMap['pages'][$pageSourceIdentity];
+                }
+            }
+            $resolveLocalePageHref = static function (string $targetLocale, string $targetPrefix) use ($pageIdentityRoutes): string {
+                $relative = $pageIdentityRoutes[$targetLocale] ?? null;
+                if (!is_string($relative)
+                    || preg_match('~\\A(?:[\\p{L}\\p{M}\\p{N}\\x{200C}_-]+/)*index\\.html\\z~uD', $relative) !== 1) {
+                    return $targetPrefix === '' ? '/' : '/' . rawurlencode($targetPrefix) . '/';
+                }
+                $segments = explode('/', $relative);
+                array_pop($segments);
+                $encoded = array_map('rawurlencode', $segments);
+                $prefixPath = $targetPrefix === '' ? '' : '/' . rawurlencode($targetPrefix);
+                return $prefixPath . '/' . implode('/', $encoded) . '/';
+            };
             $languageLabels = [
                 'fa' => [
                     'fa' => 'فارسی', 'en' => 'انگلیسی', 'ar' => 'عربی',
@@ -748,7 +777,7 @@ if ($canServe) {
                 ],
             ];
             if ($locale !== 'fa' && !isset($existingLanguageLocales['fa'])) {
-                $fallbackLinks[] = '<li><a href="/" hreflang="fa">'
+                $fallbackLinks[] = '<li><a href="' . htmlspecialchars($resolveLocalePageHref('fa', ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" hreflang="fa">'
                     . htmlspecialchars($languageLabels[$locale]['fa'] ?? 'Persian', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                     . '</a></li>';
             }
@@ -761,8 +790,9 @@ if ($canServe) {
                     continue;
                 }
                 $label = $languageLabels[$locale][$targetLocale] ?? strtoupper($targetLocale);
-                $fallbackLinks[] = '<li><a href="/' . htmlspecialchars($prefix, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                    . '/" hreflang="' . htmlspecialchars($targetLocale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+                $targetHref = $resolveLocalePageHref($targetLocale, $prefix);
+                $fallbackLinks[] = '<li><a href="' . htmlspecialchars($targetHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    . '" hreflang="' . htmlspecialchars($targetLocale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
                     . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a></li>';
             }
             if ($fallbackLinks !== []) {
