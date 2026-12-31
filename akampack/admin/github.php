@@ -780,7 +780,7 @@ $legacyRetryableCount = count(array_filter($orders, static fn(array $order): boo
     && in_array(($order['module'] ?? ''), ['google_reports', 'content_studio'], true)
 ));
 $canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
-$canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;
+$canPublishOtherOrders = $canPublishOrders || ($languageWaitingCount + $languageSharedWaitingCount) > 0;
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
 $activeTab = in_array($postedAction, ['save_github', 'save_github_repository', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
@@ -924,12 +924,12 @@ $activeTab = in_array($postedAction, ['save_github', 'save_github_repository', '
 <?php if ($activeTab === 'orders'): ?>
 <section class="github-tab-panel">
 <section class="github-card github-card-wide">
-<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-translation"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_translation_notices"><button type="submit" class="github-retry-button"<?= $languageWaitingCount > 0 ? '' : ' disabled' ?>>ارسال فقط ترجمه‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
+<div class="github-order-heading"><div class="github-order-title"><h2>سفارش‌ها</h2><span class="github-status github-execution-mode"><?= ($githubConfig['order_execution_mode'] ?? 'manual') === 'openai' ? 'روش خودکار' : 'روش دستی' ?></span></div><div class="github-actions"><form method="post" class="github-retry-form github-action-refresh"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="refresh_all_orders"><button type="submit" class="github-retry-button">دریافت سفارش‌ها</button></form><form method="post" class="github-retry-form github-action-translation"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_translation_notices"><button type="submit" class="github-retry-button"<?= ($languageWaitingCount + $languageSharedWaitingCount) > 0 ? '' : ' disabled' ?>>ارسال فقط ترجمه‌ها</button></form><form method="post" class="github-retry-form github-action-publish"><input type="hidden" name="csrf" value="<?= cms_escape($csrf) ?>"><input type="hidden" name="action" value="publish_queued_orders"><input type="hidden" name="prepare_shared_indexes" value="1"><button type="submit" class="github-retry-button"<?= $canPublishOtherOrders ? ' data-has-publishable="1"' : ' disabled' ?>>ارسال سفارش‌ها</button></form></div></div>
 
 <?php if (count($moduleCounts) > 0 || $languageReviewsByLocale !== [] || $languageSharedReviewsByLocale !== []): ?>
 <div class="github-module-summary" aria-label="خلاصه سفارش‌ها بر اساس ماژول">
 <?php $moduleSummaryIndex = 0; $renderLanguageSummaryCard = static function () use ($languageReviewPrompt, $languageReviewsByLocale, $languageSharedWaitingCount): void {
-    $languageUnsentCount = $languageSharedWaitingCount;
+    $languageUnsentCount = 0;
     $languageSentCount = 0;
     foreach ($languageReviewsByLocale as $languageReviews) {
         foreach ($languageReviews as $languageReview) {
@@ -940,8 +940,9 @@ $activeTab = in_array($postedAction, ['save_github', 'save_github_repository', '
             }
         }
     }
+    $languageUnsentCount += $languageSharedWaitingCount;
 ?>
-<span class="github-module-summary-card"><strong><span>ترجمه محتوا</span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($languageReviewPrompt) ?>" aria-label="کپی دستورکار و موارد ترجمه" title="کپی دستورکار و موارد ترجمه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>نیازمند ترجمه: <?= $languageUnsentCount ?></span><span>سفارش ارسال‌شده: <?= $languageSentCount ?></span><span>اجزای مشترک معوق: <?= $languageSharedWaitingCount ?></span></span>
+<span class="github-module-summary-card"><strong><span>ترجمه محتوا</span><span class="github-chatgpt-prompt-wrap"><button type="button" class="github-chatgpt-prompt" data-chatgpt-prompt="<?= cms_escape($languageReviewPrompt) ?>" aria-label="کپی دستورکار و موارد ترجمه" title="کپی دستورکار و موارد ترجمه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><span class="github-chatgpt-prompt-feedback" data-copy-feedback aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>کپی شد</span></span></strong><span>نیازمند ترجمه: <?= $languageUnsentCount ?></span><span>سفارش ارسال‌شده: <?= $languageSentCount ?></span><span>تعداد اجزای مشترک معوق: <?= $languageSharedWaitingCount ?></span></span>
 <?php }; ?>
 
 <?php foreach ($moduleCounts as $moduleSlug => $moduleCount): ?>
