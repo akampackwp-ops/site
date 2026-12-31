@@ -140,14 +140,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 // Notice creation queues any newly missing/stale private drafts; build them before syncing draft HTML.
                 $translationBuild = cms_multilingual_process_queue($translationDb, 100);
                 $languageSync = cms_multilingual_sync_published_html_to_github($translationDb, 500, 'send');
-                $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
+                $draftBuildFailed = (int) ($translationBuild['failed'] ?? 0) > 0
+                    || (int) ($translationBuild['remaining'] ?? 0) > 0;
+                $draftSyncFailed = ($languageSync['failed'] ?? []) !== [];
+                if ($draftBuildFailed || $draftSyncFailed) {
+                    $languageNotices = ['published' => [], 'unchanged' => [], 'failed' => ['drafts-not-ready']];
+                } else {
+                    $languageNotices = cms_multilingual_publish_queued_translation_notices($translationDb, 500);
+                }
                 $languageSyncSummary = ' ساخت HTML: ' . (int) ($translationBuild['processed'] ?? 0)
-                    . ' انجام‌شده، ' . (int) ($translationBuild['failed'] ?? 0) . ' ناموفق؛ همگام‌سازی HTML زبان‌ها: '
+                    . ' انجام‌شده، ' . (int) ($translationBuild['failed'] ?? 0) . ' ناموفق، '
+                    . (int) ($translationBuild['remaining'] ?? 0) . ' باقی‌مانده؛ همگام‌سازی HTML زبان‌ها: '
                     . count($languageSync['synced'] ?? [])
-                    . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت؛ اعلان ترجمه: '
+                    . ' ارسال، ' . count($languageSync['pulled'] ?? []) . ' دریافت، '
+                    . count($languageSync['failed'] ?? []) . ' ناموفق؛ اعلان ترجمه: '
                     . count($languageNotices['published'] ?? []) . ' ارسال، '
                     . count($languageNotices['unchanged'] ?? []) . ' بدون تغییر، '
-                    . count($languageNotices['failed'] ?? []) . ' ناموفق.';
+                    . count($languageNotices['failed'] ?? []) . ' ناموفق.'
+                    . (($draftBuildFailed || $draftSyncFailed)
+                        ? ' سفارش تجمیعی منتشر نشد؛ تا آماده‌شدن همه پیش‌نویس‌های خصوصی و فایل‌های موقت GitHub هیچ سفارشی ارسال نمی‌شود.'
+                        : '');
             } catch (Throwable $languageSyncError) {
                 $languageSyncSummary = ' همگام‌سازی HTML زبان‌ها ناموفق بود؛ جزئیات در گزارش سرور ثبت شد.';
                 error_log('Manual multilingual HTML send failed: ' . get_class($languageSyncError));
