@@ -17,6 +17,8 @@ class PageBuilderTests(unittest.TestCase):
         (site/"docs-brand"/"facts.md").write_text("# Verified\nCapacity: 20 units.",encoding="utf-8")
         spec={"title":"About <Company>","lang":"fa","dir":"rtl","description":"A description",
           "design_tokens":{"content_width_px":1320,"corner_radius_px":12,"grid_gap_px":24},
+          "canonical":"https://example.test/about","robots":"index,follow",
+          "og_image":"/media/about.jpg","alternates":[{"lang":"en","href":"https://example.test/en/about"}],
           "sections":[{"type":"hero","heading":"Hello <script>","body":"Welcome & enjoy","eyebrow":"Intro","href":"/contact","cta_label":"Contact"},
             {"type":"feature-grid","heading":"Benefits","items":[{"title":"One","body":"First"},{"title":"Two","body":"Second"}]},
             {"type":"prose","heading":"Details","paragraphs":["Paragraph one","Paragraph two"]}],
@@ -28,7 +30,7 @@ class PageBuilderTests(unittest.TestCase):
             out,site,spec,page=self.fixture(Path(td))
             result=build_page(out,"about.html",spec,site)
             html=page.read_text(encoding="utf-8")
-            self.assertIn("&lt;Company&gt;",html)
+            self.assertIn("&lt;Company&gt;",html)\n            self.assertIn("og:image",html)\n            self.assertIn("hreflang=\\"en\\"",html)\n            self.assertIn("name=\\"robots\\" content=\\"index,follow\\"",html)
             self.assertIn("&lt;script&gt;",html)
             self.assertIn("<main class=\"page-about\">",html)
             self.assertEqual(html.count("<h1>"),1)
@@ -67,6 +69,11 @@ class PageBuilderTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"}],
                   "claims":[{"text":"Fact","sources":["facts.md"]}]},"about.html","")
+    def test_rejects_invalid_robots_directive(self):
+        with self.assertRaises(ValueError):
+            validate_spec({"title":"T","robots":"index,follow;noarchive",
+              "sections":[{"type":"hero","heading":"H"}]},"about.html","")
+
     def test_rejects_unsafe_design_token_ranges(self):
         with self.assertRaises(ValueError):
             validate_spec({"title":"T","sections":[{"type":"hero","heading":"H"}],
