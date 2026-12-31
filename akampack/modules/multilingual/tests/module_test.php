@@ -15,6 +15,7 @@ $manifest = json_decode((string) file_get_contents($moduleRoot . '/module.json')
 $moduleSource = (string) file_get_contents($moduleRoot . '/module.php');
 $serviceSource = (string) file_get_contents($moduleRoot . '/translation_service.php');
 $settingsSource = (string) file_get_contents($siteRoot . '/admin/settings.php');
+$staticSource = (string) file_get_contents($siteRoot . '/static.php');
 $workerSource = (string) file_get_contents($siteRoot . '/bin/multilingual-worker.php');
 $githubPanelSource = (string) file_get_contents($siteRoot . '/admin/github.php');
 $typographySource = (string) file_get_contents($siteRoot . '/assets/typography.css');
@@ -29,6 +30,15 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
 $assert(($manifest['version'] ?? '') === '1.18.76', 'direct HTML migration version is explicit');
+$assert(str_contains($staticSource, "'ru' => [")
+    && str_contains($staticSource, "'fr-FR' => [")
+    && str_contains($staticSource, "'tr-TR' => [")
+    && str_contains($staticSource, "'zh-CN' => [")
+    && str_contains($staticSource, '$enabledSwitcherLocales')
+    && str_contains($staticSource, '$normalizeSwitcherLocale')
+    && str_contains($staticSource, '$languageLabels[$locale][$languageTag]'),
+    'language switcher filters disabled locales, hides legacy aliases and localizes every configured language name');
+
 
 $updateStart = strpos($moduleSource, "'update' => static function (array \$context): void {");
 $updateEnd = $updateStart === false ? false : strpos($moduleSource, "'routes' => []", $updateStart);
