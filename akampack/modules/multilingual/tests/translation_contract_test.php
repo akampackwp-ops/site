@@ -184,7 +184,7 @@ $translationReceiveStart = strpos($githubAdmin, "if (\$action === 'receive_trans
 $translationReceiveEnd = strpos($githubAdmin, "} elseif (\$action === 'publish_translation_notices')", (int) $translationReceiveStart);
 $translationReceiveSource = $translationReceiveStart !== false && $translationReceiveEnd !== false
     ? substr($githubAdmin, $translationReceiveStart, $translationReceiveEnd - $translationReceiveStart) : '';
-$assert(str_contains($translationReceiveSource, "cms_multilingual_sync_published_html_to_github($translationDb, 500, 'receive')")
+$assert(str_contains($translationReceiveSource, 'cms_multilingual_sync_published_html_to_github($translationDb, 500, \'receive\')')
     && str_contains($translationReceiveSource, 'cms_multilingual_receive_shared_translation_deliveries($translationDb, 100)')
     && str_contains($translationReceiveSource, 'cms_multilingual_build_locale_map($translationDb)')
     && !str_contains($translationReceiveSource, 'cms_order_chatgpt_process_auto_events')
