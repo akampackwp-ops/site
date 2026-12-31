@@ -123,7 +123,7 @@ def summarize_interaction_dependencies(inventory):
     }
 
 
-def collect_interaction_issues(inventory, probes, page_errors, navigation_error=None):
+def collect_interaction_issues(inventory, probes, page_errors, navigation_error=None, focus_sequence=None):
     issues=[]
     for link in inventory.get("links",[]):
         if link.get("visible") and not link.get("text"): issues.append({"severity":"warning","code":"link-no-detectable-name","element":link})
@@ -159,6 +159,15 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
             issues.append({"severity":"error","code":"tab-activation-probe-failed","element":item})
         if item.get("kind")=="dialog" and item.get("probe")!="already-open" and (not item.get("opened") or not item.get("restored")):
             issues.append({"severity":"error","code":"dialog-open-close-probe-failed","element":item})
+    if focus_sequence is not None:
+        reached = {item.get("id") for item in focus_sequence if item and item.get("id")}
+        reached_text = {item.get("text") for item in focus_sequence if item and item.get("text")}
+        for control in inventory.get("controls", []):
+            if str(control.get("haspopup", "")).lower() == "menu" and control.get("visible") and not control.get("disabled"):
+                if control.get("id") and control["id"] not in reached:
+                    issues.append({"severity":"warning","code":"menu-trigger-not-seen-in-tab-traversal","element":control})
+                elif not control.get("id") and control.get("name") and control["name"] not in reached_text:
+                    issues.append({"severity":"info","code":"menu-trigger-not-identifiable-in-tab-traversal","element":control})
     if navigation_error: issues.append({"severity":"error","code":"navigation-failed","message":navigation_error})
     for error in page_errors: issues.append({"severity":"error","code":"javascript-runtime-error","message":error})
     return issues
@@ -181,7 +190,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       const name=e=>(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||e.value||'').replace(/\s+/g,' ').trim().slice(0,160);
       const all=sel=>Array.from(document.querySelectorAll(sel));
       const links=all('a[href]').map(e=>({text:name(e),href:e.href,visible:visible(e),target:e.target||'',disabled:e.getAttribute('aria-disabled')==='true'}));
-      const controls=all('button,input,select,textarea,[role=button],[role=menuitem],[role=tab],[role=checkbox],[role=switch],[aria-haspopup]').map(e=>{const target=e.getAttribute('aria-controls'),targetElement=target?document.getElementById(target):null;return {tag:e.tagName.toLowerCase(),type:e.type||'',role:e.getAttribute('role')||'',name:name(e),visible:visible(e),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',expanded:e.getAttribute('aria-expanded'),haspopup:e.getAttribute('aria-haspopup'),controls:target,controls_target_exists:!!targetElement,controls_target_role:targetElement?.getAttribute('role')||'',controls_target_visible:!!(targetElement&&visible(targetElement)),tabIndex:e.tabIndex};});
+      const controls=all('button,input,select,textarea,[role=button],[role=menuitem],[role=tab],[role=checkbox],[role=switch],[aria-haspopup]').map(e=>{const target=e.getAttribute('aria-controls'),targetElement=target?document.getElementById(target):null;return {id:e.id||'',tag:e.tagName.toLowerCase(),type:e.type||'',role:e.getAttribute('role')||'',name:name(e),visible:visible(e),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',expanded:e.getAttribute('aria-expanded'),haspopup:e.getAttribute('aria-haspopup'),controls:target,controls_target_exists:!!targetElement,controls_target_role:targetElement?.getAttribute('role')||'',controls_target_visible:!!(targetElement&&visible(targetElement)),tabIndex:e.tabIndex};});
       const forms=all('form').map(f=>({action:f.action||location.href,method:(f.method||'get').toLowerCase(),fields:Array.from(f.elements).filter(e=>e.name).map(e=>({name:e.name,type:e.type||e.tagName.toLowerCase(),required:!!e.required,disabled:!!e.disabled}))}));
       const details=all('details').map(e=>({open:e.open,summary:e.querySelector('summary')?.innerText||''}));
       const modalTriggers=all('[data-open]').map(e=>({label:name(e),target:e.getAttribute('data-open'),exists:!!document.getElementById(e.getAttribute('data-open'))}));
@@ -277,14 +286,14 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
                 focus=[]
                 for _ in range(min(inventory.get("focusableCount",0),40)):
                     page.keyboard.press("Tab")
-                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
+                    focus.append(page.evaluate("() => {const e=document.activeElement;return e?{tag:e.tagName.toLowerCase(),id:e.id||'',role:e.getAttribute('role')||'',text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),haspopup:e.getAttribute('aria-haspopup')||'',expanded:e.getAttribute('aria-expanded')||'',controls:e.getAttribute('aria-controls')||'',visible:!!(e.getBoundingClientRect().width&&e.getBoundingClientRect().height)}:null}"))
             except Exception as exc:
                 nav_error=str(exc)[:1200]; inventory={}; probes=[]; focus=[]
             snapshots.append({"inventory":inventory,"reversible_probes":probes,"keyboard_focus_sequence":focus,
                 "console_errors":console[:100],"page_errors":errors[:100],"failed_requests":failed[:100],"navigation_error":nav_error})
         finally: browser.close()
     snap=snapshots[0]; inv=snap["inventory"]
-    issues=collect_interaction_issues(inv,snap["reversible_probes"],snap["page_errors"],snap.get("navigation_error"))
+    issues=collect_interaction_issues(inv,snap["reversible_probes"],snap["page_errors"],snap.get("navigation_error"),snap["keyboard_focus_sequence"])
     dependency_graph = summarize_interaction_dependencies(inv)
     result={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"target":value,
       "status":"interaction_observation_requires_human_review","inventory":inv,"dependency_graph":dependency_graph,"reversible_probes":snap["reversible_probes"],
