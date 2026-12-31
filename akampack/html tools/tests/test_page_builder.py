@@ -672,4 +672,66 @@ class PageBuilderTests(unittest.TestCase):
                     validate_spec(raw,"about.html",site)
 
 
+    def test_factory_story_renders_three_variants_and_tracks_each_source(self):
+        for variant in ("timeline","editorial","process"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"].append({
+                    "type":"factory-story","heading":"Our documented journey",
+                    "eyebrow":"Company story","intro":"A sourced introduction to the company.",
+                    "source":"facts.md","variant":variant,"image_fit":"contain",
+                    "image":{"src":"/media/factory.jpg","alt":"Actual factory production hall"},
+                    "chapters":[
+                        {"title":"Origins","body":"The documented founding story.","source":"facts.md","date_label":"Company history","image":{"src":"/media/origins.jpg","alt":"Archival company photograph"}},
+                        {"title":"Production","body":"A documented description of the production site.","source":"facts.md"},
+                        {"title":"Today","body":"A current documented company description.","source":"facts.md"}
+                    ]
+                })
+                spec.write_text(json.dumps(raw),encoding="utf-8")
+                result=build_page(out,"about.html",spec,site)
+                html=page.read_text(encoding="utf-8")
+                ledger=json.loads(Path(result["claim_ledger"]).read_text(encoding="utf-8"))
+                story_claims=[x for x in ledger["claims"] if x.get("kind","").startswith("factory-story")]
+                self.assertEqual(len(story_claims),4)
+                self.assertTrue(all(x["sources"]==["facts.md"] for x in story_claims))
+                self.assertIn('page-about__factory-chapters--'+variant,html)
+                self.assertIn('<ol class="page-about__factory-chapters',html)
+                self.assertIn('<li class="page-about__factory-chapter">',html)
+                self.assertIn('alt="Actual factory production hall"',html)
+                self.assertIn('alt="Archival company photograph"',html)
+                self.assertIn('page-about__factory-hero-media--contain',html)
+                self.assertNotIn("style=",html)
+                css=(out/"page-new.css").read_text(encoding="utf-8")
+                self.assertIn(".page-about__factory-chapters--timeline",css)
+                self.assertIn("@media (max-width:760px)",css)
+
+    def test_factory_story_rejects_missing_or_unsafe_chapter_evidence(self):
+        base={
+            "type":"factory-story","heading":"Story","source":"facts.md",
+            "image":{"src":"/media/factory.jpg","alt":"Factory"},
+            "chapters":[
+                {"title":"One","body":"First","source":"facts.md"},
+                {"title":"Two","body":"Second","source":"facts.md"}
+            ]
+        }
+        invalid=[]
+        x=json.loads(json.dumps(base)); x["source"]="missing.md"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["chapters"][0]["source"]="../outside.md"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["chapters"][1].pop("source"); invalid.append(x)
+        x=json.loads(json.dumps(base)); x["chapters"]=[x["chapters"][0]]; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["chapters"]=[*x["chapters"]]*5; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["image"]["alt"]=" "; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["image"]["src"]="javascript:alert(1)"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["variant"]="unknown"; invalid.append(x)
+        x=json.loads(json.dumps(base)); x["chapters"][0]["image"]={"src":"/media/a.jpg","alt":" "}; invalid.append(x)
+        for section in invalid:
+            with self.subTest(section=section), tempfile.TemporaryDirectory() as td:
+                out,site,spec,page=self.fixture(Path(td))
+                raw=json.loads(spec.read_text(encoding="utf-8"))
+                raw["sections"].append(section)
+                with self.assertRaises(ValueError):
+                    validate_spec(raw,"about.html",site)
+
+
 if __name__=="__main__": unittest.main()
