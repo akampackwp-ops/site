@@ -391,7 +391,7 @@ def compose_layout_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from layout_composer import write_composition_report
-    result = write_composition_report(args.spec, name, TOOL_DIR / "output" / "pages")
+    visual_profile = Path(args.visual_profile).expanduser().resolve() if args.visual_profile else TOOL_DIR / "output" / "visual-profile.json"\n    result = write_composition_report(args.spec, name, TOOL_DIR / "output" / "pages", visual_profile)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 def build_page_command(args):
