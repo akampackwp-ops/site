@@ -330,14 +330,13 @@ $assert(str_contains($service, "(?:page|article)\\\\/[A-Za-z0-9_-]+\\\\.html"),
 $assert(str_contains($adminContent, "(\$type === 'article' ? 'article/' : '')")
     && !str_contains($adminContent, "(\$type === 'page' ? 'page/' : 'article/')"),
     'published content list links keep pages at the locale root and articles under /article/');
-$assert(str_contains($settingsContent, 'pending_body_html_path')
-    && str_contains($settingsContent, 'admin/multilingual-draft.php?source_id=')
-    && str_contains($settingsContent, 'پیش‌نویس‌های ترجمهٔ آمادهٔ بازبینی')
+$assert(!str_contains($settingsContent, 'admin/multilingual-draft.php?source_id=')
+    && !str_contains($settingsContent, 'پیش‌نویس‌های ترجمهٔ آمادهٔ بازبینی')
     && str_contains($draftDownload, "cms_require_permission('settings.manage')")
     && str_contains($draftDownload, 'Content-Disposition: attachment')
     && str_contains($draftDownload, 'is_link($current)')
     && str_contains($draftDownload, 'Cache-Control: private, no-store'),
-    'private section drafts are listed in language settings and downloadable only as authenticated no-store attachments');
+    'language settings stay uncluttered while the private draft endpoint remains authenticated and no-store');
 $assert(str_contains($translationsLanding, "/admin/settings.php?tab=languages")
     && str_contains($service, "pending_body_html_path = IF(:current_source = 1, NULL, pending_body_html_path)")
     && str_contains($service, 'cms_multilingual_purge_generated_file('),
