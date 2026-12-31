@@ -180,6 +180,21 @@ $assert(str_contains($githubAdmin, '$draftBuildFailed')
     && str_contains($githubAdmin, 'cms_multilingual_publish_queued_translation_notices($translationDb, 500)'),
     'aggregate translation orders are withheld until private drafts and exact temporary GitHub HTML files are ready');
 
+$translationActionStart = strpos($githubAdmin, "if ($action === 'publish_translation_notices')");
+$translationActionEnd = strpos($githubAdmin, "elseif ($action === 'publish_queued_orders')", (int) $translationActionStart);
+$genericActionStart = $translationActionEnd;
+$genericActionEnd = strpos($githubAdmin, "elseif ($action === 'refresh_all_orders')", (int) $genericActionStart);
+$translationActionSource = $translationActionStart !== false && $translationActionEnd !== false
+    ? substr($githubAdmin, $translationActionStart, $translationActionEnd - $translationActionStart) : '';
+$genericActionSource = $genericActionStart !== false && $genericActionEnd !== false
+    ? substr($githubAdmin, $genericActionStart, $genericActionEnd - $genericActionStart) : '';
+$assert(str_contains($translationActionSource, 'cms_multilingual_sync_published_html_to_github')
+    && str_contains($translationActionSource, 'cms_multilingual_publish_queued_translation_notices')
+    && !str_contains($genericActionSource, 'cms_multilingual_publish_queued_translation_notices')
+    && !str_contains($genericActionSource, 'cms_multilingual_sync_published_html_to_github')
+    && str_contains($githubAdmin, '$canPublishOtherOrders = $canPublishOrders;'),
+    'translation sending is isolated from the SEO and other-order publishing action');
+
 $aggregateRefreshStart = strpos($service, 'function cms_multilingual_refresh_sent_aggregate_order(');
 $aggregateRefreshEnd = is_int($aggregateRefreshStart) ? strpos($service, "\nfunction ", $aggregateRefreshStart + 10) : false;
 if (is_int($aggregateRefreshStart) && !is_int($aggregateRefreshEnd)) $aggregateRefreshEnd = strlen($service);
