@@ -404,11 +404,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $token = $_POST['github_token'] ?? null;
             if (!is_string($token)) throw new InvalidArgumentException('توکن GitHub معتبر نیست.');
             $result = cms_github_connection_save($token);
-            $notice = 'توکن حساب ' . $result['account'] . ' به‌صورت رمزنگاری‌شده ذخیره شد؛ برای تأیید دسترسی مخزن خصوصی و شاخه اصلی، «تست اتصال» را اجرا کنید.';
+            $notice = 'توکن حساب ' . $result['account'] . ' به‌صورت رمزنگاری‌شده ذخیره شد؛ برای تأیید دسترسی مخزن خصوصی و شاخه تنظیم‌شده، «تست اتصال» را اجرا کنید.';
             cms_security_audit_log('github_connection_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
+        } elseif ($action === 'save_github_repository') {
+            $repository = $_POST['github_repository'] ?? null;
+            $branch = $_POST['github_branch'] ?? null;
+            if (!is_string($repository) || !is_string($branch)) {
+                throw new InvalidArgumentException('مخزن و شاخه GitHub معتبر نیستند.');
+            }
+            $savedRepository = cms_github_repository_settings_save($repository, $branch, true);
+            $notice = 'مخزن خصوصی ' . $savedRepository['repository'] . ' و شاخه ' . $savedRepository['branch'] . ' ذخیره و دسترسی نوشتن آن‌ها تأیید شد.';
+            cms_security_audit_log('github_repository_settings_updated', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'test_github') {
             $result = cms_github_connection_test();
-            $notice = 'اتصال حساب، دسترسی نوشتن مخزن خصوصی و شاخه main با موفقیت تأیید شد؛ حساب متصل: ' . $result['login'];
+            $settings = cms_github_repository_settings();
+            $notice = 'اتصال حساب، دسترسی نوشتن مخزن خصوصی ' . $settings['repository'] . ' و شاخه ' . $settings['branch'] . ' با موفقیت تأیید شد؛ حساب متصل: ' . $result['login'];
             cms_security_audit_log('github_connection_tested', (string) $actor['username'], filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: null);
         } elseif ($action === 'disconnect_github') {
             if (($_POST['confirm_disconnect'] ?? '') !== 'yes') throw new InvalidArgumentException('برای قطع اتصال، تأیید صریح لازم است.');
@@ -427,7 +437,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
     && ($_POST['return_to_settings'] ?? '') === '1'
-    && in_array(($action ?? ''), ['toggle_github_connection', 'save_github', 'test_github', 'disconnect_github'], true)) {
+    && in_array(($action ?? ''), ['toggle_github_connection', 'save_github', 'save_github_repository', 'test_github', 'disconnect_github'], true)) {
     if ($error !== '') $_SESSION['github_connection_error'] = $error;
     else $_SESSION['github_connection_notice'] = $notice !== '' ? $notice : 'اتصال GitHub به‌روزرسانی شد.';
     header('Location: '.CMS_BASE_PATH.'/admin/settings.php?tab=connections', true, 303);
@@ -657,7 +667,7 @@ $canPublishOrders = ($publishableOrderCount + $legacyRetryableCount) > 0;
 $canPublishOtherOrders = $canPublishOrders || $languageWaitingCount > 0;
 $csrf = cms_csrf_token();
 $postedAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-$activeTab = in_array($postedAction, ['save_github', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
+$activeTab = in_array($postedAction, ['save_github', 'save_github_repository', 'test_github', 'disconnect_github', 'save_execution_mode'], true)
     ? 'settings'
     : (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? 'orders' : (($_GET['tab'] ?? 'orders') === 'settings' ? 'settings' : 'orders'));
 ?>
@@ -882,12 +892,13 @@ $promptJson = static function (mixed $value) use ($promptSensitiveRedactor): str
         return '[JSON details could not be encoded safely]';
     }
 };
-$moduleSourcePath = $promptActualModule === 'seo' ? 'akampack/seo/' : 'akampack/modules/' . $promptActualModule . '/';
+$siteRepositoryFolder = basename(dirname(__DIR__));
+$moduleSourcePath = $siteRepositoryFolder . '/' . ($promptActualModule === 'seo' ? 'seo/' : 'modules/' . $promptActualModule . '/');
 $promptLines = [
     '# دستورکار انجام سفارش‌های Kaveh CMS',
     '',
-    'مخزن: akampackwp-ops/site',
-    'شاخه: main',
+    'مخزن: ' . $repositorySettings['repository'],
+    'شاخه: ' . $repositorySettings['branch'],
     'ماژول: ' . $moduleCount['label'] . ' (' . $promptActualModule . ')',
     'مسیر کد ماژول برای بررسی: ' . $moduleSourcePath,
     '',
