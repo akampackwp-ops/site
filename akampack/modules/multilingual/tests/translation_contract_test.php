@@ -645,7 +645,7 @@ $assert($rejectedNonAsciiDigits, 'published target HTML rejects all non-ASCII de
 cms_multilingual_assert_target_html_localized('<main><h1>English title</h1><p>Product 250 and LDPE</p></main>', 'en');
 cms_multilingual_assert_target_html_localized('<main><h1>عنوان عربي 25</h1><p>منتج LDPE</p></main>', 'ar');
 cms_multilingual_assert_target_html_localized('<main><h1>Русский заголовок 25</h1></main>', 'ru');
-$accessibilitySourceHtml = '<main><svg aria-label="برچسب فارسی"><title>عنوان SVG فارسی</title><desc>شرح SVG فارسی</desc></svg><textarea placeholder="راهنمای فارسی">متن پیش‌فرض فارسی</textarea><noscript>جاوااسکریپت غیرفعال است</noscript><button aria-description="شرح دکمه فارسی" data-tooltip="راهنمای فارسی">ارسال</button><input type="submit" value="ارسال فارسی"><input type="hidden" value="technical-token"></main>';
+$accessibilitySourceHtml = '<main><svg aria-label="برچسب فارسی"><title>عنوان SVG فارسی</title><desc>شرح SVG فارسی</desc></svg><textarea placeholder="راهنمای فارسی">متن پیش‌فرض فارسی</textarea><noscript>جاوااسکریپت غیرفعال است</noscript><button aria-description="شرح دکمه فارسی" data-tooltip="راهنمای فارسی" data-bs-title="عنوان راهنمای فارسی">ارسال</button><select><optgroup label="گروه فارسی"><option value="x">گزینه فارسی</option></optgroup></select><input type="submit" value="ارسال فارسی"><input type="hidden" value="technical-token"></main>';
 $accessibilityTextNodes = cms_multilingual_html_text_transform($accessibilitySourceHtml);
 $accessibilityAttributeNodes = cms_multilingual_html_attribute_transform($accessibilitySourceHtml);
 $accessibilityRejected = false;
@@ -655,8 +655,11 @@ $inputValueNodes = array_values(array_filter(
     $accessibilityAttributeNodes['nodes'],
     static fn (array $node): bool => ($node['attribute'] ?? '') === 'value'
 ));
-$assert(count($accessibilityTextNodes['nodes']) >= 5
-    && count($accessibilityAttributeNodes['nodes']) >= 5
+$accessibilityAttributeNames = array_column($accessibilityAttributeNodes['nodes'], 'attribute');
+$assert(count($accessibilityTextNodes['nodes']) >= 6
+    && count($accessibilityAttributeNodes['nodes']) >= 7
+    && in_array('data-bs-title', $accessibilityAttributeNames, true)
+    && in_array('label', $accessibilityAttributeNames, true)
     && count($inputValueNodes) === 1
     && ($inputValueNodes[0]['source'] ?? '') === 'ارسال فارسی'
     && $accessibilityRejected,
