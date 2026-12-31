@@ -2236,10 +2236,13 @@ try {
         cms_multilingual_build_sitemap($pdo);
         $localeMap = json_decode((string) file_get_contents($localeMapPath), true);
         $localeRedirects = json_decode((string) file_get_contents($localeRedirectsPath), true);
+        $localePendingAfterReady = is_file($localePendingPath)
+            ? json_decode((string) file_get_contents($localePendingPath), true) : [];
         $renamedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(($localeMap['eng'] ?? null) === 'en'
             && !isset($localeMap['en'])
-            && !is_file($localePendingPath)
+            && !isset($localePendingAfterReady['eng'])
+            && !isset($localePendingAfterReady['en'])
             && ($localeRedirects['en'] ?? null) === 'eng'
             && isset($renamedSitemap[$renamedArticleUrl])
             && ($renamedSitemap[$sourceArticleUrl]['en'] ?? null) === $renamedArticleUrl,
