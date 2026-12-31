@@ -413,6 +413,19 @@ def layout_previews_command(args):
                                    site_root=site_root, overwrite=args.overwrite, expected_page=name)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
+def layout_scorecard_command(args):
+    ensure_workspace()
+    name = validate_page_name(args.name)
+    from layout_scorecard import compare_layout_previews
+    result = compare_layout_previews(args.manifest, TOOL_DIR / "output" / "pages",
+                                    evidence_path=args.evidence)
+    if Path(result["page"]).name != name:
+        raise SystemExit(f"Preview manifest page mismatch: expected {name}, got {result['page']}.")
+    print(json.dumps({"json": result["json_path"], "markdown": result["markdown_path"],
+                      "status": result["status"], "concepts": len(result["concepts"]),
+                      "automatic_winner": result["selection_policy"]["automatic_winner"],
+                      "approval": result["approval"]}, ensure_ascii=False, indent=2))
+
 def build_page_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
@@ -553,6 +566,11 @@ def main():
     p.add_argument("--site-root", help="Override configured site root for docs-brand claim-source checks.")
     p.add_argument("--overwrite", action="store_true", help="Replace this page's existing isolated preview directory.")
     p.set_defaults(func=layout_previews_command)
+    p = sub.add_parser("layout-scorecard", help="Compare measurable structure, content, CSS, browser and accessibility evidence for three concepts.")
+    p.add_argument("name", help="Target HTML filename matching the preview manifest.")
+    p.add_argument("--manifest", required=True, help="preview-manifest.json from layout-previews.")
+    p.add_argument("--evidence", help="Optional JSON mapping concept IDs to browser_audit and accessibility_audit report paths.")
+    p.set_defaults(func=layout_scorecard_command)
     p = sub.add_parser("build-page", help="Compile a reviewed structured JSON specification into semantic HTML and isolated page CSS.")
     p.add_argument("name", help="Target HTML filename; create its skeleton first with add-page.")
     p.add_argument("--spec", required=True, help="Structured page specification JSON.")
