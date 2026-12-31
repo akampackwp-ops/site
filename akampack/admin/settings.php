@@ -791,7 +791,7 @@ try {
 $multilingualEnabled = ($moduleState['multilingual']['status'] ?? null) === 'active'
     && cms_user_has_permission((int) $actor['id'], 'settings.manage');
 $languageCatalog = [
-    'zh-CN' => ['native_name' => 'چینی ساده‌شده', 'url_prefix' => 'zh', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
+    'zh-CN' => ['native_name' => 'چینی', 'url_prefix' => 'zh', 'english_name' => 'Chinese (Simplified)', 'direction' => 'ltr'],
     'ar' => ['native_name' => 'عربی', 'url_prefix' => 'ar', 'english_name' => 'Arabic', 'direction' => 'rtl'],
     'fr-FR' => ['native_name' => 'فرانسوی', 'url_prefix' => 'fr', 'english_name' => 'French', 'direction' => 'ltr'],
     'en' => ['native_name' => 'انگلیسی', 'url_prefix' => 'en', 'english_name' => 'English', 'direction' => 'ltr'],
@@ -799,7 +799,6 @@ $languageCatalog = [
     'tr-TR' => ['native_name' => 'ترکی', 'url_prefix' => 'tr', 'english_name' => 'Turkish', 'direction' => 'ltr'],
 ];
 $languageOptions = [];
-$languageQueueStatus = [];
 $maintenanceModules = array_values(array_filter(
     cms_modules_catalog(),
     static fn (array $item): bool => ($item['status'] ?? '') !== 'invalid'
@@ -809,11 +808,6 @@ $maintenanceModules = array_values(array_filter(
 if ($multilingualEnabled) {
     require_once dirname(__DIR__) . '/modules/multilingual/translation_service.php';
     foreach (cms_multilingual_languages($pdo) as $language) $languageOptions[(string) $language['locale']] = $language;
-    try {
-        $languageQueueStatus = cms_multilingual_locale_queue_status($pdo);
-    } catch (Throwable $exception) {
-        error_log('Multilingual language queue status could not be read: ' . get_class($exception));
-    }
 }
 $translationDrafts = [];
 if ($multilingualEnabled) {
@@ -1144,26 +1138,7 @@ if (($settings['updated_at'] ?? null) === null) {
 <input type="hidden" name="action" value="save_languages">
 <div class="language-options">
 <?php foreach ($languageCatalog as $locale => $defaults): $saved = $languageOptions[$locale] ?? []; ?>
-<?php
-$queueState = $languageQueueStatus[$locale] ?? [];
-$buildPending = (int) ($queueState['build_pending'] ?? 0) + (int) ($queueState['build_processing'] ?? 0);
-$buildFailed = (int) ($queueState['build_failed'] ?? 0);
-if (empty($saved['is_enabled'])) {
-    $languageStatusText = 'غیرفعال';
-} elseif (!empty($saved['is_public_ready']) && $buildFailed > 0) {
-    $languageStatusText = 'منتشر · خطای بروزرسانی خروجی ' . $buildFailed;
-} elseif (!empty($saved['is_public_ready']) && $buildPending > 0) {
-    $languageStatusText = 'منتشر · بروزرسانی خروجی ' . $buildPending;
-} elseif (!empty($saved['is_public_ready'])) {
-    $languageStatusText = 'منتشر';
-} elseif ($buildFailed > 0) {
-    $languageStatusText = 'نیازمند تلاش مجدد · ' . $buildFailed;
-} elseif ($buildPending > 0) {
-    $languageStatusText = 'در حال ساخت خروجی · ' . $buildPending;
-} else {
-    $languageStatusText = 'در انتظار تکمیل';
-}
-?>
+
 <label class="language-option">
 <input type="checkbox" name="target_locales[]" value="<?= cms_escape($locale) ?>" <?= !empty($saved['is_enabled']) ? 'checked' : '' ?>>
 <span class="language-option-meta"><strong><?= cms_escape($defaults['native_name']) ?></strong></span>
