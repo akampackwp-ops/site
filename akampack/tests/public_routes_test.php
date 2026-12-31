@@ -18,6 +18,13 @@ $assert = static function (bool $condition, string $message) use (&$assertions):
         throw new RuntimeException('Public route test failed: ' . $message);
     }
 };
+$seoSource = file_get_contents($root . '/app/seo.php');
+$assert(is_string($seoSource)
+    && str_contains($seoSource, 'COALESCE(source.robots,')
+    && str_contains($seoSource, 'COALESCE(robots,')
+    && str_contains($seoSource, 'COALESCE(i.robots,')
+    && str_contains($seoSource, 'COALESCE(e.robots, l.robots) NOT LIKE \'noindex%\''),
+    'sitemap pagination, counts and translated URLs consistently exclude noindex source content and translations');
 $assert(is_string($static) && str_contains($static, '$pathHasSymlink'), 'static output rejects symlinked path components');
 $assert(str_contains($static, 'array_slice($segments, 2)'), 'static path checks begin below the locale root');
 $assert(str_contains($static, 'dirname($localeRootReal) === $publishedRootReal'), 'locale output directory must be a direct child of published root');
