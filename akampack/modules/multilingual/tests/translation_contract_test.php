@@ -128,6 +128,26 @@ $arabicDraft = cms_multilingual_prepare_translation_draft_html(
 );
 $assert(str_contains($arabicDraft, '<html lang="ar" dir="rtl">'),
     'the complete Arabic HTML draft retains RTL direction');
+$mirrorSourceHtml = '<!doctype html><html lang="fa" dir="rtl"><head><title>عنوان فارسی</title></head><body class="public-site"><main><section id="hero" class="hero"><h1>متن اصلی</h1></section></main></body></html>';
+$englishMirror = cms_multilingual_rewrite_mirrored_document_locale(
+    $mirrorSourceHtml, 'en', 'film-shiring/index.html', 'en', 'https://example.test'
+);
+$assert(str_contains($englishMirror, '<html lang="en" dir="ltr">')
+    && str_contains($englishMirror, '<section id="hero" class="hero"><h1>متن اصلی</h1></section>')
+    && str_contains($englishMirror, '<title>عنوان فارسی</title>'),
+    'English source mirroring changes only document locale metadata and preserves copied page content and markup');
+$arabicMirror = cms_multilingual_rewrite_mirrored_document_locale(
+    $mirrorSourceHtml, 'ar', 'film-shiring/index.html', 'ar', 'https://example.test'
+);
+$assert(str_contains($arabicMirror, '<html lang="ar" dir="rtl">')
+    && str_contains($arabicMirror, '<section id="hero" class="hero"><h1>متن اصلی</h1></section>'),
+    'Arabic source mirroring keeps RTL direction and preserves the copied page markup');
+$russianMirror = cms_multilingual_rewrite_mirrored_document_locale(
+    $mirrorSourceHtml, 'ru', 'film-shiring/index.html', 'ru', 'https://example.test'
+);
+$assert(str_contains($russianMirror, '<html lang="ru" dir="ltr">')
+    && str_contains($russianMirror, '<section id="hero" class="hero"><h1>متن اصلی</h1></section>'),
+    'Russian source mirroring receives LTR document metadata without changing copied content');
 $assert(str_contains($syncSource, 'Create source-derived translation HTML draft')
     && str_contains($syncSource, 'cms_multilingual_assert_html_translation_structure($sourceHtml, $draftHtml, $locale)')
     && str_contains($syncSource, 'pending_body_html_path')
