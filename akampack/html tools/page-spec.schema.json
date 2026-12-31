@@ -201,6 +201,12 @@
           },
           {
             "$ref": "#/$defs/stats"
+          },
+          {
+            "$ref": "#/$defs/logoCloud"
+          },
+          {
+            "$ref": "#/$defs/testimonials"
           }
         ]
       }
@@ -855,6 +861,111 @@
               "maxItems": 8,
               "items": {
                 "$ref": "#/$defs/statItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "logoItem": {
+      "type": "object",
+      "required": [
+        "name",
+        "src",
+        "alt"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "format": "uri-reference"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "href": {
+          "type": "string",
+          "format": "uri-reference"
+        }
+      },
+      "additionalProperties": false
+    },
+    "logoCloud": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "logo-cloud"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 24,
+              "items": {
+                "$ref": "#/$defs/logoItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "testimonialItem": {
+      "type": "object",
+      "required": [
+        "quote",
+        "source"
+      ],
+      "properties": {
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:)[^\\\\]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "testimonials": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "testimonials"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "$ref": "#/$defs/testimonialItem"
               }
             }
           }
