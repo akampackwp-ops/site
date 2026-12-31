@@ -61,6 +61,25 @@ $assert(str_contains($arabicMetadata, '<html lang="ar" dir="rtl">')
     && str_contains($arabicMetadata, 'rel="canonical" href="https://example.com/ar/blog/"')
     && str_contains($arabicMetadata, 'property="og:url" content="https://example.com/ar/blog/"'),
     'mirrored Arabic HTML receives RTL language metadata and preserves the Persian source directory name in its canonical URL');
+$structuredSource = '<!doctype html><html lang="fa" dir="rtl"><head><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","headline":"عنوان فارسی","url":"https://example.com/","inLanguage":"fa","mainEntity":{"@type":"Organization","url":"https://example.com/company"}}</script></head><body><main id="preserve-me"><h1>متن مبدأ</h1></main></body></html>';
+foreach ([
+    'en' => 'ltr',
+    'ru' => 'ltr',
+    'fr-FR' => 'ltr',
+    'tr-TR' => 'ltr',
+    'zh-CN' => 'ltr',
+    'ar' => 'rtl',
+] as $locale => $expectedDirection) {
+    $localized = cms_multilingual_rewrite_mirrored_document_locale(
+        $structuredSource, $locale, 'translated/index.html', strtolower(explode('-', $locale)[0]), 'https://example.com'
+    );
+    $assert(str_contains($localized, '<html lang="' . $locale . '" dir="' . $expectedDirection . '">')
+        && str_contains($localized, '"inLanguage":"' . $locale . '"')
+        && str_contains($localized, '"url":"https://example.com/' . strtolower(explode('-', $locale)[0]) . '/translated/"')
+        && str_contains($localized, '<h1>متن مبدأ</h1>')
+        && str_contains($localized, 'id="preserve-me"'),
+        'locale metadata and nested structured-data URL are normalized for ' . $locale . ' without changing translated body markup');
+}
 $featuredImageId = '01MASTFVG6F7CN3VKF72N2H3XY';
 $featuredMetadata = cms_multilingual_featured_image_metadata([
     'id' => $featuredImageId,
