@@ -72,7 +72,15 @@ def classify_url(url: str) -> tuple[str, str]:
     return language, route_key
 
 
-LANGUAGE_HREFLANG = {\n    "fa": "fa-IR",\n    "en": "en",\n    "ar": "ar",\n    "ru": "ru",\n    "fr-FR": "fr-FR",\n    "tr-TR": "tr-TR",\n    "zh-CN": "zh-CN",\n}
+LANGUAGE_HREFLANG = {
+    "fa": "fa-IR",
+    "en": "en",
+    "ar": "ar",
+    "ru": "ru",
+    "fr-FR": "fr-FR",
+    "tr-TR": "tr-TR",
+    "zh-CN": "zh-CN",
+}
 HREFLANG_LANGUAGE = {value: key for key, value in LANGUAGE_HREFLANG.items()}
 
 
