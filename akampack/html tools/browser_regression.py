@@ -294,8 +294,16 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
                 attribution = pixel.get("region_attribution", {})
                 for side in ("after", "before"):
                     for region in attribution.get(side, [])[:8]:
-                        selectors = ", ".join(rule.get("selector", "") for rule in region.get("matched_css_rules", [])[:3] if rule.get("selector"))
-                        lines.append(f"- Changed area · {side} · {region.get('element')} · {region.get('changed_samples')} changed samples · CSS: {selectors or 'no captured matched selector'}")
+                        rules = region.get("matched_css_rules", [])[:3]
+                        selectors = ", ".join(rule.get("selector", "") for rule in rules if rule.get("selector"))
+                        sources = ", ".join(rule.get("source", "") for rule in rules if rule.get("source"))
+                        contexts = ", ".join(context for rule in rules for context in rule.get("context", []) if context)
+                        inline = ", ".join(f"{item.get('property')}: {item.get('value')}" for item in region.get("inline_declarations", [])[:6])
+                        lines.append(
+                            f"- Changed area · {side} · {region.get('element')} · {region.get('changed_samples')} changed samples "
+                            f"· CSS selector: {selectors or 'not captured'} · source: {sources or 'not captured'} "
+                            f"· context: {contexts or 'none captured'} · inline: {inline or 'none captured'}"
+                        )
             elif pixel.get("status") != "unavailable":
                 lines.append(f"- Pixel comparison: {pixel.get('status')} — {pixel.get('reason', '')}")
             for change in row.get("layout_changes", []):
@@ -323,17 +331,26 @@ def compare_browser_audits(before_path, after_path, output_dir=None, page_name=N
                     if regions:
                         details.append(f'<li><strong>DOM regions with spatial overlap ({html.escape(side)}):</strong><ul>')
                         for region in regions[:8]:
-                            selectors = ", ".join(rule.get("selector", "") for rule in region.get("matched_css_rules", [])[:3] if rule.get("selector"))
+                            rules = region.get("matched_css_rules", [])[:3]
+                            selectors = ", ".join(rule.get("selector", "") for rule in rules if rule.get("selector"))
+                            sources = ", ".join(rule.get("source", "") for rule in rules if rule.get("source"))
+                            contexts = ", ".join(context for rule in rules for context in rule.get("context", []) if context)
                             declarations = "; ".join(
                                 f'{decl.get("property")}: {decl.get("value")}'
-                                for rule in region.get("matched_css_rules", [])[:2]
-                                for decl in rule.get("declarations", [])[:4]
+                                for rule in rules[:2] for decl in rule.get("declarations", [])[:4]
+                            )
+                            inline = "; ".join(
+                                f'{decl.get("property")}: {decl.get("value")}'
+                                for decl in region.get("inline_declarations", [])[:6]
                             )
                             details.append(
                                 f'<li>{html.escape(region.get("element", "element"))} · {region.get("changed_samples")} samples · '
                                 f'{html.escape(region.get("text", "")[:90])} · '
                                 f'Selector: {html.escape(selectors or "no captured matched selector")} · '
-                                f'CSS: {html.escape(declarations or "not captured")}</li>'
+                                f'Source: {html.escape(sources or "not captured")} · '
+                                f'Context: {html.escape(contexts or "none captured")} · '
+                                f'CSS: {html.escape(declarations or "not captured")} · '
+                                f'Inline: {html.escape(inline or "none captured")}</li>'
                             )
                         details.append('</ul><small>Spatial overlap is not proof of CSS causation.</small></li>')
                 if row.get("heatmap_href"):
