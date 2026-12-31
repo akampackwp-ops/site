@@ -131,6 +131,16 @@ def collect_interaction_issues(inventory, probes, page_errors, navigation_error=
         if not frag.get("exists"): issues.append({"severity":"error","code":"missing-fragment-target","element":frag})
     for trigger in inventory.get("modal_triggers",[]):
         if not trigger.get("exists"): issues.append({"severity":"error","code":"missing-modal-target","element":trigger})
+    for group in inventory.get("tab_groups", []):
+        if not group.get("tabs"):
+            issues.append({"severity":"warning","code":"tab-group-without-tabs","element":group})
+        for tab in group.get("tabs", []):
+            if not tab.get("controls"):
+                issues.append({"severity":"error","code":"tab-without-panel-reference","element":tab})
+            elif not tab.get("panel_exists"):
+                issues.append({"severity":"error","code":"tab-panel-target-missing","element":tab})
+        if group.get("tabs") and not any(tab.get("selected") for tab in group["tabs"]):
+            issues.append({"severity":"warning","code":"tab-group-without-selected-tab","element":group})
     for gallery in inventory.get("galleries",[]):
         if gallery.get("images_without_alt"): issues.append({"severity":"error","code":"gallery-image-missing-alt","element":gallery})
     for control in inventory.get("controls",[]):
@@ -165,12 +175,21 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       const name=e=>(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||e.value||'').replace(/\s+/g,' ').trim().slice(0,160);
       const all=sel=>Array.from(document.querySelectorAll(sel));
       const links=all('a[href]').map(e=>({text:name(e),href:e.href,visible:visible(e),target:e.target||'',disabled:e.getAttribute('aria-disabled')==='true'}));
-      const controls=all('button,input,select,textarea,[role=button],[role=menuitem],[role=tab],[role=checkbox],[role=switch]').map(e=>({tag:e.tagName.toLowerCase(),type:e.type||'',role:e.getAttribute('role')||'',name:name(e),visible:visible(e),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',expanded:e.getAttribute('aria-expanded'),controls:e.getAttribute('aria-controls'),tabIndex:e.tabIndex}));
+      const controls=all('button,input,select,textarea,[role=button],[role=menuitem],[role=tab],[role=checkbox],[role=switch]').map(e=>{const target=e.getAttribute('aria-controls');return {tag:e.tagName.toLowerCase(),type:e.type||'',role:e.getAttribute('role')||'',name:name(e),visible:visible(e),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',expanded:e.getAttribute('aria-expanded'),controls:target,controls_target_exists:!!(target&&document.getElementById(target)),tabIndex:e.tabIndex};});
       const forms=all('form').map(f=>({action:f.action||location.href,method:(f.method||'get').toLowerCase(),fields:Array.from(f.elements).filter(e=>e.name).map(e=>({name:e.name,type:e.type||e.tagName.toLowerCase(),required:!!e.required,disabled:!!e.disabled}))}));
       const details=all('details').map(e=>({open:e.open,summary:e.querySelector('summary')?.innerText||''}));
       const modalTriggers=all('[data-open]').map(e=>({label:name(e),target:e.getAttribute('data-open'),exists:!!document.getElementById(e.getAttribute('data-open'))}));
       const dialogs=all('dialog').map(e=>({id:e.id||'',open:e.open,modal:e.matches(':modal')}));
       const galleries=all('[class*="__gallery"]').map(e=>({className:typeof e.className==='string'?e.className:'',images:e.querySelectorAll('img').length,images_without_alt:Array.from(e.querySelectorAll('img')).filter(img=>!img.hasAttribute('alt')||!img.getAttribute('alt').trim()).length,captions:e.querySelectorAll('figcaption').length}));
+      const tabGroups=all('[data-tabs]').map((root,index)=>{
+        const tabs=Array.from(root.querySelectorAll('[role="tab"]')).map(tab=>{
+          const target=tab.getAttribute('aria-controls');
+          const panel=target?document.getElementById(target):null;
+          return {label:name(tab),controls:target||'',panel_exists:!!panel,panel_visible:!!(panel&&!panel.hidden&&getComputedStyle(panel).display!=='none'&&getComputedStyle(panel).visibility!=='hidden'),selected:tab.getAttribute('aria-selected')==='true'};
+        });
+        return {id:root.id||'',index,tabs};
+      });
+
       const dataAttributeElements=all('*').map(e=>{
         const attributes=Array.from(e.attributes).filter(a=>a.name.toLowerCase().startsWith('data-')).map(a=>a.name.toLowerCase()).sort();
         if(!attributes.length)return null;
@@ -184,7 +203,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       }).filter(Boolean).slice(0,500);
 
       const fragments=links.filter(x=>{try{const u=new URL(x.href);return u.origin===location.origin&&u.pathname===location.pathname&&u.hash;}catch(_){return false;}}).map(x=>({href:x.href,exists:!!document.getElementById(decodeURIComponent(new URL(x.href).hash.slice(1)))}));
-      return {url:location.href,title:document.title,links,controls,forms,details,modal_triggers:modalTriggers,dialogs,galleries,data_attribute_elements:dataAttributeElements,fragments,
+      return {url:location.href,title:document.title,links,controls,forms,details,modal_triggers:modalTriggers,dialogs,galleries,tab_groups:tabGroups,data_attribute_elements:dataAttributeElements,fragments,
         focusableCount:all('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])').filter(visible).length};
     }"""
     probe_script=r"""
@@ -265,7 +284,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
       "status":"interaction_observation_requires_human_review","inventory":inv,"dependency_graph":dependency_graph,"reversible_probes":snap["reversible_probes"],
       "keyboard_focus_sequence":snap["keyboard_focus_sequence"],"console_errors":snap["console_errors"],
       "page_errors":snap["page_errors"],"failed_requests":snap["failed_requests"],"issues":issues,
-      "summary":{"links":len(inv.get("links",[])),"controls":len(inv.get("controls",[])),"forms":len(inv.get("forms",[])),"modal_triggers":len(inv.get("modal_triggers",[])),"dialogs":len(inv.get("dialogs",[])),"galleries":len(inv.get("galleries",[])),"data_attribute_elements":len(inv.get("data_attribute_elements",[])),
+      "summary":{"links":len(inv.get("links",[])),"controls":len(inv.get("controls",[])),"forms":len(inv.get("forms",[])),"modal_triggers":len(inv.get("modal_triggers",[])),"dialogs":len(inv.get("dialogs",[])),"galleries":len(inv.get("galleries",[])),"data_attribute_elements":len(inv.get("data_attribute_elements",[])),"tab_groups":len(inv.get("tab_groups",[])),
         "focusable_count":inv.get("focusableCount",0),"keyboard_steps_observed":len(snap["keyboard_focus_sequence"]),
         "errors":sum(x["severity"]=="error" for x in issues),"warnings":sum(x["severity"]=="warning" for x in issues)},
       "safety":{"forms_submitted":False,"native_tab_buttons_clicked":True,"arbitrary_buttons_clicked":False,"links_clicked":False,"external_links_opened":False,"details_state_restored":True,"tab_state_restored":True},
