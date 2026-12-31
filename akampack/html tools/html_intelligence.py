@@ -344,6 +344,27 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         dataset_writes = sorted(set(re.findall(
             r"""\bdataset\.([a-zA-Z][\w]*)\s*(?:=(?!=)|\+=|\|\|=|&&=|\?\?=)""", raw
         )))
+        dataset_write_shapes = {}
+        for match in re.finditer(r"""\bdataset\.([a-zA-Z][\w]*)\s*=(?!=)\s*([^;\n]+)""", raw):
+            expression = match.group(2).strip()
+            if re.fullmatch(r"""["'][^"']*["']""", expression):
+                shape = "string-literal"
+            elif re.fullmatch(r"-?\d+(?:\.\d+)?", expression):
+                shape = "number-coerced-to-string"
+            elif expression in ("true", "false"):
+                shape = "boolean-coerced-to-string"
+            elif expression == "null":
+                shape = "null-coerced-to-string"
+            elif expression.startswith("JSON.stringify("):
+                shape = "json-text"
+            else:
+                shape = "unknown-expression-string-coercion"
+            dataset_write_shapes.setdefault(match.group(1), set()).add(shape)
+        dataset_read_expectations = {}
+        for match in re.finditer(r"""\b(JSON\.parse|Number|parseInt|parseFloat|Boolean)\s*\(\s*[^()]*?\.dataset\.([a-zA-Z][\w]*)""", raw):
+            expected = {"JSON.parse":"json", "Number":"number", "parseInt":"number", "parseFloat":"number", "Boolean":"boolean"}[match.group(1)]
+            dataset_read_expectations.setdefault(match.group(2), set()).add(expected)
+
         storage_reads = sorted(set(
             re.findall(r"""\b(?:localStorage|sessionStorage)\.getItem\s*\(\s*["']([^"']+)["']""", raw)
             + re.findall(r"""\b(?:localStorage|sessionStorage)\s*\[\s*["']([^"']+)["']\s*\]""", raw)
@@ -421,6 +442,8 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "imports": imports, "dom_selectors": selectors,
             "event_types": event_names, "dataset_properties": data_names,
             "dataset_writes": dataset_writes,
+            "dataset_write_shapes": {key: sorted(value) for key, value in dataset_write_shapes.items()},
+            "dataset_read_expectations": {key: sorted(value) for key, value in dataset_read_expectations.items()},
             "storage_reads": storage_reads, "storage_writes": storage_writes,
             "storage_write_shapes": {key: sorted(value) for key, value in storage_write_shapes.items()},
             "storage_read_expectations": {key: sorted(value) for key, value in storage_read_expectations.items()},
@@ -604,7 +627,14 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                 ("boolean-literal", "boolean"),
             }
             if channel == "dataset":
-                compatibility = "not_assessed_dom_value_shape"
+                writer_shapes = sorted({shape for writer in participants["writers"] for shape in file_summaries.get(writer["script"], {}).get("dataset_write_shapes", {}).get(key, [])})
+                reader_shapes = sorted({shape for reader in participants["readers"] for shape in file_summaries.get(reader["script"], {}).get("dataset_read_expectations", {}).get(key, [])})
+                if not writer_shapes or not reader_shapes or any("unknown" in shape for shape in writer_shapes):
+                    compatibility = "insufficient_static_evidence"
+                elif all((shape == "json-text" and expected == "json") or (shape in ("number-coerced-to-string", "string-literal") and expected == "number") or (shape == "boolean-coerced-to-string" and expected == "boolean") for shape in writer_shapes for expected in reader_shapes):
+                    compatibility = "static_shape_appears_compatible"
+                else:
+                    compatibility = "possible_value_shape_mismatch"
             elif not writer_shapes or not reader_shapes or "unknown-expression" in writer_shapes:
                 compatibility = "insufficient_static_evidence"
             elif all((shape, expected) in compatible_pairs for shape in writer_shapes for expected in reader_shapes):
