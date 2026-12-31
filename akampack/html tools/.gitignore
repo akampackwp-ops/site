@@ -1,0 +1,7 @@
+project.json
+references/*
+!references/.gitkeep
+images/*
+!images/.gitkeep
+output/*
+!output/.gitkeep
