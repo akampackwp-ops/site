@@ -351,6 +351,14 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         function_calls = sorted(set(
             re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(", raw)
         ))
+        global_assignments = sorted(set(
+            re.findall(r"\b(?:window|globalThis)\s*\.\s*([A-Za-z_$][\w$]*)\s*=", raw)
+            + re.findall(r"\b(?:window|globalThis)\s*\[\s*["']([A-Za-z_$][\w$]*)["']\s*\]\s*=", raw)
+        ))
+        global_reads = sorted(set(
+            re.findall(r"\b(?:window|globalThis)\s*\.\s*([A-Za-z_$][\w$]*)\b", raw)
+            + re.findall(r"\b(?:window|globalThis)\s*\[\s*["']([A-Za-z_$][\w$]*)["']\s*\]", raw)
+        ))
         # Conservative same-file TDZ/order hints for let/const/class bindings.
         code_only = re.sub(
             r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*" """.strip(),
@@ -381,6 +389,8 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
             "class_literals": class_names,
             "function_declarations": function_declarations,
             "function_calls": function_calls,
+            "global_assignments": global_assignments,
+            "global_reads": global_reads,
             "use_before_lexical_declaration": binding_findings,
             "dom_ready_hooks": bool(re.search(r"DOMContentLoaded|readyState", raw)),
         }
@@ -437,6 +447,39 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                 })
         if page_checks:
             library_dependency_audit[page_name] = page_checks
+
+    # Cross-file explicit browser-global property dependencies.
+    cross_script_global_dependencies = []
+    for page_name, loads in page_loads.items():
+        ordered = [item for item in loads if item.get("resolved_asset") in file_summaries]
+        for consumer_index, consumer in enumerate(ordered):
+            consumer_rel = consumer["resolved_asset"]
+            consumer_info = file_summaries[consumer_rel]
+            reads = set(consumer_info.get("global_reads", [])) - set(consumer_info.get("global_assignments", []))
+            for provider_index, provider in enumerate(ordered):
+                if consumer_index == provider_index:
+                    continue
+                provider_rel = provider["resolved_asset"]
+                provider_info = file_summaries[provider_rel]
+                provided = set(provider_info.get("global_assignments", []))
+                shared = sorted(reads & provided)
+                if not shared:
+                    continue
+                if consumer.get("async") or provider.get("async"):
+                    relation = "async-order-uncertain"
+                elif (consumer.get("type") or "").lower() == "module" or (provider.get("type") or "").lower() == "module":
+                    relation = "module-scope-or-execution-review"
+                elif provider_index < consumer_index:
+                    relation = "provider-listed-before-consumer"
+                else:
+                    relation = "provider-listed-after-consumer"
+                cross_script_global_dependencies.append({
+                    "page": page_name, "consumer_script": consumer_rel,
+                    "provider_script": provider_rel, "global_properties": shared,
+                    "execution_relation": relation,
+                    "review_level": "explicit_cross_script_global_property_dependency",
+                    "interpretation": "A window/globalThis property is assigned in one loaded script and read in another; conditional execution, overwrites and runtime scheduling are not proven."
+                })
 
     # Find cross-file function-call dependencies among classic page scripts.
     # This is intentionally limited to obvious literal declarations and call syntax.
@@ -584,6 +627,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "selector_markup_matches": selector_matches,
         "script_execution_timing": execution_timing,
         "cross_script_symbol_dependencies": symbol_dependencies,
+        "cross_script_global_dependencies": cross_script_global_dependencies,
         "library_global_dependencies": library_dependency_audit,
         "lexical_binding_order_findings": lexical_binding_order_findings,
         "potential_interaction_conflicts": interaction_conflicts,
