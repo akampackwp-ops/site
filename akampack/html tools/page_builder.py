@@ -766,7 +766,7 @@ def render_section(section, prefix, index):
             out.append(f'<a class="{prefix}__button" href="{esc(safe_url(section["href"]))}">{esc(section["cta_label"])}</a>')
     out.append("</section>")
     return "\n".join(out)
-def build_page(output_dir, page_name, spec_path, site_root="", approval_path=None):
+def build_page(output_dir, page_name, spec_path, site_root="", approval_path=None, preview=False):
     if Path(page_name).name!=page_name or not page_name.lower().endswith(".html"):
         raise SystemExit("Page name must be a simple HTML filename.")
     out=Path(output_dir).resolve(); pages=out/"pages"; page=pages/page_name
@@ -778,6 +778,8 @@ def build_page(output_dir, page_name, spec_path, site_root="", approval_path=Non
     try: spec=validate_spec(raw,page_name,site_root)
     except ValueError as exc: raise SystemExit(str(exc)) from exc
     authorization = None
+    if approval_path is None and not preview:
+        raise SystemExit("Build blocked: explicit human approval is required. Preview compilation must be explicitly marked preview=True.")
     if approval_path is not None:
         from build_authorization import validate_build_authorization
         authorization = validate_build_authorization(out, page_name, spec_path, approval_path, site_root)
