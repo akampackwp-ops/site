@@ -149,6 +149,9 @@ python .\\html_tools.py brand-knowledge
 
 python .\\html_tools.py review-knowledge F0001 approved --reason "Verified against the signed company profile."
 python .\\html_tools.py review-knowledge F0002 rejected --reason "This statement refers to a discontinued product."
+python .\\html_tools.py resolve-brand-conflict C0001 distinguish --reason "The values refer to different product lines and operating conditions."
+python .\\html_tools.py resolve-brand-conflict C0002 prefer_first --reason "The first source is signed and describes current production."
+
 ~~~
 
 خروجی‌ها:
