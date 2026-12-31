@@ -3357,14 +3357,7 @@ function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOut
         && ((string) $existingRow['direction'] !== $direction
             || (string) $existingRow['native_name'] !== trim($native)
             || (string) $existingRow['robots'] !== $robots);
-    $statement = $pdo->prepare(
-        'INSERT INTO mod_multilingual_languages (locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled)
-         VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, :robots, 0, :enabled)
-         ON DUPLICATE KEY UPDATE url_prefix = VALUES(url_prefix), native_name = VALUES(native_name),
-            english_name = VALUES(english_name), direction = VALUES(direction), robots = VALUES(robots),
-            is_enabled = VALUES(is_enabled), is_source = 0'
-    );
-    $statement->execute([
+    $languageValues = [
         'locale' => $locale,
         'url_prefix' => $urlPrefix,
         'native_name' => trim($native),
@@ -3372,7 +3365,36 @@ function cms_multilingual_save_language(PDO $pdo, array $input, bool $rebuildOut
         'direction' => $direction,
         'robots' => $robots,
         'enabled' => $enabled ? 1 : 0,
-    ]);
+    ];
+    if (is_array($existingRow)) {
+        // Update only the row identified by its locale primary identity. Never use
+        // MySQL ON DUPLICATE KEY UPDATE here: a collision on the unique url_prefix
+        // index can otherwise update a different language's row.
+        $statement = $pdo->prepare(
+            'UPDATE mod_multilingual_languages
+             SET url_prefix = :url_prefix, native_name = :native_name,
+                 english_name = :english_name, direction = :direction, robots = :robots,
+                 is_enabled = :enabled, is_source = 0
+             WHERE locale = :locale'
+        );
+        $statement->execute($languageValues);
+    } else {
+        // A plain INSERT intentionally lets the unique prefix constraint reject
+        // a concurrent collision instead of silently mutating its owner.
+        $statement = $pdo->prepare(
+            'INSERT INTO mod_multilingual_languages
+             (locale, url_prefix, native_name, english_name, direction, robots, is_source, is_enabled)
+             VALUES (:locale, :url_prefix, :native_name, :english_name, :direction, :robots, 0, :enabled)'
+        );
+        try {
+            $statement->execute($languageValues);
+        } catch (PDOException $exception) {
+            if ((string) $exception->getCode() === '23000') {
+                throw new InvalidArgumentException('این زبان یا پیشوند URL آن هم‌زمان توسط تنظیم دیگری ثبت شده است.');
+            }
+            throw $exception;
+        }
+    }
     $needsFreshPublicBuild = !$enabled
         || !is_array($existingRow)
         || (int) $wasEnabled !== 1
