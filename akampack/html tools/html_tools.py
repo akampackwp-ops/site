@@ -81,7 +81,10 @@ def workspace_root():
     raw = config.get("workspace_dir")
     if not raw:
         return TOOL_DIR
-    candidate = Path(raw).expanduser().resolve()
+    raw_path = Path(raw).expanduser()
+    if raw_path.is_symlink():
+        raise SystemExit("Configured project workspace cannot be a symbolic link.")
+    candidate = raw_path.resolve()
     workspaces = (TOOL_DIR / "workspaces").resolve()
     if candidate.parent != workspaces:
         raise SystemExit("Configured workspace path is outside the managed workspaces directory.")
@@ -90,7 +93,10 @@ def workspace_root():
 
 def project_workspace_for(folder_name):
     root = (TOOL_DIR / "workspaces").resolve()
-    candidate = (root / folder_name).resolve()
+    raw_candidate = root / folder_name
+    if raw_candidate.is_symlink():
+        raise SystemExit("Project workspace already exists as a symbolic link; refusing to use it.")
+    candidate = raw_candidate.resolve()
     if candidate.parent != root:
         raise SystemExit("Unsafe project workspace name.")
     return candidate
@@ -320,11 +326,11 @@ def validate_page_name(value):
 def add_page(args):
     active_root = ensure_workspace()
     name = validate_page_name(args.name)
-    page_path = TOOL_DIR / "output" / "pages" / name
+    page_path = workspace_root() / "output" / "pages" / name
     if page_path.exists():
         raise SystemExit(f"Page already exists; refusing to overwrite: {page_path}")
     for filename, markers in page_asset_files().items():
-        target = TOOL_DIR / "output" / filename
+        target = workspace_root() / "output" / filename
         if not target.exists():
             target.write_text("", encoding="utf-8")
         content = target.read_text(encoding="utf-8")
@@ -339,7 +345,7 @@ def add_page(args):
         encoding="utf-8"
     )
     for filename, markers in page_asset_files().items():
-        target = TOOL_DIR / "output" / filename
+        target = workspace_root() / "output" / filename
         start, end = (part.format(name=name) for part in markers)
         content = target.read_text(encoding="utf-8")
         section = f"{start}\n{end}\n"
@@ -353,7 +359,7 @@ def remove_page_sections(args):
     import re
     removed = []
     for filename, markers in page_asset_files().items():
-        target = TOOL_DIR / "output" / filename
+        target = workspace_root() / "output" / filename
         if not target.exists():
             continue
         start, end = (part.format(name=name) for part in markers)
@@ -363,7 +369,7 @@ def remove_page_sections(args):
         if count:
             target.write_text(updated.lstrip("\r\n"), encoding="utf-8")
             removed.append(filename)
-    page_path = TOOL_DIR / "output" / "pages" / name
+    page_path = workspace_root() / "output" / "pages" / name
     if args.delete_html and page_path.exists():
         page_path.unlink()
         print(f"Deleted HTML file: {page_path}")
@@ -375,35 +381,35 @@ def design_brief_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from design_brief import build_design_brief
-    result = build_design_brief(TOOL_DIR / "output", name, args.goal or "", args.audience or "", args.action or "")
+    result = build_design_brief(workspace_root() / "output", name, args.goal or "", args.audience or "", args.action or "")
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "readiness": result["brief"]["readiness"]}, ensure_ascii=False, indent=2))
 
 def page_architecture_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from page_architecture import build_page_architecture
-    result = build_page_architecture(TOOL_DIR / "output", name, args.goal or "", args.audience or "", args.action or "")
+    result = build_page_architecture(workspace_root() / "output", name, args.goal or "", args.audience or "", args.action or "")
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["plan"]["status"], "readiness": result["plan"]["readiness"]}, ensure_ascii=False, indent=2))
 
 def content_blueprint_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from content_blueprint import build_content_blueprint
-    result = build_content_blueprint(TOOL_DIR / "output", name)
+    result = build_content_blueprint(workspace_root() / "output", name)
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["blueprint"]["status"], "sections": len(result["blueprint"]["sections"]), "readiness": result["blueprint"]["readiness"]}, ensure_ascii=False, indent=2))
 
 def writing_packet_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from writing_packet import build_writing_packet
-    result = build_writing_packet(TOOL_DIR / "output", name, args.language or "fa", args.tone or "")
+    result = build_writing_packet(workspace_root() / "output", name, args.language or "fa", args.tone or "")
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "status": result["packet"]["status"], "sections": len(result["packet"]["sections"]), "approval": result["packet"]["approval"]}, ensure_ascii=False, indent=2))
 
 def quality_review_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from quality_review import review_copy
-    result = review_copy(TOOL_DIR / "output", name, args.draft or None)
+    result = review_copy(workspace_root() / "output", name, args.draft or None)
     print(json.dumps({"json": result["json"], "markdown": result["markdown"], "summary": result["review"]["summary"], "status": result["review"]["status"], "approval": result["review"]["approval"]}, ensure_ascii=False, indent=2))
 
 def layout_audit_command(args):
@@ -411,49 +417,49 @@ def layout_audit_command(args):
     name = validate_page_name(args.name)
     config_path = TOOL_DIR / "project.json"
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
-    html_path = Path(args.html).expanduser().resolve() if args.html else TOOL_DIR / "output" / "pages" / name
+    html_path = Path(args.html).expanduser().resolve() if args.html else workspace_root() / "output" / "pages" / name
     css_paths = [Path(x).expanduser().resolve() for x in (args.css or [])]
     if not css_paths:
         base = Path(config.get("base_site_root") or TOOL_DIR.parent).expanduser().resolve()
         css_paths = [base / "assets" / x for x in ("style.css", "rtl.css", "page.css")]
         css_paths = [x for x in css_paths if x.is_file()]
     from layout_audit import audit_layout
-    result = audit_layout(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
+    result = audit_layout(html_path, css_paths, workspace_root() / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "sections": len(result["sections"]), "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
 def browser_audit_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
-    target = args.target or str(TOOL_DIR / "output" / "pages" / name)
+    target = args.target or str(workspace_root() / "output" / "pages" / name)
     from browser_audit import run_browser_audit
-    result = run_browser_audit(target, TOOL_DIR / "output" / "pages", name, args.executable, args.timeout)
+    result = run_browser_audit(target, workspace_root() / "output" / "pages", name, args.executable, args.timeout)
     print(json.dumps({"json": result["json_path"], "markdown": result["markdown_path"], "summary": result["summary"], "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
 def visual_compare_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from visual_comparison import build_visual_comparison
-    result = build_visual_comparison(TOOL_DIR / "output", name, args.audit)
+    result = build_visual_comparison(workspace_root() / "output", name, args.audit)
     print(json.dumps({"gallery": result["gallery"], "prompt": result["prompt"], "positive_references": result["positive_reference_count"], "captures": len(result["captures"]), "status": result["status"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
 def change_plan_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from change_control import build_change_plan
-    target = args.plan or (TOOL_DIR / "output" / "pages" / f"{Path(name).stem}.change-plan.json")
-    result = build_change_plan(TOOL_DIR / "output", name, args.changes, target)
+    target = args.plan or (workspace_root() / "output" / "pages" / f"{Path(name).stem}.change-plan.json")
+    result = build_change_plan(workspace_root() / "output", name, args.changes, target)
     print(json.dumps({"plan": result["plan_path"], "diff": result["diff_path"], "status": result["plan"]["status"], "ready_changes": sum(x["status"] == "ready" for x in result["plan"]["changes"]), "rejected_changes": sum(x["status"] != "ready" for x in result["plan"]["changes"]), "approval_required": True}, ensure_ascii=False, indent=2))
 
 def change_apply_command(args):
     ensure_workspace()
     from change_control import apply_change_plan
-    result = apply_change_plan(TOOL_DIR / "output", args.plan, args.approve)
+    result = apply_change_plan(workspace_root() / "output", args.plan, args.approve)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 def change_rollback_command(args):
     ensure_workspace()
     from change_control import rollback_change_plan
-    result = rollback_change_plan(TOOL_DIR / "output", args.plan)
+    result = rollback_change_plan(workspace_root() / "output", args.plan)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 def validation_audit_command(args):
@@ -461,30 +467,30 @@ def validation_audit_command(args):
     name = validate_page_name(args.name)
     config_path = TOOL_DIR / "project.json"
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
-    html_path = Path(args.html).expanduser().resolve() if args.html else TOOL_DIR / "output" / "pages" / name
+    html_path = Path(args.html).expanduser().resolve() if args.html else workspace_root() / "output" / "pages" / name
     css_paths = [Path(x).expanduser().resolve() for x in (args.css or [])]
     if not css_paths:
         base = Path(config.get("base_site_root") or TOOL_DIR.parent).expanduser().resolve()
-        css_paths = [TOOL_DIR / "output" / x for x in ("style-new.css", "rtl-new.css", "page-new.css")]
+        css_paths = [workspace_root() / "output" / x for x in ("style-new.css", "rtl-new.css", "page-new.css")]
         css_paths += [base / "assets" / x for x in ("style.css", "rtl.css", "page.css")]
         css_paths = [x for x in css_paths if x.is_file()]
     from validation_audit import audit_page
-    result = audit_page(html_path, css_paths, TOOL_DIR / "output" / "pages", name)
+    result = audit_page(html_path, css_paths, workspace_root() / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
 def compose_layout_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from layout_composer import write_composition_report
-    visual_profile = Path(args.visual_profile).expanduser().resolve() if args.visual_profile else TOOL_DIR / "output" / "visual-profile.json"
-    result = write_composition_report(args.spec, name, TOOL_DIR / "output" / "pages", visual_profile)
+    visual_profile = Path(args.visual_profile).expanduser().resolve() if args.visual_profile else workspace_root() / "output" / "visual-profile.json"
+    result = write_composition_report(args.spec, name, workspace_root() / "output" / "pages", visual_profile)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 def layout_concepts_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from layout_concepts import write_concepts
-    result = write_concepts(args.spec, name, TOOL_DIR / "output" / "pages")
+    result = write_concepts(args.spec, name, workspace_root() / "output" / "pages")
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 def layout_previews_command(args):
@@ -494,7 +500,7 @@ def layout_previews_command(args):
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     site_root = args.site_root or config.get("site_root", "")
     from layout_previews import build_layout_previews
-    result = build_layout_previews(args.report, TOOL_DIR / "output" / "previews",
+    result = build_layout_previews(args.report, workspace_root() / "output" / "previews",
                                    site_root=site_root, overwrite=args.overwrite, expected_page=name)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
@@ -503,10 +509,10 @@ def layout_evolve_command(args):
     name = validate_page_name(args.name)
     from layout_evolution import compose_evolved_layout
     result = compose_evolved_layout(args.source, args.report, args.feedback,
-                                    TOOL_DIR / "output" / "pages" / f"{Path(name).stem}.layout-evolution",
+                                    workspace_root() / "output" / "pages" / f"{Path(name).stem}.layout-evolution",
                                     expected_page=name)
     print(json.dumps({"evolved_spec": result["evolved_spec"],
-                      "report": str(TOOL_DIR / "output" / "pages" / f"{Path(name).stem}.layout-evolution" / f"{Path(name).stem}.layout-evolution.json"),
+                      "report": str(workspace_root() / "output" / "pages" / f"{Path(name).stem}.layout-evolution" / f"{Path(name).stem}.layout-evolution.json"),
                       "status": result["status"], "changes": sum(1 for x in result["changes"] if x["changed"]),
                       "production_generation_authorized": result["approval"]["production_generation_authorized"]},
                      ensure_ascii=False, indent=2))
@@ -515,7 +521,7 @@ def layout_scorecard_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     from layout_scorecard import compare_layout_previews
-    result = compare_layout_previews(args.manifest, TOOL_DIR / "output" / "pages",
+    result = compare_layout_previews(args.manifest, workspace_root() / "output" / "pages",
                                     evidence_path=args.evidence, expected_page=name)
     print(json.dumps({"json": result["json_path"], "markdown": result["markdown_path"],
                       "status": result["status"], "concepts": len(result["concepts"]),
@@ -529,14 +535,14 @@ def build_page_command(args):
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     site_root = args.site_root or config.get("site_root", "")
     from page_builder import build_page
-    result = build_page(TOOL_DIR / "output", name, args.spec, site_root)
+    result = build_page(workspace_root() / "output", name, args.spec, site_root)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 def release_gate_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
     stem = Path(name).stem
-    pages = TOOL_DIR / "output" / "pages"
+    pages = workspace_root() / "output" / "pages"
     report_paths = {
         "validation": Path(args.validation).expanduser().resolve() if args.validation else pages / f"{stem}.validation-audit.json",
         "accessibility": Path(args.accessibility).expanduser().resolve() if args.accessibility else pages / f"{stem}.accessibility-audit.json",
@@ -553,34 +559,34 @@ def release_gate_command(args):
 def scenario_run_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
-    target = args.target or str(TOOL_DIR / "output" / "pages" / name)
+    target = args.target or str(workspace_root() / "output" / "pages" / name)
     from scenario_runner import run_scenarios
-    result = run_scenarios(target, args.scenario, TOOL_DIR / "output" / "pages", name, args.timeout)
+    result = run_scenarios(target, args.scenario, workspace_root() / "output" / "pages", name, args.timeout)
     print(json.dumps({"status": result["status"], "summary": result["summary"], "json": result.get("json_path"), "markdown": result.get("markdown_path"), "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
 def interaction_audit_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
-    target = args.target or str(TOOL_DIR / "output" / "pages" / name)
+    target = args.target or str(workspace_root() / "output" / "pages" / name)
     from interaction_audit import audit_interactions
-    result = audit_interactions(target, TOOL_DIR / "output" / "pages", name, args.timeout)
+    result = audit_interactions(target, workspace_root() / "output" / "pages", name, args.timeout)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
 def accessibility_audit_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
-    html_path = Path(args.html).expanduser().resolve() if args.html else TOOL_DIR / "output" / "pages" / name
+    html_path = Path(args.html).expanduser().resolve() if args.html else workspace_root() / "output" / "pages" / name
     from accessibility_audit import audit_accessibility
-    result = audit_accessibility(html_path, TOOL_DIR / "output" / "pages", name)
+    result = audit_accessibility(html_path, workspace_root() / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 
 def browser_compare_command(args):
     ensure_workspace()
     name = validate_page_name(args.name)
-    before = Path(args.before).expanduser().resolve() if args.before else TOOL_DIR / "output" / "pages" / f"{Path(name).stem}.browser-audit.before.json"
-    after = Path(args.after).expanduser().resolve() if args.after else TOOL_DIR / "output" / "pages" / f"{Path(name).stem}.browser-audit.json"
+    before = Path(args.before).expanduser().resolve() if args.before else workspace_root() / "output" / "pages" / f"{Path(name).stem}.browser-audit.before.json"
+    after = Path(args.after).expanduser().resolve() if args.after else workspace_root() / "output" / "pages" / f"{Path(name).stem}.browser-audit.json"
     from browser_regression import compare_browser_audits
-    result = compare_browser_audits(before, after, TOOL_DIR / "output" / "pages", name)
+    result = compare_browser_audits(before, after, workspace_root() / "output" / "pages", name)
     print(json.dumps({"json": result.get("json_path"), "markdown": result.get("markdown_path"), "summary": result["summary"], "approval": result["approval"]}, ensure_ascii=False, indent=2))
 def main():
     parser = argparse.ArgumentParser(description="Prepare a reusable, brand-aware HTML production workspace.")
