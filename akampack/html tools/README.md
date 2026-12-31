@@ -146,6 +146,9 @@ python .\\html_tools.py page-architecture about.html --goal "معرفی توان
 
 ~~~powershell
 python .\\html_tools.py brand-knowledge
+
+python .\\html_tools.py review-knowledge F0001 approved --reason "Verified against the signed company profile."
+python .\\html_tools.py review-knowledge F0002 rejected --reason "This statement refers to a discontinued product."
 ~~~
 
 خروجی‌ها:
