@@ -256,9 +256,83 @@ def _normalize_url(value):
         raise SystemExit(f"Browser audit target is neither an HTTP(S)/file URL nor an existing HTML file: {value}")
     return path.as_uri()
 
+def summarize_responsive_patterns(snapshots):
+    """Group repeated responsive symptoms by stable, conservative element identity."""
+    grouped = {}
+    for snapshot in snapshots:
+        viewport = snapshot.get("name", "unknown")
+        layout = snapshot.get("snapshot", {}).get("layoutDiagnostics", {})
+        candidates = []
+        candidates.extend(("text-clipping-candidate", item, {
+            "scroll_difference": item.get("scrollDifference")
+        }) for item in layout.get("textClippingCandidates", []))
+        candidates.extend(("small-touch-target", item, {
+            "width": item.get("targetWidth"), "height": item.get("targetHeight")
+        }) for item in layout.get("smallTouchTargets", []))
+        candidates.extend(("floating-control-overlap", pair.get("floating", {}), {
+            "overlap_ratio": pair.get("overlapRatio"),
+            "overlap_width": pair.get("overlapWidth"),
+            "overlap_height": pair.get("overlapHeight"),
+            "other_element": {
+                "id": pair.get("other", {}).get("id", ""),
+                "tag": pair.get("other", {}).get("tag", ""),
+                "classes": pair.get("other", {}).get("classes", []),
+                "text": pair.get("other", {}).get("text", "")[:100],
+            },
+        }) for pair in layout.get("floatingControlOverlaps", []))
+        occurrences = {}
+        for kind, element, measurement in candidates:
+            element = element or {}
+            element_id = str(element.get("id") or "").strip()
+            classes = tuple(str(x) for x in element.get("classes", [])[:4])
+            tag = str(element.get("tag") or "element")
+            text = " ".join(str(element.get("text") or "").split())[:100]
+            base = ("id:" + element_id) if element_id else "|".join((tag, ".".join(classes), text))
+            occurrences[base] = occurrences.get(base, 0) + 1
+            identity = base + ("" if element_id else f"|occurrence:{occurrences[base]}")
+            key = (kind, identity)
+            entry = grouped.setdefault(key, {
+                "kind": kind, "identity": identity,
+                "element": {"id": element_id, "tag": tag, "classes": list(classes), "text": text},
+                "viewports": [], "measurements": {}, "css_contexts": [],
+                "selectors": [], "sources": [],
+            })
+            if viewport not in entry["viewports"]:
+                entry["viewports"].append(viewport)
+            entry["measurements"][viewport] = measurement
+            evidence = element.get("cssEvidence") or {}
+            for rule in evidence.get("matchedRules", [])[:12]:
+                for context in rule.get("context", []):
+                    condition = context.get("condition")
+                    if condition:
+                        item = {"viewport": viewport, "condition": condition, "status": context.get("status", "unknown")}
+                        if item not in entry["css_contexts"]:
+                            entry["css_contexts"].append(item)
+                selector = rule.get("selector")
+                source = rule.get("source")
+                if selector and selector not in entry["selectors"]:
+                    entry["selectors"].append(selector)
+                if source and source not in entry["sources"]:
+                    entry["sources"].append(source)
+    patterns = []
+    for entry in grouped.values():
+        entry["viewport_count"] = len(entry["viewports"])
+        entry["scope"] = "multiple_viewports" if len(entry["viewports"]) > 1 else "single_observed_viewport"
+        entry["interpretation"] = (
+            "The same conservative element identity has a diagnostic signal in multiple captured viewports."
+            if len(entry["viewports"]) > 1 else
+            "The signal was observed in one captured viewport only; absence elsewhere is not proof of correctness."
+        )
+        patterns.append(entry)
+    return sorted(patterns, key=lambda item: (
+        -item["viewport_count"], item["kind"], item["identity"]
+    ))
+
+
 def summarize_snapshots(snapshots):
     return {
         "viewport_count": len(snapshots),
+        "responsive_patterns": summarize_responsive_patterns(snapshots),
         "horizontal_overflow_viewports": [x["name"] for x in snapshots if x["snapshot"].get("horizontalOverflow")],
         "broken_images": [
             {"viewport": x["name"], **image}
@@ -436,6 +510,24 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
                 if inline:
                     declarations = ", ".join(f"{x['property']}: {x['value']}" for x in inline[:8])
                     lines.append(f"    - inline style: {declarations}")
+    lines += ["", "## Cross-viewport responsive patterns"]
+    if summary.get("responsive_patterns"):
+        for pattern in summary["responsive_patterns"][:40]:
+            element = pattern.get("element", {})
+            identity = element.get("id") or " ".join(element.get("classes", [])) or element.get("tag") or "element"
+            viewports = ", ".join(pattern.get("viewports", []))
+            lines.append(
+                f"- {pattern['kind']} · {identity} · observed: {viewports} "
+                f"· {pattern['interpretation']}"
+            )
+            for context in pattern.get("css_contexts", [])[:6]:
+                lines.append(
+                    f"  - Media/supports context · {context['viewport']} · "
+                    f"{context['condition']} · {context['status']}"
+                )
+    else:
+        lines.append("- No responsive diagnostic patterns were captured.")
+
     lines += ["", "## Prioritized findings"]
     if summary["priority_findings"]:
         for finding in summary["priority_findings"]:
