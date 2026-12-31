@@ -883,6 +883,7 @@ def build_page(output_dir, page_name, spec_path, site_root=""):
 .{prefix}__editorial-block p {{ margin:0; line-height:{tokens["line_height"]}; }}
 .{prefix}__editorial-block-media {{ grid-column:2; margin:8px 0 0; overflow:hidden; border-radius:max(0px,{tokens["corner_radius_px"]-2}px); }}
 .{prefix}__editorial-block-media img {{ display:block; width:100%; height:auto; max-height:320px; object-fit:cover; }}
+.{prefix}__editorial-layout--asymmetric .{prefix}__editorial-block:nth-child(odd) {{ transform:translateY(8px); }}
 .{prefix}__editorial-layout--diptych {{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"opening opening" "image secondary" "blocks blocks"; }}
 .{prefix}__editorial-layout--diptych .{prefix}__editorial-image img, .{prefix}__editorial-layout--diptych .{prefix}__editorial-secondary img {{ aspect-ratio:5/4; min-height:220px; }}
 .{prefix}__editorial-layout--essay {{ grid-template-columns:minmax(0,1fr); grid-template-areas:"opening" "image" "blocks"; }}
