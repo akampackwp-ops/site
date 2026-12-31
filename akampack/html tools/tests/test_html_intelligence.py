@@ -40,7 +40,7 @@ class IntelligenceTests(unittest.TestCase):
             css = ".wrap { max-width: 1240px; } :root { --space: 1rem; }"
             (base / "assets" / "style.css").write_text(css, encoding="utf-8")
             (base / "assets" / "site.js").write_text("document.documentElement.dataset.ready='1'; el.classList.add('is-active');", encoding="utf-8")
-            html = '<html><head><title>Home</title><meta name="description" content="Home page"><link href="/" rel="canonical"><link rel="alternate" hreflang="fa" href="/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage"}</script></head><body><main class="wrap"><h1>Home</h1><img src="/media/a.webp" alt="Product"></main></body></html>'
+            html = '<html><head><title>Home</title><meta name="description" content="Home page"><link href="/" rel="canonical"><link rel="alternate" hreflang="fa" href="/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage"}</script></head><body><main class="wrap wrap" aria-labelledby="missing" style="color:red"><h1>Home</h1><img src="/media/a.webp" alt="Product"></main></body></html>'
             (base / "published" / "fa" / "index.html").write_text(html, encoding="utf-8")
             (root / "docs-cms" / "website-development" / "DEVELOPMENT_STANDARDS.md").write_text("# Rules\nReuse classes.", encoding="utf-8")
             (seo_root / "README.md").write_text("# SEO rules", encoding="utf-8")
@@ -62,6 +62,10 @@ class IntelligenceTests(unittest.TestCase):
             wrap = next(item for item in class_library["classes"] if item["class"] == "wrap")
             self.assertEqual(wrap["css_files"], ["style.css"])
             self.assertEqual(wrap["pages"], ["index.html"])
+            standards = json.loads((tool / "output" / "standards-findings.json").read_text(encoding="utf-8"))
+            self.assertEqual(standards["inline_styles"][0]["page"], "index.html")
+            self.assertEqual(standards["duplicate_class_tokens"][0]["classes"], ["wrap"])
+            self.assertEqual(standards["unresolved_accessibility_references"][0]["target"], "missing")
             data = json.loads((tool / "output" / "code-intelligence.json").read_text(encoding="utf-8"))
             self.assertIn("wrap", data["css"]["style.css"]["classes"])
             self.assertIn("is-active", data["dynamic_js_classes"])
