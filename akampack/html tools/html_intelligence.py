@@ -344,12 +344,59 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         class_names = sorted(set(re.findall(
             r"""(?:classList\.(?:add|remove|toggle|contains)|className\s*=|className\s*\+=)\s*(?:\(\s*)?["']([_a-zA-Z][\w-]*)""", raw
         )))
+        function_declarations = sorted(set(
+            re.findall(r"\\bfunction\\s+([A-Za-z_$][\\w$]*)\\s*\\(", raw)
+            + re.findall(r"\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async\\s*)?(?:function\\b|(?:\\([^)]*\\)|[A-Za-z_$][\\w$]*)\\s*=>)", raw)
+        ))
+        function_calls = sorted(set(
+            re.findall(r"(?<![\\w$.])([A-Za-z_$][\\w$]*)\\s*\\(", raw)
+        ))
         file_summaries[rel] = {
             "imports": imports, "dom_selectors": selectors,
             "event_types": event_names, "dataset_properties": data_names,
             "class_literals": class_names,
+            "function_declarations": function_declarations,
+            "function_calls": function_calls,
             "dom_ready_hooks": bool(re.search(r"DOMContentLoaded|readyState", raw)),
         }
+    # Find cross-file function-call dependencies among classic page scripts.
+    # This is intentionally limited to obvious literal declarations and call syntax.
+    symbol_dependencies = []
+    for page_name, loads in page_loads.items():
+        ordered = [item for item in loads if item.get("resolved_asset") in file_summaries]
+        for caller_index, caller in enumerate(ordered):
+            caller_rel = caller["resolved_asset"]
+            caller_info = file_summaries[caller_rel]
+            declared_here = set(caller_info.get("function_declarations", []))
+            calls = set(caller_info.get("function_calls", []))
+            for provider_index, provider in enumerate(ordered):
+                if caller_index == provider_index:
+                    continue
+                provider_rel = provider["resolved_asset"]
+                provider_info = file_summaries[provider_rel]
+                provided = set(provider_info.get("function_declarations", []))
+                shared_calls = sorted(calls & provided - declared_here)
+                if not shared_calls:
+                    continue
+                caller_type = (caller.get("type") or "").strip().lower()
+                provider_type = (provider.get("type") or "").strip().lower()
+                caller_module = caller_type == "module"
+                provider_module = provider_type == "module"
+                if caller_module or provider_module:
+                    execution_relation = "module-scope-not-assumed-global"
+                elif provider.get("async") or caller.get("async"):
+                    execution_relation = "async-order-uncertain"
+                elif provider_index < caller_index:
+                    execution_relation = "provider-listed-before-caller"
+                else:
+                    execution_relation = "provider-listed-after-caller"
+                symbol_dependencies.append({
+                    "page": page_name, "caller_script": caller_rel,
+                    "provider_script": provider_rel, "symbols": shared_calls,
+                    "execution_relation": execution_relation,
+                    "review_level": "cross_script_function_dependency_candidate",
+                    "interpretation": "A literal call in one file matches a function declaration in another; scope, conditional loading, and runtime execution are not proven."
+                })
     # Estimate browser scheduling semantics and flag obvious DOM-ready ordering risks.
     execution_timing = {}
     for page_name, loads in page_loads.items():
@@ -457,6 +504,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "pages": page_loads, "javascript_assets": file_summaries,
         "selector_markup_matches": selector_matches,
         "script_execution_timing": execution_timing,
+        "cross_script_symbol_dependencies": symbol_dependencies,
         "potential_interaction_conflicts": interaction_conflicts,
         "nodes": sorted(nodes.values(), key=lambda item: item["id"]),
         "edges": sorted(edges, key=lambda item: (item["from"], item["relation"], item["to"])),
