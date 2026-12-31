@@ -1799,12 +1799,13 @@ function cms_multilingual_assert_html_fields_preserve_protected_tokens(array $so
 function cms_multilingual_migrate_legacy_russian_locale(PDO $pdo): bool
 {
     $legacy = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru-RU' LIMIT 1")->fetchColumn();
-    if ($legacy === false) {
+    $hasLegacyRow = $legacy !== false;
+    if (!$hasLegacyRow && !is_dir($oldDirectory)) {
         $pdo->exec("UPDATE mod_multilingual_prefix_redirects SET locale = 'ru' WHERE locale = 'ru-RU'");
         return false;
     }
     $canonical = $pdo->query("SELECT id FROM mod_multilingual_languages WHERE locale = 'ru' LIMIT 1")->fetchColumn();
-    if ($canonical !== false) {
+    if ($hasLegacyRow && $canonical !== false) {
         throw new RuntimeException('روسی قدیمی ru-RU و روسی استاندارد ru هم‌زمان در دیتابیس وجود دارند؛ ادغام خودکار امن نیست.');
     }
     $tables = [
@@ -1911,13 +1912,15 @@ function cms_multilingual_migrate_legacy_russian_locale(PDO $pdo): bool
                 }
             }
         }
-        $pdo->exec("UPDATE mod_multilingual_languages SET locale = 'ru', url_prefix = 'ru' WHERE locale = 'ru-RU'");
+        if ($hasLegacyRow) {
+            $pdo->exec("UPDATE mod_multilingual_languages SET locale = 'ru', url_prefix = 'ru' WHERE locale = 'ru-RU'");
+        }
         if ($ownsTransaction) $pdo->commit();
     } catch (Throwable $exception) {
         if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
         throw $exception;
     }
-    return true;
+    return $hasLegacyRow;
 }
 
 function cms_multilingual_seed_supported_languages(PDO $pdo): int
