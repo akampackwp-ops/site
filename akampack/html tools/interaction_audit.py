@@ -180,7 +180,7 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
         if(e.closest('[class*="__gallery"]'))contexts.push('gallery');
         if(e.closest('details'))contexts.push('details');
         if(e.matches('[role="tab"],[role="menuitem"],[aria-expanded]'))contexts.push('accessible-control');
-        return {id:e.id||'',tag:e.tagName.toLowerCase(),classes:typeof e.className==='string'?e.className.split(/\\s+/).filter(Boolean).slice(0,8):[],attributes,contexts};
+        return {id:e.id||'',tag:e.tagName.toLowerCase(),classes:typeof e.className==='string'?e.className.split(/\s+/).filter(Boolean).slice(0,8):[],attributes,contexts};
       }).filter(Boolean).slice(0,500);
 
       const fragments=links.filter(x=>{try{const u=new URL(x.href);return u.origin===location.origin&&u.pathname===location.pathname&&u.hash;}catch(_){return false;}}).map(x=>({href:x.href,exists:!!document.getElementById(decodeURIComponent(new URL(x.href).hash.slice(1)))}));
