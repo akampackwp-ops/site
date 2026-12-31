@@ -134,7 +134,68 @@ def _write_heatmap(path, width, height, rows):
     return str(target)
 
 
-def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_threshold=24, strong_threshold=64, heatmap_path=None):
+def _attribute_changed_regions(regions, changed_points, stride, image_width, image_height, limit=12):
+    """Attribute sampled changed coordinates to DOM boxes; nested regions may overlap."""
+    if not isinstance(regions, list) or not regions or not changed_points:
+        return []
+    attributed = []
+    for region in regions[:200]:
+        if not isinstance(region, dict):
+            continue
+        box = region.get("documentRect") or region.get("rect")
+        if not isinstance(box, dict):
+            continue
+        try:
+            left = max(0.0, float(box.get("x", 0)))
+            top = max(0.0, float(box.get("y", 0)))
+            right = min(float(image_width), left + max(0.0, float(box.get("width", 0))))
+            bottom = min(float(image_height), top + max(0.0, float(box.get("height", 0))))
+        except (TypeError, ValueError):
+            continue
+        if right <= left or bottom <= top:
+            continue
+        points = [
+            point for point in changed_points
+            if left <= point[0] < right and top <= point[1] < bottom
+        ]
+        if not points:
+            continue
+        estimated_samples = max(1, math.ceil((right-left)/stride) * math.ceil((bottom-top)/stride))
+        tag = str(region.get("tag") or "element")
+        element_id = str(region.get("id") or "")
+        classes = [str(x) for x in region.get("classes", [])[:3] if x]
+        identity = f"{tag}#{element_id}" if element_id else tag + ("." + ".".join(classes) if classes else "")
+        evidence = region.get("cssEvidence") or {}
+        rules = []
+        for rule in evidence.get("matchedRules", [])[:6]:
+            if not isinstance(rule, dict):
+                continue
+            rules.append({
+                "selector": rule.get("selector", ""),
+                "source": rule.get("source", ""),
+                "context": rule.get("context", []),
+                "declarations": rule.get("declarations", [])[:12],
+            })
+        attributed.append({
+            "element": identity,
+            "tag": tag,
+            "id": element_id,
+            "classes": classes,
+            "text": str(region.get("text") or "")[:120],
+            "rect": {"x": round(left, 2), "y": round(top, 2),
+                     "width": round(right-left, 2), "height": round(bottom-top, 2)},
+            "changed_samples": len(points),
+            "estimated_region_samples": estimated_samples,
+            "changed_sample_percent_of_region": round(len(points) * 100 / estimated_samples, 2),
+            "matched_css_rules": rules,
+            "css_evidence_status": "matched_rules_available" if rules else "no_matched_rules_captured",
+            "interpretation": "Spatial overlap only; nested elements overlap and this does not prove CSS causation.",
+        })
+    attributed.sort(key=lambda item: (item["changed_samples"], item["changed_sample_percent_of_region"]), reverse=True)
+    return attributed[:limit]
+
+
+def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_threshold=24, strong_threshold=64, heatmap_path=None, before_regions=None, after_regions=None):
     """Return sampled RGB differences; differences are review evidence, never an automatic failure."""
     try:
         before = _png_samples(before_path, max_samples)
@@ -152,6 +213,7 @@ def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_thres
         return {"status": "unavailable", "reason": "Screenshots could not be sampled on a matching pixel grid."}
 
     changed = strong = total_delta = channels = 0
+    changed_points = []
     heatmap_rows = []
     heatmap_row = bytearray()
     sample_width = before["sample_width"]
@@ -162,6 +224,7 @@ def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_thres
         maximum = max(deltas)
         if maximum >= changed_threshold:
             changed += 1
+            changed_points.append(((index % sample_width) * before["stride"], (index // sample_width) * before["stride"]))
         if maximum >= strong_threshold:
             strong += 1
         heatmap_row.extend((maximum, 0, 0))
@@ -181,6 +244,17 @@ def compare_pngs(before_path, after_path, max_samples=MAX_SAMPLES, changed_thres
         "strong_changed_pixels": strong, "strong_changed_percent": round(strong * 100 / count, 3),
         "mean_absolute_channel_delta": round(total_delta / channels, 3),
         "interpretation": "Red heatmap pixels show sampled color differences; pixel changes are evidence for human review and do not indicate whether the design improved or regressed.",
+        "region_attribution": {
+            "status": "approximate_spatial_overlap",
+            "before": _attribute_changed_regions(before_regions, changed_points, before["stride"], before["width"], before["height"]),
+            "after": _attribute_changed_regions(after_regions, changed_points, before["stride"], before["width"], before["height"]),
+            "limitations": [
+                "Attribution uses sampled screenshot coordinates and document-space DOM rectangles; it is approximate.",
+                "Nested DOM regions overlap, so the same changed pixel may be attributed to multiple elements.",
+                "A spatial match and matched CSS selector do not prove that the selector caused the visual difference.",
+                "Only captured candidate regions and CSS rules can be attributed; missing or cross-origin stylesheet evidence remains unavailable."
+            ]
+        }
     }
     if heatmap_path:
         result["heatmap_path"] = _write_heatmap(
