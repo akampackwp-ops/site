@@ -112,6 +112,12 @@ def validate_spec(spec, page_name, site_root):
             if not isinstance(columns,int) or isinstance(columns,bool) or not 1<=columns<=4:
                 raise ValueError("group columns must be an integer from one to four.")
             layout=section.get("layout","grid")
+            for child in children:
+                if any(key in child for key in ("column_span","row_span","mobile_order")):
+                    if layout!="grid":
+                        raise ValueError("Grid child placement properties are only supported in grid groups.")
+                    if child.get("column_span",1)>columns:
+                        raise ValueError("A child column_span cannot exceed the group column count.")
             weights=section.get("column_weights")
             if weights is not None:
                 if layout!="grid":
@@ -283,7 +289,6 @@ def render_section(section, prefix, index):
         weight_class=f" {prefix}__group--weights-{index}" if weights else ""
         out.append(f'<h2>{heading}</h2><div class="{prefix}__group {prefix}__group--{layout} {prefix}__group--cols-{columns}{weight_class}">')
         for child_index,child in enumerate(section["children"],1):
-            child_id=f"{prefix}-section-{index}-{child_index}"
             out.append(render_section(child,prefix,f"{index}-{child_index}"))
         out.append("</div>")
     elif kind=="tabs":
