@@ -63,6 +63,7 @@ $storage = file_get_contents($root . '/app/media_storage.php');
 $repository = file_get_contents($root . '/app/media_repository.php');
 $contentRepository = file_get_contents($root . '/app/content_repository.php');
 $page = file_get_contents($root . '/admin/media.php');
+$mediaIntegrityPage = file_get_contents($root . '/admin/media-integrity.php');
 $dashboard = file_get_contents($root . '/admin/index.php');
 $adminLayout = file_get_contents($root . '/admin/layout-start.php');
 $publicRoute = file_get_contents($root . '/media.php');
@@ -80,6 +81,14 @@ foreach (['storage', 'repository', 'contentRepository', 'page', 'dashboard', 'ad
 }
 $dropMigration = file_get_contents($root . '/database/migrations/014_remove_media_visibility.sql');
 
+$assert(is_string($mediaIntegrityPage)
+    && str_contains($mediaIntegrityPage, "SELECT public_id, stored_name, content_sha256, mime_type, file_size")
+    && str_contains($mediaIntegrityPage, "hash_file('sha256', \$file)")
+    && str_contains($mediaIntegrityPage, "cms_require_permission('settings.manage')")
+    && str_contains($mediaIntegrityPage, "Cache-Control: no-store")
+    && !str_contains($mediaIntegrityPage, "UPDATE media_items")
+    && !str_contains($mediaIntegrityPage, "file_put_contents("),
+    'admin media integrity report is permission-protected, read-only, and compares stored SHA-256 with actual media bytes');
 $assert(is_string($storage) && str_contains($storage, 'is_uploaded_file($file[\'tmp_name\'])'), 'upload validation requires an actual HTTP upload');
 $assert(str_contains($storage, '$validated = cms_media_validate_upload($upload)'), 'storage revalidates the original HTTP upload');
 $assert(str_contains($storage, 'new finfo(FILEINFO_MIME_TYPE)'), 'server-side MIME detection is used');
