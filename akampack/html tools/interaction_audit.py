@@ -86,7 +86,8 @@ def audit_interactions(target, output_dir, page_name=None, timeout_ms=30000):
                 "console_errors":console[:100],"page_errors":errors[:100],"failed_requests":failed[:100],"navigation_error":nav_error})
         finally: browser.close()
     snap=snapshots[0]; inv=snap["inventory"]
-    issues=collect_interaction_issues(inv,snap["reversible_probes"],snap["page_errors"],snap.get("navigation_error"))\n    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"target":value,
+    issues=collect_interaction_issues(inv,snap["reversible_probes"],snap["page_errors"],snap.get("navigation_error"))
+    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"target":value,
       "status":"interaction_observation_requires_human_review","inventory":inv,"reversible_probes":snap["reversible_probes"],
       "keyboard_focus_sequence":snap["keyboard_focus_sequence"],"console_errors":snap["console_errors"],
       "page_errors":snap["page_errors"],"failed_requests":snap["failed_requests"],"issues":issues,
