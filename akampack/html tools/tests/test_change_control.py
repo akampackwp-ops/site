@@ -1,4 +1,5 @@
-import json, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from change_control import build_change_plan, apply_change_plan, rollback_change_plan
@@ -58,6 +59,32 @@ class ChangeControlTests(unittest.TestCase):
             with self.assertRaises(SystemExit): rollback_change_plan(out,plan)
             self.assertEqual((out/"pages/demo.html").read_text(encoding="utf-8"),html)
             self.assertIn("external",(out/"style-new.css").read_text(encoding="utf-8"))
+
+    def test_partial_multi_file_apply_failure_restores_already_replaced_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=self.setup_project(tmp); spec=Path(tmp)/"changes.json"; plan=out/"pages"/"demo.change-plan.json"
+            html=out/"pages"/"demo.html"; css=out/"style-new.css"
+            original_html=html.read_bytes(); original_css=css.read_bytes()
+            spec.write_text(json.dumps({"changes":[
+                {"target_file":"pages/demo.html","original_text":"Old","replacement_text":"New"},
+                {"target_file":"style-new.css","original_text":"color: red","replacement_text":"color: blue"}
+            ]}),encoding="utf-8")
+            build_change_plan(out,"demo.html",spec,plan)
+            real_replace=os.replace
+            failed={"done":False}
+            def fail_second_once(source, destination):
+                if Path(destination) == css and not failed["done"]:
+                    failed["done"]=True
+                    raise OSError("simulated second-file replacement failure")
+                return real_replace(source, destination)
+            with patch("change_control.os.replace", side_effect=fail_second_once):
+                with self.assertRaisesRegex(SystemExit, "were restored"):
+                    apply_change_plan(out,plan,True)
+            self.assertEqual(html.read_bytes(),original_html)
+            self.assertEqual(css.read_bytes(),original_css)
+            state=json.loads(plan.read_text(encoding="utf-8"))
+            self.assertFalse(state["applied"])
+            self.assertTrue(list((out/"change-backups").rglob("demo.html")))
 
     def test_stale_source_hash_prevents_apply(self):
         with tempfile.TemporaryDirectory() as tmp:
