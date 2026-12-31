@@ -10,6 +10,26 @@ VIEWPORTS = {
     "tablet": {"width": 768, "height": 1024},
     "mobile": {"width": 390, "height": 844},
 }
+LAZY_LOAD_WARMUP_SCRIPT = r"""
+async () => {
+  const originalX = window.scrollX, originalY = window.scrollY;
+  const maxY = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  const step = Math.max(240, Math.floor(innerHeight * 0.75));
+  for (let y = 0; y < maxY; y += step) {
+    window.scrollTo(0, y);
+    await new Promise(resolve => setTimeout(resolve, 80));
+  }
+  window.scrollTo(0, maxY);
+  await new Promise(resolve => setTimeout(resolve, 180));
+  const imageCount = document.images.length;
+  const loaded = Array.from(document.images).filter(img => img.complete && img.naturalWidth > 0).length;
+  const pending = Array.from(document.images).filter(img => !img.complete).length;
+  window.scrollTo(originalX, originalY);
+  await new Promise(resolve => setTimeout(resolve, 120));
+  return {image_count:imageCount, loaded_images:loaded, pending_images:pending, scroll_restored:window.scrollY===originalY};
+}
+"""
+
 SNAPSHOT_SCRIPT = r"""
 () => {
   const round = n => Math.round(n * 100) / 100;
@@ -110,6 +130,7 @@ def summarize_snapshots(snapshots):
             {"viewport": x["name"], **image}
             for x in snapshots for image in x["snapshot"].get("brokenImages", [])
         ],
+        "lazy_load": {x["name"]: x["snapshot"].get("lazy_load_warmup", {}) for x in snapshots},
         "section_counts": {x["name"]: len(x["snapshot"].get("sections", [])) for x in snapshots},
         "font_status": {x["name"]: x["snapshot"].get("fonts", {}).get("status") for x in snapshots},
         "font_checks_failed": {x["name"]: sum(f.get("regular") is False for f in x["snapshot"].get("fonts", {}).get("checks", [])) for x in snapshots},
@@ -162,7 +183,9 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
                         ])""")
                     except Exception:
                         pass
+                    lazy_load = page.evaluate(LAZY_LOAD_WARMUP_SCRIPT)
                     snapshot = page.evaluate(SNAPSHOT_SCRIPT)
+                    snapshot["lazy_load_warmup"] = lazy_load
                 except Exception as exc:
                     navigation_error = str(exc)[:1500]
                     snapshot = {"url": url, "viewport": viewport, "horizontalOverflow": None,
@@ -193,7 +216,7 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
             "Screenshots and DOM measurements are real browser observations at the specified viewport sizes, not a full visual design judgement.",
             "The audit does not compare screenshots to references with semantic vision and does not automatically repair layout.",
             "A successful page load does not prove all interactions, accessibility, SEO, performance or content accuracy.",
-            "Some lazy-loaded content may require scrolling or interaction and may not appear in the captured first render.",
+            "The audit scrolls through the page to trigger ordinary lazy-loaded images, then restores the original scroll position before capture. Content requiring clicks, complex intersection state, or delayed application logic may still remain unloaded.",
             "The tool does not modify source HTML, CSS, JavaScript or shared assets."
         ],
         "approval": {
@@ -219,6 +242,7 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
             f"- Screenshot: {item['screenshot'] or '[not captured]'}",
             f"- Document width: {snap.get('document', {}).get('scrollWidth', 'unknown')} / viewport {item['viewport']['width']}",
             f"- Sections/elements observed: {len(snap.get('sections', []))}",
+            f"- Lazy-load warmup: {snap.get('lazy_load_warmup', {}).get('loaded_images', 'unknown')}/{snap.get('lazy_load_warmup', {}).get('image_count', 'unknown')} images loaded; pending: {snap.get('lazy_load_warmup', {}).get('pending_images', 'unknown')}; scroll restored: {snap.get('lazy_load_warmup', {}).get('scroll_restored', 'unknown')}",
             f"- Font loading: {snap.get('fonts', {}).get('status', 'unknown')}; failed family checks: {sum(x.get('regular') is False for x in snap.get('fonts', {}).get('checks', []))}",
             f"- RTL direction mismatch candidates: {snap.get('directionDiagnostics', {}).get('directionMismatches', 'unknown')}",
             f"- Clipped overflow candidates: {len(snap.get('clippedOverflowCandidates', []))}; possible image crop candidates: {sum((im.get('cropRatioDelta') or 0) > 0.35 and im.get('objectFit') in {'cover', 'fill'} for im in snap.get('images', []))}",
