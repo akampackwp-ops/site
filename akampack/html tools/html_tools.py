@@ -76,7 +76,7 @@ def resolve_site_root(folder_name, sites_root):
     if not isinstance(folder_name, str) or not folder_name.strip():
         raise SystemExit("Site folder name is required, e.g. brandx")
     candidate_name = folder_name.strip()
-    if Path(candidate_name).name != candidate_name or candidate_name in {".", ".."} or "/" in candidate_name or "\\\\" in candidate_name:
+    if Path(candidate_name).name != candidate_name or candidate_name in {".", ".."} or "/" in candidate_name or "\\" in candidate_name:
         raise SystemExit("Use a folder name only, not a path. Example: brandx")
     root = (Path(sites_root).expanduser().resolve() / candidate_name).resolve()
     parent = Path(sites_root).expanduser().resolve()
