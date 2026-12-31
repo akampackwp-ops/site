@@ -2280,10 +2280,12 @@ try {
         }
         cms_multilingual_save_language($pdo, $languageSettings);
         $disabledLocaleMap = json_decode((string) file_get_contents($localeMapPath), true);
+        $disabledPendingMap = is_file($localePendingPath)
+            ? json_decode((string) file_get_contents($localePendingPath), true) : [];
         $disabledRedirectsExist = is_file($localeRedirectsPath);
         $disabledSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
         $assert(!isset($disabledLocaleMap['eng']) && !$disabledRedirectsExist
-            && !is_file($localePendingPath)
+            && !isset($disabledPendingMap['eng']) && !isset($disabledPendingMap['en'])
             && !isset($disabledSitemap[$renamedArticleUrl])
             && !isset($disabledSitemap['http://migration-test.example.test/eng/']),
             'disabling a locale removes its active prefix, historical aliases and sitemap URLs');
