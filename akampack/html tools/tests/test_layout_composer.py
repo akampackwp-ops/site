@@ -93,5 +93,18 @@ class LayoutComposerTests(unittest.TestCase):
             saved=json.loads(Path(result["json_path"]).read_text(encoding="utf-8"))
             self.assertEqual(saved["page"],"home.html")
 
+
+    def test_technical_showcase_variant_recommendations_respect_available_image(self):
+        with_image=compose_layout({"sections":[
+            {"type":"hero","heading":"Intro"},
+            {"type":"technical-showcase","heading":"Specs","image":{"src":"/media/product.jpg","alt":"Product"},"items":[{},{}]}
+        ]},"product.html")
+        without_image=compose_layout({"sections":[
+            {"type":"hero","heading":"Intro"},
+            {"type":"technical-showcase","heading":"Specs","items":[{},{},{},{},{},{}]}
+        ]},"product.html")
+        self.assertEqual(with_image["recommendations"][1]["recommended_variant"],"split")
+        self.assertEqual(without_image["recommendations"][1]["recommended_variant"],"table")
+
 if __name__=="__main__":
     unittest.main()
