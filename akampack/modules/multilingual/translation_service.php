@@ -7810,7 +7810,10 @@ function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $l
         throw new InvalidArgumentException('پارامترهای دریافت ترجمه مشترک معتبر نیستند.');
     }
     require_once dirname(__DIR__, 2) . '/app/github.php';
-    $summary = ['checked' => 0, 'imported' => 0, 'unchanged' => 0, 'deleted' => 0, 'failed' => []];
+    $summary = [
+        'checked' => 0, 'imported' => 0, 'unchanged' => 0, 'deleted' => 0,
+        'orders_updated' => 0, 'orders_deleted' => 0, 'orders_unchanged' => 0, 'failed' => [],
+    ];
     $locales = $pdo->query(
         'SELECT locale FROM mod_multilingual_languages
          WHERE is_enabled = 1 AND is_source = 0 ORDER BY locale'
@@ -7903,6 +7906,19 @@ function cms_multilingual_receive_shared_translation_deliveries(PDO $pdo, int $l
         } catch (Throwable $exception) {
             $summary['failed'][] = ['locale' => $locale, 'path' => $remotePath];
             error_log('Shared translation delivery receive failed for ' . $locale . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
+        }
+    }
+    foreach ($locales as $localeValue) {
+        $locale = (string) $localeValue;
+        if (!cms_multilingual_locale_is_valid_target($locale)) continue;
+        try {
+            $aggregateRefresh = cms_multilingual_refresh_sent_aggregate_order($pdo, $locale);
+            if (($aggregateRefresh['status'] ?? '') === 'updated') $summary['orders_updated']++;
+            elseif (($aggregateRefresh['status'] ?? '') === 'deleted') $summary['orders_deleted']++;
+            elseif (($aggregateRefresh['status'] ?? '') === 'unchanged') $summary['orders_unchanged']++;
+        } catch (Throwable $aggregateRefreshError) {
+            $summary['failed'][] = ['locale' => $locale, 'stage' => 'aggregate-refresh'];
+            error_log('Shared delivery aggregate refresh failed for ' . $locale . ': ' . get_class($aggregateRefreshError) . ' / ' . $aggregateRefreshError->getMessage());
         }
     }
     return $summary;
