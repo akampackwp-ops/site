@@ -31,6 +31,10 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
 $assert(($manifest['version'] ?? '') === '1.18.83', 'direct HTML migration version is explicit');
+$assert(str_contains($settingsSource, 'cms_multilingual_sync_source_tree_to_enabled_locales($pdo);')
+    && str_contains($settingsSource, '$mirrorSyncFailed')
+    && substr_count($settingsSource, "cms_security_audit_log('multilingual_target_languages_updated'") === 1,
+    'saving language settings refreshes mirrored HTML even when enabled checkboxes are unchanged and audits once');
 $assert(str_contains($styleCssSource, '.hem2-language-option { display: flex; flex-direction: row; direction: inherit;')
     && str_contains($styleCssSource, 'html[dir="ltr"] .hem2-language-option::after')
     && str_contains($staticSource, "'ru' => [")
