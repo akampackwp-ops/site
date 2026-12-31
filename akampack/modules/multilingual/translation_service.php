@@ -7563,6 +7563,19 @@ function cms_multilingual_build_section_translation_draft(
     ];
 }
 
+/** Validate an already stored shared translation against its exact current source and locale. */
+function cms_multilingual_shared_translation_is_valid_for_source(string $source, string $translation, string $locale): bool
+{
+    if ($source === '' || trim($translation) === '') return false;
+    try {
+        cms_multilingual_assert_target_html_localized($translation, $locale);
+    } catch (Throwable) {
+        return false;
+    }
+    return !cms_multilingual_translation_is_source_copy($source, $translation, $locale)
+        && cms_multilingual_translation_preserves_protected_tokens($source, $translation, $locale);
+}
+
 /** Save one shared header/footer/menu/UI string against the exact currently registered Persian source. */
 function cms_multilingual_shared_translation_approve(
     PDO $pdo,
@@ -7691,7 +7704,14 @@ function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $loc
                 $unchanged++;
                 continue;
             }
-            throw new DomainException('ترجمهٔ تأییدشدهٔ این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.');
+            if (cms_multilingual_shared_translation_is_valid_for_source(
+                $source,
+                (string) $existing['translation'],
+                $locale
+            )) {
+                throw new DomainException('ترجمهٔ تأییدشدهٔ معتبر این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.');
+            }
+            // A previously approved but invalid translation must remain repairable.
         }
         $validated[] = [$key, $source, $translation];
     }
