@@ -334,6 +334,30 @@ def run_browser_audit(target, output_dir, page_name=None, executable_path=None, 
         ]
         if item.get("navigation_error"):
             lines.append(f"- Navigation/screenshot issue: {item['navigation_error']}")
+        diagnostics = snap.get("layoutDiagnostics", {})
+        evidence_groups = [
+            ("Text clipping", diagnostics.get("textClippingCandidates", [])),
+            ("Small touch target", diagnostics.get("smallTouchTargets", [])),
+            ("Floating overlap", [
+                part for pair in diagnostics.get("floatingControlOverlaps", [])
+                for part in (pair.get("floating", {}), pair.get("other", {}))
+            ])
+        ]
+        for label, findings in evidence_groups:
+            for finding in findings[:12]:
+                evidence = finding.get("cssEvidence", {})
+                rules = evidence.get("matchedRules", [])
+                inline = evidence.get("inlineDeclarations", [])
+                if not rules and not inline:
+                    continue
+                identity = finding.get("id") or ".".join(finding.get("classes", [])[:2]) or finding.get("tag", "element")
+                lines.append(f"  - CSS evidence · {label} · {identity}")
+                for rule in rules[:5]:
+                    declarations = ", ".join(f"{x['property']}: {x['value']}" for x in rule.get("declarations", [])[:8])
+                    lines.append(f"    - selector {rule.get('selector', '')} ({rule.get('source', 'stylesheet')}): {declarations}")
+                if inline:
+                    declarations = ", ".join(f"{x['property']}: {x['value']}" for x in inline[:8])
+                    lines.append(f"    - inline style: {declarations}")
     lines += ["", "## Prioritized findings"]
     if summary["priority_findings"]:
         for finding in summary["priority_findings"]:
