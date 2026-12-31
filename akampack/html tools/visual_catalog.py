@@ -45,11 +45,29 @@ const data=JSON.parse(document.getElementById('visual-data').textContent);
 const root=document.getElementById('cards'),status=document.getElementById('status'),entries={};
 const fields=['composition','whitespace','density','palette','typography','shape','imagery','mood','preferred_for','avoid'];
 const labels={composition:'Composition',whitespace:'Whitespace',density:'Density',palette:'Palette',typography:'Typography',shape:'Geometry',imagery:'Image treatment',mood:'Mood',preferred_for:'Suitable for',avoid:'Avoid'};
+function pixelAnalysis(img){
+try{
+const canvas=document.createElement('canvas'),size=64;canvas.width=size;canvas.height=size;
+const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,size,size);
+const pixels=ctx.getImageData(0,0,size,size).data,bins={},lums=[],sats=[];let r=0,g=0,b=0,warm=0,cool=0,edges=0,prev=[];
+for(let y=0;y<size;y++){for(let x=0;x<size;x++){const i=(y*size+x)*4,R=pixels[i],G=pixels[i+1],B=pixels[i+2],max=Math.max(R,G,B),min=Math.min(R,G,B),lum=.2126*R+.7152*G+.0722*B,sat=max?((max-min)/max):0;
+r+=R;g+=G;b+=B;lums.push(lum);sats.push(sat);if(R>B*1.12)warm++;else if(B>R*1.12)cool++;
+const key=[R>>4,G>>4,B>>4].join('-');bins[key]=(bins[key]||0)+1;
+if(x>0){const p=(y*size+x-1)*4;if(Math.abs(R-pixels[p])+Math.abs(G-pixels[p+1])+Math.abs(B-pixels[p+2])>110)edges++}
+if(y>0){const p=((y-1)*size+x)*4;if(Math.abs(R-pixels[p])+Math.abs(G-pixels[p+1])+Math.abs(B-pixels[p+2])>110)edges++}
+}}
+const n=size*size,mean=lums.reduce((a,v)=>a+v,0)/n,variance=lums.reduce((a,v)=>a+(v-mean)*(v-mean),0)/n;
+const dominant=Object.entries(bins).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([key,count])=>({rgb:key.split('-').map(v=>Number(v)*16+8),share:Number((count/n).toFixed(3))}));
+return {method:'browser_canvas_sample_64x64',sampled_pixels:n,average_rgb:[Math.round(r/n),Math.round(g/n),Math.round(b/n)],average_luminance:Number(mean.toFixed(1)),luminance_stddev:Number(Math.sqrt(variance).toFixed(1)),average_saturation:Number((sats.reduce((a,v)=>a+v,0)/n).toFixed(3)),warm_pixel_share:Number((warm/n).toFixed(3)),cool_pixel_share:Number((cool/n).toFixed(3)),edge_change_share:Number((edges/(2*n)).toFixed(3)),dominant_color_buckets:dominant};
+}catch(err){return {unavailable:true,reason:String(err&&err.message||err)}}}
 function el(tag,attrs={},value){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(value!==undefined)n.textContent=value;return n}
 function render(){root.replaceChildren();(data.items||[]).forEach(item=>{
 const key=item.kind+':'+item.path,e=entries[key]||(entries[key]={kind:item.kind,path:item.path,rating:null,confidence:'',notes:'',avoid:[]});
 const card=el('article',{class:'card'}),preview=el('div',{class:'preview'}),img=el('img',{src:item.href,alt:item.path,loading:'lazy'});preview.append(img);card.append(preview);
 const body=el('div',{class:'body'});body.append(el('div',{class:'path'},item.path),el('div',{class:'kind'},item.kind==='references'?'Design reference':'Actual brand image'));
+const analysisBox=el('div',{class:'pixel-analysis'},'Pixel analysis: waiting for image decode…');body.append(analysisBox);
+img.addEventListener('load',()=>{const metrics=pixelAnalysis(img);e.pixel_analysis=metrics;analysisBox.textContent=metrics.unavailable?'Pixel analysis unavailable: '+metrics.reason:'Pixel sample · mean RGB '+metrics.average_rgb.join(', ')+' · brightness '+metrics.average_luminance+'/255 · contrast spread '+metrics.luminance_stddev+' · saturation '+metrics.average_saturation+' · warm '+Math.round(metrics.warm_pixel_share*100)+'% · cool '+Math.round(metrics.cool_pixel_share*100)+'%';if(metrics.dominant_color_buckets){const swatches=el('div',{class:'swatches'});metrics.dominant_color_buckets.forEach(color=>{const rgb=color.rgb.join(',');const sw=el('span',{class:'swatch',title:'RGB '+rgb+' · '+Math.round(color.share*100)+'%'});sw.style.background='rgb('+rgb+')';swatches.append(sw)});analysisBox.append(swatches)}});
+if(img.complete&&img.naturalWidth)img.dispatchEvent(new Event('load'));
 const grid=el('div',{class:'fields'}),ratingWrap=el('label',{},'Rating (1–5)'),rating=el('select');
 [['','Not rated'],['1','1 — dislike'],['2','2'],['3','3 — neutral'],['4','4'],['5','5 — strongly like']].forEach(([v,t])=>rating.append(el('option',{value:v},t)));
 rating.value=e.rating==null?'':String(e.rating);rating.addEventListener('change',()=>e.rating=rating.value?Number(rating.value):null);ratingWrap.append(rating);grid.append(ratingWrap);
