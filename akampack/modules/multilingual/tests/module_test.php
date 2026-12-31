@@ -22,6 +22,7 @@ $typographySource = (string) file_get_contents($siteRoot . '/assets/typography.c
 $publicCssSource = (string) file_get_contents($siteRoot . '/assets/public.css');
 $adminCssSource = (string) file_get_contents($siteRoot . '/admin/assets/admin-common.css');
 $siteCssSource = (string) file_get_contents($siteRoot . '/assets/site.css');
+$styleCssSource = (string) file_get_contents($siteRoot . '/assets/style.css');
 $portraitCssSource = (string) file_get_contents(dirname($siteRoot) . '/theme/portrait-slider.css');
 $rootHtaccess = (string) file_get_contents($siteRoot . '/.htaccess');
 $publishedHtaccess = (string) file_get_contents($siteRoot . '/published/.htaccess');
@@ -30,7 +31,9 @@ $gitignore = (string) file_get_contents(dirname($siteRoot) . '/.gitignore');
 $assert(($manifest['slug'] ?? '') === 'multilingual' && ($manifest['entry'] ?? '') === 'module.php',
     'module identity and entry point remain stable');
 $assert(($manifest['version'] ?? '') === '1.18.80', 'direct HTML migration version is explicit');
-$assert(str_contains($staticSource, "'ru' => [")
+$assert(str_contains($styleCssSource, '.hem2-language-option { display: flex; flex-direction: row; direction: inherit;')
+    && str_contains($styleCssSource, 'html[dir="ltr"] .hem2-language-option::after')
+    && str_contains($staticSource, "'ru' => [")
     && str_contains($staticSource, "'fr-FR' => [")
     && str_contains($staticSource, "'tr-TR' => [")
     && str_contains($staticSource, "'zh-CN' => [")
