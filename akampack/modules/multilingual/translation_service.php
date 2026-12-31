@@ -956,6 +956,8 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             $redirectEntry,
                             $translatedSlug
                         );
+                        // Refresh local routes before any subsequent GitHub request can fail.
+                        cms_multilingual_build_homepage_map($pdo);
                         $redirectRelativePath = 'published/' . (string) $artifact['locale'] . '/_redirects.html';
                         $redirectFile = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $redirectRelativePath);
                         if (is_link($redirectFile) || !is_file($redirectFile)
