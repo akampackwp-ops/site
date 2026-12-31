@@ -57,14 +57,12 @@ $assert($workerSource !== ''
     && str_contains($sectionMemory, "status = 'superseded'"),
     'target queue records exact pending section revisions and translation notices identify them without overwriting published HTML');
 
-$assert(str_contains($settingsContent, 'SELECT e.source_content_id, e.locale, e.content_type')
-    && str_contains($settingsContent, "e.status = 'draft' OR e.source_hash <> c.source_hash")
-    && str_contains($settingsContent, '$enabledTargetLocales')
-    && str_contains($settingsContent, 'e.source_meta_hash <> SHA2')
-    && str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
+$assert(str_contains($settingsContent, 'cms_multilingual_publish_translation_notices($pdo, $sourceId, [$locale])')
     && str_contains($settingsContent, '$queuedDraftBuildCount')
-    && str_contains($settingsContent, '$translationContentCounts'),
-    'the combined language counter and activation backfill include every enabled locale, including missing notices and drafts');
+    && str_contains($settingsContent, '$activeAfterSave')
+    && str_contains($settingsContent, 'foreach (array_keys($selected) as $locale)')
+    && !str_contains($settingsContent, '$translationContentCounts'),
+    'language activation still backfills every selected locale while obsolete translation counters are absent');
 
 $syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github');
 $syncEnd = is_int($syncStart) ? strpos($service, "\nfunction ", $syncStart + 10) : false;
