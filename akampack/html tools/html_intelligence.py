@@ -530,6 +530,57 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
                     "interpretation": "Matching dataset property or literal Web Storage key is static evidence only; scripts may target different elements, branches, frames or execution contexts."
                 })
 
+    # Summarize literal data lineage across all scripts loaded by each page.
+    data_lineage = []
+    for page_name, loads in page_loads.items():
+        ordered = [item for item in loads if item.get("resolved_asset") in file_summaries]
+        channels = {}
+        for load in ordered:
+            rel = load["resolved_asset"]
+            info = file_summaries[rel]
+            for channel, keys in (
+                ("localStorage", info.get("storage_writes", [])),
+                ("sessionStorage", info.get("storage_writes", [])),
+                ("dataset", info.get("dataset_writes", [])),
+            ):
+                for key in keys:
+                    channels.setdefault((channel, key), {"writers": [], "readers": []})
+                    channels[(channel, key)]["writers"].append({
+                        "script": rel, "html_order": load.get("html_order"),
+                        "async": load.get("async", False), "module": (load.get("type") or "").lower() == "module"
+                    })
+            for channel, keys in (
+                ("localStorage", info.get("storage_reads", [])),
+                ("sessionStorage", info.get("storage_reads", [])),
+                ("dataset", info.get("dataset_properties", [])),
+            ):
+                for key in keys:
+                    channels.setdefault((channel, key), {"writers": [], "readers": []})
+                    channels[(channel, key)]["readers"].append({
+                        "script": rel, "html_order": load.get("html_order"),
+                        "async": load.get("async", False), "module": (load.get("type") or "").lower() == "module",
+                        "possible_dom_selectors": [item.get("selector") for item in info.get("dom_selectors", [])]
+                    })
+        for (channel, key), participants in sorted(channels.items()):
+            if not participants["writers"] or not participants["readers"]:
+                continue
+            writer_orders = [x["html_order"] for x in participants["writers"] if x["html_order"] is not None]
+            reader_orders = [x["html_order"] for x in participants["readers"] if x["html_order"] is not None]
+            uncertain = any(x["async"] or x["module"] for x in participants["writers"] + participants["readers"])
+            if uncertain:
+                order_status = "execution-order-or-scope-uncertain"
+            elif writer_orders and reader_orders and min(writer_orders) > min(reader_orders):
+                order_status = "reader-listed-before-writer"
+            else:
+                order_status = "static-order-compatible-or-overlapping"
+            data_lineage.append({
+                "page": page_name, "channel": channel, "key_or_property": key,
+                "writers": participants["writers"], "readers": participants["readers"],
+                "order_status": order_status,
+                "review_level": "static_data_lineage_candidate",
+                "interpretation": "This is a name-based lineage hypothesis. It does not prove the same DOM element, successful write, value shape, branch execution, or actual runtime consumption."
+            })
+
     # Find cross-file function-call dependencies among classic page scripts.
     # This is intentionally limited to obvious literal declarations and call syntax.
     symbol_dependencies = []
@@ -678,6 +729,7 @@ def build_javascript_dependency_graph(pages, js_files, assets_root):
         "cross_script_symbol_dependencies": symbol_dependencies,
         "cross_script_global_dependencies": cross_script_global_dependencies,
         "cross_script_data_dependencies": cross_script_data_dependencies,
+        "data_lineage": data_lineage,
         "library_global_dependencies": library_dependency_audit,
         "lexical_binding_order_findings": lexical_binding_order_findings,
         "potential_interaction_conflicts": interaction_conflicts,
