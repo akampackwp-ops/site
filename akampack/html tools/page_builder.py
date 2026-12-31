@@ -323,10 +323,16 @@ def validate_spec(spec, page_name, site_root):
         safe_url(alternate.get("href"),image=True)
     compiled_claims=list(claims)
     for section in sections:
-        if isinstance(section,dict) and section.get("type")=="stats":
+        if not isinstance(section,dict):
+            continue
+        if section.get("type")=="stats":
             for item in section.get("items",[]):
                 compiled_claims.append({"text":f'{item["value"]} — {item["label"]}',
                     "sources":[item["source"]],"kind":"stat"})
+        elif section.get("type")=="testimonials":
+            for item in section.get("items",[]):
+                compiled_claims.append({"text":item["quote"],"sources":[item["source"]],
+                    "kind":"testimonial"})
     return {"title":title.strip(),"lang":lang,"dir":direction,"description":description,
             "canonical":canonical,"robots":robots.replace(" ","").lower(),"og_image":og_image,
             "alternates":alternates,"sections":sections,"claims":compiled_claims,"design_tokens":design}
