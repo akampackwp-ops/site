@@ -1313,7 +1313,7 @@ function cms_multilingual_html_text_transform(string $html, ?callable $translato
     }
     $parts = preg_split('~(<!--.*?-->|<[^>]*>)~s', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
     if (!is_array($parts)) throw new RuntimeException('تقسیم متن HTML برای ترجمه ناموفق بود.');
-    $skipTags = ['script', 'style', 'code', 'pre', 'textarea', 'svg', 'noscript', 'template'];
+    $skipTags = ['script', 'style', 'code', 'pre', 'template'];
     $voidTags = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
     $skipStack = [];
     $contextStack = [];
@@ -1413,7 +1413,7 @@ function cms_multilingual_html_attribute_transform(string $html, ?callable $tran
     }
     $parts = preg_split('~(<!--.*?-->|<[^>]*>)~s', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
     if (!is_array($parts)) throw new RuntimeException('تقسیم ویژگی‌های HTML برای ترجمه ناموفق بود.');
-    $skipTags = ['script', 'style', 'code', 'pre', 'textarea', 'svg', 'noscript', 'template'];
+    $skipTags = ['script', 'style', 'code', 'pre', 'template'];
     $skipStack = [];
     $nodes = [];
     $nodeIndex = 0;
@@ -1437,14 +1437,12 @@ function cms_multilingual_html_attribute_transform(string $html, ?callable $tran
             if ($isSkipTag && !$isClosingTag && !$isSelfClosingTag) $skipStack[] = $tagName;
             continue;
         }
-        // SVG accessible labels and textarea placeholders are user-facing text;
-        // keep their contents skipped while still translating these opening-tag attributes.
-        if ($isSkipTag && !in_array($tagName, ['svg', 'textarea'], true)) {
+        if ($isSkipTag) {
             if (!$isClosingTag && !$isSelfClosingTag) $skipStack[] = $tagName;
             continue;
         }
         $updated = preg_replace_callback(
-            '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|placeholder|data-translation-excerpt)(\\s*=\\s*)(["\\x27])(.*?)\\3/is',
+            '/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt)(\\s*=\\s*)(["\\x27])(.*?)\\3/is',
             static function (array $match) use (&$nodes, &$nodeIndex, $translator): string {
                 $decoded = html_entity_decode((string) $match[4], ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 if (trim($decoded) === '' || preg_match('/\\p{L}/u', $decoded) !== 1) return $match[0];
@@ -1848,7 +1846,7 @@ function cms_multilingual_assert_target_html_localized(string $html, string $loc
         $html
     ) ?? $html;
     $visibleHtml = preg_replace(
-        '~<(script|style|code|pre|textarea|svg|noscript|template)\\b[^>]*>.*?</\\1\\s*>~is',
+        '~<(script|style|code|pre|template)\\b[^>]*>.*?</\\1\\s*>~is',
         '',
         $html
     );
@@ -1946,7 +1944,7 @@ function cms_multilingual_html_protected_signature(string $html, string $locale,
         [$kind, $value] = array_pad(explode("\0", (string) $item, 2), 2, '');
         if ($kind === 'html_tag') {
             $value = preg_replace(
-                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|placeholder|data-translation-excerpt)\\s*=\\s*([\"']).*?\\2/is",
+                "/(?<![A-Za-z0-9_:-])(alt|title|aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|placeholder|data-tooltip|data-title|data-description|data-label|data-caption|data-translation-excerpt)\\s*=\\s*([\"']).*?\\2/is",
                 '$1=""',
                 $value
             ) ?? $value;
