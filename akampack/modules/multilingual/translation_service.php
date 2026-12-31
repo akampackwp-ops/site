@@ -235,20 +235,9 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         && is_string($sourceDiskHash)
         && hash_equals((string) ($sourceOutput['html_hash'] ?? ''), $sourceDiskHash);
     if (!$sourceOutputValid) {
-        if (!cms_multilingual_build_source_entry($pdo, $contentId)) {
-            throw new RuntimeException('ساخت HTML فارسی پیش از صف‌کردن اعلان ترجمه تأیید نشد.');
-        }
-        $sourceOutputQuery->execute(['output_key' => 'entry:' . $contentId, 'html_path' => $sourcePath]);
-        $sourceOutput = $sourceOutputQuery->fetch(PDO::FETCH_ASSOC);
-        $sourceDiskHash = $sourceFile !== '' && !is_link($sourceFile) && is_file($sourceFile)
-            ? @hash_file('sha256', $sourceFile) : false;
-        $sourceOutputValid = is_array($sourceOutput)
-            && hash_equals($sourceHash, (string) ($sourceOutput['source_hash'] ?? ''))
-            && is_string($sourceDiskHash)
-            && hash_equals((string) ($sourceOutput['html_hash'] ?? ''), $sourceDiskHash);
-    }
-    if (!$sourceOutputValid) {
-        throw new RuntimeException('فایل HTML فارسی ثبت‌شده با اثر انگشت خروجی یکسان نیست؛ اعلان ترجمه به تعویق افتاد.');
+        // Sending a translation notice must never rebuild or replace the published Persian HTML.
+        // Source publication/reconciliation owns that operation; the notice sender only verifies it.
+        throw new RuntimeException('فایل HTML فارسی با رکورد خروجی و اثر انگشت فعلی منطبق نیست؛ برای جلوگیری از بازنویسی خودکار، ارسال سفارش ترجمه متوقف شد. ابتدا خروجی فارسی را از مسیر انتشار عادی CMS اصلاح کنید.');
     }
 
     $findNotice = $pdo->prepare(
