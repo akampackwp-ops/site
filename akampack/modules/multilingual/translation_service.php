@@ -6963,6 +6963,28 @@ function cms_multilingual_prepare_translation_draft_html(string $html, string $l
     return $html;
 }
 
+function cms_multilingual_extract_translated_slug(string $html): ?string
+{
+    $matches = [];
+    $count = preg_match_all(
+        '~<!--[ \\t]*cms-translated-slug:[ \\t]*([^\\s<>]+)[ \\t]*-->~u',
+        $html,
+        $matches
+    );
+    if ($count === false) {
+        throw new DomainException('نشانگر نامک ترجمه‌شده قابل خواندن نیست.');
+    }
+    if ($count === 0) return null;
+    if ($count !== 1 || !is_string($matches[1][0] ?? null)) {
+        throw new DomainException('HTML باید دقیقاً یک نشانگر نامک ترجمه‌شده داشته باشد.');
+    }
+    $slug = trim($matches[1][0]);
+    if (!cms_multilingual_slug_is_valid($slug)) {
+        throw new DomainException('نامک ترجمه‌شده با قواعد مسیر عمومی سازگار نیست.');
+    }
+    return $slug;
+}
+
 function cms_multilingual_build_section_translation_draft(
     PDO $pdo,
     string $sourceContentId,
