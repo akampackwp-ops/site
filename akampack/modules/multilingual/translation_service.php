@@ -7602,10 +7602,12 @@ function cms_multilingual_shared_translation_approve_batch(PDO $pdo, string $loc
             && ($existing['status'] ?? '') === 'approved'
             && is_string($existing['source_hash'] ?? null)
             && hash_equals($sourceHash, (string) $existing['source_hash'])
-            && is_string($existing['translation'] ?? null)
-            && hash_equals($translation, (string) $existing['translation'])) {
-            $unchanged++;
-            continue;
+            && is_string($existing['translation'] ?? null)) {
+            if (hash_equals($translation, (string) $existing['translation'])) {
+                $unchanged++;
+                continue;
+            }
+            throw new DomainException('ترجمهٔ تأییدشدهٔ این مؤلفه بدون تغییر منبع قابل جایگزینی نیست.');
         }
         $validated[] = [$key, $source, $translation];
     }
