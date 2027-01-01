@@ -772,12 +772,33 @@ $draftFreshnessSource = [
     'slug' => 'page-slug',
     'excerpt' => 'خلاصه مقاله',
 ];
+$draftFreshnessRelativePath = 'published/en/page/__translation-contract-test/index.html';
+$draftFreshnessAbsolutePath = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR
+    . str_replace('/', DIRECTORY_SEPARATOR, $draftFreshnessRelativePath);
+$draftFreshnessDirectory = dirname($draftFreshnessAbsolutePath);
+if (!is_dir($draftFreshnessDirectory)
+    && !mkdir($draftFreshnessDirectory, 0775, true)
+    && !is_dir($draftFreshnessDirectory)) {
+    throw new RuntimeException('Could not create translation contract fixture directory.');
+}
+$draftFreshnessFingerprint = hash(
+    'sha256',
+    $draftFreshnessSource['source_hash'] . "\x1f" . $draftFreshnessSource['title'] . "\x1f"
+        . $draftFreshnessSource['slug'] . "\x1f" . $draftFreshnessSource['excerpt']
+);
+if (file_put_contents(
+    $draftFreshnessAbsolutePath,
+    '<!-- akampack-source-fingerprint: ' . $draftFreshnessFingerprint . " -->\n<html lang=\"en\"><body>Verified translation</body></html>"
+) === false) {
+    throw new RuntimeException('Could not write translation contract fixture HTML.');
+}
 $draftFreshnessEntry = [
     'status' => 'published',
     'source_hash' => $draftFreshnessSource['source_hash'],
     'source_meta_hash' => hash('sha256', 'عنوان صفحه' . "\x1f" . 'page-slug' . "\x1f" . 'خلاصه مقاله'),
     'excerpt' => 'English summary',
     'equivalence_verified' => 1,
+    'html_path' => $draftFreshnessRelativePath,
     'pending_body_html_path' => null,
 ];
 $assert(!cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $draftFreshnessSource, 'en'),
@@ -798,6 +819,9 @@ $missingTranslatedExcerpt = $draftFreshnessEntry;
 unset($missingTranslatedExcerpt['excerpt']);
 $assert(cms_multilingual_translation_entry_needs_draft($missingTranslatedExcerpt, $draftFreshnessSource, 'en'),
     'legacy published entries without a translated excerpt are queued once for excerpt translation');
+@unlink($draftFreshnessAbsolutePath);
+@rmdir($draftFreshnessDirectory);
+@rmdir(dirname($draftFreshnessDirectory));
 
 $testPrivateRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'akampack-translation-contract-' . bin2hex(random_bytes(6));
 if (!mkdir($testPrivateRoot, 0770, true)) throw new RuntimeException('Cannot create private translation test root.');
