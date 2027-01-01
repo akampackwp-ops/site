@@ -181,19 +181,21 @@ $aggregatePublisher = is_int($aggregatePublisherStart) && is_int($aggregatePubli
 $githubApiSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/github.php');
 $assert($aggregatePublisher !== ''
     && str_contains($aggregatePublisher, "SELECT DISTINCT notice.locale")
-    && str_contains($aggregatePublisher, "translation-notices/multilingual-' . \$locale . '.txt")
-    && str_contains($aggregatePublisher, "status IN ('pending', 'sent')")
+    && str_contains($aggregatePublisher, "'multilingual-' . \$locale . '.txt'")
+    && str_contains($aggregatePublisher, "'multilingual-join-' . \$locale . '-'")
+    && str_contains($aggregatePublisher, "notice.status = 'pending'")
+    && !str_contains($aggregatePublisher, "notice.status IN ('pending', 'sent')")
     && str_contains($aggregatePublisher, '$currentFingerprintSql')
     && str_contains($aggregatePublisher, 'INNER JOIN content_items source')
     && str_contains($aggregatePublisher, 'notice.source_fingerprint = {$currentFingerprintSql}')
     && str_contains($aggregatePublisher, "source.status = 'published'")
-    && str_contains($aggregatePublisher, "implode")
-    && str_contains($aggregatePublisher, 'in_array($locale, $sharedReviewFailures, true)')
+    && str_contains($aggregatePublisher, 'notice_paths_json')
+    && str_contains($aggregatePublisher, 'body_hash')
     && str_contains($aggregatePublisher, "'DELETE'")
-    && str_contains($aggregatePublisher, 'catch (CmsGitHubNotFoundException $missingAggregate)')
+    && str_contains($aggregatePublisher, "return ['status' => 'immutable'")
     && str_contains($aggregatePublisher, "require_once dirname(__DIR__, 2) . '/app/github.php';")
-    && str_contains($githubApiSource, "multilingual-[a-z]{2,3}"),
-    'GitHub publishes one current-source consolidated text order per locale and safely retires superseded per-page notice files');
+    && str_contains($githubApiSource, "multilingual-(?:join-)?[a-z]{2,3}"),
+    'GitHub publishes immutable per-locale snapshots and only sends pending source revisions');
 
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
