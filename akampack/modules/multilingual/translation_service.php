@@ -229,6 +229,11 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         'SELECT source_content_id FROM mod_multilingual_entries
          WHERE locale = :locale AND slug = :slug AND source_content_id <> :source_id LIMIT 1'
     );
+    // Before translation is complete, this row may carry the Persian source slug
+    // only as a temporary locator for the pending job. The translated slug exists
+    // only in the private/GitHub HTML marker and must not be written to the DB here.
+    // The receive path persists the translated slug/html_path only after full HTML
+    // validation and successful canonical publication.
     $insertEntry = $pdo->prepare(
         "INSERT INTO mod_multilingual_entries
             (source_content_id, content_type, locale, slug, title, status, html_path, source_revision, source_hash)
@@ -369,7 +374,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . 'فایل HTML مرجع فارسی برای مقایسه: ' . $sourcePath . "\n"
             . 'مسیر انتشار مقصد پس از تأیید: ' . $targetPath . "\n"
             . 'فایل HTML مقصد برای ترجمه: ' . $draftPath . "\n"
-            . "فایل موقت مقصد از HTML کامل فارسی ساخته شده است؛ همین فایل را ترجمه و ویرایش کن و آن را در همان مسیر موقت اعلام‌شده نگه دار تا CMS بتواند دریافتش کند. نامک و نام پوشه صفحه نیز بخشی از ترجمه است: مقدار نشانگر <!-- cms-translated-slug: ... --> را به یک نامک کوتاه و مناسب زبان مقصد تنظیم کن؛ اگر نامک موجود از قبل مناسب زبان مقصد است، همان را حفظ کن. پس از تأیید، CMS فایل نهایی را در پوشه‌ای با همان نامک ترجمه‌شده منتشر می‌کند و مسیر قبلی را به مسیر جدید هدایت می‌کند؛ خودت فایل را جابه‌جا نکن و مسیر جایگزین نساز.\n"
+            . "فایل موقت مقصد از HTML کامل فارسی ساخته شده است؛ همین فایل را کامل ترجمه و ویرایش کن و آن را در همان مسیر موقت اعلام‌شده نگه دار تا CMS بتواند دریافتش کند. نامک و نام پوشه صفحه نیز بخشی از ترجمه است: مقدار نشانگر <!-- cms-translated-slug: ... --> را به یک نامک کوتاه و مناسب زبان مقصد تنظیم کن؛ اگر نامک موجود از قبل مناسب زبان مقصد است، همان را حفظ کن. تا وقتی تمام HTML ترجمه نشده و همه اعتبارسنجی‌ها موفق نشده‌اند، نامک ترجمه‌شده در وضعیت Hold است: آن را در دیتابیس ثبت نکن، پوشه را تغییر نام نده و فایل را جابه‌جا نکن. پس از دریافت و تأیید کامل، CMS خودش پوشه مقصد را با نامک ترجمه‌شده منتشر و فقط slug و html_path را در رکورد زبان مقصد ثبت می‌کند؛ محتوای HTML فقط در فایل باقی می‌ماند و وارد دیتابیس نمی‌شود. خودت مسیر جایگزین نساز.\n"
             . "پیش از ترجمه، پوشه docs-brand مربوط به همین سایت را در ریشه فایل‌های سایت پیدا کن و ابتدا README.md آن را بخوان؛ سپس فقط اسناد مرتبطی را که همان فایل معرفی می‌کند برای هویت برند، نام رسمی شرکت، محصولات، اصطلاحات تخصصی، لحن و اطلاعات تماس بررسی کن. اطلاعات تجاری را حدس نزن؛ اگر سند لازم در دسترس نیست، توقف کن و گزارش بده.\n"
             . "ویژگی data-translation-excerpt خلاصهٔ مستقل مقاله برای کارت‌های آرشیو است؛ متن داخل آن را هم ترجمه کن و نام و ساختار این ویژگی را حفظ کن.\n"
             . 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . $sourceFingerprint . "\n"
