@@ -332,6 +332,11 @@ try {
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
     cms_multilingual_ensure_translation_notices_table($pdo);
+    $batchColumns = $pdo->query("SHOW COLUMNS FROM mod_multilingual_translation_order_batches")->fetchAll(PDO::FETCH_COLUMN);
+    $assert(in_array('notice_paths_json', $batchColumns, true)
+        && in_array('body_hash', $batchColumns, true)
+        && in_array('status', $batchColumns, true),
+        'translation aggregate batch outbox stores immutable body snapshots and their notice membership');
     $noticeIndexes = $pdo->query("SHOW INDEX FROM mod_multilingual_translation_notices")->fetchAll(PDO::FETCH_ASSOC);
     $hasRevisionUnique = false;
     $hasLegacyUnique = false;
