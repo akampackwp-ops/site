@@ -224,6 +224,8 @@
 
 ## تأمین، انبار و لجستیک
 
+- [critical material replenishment and reorder point control](./critical-material-replenishment-and-reorder-point-control.md)
+
 - [chemical inventory sds and storage control](./chemical-inventory-sds-and-storage-control.md)
 - [ergonomics and manual handling risk control](./ergonomics-and-manual-handling-risk-control.md)
 - [media asset inventory](./media-asset-inventory.md)
