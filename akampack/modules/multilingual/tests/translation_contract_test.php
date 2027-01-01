@@ -1004,4 +1004,17 @@ $assert(str_contains($adminLayout, "'/admin/multilingual-integrity.php'")
     && str_contains($adminSettings, "'/admin/multilingual-integrity.php'"),
     'multilingual integrity report is reachable from the admin navigation and language settings');
 
+$syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github(');
+$syncEnd = $syncStart === false ? false : strpos($service, "\\nfunction ", $syncStart + 10);
+$syncSource = $syncStart === false ? '' : substr($service, $syncStart, $syncEnd === false ? null : $syncEnd - $syncStart);
+$publicPutPosition = strpos($syncSource, "$publishedWritten = cms_github_workspace_request('PUT', $publishedRemotePath");
+$dbPromotionPosition = strpos($syncSource, '$updateTargetHash->execute([');
+$draftCleanupPosition = strpos($syncSource, 'cms_multilingual_purge_generated_file(');
+$assert($publicPutPosition !== false && $dbPromotionPosition !== false
+    && $publicPutPosition < $dbPromotionPosition
+    && ($draftCleanupPosition === false || $dbPromotionPosition < $draftCleanupPosition)
+    && str_contains($syncSource, 'Keep the database entry pending until GitHub confirms the public')
+    && str_contains($syncSource, 'can promote the same validated translation idempotently'),
+    'a failed canonical GitHub publication leaves the database entry pending and retryable before promotion or draft cleanup');
+
 fwrite(STDOUT, 'Multilingual HTML validation contract tests passed (' . $assertions . " assertions).\\n");
