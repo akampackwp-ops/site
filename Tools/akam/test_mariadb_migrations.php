@@ -1480,7 +1480,10 @@ try {
             'robots' => 'index,follow',
             'enabled' => true,
         ], false);
-        $runtimeNoticeResult = cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru']);
+        $immutableRefresh = cms_multilingual_refresh_sent_aggregate_order($pdo, 'ru');
+    $assert(($immutableRefresh['status'] ?? '') === 'immutable',
+        'translation delivery refresh never mutates an already-sent aggregate order');
+    $runtimeNoticeResult = cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru']);
         $runtimeTargetEntryQuery = $pdo->prepare(
             "SELECT status, html_path, pending_body_html_path
              FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = 'ru' LIMIT 1"
