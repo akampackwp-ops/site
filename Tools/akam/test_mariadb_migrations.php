@@ -875,6 +875,17 @@ try {
             && hash_equals(hash('sha256', $oldPublishedHtml), (string) $draftEntryRow['html_hash'])
             && $draftEntryRow['pending_body_html_path'] === $draftBuild['path'],
             'draft path is stored while published status and live HTML hash remain unchanged');
+        // Remove the preceding private-draft fixture before running the GitHub
+        // sync integration so it cannot be mistaken for a second pending translation.
+        $pdo->prepare('DELETE FROM mod_multilingual_section_memory WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $draftContentId]);
+        $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE source_content_id = :source_id')
+            ->execute(['source_id' => $draftContentId]);
+        $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
+            ->execute(['source_id' => $draftContentId]);
+        $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $draftAuthorId]);
+        if (is_file($privateDraftFile) && !is_link($privateDraftFile)) @unlink($privateDraftFile);
+        $removeTree($draftDirectory);
         $retryContentId = '01JGFJJ0000000000000000099';
         $retrySuffix = substr(hash('sha256', $uuid()), 0, 10);
         $retrySourceSlug = 'retry-source-' . $retrySuffix;
@@ -1109,7 +1120,6 @@ try {
             . DIRECTORY_SEPARATOR . $retrySourceSlug . '.html');
         $removeTree($retrySourceDirectory);
         $removeTree($retryTargetDirectory);
-        $removeTree($draftDirectory);
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
