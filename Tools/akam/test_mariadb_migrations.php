@@ -1212,7 +1212,7 @@ try {
                 'body' => 'محتوى عربي',
             ],
         ];
-        $saveReadyHtmlFixture = static function (array $fixture) use ($project): void {
+        $saveReadyHtmlFixture = static function (array $fixture) use ($project, $pdo): void {
             $directory = dirname((string) $fixture['file']);
             if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
                 throw new RuntimeException('Could not create a translated HTML readiness fixture directory.');
@@ -1228,22 +1228,30 @@ try {
                 throw new RuntimeException('Could not write a translated HTML readiness fixture.');
             }
             @chmod((string) $fixture['file'], 0644);
-        };
-        $saveFixturePath = $pdo->prepare(
-            'UPDATE mod_multilingual_entries SET html_path = :html_path
-             WHERE source_content_id = :source_id AND locale = :locale'
-        );
-        foreach ($readyHtmlFixtures as $fixture) {
+            $saveFixturePath = $pdo->prepare(
+                'UPDATE mod_multilingual_entries SET html_path = :html_path, html_hash = :html_hash
+                 WHERE source_content_id = :source_id AND locale = :locale'
+            );
             $saveFixturePath->execute([
                 'html_path' => $fixture['html_path'],
-                'source_id' => $fixture['source_id'],
-                'locale' => $fixture['locale'],
+                'html_hash' => hash('sha256', $html),
+                'source_id' => $sourceId,
+                'locale' => $locale,
             ]);
+        };
+        foreach ($readyHtmlFixtures as $fixture) {
             $saveReadyHtmlFixture($fixture);
         }
         $assert(cms_multilingual_locale_public_html_is_complete($pdo, 'ar')
             && !cms_multilingual_locale_public_html_is_complete($pdo, 'en'),
             'locale readiness inspects real translated HTML and rejects Persian text even when the database row is approved');
+        $tamperedArabicHtml = (string) file_get_contents((string) $readyHtmlFixtures[2]['file']);
+        file_put_contents((string) $readyHtmlFixtures[2]['file'], $tamperedArabicHtml . ' ', LOCK_EX);
+        $assert(!cms_multilingual_locale_public_html_is_complete($pdo, 'ar'),
+            'locale readiness rejects a published HTML file changed after its approved database hash was recorded');
+        $saveReadyHtmlFixture($readyHtmlFixtures[2]);
+        $assert(cms_multilingual_locale_public_html_is_complete($pdo, 'ar'),
+            'locale readiness recovers after the exact approved translated HTML is restored');
         cms_multilingual_build_locale_map($pdo);
         cms_multilingual_finalize_locale_readiness($pdo);
         $assert((int) $pdo->query("SELECT is_public_ready FROM mod_multilingual_languages WHERE locale = 'ar'")->fetchColumn() === 1
