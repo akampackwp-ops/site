@@ -51,6 +51,22 @@ $nonLatinSharedReview = cms_multilingual_shared_translation_review_from_rows([$s
 $assert(count($nonLatinSharedReview) === 1 && ($nonLatinSharedReview[0]['reason'] ?? '') === 'invalid-language-or-digits',
     'shared translations with non-ASCII digits are rejected before publication');
 
+$localizedSharedLinks = cms_multilingual_localize_shared_html_links(
+    '<a href="/#products">Products</a><a href="/%D8%AA%D9%85%D8%A7%D8%B3-%D8%A8%D8%A7-%D9%85%D8%A7">Contact</a><a href="#top">Top</a><a href="https://example.com">External</a><a href="/media/brochure.pdf">PDF</a>',
+    'en',
+    '',
+    'en'
+);
+$assert(str_contains($localizedSharedLinks, 'href="/en/#products"')
+    && str_contains($localizedSharedLinks, 'href="/en/%D8%AA%D9%85%D8%A7%D8%B3-%D8%A8%D8%A7-%D9%85%D8%A7"')
+    && str_contains($localizedSharedLinks, 'href="#top"')
+    && str_contains($localizedSharedLinks, 'href="https://example.com"')
+    && str_contains($localizedSharedLinks, 'href="/media/brochure.pdf"'),
+    'shared chrome localizes internal page links while preserving anchors, external links and media URLs');
+$basePathSharedLink = cms_multilingual_localize_shared_html_links('<a href="/about-us/">About</a>', 'ar', '/akampack', 'ar');
+$assert(str_contains($basePathSharedLink, 'href="/akampack/ar/about-us/"'),
+    'shared chrome link localization preserves installations under a base path');
+
 $assert(cms_multilingual_shared_translation_is_valid_for_source(
     $sharedReviewSource['source'],
     'Primary navigation',
