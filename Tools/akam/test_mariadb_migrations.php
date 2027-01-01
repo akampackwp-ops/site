@@ -1880,7 +1880,11 @@ try {
         // This block tests rendering for locales already declared ready; the dedicated
         // HTML-readiness fixtures below separately prove that readiness is earned only
         // after the matching translated files, hashes and slugs exist.
-        $pdo->exec("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale IN ('en', 'ar')");
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_public_ready = 1, robots = 'index,follow' WHERE locale IN ('fa', 'en', 'ar')");
+        $pdo->prepare("UPDATE content_items SET robots = 'index,follow' WHERE public_id = :source_id")
+            ->execute(['source_id' => $articlePublicId]);
+        $pdo->prepare("UPDATE mod_multilingual_entries SET robots = 'index,follow' WHERE source_content_id = :source_id")
+            ->execute(['source_id' => $articlePublicId]);
         // Render actual public documents for Persian, English and Arabic against
         // MariaDB rows; verify canonical, hreflang and in-page language switcher output.
         $sourceDocument = cms_multilingual_build_document(
