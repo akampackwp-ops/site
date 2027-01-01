@@ -7,7 +7,7 @@
 - [پرونده محصولات](./products/README.md)
 - [ممیزی محتوای سایت و زبان‌ها](./site-content-audit/README.md)
 
-**تعداد پرونده‌های موضوعی فهرست‌شده: 275**
+**تعداد پرونده‌های موضوعی فهرست‌شده: 276**
 
 ## محتوا، برند و وب‌سایت
 
@@ -298,6 +298,8 @@
 - [workplace safety and incident reporting template](./workplace-safety-and-incident-reporting-template.md)
 
 ## فناوری و داده
+
+- [backup and recovery readiness test template](./backup-and-recovery-readiness-test-template.md)
 
 - [artwork barcode and variable data verification](./artwork-barcode-and-variable-data-verification.md)
 - [data retention deletion and archive policy](./data-retention-deletion-and-archive-policy.md)
