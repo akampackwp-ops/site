@@ -1912,8 +1912,8 @@ try {
             'entry_robots' => $entryRobotsDebugQuery->fetchAll(PDO::FETCH_ASSOC),
             'source_robots' => $sourceEntryRobotsDebug->fetch(PDO::FETCH_ASSOC),
             'canonical' => str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/article/source-guide/">'),
-            'english_alternate' => str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"'),
-            'arabic_alternate' => str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"'),
+            'english_alternate' => str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/ready-guide-en/"'),
+            'arabic_alternate' => str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/ready-guide-ar/"'),
             'switcher' => str_contains($sourceDocument, 'public-language-switcher'),
             'english_option' => str_contains($sourceDocument, 'hreflang="en"'),
             'arabic_option' => str_contains($sourceDocument, 'hreflang="ar"'),
@@ -1924,7 +1924,7 @@ try {
                 . json_encode($sourceDocumentChecks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/guide-english/">')
             && str_contains($englishDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
-            && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
+            && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/ready-guide-ar/"')
             && str_contains($englishDocument, 'public-language-switcher')
             && str_contains($englishDocument, 'hreflang="fa"')
             && str_contains($englishDocument, 'hreflang="ar"')
@@ -1932,7 +1932,7 @@ try {
             'rendered English article has reciprocal Persian and Arabic hreflang and hides the active language from its switcher');
         $assert(str_contains($arabicDocument, '<link rel="canonical" href="http://migration-test.example.test/ar/article/dalil-arabi/">')
             && str_contains($arabicDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
-            && str_contains($arabicDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
+            && str_contains($arabicDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/ready-guide-en/"')
             && str_contains($arabicDocument, 'public-language-switcher')
             && str_contains($arabicDocument, 'hreflang="fa"')
             && str_contains($arabicDocument, 'hreflang="en"')
