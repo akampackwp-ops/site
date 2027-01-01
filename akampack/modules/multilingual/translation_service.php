@@ -1867,11 +1867,35 @@ function cms_multilingual_assert_html_fragment_translation_structure(
     if ($sourceSignature !== $targetSignature) {
         throw new DomainException('ساختار تگ‌ها، کلاس‌ها، پیوندها یا مقادیر محافظت‌شده در بخش ' . $label . ' مقصد با مبدأ یکسان نیست.');
     }
-    if ($allowLocalizedLinks && preg_match_all('/\\bhref\\s*=\\s*(["\\x27])(.*?)\\1/is', $targetFragment, $targetLinks)) {
-        foreach ($targetLinks[2] as $targetLink) {
-            if (trim((string) $targetLink) === ''
-                || preg_match('/\\A\\s*(?:javascript|data|vbscript):/i', (string) $targetLink) === 1) {
+    if ($allowLocalizedLinks) {
+        preg_match_all('/\\bhref\\s*=\\s*(["\\x27])(.*?)\\1/is', $sourceFragment, $sourceLinks);
+        preg_match_all('/\\bhref\\s*=\\s*(["\\x27])(.*?)\\1/is', $targetFragment, $targetLinks);
+        if (count($sourceLinks[2] ?? []) !== count($targetLinks[2] ?? [])) {
+            throw new DomainException('تعداد پیوندها در بخش ' . $label . ' مقصد با مبدأ یکسان نیست.');
+        }
+        foreach ($targetLinks[2] as $linkIndex => $targetLinkValue) {
+            $sourceLink = trim(html_entity_decode((string) ($sourceLinks[2][$linkIndex] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $targetLink = trim(html_entity_decode((string) $targetLinkValue, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($targetLink === ''
+                || preg_match('/\\A\\s*(?:javascript|data|vbscript):/i', (string) $targetLinkValue) === 1) {
                 throw new DomainException('پیوند نامعتبر در بخش ' . $label . ' مقصد شناسایی شد.');
+            }
+            $sourceIsExternal = preg_match('/\\A(?:[a-z][a-z0-9+.-]*:|\\/\\/)/i', $sourceLink) === 1;
+            $targetIsExternal = preg_match('/\\A(?:[a-z][a-z0-9+.-]*:|\\/\\/)/i', $targetLink) === 1;
+            if ($sourceIsExternal || $targetIsExternal) {
+                if (!$sourceIsExternal || !$targetIsExternal || !hash_equals($sourceLink, $targetLink)) {
+                    throw new DomainException('نشانی پیوند خارجی در بخش ' . $label . ' مقصد باید دقیقاً مانند مبدأ حفظ شود.');
+                }
+                continue;
+            }
+            // Only absolute same-site paths may be localized. Anchors, query-only and
+            // relative references are not localized by the shared-link rewriter.
+            if (!str_starts_with($sourceLink, '/') || str_starts_with($sourceLink, '//')) {
+                if (!hash_equals($sourceLink, $targetLink)) {
+                    throw new DomainException('پیوند نسبی یا لنگر در بخش ' . $label . ' مقصد نباید تغییر کند.');
+                }
+            } elseif (!str_starts_with($targetLink, '/') || str_starts_with($targetLink, '//')) {
+                throw new DomainException('پیوند داخلی در بخش ' . $label . ' مقصد نمی‌تواند به نشانی خارجی تبدیل شود.');
             }
         }
     }
