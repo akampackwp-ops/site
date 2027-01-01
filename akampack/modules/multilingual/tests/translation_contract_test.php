@@ -803,6 +803,15 @@ $draftFreshnessEntry = [
 ];
 $assert(!cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $draftFreshnessSource, 'en'),
     'maintenance-only queue work does not reopen a current, verified translation');
+if (file_put_contents($draftFreshnessAbsolutePath, '<html lang="en"><body>Legacy translation without fingerprint</body></html>') === false) {
+    throw new RuntimeException('Could not write legacy translation fixture HTML.');
+}
+$assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $draftFreshnessSource, 'en'),
+    'a published legacy translation without the current source fingerprint is queued for full review');
+file_put_contents(
+    $draftFreshnessAbsolutePath,
+    '<!-- akampack-source-fingerprint: ' . $draftFreshnessFingerprint . " -->\\n<html lang="en"><body>Verified translation</body></html>"
+);
 $changedDraftSource = $draftFreshnessSource;
 $changedDraftSource['source_hash'] = hash('sha256', 'source-revision-2');
 $assert(cms_multilingual_translation_entry_needs_draft($draftFreshnessEntry, $changedDraftSource, 'en'),
