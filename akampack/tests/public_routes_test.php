@@ -200,7 +200,7 @@ $assert(str_contains($static, 'locale-unavailable.html')
 $contactRedirectTargets = [
     'fa' => 'ارتباط-با-ما',
     'ar' => 'ارتباط-با-ما',
-    'en' => 'contact-us',
+    'en' => 'ارتباط-با-ما',
     'ru' => 'ارتباط-با-ما',
 ];
 foreach ($contactRedirectTargets as $locale => $targetSlug) {
