@@ -5,6 +5,7 @@ $root = dirname(__DIR__);
 $index = file_get_contents($root . '/index.php');
 $css = file_get_contents($root . '/assets/public.css');
 $js = file_get_contents($root . '/assets/public.js');
+$static = file_get_contents($root . '/static.php');
 $multilingual = file_get_contents($root . '/modules/multilingual/translation_service.php');
 $contentRenderer = file_get_contents($root . '/app/content_renderer.php');
 $menuRepository = file_get_contents($root . '/app/menu_repository.php');
@@ -47,6 +48,12 @@ $assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==
     && str_contains($index, "'{{KAVEH_LANGUAGE_SWITCHER}}'")
     && str_contains($multilingual, 'return $html;'),
     'the language dropdown is inserted only at the explicit placeholder without rewriting authored header HTML');
+$assert(is_string($static)
+    && str_contains($static, '<details class="hem2-language">')
+    && str_contains($static, '<div class="hem2-language-menu">')
+    && str_contains($static, '$currentLanguageLabel')
+    && str_contains($static, '$languageSwitcher = \'<div class="hem2-actions"><details class="hem2-language">\'')
+    , 'page-specific language payloads are wrapped in the same expandable language dropdown as legacy fallback output');
 $assert(str_contains($index, '<button class="hem2-language-option" type="button" data-href="')
     && str_contains($index, 'lang="')
     && str_contains(file_get_contents($root . '/assets/public.js'), "option.dataset.href")
