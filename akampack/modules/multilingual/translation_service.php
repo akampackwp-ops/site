@@ -123,6 +123,25 @@ function cms_multilingual_ensure_translation_notices_table(PDO $pdo): void
         }
         $updatePath->execute(['new_path' => $newPath, 'old_path' => $oldPath]);
     }
+
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS mod_multilingual_translation_order_batches (
+            batch_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            locale VARCHAR(35) NOT NULL,
+            order_path VARCHAR(512) NOT NULL,
+            body MEDIUMTEXT NOT NULL,
+            body_hash CHAR(64) NOT NULL,
+            notice_paths_json MEDIUMTEXT NOT NULL,
+            shared_fingerprint CHAR(64) NOT NULL DEFAULT '',
+            status ENUM('pending','sent') NOT NULL DEFAULT 'pending',
+            github_sha CHAR(40) NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            sent_at TIMESTAMP NULL DEFAULT NULL,
+            PRIMARY KEY (batch_id),
+            UNIQUE KEY mod_multilingual_translation_order_batches_path_unique (order_path),
+            KEY mod_multilingual_translation_order_batches_locale_status_index (locale, status, batch_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
 }
 
 /**
