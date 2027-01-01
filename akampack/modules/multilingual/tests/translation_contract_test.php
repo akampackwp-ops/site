@@ -1070,7 +1070,7 @@ $publicationWork = $publicationWorkStart === false ? '' : substr(
     $publicationWorkEnd === false ? null : $publicationWorkEnd - $publicationWorkStart
 );
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
-$legacyReviewStart = strpos($service, '$needsLegacyTranslationReview =');
+$legacyReviewStart = strpos($service, '$publishedHtmlHasCurrentFingerprint = false;');
 $legacyReviewEnd = $legacyReviewStart === false ? false : strpos($service, '$entryValues =', $legacyReviewStart);
 $legacyReview = $legacyReviewStart === false ? '' : substr(
     $service,
