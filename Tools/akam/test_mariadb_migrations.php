@@ -2228,7 +2228,7 @@ try {
             '/en/article/ready-guide-en/', 'article', $articlePublicId, 'noindex,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang="en"')
-            && str_contains($noindexSourceDocument, 'href="/en/article/guide-english/"')
+            && str_contains($noindexSourceDocument, 'href="/en/article/ready-guide-en/"')
             && !str_contains($noindexEnglishDocument, '<link rel="alternate" hreflang=')
             && str_contains($noindexEnglishDocument, 'public-language-switcher'),
             'noindex translated pages remain available in the user switcher but are excluded from every document hreflang set');
