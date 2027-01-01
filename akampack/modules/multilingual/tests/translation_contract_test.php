@@ -186,7 +186,7 @@ $refreshSource = is_int($refreshStart) && is_int($refreshEnd)
 $assert($aggregatePublisher !== ''
     && str_contains($aggregatePublisher, "SELECT DISTINCT notice.locale")
     && str_contains($aggregatePublisher, '$baseName = ' . "'multilingual-'")
-    && str_contains($aggregatePublisher, "'multilingual-join-' . \$locale . '-'")
+    && str_contains($aggregatePublisher, "'/multilingual-join-' . \$locale . '-'")
     && str_contains($aggregatePublisher, "notice.status = 'pending'")
     && !str_contains($aggregatePublisher, "notice.status IN ('pending', 'sent')")
     && str_contains($aggregatePublisher, '$currentFingerprintSql')
