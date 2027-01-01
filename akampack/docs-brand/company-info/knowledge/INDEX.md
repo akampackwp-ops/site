@@ -224,6 +224,8 @@
 
 ## تأمین، انبار و لجستیک
 
+- [supplier change notification and requalification control](./supplier-change-notification-and-requalification-control.md)
+
 - [critical material replenishment and reorder point control](./critical-material-replenishment-and-reorder-point-control.md)
 
 - [chemical inventory sds and storage control](./chemical-inventory-sds-and-storage-control.md)
