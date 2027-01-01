@@ -7251,8 +7251,8 @@ function cms_multilingual_translation_entry_needs_draft(?array $entry, array $so
                 $publishedHtml = file_get_contents($publishedFile);
                 $fingerprint = hash(
                     'sha256',
-                    $sourceHash . "\\x1f" . (string) ($source['title'] ?? '') . "\\x1f"
-                        . (string) ($source['slug'] ?? '') . "\\x1f" . (string) ($source['excerpt'] ?? '')
+                    $sourceHash . "\x1f" . (string) ($source['title'] ?? '') . "\x1f"
+                        . (string) ($source['slug'] ?? '') . "\x1f" . (string) ($source['excerpt'] ?? '')
                 );
                 $publishedHtmlHasCurrentFingerprint = is_string($publishedHtml)
                     && cms_multilingual_has_leading_source_fingerprint_marker($publishedHtml, $fingerprint);
