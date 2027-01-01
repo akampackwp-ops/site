@@ -821,7 +821,6 @@ $assert(cms_multilingual_translation_entry_needs_draft($missingTranslatedExcerpt
     'legacy published entries without a translated excerpt are queued once for excerpt translation');
 @unlink($draftFreshnessAbsolutePath);
 @rmdir($draftFreshnessDirectory);
-@rmdir(dirname($draftFreshnessDirectory));
 
 $testPrivateRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'akampack-translation-contract-' . bin2hex(random_bytes(6));
 if (!mkdir($testPrivateRoot, 0770, true)) throw new RuntimeException('Cannot create private translation test root.');
