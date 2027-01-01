@@ -6750,8 +6750,8 @@ function cms_multilingual_publish_source_translation_work(PDO $pdo, string $sour
     }
 
     // Create/update the database entry, private draft build and translation notice
-    // for each enabled locale. The notice's slug instruction moves the page to a
-    // locale-appropriate folder only when the translated HTML is imported.
+    // for each enabled locale. The initial mirrored file keeps the Persian path;
+    // the validated translated-slug marker moves only the locale copy at import.
     $result = cms_multilingual_publish_translation_notices($pdo, $sourceId);
     cms_multilingual_build_locale_map($pdo);
     return $result;
