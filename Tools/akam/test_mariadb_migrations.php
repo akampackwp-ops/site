@@ -2600,7 +2600,7 @@ try {
             && !is_file($localeRedirectsPath),
             'changing a locale prefix keeps its new route and old-prefix redirect unpublished but marks both as temporarily pending');
         $renamedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $renamedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
+        $renamedArticleUrl = 'http://migration-test.example.test/eng/article/ready-guide-en/';
         $assert(!isset($renamedSitemap[$renamedArticleUrl]),
             'renaming an unready locale prefix does not expose translated sitemap locations prematurely');
         // Subsequent redirect and sitemap assertions use a ready locale fixture.
@@ -2910,22 +2910,35 @@ try {
         if (!mkdir($slugRedirectRoot, 0700, true)) {
             throw new RuntimeException('Could not create isolated multilingual slug edit fixture.');
         }
-        cms_multilingual_record_slug_redirect($slugRedirectRoot, 'en', 'article', 'guide-english', 'guide-english-updated', 301);
+        cms_multilingual_record_slug_redirect($slugRedirectRoot, 'en', 'article', 'ready-guide-en', 'ready-guide-en-updated', 301);
+        $oldSlugHtmlPath = (string) $readyHtmlFixtures[1]['file'];
+        $newSlugHtmlPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'ready-guide-en-updated'
+            . DIRECTORY_SEPARATOR . 'index.html';
+        if (!is_dir(dirname($newSlugHtmlPath))
+            && !mkdir(dirname($newSlugHtmlPath), 0755, true) && !is_dir(dirname($newSlugHtmlPath))) {
+            throw new RuntimeException('Could not create the translated slug destination folder.');
+        }
+        if (!is_file($oldSlugHtmlPath) || !rename($oldSlugHtmlPath, $newSlugHtmlPath)) {
+            throw new RuntimeException('Could not move the translated HTML when its slug changed.');
+        }
+        $readyHtmlFixtures[1]['file'] = $newSlugHtmlPath;
         $pdo->prepare(
-            "UPDATE mod_multilingual_entries SET slug = 'guide-english-updated'
+            "UPDATE mod_multilingual_entries
+             SET slug = 'ready-guide-en-updated', html_path = 'published/en/article/ready-guide-en-updated/index.html'
              WHERE source_content_id = :source_id AND locale = 'en' AND content_type = 'article'"
         )->execute(['source_id' => $articlePublicId]);
         cms_multilingual_build_sitemap($pdo);
         $slugEditedSitemap = $urlBlocks((string) file_get_contents($sitemapFile));
-        $oldPrefixArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
-        $updatedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english-updated/';
+        $oldPrefixArticleUrl = 'http://migration-test.example.test/eng/article/ready-guide-en/';
+        $updatedArticleUrl = 'http://migration-test.example.test/eng/article/ready-guide-en-updated/';
         $updatedSourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
             '/article/source-guide/', 'article', $articlePublicId
         );
         $updatedEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/eng/article/guide-english-updated/', 'article', $articlePublicId
+            '/eng/article/ready-guide-en-updated/', 'article', $articlePublicId
         );
         $assert(isset($slugEditedSitemap[$updatedArticleUrl])
             && !isset($slugEditedSitemap[$oldPrefixArticleUrl])
@@ -2937,7 +2950,7 @@ try {
         $slugRedirects = json_decode((string) file_get_contents(
             $slugRedirectRoot . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . '_redirects.html'
         ), true);
-        $assert(($slugRedirects['article:guide-english']['slug'] ?? null) === 'guide-english-updated',
+        $assert(($slugRedirects['article:ready-guide-en']['slug'] ?? null) === 'ready-guide-en-updated',
             'translated slug edit records the old public URL as a permanent redirect to the new slug');
 
         // Withdrawing a translation removes it from actual source HTML and all sitemap alternates.
@@ -2960,12 +2973,25 @@ try {
             "UPDATE mod_multilingual_entries SET status = 'published'
              WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en' AND content_type = 'article'"
         );
+        $restoredSlugHtmlPath = (string) $readyHtmlFixtures[1]['file'];
+        $originalSlugHtmlPath = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . 'article' . DIRECTORY_SEPARATOR . 'ready-guide-en'
+            . DIRECTORY_SEPARATOR . 'index.html';
+        if (!is_dir(dirname($originalSlugHtmlPath))
+            && !mkdir(dirname($originalSlugHtmlPath), 0755, true) && !is_dir(dirname($originalSlugHtmlPath))) {
+            throw new RuntimeException('Could not recreate the original translated slug folder.');
+        }
+        if (!is_file($restoredSlugHtmlPath) || !rename($restoredSlugHtmlPath, $originalSlugHtmlPath)) {
+            throw new RuntimeException('Could not restore the translated HTML folder after slug testing.');
+        }
+        $readyHtmlFixtures[1]['file'] = $originalSlugHtmlPath;
         $pdo->exec(
-            "UPDATE mod_multilingual_entries SET slug = 'guide-english'
+            "UPDATE mod_multilingual_entries SET slug = 'ready-guide-en',
+                html_path = 'published/en/article/ready-guide-en/index.html'
              WHERE source_content_id = " . $pdo->quote($articlePublicId) . " AND locale = 'en' AND content_type = 'article'"
         );
         cms_multilingual_build_sitemap($pdo);
-        $currentTranslatedArticleUrl = 'http://migration-test.example.test/eng/article/guide-english/';
+        $currentTranslatedArticleUrl = 'http://migration-test.example.test/eng/article/ready-guide-en/';
         cms_multilingual_save_entry_robots($pdo, $articlePublicId, 'en', 'noindex,follow');
         $savedTranslationRobots = $pdo->prepare(
             'SELECT robots FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = :locale'
