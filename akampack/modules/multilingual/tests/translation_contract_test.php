@@ -1007,7 +1007,7 @@ $assert(str_contains($adminLayout, "'/admin/multilingual-integrity.php'")
 $syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github(');
 $syncEnd = $syncStart === false ? false : strpos($service, "\\nfunction ", $syncStart + 10);
 $syncSource = $syncStart === false ? '' : substr($service, $syncStart, $syncEnd === false ? null : $syncEnd - $syncStart);
-$publicPutPosition = strpos($syncSource, "$publishedWritten = cms_github_workspace_request('PUT', $publishedRemotePath");
+$publicPutPosition = strpos($syncSource, '$publishedWritten = cms_github_workspace_request(\'PUT\', $publishedRemotePath');
 $dbPromotionPosition = strpos($syncSource, '$updateTargetHash->execute([');
 $draftCleanupPosition = strpos($syncSource, 'cms_multilingual_purge_generated_file(');
 $assert($publicPutPosition !== false && $dbPromotionPosition !== false
