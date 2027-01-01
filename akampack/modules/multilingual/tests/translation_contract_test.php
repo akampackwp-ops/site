@@ -63,6 +63,16 @@ $assert(str_contains($localizedSharedLinks, 'href="/en/#products"')
     && str_contains($localizedSharedLinks, 'href="https://example.com"')
     && str_contains($localizedSharedLinks, 'href="/media/brochure.pdf"'),
     'shared chrome localizes internal page links while preserving anchors, external links and media URLs');
+
+$quotedQuerySharedLink = cms_multilingual_localize_shared_html_links(
+    '<a href="/contact/?q=%22safe%22&amp;next=%27ok%27#section">Contact</a>',
+    'en',
+    '',
+    'en'
+);
+$assert(str_contains($quotedQuerySharedLink, 'href="/en/contact/?q=%22safe%22&amp;next=%27ok%27#section"')
+    && !str_contains($quotedQuerySharedLink, 'href="/en/contact/?q="safe"'),
+    'localized shared links HTML-escape query and fragment suffixes before inserting them into href attributes');
 $basePathSharedLink = cms_multilingual_localize_shared_html_links('<a href="/about-us/">About</a>', 'ar', '/akampack', 'ar');
 $assert(str_contains($basePathSharedLink, 'href="/akampack/ar/about-us/"'),
     'shared chrome link localization preserves installations under a base path');
