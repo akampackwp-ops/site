@@ -1179,6 +1179,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     // next sync can retry from the exact same validated remote draft.
                     $publishedSha = $remoteSha;
                     if ($remotePath !== $publishedRemotePath) {
+                        $needsPublishedPut = true;
                         try {
                             $publishedExisting = cms_github_workspace_request('GET', $publishedRemotePath);
                         } catch (CmsGitHubNotFoundException $missingPublishedPath) {
@@ -1200,10 +1201,10 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             }
                             if (hash_equals(hash('sha256', $publishedExistingHtml), $remoteHash)) {
                                 $publishedSha = $publishedExistingSha;
+                                $needsPublishedPut = false;
                             }
                         }
-                        if ($publishedSha === $remoteSha || !is_string($publishedExistingHtml)
-                            || !hash_equals(hash('sha256', $publishedExistingHtml), $remoteHash)) {
+                        if ($needsPublishedPut) {
                             $publishedPayload = [
                                 'message' => 'Publish reviewed locale HTML ' . $publishedRelativePath,
                                 'content' => base64_encode($remoteHtml),
