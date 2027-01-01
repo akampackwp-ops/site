@@ -3591,6 +3591,12 @@ function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $local
             || !is_string($row['current_meta_hash'] ?? null)
             || !hash_equals((string) $row['current_meta_hash'], (string) $row['source_meta_hash'])
             || !str_starts_with($storedPath, $prefix)) return false;
+        try {
+            $expectedTranslatedPath = cms_multilingual_content_html_path($locale, $contentType, $translatedSlug);
+        } catch (Throwable) {
+            return false;
+        }
+        if (!hash_equals($expectedTranslatedPath, $storedPath)) return false;
         $relative = substr($storedPath, strlen($prefix));
         if ($contentType === 'article' && !str_starts_with($relative, 'article/')) return false;
         if ($contentType === 'page' && str_starts_with($relative, 'article/')) return false;
@@ -4049,12 +4055,6 @@ function cms_multilingual_build_page_identity_map(PDO $pdo): string
         }
         $prefix = 'published/fa/';
         if (!str_starts_with($storedPath, $prefix)) continue;
-        try {
-            $expectedTranslatedPath = cms_multilingual_content_html_path($locale, $contentType, $translatedSlug);
-        } catch (Throwable) {
-            return false;
-        }
-        if (!hash_equals($expectedTranslatedPath, $storedPath)) return false;
         $relative = substr($storedPath, strlen($prefix));
         $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $storedPath);
         if (is_link($file) || !is_file($file)) continue;
