@@ -128,6 +128,13 @@ $noticeStart = strpos($service, 'function cms_multilingual_publish_translation_n
 $noticeEnd = is_int($noticeStart) ? strpos($service, "\nfunction ", $noticeStart + 10) : false;
 $noticeSource = is_int($noticeStart) && is_int($noticeEnd)
     ? substr($service, $noticeStart, $noticeEnd - $noticeStart) : '';
+$refreshStart = strpos($service, 'function cms_multilingual_refresh_sent_aggregate_order');
+$refreshEnd = $refreshStart === false ? false : strpos($service, "\n/** Receive one GitHub JSON delivery", $refreshStart);
+$refreshSource = $refreshStart === false ? '' : substr($service, $refreshStart, $refreshEnd === false ? null : $refreshEnd - $refreshStart);
+$assert(str_contains($refreshSource, 'immutable historical instruction')
+    && !str_contains($refreshSource, "cms_github_workspace_request('PUT'")
+    && !str_contains($refreshSource, "cms_github_workspace_request('DELETE'"),
+    'receiving translations never rewrites or deletes a sent aggregate order');
 $assert(str_contains($noticeSource, 'SELECT 1 FROM mod_multilingual_languages WHERE locale = :locale AND is_enabled = 1 AND is_source = 0 LIMIT 1')
     && str_contains($noticeSource, '$enabledTargetLocale->execute([\'locale\' => $locale])')
     && str_contains($noticeSource, '$enabledTargetLocale->fetchColumn() === false'),
