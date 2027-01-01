@@ -434,15 +434,10 @@ function cms_content_repository_queue_multilingual_publication(PDO $pdo, string 
     $marker = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . '.multilingual-active';
     if (is_link($marker)) throw new RuntimeException('نشانگر فعال‌بودن ماژول چندزبانه معتبر نیست.');
     if (!is_file($marker)) return;
-    $service = $root . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
-        . DIRECTORY_SEPARATOR . 'translation_service.php';
-    if (!is_file($service) || is_link($service)) {
-        throw new RuntimeException('سرویس انتشار چندزبانه در دسترس نیست.');
-    }
-    require_once $service;
-    if (!function_exists('cms_multilingual_publish_source_translation_work')) {
-        throw new RuntimeException('سرویس همگام‌سازی انتشار چندزبانه بارگذاری نشد.');
-    }
+    // The module bootstrap owns loading optional module services. Do not load the
+    // whole translation service from the content repository: isolated repository
+    // consumers may provide their own narrow multilingual hooks.
+    if (!function_exists('cms_multilingual_publish_source_translation_work')) return;
     cms_multilingual_publish_source_translation_work($pdo, $publicId);
 }
 
