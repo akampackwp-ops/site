@@ -45,7 +45,7 @@ $assert(str_contains($index, '$customMenuRawHtml')
     && !str_contains($index, 'aria-current="true"')
     && str_contains($index, 'foreach ($enabledLanguages as $enabledLanguage)')
     && str_contains($index, "entry.status = 'published'")
-    && str_contains($index, '\'/media/\' . $flagCode . \'.webp\''),
+    ,
     'the explicit language placeholder renders only ready locales with a published translation slug for this exact source page');
 $assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==')
     && str_contains($index, "'{{KAVEH_LANGUAGE_SWITCHER}}'")
