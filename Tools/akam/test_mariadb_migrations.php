@@ -1489,6 +1489,7 @@ try {
         $readyHtmlFixtures = [
             [
                 'locale' => 'en',
+                'slug' => 'ready-home-en',
                 'source_id' => $homepagePublicId,
                 'html_path' => 'published/en/ready-home-en/index.html',
                 'file' => $readyHtmlFixturePaths[0],
@@ -1497,6 +1498,7 @@ try {
             ],
             [
                 'locale' => 'en',
+                'slug' => 'ready-guide-en',
                 'source_id' => $articlePublicId,
                 'html_path' => 'published/en/article/ready-guide-en/index.html',
                 'file' => $readyHtmlFixturePaths[1],
@@ -1505,6 +1507,7 @@ try {
             ],
             [
                 'locale' => 'ar',
+                'slug' => 'ready-home-ar',
                 'source_id' => $homepagePublicId,
                 'html_path' => 'published/ar/ready-home-ar/index.html',
                 'file' => $readyHtmlFixturePaths[2],
@@ -1513,6 +1516,7 @@ try {
             ],
             [
                 'locale' => 'ar',
+                'slug' => 'ready-guide-ar',
                 'source_id' => $articlePublicId,
                 'html_path' => 'published/ar/article/ready-guide-ar/index.html',
                 'file' => $readyHtmlFixturePaths[3],
@@ -1537,10 +1541,11 @@ try {
             }
             @chmod((string) $fixture['file'], 0644);
             $saveFixturePath = $pdo->prepare(
-                'UPDATE mod_multilingual_entries SET html_path = :html_path, html_hash = :html_hash
+                'UPDATE mod_multilingual_entries SET slug = :slug, html_path = :html_path, html_hash = :html_hash
                  WHERE source_content_id = :source_id AND locale = :locale'
             );
             $saveFixturePath->execute([
+                'slug' => $fixture['slug'],
                 'html_path' => $fixture['html_path'],
                 'html_hash' => hash('sha256', $html),
                 'source_id' => $sourceId,
