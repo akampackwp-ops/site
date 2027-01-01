@@ -140,24 +140,26 @@ $assert(str_contains($noticeBody, 'Track only translation-relevant source conten
 $aggregateStart = strpos($service, 'function cms_multilingual_publish_queued_translation_notices(');
 $aggregateEnd = $aggregateStart === false ? false : strpos($service, "\nfunction ", $aggregateStart + 10);
 $aggregateSource = $aggregateStart === false ? '' : substr($service, $aggregateStart, $aggregateEnd === false ? null : $aggregateEnd - $aggregateStart);
+$refreshStart = strpos($service, 'function cms_multilingual_refresh_sent_aggregate_order(');
+$refreshEnd = $refreshStart === false ? false : strpos($service, "\nfunction ", $refreshStart + 10);
+$refreshSource = $refreshStart === false ? '' : substr($service, $refreshStart, $refreshEnd === false ? null : $refreshEnd - $refreshStart);
 $assert(str_contains($noticeBody, "'/translation-notices/' . \$locale . '/' . \$contentId . '-' . \$sourceFingerprint . '.txt'")
-    && str_contains($aggregateSource, "'/translation-notices/multilingual-' . \$locale . '.txt'")
-    && str_contains($aggregateSource, 'consolidated multilingual-')
-    && str_contains($aggregateSource, '$currentFingerprintSql')
-    && str_contains($aggregateSource, 'INNER JOIN content_items source')
-    && str_contains($aggregateSource, 'notice.source_fingerprint = {$currentFingerprintSql}')
-    && str_contains($aggregateSource, "source.status = 'published'")
-    && str_contains($aggregateSource, "'DELETE'")
-    && str_contains($aggregateSource, 'Remove legacy per-page notice files only after the consolidated file is confirmed')
-    && str_contains($githubAdmin, 'CASE WHEN notice.source_fingerprint = SHA2(CONCAT(source.source_hash, CHAR(31),')
-    && str_contains($githubAdmin, "COALESCE(source.excerpt, '')), 256)")
-    && str_contains($githubAdmin, "multilingual-' . \$locale")
+    && str_contains($aggregateSource, 'mod_multilingual_translation_order_batches')
+    && str_contains($aggregateSource, 'body_hash')
+    && str_contains($aggregateSource, 'multilingual-join-')
+    && str_contains($aggregateSource, 'immutable historical instruction')
+    && str_contains($aggregateSource, 'existingOrder')
+    && str_contains($aggregateSource, 'hash_equals($aggregateBody, $existingBody)')
+    && !str_contains($aggregateSource, "cms_github_workspace_request('PUT', \$aggregatePath")
+    && str_contains($refreshSource, "return ['status' => 'immutable'")
+    && !str_contains($refreshSource, "'PUT'")
+    && !str_contains($refreshSource, "'DELETE'")
     && str_contains($githubAdmin, 'multilingual-[locale]')
     && str_contains($githubAdmin, 'multilingual-zh-CN')
     && str_contains($githubAdmin, 'جزئیات کامل وضعیت')
     && str_contains($githubAdmin, 'HTML فارسی:')
     && str_contains($githubAdmin, 'HTML مقصد:'),
-    'translation notices are consolidated per locale, legacy files are removed only after confirmation, and the dashboard exposes every source/destination path');
+    'translation orders use versioned immutable batch snapshots, refuse to overwrite existing GitHub files, and never refresh or delete sent orders');
 
 $sourceIdentity = '01MASTFVG6F7CN3VKF72N2H3XY';
 $assert(cms_multilingual_mirror_destination_relative_path(
