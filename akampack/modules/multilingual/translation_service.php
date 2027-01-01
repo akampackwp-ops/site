@@ -7239,10 +7239,10 @@ function cms_multilingual_translation_entry_needs_draft(?array $entry, array $so
         && ($entryExcerpt === '' || cms_multilingual_translation_is_source_copy($sourceExcerpt, $entryExcerpt, $locale));
     $publishedHtmlHasCurrentFingerprint = false;
     $publishedPath = is_string($entry['html_path'] ?? null) ? (string) $entry['html_path'] : '';
-    if (($entry['status'] ?? '') === 'published' && $publishedPath !== ''
-        && defined('CMS_PUBLIC_PATH') && is_string(CMS_PUBLIC_PATH)
-        && !is_link(CMS_PUBLIC_PATH) && is_dir(CMS_PUBLIC_PATH)) {
-        $publicRoot = realpath(CMS_PUBLIC_PATH);
+    if (($entry['status'] ?? '') === 'published' && $publishedPath !== '') {
+        // The multilingual module lives under the public site root; unlike
+        // CMS_PRIVATE_PATH there is no CMS_PUBLIC_PATH constant in this CMS.
+        $publicRoot = realpath(dirname(__DIR__, 2));
         if ($publicRoot !== false) {
             $publishedFile = $publicRoot . DIRECTORY_SEPARATOR
                 . str_replace('/', DIRECTORY_SEPARATOR, $publishedPath);
