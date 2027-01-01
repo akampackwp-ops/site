@@ -7,7 +7,7 @@
 - [پرونده محصولات](./products/README.md)
 - [ممیزی محتوای سایت و زبان‌ها](./site-content-audit/README.md)
 
-**تعداد پرونده‌های موضوعی فهرست‌شده: 274**
+**تعداد پرونده‌های موضوعی فهرست‌شده: 275**
 
 ## محتوا، برند و وب‌سایت
 
@@ -187,6 +187,7 @@
 - [customer journey and after sales](./customer-journey-and-after-sales.md)
 - [customer master data and account governance](./customer-master-data-and-account-governance.md)
 - [customer onboarding and first order readiness playbook](./customer-onboarding-and-first-order-readiness-playbook.md)
+- [customer order feasibility and promise date control](./customer-order-feasibility-and-promise-date-control.md)
 - [customer order amendment and cancellation control](./customer-order-amendment-and-cancellation-control.md)
 - [customer retention and churn risk plan](./customer-retention-and-churn-risk-plan.md)
 - [customer satisfaction and voice of customer register](./customer-satisfaction-and-voice-of-customer-register.md)
