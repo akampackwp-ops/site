@@ -1128,11 +1128,11 @@ $assert($publicationWork !== ''
 $githubAdminPath = dirname(__DIR__, 3) . '/admin/github.php';
 $githubAdmin = is_file($githubAdminPath) ? file_get_contents($githubAdminPath) : false;
 $translationSendStart = is_string($githubAdmin)
-    ? strpos($githubAdmin, "\\$action === 'publish_translation_notices'")
+    ? strpos($githubAdmin, '$action === \\'publish_translation_notices\\'')
     : false;
 $translationSendEnd = $translationSendStart === false
     ? false
-    : strpos($githubAdmin, "\\$action === 'publish_queued_orders'", $translationSendStart + 10);
+    : strpos($githubAdmin, '$action === \\'publish_queued_orders\\'', $translationSendStart + 10);
 $translationSend = $translationSendStart === false
     ? ''
     : substr($githubAdmin, $translationSendStart, $translationSendEnd === false ? null : $translationSendEnd - $translationSendStart);
@@ -1143,4 +1143,4 @@ $assert($translationSend !== ''
     && str_contains($translationSend, 'cms_multilingual_translation_entry_needs_draft($candidate, $candidateSource, $candidateLocale)'),
     'GitHub translation-only send finds pending notices and legacy published HTML missing the current fingerprint without involving other order types');
 
-fwrite(STDOUT, 'Multilingual HTML validation contract tests passed (' . $assertions . " assertions).\\n");
+fwrite(STDOUT, 'Multilingual HTML validation contract tests passed (' . $assertions . " assertions).\n");
