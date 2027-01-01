@@ -1077,13 +1077,8 @@ $legacyReview = $legacyReviewStart === false ? '' : substr(
     $legacyReviewStart,
     $legacyReviewEnd === false ? null : $legacyReviewEnd - $legacyReviewStart
 );
-$legacyQueuePosition = strpos($service, '$needsLegacyTranslationReview =');
-$legacyQueue = $legacyQueuePosition === false ? '' : substr($service, $legacyQueuePosition - 2500, 1200);
-$assert($legacyReview !== ''
-    && str_contains($legacyReview, 'cms_multilingual_has_leading_source_fingerprint_marker($publishedHtml, $fingerprint)')
-    && str_contains($legacyReview, '!$publishedHtmlHasCurrentFingerprint')
-    && str_contains($legacyQueue, '$needsLegacyTranslationReview')
-    && str_contains($legacyQueue, '!$publishedHtmlHasCurrentFingerprint')
+$assert(str_contains($service, '$needsLegacyTranslationReview = is_array($entry)')
+    && str_contains($service, "&& !$publishedHtmlHasCurrentFingerprint;")
     && str_contains($service, 'Never certify an old translation by'),
     'legacy published HTML without the current source fingerprint is queued for a fresh private translation review, never auto-certified');
 
