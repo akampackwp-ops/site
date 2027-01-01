@@ -6713,6 +6713,50 @@ function cms_multilingual_queue_deleted_source(PDO $pdo, string $sourceId): int
 }
 
 /** Build the Persian source HTML directly from the canonical private JSON document. */
+/**
+ * Publish the Persian HTML mirror to every enabled locale and create the
+ * normal translation records/notices for this exact source revision.
+ *
+ * Locale routes remain pending until every target HTML is translated, verified,
+ * and published. The explicit translation Send action remains the only operation
+ * that writes order snapshots to GitHub.
+ */
+function cms_multilingual_publish_source_translation_work(PDO $pdo, string $sourceId): array
+{
+    if (!cms_content_json_id_is_valid($sourceId) || $pdo->inTransaction()) {
+        throw new InvalidArgumentException('شناسه محتوا یا وضعیت تراکنش برای همگام‌سازی ترجمه معتبر نیست.');
+    }
+    $root = realpath(dirname(__DIR__, 2));
+    if ($root === false) throw new RuntimeException('ریشه عمومی سایت در دسترس نیست.');
+    $marker = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . '.multilingual-active';
+    if (is_link($marker) || !is_file($marker)) {
+        return ['status' => 'module-inactive', 'queued' => [], 'unchanged' => []];
+    }
+    $sourceQuery = $pdo->prepare(
+        "SELECT content_type, status FROM content_items WHERE public_id = :id LIMIT 1"
+    );
+    $sourceQuery->execute(['id' => $sourceId]);
+    $source = $sourceQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($source) || ($source['status'] ?? '') !== 'published'
+        || !in_array($source['content_type'] ?? '', ['page', 'article'], true)) {
+        return ['status' => 'not-published', 'queued' => [], 'unchanged' => []];
+    }
+
+    // Build the canonical Persian document first. This also mirrors its HTML shell
+    // into every enabled locale without replacing an existing translated document.
+    cms_multilingual_build_source_entry($pdo, $sourceId);
+    if (($source['content_type'] ?? '') === 'article') {
+        cms_multilingual_build_source_archive($pdo);
+    }
+
+    // Create/update the database entry, private draft build and translation notice
+    // for each enabled locale. The notice's slug instruction moves the page to a
+    // locale-appropriate folder only when the translated HTML is imported.
+    $result = cms_multilingual_publish_translation_notices($pdo, $sourceId);
+    cms_multilingual_build_locale_map($pdo);
+    return $result;
+}
+
 function cms_multilingual_build_source_entry(PDO $pdo, string $sourceId, bool $syncLocales = true): bool
 {
     if (!cms_content_json_id_is_valid($sourceId)) throw new InvalidArgumentException('شناسه محتوای فارسی معتبر نیست.');
