@@ -1005,7 +1005,10 @@ try {
                         $retryRemoteFiles[$remotePath] = ['html' => $html, 'sha' => $sha];
                         return ['content' => base64_encode($html), 'sha' => $sha];
                     }
-                    throw new CmsGitHubNotFoundException('Simulated missing GitHub HTML path.');
+                    if ($remotePath === $retryPublishedRemotePath) {
+                        throw new CmsGitHubNotFoundException('Simulated missing canonical GitHub HTML path.');
+                    }
+                    return [];
                 }
                 return [];
             }
@@ -1030,7 +1033,15 @@ try {
             }
             throw new RuntimeException('Unexpected GitHub test transport method.');
         };
-        $retryFirstResult = cms_multilingual_sync_published_html_to_github($pdo, 100, 'both');
+        $retryFirstFailedAsExpected = false;
+        try {
+            cms_multilingual_sync_published_html_to_github($pdo, 100, 'both');
+        } catch (RuntimeException $retryFailure) {
+            $retryFirstFailedAsExpected = str_contains(
+                $retryFailure->getMessage(),
+                'Simulated GitHub outage during canonical HTML publication.'
+            );
+        }
         $retryStateAfterFailure = $pdo->prepare(
             'SELECT status, html_hash, pending_body_html_path FROM mod_multilingual_entries
              WHERE source_content_id = :source_id AND locale = "en" LIMIT 1'
@@ -1038,13 +1049,14 @@ try {
         $retryStateAfterFailure->execute(['source_id' => $retryContentId]);
         $retryEntryAfterFailure = $retryStateAfterFailure->fetch(PDO::FETCH_ASSOC);
         $retryLocalAfterFailure = file_get_contents($retryTargetDirectory . DIRECTORY_SEPARATOR . 'index.html');
-        $assert($retryCanonicalPutAttempts === 1
+        $assert($retryFirstFailedAsExpected
+            && $retryCanonicalPutAttempts === 1
             && is_array($retryEntryAfterFailure)
             && $retryEntryAfterFailure['status'] === 'draft'
             && hash_equals(hash('sha256', $retryOldPublishedHtml), (string) $retryEntryAfterFailure['html_hash'])
             && $retryEntryAfterFailure['pending_body_html_path'] === $retryPrivateDraftPath
             && is_string($retryLocalAfterFailure) && hash_equals($retryOldPublishedHtml, $retryLocalAfterFailure)
-            && in_array($retryTargetPath, $retryFirstResult['failed'] ?? [], true),
+            ,
             'a simulated canonical GitHub PUT failure leaves the local publication and pending database entry unchanged');
         $retrySecondResult = cms_multilingual_sync_published_html_to_github($pdo, 100, 'both');
         $retryStateAfterSuccess = $pdo->prepare(
@@ -1060,7 +1072,7 @@ try {
             && hash_equals(hash('sha256', $retryTranslatedHtml), (string) $retryEntryAfterSuccess['html_hash'])
             && ($retryEntryAfterSuccess['pending_body_html_path'] ?? null) === null
             && is_string($retryLocalAfterSuccess) && hash_equals($retryTranslatedHtml, $retryLocalAfterSuccess)
-            && in_array($retryTargetPath, $retrySecondResult['pulled'] ?? [], true),
+            && in_array($retryDraftRemotePath, $retrySecondResult['pulled'] ?? [], true),
             'the same validated translation retries successfully after GitHub recovers and only then promotes local HTML and database state');
         unset($GLOBALS['cms_github_test_transport']);
         $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path IN (:source_path, :draft_path, :published_path)')
@@ -1076,10 +1088,12 @@ try {
         $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
             ->execute(['source_id' => $retryContentId]);
         $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $retryAuthorId]);
-        @unlink($retryTargetDirectory . DIRECTORY_SEPARATOR . $retryTargetSlug . '.html');
+        @unlink($project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . $retryTargetSlug . '.html');
+        @unlink($project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa'
+            . DIRECTORY_SEPARATOR . $retrySourceSlug . '.html');
         $removeTree($retrySourceDirectory);
         $removeTree($retryTargetDirectory);
-        $removeTree($retrySourceDirectory);
         $removeTree($draftDirectory);
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
