@@ -1280,6 +1280,10 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         'excerpt' => $translatedExcerpt,
                         'path' => $relativePath,
                     ]);
+                    if ($slugChanged) {
+                        // Rebuild once more after the entry row adopts the translated slug.
+                        cms_multilingual_build_homepage_map($pdo);
+                    }
                     $upsert->execute(['path' => $remotePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
                     if ($remotePath !== $publishedRemotePath) {
                         if ($slugChanged) {
@@ -1290,10 +1294,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         }
                         $upsert->execute(['path' => $publishedRemotePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
                     }
-                    // Keep the database entry pending until GitHub confirms the public
-                    // canonical HTML. If this PUT fails, a retry still follows the draft
-                    // path and can promote the same validated translation idempotently.
-
                     if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
                         try {
                             $privateRoot = defined('CMS_PRIVATE_PATH') && is_string(CMS_PRIVATE_PATH)
