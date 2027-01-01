@@ -997,6 +997,9 @@ try {
                     ];
                 }
                 if (str_starts_with($remotePath, basename($project) . '/published/')) {
+                    if ($remotePath === $retryPublishedRemotePath) {
+                        throw new CmsGitHubNotFoundException('Simulated missing canonical GitHub HTML path.');
+                    }
                     $relative = substr($remotePath, strlen(basename($project) . '/'));
                     $local = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
                     if (is_file($local) && !is_link($local)) {
@@ -1004,9 +1007,6 @@ try {
                         $sha = sha1($remotePath . $html);
                         $retryRemoteFiles[$remotePath] = ['html' => $html, 'sha' => $sha];
                         return ['content' => base64_encode($html), 'sha' => $sha];
-                    }
-                    if ($remotePath === $retryPublishedRemotePath) {
-                        throw new CmsGitHubNotFoundException('Simulated missing canonical GitHub HTML path.');
                     }
                     return [];
                 }
@@ -1055,8 +1055,7 @@ try {
             && $retryEntryAfterFailure['status'] === 'draft'
             && hash_equals(hash('sha256', $retryOldPublishedHtml), (string) $retryEntryAfterFailure['html_hash'])
             && $retryEntryAfterFailure['pending_body_html_path'] === $retryPrivateDraftPath
-            && is_string($retryLocalAfterFailure) && hash_equals($retryOldPublishedHtml, $retryLocalAfterFailure)
-            ,
+            && is_string($retryLocalAfterFailure) && hash_equals($retryOldPublishedHtml, $retryLocalAfterFailure),
             'a simulated canonical GitHub PUT failure leaves the local publication and pending database entry unchanged');
         $retrySecondResult = cms_multilingual_sync_published_html_to_github($pdo, 100, 'both');
         $retryStateAfterSuccess = $pdo->prepare(
