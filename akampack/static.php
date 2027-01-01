@@ -976,11 +976,11 @@ if ($canServe) {
                 'ru' => 'Выбрать язык сайта',
             ];
             $switcherAriaLabel = $switcherAriaLabels[$currentSwitcherLocale] ?? 'Choose site language';
-            $languageSwitcher = '<div class="hem2-actions"><details class="hem2-language">'
-                . '<summary class="button outline" aria-label="' . htmlspecialchars($switcherAriaLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+            $languageSwitcher = '<details class="hem2-language"><summary aria-label="'
+                . htmlspecialchars($switcherAriaLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
                 . $currentLanguageFlag . '<span>' . htmlspecialchars($currentLanguageLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                 . '</span><b aria-hidden="true">⌄</b></summary><div class="hem2-language-menu">'
-                . $languageSwitcher . '</div></details></div>';
+                . $languageSwitcher . '</div></details>';
         }
 
         $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
