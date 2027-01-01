@@ -331,6 +331,30 @@ try {
         'migration 021 adds a nullable per-content robots override');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+    $externalLinkSource = '<header><a href="https://example.com/contact?from=header&amp;lang=fa">ارتباط</a><a href="/contact/">تماس</a></header>';
+    $externalLinkChanged = '<header><a href="https://attacker.example/contact?from=header&amp;lang=fa">Contact</a><a href="/en/contact/">Contact</a></header>';
+    $externalLinkRejected = false;
+    try {
+        cms_multilingual_assert_html_fragment_translation_structure(
+            $externalLinkSource,
+            $externalLinkChanged,
+            'en',
+            'header',
+            true
+        );
+    } catch (DomainException) {
+        $externalLinkRejected = true;
+    }
+    $externalLinkPreserved = '<header><a href="https://example.com/contact?from=header&amp;lang=fa">Contact</a><a href="/en/contact/">Contact</a></header>';
+    cms_multilingual_assert_html_fragment_translation_structure(
+        $externalLinkSource,
+        $externalLinkPreserved,
+        'en',
+        'header',
+        true
+    );
+    $assert($externalLinkRejected,
+        'shared header/footer translation rejects a changed external destination while allowing localized same-site paths');
     require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'content_renderer.php';
     require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'content_repository.php';
     require_once $project . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'seo.php';
