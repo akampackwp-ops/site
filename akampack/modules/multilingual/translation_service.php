@@ -299,9 +299,33 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
         $hasPendingDraftPath = is_array($entry)
             && is_string($entry['pending_body_html_path'] ?? null)
             && trim((string) $entry['pending_body_html_path']) !== '';
+        // Legacy published translations created before the source-fingerprint
+        // contract cannot be safely promoted or assigned a translated slug.
+        // Rebuild a private draft from the current Persian HTML so the translator
+        // can review the complete document and return the required fingerprint
+        // and cms-translated-slug markers. Never certify an old translation by
+        // stamping a fingerprint onto it automatically.
+        $publishedHtmlHasCurrentFingerprint = false;
+        if (is_array($entry) && ($entry['status'] ?? '') === 'published'
+            && !$hasPendingDraftPath && is_string($entry['html_path'] ?? null)
+            && hash_equals($targetPath, (string) $entry['html_path'])) {
+            $publishedHtmlFile = $root . DIRECTORY_SEPARATOR
+                . str_replace('/', DIRECTORY_SEPARATOR, (string) $entry['html_path']);
+            if (!is_link($publishedHtmlFile) && is_file($publishedHtmlFile)
+                && cms_multilingual_path_within(realpath($publishedHtmlFile) ?: '', $root)) {
+                $publishedHtml = file_get_contents($publishedHtmlFile);
+                $publishedHtmlHasCurrentFingerprint = is_string($publishedHtml)
+                    && cms_multilingual_has_leading_source_fingerprint_marker($publishedHtml, $sourceFingerprint);
+            }
+        }
+        $needsLegacyTranslationReview = is_array($entry)
+            && ($entry['status'] ?? '') === 'published'
+            && !$hasPendingDraftPath
+            && !$publishedHtmlHasCurrentFingerprint;
         $needsDraftBuild = !is_array($entry)
             || !$entrySourceIsCurrent
             || !$entryMetaIsCurrent
+            || $needsLegacyTranslationReview
             || (!$hasPendingDraftPath && (($entry['status'] ?? '') !== 'published'
                 || (int) ($entry['equivalence_verified'] ?? 0) !== 1));
         $entryValues = [
