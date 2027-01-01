@@ -1195,19 +1195,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                     }
                     $isCurrent = $translationMatchesCurrentSource ? 1 : 0;
                     $translatedExcerpt = cms_multilingual_extract_translation_excerpt($remoteHtml);
-                    $updateTargetHash->execute([
-                        'slug' => $translatedSlug,
-                        'new_path' => $publishedRelativePath,
-                        'hash' => $remoteHash,
-                        'source_hash' => $artifact['current_source_hash'],
-                        'source_meta_hash' => hash('sha256', (string) ($artifact['source_title'] ?? '') . "\x1f" . (string) ($artifact['source_slug'] ?? '') . "\x1f" . (string) ($artifact['source_excerpt'] ?? '')),
-                        'current_source' => $isCurrent,
-                        'current_status' => $isCurrent,
-                        'current_published' => $isCurrent,
-                        'title' => $translatedTitle,
-                        'excerpt' => $translatedExcerpt,
-                        'path' => $relativePath,
-                    ]);
                     if ($slugChanged) {
                         $redirectEntry = [
                             'source_content_id' => (string) $artifact['source_content_id'],
@@ -1228,23 +1215,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         if (is_link($redirectFile) || !is_file($redirectFile)
                             || !cms_multilingual_path_within(realpath($redirectFile) ?: '', $root)) {
                             throw new RuntimeException('فایل تغییر مسیر نامک ترجمه‌شده ساخته یا تأیید نشد.');
-                        }
-                    }
-                    if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
-                        try {
-                            $privateRoot = defined('CMS_PRIVATE_PATH') && is_string(CMS_PRIVATE_PATH)
-                                && !is_link(CMS_PRIVATE_PATH) ? realpath(CMS_PRIVATE_PATH) : false;
-                            $privatePathPattern = '/\\A(?:modules\\/multilingual\\/)?translations\\/'
-                                . preg_quote((string) $artifact['locale'], '/') . '\\/(?:page|article)\\/[A-Za-z0-9_-]+\\.html\\z/D';
-                            if ($privateRoot !== false) {
-                                cms_multilingual_purge_generated_file(
-                                    $privateRoot,
-                                    (string) $artifact['pending_body_html_path'],
-                                    $privatePathPattern
-                                );
-                            }
-                        } catch (Throwable $draftCleanupError) {
-                            error_log('Approved translation draft cleanup deferred: ' . $draftCleanupError->getMessage());
                         }
                     }
                     $upsert->execute(['path' => $remotePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
@@ -1275,6 +1245,39 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                                 ->execute(['path' => $siteRemotePrefix . $relativePath]);
                         }
                         $upsert->execute(['path' => $publishedRemotePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
+                    }
+                    // Keep the database entry pending until GitHub confirms the public
+                    // canonical HTML. If this PUT fails, a retry still follows the draft
+                    // path and can promote the same validated translation idempotently.
+                    $updateTargetHash->execute([
+                        'slug' => $translatedSlug,
+                        'new_path' => $publishedRelativePath,
+                        'hash' => $remoteHash,
+                        'source_hash' => $artifact['current_source_hash'],
+                        'source_meta_hash' => hash('sha256', (string) ($artifact['source_title'] ?? '') . "\x1f" . (string) ($artifact['source_slug'] ?? '') . "\x1f" . (string) ($artifact['source_excerpt'] ?? '')),
+                        'current_source' => $isCurrent,
+                        'current_status' => $isCurrent,
+                        'current_published' => $isCurrent,
+                        'title' => $translatedTitle,
+                        'excerpt' => $translatedExcerpt,
+                        'path' => $relativePath,
+                    ]);
+                    if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
+                        try {
+                            $privateRoot = defined('CMS_PRIVATE_PATH') && is_string(CMS_PRIVATE_PATH)
+                                && !is_link(CMS_PRIVATE_PATH) ? realpath(CMS_PRIVATE_PATH) : false;
+                            $privatePathPattern = '/\\A(?:modules\\/multilingual\\/)?translations\\/'
+                                . preg_quote((string) $artifact['locale'], '/') . '\\/(?:page|article)\\/[A-Za-z0-9_-]+\\.html\\z/D';
+                            if ($privateRoot !== false) {
+                                cms_multilingual_purge_generated_file(
+                                    $privateRoot,
+                                    (string) $artifact['pending_body_html_path'],
+                                    $privatePathPattern
+                                );
+                            }
+                        } catch (Throwable $draftCleanupError) {
+                            error_log('Approved translation draft cleanup deferred: ' . $draftCleanupError->getMessage());
+                        }
                     }
                     $pulled[] = $remotePath;
                 } else {
