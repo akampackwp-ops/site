@@ -121,9 +121,54 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                             OR entry.source_meta_hash <> SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
                                  COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)
                             OR (entry.pending_body_html_path IS NOT NULL AND entry.pending_body_html_path <> '')
-                         OR notice.status = 'pending')
+                            OR EXISTS (
+                                SELECT 1
+                                FROM mod_multilingual_translation_notices notice
+                                WHERE notice.source_content_id = entry.source_content_id
+                                  AND notice.locale = entry.locale
+                                  AND notice.status = 'pending'
+                            ))
                      ORDER BY entry.source_content_id, entry.locale"
                 )->fetchAll(PDO::FETCH_ASSOC);
+
+                // Database hashes alone cannot identify legacy published HTML that
+                // predates the leading source-fingerprint marker. Inspect only rows
+                // whose database fingerprints already match, then use the same
+                // authoritative freshness check as the queue worker.
+                $legacyReviewCandidates = $translationDb->query(
+                    "SELECT entry.locale, entry.status, entry.source_hash, entry.source_meta_hash, entry.excerpt,
+                            entry.equivalence_verified, entry.html_path, entry.pending_body_html_path,
+                            source.public_id, source.content_type, source.title, source.slug, source.excerpt AS source_excerpt
+                     FROM mod_multilingual_entries entry
+                     INNER JOIN content_items source ON source.public_id = entry.source_content_id
+                     INNER JOIN mod_multilingual_languages language
+                       ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
+                     WHERE source.status = 'published'
+                       AND entry.status = 'published'
+                       AND entry.source_hash = source.source_hash
+                       AND entry.source_meta_hash = SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
+                            COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)
+                       AND (entry.pending_body_html_path IS NULL OR entry.pending_body_html_path = '')
+                     ORDER BY entry.source_content_id, entry.locale"
+                )->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($legacyReviewCandidates as $candidate) {
+                    $candidateLocale = (string) ($candidate['locale'] ?? '');
+                    $candidateSource = [
+                        'public_id' => (string) ($candidate['public_id'] ?? ''),
+                        'content_type' => (string) ($candidate['content_type'] ?? ''),
+                        'title' => (string) ($candidate['title'] ?? ''),
+                        'slug' => (string) ($candidate['slug'] ?? ''),
+                        'excerpt' => (string) ($candidate['source_excerpt'] ?? ''),
+                        'source_hash' => (string) ($candidate['source_hash'] ?? ''),
+                    ];
+                    if ($candidateLocale !== ''
+                        && cms_multilingual_translation_entry_needs_draft($candidate, $candidateSource, $candidateLocale)) {
+                        $openReviews[] = [
+                            'source_content_id' => (string) $candidateSource['public_id'],
+                            'locale' => $candidateLocale,
+                        ];
+                    }
+                }
                 $reviewLocalesBySource = [];
                 foreach ($openReviews as $openReview) {
                     $sourceId = (string) ($openReview['source_content_id'] ?? '');
