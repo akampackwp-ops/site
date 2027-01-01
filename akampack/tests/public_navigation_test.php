@@ -35,15 +35,19 @@ $assert(str_contains($index, '$customMenuRawHtml')
     && str_contains($index, '<div class="hem2-language-menu">')
     && str_contains($index, 'class="hem2-language-option"')
     && str_contains($index, 'FROM mod_multilingual_languages')
-    && str_contains($index, 'WHERE is_enabled = 1 OR locale = :current_locale')
+    && str_contains($index, 'language.is_public_ready = 1')
+    && str_contains($index, 'entry.source_content_id = :source_id')
+    && str_contains($index, 'entry.slug AS translated_slug')
+    && str_contains($index, 'entry.html_path AS translated_html_path')
     && str_contains($index, '$currentLocale = is_string($documentLanguage ?? null)')
     && str_contains($index, "if (\$currentLocale !== '' && strcasecmp(\$locale, \$currentLocale) === 0)")
     && str_contains($index, 'continue;')
     && !str_contains($index, 'aria-current="true"')
     && str_contains($index, 'foreach ($enabledLanguages as $enabledLanguage)')
-    && !str_contains($index, "e.status = 'published'")
+    && str_contains($index, "entry.status = 'published'")
+    && str_contains($index, "(string) ($enabledLanguage['translated_slug'] ?? '')")
     && str_contains($index, '\'/media/\' . $flagCode . \'.webp\''),
-    'the explicit language placeholder renders the authored hem2 dropdown for every enabled locale, including pages without a translation');
+    'the explicit language placeholder renders only ready locales with a published translation slug for this exact source page');
 $assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==')
     && str_contains($index, "'{{KAVEH_LANGUAGE_SWITCHER}}'")
     && str_contains($multilingual, 'return $html;'),
