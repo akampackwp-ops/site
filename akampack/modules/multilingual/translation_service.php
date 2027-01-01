@@ -2660,7 +2660,28 @@ function cms_multilingual_record_category_slug_change(PDO $pdo, string $locale, 
 function cms_multilingual_slug_is_valid(string $slug): bool
 {
     return strlen($slug) <= 190
-        && preg_match('/\A[\p{L}\p{M}\p{N}\x{200C}]+(?:-[\p{L}\p{M}\p{N}\x{200C}]+)*\z/uD', $slug) === 1;
+        && preg_match('/\\A[\\p{L}\\p{M}\\p{N}\\x{200C}]+(?:-[\\p{L}\\p{M}\\p{N}\\x{200C}]+)*\\z/uD', $slug) === 1;
+}
+
+/** Ensure a translated public slug uses the writing system expected for its locale. */
+function cms_multilingual_slug_is_valid_for_locale(string $slug, string $locale): bool
+{
+    if (!cms_multilingual_slug_is_valid($slug)
+        || preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $locale) !== 1) {
+        return false;
+    }
+    $baseLocale = strtolower(explode('-', $locale)[0]);
+    if ($baseLocale === 'en') {
+        return preg_match('/\\A[\\p{Latin}\\p{N}]+(?:-[\\p{Latin}\\p{N}]+)*\\z/uD', $slug) === 1;
+    }
+    if ($baseLocale === 'ru') {
+        return preg_match('/\\A[\\p{Cyrillic}\\p{Latin}\\p{N}]+(?:-[\\p{Cyrillic}\\p{Latin}\\p{N}]+)*\\z/uD', $slug) === 1;
+    }
+    if ($baseLocale === 'ar') {
+        return preg_match('/\\A[\\p{Arabic}\\p{Latin}\\p{N}]+(?:-[\\p{Arabic}\\p{Latin}\\p{N}]+)*\\z/uD', $slug) === 1
+            && preg_match('/[پچژگک‌یۀ]/u', $slug) !== 1;
+    }
+    return true;
 }
 
 /** Build canonical public paths: pages use the locale root; articles use /article/. */
@@ -3535,6 +3556,7 @@ function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $local
         "SELECT c.public_id AS source_content_id, c.content_type AS source_content_type,
                 c.source_hash AS current_source_hash,
                 e.id AS translation_id, e.content_type AS translated_content_type,
+                e.slug AS translated_slug,
                 e.html_path, e.html_hash, e.status AS translation_status, e.equivalence_verified,
                 e.source_hash AS translated_source_hash, e.source_meta_hash,
                 SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256) AS current_meta_hash
@@ -3554,8 +3576,10 @@ function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $local
         $sourceId = strtoupper((string) ($row['source_content_id'] ?? ''));
         $contentType = (string) ($row['source_content_type'] ?? '');
         $storedPath = str_replace('\\', '/', (string) ($row['html_path'] ?? ''));
+        $translatedSlug = (string) ($row['translated_slug'] ?? '');
         if (preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $sourceId) !== 1
             || !in_array($contentType, ['page', 'article'], true)
+            || !cms_multilingual_slug_is_valid_for_locale($translatedSlug, $locale)
             || !isset($row['translation_id'])
             || (string) ($row['translated_content_type'] ?? '') !== $contentType
             || (string) ($row['translation_status'] ?? '') !== 'published'
@@ -4025,6 +4049,12 @@ function cms_multilingual_build_page_identity_map(PDO $pdo): string
         }
         $prefix = 'published/fa/';
         if (!str_starts_with($storedPath, $prefix)) continue;
+        try {
+            $expectedTranslatedPath = cms_multilingual_content_html_path($locale, $contentType, $translatedSlug);
+        } catch (Throwable) {
+            return false;
+        }
+        if (!hash_equals($expectedTranslatedPath, $storedPath)) return false;
         $relative = substr($storedPath, strlen($prefix));
         $file = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $storedPath);
         if (is_link($file) || !is_file($file)) continue;
@@ -7780,6 +7810,9 @@ function cms_multilingual_extract_translated_slug(string $html, string $locale =
     $slug = trim($matches[1][0]);
     if (!cms_multilingual_slug_is_valid($slug)) {
         throw new DomainException('نامک ترجمه‌شده با قواعد مسیر عمومی سازگار نیست.');
+    }
+    if ($locale !== '' && $locale !== 'fa' && !cms_multilingual_slug_is_valid_for_locale($slug, $locale)) {
+        throw new DomainException('نامک ترجمه‌شده با خط نوشتاری زبان مقصد سازگار نیست.');
     }
     $baseLocale = $locale !== '' ? strtolower(explode('-', $locale)[0]) : '';
     if ($baseLocale !== '' && $baseLocale !== 'fa') {
