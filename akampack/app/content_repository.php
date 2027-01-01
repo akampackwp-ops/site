@@ -423,6 +423,29 @@ function cms_content_repository_assert_public_slug_available(PDO $pdo, string $c
     }
 }
 
+/**
+ * Keep the public locale mirrors and translation database in step with a
+ * newly published or revised Persian page/article.
+ */
+function cms_content_repository_queue_multilingual_publication(PDO $pdo, string $publicId): void
+{
+    $root = realpath(dirname(__DIR__));
+    if ($root === false) return;
+    $marker = $root . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . '.multilingual-active';
+    if (is_link($marker)) throw new RuntimeException('نشانگر فعال‌بودن ماژول چندزبانه معتبر نیست.');
+    if (!is_file($marker)) return;
+    $service = $root . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual'
+        . DIRECTORY_SEPARATOR . 'translation_service.php';
+    if (!is_file($service) || is_link($service)) {
+        throw new RuntimeException('سرویس انتشار چندزبانه در دسترس نیست.');
+    }
+    require_once $service;
+    if (!function_exists('cms_multilingual_publish_source_translation_work')) {
+        throw new RuntimeException('سرویس همگام‌سازی انتشار چندزبانه بارگذاری نشد.');
+    }
+    cms_multilingual_publish_source_translation_work($pdo, $publicId);
+}
+
 function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata, array $content, string $targetStatus = 'draft', string $publishedAtUtc = ''): array
 {
     // The repository owns the transaction boundary; nested transactions are rejected.
@@ -514,6 +537,14 @@ function cms_content_repository_create(PDO $pdo, int $authorId, array $metadata,
         cms_order_chatgpt_enqueue_content_event($pdo, $id, $publicationEvent);
     } catch (Throwable $automationError) {
         error_log('Draft content automation enqueue deferred for ' . $id . ': ' . get_class($automationError));
+    }
+
+    if ($targetStatus === 'published') {
+        try {
+            cms_content_repository_queue_multilingual_publication($pdo, $id);
+        } catch (Throwable $multilingualError) {
+            error_log('Multilingual publication queue deferred for ' . $id . ': ' . $multilingualError->getMessage());
+        }
     }
 
     return [
@@ -850,6 +881,14 @@ function cms_content_repository_update(
         error_log('Saved content automation enqueue deferred for ' . $publicId . ': ' . get_class($automationError));
     }
 
+    if ($targetStatus === 'published') {
+        try {
+            cms_content_repository_queue_multilingual_publication($pdo, $publicId);
+        } catch (Throwable $multilingualError) {
+            error_log('Multilingual publication queue deferred for ' . $publicId . ': ' . $multilingualError->getMessage());
+        }
+    }
+
     return [
         'public_id' => $publicId,
         'content_type' => $existing['content_type'],
@@ -1075,6 +1114,14 @@ function cms_content_repository_set_publish_state(
         cms_order_chatgpt_enqueue_content_event($pdo, $publicId, $publicationRevision);
     } catch (Throwable $automationError) {
         error_log('Content publication-state automation enqueue deferred for ' . $publicId . ': ' . get_class($automationError));
+    }
+
+    if ($targetStatus === 'published') {
+        try {
+            cms_content_repository_queue_multilingual_publication($pdo, $publicId);
+        } catch (Throwable $multilingualError) {
+            error_log('Multilingual publication queue deferred for ' . $publicId . ': ' . $multilingualError->getMessage());
+        }
     }
 
     return [
