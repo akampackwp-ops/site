@@ -3271,7 +3271,7 @@ function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $local
         "SELECT c.public_id AS source_content_id, c.content_type AS source_content_type,
                 c.source_hash AS current_source_hash,
                 e.id AS translation_id, e.content_type AS translated_content_type,
-                e.html_path, e.status AS translation_status, e.equivalence_verified,
+                e.html_path, e.html_hash, e.status AS translation_status, e.equivalence_verified,
                 e.source_hash AS translated_source_hash, e.source_meta_hash,
                 SHA2(CONCAT(COALESCE(c.title, ''), CHAR(31), COALESCE(c.slug, ''), CHAR(31), COALESCE(c.excerpt, '')), 256) AS current_meta_hash
          FROM content_items c
@@ -3312,6 +3312,11 @@ function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $local
         if (is_link($file) || !is_file($file)) return false;
         $realFile = realpath($file);
         if (!is_string($realFile) || !cms_multilingual_path_within($realFile, $localeReal)) return false;
+        $publishedHtmlHash = @hash_file('sha256', $realFile);
+        $storedHtmlHash = (string) ($row['html_hash'] ?? '');
+        if (!is_string($publishedHtmlHash)
+            || preg_match('/\\A[a-f0-9]{64}\\z/D', $storedHtmlHash) !== 1
+            || !hash_equals($storedHtmlHash, $publishedHtmlHash)) return false;
         $html = @file_get_contents($realFile);
         if (!is_string($html) || $html === '' || strlen($html) > 33554432 || preg_match('//u', $html) !== 1) return false;
 
