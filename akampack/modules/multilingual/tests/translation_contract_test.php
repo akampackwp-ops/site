@@ -192,7 +192,7 @@ $assert($aggregatePublisher !== ''
     && str_contains($aggregatePublisher, 'notice_paths_json')
     && str_contains($aggregatePublisher, 'body_hash')
     && str_contains($aggregatePublisher, "'DELETE'")
-    && str_contains($aggregatePublisher, "return ['status' => 'immutable'")
+    && str_contains($service, "return ['status' => 'immutable'")
     && str_contains($aggregatePublisher, "require_once dirname(__DIR__, 2) . '/app/github.php';")
     && str_contains($githubApiSource, "multilingual-(?:join-)?[a-z]{2,3}"),
     'GitHub publishes immutable per-locale snapshots and only sends pending source revisions');
