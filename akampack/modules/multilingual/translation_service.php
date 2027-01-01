@@ -2672,13 +2672,13 @@ function cms_multilingual_slug_is_valid_for_locale(string $slug, string $locale)
     }
     $baseLocale = strtolower(explode('-', $locale)[0]);
     if ($baseLocale === 'en') {
-        return preg_match('/\\A[\\p{Latin}\\p{N}]+(?:-[\\p{Latin}\\p{N}]+)*\\z/uD', $slug) === 1;
+        return preg_match('/\\A[\\p{Latin}0-9]+(?:-[\\p{Latin}0-9]+)*\\z/uD', $slug) === 1;
     }
     if ($baseLocale === 'ru') {
-        return preg_match('/\\A[\\p{Cyrillic}\\p{Latin}\\p{N}]+(?:-[\\p{Cyrillic}\\p{Latin}\\p{N}]+)*\\z/uD', $slug) === 1;
+        return preg_match('/\\A[\\p{Cyrillic}\\p{Latin}0-9]+(?:-[\\p{Cyrillic}\\p{Latin}0-9]+)*\\z/uD', $slug) === 1;
     }
     if ($baseLocale === 'ar') {
-        return preg_match('/\\A[\\p{Arabic}\\p{Latin}\\p{N}]+(?:-[\\p{Arabic}\\p{Latin}\\p{N}]+)*\\z/uD', $slug) === 1
+        return preg_match('/\\A[\\p{Arabic}\\p{Latin}0-9]+(?:-[\\p{Arabic}\\p{Latin}0-9]+)*\\z/uD', $slug) === 1
             && preg_match('/[پچژگک‌یۀ]/u', $slug) !== 1;
     }
     return true;
