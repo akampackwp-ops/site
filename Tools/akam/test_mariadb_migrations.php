@@ -978,6 +978,7 @@ try {
             $retryDraftRemotePath => ['html' => $retryTranslatedHtml, 'sha' => str_repeat('2', 40)],
         ];
         $retryCanonicalPutAttempts = 0;
+        $retryTransportCalls = [];
         $GLOBALS['cms_github_test_transport'] = static function (
             string $method,
             string $remotePath,
@@ -985,9 +986,11 @@ try {
         ) use (
             &$retryRemoteFiles,
             &$retryCanonicalPutAttempts,
+            &$retryTransportCalls,
             $retryPublishedRemotePath,
             $project
         ): array {
+            $retryTransportCalls[] = $method . ' ' . $remotePath;
             if ($method === 'GET') {
                 if (isset($retryRemoteFiles[$remotePath])) {
                     $remoteFile = $retryRemoteFiles[$remotePath];
@@ -1034,9 +1037,11 @@ try {
             throw new RuntimeException('Unexpected GitHub test transport method.');
         };
         $retryFirstFailedAsExpected = false;
+        $retryFirstFailureMessage = '';
         try {
             cms_multilingual_sync_published_html_to_github($pdo, 100, 'both');
         } catch (RuntimeException $retryFailure) {
+            $retryFirstFailureMessage = $retryFailure->getMessage();
             $retryFirstFailedAsExpected = str_contains(
                 $retryFailure->getMessage(),
                 'Simulated GitHub outage during canonical HTML publication.'
@@ -1056,7 +1061,18 @@ try {
             && hash_equals(hash('sha256', $retryOldPublishedHtml), (string) $retryEntryAfterFailure['html_hash'])
             && $retryEntryAfterFailure['pending_body_html_path'] === $retryPrivateDraftPath
             && is_string($retryLocalAfterFailure) && hash_equals($retryOldPublishedHtml, $retryLocalAfterFailure),
-            'a simulated canonical GitHub PUT failure leaves the local publication and pending database entry unchanged');
+            'a simulated canonical GitHub PUT failure leaves the local publication and pending database entry unchanged'
+                . ' (expected=' . (int) $retryFirstFailedAsExpected
+                . ', attempts=' . $retryCanonicalPutAttempts
+                . ', status=' . (string) ($retryEntryAfterFailure['status'] ?? 'missing')
+                . ', hash=' . (int) (is_array($retryEntryAfterFailure)
+                    && hash_equals(hash('sha256', $retryOldPublishedHtml), (string) $retryEntryAfterFailure['html_hash']))
+                . ', pending=' . (int) (is_array($retryEntryAfterFailure)
+                    && ($retryEntryAfterFailure['pending_body_html_path'] ?? null) === $retryPrivateDraftPath)
+                . ', local=' . (int) (is_string($retryLocalAfterFailure)
+                    && hash_equals($retryOldPublishedHtml, $retryLocalAfterFailure))
+                . ', exception=' . $retryFirstFailureMessage
+                . ', calls=' . implode(' | ', $retryTransportCalls) . ')');
         $retrySecondResult = cms_multilingual_sync_published_html_to_github($pdo, 100, 'both');
         $retryStateAfterSuccess = $pdo->prepare(
             'SELECT status, html_hash, pending_body_html_path FROM mod_multilingual_entries
