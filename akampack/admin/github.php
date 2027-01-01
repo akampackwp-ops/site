@@ -169,6 +169,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         ];
                     }
                 }
+                // Also backfill source/locale pairs that have no entry row yet.
+                // This covers pages published before the locale was first reconciled.
+                $missingEntryCandidates = $translationDb->query(
+                    "SELECT source.public_id AS source_content_id, language.locale
+                     FROM content_items source
+                     INNER JOIN mod_multilingual_languages language
+                       ON language.is_enabled = 1 AND language.is_source = 0
+                     LEFT JOIN mod_multilingual_entries entry
+                       ON entry.source_content_id = source.public_id AND entry.locale = language.locale
+                     WHERE source.status = 'published'
+                       AND source.content_type IN ('page','article')
+                       AND entry.id IS NULL
+                     ORDER BY source.public_id, language.locale"
+                )->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($missingEntryCandidates as $candidate) {
+                    $openReviews[] = [
+                        'source_content_id' => (string) ($candidate['source_content_id'] ?? ''),
+                        'locale' => (string) ($candidate['locale'] ?? ''),
+                    ];
+                }
                 $reviewLocalesBySource = [];
                 foreach ($openReviews as $openReview) {
                     $sourceId = (string) ($openReview['source_content_id'] ?? '');
@@ -749,6 +769,38 @@ try {
                 )) {
                     $languageReviews[] = $candidate;
                 }
+            }
+            $missingEntryReviewQuery = $reviewDb->query(
+                "SELECT source.public_id AS source_content_id, source.content_type, source.title,
+                        source.slug AS source_slug, source.excerpt AS source_excerpt,
+                        source.source_hash AS current_source_hash, language.locale,
+                        'pending' AS notice_status
+                 FROM content_items source
+                 INNER JOIN mod_multilingual_languages language
+                   ON language.is_enabled = 1 AND language.is_source = 0
+                 LEFT JOIN mod_multilingual_entries entry
+                   ON entry.source_content_id = source.public_id AND entry.locale = language.locale
+                 WHERE source.status = 'published'
+                   AND source.content_type IN ('page','article')
+                   AND entry.id IS NULL
+                 ORDER BY language.locale, source.title"
+            );
+            foreach ($missingEntryReviewQuery->fetchAll(PDO::FETCH_ASSOC) as $candidate) {
+                $languageReviews[] = [
+                    'source_content_id' => (string) ($candidate['source_content_id'] ?? ''),
+                    'locale' => (string) ($candidate['locale'] ?? ''),
+                    'content_type' => (string) ($candidate['content_type'] ?? ''),
+                    'slug' => (string) ($candidate['source_slug'] ?? ''),
+                    'status' => 'missing',
+                    'html_path' => '',
+                    'title' => (string) ($candidate['title'] ?? ''),
+                    'source_slug' => (string) ($candidate['source_slug'] ?? ''),
+                    'source_excerpt' => (string) ($candidate['source_excerpt'] ?? ''),
+                    'source_hash' => '',
+                    'source_meta_hash' => '',
+                    'current_source_hash' => (string) ($candidate['current_source_hash'] ?? ''),
+                    'notice_status' => 'pending',
+                ];
             }
         } catch (Throwable $reviewError) {
             error_log('Local multilingual review list unavailable: ' . get_class($reviewError));
