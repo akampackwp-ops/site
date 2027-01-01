@@ -7395,7 +7395,7 @@ function cms_multilingual_process_queue_unlocked(PDO $pdo, int $limit = 10): arr
                 $sourceArchiveDirty = true;
             } elseif ($job['target_type'] === 'entry') {
                 $targetStateQuery = $pdo->prepare(
-                    "SELECT status, source_hash, source_meta_hash, excerpt, equivalence_verified, pending_body_html_path
+                    "SELECT status, source_hash, source_meta_hash, excerpt, equivalence_verified, html_path, pending_body_html_path
                      FROM mod_multilingual_entries
                      WHERE source_content_id = :source_id AND locale = :locale LIMIT 1"
                 );
