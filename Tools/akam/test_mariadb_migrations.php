@@ -896,6 +896,7 @@ try {
         $retryPublishedRemotePath = basename($project) . '/' . $retryTargetPath;
         $retryDraftRemotePath = basename($project) . '/' . $retryDraftPath;
         $retrySourceRemotePath = basename($project) . '/' . $retrySourcePath;
+        $retrySourceAliasRemotePath = basename($project) . '/published/fa/' . $retrySourceSlug . '.html';
         $retrySourceDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa'
             . DIRECTORY_SEPARATOR . $retrySourceSlug;
         $retryTargetDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
@@ -1101,9 +1102,11 @@ try {
             && in_array($retryDraftRemotePath, $retrySecondResult['pulled'] ?? [], true),
             'the same validated translation retries successfully after GitHub recovers and only then promotes local HTML and database state');
         unset($GLOBALS['cms_github_test_transport']);
-        $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path IN (:source_path, :draft_path, :published_path)')
+        $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts
+            WHERE html_path IN (:source_path, :source_alias_path, :draft_path, :published_path)')
             ->execute([
                 'source_path' => $retrySourceRemotePath,
+                'source_alias_path' => $retrySourceAliasRemotePath,
                 'draft_path' => $retryDraftRemotePath,
                 'published_path' => $retryPublishedRemotePath,
             ]);
