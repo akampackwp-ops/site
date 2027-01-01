@@ -52,7 +52,7 @@ $assert(is_string($static)
     && str_contains($static, '<details class="hem2-language">')
     && str_contains($static, '<div class="hem2-language-menu">')
     && str_contains($static, '$currentLanguageLabel')
-    && str_contains($static, '$languageSwitcher = \'<div class="hem2-actions"><details class="hem2-language">\'')
+    && str_contains($static, '$languageSwitcher = \'<details class="hem2-language"><summary aria-label="\'')
     , 'page-specific language payloads are wrapped in the same expandable language dropdown as legacy fallback output');
 $assert(str_contains($index, '<button class="hem2-language-option" type="button" data-href="')
     && str_contains($index, 'lang="')
