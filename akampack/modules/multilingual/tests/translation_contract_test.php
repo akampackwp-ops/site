@@ -179,9 +179,13 @@ $aggregatePublisherEnd = is_int($aggregatePublisherStart)
 $aggregatePublisher = is_int($aggregatePublisherStart) && is_int($aggregatePublisherEnd)
     ? substr($service, $aggregatePublisherStart, $aggregatePublisherEnd - $aggregatePublisherStart) : '';
 $githubApiSource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/github.php');
+$refreshStart = strpos($service, 'function cms_multilingual_refresh_sent_aggregate_order(');
+$refreshEnd = is_int($refreshStart) ? strpos($service, "\nfunction ", $refreshStart + 10) : false;
+$refreshSource = is_int($refreshStart) && is_int($refreshEnd)
+    ? substr($service, $refreshStart, $refreshEnd - $refreshStart) : '';
 $assert($aggregatePublisher !== ''
     && str_contains($aggregatePublisher, "SELECT DISTINCT notice.locale")
-    && str_contains($aggregatePublisher, "'multilingual-' . \$locale . '.txt'")
+    && str_contains($aggregatePublisher, "$baseName = 'multilingual-'")
     && str_contains($aggregatePublisher, "'multilingual-join-' . \$locale . '-'")
     && str_contains($aggregatePublisher, "notice.status = 'pending'")
     && !str_contains($aggregatePublisher, "notice.status IN ('pending', 'sent')")
@@ -192,10 +196,12 @@ $assert($aggregatePublisher !== ''
     && str_contains($aggregatePublisher, 'notice_paths_json')
     && str_contains($aggregatePublisher, 'body_hash')
     && str_contains($aggregatePublisher, "'DELETE'")
-    && str_contains($service, "return ['status' => 'immutable'")
     && str_contains($aggregatePublisher, "require_once dirname(__DIR__, 2) . '/app/github.php';")
+    && str_contains($refreshSource, "return ['status' => 'immutable'")
+    && !str_contains($refreshSource, "'PUT'")
+    && !str_contains($refreshSource, "'DELETE'")
     && str_contains($githubApiSource, "multilingual-(?:join-)?[a-z]{2,3}"),
-    'GitHub publishes immutable per-locale snapshots and only sends pending source revisions');
+    'GitHub publishes immutable versioned per-locale snapshots, only sends pending revisions, and never rewrites sent orders');
 
 $sectionMemory = (string) file_get_contents(dirname(__DIR__) . '/section_reconciliation.php');
 $adminContent = (string) file_get_contents(dirname(__DIR__, 3) . '/admin/content.php');
