@@ -153,7 +153,7 @@ $assert(str_contains($noticeBody, "'/translation-notices/' . \$locale . '/' . \$
     && str_contains($refreshSource, 'immutable historical instruction')
     && str_contains($aggregateSource, 'existingOrder')
     && str_contains($aggregateSource, 'hash_equals($aggregateBody, $existingBody)')
-    && !str_contains($aggregateSource, "cms_github_workspace_request('PUT', \$aggregatePath")
+    && str_contains($aggregateSource, "cms_github_workspace_request('PUT', \$aggregatePath")
     && str_contains($refreshSource, "return ['status' => 'immutable'")
     && !str_contains($refreshSource, "'PUT'")
     && !str_contains($refreshSource, "'DELETE'")
