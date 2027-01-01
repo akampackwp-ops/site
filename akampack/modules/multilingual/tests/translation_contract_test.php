@@ -1018,13 +1018,15 @@ $syncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_
 $syncEnd = $syncStart === false ? false : strpos($service, "\\nfunction ", $syncStart + 10);
 $syncSource = $syncStart === false ? '' : substr($service, $syncStart, $syncEnd === false ? null : $syncEnd - $syncStart);
 $publicPutPosition = strpos($syncSource, '$publishedWritten = cms_github_workspace_request(\'PUT\', $publishedRemotePath');
+$localWritePosition = strpos($syncSource, 'cms_multilingual_write_html($directory, \'index.html\'');
 $dbPromotionPosition = strpos($syncSource, '$updateTargetHash->execute([');
 $draftCleanupPosition = strpos($syncSource, 'cms_multilingual_purge_generated_file(');
-$assert($publicPutPosition !== false && $dbPromotionPosition !== false
-    && $publicPutPosition < $dbPromotionPosition
+$assert($publicPutPosition !== false && $localWritePosition !== false && $dbPromotionPosition !== false
+    && $publicPutPosition < $localWritePosition
+    && $localWritePosition < $dbPromotionPosition
     && ($draftCleanupPosition === false || $dbPromotionPosition < $draftCleanupPosition)
-    && str_contains($syncSource, 'Keep the database entry pending until GitHub confirms the public')
-    && str_contains($syncSource, 'can promote the same validated translation idempotently'),
-    'a failed canonical GitHub publication leaves the database entry pending and retryable before promotion or draft cleanup');
+    && str_contains($syncSource, 'Only after GitHub confirms the canonical HTML may local publication proceed')
+    && str_contains($syncSource, 'remote artifact is now authoritative'),
+    'canonical GitHub publication is confirmed before local HTML, database promotion and draft cleanup, leaving a failed remote write retryable');
 
 fwrite(STDOUT, 'Multilingual HTML validation contract tests passed (' . $assertions . " assertions).\\n");
