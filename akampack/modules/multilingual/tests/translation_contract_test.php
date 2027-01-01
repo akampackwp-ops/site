@@ -1071,16 +1071,19 @@ $publicationWork = $publicationWorkStart === false ? '' : substr(
 );
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
 $legacyReviewStart = strpos($service, 'function cms_multilingual_translation_entry_needs_draft');
-$legacyReviewEnd = $legacyReviewStart === false ? false : strpos($service, '$entryValues =', $legacyReviewStart);
+$legacyReviewEnd = $legacyReviewStart === false ? false : strpos($service, "\\nfunction ", $legacyReviewStart + 10);
 $legacyReview = $legacyReviewStart === false ? '' : substr(
     $service,
     $legacyReviewStart,
     $legacyReviewEnd === false ? null : $legacyReviewEnd - $legacyReviewStart
 );
+$legacyQueuePosition = strpos($service, '$needsLegacyTranslationReview =');
+$legacyQueue = $legacyQueuePosition === false ? '' : substr($service, $legacyQueuePosition - 2500, 1200);
 $assert($legacyReview !== ''
-    && str_contains($legacyReview, 'cms_multilingual_has_leading_source_fingerprint_marker($publishedHtml, $sourceFingerprint)')
-    && str_contains($legacyReview, '$needsLegacyTranslationReview')
+    && str_contains($legacyReview, 'cms_multilingual_has_leading_source_fingerprint_marker($publishedHtml, $fingerprint)')
     && str_contains($legacyReview, '!$publishedHtmlHasCurrentFingerprint')
+    && str_contains($legacyQueue, '$needsLegacyTranslationReview')
+    && str_contains($legacyQueue, '!$publishedHtmlHasCurrentFingerprint')
     && str_contains($service, 'Never certify an old translation by'),
     'legacy published HTML without the current source fingerprint is queued for a fresh private translation review, never auto-certified');
 
