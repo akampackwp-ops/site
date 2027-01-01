@@ -711,6 +711,45 @@ try {
                  ORDER BY entry.locale, source.title"
             );
             $languageReviews = $reviewQuery->fetchAll(PDO::FETCH_ASSOC);
+
+            // Include legacy published HTML whose database hashes look current but
+            // whose file lacks the source-fingerprint marker. Without this local
+            // check the Send button could remain disabled for exactly those pages.
+            $legacyReviewQuery = $reviewDb->query(
+                "SELECT entry.source_content_id, entry.locale, entry.content_type, entry.slug, entry.status, entry.html_path,
+                        source.title, source.slug AS source_slug, source.excerpt AS source_excerpt,
+                        entry.source_hash, entry.source_meta_hash, source.source_hash AS current_source_hash,
+                        entry.excerpt, entry.equivalence_verified, entry.pending_body_html_path,
+                        'pending' AS notice_status
+                 FROM mod_multilingual_entries entry
+                 INNER JOIN content_items source ON source.public_id = entry.source_content_id
+                 INNER JOIN mod_multilingual_languages language
+                   ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
+                 WHERE source.status = 'published'
+                   AND entry.status = 'published'
+                   AND entry.source_hash = source.source_hash
+                   AND entry.source_meta_hash = SHA2(CONCAT(COALESCE(source.title, ''), CHAR(31),
+                        COALESCE(source.slug, ''), CHAR(31), COALESCE(source.excerpt, '')), 256)
+                   AND (entry.pending_body_html_path IS NULL OR entry.pending_body_html_path = '')
+                 ORDER BY entry.locale, source.title"
+            );
+            foreach ($legacyReviewQuery->fetchAll(PDO::FETCH_ASSOC) as $candidate) {
+                $candidateSource = [
+                    'public_id' => (string) ($candidate['source_content_id'] ?? ''),
+                    'content_type' => (string) ($candidate['content_type'] ?? ''),
+                    'title' => (string) ($candidate['title'] ?? ''),
+                    'slug' => (string) ($candidate['source_slug'] ?? ''),
+                    'excerpt' => (string) ($candidate['source_excerpt'] ?? ''),
+                    'source_hash' => (string) ($candidate['current_source_hash'] ?? ''),
+                ];
+                if (cms_multilingual_translation_entry_needs_draft(
+                    $candidate,
+                    $candidateSource,
+                    (string) ($candidate['locale'] ?? '')
+                )) {
+                    $languageReviews[] = $candidate;
+                }
+            }
         } catch (Throwable $reviewError) {
             error_log('Local multilingual review list unavailable: ' . get_class($reviewError));
         }
