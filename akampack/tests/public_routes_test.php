@@ -83,7 +83,7 @@ $assert(str_contains($static, 'Legacy pages without a per-page switcher payload 
     && str_contains($static, '$legacyLanguageSwitcher'),
     'legacy pages without language payloads receive the locale menu without overwriting existing menu markup');
 $assert(str_contains($static, '$switcherLocalePrefixes = $localePrefixMap;')
-    && str_contains($static, 'foreach ($localePendingPrefixes as $pendingPrefix => $pendingLocale)')
+    && !str_contains($static, 'foreach ($localePendingPrefixes as $pendingPrefix => $pendingLocale)')
     && str_contains($static, '$switcherSlot = \'<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->\';')
     && str_contains($static, '$switcherLocalePrefixes as $prefix => $targetLocale')
     && is_string($sharedEnglishHeader)
