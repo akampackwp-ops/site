@@ -1889,15 +1889,15 @@ try {
         // MariaDB rows; verify canonical, hreflang and in-page language switcher output.
         $sourceDocument = cms_multilingual_build_document(
             $pdo, 'fa', 'rtl', 'راهنمای فارسی', '', '<p>متن فارسی</p>',
-            '/article/source-guide/', 'article', $articlePublicId
+            '/article/source-guide/', 'article', $articlePublicId, 'index,follow'
         );
         $englishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId
+            '/en/article/guide-english/', 'article', $articlePublicId, 'index,follow'
         );
         $arabicDocument = cms_multilingual_build_document(
             $pdo, 'ar', 'rtl', 'دليل عربي', '', '<p>نص عربي</p>',
-            '/ar/article/dalil-arabi/', 'article', $articlePublicId
+            '/ar/article/dalil-arabi/', 'article', $articlePublicId, 'index,follow'
         );
         $sourceDocumentChecks = [
             'canonical' => str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/article/source-guide/">'),
