@@ -1895,14 +1895,18 @@ try {
             $pdo, 'ar', 'rtl', 'دليل عربي', '', '<p>نص عربي</p>',
             '/ar/article/dalil-arabi/', 'article', $articlePublicId
         );
-        $assert(str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/article/source-guide/">')
-            && str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"')
-            && str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
-            && str_contains($sourceDocument, 'public-language-switcher')
-            && str_contains($sourceDocument, 'hreflang="en"')
-            && str_contains($sourceDocument, 'hreflang="ar"')
-            && !str_contains($sourceDocument, 'hreflang="fa" aria-current="page"'),
-            'rendered Persian article has its own canonical plus verified English and Arabic alternates and hides the active language from its switcher');
+        $sourceDocumentChecks = [
+            'canonical' => str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/article/source-guide/">'),
+            'english_alternate' => str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"'),
+            'arabic_alternate' => str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"'),
+            'switcher' => str_contains($sourceDocument, 'public-language-switcher'),
+            'english_option' => str_contains($sourceDocument, 'hreflang="en"'),
+            'arabic_option' => str_contains($sourceDocument, 'hreflang="ar"'),
+            'active_fa_hidden' => !str_contains($sourceDocument, 'hreflang="fa" aria-current="page"'),
+        ];
+        $assert(!in_array(false, $sourceDocumentChecks, true),
+            'rendered Persian article has its own canonical plus verified English and Arabic alternates and hides the active language from its switcher: '
+                . json_encode($sourceDocumentChecks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/guide-english/">')
             && str_contains($englishDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
             && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"')
