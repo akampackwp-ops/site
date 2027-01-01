@@ -653,6 +653,9 @@ try {
                    ON language.locale = entry.locale AND language.is_enabled = 1 AND language.is_source = 0
                  LEFT JOIN mod_multilingual_translation_notices notice
                    ON notice.source_content_id = entry.source_content_id AND notice.locale = entry.locale
+                  AND notice.source_fingerprint = SHA2(CONCAT(source.source_hash, CHAR(31),
+                      COALESCE(source.title, ''), CHAR(31), COALESCE(source.slug, ''), CHAR(31),
+                      COALESCE(source.excerpt, '')), 256)
                  WHERE source.status = 'published'
                    AND (entry.status IN ('draft','review')
                         OR entry.source_hash <> source.source_hash
