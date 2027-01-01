@@ -144,7 +144,7 @@ $assert($noticeSource !== ''
     'each locale notice queues its private HTML draft and reads brand identity only from the active docs-brand reference');
 $assert(str_contains($service, 'mod_multilingual_translation_notices_source_revision_unique')
     && str_contains($noticeSource, '$contentId . \'-\' . $sourceFingerprint . \'.txt\'')
-    && str_contains($aggregatePublisher, '$contentId . \'-\' . $fingerprint . \'.txt\''),
+    && str_contains($service, '$contentId . \'-\' . $fingerprint . \'.txt\''),
     'each source fingerprint has its own persistent notice record and a later edit cannot overwrite the prior revision');
 $assert(str_contains($noticeSource, 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ')
     && str_contains($service, "str_contains(\$noticeContent, 'اثر انگشت نسخه محتوای فارسی (بدون وابستگی به سئو): ' . \$artifact['source_fingerprint'])"),
