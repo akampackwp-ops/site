@@ -7237,7 +7237,30 @@ function cms_multilingual_translation_entry_needs_draft(?array $entry, array $so
     $entryExcerpt = trim((string) ($entry['excerpt'] ?? ''));
     $excerptNeedsTranslation = $sourceExcerpt !== ''
         && ($entryExcerpt === '' || cms_multilingual_translation_is_source_copy($sourceExcerpt, $entryExcerpt, $locale));
+    $publishedHtmlHasCurrentFingerprint = false;
+    $publishedPath = is_string($entry['html_path'] ?? null) ? (string) $entry['html_path'] : '';
+    if (($entry['status'] ?? '') === 'published' && $publishedPath !== ''
+        && defined('CMS_PUBLIC_PATH') && is_string(CMS_PUBLIC_PATH)
+        && !is_link(CMS_PUBLIC_PATH) && is_dir(CMS_PUBLIC_PATH)) {
+        $publicRoot = realpath(CMS_PUBLIC_PATH);
+        if ($publicRoot !== false) {
+            $publishedFile = $publicRoot . DIRECTORY_SEPARATOR
+                . str_replace('/', DIRECTORY_SEPARATOR, $publishedPath);
+            if (!is_link($publishedFile) && is_file($publishedFile)
+                && cms_multilingual_path_within(realpath($publishedFile) ?: '', $publicRoot)) {
+                $publishedHtml = file_get_contents($publishedFile);
+                $fingerprint = hash(
+                    'sha256',
+                    $sourceHash . "\\x1f" . (string) ($source['title'] ?? '') . "\\x1f"
+                        . (string) ($source['slug'] ?? '') . "\\x1f" . (string) ($source['excerpt'] ?? '')
+                );
+                $publishedHtmlHasCurrentFingerprint = is_string($publishedHtml)
+                    && cms_multilingual_has_leading_source_fingerprint_marker($publishedHtml, $fingerprint);
+            }
+        }
+    }
     return ($entry['status'] ?? '') !== 'published'
+        || !$publishedHtmlHasCurrentFingerprint
         || !is_string($entry['source_meta_hash'] ?? null)
         || !hash_equals($expectedMetaHash, (string) $entry['source_meta_hash'])
         || (int) ($entry['equivalence_verified'] ?? 0) !== 1
