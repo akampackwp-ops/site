@@ -5632,9 +5632,10 @@ function cms_multilingual_build_document(
         // Keep verified destinations in the user switcher, but advertise only indexable
         // equivalents to search engines. A noindex current page emits no hreflang set.
         if ($currentLocaleFound) {
-            $languageLinks[] = '<a href="' . cms_content_render_escape($sourceLinkPath) . '" hreflang="fa"'
-                . ($locale === 'fa' ? ' aria-current="page"' : '') . '>'
-                . cms_content_render_escape($sourceName) . '</a>';
+            if ($locale !== 'fa') {
+                $languageLinks[] = '<a href="' . cms_content_render_escape($sourceLinkPath) . '" hreflang="fa">'
+                    . cms_content_render_escape($sourceName) . '</a>';
+            }
             if ($currentLocaleVerified && $currentLocaleIndexable && $sourceLocaleIndexable) {
                 $alternateLinks .= '<link rel="alternate" hreflang="fa" href="' . cms_content_render_escape($sourcePath) . '">'
                     . '<link rel="alternate" hreflang="x-default" href="' . cms_content_render_escape($sourcePath) . '">';
@@ -5660,9 +5661,11 @@ function cms_multilingual_build_document(
                         (string) $alternate['content_type'],
                         (string) $alternate['slug']
                     );
-                $languageLinks[] = '<a href="' . cms_content_render_escape($switcherPath) . '" hreflang="'
-                    . cms_content_render_escape($alternate['locale']) . '"'
-                    . ($isCurrentLocale ? ' aria-current="page"' : '') . '>' . cms_content_render_escape(cms_multilingual_language_display_name($locale, (string) $alternate['locale'], (string) $alternate['native_name'])) . '</a>';
+                if (!$isCurrentLocale) {
+                    $languageLinks[] = '<a href="' . cms_content_render_escape($switcherPath) . '" hreflang="'
+                        . cms_content_render_escape($alternate['locale']) . '">'
+                        . cms_content_render_escape(cms_multilingual_language_display_name($locale, (string) $alternate['locale'], (string) $alternate['native_name'])) . '</a>';
+                }
             }
 
         }
