@@ -1070,6 +1070,20 @@ $publicationWork = $publicationWorkStart === false ? '' : substr(
     $publicationWorkEnd === false ? null : $publicationWorkEnd - $publicationWorkStart
 );
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
+$legacyReviewStart = strpos($service, '$needsLegacyTranslationReview =');
+$legacyReviewEnd = $legacyReviewStart === false ? false : strpos($service, '$entryValues =', $legacyReviewStart);
+$legacyReview = $legacyReviewStart === false ? '' : substr(
+    $service,
+    $legacyReviewStart,
+    $legacyReviewEnd === false ? null : $legacyReviewEnd - $legacyReviewStart
+);
+$assert($legacyReview !== ''
+    && str_contains($legacyReview, 'cms_multilingual_has_leading_source_fingerprint_marker($publishedHtml, $sourceFingerprint)')
+    && str_contains($legacyReview, '$needsLegacyTranslationReview')
+    && str_contains($legacyReview, '!$publishedHtmlHasCurrentFingerprint')
+    && str_contains($service, 'Never certify an old translation by'),
+    'legacy published HTML without the current source fingerprint is queued for a fresh private translation review, never auto-certified');
+
 $assert($publicationWork !== ''
     && str_contains($publicationWork, 'cms_multilingual_build_source_entry($pdo, $sourceId)')
     && str_contains($publicationWork, 'cms_multilingual_publish_translation_notices($pdo, $sourceId)')
