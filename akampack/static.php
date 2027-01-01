@@ -714,18 +714,10 @@ if ($canServe) {
     $sharedFooter = $sharedSafe && !is_link($footerPath)
         && is_file($footerPath) && is_readable($footerPath) && filesize($footerPath) <= 1_048_576
         ? file_get_contents($footerPath) : false;
-    // Active locales waiting for translation remain visible in the switcher,
-    // while the router safely answers their root routes with the preparation page.
+    // Only globally published locales can appear in the language switcher.
+    // Pending locales must never be offered as clickable destinations.
     $switcherLocalePrefixes = $localePrefixMap;
-    foreach ($localePendingPrefixes as $pendingPrefix => $pendingLocale) {
-        if (is_string($pendingPrefix) && is_string($pendingLocale)
-            && preg_match('/\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z/D', $pendingPrefix) === 1
-            && preg_match('/\\A[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\z/D', $pendingLocale) === 1
-            && !isset($switcherLocalePrefixes[$pendingPrefix])) {
-            $switcherLocalePrefixes[$pendingPrefix] = $pendingLocale;
-        }
-    }
-    // Move the page-specific language links into the shared primary-navigation slot.
+
     $switcherPayloadStart = '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_START-->';
     $switcherPayloadEnd = '<!--KAVEH_LANGUAGE_SWITCHER_PAYLOAD_END-->';
     $languageSwitcher = '';
@@ -813,12 +805,12 @@ if ($canServe) {
                     $archivePrefix = $targetPrefix === '' ? '' : '/' . rawurlencode($targetPrefix);
                     return $archivePrefix . '/' . $archiveRouteSuffix;
                 }
-                if ($resolvedSelectedHomepage) {
-                    return $targetPrefix === '' ? '/' : '/' . rawurlencode($targetPrefix) . '/';
-                }
                 $relative = $pageIdentityRoutes[$targetLocale] ?? null;
                 if (!is_string($relative)
                     || preg_match('~\\A(?:[\\p{L}\\p{M}\\p{N}\\x{200C}_-]+/)*index\\.html\\z~uD', $relative) !== 1) {
+                    return '';
+                }
+                if ($resolvedSelectedHomepage) {
                     return $targetPrefix === '' ? '/' : '/' . rawurlencode($targetPrefix) . '/';
                 }
                 $segments = explode('/', $relative);
@@ -840,8 +832,10 @@ if ($canServe) {
                     $targetLocale = $normalizeSwitcherLocale((string) $languageMatch[1]);
                     $targetPrefix = $targetLocale === 'fa' ? '' : array_search($targetLocale, $switcherLocalePrefixes, true);
                     if (!is_string($targetPrefix)) return $match[0];
+                    $resolvedHref = $resolveLocalePageHref($targetLocale, $targetPrefix);
+                    if ($resolvedHref === '') return '';
                     $targetHref = htmlspecialchars(
-                        $resolveLocalePageHref($targetLocale, $targetPrefix),
+                        $resolvedHref,
                         ENT_QUOTES | ENT_SUBSTITUTE,
                         'UTF-8'
                     );
@@ -886,9 +880,12 @@ if ($canServe) {
                 ],
             ];
             if ($locale !== 'fa' && !isset($existingLanguageLocales['fa'])) {
-                $fallbackLinks[] = '<li><a href="' . htmlspecialchars($resolveLocalePageHref('fa', ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" hreflang="fa">'
-                    . htmlspecialchars($languageLabels[$locale]['fa'] ?? 'Persian', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                    . '</a></li>';
+                $faHref = $resolveLocalePageHref('fa', '');
+                if ($faHref !== '') {
+                    $fallbackLinks[] = '<li><a href="' . htmlspecialchars($faHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" hreflang="fa">'
+                        . htmlspecialchars($languageLabels[$locale]['fa'] ?? 'Persian', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                        . '</a></li>';
+                }
             }
             foreach ($switcherLocalePrefixes as $prefix => $targetLocale) {
                 if (!is_string($prefix) || !is_string($targetLocale)
@@ -900,6 +897,7 @@ if ($canServe) {
                 }
                 $label = $languageLabels[$locale][$targetLocale] ?? strtoupper($targetLocale);
                 $targetHref = $resolveLocalePageHref($targetLocale, $prefix);
+                if ($targetHref === '') continue;
                 $fallbackLinks[] = '<li><a href="' . htmlspecialchars($targetHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                     . '" hreflang="' . htmlspecialchars($targetLocale, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
                     . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a></li>';
@@ -1044,14 +1042,14 @@ if ($canServe) {
             $pageIdentityRoutes = $pageIdentityMap['pages'][$pageSourceIdentity];
         }
         $resolveFallbackHref = static function (string $targetLocale, string $fallbackHref) use ($pageIdentityRoutes, $resolvedSelectedHomepage): string {
-            if ($resolvedSelectedHomepage) {
-                $prefixPath = rtrim($fallbackHref, '/');
-                return $prefixPath . '/';
-            }
             $relative = $pageIdentityRoutes[$targetLocale] ?? null;
             if (!is_string($relative)
                 || preg_match('~\\A(?:[\\p{L}\\p{M}\\p{N}\\x{200C}_-]+/)*index\\.html\\z~uD', $relative) !== 1) {
-                return $fallbackHref;
+                return '';
+            }
+            if ($resolvedSelectedHomepage) {
+                $prefixPath = rtrim($fallbackHref, '/');
+                return $prefixPath . '/';
             }
             $segments = explode('/', $relative);
             array_pop($segments);
