@@ -160,6 +160,7 @@
 - [strategic planning and objective cascade](./strategic-planning-and-objective-cascade.md)
 - [succession planning and critical role coverage](./succession-planning-and-critical-role-coverage.md)
 - [utilities capacity and consumption baseline](./utilities-capacity-and-consumption-baseline.md)
+- [utility interruption and safe production restart playbook](./utility-interruption-and-safe-production-restart-playbook.md)
 - [waste environmental and recycling control template](./waste-environmental-and-recycling-control-template.md)
 - [waste management and authorized disposal](./waste-management-and-authorized-disposal.md)
 - [waste segregation and authorized disposal control](./waste-segregation-and-authorized-disposal-control.md)
