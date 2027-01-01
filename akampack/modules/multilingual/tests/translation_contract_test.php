@@ -559,8 +559,10 @@ $assert(cms_multilingual_slug_is_valid_for_locale('stretch-film', 'en')
     && cms_multilingual_slug_is_valid_for_locale('فيلم-التمدد', 'ar')
     && !cms_multilingual_slug_is_valid_for_locale('فيلم-التمدد', 'en')
     && !cms_multilingual_slug_is_valid_for_locale('فیلم-استرچ', 'ar')
-    && !cms_multilingual_slug_is_valid_for_locale('فیلم-استرچ', 'ru'),
-    'translated page folders use Latin, Cyrillic or Arabic slugs instead of Persian source slugs');
+    && !cms_multilingual_slug_is_valid_for_locale('فیلم-استرچ', 'ru')
+    && !cms_multilingual_slug_is_valid_for_locale('stretch-film-۲۵', 'en')
+    && !cms_multilingual_slug_is_valid_for_locale('стретч-плёнка-۲۵', 'ru'),
+    'translated page folders use the locale writing system and Latin digits instead of Persian source slugs');
 $arabicDraft = cms_multilingual_prepare_translation_draft_html(
     '<!doctype html><html lang="fa" dir="rtl"><body><main><h1>عنوان</h1></main></body></html>',
     'ar',
