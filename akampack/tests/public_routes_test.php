@@ -10,6 +10,7 @@ $rewrite = file_get_contents($root . '/.htaccess');
 $publishedRewrite = file_get_contents($root . '/published/.htaccess');
 $slugScript = file_get_contents($root . '/admin/assets/page-slug.js');
 $static = file_get_contents($root . '/static.php');
+$sharedEnglishHeader = file_get_contents($root . '/published/en/_shared/header.html');
 $search = file_get_contents($root . '/search.php');
 $assertions = 0;
 $assert = static function (bool $condition, string $message) use (&$assertions): void {
@@ -83,11 +84,13 @@ $assert(str_contains($static, 'Legacy pages without a per-page switcher payload 
     'legacy pages without language payloads receive the locale menu without overwriting existing menu markup');
 $assert(str_contains($static, '$switcherLocalePrefixes = $localePrefixMap;')
     && str_contains($static, 'foreach ($localePendingPrefixes as $pendingPrefix => $pendingLocale)')
-    && str_contains($static, '<details class="hem2-language">')
-    && str_contains($static, '<div class="hem2-language-menu">')
-    && str_contains($static, 'aria-label="')
-    && str_contains($static, '$switcherLocalePrefixes as $prefix => $targetLocale'),
-    'enabled locales awaiting translation remain in the dropdown, hide the current locale and route to the preparation response');
+    && str_contains($static, '$switcherSlot = \'<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->\';')
+    && str_contains($static, '$switcherLocalePrefixes as $prefix => $targetLocale')
+    && is_string($sharedEnglishHeader)
+    && str_contains($sharedEnglishHeader, '<details class="hem2-language">')
+    && str_contains($sharedEnglishHeader, '<div class="hem2-language-menu"><!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')
+    && str_contains($sharedEnglishHeader, '<summary class="button outline">'),
+    'enabled and pending locales are injected into the shared-header dropdown, hide the current locale and route pending prefixes to the preparation response');
 $assert(str_contains($static, 'Older translated HTML snapshots may still contain local-host hreflang URLs.')
     && str_contains($static, 'cms_seo_host_is_nonproduction($alternateHost)')
     && str_contains($static, '$canonicalBase . $alternatePath'),
