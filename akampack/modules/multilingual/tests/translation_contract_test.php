@@ -284,10 +284,11 @@ if (is_int($aggregateRefreshStart) && !is_int($aggregateRefreshEnd)) $aggregateR
 $aggregateRefreshSource = is_int($aggregateRefreshStart) && is_int($aggregateRefreshEnd)
     ? substr($service, $aggregateRefreshStart, $aggregateRefreshEnd - $aggregateRefreshStart) : '';
 $assert($aggregateRefreshSource !== ''
-    && substr_count($aggregateRefreshSource, 'catch (CmsGitHubNotFoundException)') >= 2
-    && str_contains($aggregateRefreshSource, "return ['status' => 'missing']")
-    && str_contains($aggregateRefreshSource, "return ['status' => 'deleted']"),
-    'sent aggregate order refresh treats absent files as normal and confirms removal after final completion');
+    && str_contains($aggregateRefreshSource, 'immutable historical instruction')
+    && str_contains($aggregateRefreshSource, "return ['status' => 'immutable']")
+    && !str_contains($aggregateRefreshSource, "cms_github_workspace_request('PUT'")
+    && !str_contains($aggregateRefreshSource, "cms_github_workspace_request('DELETE'"),
+    'sent aggregate order refresh never rewrites or deletes a historical instruction');
 
 $assert(str_contains($service, 'function cms_multilingual_shared_translation_notice_block')
     && str_contains($service, 'cms_multilingual_shared_translation_notice_block($locale, $sharedReviews)')
