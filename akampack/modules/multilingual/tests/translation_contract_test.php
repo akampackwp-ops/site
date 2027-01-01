@@ -1104,7 +1104,7 @@ $assert($legacyReview !== ''
     && str_contains($legacyReview, 'cms_multilingual_has_leading_source_fingerprint_marker($publishedHtml, $fingerprint)')
     && str_contains($legacyReview, '!$publishedHtmlHasCurrentFingerprint')
     && str_contains($service, '$needsLegacyTranslationReview = is_array($entry)')
-    && str_contains($service, "&& !$publishedHtmlHasCurrentFingerprint;")
+    && str_contains($service, '&& !$publishedHtmlHasCurrentFingerprint;')
     && str_contains($service, 'Never certify an old translation by'),
     'legacy published HTML without the current source fingerprint is queued for a fresh private translation review, never auto-certified');
 
