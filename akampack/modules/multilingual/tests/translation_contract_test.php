@@ -348,6 +348,23 @@ $assert(str_contains($service, 'e.slug AS translated_slug')
     && str_contains($service, 'hash_equals($expectedTranslatedPath, $storedPath)'),
     'locale readiness rejects untranslated folder names and paths that do not match the translated slug');
 
+$translatedMarkerPosition = strpos($syncSource, '$translatedSlug = cms_multilingual_extract_translated_slug($remoteHtml');
+$translatedPathPosition = strpos($syncSource, '$publishedRelativePath = cms_multilingual_content_html_path');
+$remoteCanonicalWritePosition = strpos($syncSource, '$publishedWritten = cms_github_workspace_request(\'PUT\', $publishedRemotePath');
+$databaseSlugWritePosition = strpos($syncSource, '$updateTargetHash->execute');
+$assert($translatedMarkerPosition !== false && $translatedPathPosition !== false
+    && $remoteCanonicalWritePosition !== false && $databaseSlugWritePosition !== false
+    && $translatedMarkerPosition < $translatedPathPosition
+    && $translatedPathPosition < $remoteCanonicalWritePosition
+    && $remoteCanonicalWritePosition < $databaseSlugWritePosition,
+    'translated folder name stays on hold in the HTML marker and is written to slug/html_path only after full validation and canonical HTML publication');
+
+$assert(str_contains($noticeSource, 'temporary locator for the pending job')
+    && str_contains($noticeSource, 'must not be written to the DB here')
+    && str_contains($noticeSource, 'cms-translated-slug')
+    && str_contains($noticeSource, 'محتوای HTML فقط در فایل باقی می‌ماند'),
+    'translation instructions keep the translated folder name on hold and prohibit storing HTML body content in the database');
+
 $assert(str_contains($syncSource, 'cms_multilingual_extract_translated_slug($remoteHtml, (string) $artifact[\'locale\'])')
     && !str_contains($syncSource, 'cms_multilingual_extract_translated_slug($remoteHtml, $locale)')
     && str_contains($syncSource, 'SET slug = :slug')
