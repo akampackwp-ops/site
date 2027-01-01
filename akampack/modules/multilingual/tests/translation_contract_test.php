@@ -1103,7 +1103,7 @@ $publicationWork = $publicationWorkStart === false ? '' : substr(
 );
 $repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
 $legacyReviewStart = strpos($service, 'function cms_multilingual_translation_entry_needs_draft');
-$legacyReviewEnd = $legacyReviewStart === false ? false : strpos($service, "\\nfunction ", $legacyReviewStart + 10);
+$legacyReviewEnd = $legacyReviewStart === false ? false : strpos($service, "\nfunction ", $legacyReviewStart + 10);
 $legacyReview = $legacyReviewStart === false ? '' : substr(
     $service,
     $legacyReviewStart,
