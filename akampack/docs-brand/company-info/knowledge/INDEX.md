@@ -170,6 +170,8 @@
 
 ## فروش، مشتری و بازار
 
+- [customer impact notification and acknowledgement control](./customer-impact-notification-and-acknowledgement-control.md)
+
 - [b2b contract review and obligation register](./b2b-contract-review-and-obligation-register.md)
 - [commercial discount and pricing exception control](./commercial-discount-and-pricing-exception-control.md)
 - [complaint response and customer communication sop](./complaint-response-and-customer-communication-sop.md)
