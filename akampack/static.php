@@ -959,30 +959,8 @@ if ($canServe) {
             $languageSwitcher
         ) ?? '';
         $languageSwitcher = preg_replace('~</?(?:ul|nav)\\b[^>]*>~i', '', $languageSwitcher) ?? $languageSwitcher;
-        // The payload path must render the same expandable control as the legacy fallback.
-        // Previously it emitted only the option anchors, leaving them permanently visible.
-        if (trim($languageSwitcher) !== '') {
-            $currentLanguageLabel = $languageLabels[$locale][$currentSwitcherLocale]
-                ?? ($languageLabels[$locale][substr($currentSwitcherLocale, 0, 2)] ?? strtoupper($currentSwitcherLocale));
-            $currentLanguageFlags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
-            $currentLanguageCode = strtolower(substr($currentSwitcherLocale, 0, 2));
-            $currentLanguageFlag = isset($currentLanguageFlags[$currentLanguageCode])
-                ? '<img src="' . $currentLanguageFlags[$currentLanguageCode] . '" alt="" width="24" height="17">'
-                : '';
-            $switcherAriaLabels = [
-                'fa' => 'انتخاب زبان سایت',
-                'en' => 'Choose site language',
-                'ar' => 'اختيار لغة الموقع',
-                'ru' => 'Выбрать язык сайта',
-            ];
-            $switcherAriaLabel = $switcherAriaLabels[$currentSwitcherLocale] ?? 'Choose site language';
-            $languageSwitcher = '<details class="hem2-language"><summary aria-label="'
-                . htmlspecialchars($switcherAriaLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
-                . $currentLanguageFlag . '<span>' . htmlspecialchars($currentLanguageLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                . '</span><b aria-hidden="true">⌄</b></summary><div class="hem2-language-menu">'
-                . $languageSwitcher . '</div></details>';
-        }
-
+        // The shared header already contains the original hem2-actions/details/summary/menu shell.
+        // This payload slot must receive only the language option anchors.
         $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
         $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
         if (str_contains($sharedHeader, $switcherSlot)) {
@@ -1106,30 +1084,8 @@ if ($canServe) {
             $anchor = $appendFallback($targetLocale, $resolveFallbackHref($targetLocale, '/' . $prefix . '/'));
             if ($anchor !== '') $fallbackAnchors[] = $anchor;
         }
-        if ($fallbackAnchors !== []) {
-            $currentLabel = $fallbackLabels[$currentFallbackLocale][$currentFallbackLocale]
-                ?? strtoupper($currentFallbackLocale);
-            $currentFlag = isset($fallbackFlags[$currentFallbackLocale])
-                ? '<img src="' . $fallbackFlags[$currentFallbackLocale] . '" alt="" width="24" height="17">'
-                : '';
-            $switcherAriaLabels = [
-                'fa' => 'تغییر زبان',
-                'en' => 'Change language',
-                'ar' => 'تغيير اللغة',
-                'ru' => 'Сменить язык',
-                'fr-FR' => 'Changer de langue',
-                'tr-TR' => 'Dili değiştir',
-                'zh-CN' => '切换语言',
-            ];
-            $switcherAriaLabel = $switcherAriaLabels[$currentFallbackLocale] ?? 'Change language';
-            $languageSwitcher = '<details class="hem2-language"><summary aria-label="'
-                . htmlspecialchars($switcherAriaLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
-                . $currentFlag . '<span>' . htmlspecialchars($currentLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                . '</span><b aria-hidden="true">⌄</b></summary><div class="hem2-language-menu">'
-                . implode('', $fallbackAnchors) . '</div></details>';
-        } else {
-            $languageSwitcher = '';
-        }
+        // The shared header owns the original dropdown shell; inject only its option anchors.
+        $languageSwitcher = $fallbackAnchors !== [] ? implode('', $fallbackAnchors) : '';
         if ($languageSwitcher !== '' && is_string($sharedHeader)) {
             $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
             if (str_contains($sharedHeader, $switcherSlot)) {
