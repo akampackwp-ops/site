@@ -393,6 +393,19 @@ $assert(str_contains($noticeSource, 'mod_multilingual_source_outputs')
 $assert(str_contains($queueSource, 'if (($sourceRow[\'status\'] ?? \'\') !== \'published\')')
     && str_contains($queueSource, 'cms_multilingual_purge_deleted_source($pdo'),
     'unpublishing a source purges Persian and destination HTML instead of generating translation notices');
+$publicHtmlReadinessStart = strpos($serviceSource, 'function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $locale): bool');
+$publicHtmlReadinessEnd = $publicHtmlReadinessStart === false ? false : strpos($serviceSource, "\\nfunction ", $publicHtmlReadinessStart + 10);
+$publicHtmlReadiness = $publicHtmlReadinessStart === false ? '' : substr(
+    $serviceSource,
+    $publicHtmlReadinessStart,
+    $publicHtmlReadinessEnd === false ? null : $publicHtmlReadinessEnd - $publicHtmlReadinessStart
+);
+$assert($publicHtmlReadiness !== ''
+    && str_contains($publicHtmlReadiness, 'e.html_hash')
+    && str_contains($publicHtmlReadiness, "hash_file('sha256', $realFile)")
+    && str_contains($publicHtmlReadiness, 'hash_equals($storedHtmlHash, $publishedHtmlHash)'),
+    'a locale cannot remain publicly ready when its published HTML differs from the exact stored approval hash');
+
 $assert(str_contains($serviceSource, 'cms_multilingual_assert_html_translation_structure(')
     && str_contains($serviceSource, 'equivalence_verified = IF(:current_source = 1, 1, equivalence_verified)'),
     'only a structurally validated HTML response for the exact source fingerprint is promoted to a verified locale page');
