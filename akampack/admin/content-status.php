@@ -120,13 +120,17 @@ try {
     exit('تغییر وضعیت محتوا انجام نشد.');
 }
 
-// Keep the Persian public HTML and every enabled locale mirror in sync immediately
-// when an item is published or withdrawn; this does not create translation work.
-if (function_exists('cms_multilingual_build_source_entry')) {
+// Publication is handled by the content repository, which now builds the
+// Persian source, mirrors locale shells, and queues translation work together.
+// A withdrawal still needs to remove the public source and its locale mirrors.
+if ($action !== 'publish' && function_exists('cms_multilingual_build_source_entry')) {
     try {
         cms_multilingual_build_source_entry($pdo, $id);
         if (function_exists('cms_multilingual_build_source_archive')) {
             cms_multilingual_build_source_archive($pdo);
+        }
+        if (function_exists('cms_multilingual_build_locale_map')) {
+            cms_multilingual_build_locale_map($pdo);
         }
     } catch (Throwable $exception) {
         error_log('CMS multilingual published HTML refresh after status change failed: ' . $exception->getMessage());
