@@ -959,6 +959,29 @@ if ($canServe) {
             $languageSwitcher
         ) ?? '';
         $languageSwitcher = preg_replace('~</?(?:ul|nav)\\b[^>]*>~i', '', $languageSwitcher) ?? $languageSwitcher;
+        // The payload path must render the same expandable control as the legacy fallback.
+        // Previously it emitted only the option anchors, leaving them permanently visible.
+        if (trim($languageSwitcher) !== '') {
+            $currentLanguageLabel = $languageLabels[$locale][$currentSwitcherLocale]
+                ?? ($languageLabels[$locale][substr($currentSwitcherLocale, 0, 2)] ?? strtoupper($currentSwitcherLocale));
+            $currentLanguageFlags = ['fa' => '/media/fa.webp', 'en' => '/media/en.webp', 'ar' => '/media/ar.webp'];
+            $currentLanguageCode = strtolower(substr($currentSwitcherLocale, 0, 2));
+            $currentLanguageFlag = isset($currentLanguageFlags[$currentLanguageCode])
+                ? '<img src="' . $currentLanguageFlags[$currentLanguageCode] . '" alt="" width="24" height="17">'
+                : '';
+            $switcherAriaLabels = [
+                'fa' => 'انتخاب زبان سایت',
+                'en' => 'Choose site language',
+                'ar' => 'اختيار لغة الموقع',
+                'ru' => 'Выбрать язык сайта',
+            ];
+            $switcherAriaLabel = $switcherAriaLabels[$currentSwitcherLocale] ?? 'Choose site language';
+            $languageSwitcher = '<div class="hem2-actions"><details class="hem2-language">'
+                . '<summary class="button outline" aria-label="' . htmlspecialchars($switcherAriaLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+                . $currentLanguageFlag . '<span>' . htmlspecialchars($currentLanguageLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . '</span><b aria-hidden="true">⌄</b></summary><div class="hem2-language-menu">'
+                . $languageSwitcher . '</div></details></div>';
+        }
 
         $html = str_replace('{{KAVEH_LANGUAGE_SWITCHER}}', $languageSwitcher, $html);
         $switcherSlot = '<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->';
