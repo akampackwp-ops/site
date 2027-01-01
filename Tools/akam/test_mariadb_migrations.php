@@ -1877,6 +1877,10 @@ try {
             . DIRECTORY_SEPARATOR . $runtimeSourceId);
         @unlink(CMS_JSON_PATH . DIRECTORY_SEPARATOR . 'locks' . DIRECTORY_SEPARATOR . $runtimeSourceId . '.lock');
 
+        // This block tests rendering for locales already declared ready; the dedicated
+        // HTML-readiness fixtures below separately prove that readiness is earned only
+        // after the matching translated files, hashes and slugs exist.
+        $pdo->exec("UPDATE mod_multilingual_languages SET is_public_ready = 1 WHERE locale IN ('en', 'ar')");
         // Render actual public documents for Persian, English and Arabic against
         // MariaDB rows; verify canonical, hreflang and in-page language switcher output.
         $sourceDocument = cms_multilingual_build_document(
