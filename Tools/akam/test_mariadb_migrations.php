@@ -1485,9 +1485,34 @@ try {
             'robots' => 'index,follow',
             'enabled' => true,
         ], false);
+        $immutablePath = 'sites/' . CMS_SITE_ID . '/translation-notices/multilingual-join-ru-987654.txt';
+        $immutableBody = "# immutable test snapshot\\nsource revision A\\n";
+        $insertImmutableBatch = $pdo->prepare(
+            "INSERT INTO mod_multilingual_translation_order_batches
+             (locale, order_path, body, body_hash, notice_paths_json, shared_fingerprint, status, github_sha, sent_at)
+             VALUES ('ru', :path, :body, :body_hash, '[]', '', 'sent', :github_sha, CURRENT_TIMESTAMP)"
+        );
+        $insertImmutableBatch->execute([
+            'path' => $immutablePath,
+            'body' => $immutableBody,
+            'body_hash' => hash('sha256', $immutableBody),
+            'github_sha' => str_repeat('c', 40),
+        ]);
         $immutableRefresh = cms_multilingual_refresh_sent_aggregate_order($pdo, 'ru');
-    $assert(($immutableRefresh['status'] ?? '') === 'immutable',
-        'translation delivery refresh never mutates an already-sent aggregate order');
+        $readImmutableBatch = $pdo->prepare(
+            'SELECT body, body_hash, status, github_sha FROM mod_multilingual_translation_order_batches WHERE order_path = :path'
+        );
+        $readImmutableBatch->execute(['path' => $immutablePath]);
+        $immutableAfterRefresh = $readImmutableBatch->fetch(PDO::FETCH_ASSOC);
+        $assert(($immutableRefresh['status'] ?? '') === 'immutable'
+            && is_array($immutableAfterRefresh)
+            && hash_equals($immutableBody, (string) $immutableAfterRefresh['body'])
+            && hash_equals(hash('sha256', $immutableBody), (string) $immutableAfterRefresh['body_hash'])
+            && ($immutableAfterRefresh['status'] ?? '') === 'sent'
+            && hash_equals(str_repeat('c', 40), (string) $immutableAfterRefresh['github_sha']),
+            'receiving a delivery leaves the exact sent aggregate snapshot, hash, status and GitHub SHA unchanged');
+        $pdo->prepare('DELETE FROM mod_multilingual_translation_order_batches WHERE order_path = :path')
+            ->execute(['path' => $immutablePath]);
     $runtimeNoticeResult = cms_multilingual_publish_translation_notices($pdo, $runtimeSourceId, ['ru']);
         $runtimeTargetEntryQuery = $pdo->prepare(
             "SELECT status, html_path, pending_body_html_path
