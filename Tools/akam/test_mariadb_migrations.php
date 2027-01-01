@@ -1899,7 +1899,18 @@ try {
             $pdo, 'ar', 'rtl', 'دليل عربي', '', '<p>نص عربي</p>',
             '/ar/article/dalil-arabi/', 'article', $articlePublicId, 'index,follow'
         );
+        preg_match_all('~<link rel="alternate"[^>]+>~i', $sourceDocument, $sourceAlternateMatches);
+        $sourceRobotsDebug = $pdo->query("SELECT locale, robots, is_enabled, is_public_ready, is_source FROM mod_multilingual_languages WHERE locale IN ('fa', 'en', 'ar') ORDER BY locale")->fetchAll(PDO::FETCH_ASSOC);
+        $entryRobotsDebugQuery = $pdo->prepare("SELECT locale, robots, equivalence_verified, status FROM mod_multilingual_entries WHERE source_content_id = :source_id ORDER BY locale");
+        $entryRobotsDebugQuery->execute(['source_id' => $articlePublicId]);
+        $sourceEntryRobotsDebug = $pdo->prepare("SELECT robots, status FROM content_items WHERE public_id = :source_id");
+        $sourceEntryRobotsDebug->execute(['source_id' => $articlePublicId]);
         $sourceDocumentChecks = [
+            'robots_meta' => str_contains($sourceDocument, '<meta name="robots" content="index,follow">'),
+            'alternate_tags' => $sourceAlternateMatches[0],
+            'language_robots' => $sourceRobotsDebug,
+            'entry_robots' => $entryRobotsDebugQuery->fetchAll(PDO::FETCH_ASSOC),
+            'source_robots' => $sourceEntryRobotsDebug->fetch(PDO::FETCH_ASSOC),
             'canonical' => str_contains($sourceDocument, '<link rel="canonical" href="http://migration-test.example.test/article/source-guide/">'),
             'english_alternate' => str_contains($sourceDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/guide-english/"'),
             'arabic_alternate' => str_contains($sourceDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/dalil-arabi/"'),
