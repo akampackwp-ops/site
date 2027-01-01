@@ -3592,11 +3592,23 @@ function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $local
             || !hash_equals((string) $row['current_meta_hash'], (string) $row['source_meta_hash'])
             || !str_starts_with($storedPath, $prefix)) return false;
         try {
-            $expectedTranslatedPath = cms_multilingual_content_html_path($locale, $contentType, $translatedSlug);
+            $expectedTranslatedPaths = [cms_multilingual_content_html_path($locale, $contentType, $translatedSlug)];
         } catch (Throwable) {
             return false;
         }
-        if (!hash_equals($expectedTranslatedPath, $storedPath)) return false;
+        // Accept the former explicit /page/ directory for existing published rows;
+        // new page copies use the source tree's current path without that segment.
+        if ($contentType === 'page') {
+            $expectedTranslatedPaths[] = 'published/' . $locale . '/page/' . $translatedSlug . '/index.html';
+        }
+        $pathMatchesSlug = false;
+        foreach ($expectedTranslatedPaths as $expectedTranslatedPath) {
+            if (hash_equals($expectedTranslatedPath, $storedPath)) {
+                $pathMatchesSlug = true;
+                break;
+            }
+        }
+        if (!$pathMatchesSlug) return false;
         $relative = substr($storedPath, strlen($prefix));
         if ($contentType === 'article' && !str_starts_with($relative, 'article/')) return false;
         if ($contentType === 'page' && str_starts_with($relative, 'article/')) return false;
