@@ -1029,4 +1029,20 @@ $assert($publicPutPosition !== false && $localWritePosition !== false && $dbProm
     && str_contains($syncSource, 'remote artifact is now authoritative'),
     'canonical GitHub publication is confirmed before local HTML, database promotion and draft cleanup, leaving a failed remote write retryable');
 
+$publicationWorkStart = strpos($service, 'function cms_multilingual_publish_source_translation_work(');
+$publicationWorkEnd = $publicationWorkStart === false ? false : strpos($service, "\\nfunction ", $publicationWorkStart + 10);
+$publicationWork = $publicationWorkStart === false ? '' : substr(
+    $service,
+    $publicationWorkStart,
+    $publicationWorkEnd === false ? null : $publicationWorkEnd - $publicationWorkStart
+);
+$repositorySource = (string) file_get_contents(dirname(__DIR__, 3) . '/app/content_repository.php');
+$assert($publicationWork !== ''
+    && str_contains($publicationWork, 'cms_multilingual_build_source_entry($pdo, $sourceId)')
+    && str_contains($publicationWork, 'cms_multilingual_publish_translation_notices($pdo, $sourceId)')
+    && str_contains($publicationWork, 'cms_multilingual_build_locale_map($pdo)')
+    && str_contains($repositorySource, 'cms_content_repository_queue_multilingual_publication')
+    && substr_count($repositorySource, 'cms_content_repository_queue_multilingual_publication($pdo,') >= 3,
+    'new and revised published content mirrors its Persian HTML to enabled locales, creates translation DB work, and keeps locale readiness maps in sync');
+
 fwrite(STDOUT, 'Multilingual HTML validation contract tests passed (' . $assertions . " assertions).\\n");
