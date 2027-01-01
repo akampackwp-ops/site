@@ -331,6 +331,37 @@ try {
         'migration 021 adds a nullable per-content robots override');
 
     require_once $project . DIRECTORY_SEPARATOR . 'modules' . DIRECTORY_SEPARATOR . 'multilingual' . DIRECTORY_SEPARATOR . 'translation_service.php';
+    cms_multilingual_ensure_translation_notices_table($pdo);
+    $noticeIndexes = $pdo->query("SHOW INDEX FROM mod_multilingual_translation_notices")->fetchAll(PDO::FETCH_ASSOC);
+    $hasRevisionUnique = false;
+    $hasLegacyUnique = false;
+    foreach ($noticeIndexes as $noticeIndex) {
+        if (($noticeIndex['Key_name'] ?? '') === 'mod_multilingual_translation_notices_source_revision_unique') $hasRevisionUnique = true;
+        if (($noticeIndex['Key_name'] ?? '') === 'mod_multilingual_translation_notices_source_locale_unique') $hasLegacyUnique = true;
+    }
+    $revisionSourceId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+    $revisionOne = str_repeat('a', 64);
+    $revisionTwo = str_repeat('b', 64);
+    $insertNoticeRevision = $pdo->prepare(
+        "INSERT INTO mod_multilingual_translation_notices
+         (notice_path, source_content_id, locale, source_fingerprint, body, status)
+         VALUES (:path, :source_id, 'en', :fingerprint, 'test', 'sent')"
+    );
+    foreach ([$revisionOne, $revisionTwo] as $revisionFingerprint) {
+        $insertNoticeRevision->execute([
+            'path' => 'sites/' . CMS_SITE_ID . '/translation-notices/en/' . $revisionSourceId . '-' . $revisionFingerprint . '.txt',
+            'source_id' => $revisionSourceId,
+            'fingerprint' => $revisionFingerprint,
+        ]);
+    }
+    $revisionCount = $pdo->prepare(
+        "SELECT COUNT(*) FROM mod_multilingual_translation_notices WHERE source_content_id = :source_id AND locale = 'en'"
+    );
+    $revisionCount->execute(['source_id' => $revisionSourceId]);
+    $assert($hasRevisionUnique && !$hasLegacyUnique && (int) $revisionCount->fetchColumn() === 2,
+        'translation notice schema preserves separate immutable revisions for the same source and locale');
+    $pdo->prepare('DELETE FROM mod_multilingual_translation_notices WHERE source_content_id = :source_id')
+        ->execute(['source_id' => $revisionSourceId]);
     $externalLinkSource = '<header><a href="https://example.com/contact?from=header&amp;lang=fa">ارتباط</a><a href="/contact/">تماس</a></header>';
     $externalLinkChanged = '<header><a href="https://attacker.example/contact?from=header&amp;lang=fa">Contact</a><a href="/en/contact/">Contact</a></header>';
     $externalLinkRejected = false;
