@@ -48,12 +48,14 @@ $assert(str_contains($index, '$customMenuHasSwitcherToken && $customMenuHtml !==
     && str_contains($index, "'{{KAVEH_LANGUAGE_SWITCHER}}'")
     && str_contains($multilingual, 'return $html;'),
     'the language dropdown is inserted only at the explicit placeholder without rewriting authored header HTML');
+$sharedEnglishHeader = file_get_contents($root . '/published/en/_shared/header.html');
 $assert(is_string($static)
-    && str_contains($static, '<details class="hem2-language">')
-    && str_contains($static, '<div class="hem2-language-menu">')
-    && str_contains($static, '$currentLanguageLabel')
-    && str_contains($static, '$languageSwitcher = \'<details class="hem2-language"><summary aria-label="\'')
-    , 'page-specific language payloads are wrapped in the same expandable language dropdown as legacy fallback output');
+    && str_contains($static, '$switcherSlot = \'<!--KAVEH_LANGUAGE_SWITCHER_SLOT-->\';')
+    && str_contains($static, 'str_replace($switcherSlot, $languageSwitcher, $sharedHeader)')
+    && is_string($sharedEnglishHeader)
+    && str_contains($sharedEnglishHeader, '<details class="hem2-language">')
+    && str_contains($sharedEnglishHeader, '<div class="hem2-language-menu"><!--KAVEH_LANGUAGE_SWITCHER_SLOT-->'),
+    'page-specific language options are injected into the expandable dropdown shell owned by the shared locale header');
 $assert(str_contains($index, '<button class="hem2-language-option" type="button" data-href="')
     && str_contains($index, 'lang="')
     && str_contains(file_get_contents($root . '/assets/public.js'), "option.dataset.href")
