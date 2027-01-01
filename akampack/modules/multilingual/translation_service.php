@@ -56,11 +56,73 @@ function cms_multilingual_ensure_translation_notices_table(PDO $pdo): void
             updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             sent_at TIMESTAMP NULL DEFAULT NULL,
             PRIMARY KEY (notice_path),
-            UNIQUE KEY mod_multilingual_translation_notices_source_locale_unique (source_content_id, locale),
+            UNIQUE KEY mod_multilingual_translation_notices_source_revision_unique (source_content_id, locale, source_fingerprint),
             KEY mod_multilingual_translation_notices_status_updated_index (status, updated_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
+    // Upgrade legacy one-row-per-source/locale storage without discarding sent history.
+    $indexes = $pdo->query("SHOW INDEX FROM mod_multilingual_translation_notices")->fetchAll(PDO::FETCH_ASSOC);
+    $legacyIndex = [];
+    $revisionIndex = [];
+    foreach ($indexes as $index) {
+        $name = (string) ($index['Key_name'] ?? '');
+        if ($name === 'mod_multilingual_translation_notices_source_locale_unique') $legacyIndex[] = $index;
+        if ($name === 'mod_multilingual_translation_notices_source_revision_unique') $revisionIndex[] = $index;
+    }
+    if ($legacyIndex !== []) {
+        $columns = array_map(static fn(array $row): string => (string) $row['Column_name'], $legacyIndex);
+        $unique = count(array_filter($legacyIndex, static fn(array $row): bool => (int) ($row['Non_unique'] ?? 1) === 0)) === count($legacyIndex);
+        if ($columns !== ['source_content_id', 'locale'] || !$unique) {
+            throw new RuntimeException('ساختار ایندکس قدیمی اعلان ترجمه با انتظار مهاجرت مطابقت ندارد.');
+        }
+        $pdo->exec('ALTER TABLE mod_multilingual_translation_notices DROP INDEX mod_multilingual_translation_notices_source_locale_unique');
+    }
+    if ($revisionIndex === []) {
+        $pdo->exec(
+            'ALTER TABLE mod_multilingual_translation_notices
+             ADD UNIQUE KEY mod_multilingual_translation_notices_source_revision_unique
+             (source_content_id, locale, source_fingerprint)'
+        );
+    } else {
+        $columns = array_map(static fn(array $row): string => (string) $row['Column_name'], $revisionIndex);
+        $unique = count(array_filter($revisionIndex, static fn(array $row): bool => (int) ($row['Non_unique'] ?? 1) === 0)) === count($revisionIndex);
+        if ($columns !== ['source_content_id', 'locale', 'source_fingerprint'] || !$unique) {
+            throw new RuntimeException('ساختار ایندکس نسخه‌های اعلان ترجمه معتبر نیست.');
+        }
+    }
+
+    if (!defined('CMS_SITE_ID') || !is_string(CMS_SITE_ID)
+        || preg_match('/\\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\z/D', CMS_SITE_ID) !== 1) {
+        $count = (int) $pdo->query('SELECT COUNT(*) FROM mod_multilingual_translation_notices')->fetchColumn();
+        if ($count > 0) throw new RuntimeException('برای مهاجرت امن مسیر اعلان‌های قدیمی، شناسه سایت معتبر لازم است.');
+        return;
+    }
+    $noticeRows = $pdo->query(
+        'SELECT notice_path, source_content_id, locale, source_fingerprint
+         FROM mod_multilingual_translation_notices'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $updatePath = $pdo->prepare(
+        'UPDATE mod_multilingual_translation_notices SET notice_path = :new_path WHERE notice_path = :old_path'
+    );
+    foreach ($noticeRows as $noticeRow) {
+        $contentId = (string) ($noticeRow['source_content_id'] ?? '');
+        $locale = (string) ($noticeRow['locale'] ?? '');
+        $fingerprint = (string) ($noticeRow['source_fingerprint'] ?? '');
+        $oldPath = (string) ($noticeRow['notice_path'] ?? '');
+        if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $contentId) !== 1
+            || !cms_multilingual_locale_is_valid_target($locale)
+            || preg_match('/\\A[a-f0-9]{64}\\z/D', $fingerprint) !== 1) {
+            throw new RuntimeException('یکی از سوابق اعلان ترجمه برای مهاجرت نسخه‌ای معتبر نیست.');
+        }
+        $prefix = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId;
+        $newPath = $prefix . '-' . $fingerprint . '.txt';
+        if (hash_equals($newPath, $oldPath)) continue;
+        if (!hash_equals($prefix . '.txt', $oldPath)) {
+            throw new RuntimeException('مسیر یکی از اعلان‌های قدیمی با الگوی مورد انتظار مطابقت ندارد؛ مهاجرت متوقف شد.');
+        }
+        $updatePath->execute(['new_path' => $newPath, 'old_path' => $oldPath]);
+    }
 }
 
 /**
@@ -294,7 +356,7 @@ function cms_multilingual_publish_translation_notices(PDO $pdo, string $contentI
             . $pendingSectionLine
             . 'نشانگر لازم در HTML مقصد: <!-- akampack-source-fingerprint: ' . $sourceFingerprint . " -->\n"
             . "اقدام: HTML کامل و فعلی فارسی را با HTML مقصد مقایسه کن. اگر هر بخش از یک سکشن تغییر کرده است (برای نمونه hero)، ابتدا کل سکشن متناظر در HTML مقصد را یک‌جا و به‌طور کامل با همان سکشن از HTML فارسی فعلی جایگزین کن؛ اصلاح چند متن، patch کردن چند تگ یا نگه‌داشتن markup قدیمی مجاز نیست. این جایگزینی باید پیش از ترجمه انجام شود و تمام تگ‌ها، عناصر، ترتیب، id، class، data-*، سایر ویژگی‌ها، لینک‌ها، منابع رسانه‌ای و ساختار ظاهری سکشن را دقیقاً از نسخه فارسی جدید منتقل کند. پس از جایگزینی کامل، فقط متن‌های قابل‌مشاهده و ویژگی‌های متنی دسترس‌پذیری همان سکشن را به زبان مقصد ترجمه کن. سکشن‌های بدون تغییر را دست‌نخورده نگه دار و هیچ متن فارسی در خروجی مقصد باقی نماند. متن alt تصویر شاخص و ویژگی‌های متنی دسترس‌پذیری را ترجمه کن، اما URL تصویر، فایل تصویر و شناسه رسانه را دقیقاً حفظ کن. robots، canonical، hreflang و آدرس‌های URL را ترجمه یا تغییر نده. نام برند، شرکت، محصولات و اصطلاحات را فقط مطابق اسناد مرتبط در docs-brand همین مخزن ترجمه کن؛ هیچ نام یا معادل رسمی را از خودت نساز. کدهای فنی PE، LDPE، LLDPE و HDPE و واحدها را تغییر نده؛ اعداد و مقادیر فنی را دقیقاً از منبع حفظ کن و در همه زبان‌های مقصد فقط از رقم‌های لاتین ASCII یعنی 0 تا 9 استفاده کن. هیچ استاندارد یا گواهی تازه‌ای اضافه نکن. امتیاز و تنظیمات فنی robots خارج از ترجمه‌اند و نباید تغییر کنند. نشانگر بالا را دقیقاً در ابتدای HTML مقصد نگه دار/به‌روز کن تا CMS نسخه ترجمه را تشخیص دهد. فایل اعلان را حذف نکن؛ Worker پس از دریافت HTML و تأیید نشانگر نسخه، آن را خودکار می‌بندد.\n";
-        $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
+        $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '-' . $sourceFingerprint . '.txt';
         $findNotice->execute(['notice_path' => $noticePath]);
         $existing = $findNotice->fetch(PDO::FETCH_ASSOC);
         if (is_array($existing) && is_string($existing['body'] ?? null)
@@ -419,7 +481,7 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
                 $contentId = (string) ($row['source_content_id'] ?? '');
                 $fingerprint = (string) ($row['source_fingerprint'] ?? '');
                 $body = trim((string) ($row['body'] ?? ''));
-                $expectedNoticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
+                $expectedNoticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '-' . $fingerprint . '.txt';
                 if (!hash_equals($expectedNoticePath, $noticePath)
                     || preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/D', $contentId) !== 1
                     || preg_match('/\\A[a-f0-9]{64}\\z/D', $fingerprint) !== 1
@@ -1080,7 +1142,7 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                 if (defined('CMS_SITE_ID') && is_string(CMS_SITE_ID)
                     && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', CMS_SITE_ID) === 1
                     && preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', (string) $artifact['source_content_id']) === 1) {
-                    $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $artifact['locale'] . '/' . $artifact['source_content_id'] . '.txt';
+                    $noticePath = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $artifact['locale'] . '/' . $artifact['source_content_id'] . '-' . $artifact['source_fingerprint'] . '.txt';
                     $notice = cms_github_workspace_request('GET', $noticePath);
                     $noticeContent = is_string($notice['content'] ?? null)
                         ? base64_decode((string) $notice['content'], true) : false;
@@ -7927,7 +7989,7 @@ function cms_multilingual_refresh_sent_aggregate_order(PDO $pdo, string $locale)
         $fingerprint = (string) ($row['source_fingerprint'] ?? '');
         $noticePath = (string) ($row['notice_path'] ?? '');
         $body = trim((string) ($row['body'] ?? ''));
-        $expected = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '.txt';
+        $expected = 'sites/' . CMS_SITE_ID . '/translation-notices/' . $locale . '/' . $contentId . '-' . $fingerprint . '.txt';
         if (!hash_equals($expected, $noticePath)
             || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/D', $contentId) !== 1
             || preg_match('/\A[a-f0-9]{64}\z/D', $fingerprint) !== 1 || $body === '') {
