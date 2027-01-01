@@ -342,6 +342,12 @@ $assert($syncSource !== ''
     && str_contains($syncSource, 'SELECT html_path, NULL AS pending_body_html_path, html_hash')
     && str_contains($syncSource, 'SELECT entry.html_path, entry.pending_body_html_path, COALESCE(entry.html_hash'),
     'HTML sync UNION branches expose the same ten columns in the same order, including the pending draft path');
+$assert(str_contains($service, 'e.slug AS translated_slug')
+    && str_contains($service, 'cms_multilingual_slug_is_valid_for_locale($translatedSlug, $locale)')
+    && str_contains($service, '$expectedTranslatedPath')
+    && str_contains($service, 'hash_equals($expectedTranslatedPath, $storedPath)'),
+    'locale readiness rejects untranslated folder names and paths that do not match the translated slug');
+
 $assert(str_contains($syncSource, 'cms_multilingual_extract_translated_slug($remoteHtml, (string) $artifact[\'locale\'])')
     && !str_contains($syncSource, 'cms_multilingual_extract_translated_slug($remoteHtml, $locale)')
     && str_contains($syncSource, 'SET slug = :slug')
@@ -547,6 +553,14 @@ catch (DomainException) { $nonLatinTranslatedSlugRejected = true; }
 $assert($nonLatinTranslatedSlugRejected
     && cms_multilingual_extract_translated_slug('<!-- cms-translated-slug: translated-25 -->', 'ru') === 'translated-25',
     'translated locale slugs reject non-ASCII digits and accept Latin digits only');
+
+$assert(cms_multilingual_slug_is_valid_for_locale('stretch-film', 'en')
+    && cms_multilingual_slug_is_valid_for_locale('стретч-плёнка', 'ru')
+    && cms_multilingual_slug_is_valid_for_locale('فيلم-التمدد', 'ar')
+    && !cms_multilingual_slug_is_valid_for_locale('فيلم-التمدد', 'en')
+    && !cms_multilingual_slug_is_valid_for_locale('فیلم-استرچ', 'ar')
+    && !cms_multilingual_slug_is_valid_for_locale('فیلم-استرچ', 'ru'),
+    'translated page folders use Latin, Cyrillic or Arabic slugs instead of Persian source slugs');
 $arabicDraft = cms_multilingual_prepare_translation_draft_html(
     '<!doctype html><html lang="fa" dir="rtl"><body><main><h1>عنوان</h1></main></body></html>',
     'ar',
