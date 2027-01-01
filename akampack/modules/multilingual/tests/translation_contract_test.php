@@ -131,6 +131,16 @@ $noticeSource = is_int($noticeStart) && is_int($noticeEnd)
 $refreshStart = strpos($service, 'function cms_multilingual_refresh_sent_aggregate_order');
 $refreshEnd = $refreshStart === false ? false : strpos($service, "\n/** Receive one GitHub JSON delivery", $refreshStart);
 $refreshSource = $refreshStart === false ? '' : substr($service, $refreshStart, $refreshEnd === false ? null : $refreshEnd - $refreshStart);
+$publishSyncStart = strpos($service, 'function cms_multilingual_sync_published_html_to_github(');
+$publishSyncEnd = $publishSyncStart === false ? false : strpos($service, "\nfunction ", $publishSyncStart + 10);
+$publishSyncSource = $publishSyncStart === false ? '' : substr($service, $publishSyncStart, $publishSyncEnd === false ? null : $publishSyncEnd - $publishSyncStart);
+$remotePublishPosition = strpos($publishSyncSource, '$publishedWritten = cms_github_workspace_request(\'PUT\', $publishedRemotePath');
+$localPublishPosition = strpos($publishSyncSource, 'cms_multilingual_write_html($directory');
+$dbPublishPosition = strpos($publishSyncSource, '$updateTargetHash->execute');
+$assert($remotePublishPosition !== false && $localPublishPosition !== false && $dbPublishPosition !== false
+    && $remotePublishPosition < $localPublishPosition
+    && $remotePublishPosition < $dbPublishPosition,
+    'canonical GitHub publication is confirmed before local HTML and database publication state are promoted');
 $assert(str_contains($service, 'CREATE TABLE IF NOT EXISTS mod_multilingual_translation_order_batches')
     && str_contains($service, 'notice_paths_json MEDIUMTEXT NOT NULL')
     && str_contains($service, 'shared_fingerprint CHAR(64) NOT NULL'),
