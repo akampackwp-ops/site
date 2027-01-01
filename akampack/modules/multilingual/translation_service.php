@@ -5,9 +5,10 @@ require_once __DIR__ . '/section_reconciliation.php';
 
 /**
  * Queue one local plain-text review record per source and target locale.
- * The explicit GitHub Send action aggregates all open records into one
- * multilingual-[locale].txt file; no JSON order, delivery or private outbox is created.
- * Repeated source changes update the same local record until the translation is handled.
+ * The explicit GitHub Send action stores immutable, versioned order snapshots
+ * (multilingual-[locale].txt followed by multilingual-join-[locale]-N.txt).
+ * No JSON order or delivery file is created; unsent batches may be refreshed,
+ * but sent batches and their GitHub files are never rewritten.
  */
 /**
  * Persist section-level translation revisions without reviving the retired
