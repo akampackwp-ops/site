@@ -461,20 +461,42 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
          INNER JOIN mod_multilingual_languages language
            ON language.locale = notice.locale AND language.is_enabled = 1 AND language.is_source = 0
          WHERE notice.locale = :locale
-           AND notice.status IN ('pending', 'sent')
+           AND notice.status = 'pending'
            AND source.status = 'published'
            AND notice.source_fingerprint = {$currentFingerprintSql}
          ORDER BY notice.source_content_id ASC"
     );
-    $markSent = $pdo->prepare(
+    $markNoticeSent = $pdo->prepare(
         "UPDATE mod_multilingual_translation_notices
          SET status = 'sent', github_sha = :github_sha, sent_at = COALESCE(sent_at, CURRENT_TIMESTAMP)
-         WHERE notice_path = :notice_path AND source_fingerprint = :source_fingerprint AND status = 'pending'"
+         WHERE notice_path = :notice_path AND status = 'pending'"
     );
-    $refreshSentSha = $pdo->prepare(
-        "UPDATE mod_multilingual_translation_notices
-         SET github_sha = :github_sha
-         WHERE notice_path = :notice_path AND source_fingerprint = :source_fingerprint AND status = 'sent'"
+    $findPendingBatch = $pdo->prepare(
+        "SELECT batch_id, order_path, body, body_hash, notice_paths_json, shared_fingerprint
+         FROM mod_multilingual_translation_order_batches
+         WHERE locale = :locale AND status = 'pending'
+         ORDER BY batch_id DESC LIMIT 1"
+    );
+    $findLastSentBatch = $pdo->prepare(
+        "SELECT shared_fingerprint FROM mod_multilingual_translation_order_batches
+         WHERE locale = :locale AND status = 'sent'
+         ORDER BY batch_id DESC LIMIT 1"
+    );
+    $updatePendingBatch = $pdo->prepare(
+        "UPDATE mod_multilingual_translation_order_batches
+         SET body = :body, body_hash = :body_hash, notice_paths_json = :notice_paths_json,
+             shared_fingerprint = :shared_fingerprint
+         WHERE batch_id = :batch_id AND status = 'pending'"
+    );
+    $insertBatch = $pdo->prepare(
+        "INSERT INTO mod_multilingual_translation_order_batches
+         (locale, order_path, body, body_hash, notice_paths_json, shared_fingerprint, status)
+         VALUES (:locale, :order_path, :body, :body_hash, :notice_paths_json, :shared_fingerprint, 'pending')"
+    );
+    $markBatchSent = $pdo->prepare(
+        "UPDATE mod_multilingual_translation_order_batches
+         SET status = 'sent', github_sha = :github_sha, sent_at = COALESCE(sent_at, CURRENT_TIMESTAMP)
+         WHERE batch_id = :batch_id AND status = 'pending'"
     );
     $published = [];
     $unchanged = [];
@@ -485,16 +507,83 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
             $failed[] = $locale !== '' ? $locale : 'unknown-locale';
             continue;
         }
-        if (in_array($locale, $sharedReviewFailures, true)) {
-            // Do not publish a partial locale order when its shared-string inventory could not be read.
-            continue;
-        }
+        if (in_array($locale, $sharedReviewFailures, true)) continue;
+
         try {
             $allNotices->execute(['locale' => $locale]);
             $rows = $allNotices->fetchAll(PDO::FETCH_ASSOC);
             $sharedReviews = $sharedReviewsByLocale[$locale] ?? [];
+            $sharedFingerprint = $sharedReviews !== []
+                ? hash('sha256', json_encode(array_map(
+                    static fn(array $review): array => [
+                        (string) ($review['component_key'] ?? ''),
+                        (string) ($review['source_hash'] ?? ''),
+                    ],
+                    $sharedReviews
+                ), JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR))
+                : '';
+
+            $findLastSentBatch->execute(['locale' => $locale]);
+            $lastSentSharedFingerprint = $findLastSentBatch->fetchColumn();
+            if ($sharedFingerprint !== '' && is_string($lastSentSharedFingerprint)
+                && hash_equals($sharedFingerprint, $lastSentSharedFingerprint)) {
+                $sharedReviews = [];
+                $sharedFingerprint = '';
+            }
+
+            $pendingBatch = null;
+            $findPendingBatch->execute(['locale' => $locale]);
+            $candidateBatch = $findPendingBatch->fetch(PDO::FETCH_ASSOC);
+            if (is_array($candidateBatch)) {
+                $candidatePath = (string) ($candidateBatch['order_path'] ?? '');
+                $candidateBody = (string) ($candidateBatch['body'] ?? '');
+                $candidateHash = (string) ($candidateBatch['body_hash'] ?? '');
+                $candidatePaths = json_decode((string) ($candidateBatch['notice_paths_json'] ?? ''), true);
+                if ($candidatePath === '' || $candidateBody === ''
+                    || !hash_equals(hash('sha256', $candidateBody), $candidateHash)
+                    || !is_array($candidatePaths) || !array_is_list($candidatePaths)) {
+                    throw new RuntimeException('پیش‌نویس ارسال سفارش تجمیعی در صف خروجی معتبر نیست.');
+                }
+                $remoteCandidate = cms_github_workspace_request('GET', $candidatePath);
+                $remoteCandidateBody = is_string($remoteCandidate['content'] ?? null)
+                    ? base64_decode((string) $remoteCandidate['content'], true) : false;
+                $remoteCandidateSha = is_string($remoteCandidate['sha'] ?? null) ? (string) $remoteCandidate['sha'] : '';
+                if ($remoteCandidate !== []) {
+                    if (!is_string($remoteCandidateBody) || !hash_equals($candidateBody, $remoteCandidateBody)
+                        || preg_match('/\\A[a-f0-9]{40}\\z/iD', $remoteCandidateSha) !== 1) {
+                        throw new RuntimeException('مسیر سفارش در GitHub وجود دارد اما با snapshot صف خروجی یکسان نیست؛ برای جلوگیری از بازنویسی سفارش احتمالا ارسال‌شده، عملیات متوقف شد.');
+                    }
+                    foreach ($candidatePaths as $candidateNoticePath) {
+                        if (!is_string($candidateNoticePath) || $candidateNoticePath === '') {
+                            throw new RuntimeException('فهرست اعلان‌های متعلق به سفارش بازیابی‌شده معتبر نیست.');
+                        }
+                        $markNoticeSent->execute([
+                            'github_sha' => $remoteCandidateSha,
+                            'notice_path' => $candidateNoticePath,
+                        ]);
+                    }
+                    $markBatchSent->execute([
+                        'github_sha' => $remoteCandidateSha,
+                        'batch_id' => (int) $candidateBatch['batch_id'],
+                    ]);
+                    $alreadyIncluded = array_fill_keys($candidatePaths, true);
+                    $rows = array_values(array_filter($rows, static fn(array $row): bool =>
+                        !isset($alreadyIncluded[(string) ($row['notice_path'] ?? '')])
+                    ));
+                    if ($sharedFingerprint !== ''
+                        && hash_equals($sharedFingerprint, (string) ($candidateBatch['shared_fingerprint'] ?? ''))) {
+                        $sharedReviews = [];
+                        $sharedFingerprint = '';
+                    }
+                    $unchanged[] = $locale;
+                } else {
+                    $pendingBatch = $candidateBatch;
+                }
+            }
+
             $blocks = [];
             $validRows = [];
+            $noticePaths = [];
             foreach ($rows as $row) {
                 $noticePath = (string) ($row['notice_path'] ?? '');
                 $contentId = (string) ($row['source_content_id'] ?? '');
@@ -509,75 +598,109 @@ function cms_multilingual_publish_queued_translation_notices(PDO $pdo, int $limi
                 }
                 $blocks[] = "شناسه محتوا: " . $contentId . "\n" . $body;
                 $validRows[] = $row;
+                $noticePaths[] = $noticePath;
             }
             if ($validRows === [] && $sharedReviews === []) continue;
-            $aggregatePath = 'sites/' . CMS_SITE_ID . '/translation-notices/multilingual-' . $locale . '.txt';
+
             $aggregateBody = "# multilingual-" . $locale . "\n"
                 . "تعداد موارد صفحه و مقاله: " . count($validRows) . "\n"
                 . "تعداد اجزای مشترک: " . count($sharedReviews) . "\n"
-                . "تمام موارد این زبان متعلق به یک سفارش تجمیعی هستند؛ همه را بررسی و ترجمه کن.\n";
+                . "این snapshot یک سفارش مستقل است؛ سفارش‌های ارسال‌شده قبلی را تغییر نده.\n";
             if ($blocks !== []) {
                 $aggregateBody .= "\n" . implode("\n\n==================================================\n\n", $blocks) . "\n";
             }
             if ($sharedReviews !== []) {
                 $aggregateBody .= "\n\n" . cms_multilingual_shared_translation_notice_block($locale, $sharedReviews) . "\n";
             }
-            // A first-time consolidated order has no remote file yet. GitHub returns
-            // a typed 404 for that expected state; treat only that case as an empty file.
-            try {
-                $existing = cms_github_workspace_request('GET', $aggregatePath);
-            } catch (CmsGitHubNotFoundException $missingAggregate) {
-                $existing = [];
+            $aggregateHash = hash('sha256', $aggregateBody);
+            $noticePathsJson = json_encode($noticePaths, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+            if (is_array($pendingBatch)) {
+                $batchId = (int) $pendingBatch['batch_id'];
+                $aggregatePath = (string) $pendingBatch['order_path'];
+                $updatePendingBatch->execute([
+                    'body' => $aggregateBody,
+                    'body_hash' => $aggregateHash,
+                    'notice_paths_json' => $noticePathsJson,
+                    'shared_fingerprint' => $sharedFingerprint,
+                    'batch_id' => $batchId,
+                ]);
+            } else {
+                $noticeRoot = 'sites/' . CMS_SITE_ID . '/translation-notices';
+                $directoryItems = cms_github_workspace_request('GET', $noticeRoot);
+                if (!is_array($directoryItems)) {
+                    throw new RuntimeException('فهرست سفارش‌های قبلی GitHub قابل خواندن نیست.');
+                }
+                $baseName = 'multilingual-' . $locale . '.txt';
+                $baseExists = false;
+                $maxJoin = 0;
+                foreach ($directoryItems as $directoryItem) {
+                    if (!is_array($directoryItem) || ($directoryItem['type'] ?? '') !== 'file'
+                        || !is_string($directoryItem['name'] ?? null)) continue;
+                    $name = (string) $directoryItem['name'];
+                    if (hash_equals($baseName, $name)) $baseExists = true;
+                    if (preg_match('/\\Amultilingual-join-' . preg_quote($locale, '/') . '-([1-9][0-9]{0,7})\\.txt\\z/D', $name, $joinMatch) === 1) {
+                        $maxJoin = max($maxJoin, (int) $joinMatch[1]);
+                    }
+                }
+                $aggregatePath = $baseExists || $maxJoin > 0
+                    ? $noticeRoot . '/multilingual-join-' . $locale . '-' . ($maxJoin + 1) . '.txt'
+                    : $noticeRoot . '/' . $baseName;
+                $insertBatch->execute([
+                    'locale' => $locale,
+                    'order_path' => $aggregatePath,
+                    'body' => $aggregateBody,
+                    'body_hash' => $aggregateHash,
+                    'notice_paths_json' => $noticePathsJson,
+                    'shared_fingerprint' => $sharedFingerprint,
+                ]);
+                $batchId = (int) $pdo->lastInsertId();
             }
-            $existingContent = is_string($existing['content'] ?? null)
-                ? base64_decode((string) $existing['content'], true) : false;
-            $existingSha = is_string($existing['sha'] ?? null) ? (string) $existing['sha'] : '';
-            $sameAggregate = is_string($existingContent) && hash_equals($aggregateBody, $existingContent)
-                && preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1;
-            if ($sameAggregate) {
+
+            $existingOrder = cms_github_workspace_request('GET', $aggregatePath);
+            $existingBody = is_string($existingOrder['content'] ?? null)
+                ? base64_decode((string) $existingOrder['content'], true) : false;
+            $existingSha = is_string($existingOrder['sha'] ?? null) ? (string) $existingOrder['sha'] : '';
+            if ($existingOrder !== []) {
+                if (!is_string($existingBody) || !hash_equals($aggregateBody, $existingBody)
+                    || preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) !== 1) {
+                    throw new RuntimeException('فایل سفارش مقصد از قبل وجود دارد و محتوای آن متفاوت است؛ هیچ سفارش ارسالی بازنویسی نمی‌شود.');
+                }
                 $writtenSha = $existingSha;
                 $unchanged[] = $locale;
             } else {
-                $payload = [
-                    'message' => 'Update consolidated multilingual-' . $locale . ' translation order',
+                $written = cms_github_workspace_request('PUT', $aggregatePath, [
+                    'message' => 'Publish immutable multilingual translation order ' . basename($aggregatePath),
                     'content' => base64_encode($aggregateBody),
-                ];
-                if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $existingSha) === 1) $payload['sha'] = $existingSha;
-                $written = cms_github_workspace_request('PUT', $aggregatePath, $payload);
+                ]);
                 $writtenSha = $written['content']['sha'] ?? null;
                 if (($written['content']['path'] ?? null) !== $aggregatePath
                     || !is_string($writtenSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $writtenSha) !== 1) {
-                    throw new RuntimeException('ثبت سفارش تجمیعی ترجمه در GitHub تأیید نشد: ' . $locale);
+                    throw new RuntimeException('ثبت snapshot مستقل سفارش ترجمه در GitHub تأیید نشد: ' . $locale);
                 }
                 $published[] = $locale;
             }
-            foreach ($validRows as $row) {
-                $params = [
-                    'github_sha' => $writtenSha,
-                    'notice_path' => (string) $row['notice_path'],
-                    'source_fingerprint' => (string) $row['source_fingerprint'],
-                ];
-                if (($row['status'] ?? '') === 'pending') $markSent->execute($params);
-                else $refreshSentSha->execute($params);
 
-                // Remove legacy per-page notice files only after the consolidated file is confirmed.
-                $legacyPath = (string) $row['notice_path'];
+            foreach ($noticePaths as $noticePath) {
+                $markNoticeSent->execute(['github_sha' => $writtenSha, 'notice_path' => $noticePath]);
+                // Per-page files are legacy transport artifacts; delete only after the immutable aggregate is confirmed.
                 try {
-                    $legacy = cms_github_workspace_request('GET', $legacyPath);
+                    $legacy = cms_github_workspace_request('GET', $noticePath);
                     $legacySha = is_string($legacy['sha'] ?? null) ? (string) $legacy['sha'] : '';
                     if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $legacySha) === 1) {
-                        cms_github_workspace_request('DELETE', $legacyPath, [
-                            'message' => 'Remove superseded per-page translation notice; consolidated order is multilingual-' . $locale,
+                        cms_github_workspace_request('DELETE', $noticePath, [
+                            'message' => 'Remove per-page notice after immutable aggregate confirmation',
                             'sha' => $legacySha,
-                                ]);
+                        ]);
                     }
                 } catch (Throwable $cleanupError) {
                     error_log('Legacy multilingual notice cleanup deferred for ' . $locale . ': ' . get_class($cleanupError));
                 }
             }
+            $markBatchSent->execute(['github_sha' => $writtenSha, 'batch_id' => $batchId]);
         } catch (Throwable $exception) {
             $failed[] = $locale;
-            error_log('Consolidated multilingual translation order send failed for ' . $locale . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
+            error_log('Immutable multilingual translation order send failed for ' . $locale . ': ' . get_class($exception) . ' / ' . $exception->getMessage());
         }
     }
     $remainingQuery = $pdo->query(
