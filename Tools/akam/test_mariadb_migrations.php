@@ -1893,11 +1893,11 @@ try {
         );
         $englishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId, 'index,follow'
+            '/en/article/ready-guide-en/', 'article', $articlePublicId, 'index,follow'
         );
         $arabicDocument = cms_multilingual_build_document(
             $pdo, 'ar', 'rtl', 'دليل عربي', '', '<p>نص عربي</p>',
-            '/ar/article/dalil-arabi/', 'article', $articlePublicId, 'index,follow'
+            '/ar/article/ready-guide-ar/', 'article', $articlePublicId, 'index,follow'
         );
         preg_match_all('~<link rel="alternate"[^>]+>~i', $sourceDocument, $sourceAlternateMatches);
         $sourceRobotsDebug = $pdo->query("SELECT locale, robots, is_enabled, is_public_ready, is_source FROM mod_multilingual_languages WHERE locale IN ('fa', 'en', 'ar') ORDER BY locale")->fetchAll(PDO::FETCH_ASSOC);
@@ -1922,7 +1922,7 @@ try {
         $assert(!in_array(false, $sourceDocumentChecks, true),
             'rendered Persian article has its own canonical plus verified English and Arabic alternates and hides the active language from its switcher: '
                 . json_encode($sourceDocumentChecks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/guide-english/">')
+        $assert(str_contains($englishDocument, '<link rel="canonical" href="http://migration-test.example.test/en/article/ready-guide-en/">')
             && str_contains($englishDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
             && str_contains($englishDocument, 'hreflang="ar" href="http://migration-test.example.test/ar/article/ready-guide-ar/"')
             && str_contains($englishDocument, 'public-language-switcher')
@@ -1930,7 +1930,7 @@ try {
             && str_contains($englishDocument, 'hreflang="ar"')
             && !str_contains($englishDocument, 'hreflang="en" aria-current="page"'),
             'rendered English article has reciprocal Persian and Arabic hreflang and hides the active language from its switcher');
-        $assert(str_contains($arabicDocument, '<link rel="canonical" href="http://migration-test.example.test/ar/article/dalil-arabi/">')
+        $assert(str_contains($arabicDocument, '<link rel="canonical" href="http://migration-test.example.test/ar/article/ready-guide-ar/">')
             && str_contains($arabicDocument, 'hreflang="fa" href="http://migration-test.example.test/article/source-guide/"')
             && str_contains($arabicDocument, 'hreflang="en" href="http://migration-test.example.test/en/article/ready-guide-en/"')
             && str_contains($arabicDocument, 'public-language-switcher')
@@ -2016,7 +2016,7 @@ try {
             && str_contains($sitemapXml, 'hreflang="en"')
             && str_contains($sitemapXml, 'hreflang="x-default"')
             && str_contains($sitemapXml, 'http://migration-test.example.test/article/source-guide/')
-            && str_contains($sitemapXml, 'http://migration-test.example.test/en/article/guide-english/'),
+            && str_contains($sitemapXml, 'http://migration-test.example.test/en/article/ready-guide-en/'),
             'post-upgrade sitemap contains canonical homepage and article URLs with reciprocal hreflang and x-default');
 
         $urlBlocks = static function (string $xml): array {
@@ -2038,7 +2038,7 @@ try {
         };
         $parsedSitemap = $urlBlocks($sitemapXml);
         $sourceArticleUrl = 'http://migration-test.example.test/article/source-guide/';
-        $translatedArticleUrl = 'http://migration-test.example.test/en/article/guide-english/';
+        $translatedArticleUrl = 'http://migration-test.example.test/en/article/ready-guide-en/';
         $assert(($parsedSitemap[$sourceArticleUrl]['en'] ?? null) === $translatedArticleUrl
             && ($parsedSitemap[$translatedArticleUrl]['fa'] ?? null) === $sourceArticleUrl
             && ($parsedSitemap[$sourceArticleUrl]['x-default'] ?? null) === $sourceArticleUrl,
@@ -2227,7 +2227,7 @@ try {
         );
         $noindexEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId, 'noindex,follow'
+            '/en/article/ready-guide-en/', 'article', $articlePublicId, 'noindex,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang="en"')
             && str_contains($noindexSourceDocument, 'href="/en/article/guide-english/"')
@@ -2243,7 +2243,7 @@ try {
         );
         $indexableEnglishDocument = cms_multilingual_build_document(
             $pdo, 'en', 'ltr', 'English guide', '', '<p>English text</p>',
-            '/en/article/guide-english/', 'article', $articlePublicId, 'index,follow'
+            '/en/article/ready-guide-en/', 'article', $articlePublicId, 'index,follow'
         );
         $assert(!str_contains($noindexSourceDocument, '<link rel="alternate" hreflang=')
             && str_contains($noindexSourceDocument, 'public-language-switcher')
