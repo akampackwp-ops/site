@@ -849,6 +849,8 @@ if ($canServe) {
                 },
                 $languageSwitcher
             ) ?? $languageSwitcher;
+            // Remove list items whose locale has no published translation of this page.
+            $languageSwitcher = preg_replace('~<li\\b[^>]*>\\s*</li>~i', '', $languageSwitcher) ?? $languageSwitcher;
             $languageLabels = [
                 'fa' => [
                     'fa' => 'فارسی', 'en' => 'انگلیسی', 'ar' => 'عربی',
