@@ -217,12 +217,22 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
             try {
                 $currentLocale = is_string($documentLanguage ?? null) ? trim($documentLanguage) : '';
                 $enabledLanguageQuery = $pdo->prepare(
-                    "SELECT locale, native_name, url_prefix, is_source
-                     FROM mod_multilingual_languages
-                     WHERE is_enabled = 1 OR locale = :current_locale
-                     ORDER BY is_source DESC, native_name"
+                    "SELECT language.locale, language.native_name, language.url_prefix,
+                            language.is_source, entry.slug AS translated_slug,
+                            entry.html_path AS translated_html_path
+                     FROM mod_multilingual_languages language
+                     LEFT JOIN mod_multilingual_entries entry
+                       ON entry.locale = language.locale
+                      AND entry.source_content_id = :source_id
+                      AND entry.status = 'published'
+                      AND entry.slug IS NOT NULL AND entry.slug <> ''
+                      AND entry.html_path IS NOT NULL AND entry.html_path <> ''
+                     WHERE language.is_source = 1
+                        OR (language.is_enabled = 1 AND language.is_public_ready = 1
+                            AND entry.source_content_id IS NOT NULL)
+                     ORDER BY language.is_source DESC, language.native_name"
                 );
-                $enabledLanguageQuery->execute(['current_locale' => $currentLocale]);
+                $enabledLanguageQuery->execute(['source_id' => (string) $item['public_id']]);
                 $enabledLanguages = $enabledLanguageQuery->fetchAll(PDO::FETCH_ASSOC);
                 $languageOptions = [];
                 $isSelectedHomepage = !empty($settings['homepage_page_id'])
@@ -234,18 +244,18 @@ $footerMenuCustomHtml = is_array($footerMenu) && is_string($footerMenu['custom_h
                     }
                     $prefix = (string) ($enabledLanguage['url_prefix'] ?? '');
                     $isSourceLanguage = (int) ($enabledLanguage['is_source'] ?? 0) === 1;
-                    $targetPath = $isSourceLanguage
-                        ? ($isSelectedHomepage
-                            ? rtrim($basePath, '/') . '/'
-                            : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
-                                '',
-                                (string) $item['content_type'],
-                                (string) $item['slug']
-                            ))
+                    $targetSlug = $isSourceLanguage
+                        ? (string) $item['slug']
+                        : (string) ($enabledLanguage['translated_slug'] ?? '');
+                    if ($targetSlug === '') {
+                        continue;
+                    }
+                    $targetPath = $isSourceLanguage && $isSelectedHomepage
+                        ? rtrim($basePath, '/') . '/'
                         : rtrim($basePath, '/') . '/' . cms_multilingual_content_url_path(
-                            $prefix,
+                            $isSourceLanguage ? '' : $prefix,
                             (string) $item['content_type'],
-                            (string) $item['slug']
+                            $targetSlug
                         );
                     $localeCode = strtolower(substr($locale, 0, 2));
                     $flagCode = in_array($localeCode, ['fa', 'en', 'ar'], true) ? $localeCode : '';
