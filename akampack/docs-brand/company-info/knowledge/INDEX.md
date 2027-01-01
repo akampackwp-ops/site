@@ -301,6 +301,8 @@
 
 ## فناوری و داده
 
+- [cybersecurity incident response and account compromise playbook](./cybersecurity-incident-response-and-account-compromise-playbook.md)
+
 - [backup and recovery readiness test template](./backup-and-recovery-readiness-test-template.md)
 
 - [artwork barcode and variable data verification](./artwork-barcode-and-variable-data-verification.md)
