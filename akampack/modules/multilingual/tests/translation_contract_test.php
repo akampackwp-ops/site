@@ -131,6 +131,10 @@ $noticeSource = is_int($noticeStart) && is_int($noticeEnd)
 $refreshStart = strpos($service, 'function cms_multilingual_refresh_sent_aggregate_order');
 $refreshEnd = $refreshStart === false ? false : strpos($service, "\n/** Receive one GitHub JSON delivery", $refreshStart);
 $refreshSource = $refreshStart === false ? '' : substr($service, $refreshStart, $refreshEnd === false ? null : $refreshEnd - $refreshStart);
+$assert(str_contains($service, 'CREATE TABLE IF NOT EXISTS mod_multilingual_translation_order_batches')
+    && str_contains($service, 'notice_paths_json MEDIUMTEXT NOT NULL')
+    && str_contains($service, 'shared_fingerprint CHAR(64) NOT NULL'),
+    'translation aggregate orders have a durable per-locale batch outbox');
 $assert(str_contains($refreshSource, 'immutable historical instruction')
     && !str_contains($refreshSource, "cms_github_workspace_request('PUT'")
     && !str_contains($refreshSource, "cms_github_workspace_request('DELETE'"),
