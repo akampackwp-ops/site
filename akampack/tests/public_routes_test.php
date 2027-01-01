@@ -62,10 +62,10 @@ $assert(str_contains($static, '$languageTag = $normalizeSwitcherLocale(trim($lan
     && str_contains($static, "'/media/ar.webp'"),
     'public language switcher accepts all configured locale tags while using flags only where available');
 
-$assert(str_contains($static, 'Merge missing enabled locales into old and partially populated page payloads.')
-    && str_contains($static, '$existingLanguageLocales')
-    && str_contains($static, '$languageLabels[$locale]'),
-    'cached partial language switchers are completed with missing enabled locale home links');
+$assert(str_contains($static, '$existingLanguageLocales')
+    && str_contains($static, '$languageLabels[$locale]')
+    && str_contains($static, "if (\$resolvedHref === '') return '';"),
+    'language switcher keeps only page-specific published translations and omits missing destinations');
 $assert(str_contains($static, 'use ($pageIdentityRoutes, $resolvedSelectedHomepage, $type, $archiveRouteSuffix): string')
     && str_contains($static, "if (\$type === 'archive')")
     && str_contains($static, "return \$archivePrefix . '/' . \$archiveRouteSuffix;")
@@ -90,7 +90,7 @@ $assert(str_contains($static, '$switcherLocalePrefixes = $localePrefixMap;')
     && str_contains($sharedEnglishHeader, '<details class="hem2-language">')
     && str_contains($sharedEnglishHeader, '<div class="hem2-language-menu"><!--KAVEH_LANGUAGE_SWITCHER_SLOT-->')
     && str_contains($sharedEnglishHeader, '<summary class="button outline">'),
-    'enabled and pending locales are injected into the shared-header dropdown, hide the current locale and route pending prefixes to the preparation response');
+    'only globally published locales and exact page translations are injected into the shared-header dropdown; pending prefixes remain unavailable');
 $assert(str_contains($static, 'Older translated HTML snapshots may still contain local-host hreflang URLs.')
     && str_contains($static, 'cms_seo_host_is_nonproduction($alternateHost)')
     && str_contains($static, '$canonicalBase . $alternatePath'),
