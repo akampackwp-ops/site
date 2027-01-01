@@ -1128,11 +1128,11 @@ $assert($publicationWork !== ''
 $githubAdminPath = dirname(__DIR__, 3) . '/admin/github.php';
 $githubAdmin = is_file($githubAdminPath) ? file_get_contents($githubAdminPath) : false;
 $translationSendStart = is_string($githubAdmin)
-    ? strpos($githubAdmin, '$action === \\'publish_translation_notices\\'')
+    ? strpos($githubAdmin, '$action === \'publish_translation_notices\'')
     : false;
 $translationSendEnd = $translationSendStart === false
     ? false
-    : strpos($githubAdmin, '$action === \\'publish_queued_orders\\'', $translationSendStart + 10);
+    : strpos($githubAdmin, '$action === \'publish_queued_orders\'', $translationSendStart + 10);
 $translationSend = $translationSendStart === false
     ? ''
     : substr($githubAdmin, $translationSendStart, $translationSendEnd === false ? null : $translationSendEnd - $translationSendStart);
