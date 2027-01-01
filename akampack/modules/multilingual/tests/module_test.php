@@ -394,7 +394,7 @@ $assert(str_contains($queueSource, 'if (($sourceRow[\'status\'] ?? \'\') !== \'p
     && str_contains($queueSource, 'cms_multilingual_purge_deleted_source($pdo'),
     'unpublishing a source purges Persian and destination HTML instead of generating translation notices');
 $publicHtmlReadinessStart = strpos($serviceSource, 'function cms_multilingual_locale_public_html_is_complete(PDO $pdo, string $locale): bool');
-$publicHtmlReadinessEnd = $publicHtmlReadinessStart === false ? false : strpos($serviceSource, "\\nfunction ", $publicHtmlReadinessStart + 10);
+$publicHtmlReadinessEnd = $publicHtmlReadinessStart === false ? false : strpos($serviceSource, "\nfunction ", $publicHtmlReadinessStart + 10);
 $publicHtmlReadiness = $publicHtmlReadinessStart === false ? '' : substr(
     $serviceSource,
     $publicHtmlReadinessStart,
@@ -402,7 +402,7 @@ $publicHtmlReadiness = $publicHtmlReadinessStart === false ? '' : substr(
 );
 $assert($publicHtmlReadiness !== ''
     && str_contains($publicHtmlReadiness, 'e.html_hash')
-    && str_contains($publicHtmlReadiness, "hash_file('sha256', $realFile)")
+    && str_contains($publicHtmlReadiness, 'hash_file(\'sha256\', $realFile)')
     && str_contains($publicHtmlReadiness, 'hash_equals($storedHtmlHash, $publishedHtmlHash)'),
     'a locale cannot remain publicly ready when its published HTML differs from the exact stored approval hash');
 
