@@ -1248,7 +1248,7 @@ function cms_github_api_request(string $repository, string $branch, string $meth
     $siteFolderValid = preg_match('/\\A[A-Za-z0-9_.-]+\\z/D', $siteFolderName) === 1
         && !in_array($siteFolderName, ['.', '..'], true);
     $allowedOrderPath = preg_match(
-        '#\\Asites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/(?:order-chatgpt/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|seo/reports/current\\.json|translation-notices/(?:(?:[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?/[0-9A-HJKMNP-TV-Z]{26}(?:-[a-f0-9]{64})?|multilingual-[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?)\\.txt|shared-translations/multilingual-[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\.json))\\z#uD',
+        '#\\Asites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/(?:order-chatgpt/[a-z][a-z0-9_]{1,47}/(?:orders|status|deliveries|shared)(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*|seo/reports/current\\.json|translation-notices(?:/(?:[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?/[0-9A-HJKMNP-TV-Z]{26}(?:-[a-f0-9]{64})?\\.txt|multilingual-(?:join-)?[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?(?:-[0-9]{1,8})?\\.txt|shared-translations/multilingual-[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?\\.json))?\\z#uD',
         $path
     ) === 1;
     $publishedPathPattern = $siteFolderValid
@@ -1256,8 +1256,13 @@ function cms_github_api_request(string $repository, string $branch, string $meth
             . '/published/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?/(?:_redirects\\.html|(?:(?:page|article)/)?[\\p{L}\\p{M}\\p{N}\\x{200C}-]{1,190}(?:/index\\.html|\\.html))\\z#uD'
         : '';
     $allowedPublishedPath = $publishedPathPattern !== '' && preg_match($publishedPathPattern, $path) === 1;
+    $translationNoticeIndexPath = preg_match(
+        '#\\Asites/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/translation-notices\\z#D',
+        $path
+    ) === 1;
     if (!in_array($method, ['GET', 'PUT', 'DELETE'], true)
-        || (!$allowedOrderPath && !$allowedPublishedPath)) {
+        || (!$allowedOrderPath && !$allowedPublishedPath)
+        || ($translationNoticeIndexPath && $method !== 'GET')) {
         throw new InvalidArgumentException('مسیر یا روش درخواست GitHub مجاز نیست.');
     }
     foreach (explode('/', $path) as $segment) {
