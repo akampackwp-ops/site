@@ -1631,8 +1631,8 @@ function cms_multilingual_localize_shared_html_links(string $html, string $local
             if (is_array($parts) && isset($parts['fragment'])) $suffix .= '#' . $parts['fragment'];
             $quote = (string) $match[1];
             return 'href=' . $quote
-                . htmlspecialchars($localizedPath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-                . $suffix . $quote;
+                . htmlspecialchars($localizedPath . $suffix, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . $quote;
         },
         $html
     ) ?? $html;
