@@ -18,6 +18,7 @@ if (!defined('CMS_PRIVATE_PATH')) define('CMS_PRIVATE_PATH', $private);
 if (!defined('CMS_BASE_PATH')) define('CMS_BASE_PATH', '');
 if (!defined('CMS_JSON_PATH')) define('CMS_JSON_PATH', $private . DIRECTORY_SEPARATOR . 'json');
 if (!defined('CMS_SITE_ID')) define('CMS_SITE_ID', '123e4567-e89b-42d3-a456-426614174000');
+if (!defined('CMS_GITHUB_TEST_TRANSPORT')) define('CMS_GITHUB_TEST_TRANSPORT', true);
 $checks = 0;
 $assert = static function (bool $condition, string $message) use (&$checks): void {
     $checks++;
@@ -874,6 +875,211 @@ try {
             && hash_equals(hash('sha256', $oldPublishedHtml), (string) $draftEntryRow['html_hash'])
             && $draftEntryRow['pending_body_html_path'] === $draftBuild['path'],
             'draft path is stored while published status and live HTML hash remain unchanged');
+        $retryContentId = '01JGFJJ0000000000000000099';
+        $retrySuffix = substr(hash('sha256', $uuid()), 0, 10);
+        $retrySourceSlug = 'retry-source-' . $retrySuffix;
+        $retryTargetSlug = 'retry-target-' . $retrySuffix;
+        $retrySourcePath = 'published/fa/' . $retrySourceSlug . '/index.html';
+        $retryTargetPath = 'published/en/' . $retryTargetSlug . '/index.html';
+        $retryDraftPath = cms_multilingual_content_translation_file_path('en', 'page', $retryTargetSlug);
+        $retryPublishedRemotePath = basename($project) . '/' . $retryTargetPath;
+        $retryDraftRemotePath = basename($project) . '/' . $retryDraftPath;
+        $retrySourceRemotePath = basename($project) . '/' . $retrySourcePath;
+        $retrySourceDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'fa'
+            . DIRECTORY_SEPARATOR . $retrySourceSlug;
+        $retryTargetDirectory = $project . DIRECTORY_SEPARATOR . 'published' . DIRECTORY_SEPARATOR . 'en'
+            . DIRECTORY_SEPARATOR . $retryTargetSlug;
+        if (!mkdir($retrySourceDirectory, 0755, true) || !mkdir($retryTargetDirectory, 0755, true)) {
+            throw new RuntimeException('Could not create canonical-publication retry fixture directories.');
+        }
+        $retrySourceHtml = '<!doctype html><html lang="fa" dir="rtl"><head><title>صفحه آزمایشی</title></head><body>'
+            . '<header><nav>فهرست</nav></header><main><h1>عنوان آزمایشی</h1>'
+            . '<section data-page-section-id="sec-retry"><h2>بخش آزمایشی</h2><p>متن آزمایشی</p></section>'
+            . '</main><footer>پاورقی</footer></body></html>';
+        $retryOldPublishedHtml = '<!doctype html><html lang="en" dir="ltr"><head><title>Old page</title></head><body>'
+            . '<header><nav>Old menu</nav></header><main><h1>Old title</h1>'
+            . '<section data-page-section-id="sec-retry"><h2>Old section</h2><p>Old text</p></section>'
+            . '</main><footer>Old footer</footer></body></html>';
+        $retrySourceHash = hash('sha256', $retrySourceHtml);
+        $retryFingerprint = hash('sha256', $retrySourceHash . "\x1f" . 'صفحه آزمایشی' . "\x1f" . $retrySourceSlug . "\x1f");
+        $retryTranslatedHtml = '<!-- akampack-source-fingerprint: ' . $retryFingerprint . " -->\n"
+            . '<!-- cms-translated-slug: ' . $retryTargetSlug . " -->\n"
+            . '<!doctype html><html lang="en" dir="ltr"><head><title>Test page</title></head><body>'
+            . '<header><nav>Menu</nav></header><main><h1>Test title</h1>'
+            . '<section data-page-section-id="sec-retry"><h2>Test section</h2><p>Test text</p></section>'
+            . '</main><footer>Footer</footer></body></html>';
+        if (file_put_contents($retrySourceDirectory . DIRECTORY_SEPARATOR . 'index.html', $retrySourceHtml, LOCK_EX) === false
+            || file_put_contents($retryTargetDirectory . DIRECTORY_SEPARATOR . 'index.html', $retryOldPublishedHtml, LOCK_EX) === false) {
+            throw new RuntimeException('Could not write canonical-publication retry fixture HTML.');
+        }
+        $pdo->prepare(
+            "INSERT INTO users (username, password_hash, status)
+             VALUES (:username, :password_hash, 'active')"
+        )->execute([
+            'username' => 'translation-retry-' . $retrySuffix,
+            'password_hash' => password_hash('integration-test-only', PASSWORD_DEFAULT),
+        ]);
+        $retryAuthorId = (int) $pdo->lastInsertId();
+        $pdo->prepare(
+            "INSERT INTO content_items
+                (public_id, content_type, slug, title, excerpt, status, source_json_path, source_hash, author_id)
+             VALUES (:public_id, 'page', :slug, 'صفحه آزمایشی', '', 'published', :source_json_path, :source_hash, :author_id)"
+        )->execute([
+            'public_id' => $retryContentId,
+            'slug' => $retrySourceSlug,
+            'source_json_path' => 'content/pages/' . $retryContentId . '.json',
+            'source_hash' => $retrySourceHash,
+            'author_id' => $retryAuthorId,
+        ]);
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_source_outputs
+                (output_key, source_content_id, content_type, source_hash, html_path, html_hash)
+             VALUES (:output_key, :source_id, 'page', :source_hash, :html_path, :html_hash)"
+        )->execute([
+            'output_key' => 'entry:' . $retryContentId,
+            'source_id' => $retryContentId,
+            'source_hash' => $retrySourceHash,
+            'html_path' => $retrySourcePath,
+            'html_hash' => hash('sha256', $retrySourceHtml),
+        ]);
+        $retryPrivateDraftPath = 'modules/multilingual/translations/en/page/' . $retryTargetSlug . '.html';
+        $pdo->prepare(
+            "INSERT INTO mod_multilingual_entries
+                (source_content_id, content_type, locale, slug, title, status, html_path,
+                 source_revision, source_hash, html_hash, pending_body_html_path)
+             VALUES (:source_id, 'page', 'en', :slug, 'Old page', 'draft', :html_path,
+                     1, :source_hash, :html_hash, :pending_path)"
+        )->execute([
+            'source_id' => $retryContentId,
+            'slug' => $retryTargetSlug,
+            'html_path' => $retryTargetPath,
+            'source_hash' => $retrySourceHash,
+            'html_hash' => hash('sha256', $retryOldPublishedHtml),
+            'pending_path' => $retryPrivateDraftPath,
+        ]);
+        cms_multilingual_ensure_github_artifacts_table($pdo);
+        $retryArtifactInsert = $pdo->prepare(
+            'INSERT INTO mod_multilingual_github_artifacts (html_path, html_hash, github_sha)
+             VALUES (:path, :hash, :sha)
+             ON DUPLICATE KEY UPDATE html_hash = VALUES(html_hash), github_sha = VALUES(github_sha)'
+        );
+        $retryArtifactInsert->execute([
+            'path' => $retrySourceRemotePath,
+            'hash' => hash('sha256', $retrySourceHtml),
+            'sha' => str_repeat('1', 40),
+        ]);
+        $retryArtifactInsert->execute([
+            'path' => $retryDraftRemotePath,
+            'hash' => hash('sha256', $retryTranslatedHtml),
+            'sha' => str_repeat('2', 40),
+        ]);
+        $retryRemoteFiles = [
+            $retrySourceRemotePath => ['html' => $retrySourceHtml, 'sha' => str_repeat('1', 40)],
+            $retryDraftRemotePath => ['html' => $retryTranslatedHtml, 'sha' => str_repeat('2', 40)],
+        ];
+        $retryCanonicalPutAttempts = 0;
+        $GLOBALS['cms_github_test_transport'] = static function (
+            string $method,
+            string $remotePath,
+            array $payload
+        ) use (
+            &$retryRemoteFiles,
+            &$retryCanonicalPutAttempts,
+            $retryPublishedRemotePath,
+            $project
+        ): array {
+            if ($method === 'GET') {
+                if (isset($retryRemoteFiles[$remotePath])) {
+                    $remoteFile = $retryRemoteFiles[$remotePath];
+                    return [
+                        'content' => base64_encode((string) $remoteFile['html']),
+                        'sha' => (string) $remoteFile['sha'],
+                    ];
+                }
+                if (str_starts_with($remotePath, basename($project) . '/published/')) {
+                    $relative = substr($remotePath, strlen(basename($project) . '/'));
+                    $local = $project . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+                    if (is_file($local) && !is_link($local)) {
+                        $html = (string) file_get_contents($local);
+                        $sha = sha1($remotePath . $html);
+                        $retryRemoteFiles[$remotePath] = ['html' => $html, 'sha' => $sha];
+                        return ['content' => base64_encode($html), 'sha' => $sha];
+                    }
+                    throw new CmsGitHubNotFoundException('Simulated missing GitHub HTML path.');
+                }
+                return [];
+            }
+            if ($method === 'PUT') {
+                if ($remotePath === $retryPublishedRemotePath) {
+                    $retryCanonicalPutAttempts++;
+                    if ($retryCanonicalPutAttempts === 1) {
+                        throw new RuntimeException('Simulated GitHub outage during canonical HTML publication.');
+                    }
+                }
+                $html = base64_decode((string) ($payload['content'] ?? ''), true);
+                if (!is_string($html) || $html === '') {
+                    throw new RuntimeException('Test transport received invalid HTML payload.');
+                }
+                $sha = sha1($remotePath . $html . (string) $retryCanonicalPutAttempts);
+                $retryRemoteFiles[$remotePath] = ['html' => $html, 'sha' => $sha];
+                return ['content' => ['path' => $remotePath, 'sha' => $sha]];
+            }
+            if ($method === 'DELETE') {
+                unset($retryRemoteFiles[$remotePath]);
+                return [];
+            }
+            throw new RuntimeException('Unexpected GitHub test transport method.');
+        };
+        $retryFirstResult = cms_multilingual_sync_published_html_to_github($pdo, 100, 'both');
+        $retryStateAfterFailure = $pdo->prepare(
+            'SELECT status, html_hash, pending_body_html_path FROM mod_multilingual_entries
+             WHERE source_content_id = :source_id AND locale = "en" LIMIT 1'
+        );
+        $retryStateAfterFailure->execute(['source_id' => $retryContentId]);
+        $retryEntryAfterFailure = $retryStateAfterFailure->fetch(PDO::FETCH_ASSOC);
+        $retryLocalAfterFailure = file_get_contents($retryTargetDirectory . DIRECTORY_SEPARATOR . 'index.html');
+        $assert($retryCanonicalPutAttempts === 1
+            && is_array($retryEntryAfterFailure)
+            && $retryEntryAfterFailure['status'] === 'draft'
+            && hash_equals(hash('sha256', $retryOldPublishedHtml), (string) $retryEntryAfterFailure['html_hash'])
+            && $retryEntryAfterFailure['pending_body_html_path'] === $retryPrivateDraftPath
+            && is_string($retryLocalAfterFailure) && hash_equals($retryOldPublishedHtml, $retryLocalAfterFailure)
+            && in_array($retryTargetPath, $retryFirstResult['failed'] ?? [], true),
+            'a simulated canonical GitHub PUT failure leaves the local publication and pending database entry unchanged');
+        $retrySecondResult = cms_multilingual_sync_published_html_to_github($pdo, 100, 'both');
+        $retryStateAfterSuccess = $pdo->prepare(
+            'SELECT status, html_hash, pending_body_html_path FROM mod_multilingual_entries
+             WHERE source_content_id = :source_id AND locale = "en" LIMIT 1'
+        );
+        $retryStateAfterSuccess->execute(['source_id' => $retryContentId]);
+        $retryEntryAfterSuccess = $retryStateAfterSuccess->fetch(PDO::FETCH_ASSOC);
+        $retryLocalAfterSuccess = file_get_contents($retryTargetDirectory . DIRECTORY_SEPARATOR . 'index.html');
+        $assert($retryCanonicalPutAttempts === 2
+            && is_array($retryEntryAfterSuccess)
+            && $retryEntryAfterSuccess['status'] === 'published'
+            && hash_equals(hash('sha256', $retryTranslatedHtml), (string) $retryEntryAfterSuccess['html_hash'])
+            && ($retryEntryAfterSuccess['pending_body_html_path'] ?? null) === null
+            && is_string($retryLocalAfterSuccess) && hash_equals($retryTranslatedHtml, $retryLocalAfterSuccess)
+            && in_array($retryTargetPath, $retrySecondResult['pulled'] ?? [], true),
+            'the same validated translation retries successfully after GitHub recovers and only then promotes local HTML and database state');
+        unset($GLOBALS['cms_github_test_transport']);
+        $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path IN (:source_path, :draft_path, :published_path)')
+            ->execute([
+                'source_path' => $retrySourceRemotePath,
+                'draft_path' => $retryDraftRemotePath,
+                'published_path' => $retryPublishedRemotePath,
+            ]);
+        $pdo->prepare('DELETE FROM mod_multilingual_entries WHERE source_content_id = :source_id AND locale = "en"')
+            ->execute(['source_id' => $retryContentId]);
+        $pdo->prepare('DELETE FROM mod_multilingual_source_outputs WHERE output_key = :output_key')
+            ->execute(['output_key' => 'entry:' . $retryContentId]);
+        $pdo->prepare('DELETE FROM content_items WHERE public_id = :source_id')
+            ->execute(['source_id' => $retryContentId]);
+        $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $retryAuthorId]);
+        @unlink($retryTargetDirectory . DIRECTORY_SEPARATOR . $retryTargetSlug . '.html');
+        $removeTree($retrySourceDirectory);
+        $removeTree($retryTargetDirectory);
+        $removeTree($retrySourceDirectory);
         $removeTree($draftDirectory);
         $pdo->exec(
             "CREATE TABLE mod_multilingual_translation_jobs (
