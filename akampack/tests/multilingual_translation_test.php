@@ -150,7 +150,7 @@ $assert(str_contains($noticeBody, "'/translation-notices/' . \$locale . '/' . \$
     && str_contains($aggregateSource, "WHERE locale = :locale AND status = 'pending'")
     && str_contains($aggregateSource, "WHERE locale = :locale AND status = 'sent'")
     && str_contains($aggregateSource, '$maxJoin + 1')
-    && str_contains($aggregateSource, 'immutable historical instruction')
+    && str_contains($refreshSource, 'immutable historical instruction')
     && str_contains($aggregateSource, 'existingOrder')
     && str_contains($aggregateSource, 'hash_equals($aggregateBody, $existingBody)')
     && !str_contains($aggregateSource, "cms_github_workspace_request('PUT', \$aggregatePath")
