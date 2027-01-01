@@ -1140,8 +1140,9 @@ $assert($translationSend !== ''
     && str_contains($translationSend, 'EXISTS (')
     && str_contains($translationSend, 'FROM mod_multilingual_translation_notices notice')
     && str_contains($translationSend, '$legacyReviewCandidates')
-    && str_contains($translationSend, 'cms_multilingual_translation_entry_needs_draft($candidate, $candidateSource, $candidateLocale)'),
-    'GitHub translation-only send finds pending notices and legacy published HTML missing the current fingerprint without involving other order types');
+    && str_contains($translationSend, 'cms_multilingual_translation_entry_needs_draft($candidate, $candidateSource, $candidateLocale)')
+    && str_contains($translationSend, '$missingEntryCandidates'),
+    'GitHub translation-only send finds pending notices, legacy published HTML missing the current fingerprint, and source/locale pairs without entries without involving other order types');
 
 $dashboardReviewStart = is_string($githubAdmin) ? strpos($githubAdmin, '$reviewQuery =') : false;
 $dashboardReviewEnd = $dashboardReviewStart === false
@@ -1152,7 +1153,8 @@ $dashboardReview = $dashboardReviewStart === false
     : substr($githubAdmin, $dashboardReviewStart, $dashboardReviewEnd === false ? null : $dashboardReviewEnd - $dashboardReviewStart);
 $assert($dashboardReview !== ''
     && str_contains($dashboardReview, '$legacyReviewQuery')
-    && str_contains($dashboardReview, 'cms_multilingual_translation_entry_needs_draft('),
-    'GitHub dashboard review counts include legacy published HTML without a current source fingerprint so the translation Send action remains available');
+    && str_contains($dashboardReview, 'cms_multilingual_translation_entry_needs_draft(')
+    && str_contains($dashboardReview, '$missingEntryReviewQuery'),
+    'GitHub dashboard review counts include legacy published HTML and source/locale pairs without entries so the translation Send action remains available');
 
 fwrite(STDOUT, 'Multilingual HTML validation contract tests passed (' . $assertions . " assertions).\n");
