@@ -289,7 +289,7 @@ $aggregateRefreshSource = is_int($aggregateRefreshStart) && is_int($aggregateRef
     ? substr($service, $aggregateRefreshStart, $aggregateRefreshEnd - $aggregateRefreshStart) : '';
 $assert($aggregateRefreshSource !== ''
     && str_contains($aggregateRefreshSource, 'immutable historical instruction')
-    && str_contains($aggregateRefreshSource, "return ['status' => 'immutable']")
+    && str_contains($aggregateRefreshSource, "return ['status' => 'immutable', 'locale' => \$locale]")
     && !str_contains($aggregateRefreshSource, "cms_github_workspace_request('PUT'")
     && !str_contains($aggregateRefreshSource, "cms_github_workspace_request('DELETE'"),
     'sent aggregate order refresh never rewrites or deletes a historical instruction');
