@@ -1174,6 +1174,55 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         || $publishedSegments[1] !== (string) $artifact['locale']) {
                         throw new RuntimeException('مسیر محلی HTML مقصد برای انتشار ترجمه معتبر نیست: ' . $relativePath);
                     }
+                    // Publish to GitHub before changing local HTML or the entry row.
+                    // If the remote write fails, the source entry remains pending and the
+                    // next sync can retry from the exact same validated remote draft.
+                    $publishedSha = $remoteSha;
+                    if ($remotePath !== $publishedRemotePath) {
+                        try {
+                            $publishedExisting = cms_github_workspace_request('GET', $publishedRemotePath);
+                        } catch (CmsGitHubNotFoundException $missingPublishedPath) {
+                            $publishedExisting = [];
+                        }
+                        $publishedExistingSha = is_string($publishedExisting['sha'] ?? null)
+                            ? (string) $publishedExisting['sha'] : '';
+                        $publishedExistingHtml = is_string($publishedExisting['content'] ?? null)
+                            ? base64_decode((string) $publishedExisting['content'], true) : false;
+                        if ($publishedExisting !== []) {
+                            if (!is_string($publishedExistingHtml) || $publishedExistingHtml === ''
+                                || preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedExistingSha) !== 1) {
+                                throw new RuntimeException('فایل HTML موجود در مسیر انتشار GitHub معتبر نیست: ' . $publishedRelativePath);
+                            }
+                            $publishedExistingIdentity = cms_multilingual_html_source_identity($publishedExistingHtml);
+                            if ($publishedExistingIdentity !== (string) $artifact['source_content_id']
+                                && !hash_equals(hash('sha256', $publishedExistingHtml), $remoteHash)) {
+                                throw new RuntimeException('مسیر انتشار GitHub متعلق به محتوای دیگری است؛ از بازنویسی آن جلوگیری شد: ' . $publishedRelativePath);
+                            }
+                            if (hash_equals(hash('sha256', $publishedExistingHtml), $remoteHash)) {
+                                $publishedSha = $publishedExistingSha;
+                            }
+                        }
+                        if ($publishedSha === $remoteSha || !is_string($publishedExistingHtml)
+                            || !hash_equals(hash('sha256', $publishedExistingHtml), $remoteHash)) {
+                            $publishedPayload = [
+                                'message' => 'Publish reviewed locale HTML ' . $publishedRelativePath,
+                                'content' => base64_encode($remoteHtml),
+                            ];
+                            if (preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedExistingSha) === 1) {
+                                $publishedPayload['sha'] = $publishedExistingSha;
+                            }
+                            $publishedWritten = cms_github_workspace_request('PUT', $publishedRemotePath, $publishedPayload);
+                            $publishedSha = $publishedWritten['content']['sha'] ?? null;
+                            if (($publishedWritten['content']['path'] ?? null) !== $publishedRemotePath
+                                || !is_string($publishedSha)
+                                || preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedSha) !== 1) {
+                                throw new RuntimeException('ثبت HTML ترجمه‌شده در مسیر انتشار GitHub تأیید نشد: ' . $publishedRelativePath);
+                            }
+                        }
+                    }
+
+                    // Only after GitHub confirms the canonical HTML may local publication proceed.
+                    // A failure below is retryable because the remote artifact is now authoritative.
                     // Publish to the translated locale slug while preserving the
                     // stable source identity and the exact HTML structure.
                     $directory = cms_multilingual_ensure_directory($root, $publishedSegments);
@@ -1217,38 +1266,6 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                             throw new RuntimeException('فایل تغییر مسیر نامک ترجمه‌شده ساخته یا تأیید نشد.');
                         }
                     }
-                    $upsert->execute(['path' => $remotePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
-                    if ($remotePath !== $publishedRemotePath) {
-                        try {
-                            $publishedExisting = cms_github_workspace_request('GET', $publishedRemotePath);
-                        } catch (CmsGitHubNotFoundException $missingPublishedPath) {
-                            $publishedExisting = [];
-                        }
-                        $publishedPayload = [
-                            'message' => 'Publish reviewed locale HTML ' . $publishedRelativePath,
-                            'content' => base64_encode($remoteHtml),
-                                ];
-                        if (is_string($publishedExisting['sha'] ?? null)
-                            && preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedExisting['sha']) === 1) {
-                            $publishedPayload['sha'] = $publishedExisting['sha'];
-                        }
-                        $publishedWritten = cms_github_workspace_request('PUT', $publishedRemotePath, $publishedPayload);
-                        $publishedSha = $publishedWritten['content']['sha'] ?? null;
-                        if (($publishedWritten['content']['path'] ?? null) !== $publishedRemotePath
-                            || !is_string($publishedSha) || preg_match('/\\A[a-f0-9]{40}\\z/iD', $publishedSha) !== 1) {
-                            throw new RuntimeException('ثبت HTML ترجمه‌شده در مسیر انتشار GitHub تأیید نشد: ' . $publishedRelativePath);
-                        }
-                        if ($slugChanged) {
-                            // Keep the old canonical artifact until the retryable
-                            // locale redirect map has been synchronized.
-                            $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
-                                ->execute(['path' => $siteRemotePrefix . $relativePath]);
-                        }
-                        $upsert->execute(['path' => $publishedRemotePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
-                    }
-                    // Keep the database entry pending until GitHub confirms the public
-                    // canonical HTML. If this PUT fails, a retry still follows the draft
-                    // path and can promote the same validated translation idempotently.
                     $updateTargetHash->execute([
                         'slug' => $translatedSlug,
                         'new_path' => $publishedRelativePath,
@@ -1262,6 +1279,20 @@ function cms_multilingual_sync_published_html_to_github(PDO $pdo, int $limit = 1
                         'excerpt' => $translatedExcerpt,
                         'path' => $relativePath,
                     ]);
+                    $upsert->execute(['path' => $remotePath, 'hash' => $remoteHash, 'sha' => $remoteSha]);
+                    if ($remotePath !== $publishedRemotePath) {
+                        if ($slugChanged) {
+                            // Keep the old canonical artifact until the retryable
+                            // locale redirect map has been synchronized.
+                            $pdo->prepare('DELETE FROM mod_multilingual_github_artifacts WHERE html_path = :path')
+                                ->execute(['path' => $siteRemotePrefix . $relativePath]);
+                        }
+                        $upsert->execute(['path' => $publishedRemotePath, 'hash' => $remoteHash, 'sha' => $publishedSha]);
+                    }
+                    // Keep the database entry pending until GitHub confirms the public
+                    // canonical HTML. If this PUT fails, a retry still follows the draft
+                    // path and can promote the same validated translation idempotently.
+
                     if ($isCurrent && (string) ($artifact['pending_body_html_path'] ?? '') !== '') {
                         try {
                             $privateRoot = defined('CMS_PRIVATE_PATH') && is_string(CMS_PRIVATE_PATH)
