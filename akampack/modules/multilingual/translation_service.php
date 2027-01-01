@@ -1598,7 +1598,7 @@ function cms_multilingual_localize_shared_html_links(string $html, string $local
     return preg_replace_callback(
         '~\\bhref\\s*=\\s*(["\\x27])(.*?)\\1~is',
         static function (array $match) use ($basePath, $urlPrefix, $reservedRoots): string {
-            $href = trim((string) $match[2]);
+            $href = trim(html_entity_decode((string) $match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             if ($href === '' || str_starts_with($href, '#') || str_starts_with($href, '//')
                 || preg_match('~\\A(?:[a-z][a-z0-9+.-]*:|data:)~i', $href) === 1) {
                 return $match[0];
